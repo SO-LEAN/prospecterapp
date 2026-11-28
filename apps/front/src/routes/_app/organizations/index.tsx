@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { ExchangeWith } from '@/features/exchanges/components/exchange-with-someone'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
-import { type Gesture, OrganizationsTable } from '@/features/organizations/components/organizations-table'
+import { OrganizationsTable, type RowGesture } from '@/features/organizations/components/organizations-table'
 import {
   contactsToNoteAToDoFor,
   type OrganizationSummary,
@@ -125,7 +125,7 @@ function Organizations() {
 }
 
 /** A gesture started on a row, with the organization of the row. */
-type Opened = { gesture: Gesture; organization: OrganizationSummary }
+type Opened = { gesture: RowGesture; organization: OrganizationSummary }
 
 /** The dialog of the gesture started on a row: an exchange to note or to plan, or a to-do to note. */
 function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: () => void }) {

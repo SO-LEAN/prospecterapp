@@ -11,15 +11,18 @@ import type { OrganizationSummary } from '../queries'
 import { OrganizationAvatar } from './organization-avatar'
 
 /** What the member does with an organization from its row: note an exchange, plan one, or note a to-do. */
-export type Gesture = 'note' | 'plan' | 'toDo'
+export type RowGesture = 'note' | 'plan' | 'toDo'
 
-export type OnGesture = (gesture: Gesture, organization: OrganizationSummary) => void
+export type OnGesture = (gesture: RowGesture, organization: OrganizationSummary) => void
 
 /** The keys that move from row to row. */
 const MOVES: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }
 
 /** The keys of the gestures on the active row. */
-const GESTURES: Record<string, Gesture> = { l: 'note', p: 'plan', a: 'toDo' }
+const GESTURES: Record<string, RowGesture> = { l: 'note', p: 'plan', a: 'toDo' }
+
+/** A letter whatever its case, with Shift or Caps Lock; any other key as named. */
+const keyOf = (event: KeyboardEvent) => (event.key.length === 1 ? event.key.toLowerCase() : event.key)
 
 type Props = { organizations: OrganizationSummary[]; onGesture: OnGesture }
 
@@ -29,11 +32,12 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
   const [activated, setActivated] = useState(0)
   const active = Math.min(activated, organizations.length - 1)
   const links = useRef<(HTMLAnchorElement | null)[]>([])
-  /** A key pressed in a row, the active one, since the focus activates its row. */
+  /** Handles a key pressed in the active row. The focus activates the row it enters. */
   const onKeyDown = (event: KeyboardEvent, index: number, organization: OrganizationSummary) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
-    const move = MOVES[event.key]
-    const gesture = GESTURES[event.key]
+    const key = keyOf(event)
+    const move = MOVES[key]
+    const gesture = GESTURES[key]
     if (move) {
       event.preventDefault()
       links.current[index + move]?.focus()
@@ -87,7 +91,7 @@ type RowProps = {
   active: boolean
   onActivate: () => void
   onKeyDown: (event: KeyboardEvent) => void
-  onGesture: (gesture: Gesture) => void
+  onGesture: (gesture: RowGesture) => void
 }
 
 function OrganizationRow({ organization, linkRef, active, onActivate, onKeyDown, onGesture }: RowProps) {
@@ -122,7 +126,7 @@ function OrganizationRow({ organization, linkRef, active, onActivate, onKeyDown,
       </td>
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
         <span className="flex flex-wrap gap-1.5">
-          <PossibleDuplicateFlag organization={organization} />
+          <PossibleDuplicateFlag organization={organization} active={active} />
           {isUnlocated(organization) && <UnlocatedBadge />}
         </span>
       </td>
@@ -140,7 +144,7 @@ const BUTTONS = [
   { gesture: 'toDo', label: 'organizations.table.gestures.toDo', key: 'A' },
 ] as const
 
-function RowGestures({ onGesture }: { onGesture: (gesture: Gesture) => void }) {
+function RowGestures({ onGesture }: { onGesture: (gesture: RowGesture) => void }) {
   const { t } = useTranslation()
 
   return (
@@ -160,8 +164,14 @@ function RowGestures({ onGesture }: { onGesture: (gesture: Gesture) => void }) {
   )
 }
 
-/** The organizations it resembles, each linked to its card. */
-function PossibleDuplicateFlag({ organization }: { organization: OrganizationSummary }) {
+/** The organizations it resembles, each linked to its card. Their links join the tab order with their active row. */
+function PossibleDuplicateFlag({
+  organization,
+  active,
+}: {
+  organization: OrganizationSummary
+  active: boolean
+}) {
   const { t } = useTranslation()
 
   if (organization.possibleDuplicates.length === 0) {
@@ -176,6 +186,7 @@ function PossibleDuplicateFlag({ organization }: { organization: OrganizationSum
         <Fragment key={duplicate.id}>
           {index > 0 && ', '}
           <Link
+            tabIndex={active ? 0 : -1}
             to="/organizations/$organizationId"
             params={{ organizationId: duplicate.id }}
             className="underline-offset-4 hover:underline"
