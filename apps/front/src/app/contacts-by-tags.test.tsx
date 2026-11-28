@@ -42,7 +42,7 @@ const inList = (id: string, firstName: string, lastName: string): ContactInList 
   contactDetails: { links: [] },
   masked: false,
   organizations: [],
-  tags: ['#ESN'],
+  tags: { own: ['#ESN'], inherited: [], automatic: [] },
   contact: { href: `/api/contacts/${id}`, method: 'GET' },
 })
 

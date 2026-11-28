@@ -100,7 +100,7 @@ const aContact = (id: string, firstName: string, lastName: string): TargetedCont
   contactDetails: { email: `${firstName}@acme.test`, phoneNumber: null, language: null, links: [] },
   masked: false,
   organizations: [],
-  tags: ['#ESN', '#EMAIL'],
+  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'] },
   contact: { href: `/api/contacts/${id}`, method: 'GET' },
 })
 

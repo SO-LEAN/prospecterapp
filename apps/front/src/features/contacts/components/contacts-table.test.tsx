@@ -18,14 +18,14 @@ const nicolas: ContactInList = {
   organizations: [
     { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
   ],
-  tags: ['#DECIDEUR', '#EMAIL'],
+  tags: { own: ['#DECIDEUR'], inherited: [{ name: '#INDUSTRIE', from: [SAFRAN] }], automatic: ['#EMAIL'] },
   contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
 }
 
 async function renderTheTable(contacts: ContactInList[]) {
   await renderInARouter(
     <TooltipProvider>
-      <ContactsTable contacts={contacts} automaticTags={['#EMAIL']} />
+      <ContactsTable contacts={contacts} />
     </TooltipProvider>,
   )
 }
@@ -63,6 +63,9 @@ describe('the contacts as a table', () => {
       `/organizations/${SAFRAN}`,
     )
     expect(within(tags as HTMLElement).getByRole('link', { name: '#DECIDEUR' })).toBeInTheDocument()
+    expect(within(tags as HTMLElement).getByRole('link', { name: '#INDUSTRIE' })).toHaveAccessibleDescription(
+      'Hérité de Safran SA',
+    )
     expect(
       within(tags as HTMLElement).getByRole('button', { name: 'Voir le tag automatique' }),
     ).toBeInTheDocument()

@@ -41,7 +41,7 @@ const aContact = (id: string, firstName: string, lastName: string, jobTitle: str
   contactDetails: { email: null, phoneNumber: null, links: [] },
   masked: false,
   organizations: [],
-  tags: [],
+  tags: { own: [], inherited: [], automatic: [] },
   contact: { href: `/api/contacts/${id}`, method: 'GET' },
 })
 

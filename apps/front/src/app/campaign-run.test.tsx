@@ -77,7 +77,7 @@ const aContact = (id: string, firstName: string, lastName: string, phoneNumber: 
       organization: { href: '/api/organizations/0190a1c0-0000-7000-8000-0000000000aa', method: 'GET' },
     },
   ],
-  tags: ['#ESN', '#PHONE'],
+  tags: { own: ['#ESN'], inherited: [], automatic: ['#PHONE'] },
   contact: { href: `/api/contacts/${id}`, method: 'GET' },
 })
 

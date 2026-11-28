@@ -6,6 +6,7 @@ import { dataOf, nextSliceOf } from '@/shared/api/slices'
 export type Contact = components['schemas']['ContactResource']
 export type ContactInList = components['schemas']['ContactInListResource']
 export type OrganizationOfContact = components['schemas']['OrganizationOfContactResource']
+export type TagsOfContact = components['schemas']['TagsOfContactResource']
 
 /** The contacts that the search finds, slice by slice. "Load more" asks for the next slice. */
 export const contactSlicesQuery = (q: string) =>
