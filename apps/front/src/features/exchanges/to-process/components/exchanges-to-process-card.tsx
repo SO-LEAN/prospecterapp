@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { cn } from '@/shared/lib/utils'
+import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ExchangeDialog } from '../../calendar/components/exchange-dialog'
 import type { StartWith } from '../../components/exchange-detail'
@@ -15,6 +16,7 @@ import {
   exchangesToProcessQuery,
   type ToDoToProcess,
 } from '../queries'
+import { type QueueLine, queueOf } from '../queue'
 
 type Opened = { item: ExchangeToProcess; startWith?: StartWith }
 
@@ -28,53 +30,65 @@ type Props = {
   /** Who a contact is, a short version of their card, in the opened exchange. The page that composes the contacts gives it. */
   contactSummary: (contactId: string) => ReactNode
   toDoLine: ToDoLineOf
-  /** The contacts I hold to attach. The page that composes them gives them (ADR 0146). */
-  contactsToAttach?: (contacts: ContactsToAttach) => ReactNode
+  /** A contact I hold to attach, on its line. The page that composes the contacts to attach gives it (ADR 0146). */
+  contactToAttachLine: (contact: ContactsToAttach[number]) => ReactNode
 }
 
 /**
- * On the dashboard, while there are any: the exchanges I planned whose end has passed and that I have not handled
- * yet, my to-dos due today and the late ones, and the contacts I hold to attach. I mark each exchange done from its
- * report, or missed or cancelled at once, which its toast can take back. I can also move it. I tick each to-do off in
- * place. An exchange's dialog outlives the card, so I can plan what follows its report once the last exchange is
- * done.
+ * On « Aujourd’hui », while there is anything, one queue of what I have to process: the exchanges I planned whose end
+ * has passed and that I have not handled yet, my to-dos due today and the late ones, then the contacts I hold to
+ * attach. I mark each exchange done from its report, or missed or cancelled at once, which its toast can take back. I
+ * can also move it. I tick each to-do off in place. An exchange's dialog outlives the card, so I can plan what follows
+ * its report once the last exchange is done.
  */
-export function ExchangesToProcessCard({ contactSummary, toDoLine, contactsToAttach }: Props) {
+export function ExchangesToProcessCard({ contactSummary, toDoLine, contactToAttachLine }: Props) {
   const { t } = useTranslation()
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
   const [opened, setOpened] = useState<Opened | null>(null)
   const leaving = useLeavingLines()
   const processed = useEverythingProcessedTold(countOf(toProcess) === 0)
+  const queue = queueOf(toProcess)
+  const left = queue.filter((line) => !leaving.has(line.key)).length
 
   const open = (item: ExchangeToProcess, startWith?: StartWith) => {
     processed.started()
     setOpened({ item, startWith })
   }
 
+  const lineOf = (line: QueueLine) => {
+    if (line.kind === 'toDo') return <li key={line.key}>{toDoLine(line.toDo, processed.started)}</li>
+    if (line.kind === 'contactToAttach') return <li key={line.key}>{contactToAttachLine(line.contact)}</li>
+    return (
+      <ExchangeToProcessLine
+        key={line.key}
+        item={line.item}
+        leaving={leaving.has(line.key)}
+        onOpen={(startWith) => open(line.item, startWith)}
+        onLeave={() => {
+          processed.started()
+          return leaving.add(line.key)
+        }}
+      />
+    )
+  }
+
   return (
     <>
-      {countOf(toProcess) > 0 && (
+      {queue.length > 0 && (
         <Card className="border-warning">
           <CardHeader>
-            <CardTitle>{t('toProcess.title')}</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              {t('toProcess.title')}
+              <Badge className="bg-warning px-1.5 text-foreground tabular-nums">
+                <span aria-hidden>{left}</span>
+                <span className="sr-only">{t('toProcess.count', { count: left })}</span>
+              </Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2 empty:hidden">
-              {toProcess.items.map((item) => (
-                <ExchangeToProcessLine
-                  key={item.exchange.id}
-                  item={item}
-                  leaving={leaving.has(item.exchange.id)}
-                  onOpen={(startWith) => open(item, startWith)}
-                  onLeave={() => {
-                    processed.started()
-                    return leaving.add(item.exchange.id)
-                  }}
-                />
-              ))}
+            <ul aria-label={t('toProcess.title')} className="space-y-2">
+              {queue.map(lineOf)}
             </ul>
-            <ToDosToProcess toDos={toProcess.toDos} toDoLine={toDoLine} onTickedOff={processed.started} />
-            {toProcess.contactsToAttach.length > 0 && contactsToAttach?.(toProcess.contactsToAttach)}
           </CardContent>
         </Card>
       )}
@@ -85,25 +99,6 @@ export function ExchangesToProcessCard({ contactSummary, toDoLine, contactsToAtt
         contactSummary={contactSummary}
       />
     </>
-  )
-}
-
-/** My to-dos due today and the late ones, the most overdue first. */
-type ToDosProps = { toDos: ToDoToProcess[]; toDoLine: ToDoLineOf; onTickedOff: () => void }
-
-function ToDosToProcess({ toDos, toDoLine, onTickedOff }: ToDosProps) {
-  const { t } = useTranslation()
-
-  if (toDos.length === 0) return null
-  return (
-    <section aria-label={t('toProcess.toDos')} className="mt-3 space-y-2">
-      <h3 className="font-medium text-muted-foreground text-sm">{t('toProcess.toDos')}</h3>
-      <ul className="space-y-2">
-        {toDos.map((toDo) => (
-          <li key={toDo.toDo.id}>{toDoLine(toDo, onTickedOff)}</li>
-        ))}
-      </ul>
-    </section>
   )
 }
 

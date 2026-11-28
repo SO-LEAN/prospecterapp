@@ -183,13 +183,11 @@ export const fr = {
     allDone: 'Tout est à jour 🎉',
     count_one: '{{count}} élément à traiter',
     count_other: '{{count}} éléments à traiter',
-    toDos: 'Actions à faire',
     forToday: 'Pour aujourd’hui',
     overdue_one: 'En retard d’un jour',
     overdue_other: 'En retard de {{count}} jours',
   },
   toAttach: {
-    title: 'Contacts à rattacher',
     erasedIn_one: 'Effacé dans {{count}} jour',
     erasedIn_other: 'Effacé dans {{count}} jours',
     daysLeft_one: '{{count}} jour',
