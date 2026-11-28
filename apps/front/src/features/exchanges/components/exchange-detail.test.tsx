@@ -180,6 +180,14 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.queryByText(/^Noté le/)).not.toBeInTheDocument()
   })
 
+  it('shows its type tile and its markers, as its line does', async () => {
+    await renderTheDetail(anExchange({ channel: 'email', importedFrom: 'google', bookedByLink: true }))
+
+    expect(screen.getByRole('img', { name: 'E-mail, entrant' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Importé de Gmail' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Réservé par lien' })).toBeInTheDocument()
+  })
+
   it('badges an exchange an AI noted, its member its author', async () => {
     await renderTheDetail(anExchange({ createdByAnAI: true }))
 

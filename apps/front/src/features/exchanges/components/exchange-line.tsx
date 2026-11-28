@@ -16,10 +16,8 @@ import { useTranslation } from 'react-i18next'
 import { formatMoment, formatUpcoming } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
-import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
-import { ExchangeMarkers, ToAttachMarker } from '@/shared/ui/event/markers'
+import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
-import { GmailLogo } from '@/shared/ui/gmail-logo'
 import { directionWordsOf, type Exchange, type Interlocutor } from '../queries'
 import { CampaignOfTheLine } from './campaign-of-the-exchange'
 import { ExchangeText, PersonalDataWarning } from './exchange-text'
@@ -126,7 +124,13 @@ function titleOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t
 }
 
 /** The line's campaign shows apart, as a link to the campaign when the API gives it. */
-const withoutItsCampaign = (exchange: Exchange) => ({ ...exchange, campaign: null })
+const withoutItsCampaign = <Line extends Marked>(exchange: Line) => ({ ...exchange, campaign: null })
+
+/** The detail shows its campaign below its title, and its AI badge beside it, with a name for screen readers. */
+const withoutWhatTheDetailShowsApart = (exchange: Marked) => ({
+  ...withoutItsCampaign(exchange),
+  createdByAnAI: false,
+})
 
 type TitleProps = {
   id: string
@@ -187,9 +191,10 @@ const nameOf = (interlocutor: Interlocutor, t: TFunction) =>
   (interlocutor.presence === 'forgotten' ? null : interlocutor.name) ?? t('exchanges.unknownPerson')
 
 /**
- * Who communicated, when known, with a link to their card when given. Then the exchange's channel and direction, or
- * what became of it (missed, or cancelled and struck through, with who cancelled it when known), and when. Then the
- * content given as its children. A planned exchange shows how soon it comes and how long it lasts.
+ * Who communicated, when known, with a link to their card when given. Then the exchange's type tile, its channel and
+ * direction, or what became of it (missed, or cancelled and struck through, with who cancelled it when known), its
+ * markers, and when. Then the content given as its children. A planned exchange shows how soon it comes and how long
+ * it lasts. Its campaign shows apart, below it.
  */
 export function ExchangeSummary({
   exchange,
@@ -197,23 +202,19 @@ export function ExchangeSummary({
   linkedToTheCard = false,
   children,
 }: {
-  exchange: Summarized
+  exchange: Summarized & Marked
   interlocutor?: Interlocutor
   linkedToTheCard?: boolean
   children?: ReactNode
 }) {
   const { t } = useTranslation()
-  const ChannelIcon = CHANNEL_ICONS[exchange.channel]
   const planned = exchange.status === 'planned'
   const cancelled = exchange.status === 'cancelled'
   const StatusIcon = iconOf(exchange)
 
   return (
     <div className="flex items-start gap-3">
-      <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-        <ChannelIcon aria-hidden className="size-4" />
-        {exchange.importedFrom === 'google' && <ImportedFromGmail />}
-      </span>
+      <TypeTile channel={exchange.channel} direction={exchange.direction} />
       <div className="min-w-0 flex-1">
         {interlocutor && <InterlocutorName interlocutor={interlocutor} linkedToTheCard={linkedToTheCard} />}
         <p
@@ -229,8 +230,8 @@ export function ExchangeSummary({
               exchange.status === 'missed' ? 'size-4 text-destructive' : 'size-4 text-muted-foreground'
             }
           />
-          <ToAttachMarker exchange={exchange} />
           {exchange.createdByAnAI && <CreatedByAnAIBadge />}
+          <ExchangeMarkers exchange={withoutWhatTheDetailShowsApart(exchange)} />
         </p>
         {exchange.canceller && (
           <p className="text-muted-foreground text-xs">{t(`exchanges.cancelledBy.${exchange.canceller}`)}</p>
@@ -315,21 +316,6 @@ function CardLink({ interlocutor, className, children }: CardLinkProps) {
     >
       {children}
     </Link>
-  )
-}
-
-/** The Gmail mark on the channel of an exchange imported from Gmail. A hover and a screen reader say it. */
-function ImportedFromGmail() {
-  const { t } = useTranslation()
-
-  return (
-    <span
-      title={t('exchanges.importedFromGmail')}
-      className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-background ring-1 ring-border"
-    >
-      <GmailLogo className="size-2.5" />
-      <span className="sr-only">{t('exchanges.importedFromGmail')}</span>
-    </span>
   )
 }
 
