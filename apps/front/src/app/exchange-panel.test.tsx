@@ -301,6 +301,28 @@ describe('the exchange’s panel', () => {
     )
   })
 
+  it('leads to the contact’s card over an organization’s card', async () => {
+    theApiAnswers({ [`/api/organizations/${ACME}`]: acme })
+    await renderTheSpaAt(`/organizations/${ACME}?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+      'href',
+      `/contacts/${ADA}`,
+    )
+  })
+
+  it('leads to the organization’s card over a contact’s card', async () => {
+    theApiAnswers({ [`/api/exchanges/${VIDEO_CALL}`]: theVideoCallWithAcme })
+    await renderTheSpaAt(`/contacts/${ADA}?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+      'href',
+      `/organizations/${ACME}`,
+    )
+  })
+
   it('does not lead to the organization’s card over that card', async () => {
     theApiAnswers({
       [`/api/organizations/${ACME}`]: acme,
