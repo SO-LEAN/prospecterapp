@@ -625,6 +625,8 @@ describe('the ⌘K palette', () => {
 
     it.each([
       ['¬', 'KeyL', 'Noter un échange'],
+      ['π', 'KeyP', 'Planifier un échange'],
+      ['å', 'KeyA', 'Nouvelle action à faire'],
       ['æ', 'KeyQ', 'Nouvelle action à faire'],
     ])(
       'starts the gesture on macOS too, where Option composes « %s » on the key %s',
