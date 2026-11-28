@@ -20,6 +20,11 @@ final class Cart
         $this->events = [];
     }
 
+    public static function open(): self
+    {
+        return new self();
+    }
+
     public function add(string $item): void
     {
         $this->events[] = new ItemAdded();
