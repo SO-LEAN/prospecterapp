@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignDiscarded;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
@@ -59,6 +60,16 @@ final class CampaignTest extends TestCase
     public function testPreparingRecordsIt(): void
     {
         $this->assertEquals([new CampaignPrepared(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), $this->now())], $this->prepared()->releaseEvents());
+    }
+
+    public function testErasingACampaignRecordsItWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->releaseEvents();
+
+        $campaign->erase($this->later());
+
+        $this->assertEquals([new CampaignErased(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), $this->later())], $campaign->releaseEvents());
     }
 
     public function testAPreparedCampaignIsADraft(): void

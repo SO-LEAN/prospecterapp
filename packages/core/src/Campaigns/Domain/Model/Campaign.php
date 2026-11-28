@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
 use Prospecter\Core\Campaigns\Domain\Event\CampaignDiscarded;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
@@ -119,6 +120,14 @@ final class Campaign implements ReleasesEvents
     {
         $this->ensurePossible(CampaignIntent::DiscardCampaign);
         $this->recordThat(new CampaignDiscarded($this->accountId, $by, $this->id, $at));
+    }
+
+    /**
+     * The operations erase the campaign, whatever its status. The repository removes it next. No member does it.
+     */
+    public function erase(\DateTimeImmutable $at): void
+    {
+        $this->recordThat(new CampaignErased($this->accountId, $this->id, $at));
     }
 
     /**

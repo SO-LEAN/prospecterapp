@@ -1624,7 +1624,7 @@ final class Application
             new StopCampaignHandler($this->campaigns, $this->campaigners, $this->events),
             new SetDailyCapHandler($this->campaigns, $this->campaigners, $this->events),
             new DismissRecipientHandler($this->campaigns, $this->campaigners, $this->events),
-            new EraseCampaignHandler($this->campaigns, new AccountsTaggedAccounts($this->listAccountsService)),
+            new EraseCampaignHandler($this->campaigns, new AccountsTaggedAccounts($this->listAccountsService), $this->events),
             new SetWeeklyWindowsHandler($this->hostedPages, $this->bookingPages, $this->events),
             new AddInactivePeriodHandler($this->hostedPages, $this->bookingPages, $this->events),
             new RemoveInactivePeriodHandler($this->bookingPages, $this->events),

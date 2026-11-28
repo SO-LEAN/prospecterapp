@@ -750,7 +750,7 @@ final class CampaignContext implements Context
     public function theOperationsEraseTheCampaign(string $name): void
     {
         $this->current = $name;
-        $this->application->dispatch(new EraseCampaign($this->currentId()));
+        $this->application->dispatch(new EraseCampaign($this->currentId(), $this->application->now()));
     }
 
     #[Then('/^elle est démarrée le (?<moment>.+)$/')]

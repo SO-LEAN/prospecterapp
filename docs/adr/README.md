@@ -232,3 +232,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0228](0228-the-event-storming-shows-the-aggregates-a-factory-creates-or-a-repository-removes.md) | The event storming shows the aggregates a factory creates or a repository removes | architecture | Accepted | 2026-11-28 |
 | [0229](0229-the-event-storming-draws-no-translator.md) | The event storming draws no translator: its two events become one published post-it | architecture | Accepted | 2026-11-28 |
 | [0230](0230-the-event-storming-folds-the-ports-that-only-identify-the-actor-into-the-actor.md) | The event storming folds the ports that only identify the actor into the actor | architecture | Accepted | 2026-11-28 |
+| [0231](0231-a-domain-event-names-a-member-only-when-a-member-did-it.md) | A domain event names a member only when a member did it | architecture | Accepted | 2026-11-29 |
