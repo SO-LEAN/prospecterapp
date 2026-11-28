@@ -381,6 +381,12 @@ export const fr = {
       contactDetails: 'Coordonnées',
       organizations: 'Organisations',
     },
+    preview: {
+      label: 'Aperçu {{name, de}}',
+      close: 'Fermer l’aperçu',
+      open: 'Ouvrir la fiche',
+      linkedIn: 'Profil LinkedIn',
+    },
     forget: {
       action: 'Effacer la fiche',
       title: 'Effacer la fiche {{name, de}} ?',
