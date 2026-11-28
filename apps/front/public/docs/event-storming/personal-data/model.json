@@ -23,7 +23,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_PROSPECTOR",
@@ -39,7 +40,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_USER",
@@ -55,7 +57,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:mcp",
@@ -71,7 +74,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\PersonalData\\Domain\\Model\\Person",
@@ -87,7 +91,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Contact\\CollectContact\\CollectContact",
@@ -105,7 +110,8 @@
             "readBy": [],
             "rights": [
                 "Personal data managers only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Contact\\CompleteContact\\CompleteContact",
@@ -124,7 +130,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Contact\\ForgetContactLeftUnattached\\ForgetContactLeftUnattached",
@@ -143,7 +150,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Contact\\ForgetContact\\ForgetContact",
@@ -162,7 +170,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Contact\\ForgetContactsLeftWithoutOrganization\\ForgetContactsLeftWithoutOrganization",
@@ -181,7 +190,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Duplicate\\DismissPossibleDuplicate\\DismissPossibleDuplicate",
@@ -200,7 +210,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Duplicate\\DismissSuspicionInReturn\\DismissSuspicionInReturn",
@@ -216,7 +227,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Duplicate\\LiftSuspicionInReturn\\LiftSuspicionInReturn",
@@ -232,7 +244,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Duplicate\\SuspectDuplicateInReturn\\SuspectDuplicateInReturn",
@@ -248,7 +261,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Identification\\IdentifyBooker\\IdentifyBooker",
@@ -266,7 +280,8 @@
             "readBy": [],
             "rights": [
                 "Personal data managers only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Person\\ChangeCivility\\ChangeCivility",
@@ -285,7 +300,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Person\\ChangeJobTitle\\ChangeJobTitle",
@@ -304,7 +320,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Person\\ChangePersonContactDetails\\ChangePersonContactDetails",
@@ -323,7 +340,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Person\\ChangePersonPicture\\ChangePersonPicture",
@@ -342,7 +360,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Person\\RenamePerson\\RenamePerson",
@@ -361,7 +380,8 @@
             "rights": [
                 "Personal data managers only",
                 "The person or a personal data manager only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Profile\\CollectTheFounderProfile\\CollectTheFounderProfile",
@@ -377,7 +397,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\PersonalData\\Application\\Profile\\CollectTheMemberProfile\\CollectTheMemberProfile",
@@ -393,7 +414,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
@@ -409,7 +431,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\MemberRegistered",
@@ -425,7 +448,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Contract\\Event\\SlotBooked",
@@ -441,7 +465,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\BookerIdentified",
@@ -457,7 +482,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactCollected",
@@ -473,7 +499,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactFactsChanged",
@@ -489,7 +516,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -505,7 +533,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\BookerIdentified",
@@ -521,7 +550,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\ContactCollected",
@@ -537,7 +567,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\ContactCompleted",
@@ -553,7 +584,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\ContactForgotten",
@@ -569,7 +601,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\DuplicateSuspected",
@@ -585,7 +618,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\DuplicateSuspicionDismissed",
@@ -601,7 +635,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\DuplicateSuspicionLifted",
@@ -617,7 +652,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\JobTitleChanged",
@@ -633,7 +669,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\PersonContactDetailsChanged",
@@ -649,7 +686,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\PersonEvent",
@@ -665,7 +703,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\PersonPictureChanged",
@@ -681,7 +720,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\PersonRenamed",
@@ -697,7 +737,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\TitleChanged",
@@ -713,7 +754,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
@@ -729,7 +771,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
@@ -745,7 +788,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\PersonalData\\Domain\\Port\\Bookers",
@@ -769,7 +813,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\PersonalData\\Domain\\Port\\OrganizationsOfContacts",
@@ -793,7 +838,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\PersonalData\\Domain\\Port\\ProspectedOrganizations",
@@ -817,7 +863,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\PersonalData\\Domain\\Port\\Readers",
@@ -841,7 +888,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": true
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetRecipientOfForgottenContactPolicy",
@@ -857,7 +905,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetTagsOfForgottenContactPolicy",
@@ -873,7 +922,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordFactsPolicy",
@@ -889,7 +939,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\UnnameForgottenContactPolicy",
@@ -905,7 +956,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Contact\\PublishContactCollected\\PublishContactCollectedHandler",
@@ -921,7 +973,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Contact\\PublishContactForgotten\\PublishContactForgottenHandler",
@@ -937,7 +990,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Facts\\PublishContactFacts\\PublishContactFactsHandler",
@@ -953,7 +1007,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Identification\\PublishBookerIdentified\\PublishBookerIdentifiedHandler",
@@ -969,7 +1024,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheFounderProfilePolicy",
@@ -985,7 +1041,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheMemberProfilePolicy",
@@ -1001,7 +1058,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\DismissSuspicionInReturnPolicy",
@@ -1017,7 +1075,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftUnattachedPolicy",
@@ -1033,7 +1092,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactsLeftWithoutOrganizationPolicy",
@@ -1049,7 +1109,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\IdentifyBookerPolicy",
@@ -1065,7 +1126,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\LiftSuspicionInReturnPolicy",
@@ -1081,7 +1143,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\SuspectDuplicateInReturnPolicy",
@@ -1097,7 +1160,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachCollectedContactPolicy",
@@ -1113,7 +1177,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DetachForgottenContactPolicy",
@@ -1129,7 +1194,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDosOfForgottenContactPolicy",
@@ -1145,7 +1211,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetFingerprintsOfForgottenContactPolicy",
@@ -1161,7 +1228,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfForgottenContactPolicy",
@@ -1177,7 +1245,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\PlanBookedAppointmentPolicy",
@@ -1193,7 +1262,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
@@ -1209,7 +1279,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Contact\\CompareWithContact\\CompareWithContact",
@@ -1225,7 +1296,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Contact\\SearchContacts\\SearchContacts",
@@ -1241,7 +1313,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Identification\\IdentifyPersonsAndOrganizations\\IdentifyPersonsAndOrganizations",
@@ -1257,7 +1330,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Identification\\IdentifyPersons\\IdentifyPersons",
@@ -1273,7 +1347,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Identification\\RecognizeCallingContact\\RecognizeCallingContact",
@@ -1289,7 +1364,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Person\\ConsultPerson\\ConsultPerson",
@@ -1305,7 +1381,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Application\\Person\\ConsultPersons\\ConsultPersons",
@@ -1321,7 +1398,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Contract\\Service\\ListContactFacts\\ListContactFacts",
@@ -1348,7 +1426,8 @@
                     "label": "Personal data facts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Contract\\Service\\NameContacts\\NameContacts",
@@ -1375,7 +1454,8 @@
                     "label": "Contact names"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Contract\\Service\\PresentMembers\\PresentMembers",
@@ -1402,7 +1482,8 @@
                     "label": "Member first names"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Contract\\Service\\WhichAreContacts\\WhichAreContacts",
@@ -1429,7 +1510,8 @@
                     "label": "Known contacts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Contract\\Service\\WhichContactsHaveTheseEmails\\WhichContactsHaveTheseEmails",
@@ -1451,7 +1533,8 @@
                     "label": "Contact correspondents"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\PersonalData\\Contract\\Service\\WhichEmailsHaveTheseContacts\\WhichEmailsHaveTheseContacts",
@@ -1478,7 +1561,8 @@
                     "label": "Contact addresses"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         }
     ],
     "links": [

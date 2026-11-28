@@ -20,7 +20,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_PROSPECTOR",
@@ -36,7 +37,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_USER",
@@ -52,7 +54,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:mcp",
@@ -68,7 +71,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:operator",
@@ -84,7 +88,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
@@ -100,7 +105,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
@@ -116,7 +122,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Account\\ChangeMyOrganizationLogo\\ChangeMyOrganizationLogo",
@@ -132,7 +139,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Account\\OpenAccount\\OpenAccount",
@@ -148,7 +156,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Account\\RelocateMyOrganization\\RelocateMyOrganization",
@@ -164,7 +173,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Account\\ReviseMyOrganizationIdentity\\ReviseMyOrganizationIdentity",
@@ -180,7 +190,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Member\\RegisterAMember\\RegisterAMember",
@@ -198,7 +209,8 @@
             "readBy": [],
             "rights": [
                 "Administrators only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Member\\RegisterTheFounder\\RegisterTheFounder",
@@ -214,7 +226,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Accounts\\Application\\Reminders\\ChangeMyReminders\\ChangeMyReminders",
@@ -230,7 +243,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
@@ -246,7 +260,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\MemberRegistered",
@@ -262,7 +277,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountIdentityRevised",
@@ -278,7 +294,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountLogoChanged",
@@ -294,7 +311,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountOpened",
@@ -310,7 +328,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountRelocated",
@@ -326,7 +345,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\MemberRegistered",
@@ -342,7 +362,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\RemindersChanged",
@@ -358,7 +379,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Accounts\\Application\\Account\\PublishAccountOpened\\PublishAccountOpenedHandler",
@@ -374,7 +396,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Accounts\\Application\\Member\\PublishMemberRegistered\\PublishMemberRegisteredHandler",
@@ -390,7 +413,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
@@ -406,7 +430,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheFounderProfilePolicy",
@@ -422,7 +447,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheMemberProfilePolicy",
@@ -438,7 +464,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Accounts\\Application\\Account\\ConsultMyAccount\\ConsultMyAccount",
@@ -454,7 +481,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Accounts\\Application\\Reminders\\ConsultMyReminders\\ConsultMyReminders",
@@ -470,7 +498,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Accounts\\Contract\\Service\\ConsultMembers\\ConsultMembers",
@@ -527,7 +556,8 @@
                     "label": "Source accounts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Accounts\\Contract\\Service\\ListAccounts\\ListAccounts",
@@ -554,7 +584,8 @@
                     "label": "Source accounts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         }
     ],
     "links": [

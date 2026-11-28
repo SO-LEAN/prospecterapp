@@ -20,7 +20,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_PROSPECTOR",
@@ -36,7 +37,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:mcp",
@@ -52,7 +54,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:operator",
@@ -68,7 +71,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
@@ -84,7 +88,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
@@ -100,7 +105,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\DiscardCampaign\\DiscardCampaign",
@@ -116,7 +122,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\EraseCampaign\\EraseCampaign",
@@ -132,7 +139,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\FreezeCampaign\\FreezeCampaign",
@@ -148,7 +156,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\PrepareCampaign\\PrepareCampaign",
@@ -164,7 +173,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\ReviseCampaign\\ReviseCampaign",
@@ -180,7 +190,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\SetDailyCap\\SetDailyCap",
@@ -196,7 +207,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\StartCampaign\\StartCampaign",
@@ -212,7 +224,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\StopCampaign\\StopCampaign",
@@ -228,7 +241,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\AddRecipient\\AddRecipient",
@@ -244,7 +258,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\AddRecipientsByTags\\AddRecipientsByTags",
@@ -260,7 +275,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\DismissRecipient\\DismissRecipient",
@@ -276,7 +292,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\ForgetRecipientOfForgottenContact\\ForgetRecipientOfForgottenContact",
@@ -292,7 +309,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\ProcessRecipientOfCampaignExchange\\ProcessRecipientOfCampaignExchange",
@@ -308,7 +326,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\RemoveRecipient\\RemoveRecipient",
@@ -324,7 +343,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\ReopenRecipientOfErasedExchange\\ReopenRecipientOfErasedExchange",
@@ -340,7 +360,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ForgetTagsOfForgottenContact\\ForgetTagsOfForgottenContact",
@@ -356,7 +377,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ForgetTagsOfUnprospectedOrganization\\ForgetTagsOfUnprospectedOrganization",
@@ -372,7 +394,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\PutTags\\PutTags",
@@ -388,7 +411,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RebuildTags\\RebuildTags",
@@ -404,7 +428,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RecordContactFacts\\RecordContactFacts",
@@ -420,7 +445,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RecordOrganizationFacts\\RecordOrganizationFacts",
@@ -436,7 +462,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\TakeOffTag\\TakeOffTag",
@@ -452,7 +479,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignDiscarded",
@@ -468,7 +496,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignFrozen",
@@ -484,7 +513,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignPrepared",
@@ -500,7 +530,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
@@ -516,7 +547,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRevised",
@@ -532,7 +564,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignStarted",
@@ -548,7 +581,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignStopped",
@@ -564,7 +598,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsChanged",
@@ -580,7 +615,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\DailyCapSet",
@@ -596,7 +632,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTagsChanged",
@@ -612,7 +649,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientDismissed",
@@ -628,7 +666,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactFactsChanged",
@@ -644,7 +683,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -660,7 +700,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -676,7 +717,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
@@ -692,7 +734,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\AddresseeNames",
@@ -716,7 +759,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\AddresseeOrganizations",
@@ -740,7 +784,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\CampaignExchanges",
@@ -764,7 +809,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\Campaigners",
@@ -788,7 +834,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": true
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\ContactsReach",
@@ -812,7 +859,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\OrganizationsAndTheirContacts",
@@ -836,7 +884,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggableContacts",
@@ -860,7 +909,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggableOrganizations",
@@ -884,7 +934,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggedAccounts",
@@ -908,7 +959,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\Taggers",
@@ -932,7 +984,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetRecipientOfForgottenContactPolicy",
@@ -948,7 +1001,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetTagsOfForgottenContactPolicy",
@@ -964,7 +1018,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetTagsOfUnprospectedOrganizationPolicy",
@@ -980,7 +1035,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ProcessRecipientOfCampaignExchangePolicy",
@@ -996,7 +1052,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordFactsPolicy",
@@ -1012,7 +1069,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ReopenRecipientOfErasedExchangePolicy",
@@ -1028,7 +1086,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Campaign\\ConsultCampaign\\ConsultCampaign",
@@ -1044,7 +1103,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Campaign\\ListCampaigns\\ListCampaigns",
@@ -1060,7 +1120,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Campaign\\RenderCampaignMessage\\RenderCampaignMessage",
@@ -1076,7 +1137,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Recipient\\ListCampaignRecipients\\ListCampaignRecipients",
@@ -1092,7 +1154,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Recipient\\NextRecipient\\NextRecipient",
@@ -1108,7 +1171,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultContactTags\\ConsultContactTags",
@@ -1124,7 +1188,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultOrganizationTags\\ConsultOrganizationTags",
@@ -1140,7 +1205,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultSuggestedTags\\ConsultSuggestedTags",
@@ -1156,7 +1222,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\SearchContactsByTags\\SearchContactsByTags",
@@ -1172,7 +1239,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Contract\\Service\\NameCampaigns\\NameCampaigns",
@@ -1194,7 +1262,8 @@
                     "label": "Campaign names"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Contract\\Service\\WhichRecipientsArePending\\WhichRecipientsArePending",
@@ -1216,7 +1285,8 @@
                     "label": "Campaign recipients"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         }
     ],
     "links": [

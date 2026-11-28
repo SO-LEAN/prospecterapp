@@ -20,7 +20,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:mcp",
@@ -36,7 +37,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:public",
@@ -52,7 +54,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -68,7 +71,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange",
@@ -84,7 +88,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\AddInactivePeriod\\AddInactivePeriod",
@@ -100,7 +105,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\ChangeBookingLink\\ChangeBookingLink",
@@ -116,7 +122,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\CloseBooking\\CloseBooking",
@@ -132,7 +139,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OfferChannels\\OfferChannels",
@@ -148,7 +156,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking",
@@ -164,7 +173,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\RemoveInactivePeriod\\RemoveInactivePeriod",
@@ -180,7 +190,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\SetWeeklyWindows\\SetWeeklyWindows",
@@ -196,7 +207,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Booking\\Application\\PublicLink\\BookSlot\\BookSlot",
@@ -212,7 +224,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Contract\\Event\\SlotBooked",
@@ -228,7 +241,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingClosed",
@@ -244,7 +258,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingLinkChanged",
@@ -260,7 +275,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingOpened",
@@ -276,7 +292,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\ChannelsOffered",
@@ -292,7 +309,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\InactivePeriodAdded",
@@ -308,7 +326,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\InactivePeriodRemoved",
@@ -324,7 +343,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\SlotBooked",
@@ -340,7 +360,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\WindowsSet",
@@ -356,7 +377,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -372,7 +394,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Booking\\Domain\\Port\\ConnectedCalendars",
@@ -396,7 +419,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Booking\\Domain\\Port\\HostAgendas",
@@ -420,7 +444,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Booking\\Domain\\Port\\HostPresentations",
@@ -444,7 +469,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Booking\\Domain\\Port\\Hosts",
@@ -468,7 +494,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": true
         },
         {
             "id": "policy:Prospecter\\Core\\Booking\\Application\\Appointment\\PublishSlotBooked\\PublishSlotBookedHandler",
@@ -484,7 +511,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Booking\\Application\\Policy\\ForgetAppointmentOfErasedExchangePolicy",
@@ -500,7 +528,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\IdentifyBookerPolicy",
@@ -516,7 +545,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -532,7 +562,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage",
@@ -548,7 +579,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Booking\\Contract\\Service\\ConsultAppointments\\ConsultAppointments",
@@ -575,7 +607,8 @@
                     "label": "Booked appointments"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         }
     ],
     "links": [

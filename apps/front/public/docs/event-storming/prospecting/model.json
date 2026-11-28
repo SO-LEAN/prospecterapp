@@ -27,7 +27,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_PROSPECTOR",
@@ -43,7 +44,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:mcp",
@@ -59,7 +61,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:operator",
@@ -75,7 +78,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:schedule",
@@ -91,7 +95,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
@@ -107,7 +112,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -123,7 +129,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -139,7 +146,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -155,7 +163,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\AttachFile\\AttachFile",
@@ -173,7 +182,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\DiscardAttachmentsOfErasedExchange\\DiscardAttachmentsOfErasedExchange",
@@ -189,7 +199,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\DiscardRemovedAttachment\\DiscardRemovedAttachment",
@@ -205,7 +216,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\KeepImportedAttachment\\KeepImportedAttachment",
@@ -221,7 +233,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\RemoveAttachment\\RemoveAttachment",
@@ -239,7 +252,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AddContact\\AddContact",
@@ -255,7 +269,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AttachCollectedContact\\AttachCollectedContact",
@@ -271,7 +286,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AttachContactToAttach\\AttachContactToAttach",
@@ -287,7 +303,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\DetachForgottenContact\\DetachForgottenContact",
@@ -303,7 +320,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\EraseContactLeftUnattached\\EraseContactLeftUnattached",
@@ -319,7 +337,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\PushBackErasureOfContactToAttach\\PushBackErasureOfContactToAttach",
@@ -335,7 +354,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\RemoveContact\\RemoveContact",
@@ -351,7 +371,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\DismissPossibleDuplicate\\DismissPossibleDuplicate",
@@ -367,7 +388,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\DismissSuspicionInReturn\\DismissSuspicionInReturn",
@@ -383,7 +405,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\LiftSuspicionInReturn\\LiftSuspicionInReturn",
@@ -399,7 +422,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\SuspectDuplicateInReturn\\SuspectDuplicateInReturn",
@@ -415,7 +439,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CancelExchange\\CancelExchange",
@@ -433,7 +458,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchangeText\\CorrectExchangeText",
@@ -451,7 +477,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchangeVenue\\CorrectExchangeVenue",
@@ -469,7 +496,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchange\\CorrectExchange",
@@ -487,7 +515,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\EraseExchangeLeftWithoutOrganization\\EraseExchangeLeftWithoutOrganization",
@@ -505,7 +534,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\EraseExchange\\EraseExchange",
@@ -523,7 +553,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\EraseExchangesOfContactLeftUnattached\\EraseExchangesOfContactLeftUnattached",
@@ -541,7 +572,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetFingerprintsOfForgottenContact\\ForgetFingerprintsOfForgottenContact",
@@ -557,7 +589,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepCreatedVideoCallLink\\KeepCreatedVideoCallLink",
@@ -573,7 +606,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepExchangesOfAttachedContact\\KeepExchangesOfAttachedContact",
@@ -589,7 +623,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepExchangesOfForgottenContact\\KeepExchangesOfForgottenContact",
@@ -605,7 +640,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\MarkExchangeDone\\MarkExchangeDone",
@@ -623,7 +659,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\MarkExchangeMissed\\MarkExchangeMissed",
@@ -641,7 +678,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\MoveExchange\\MoveExchange",
@@ -659,7 +697,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteCampaignExchange\\NoteCampaignExchange",
@@ -675,7 +714,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteExchange\\NoteExchange",
@@ -691,7 +731,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteImportedEmail\\NoteImportedEmail",
@@ -709,7 +750,8 @@
             "readBy": [],
             "rights": [
                 "Not the holder"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteOrganizationExchange\\NoteOrganizationExchange",
@@ -725,7 +767,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanBookedAppointment\\PlanBookedAppointment",
@@ -741,7 +784,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanExchange\\PlanExchange",
@@ -757,7 +801,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanOrganizationExchange\\PlanOrganizationExchange",
@@ -773,7 +818,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\StopKeepingExchanges\\StopKeepingExchanges",
@@ -789,7 +835,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\AttachToHolding\\AttachToHolding",
@@ -805,7 +852,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ChangeContactDetails\\ChangeContactDetails",
@@ -821,7 +869,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ChangeLogo\\ChangeLogo",
@@ -837,7 +886,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\CompleteOrganization\\CompleteOrganization",
@@ -853,7 +903,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\DetachFromHolding\\DetachFromHolding",
@@ -869,7 +920,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\DiscardRemovedLogo\\DiscardRemovedLogo",
@@ -885,7 +937,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\LocateAgain\\LocateAgain",
@@ -901,7 +954,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\Relocate\\Relocate",
@@ -917,7 +971,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\RemoveLogo\\RemoveLogo",
@@ -933,7 +988,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ReviseLegalIdentity\\ReviseLegalIdentity",
@@ -949,7 +1005,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
@@ -965,7 +1022,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StopProspecting\\StopProspecting",
@@ -981,7 +1039,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\WriteObservations\\WriteObservations",
@@ -997,7 +1056,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\EraseToDoLeftWithoutOrganization\\EraseToDoLeftWithoutOrganization",
@@ -1013,7 +1073,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\EraseToDo\\EraseToDo",
@@ -1029,7 +1090,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\EraseToDosOfForgottenContact\\EraseToDosOfForgottenContact",
@@ -1045,7 +1107,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\KeepToDosOfAttachedContact\\KeepToDosOfAttachedContact",
@@ -1061,7 +1124,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\NoteOrganizationToDo\\NoteOrganizationToDo",
@@ -1077,7 +1141,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\NoteToDo\\NoteToDo",
@@ -1093,7 +1158,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ReviseToDo\\ReviseToDo",
@@ -1109,7 +1175,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\StopKeepingToDos\\StopKeepingToDos",
@@ -1125,7 +1192,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\TickOffToDo\\TickOffToDo",
@@ -1141,7 +1209,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\UntickToDo\\UntickToDo",
@@ -1157,7 +1226,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged",
@@ -1173,7 +1243,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
@@ -1189,7 +1260,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\BookerIdentified",
@@ -1205,7 +1277,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactCollected",
@@ -1221,7 +1294,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -1237,7 +1311,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
@@ -1253,7 +1328,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
@@ -1269,7 +1345,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -1285,7 +1362,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
@@ -1301,7 +1379,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachedToHolding",
@@ -1317,7 +1396,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachmentImported",
@@ -1333,7 +1413,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachmentRemoved",
@@ -1349,7 +1430,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded",
@@ -1365,7 +1447,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactDetailsChanged",
@@ -1381,7 +1464,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactLeftUnattached",
@@ -1397,7 +1481,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactRemoved",
@@ -1413,7 +1498,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactToAttachAttached",
@@ -1429,7 +1515,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactToAttachHandedOver",
@@ -1445,7 +1532,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactToAttachMet",
@@ -1461,7 +1549,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactToAttachMetAgain",
@@ -1477,7 +1566,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactsLeftWithoutOrganization",
@@ -1493,7 +1583,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DetachedFromHolding",
@@ -1509,7 +1600,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspected",
@@ -1525,7 +1617,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionDismissed",
@@ -1541,7 +1634,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionLifted",
@@ -1557,7 +1651,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCancelled",
@@ -1573,7 +1668,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeContactForgotten",
@@ -1589,7 +1685,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCorrected",
@@ -1605,7 +1702,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeErased",
@@ -1621,7 +1719,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeEvent",
@@ -1637,7 +1736,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeJoinedCampaign",
@@ -1653,7 +1753,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeKeptFor",
@@ -1669,7 +1770,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeLeftWithoutOrganization",
@@ -1685,7 +1787,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeMarkedDone",
@@ -1701,7 +1804,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeMarkedMissed",
@@ -1717,7 +1821,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeMoved",
@@ -1733,7 +1838,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeNoLongerKeptFor",
@@ -1749,7 +1855,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeNoted",
@@ -1765,7 +1872,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangePlanned",
@@ -1781,7 +1889,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeRedacted",
@@ -1797,7 +1906,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeTextCorrected",
@@ -1813,7 +1923,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeVenueCorrected",
@@ -1829,7 +1940,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\FileAttached",
@@ -1845,7 +1957,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\LegalIdentityRevised",
@@ -1861,7 +1974,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\LocatedAgain",
@@ -1877,7 +1991,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\LogoChanged",
@@ -1893,7 +2008,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\LogoRemoved",
@@ -1909,7 +2025,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ObservationsWritten",
@@ -1925,7 +2042,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\OrganizationCompleted",
@@ -1941,7 +2059,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\OrganizationEvent",
@@ -1957,7 +2076,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStarted",
@@ -1973,7 +2093,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStopped",
@@ -1989,7 +2110,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\Relocated",
@@ -2005,7 +2127,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoErased",
@@ -2021,7 +2144,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoKeptFor",
@@ -2037,7 +2161,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoLeftWithoutOrganization",
@@ -2053,7 +2178,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoNoLongerKeptFor",
@@ -2069,7 +2195,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoNoted",
@@ -2085,7 +2212,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoRevised",
@@ -2101,7 +2229,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoTickedOff",
@@ -2117,7 +2246,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoUnticked",
@@ -2133,7 +2263,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\VideoCallLinkReceived",
@@ -2149,7 +2280,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\BookedAppointments",
@@ -2173,7 +2305,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\CampaignNames",
@@ -2197,7 +2330,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\CampaignRecipients",
@@ -2221,7 +2355,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\EstablishmentDirectory",
@@ -2237,7 +2372,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\KnownContacts",
@@ -2261,7 +2397,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\Prospectors",
@@ -2285,7 +2422,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": true
         },
         {
             "id": "policy:Prospecter\\Core\\Booking\\Application\\Policy\\ForgetAppointmentOfErasedExchangePolicy",
@@ -2301,7 +2439,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ForgetTagsOfUnprospectedOrganizationPolicy",
@@ -2317,7 +2456,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ProcessRecipientOfCampaignExchangePolicy",
@@ -2333,7 +2473,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordFactsPolicy",
@@ -2349,7 +2490,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Campaigns\\Application\\Policy\\ReopenRecipientOfErasedExchangePolicy",
@@ -2365,7 +2507,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushExchangePolicy",
@@ -2381,7 +2524,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftUnattachedPolicy",
@@ -2397,7 +2541,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactsLeftWithoutOrganizationPolicy",
@@ -2413,7 +2558,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactLeftUnattached\\PublishContactLeftUnattachedHandler",
@@ -2429,7 +2575,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactsLeftWithoutOrganization\\PublishContactsLeftWithoutOrganizationHandler",
@@ -2445,7 +2592,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishExchangeFacts\\PublishExchangeFactsHandler",
@@ -2461,7 +2609,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishOrganizationFacts\\PublishOrganizationFactsHandler",
@@ -2477,7 +2626,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachCollectedContactPolicy",
@@ -2493,7 +2643,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachContactToAttachPolicy",
@@ -2509,7 +2660,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DetachForgottenContactPolicy",
@@ -2525,7 +2677,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardAttachmentsOfErasedExchangePolicy",
@@ -2541,7 +2694,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardRemovedAttachmentPolicy",
@@ -2557,7 +2711,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardRemovedLogoPolicy",
@@ -2573,7 +2728,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DismissSuspicionInReturnPolicy",
@@ -2589,7 +2745,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangeLeftWithoutOrganizationPolicy",
@@ -2605,7 +2762,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
@@ -2621,7 +2779,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoLeftWithoutOrganizationPolicy",
@@ -2637,7 +2796,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDosOfForgottenContactPolicy",
@@ -2653,7 +2813,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetFingerprintsOfForgottenContactPolicy",
@@ -2669,7 +2830,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepCreatedVideoCallLinkPolicy",
@@ -2685,7 +2847,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfAttachedContactPolicy",
@@ -2701,7 +2864,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfForgottenContactPolicy",
@@ -2717,7 +2881,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepImportedAttachmentPolicy",
@@ -2733,7 +2898,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepToDosOfAttachedContactPolicy",
@@ -2749,7 +2915,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\LiftSuspicionInReturnPolicy",
@@ -2765,7 +2932,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\NoteImportedEmailPolicy",
@@ -2781,7 +2949,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\PlanBookedAppointmentPolicy",
@@ -2797,7 +2966,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\PushBackErasureOfContactToAttachPolicy",
@@ -2813,7 +2983,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangesPolicy",
@@ -2829,7 +3000,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingToDosPolicy",
@@ -2845,7 +3017,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\SuspectDuplicateInReturnPolicy",
@@ -2861,7 +3034,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
@@ -2877,7 +3051,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -2893,7 +3068,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultMyDay\\ConsultMyDay",
@@ -2909,7 +3085,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultOverlappingExchanges\\ConsultOverlappingExchanges",
@@ -2925,7 +3102,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -2941,7 +3119,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Attachment\\DownloadAttachment\\DownloadAttachment",
@@ -2957,7 +3136,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ConsultContactToAttach\\ConsultContactToAttach",
@@ -2973,7 +3153,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ConsultOrganizationsOfContacts\\ConsultOrganizationsOfContacts",
@@ -2989,7 +3170,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ListOrganizationContacts\\ListOrganizationContacts",
@@ -3005,7 +3187,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ProposeOrganizationToAttach\\ProposeOrganizationToAttach",
@@ -3021,7 +3204,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -3037,7 +3221,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ProposeMeetingPlace\\ProposeMeetingPlace",
@@ -3053,7 +3238,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\SendingNoted\\SendingNoted",
@@ -3069,7 +3255,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Identification\\RecognizeCallingOrganization\\RecognizeCallingOrganization",
@@ -3085,7 +3272,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\CompareWithOrganization\\CompareWithOrganization",
@@ -3101,7 +3289,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -3117,7 +3306,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchEstablishments\\SearchEstablishments",
@@ -3133,7 +3323,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchProspectedOrganizations\\SearchProspectedOrganizations",
@@ -3149,7 +3340,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -3165,7 +3357,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -3181,7 +3374,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -3197,7 +3391,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimelineIntents\\ConsultTimelineIntents",
@@ -3213,7 +3408,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -3229,7 +3425,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -3245,7 +3442,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -3261,7 +3459,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -3277,7 +3476,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDo\\ConsultToDo",
@@ -3293,7 +3493,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -3309,7 +3510,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\ConsultHeldExchanges\\ConsultHeldExchanges",
@@ -3331,7 +3533,8 @@
                     "label": "Held exchanges"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\ConsultHeldExchanges\\ConsultPlannedExchanges",
@@ -3358,7 +3561,8 @@
                     "label": "Held exchanges"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\IdentifyOrganizations\\IdentifyOrganizations",
@@ -3380,7 +3584,8 @@
                     "label": "ProspectingOrganizationIdentifications"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\ListExchangeFacts\\ListExchangeFacts",
@@ -3402,7 +3607,8 @@
                     "label": "Prospecting facts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\ListOrganizationFacts\\ListOrganizationFacts",
@@ -3429,7 +3635,8 @@
                     "label": "Prospecting facts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\NameOrganizationsOfContacts\\NameOrganizationsOfContacts",
@@ -3451,7 +3658,8 @@
                     "label": "Addressee organizations"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\WhichAreProspected\\WhichAreProspected",
@@ -3478,7 +3686,8 @@
                     "label": "Prospected organizations"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\WhichContactsHaveExchangesOfCampaign\\WhichContactsHaveExchangesOfCampaign",
@@ -3500,7 +3709,8 @@
                     "label": "Campaign exchanges"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\WhichEmailsHaveTheseOrganizations\\WhichEmailsHaveTheseOrganizations",
@@ -3522,7 +3732,8 @@
                     "label": "Organization addresses"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\WhichOrganizationsHaveTheseEmails\\WhichOrganizationsHaveTheseEmails",
@@ -3544,7 +3755,8 @@
                     "label": "Organization correspondents"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\WhichOrganizationsNameTheseContacts\\WhichOrganizationsNameTheseContacts",
@@ -3566,7 +3778,8 @@
                     "label": "Organizations of contacts"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         }
     ],
     "links": [
