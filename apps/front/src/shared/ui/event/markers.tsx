@@ -9,10 +9,12 @@ import { type Sync, SyncMarker } from './sync-marker'
 
 type Exchange = components['schemas']['ExchangeResource']
 
+/** An exchange's detail does not say whether its contact waits to be attached. */
 export type Marked = Pick<
   Exchange,
-  'createdByAnAI' | 'importedFrom' | 'campaign' | 'bookedByLink' | 'contactToAttach' | 'toRedact'
->
+  'createdByAnAI' | 'importedFrom' | 'campaign' | 'bookedByLink' | 'toRedact'
+> &
+  Partial<Pick<Exchange, 'contactToAttach'>>
 
 const MARKER = 'shrink-0 px-1 py-0 font-normal text-[0.65rem]'
 
