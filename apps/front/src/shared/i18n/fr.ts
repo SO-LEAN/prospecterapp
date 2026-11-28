@@ -233,6 +233,7 @@ export const fr = {
       locality: 'Localité',
       flags: 'Signalements',
       gestures: { title: 'Gestes', note: 'Noter', plan: 'Planifier', toDo: 'Action' },
+      keys: { move: 'naviguer', open: 'ouvrir', note: 'noter', plan: 'planifier', toDo: 'action' },
     },
     possibleDuplicates: {
       of: 'Doublon possible de',
