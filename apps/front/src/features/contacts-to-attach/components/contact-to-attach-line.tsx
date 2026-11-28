@@ -16,42 +16,19 @@ const URGENCY_LOOKS: Record<Urgency, string> = {
 }
 
 /**
- * The contacts who wait for me to attach them, among what I have to process. The first to be erased comes first.
- * Each shows its name, its email, its last meeting and the days left before its erasure. The days turn orange a
- * week before and red the day before. With the right to manage personal data, I attach them from here (ADR 0146).
- * On a phone, the days sit above the attachment, so that the name and the date keep a line each.
+ * A contact who waits for me to attach them, as a line of what I have to process. It shows their name, their email,
+ * their last meeting and the days left before their erasure. The days turn orange a week before and red the day
+ * before. With the right to manage personal data, I attach them from here, in a dialog (ADR 0146). On a phone, the days
+ * sit above the attachment, so that the name and the date keep a line each.
  */
-export function ContactsToAttachSection({ contacts }: { contacts: ContactToAttach[] }) {
+export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
   const { t } = useTranslation()
-  const [attaching, setAttaching] = useState<ContactToAttach | null>(null)
-
-  if (contacts.length === 0) return null
-  return (
-    <section aria-label={t('toAttach.title')} className="mt-3 space-y-2">
-      <h3 className="font-medium text-muted-foreground text-sm">{t('toAttach.title')}</h3>
-      <ul className="space-y-2">
-        {contacts.map((contact) => (
-          <ContactToAttachLine key={contact.id} contact={contact} onAttach={() => setAttaching(contact)} />
-        ))}
-      </ul>
-      <AttachDialog
-        contactId={attaching?.id ?? ''}
-        name={attaching ? nameOf(attaching) : ''}
-        email={attaching?.email ?? null}
-        open={attaching !== null}
-        onClose={() => setAttaching(null)}
-      />
-    </section>
-  )
-}
-
-function ContactToAttachLine({ contact, onAttach }: { contact: ContactToAttach; onAttach: () => void }) {
-  const { t } = useTranslation()
+  const [attaching, setAttaching] = useState(false)
   const days = daysBeforeErasure(contact.erasableFrom, new Date())
   const urgency = urgencyOf(days)
 
   return (
-    <li className="flex items-center gap-3 rounded-lg border p-3">
+    <div className="flex items-center gap-3 rounded-lg border p-3">
       <span
         aria-hidden
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
@@ -81,11 +58,18 @@ function ContactToAttachLine({ contact, onAttach }: { contact: ContactToAttach; 
           <span className="sr-only">{t('toAttach.erasedIn', { count: days })}</span>
         </span>
         {contact._links.proposedOrganization && (
-          <Button variant="outline" size="sm" className="h-11 sm:h-8" onClick={onAttach}>
+          <Button variant="outline" size="sm" className="h-11 sm:h-8" onClick={() => setAttaching(true)}>
             <Link2 aria-hidden className="max-sm:hidden" /> {t('toAttach.attach')}
           </Button>
         )}
       </div>
-    </li>
+      <AttachDialog
+        contactId={contact.id}
+        name={nameOf(contact)}
+        email={contact.email ?? null}
+        open={attaching}
+        onClose={() => setAttaching(false)}
+      />
+    </div>
   )
 }
