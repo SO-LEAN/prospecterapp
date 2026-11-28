@@ -48,7 +48,10 @@ test('the founder the console made, their profile written by the reactions, coun
     await page.getByLabel('Raison sociale').fill(`E2E counted ${unique()}`)
     await page.getByRole('button', { name: 'Commencer à prospecter' }).click()
     await expect(page.getByText(/^Vous prospectez /)).toBeVisible()
-    await page.getByRole('link', { name: 'Tableau de bord' }).first().click()
+    await page
+      .getByRole('link', { name: /^Aujourd’hui/ })
+      .first()
+      .click()
 
     await expect(figureOf(page, ACTIVE_ORGANIZATIONS), 'counted by the worker, then read again').toHaveText(
       asTheDashboardWritesIt.format(before + 1),

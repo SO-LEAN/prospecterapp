@@ -2,7 +2,7 @@
 export const fr = {
   app: { name: 'Prospecter', copyright: '© SoLean IT {{year}}' },
   nav: {
-    dashboard: 'Tableau de bord',
+    today: 'Aujourd’hui',
     organizations: 'Organisations',
     contacts: 'Contacts',
     calendar: 'Calendrier',
@@ -132,7 +132,7 @@ export const fr = {
     refresh: 'Les données n’ont pas pu être actualisées.',
     notFound: 'Page introuvable',
     notFoundDescription: 'La page demandée n’existe pas ou a été déplacée.',
-    backHome: 'Retour au tableau de bord',
+    backHome: 'Retour à « Aujourd’hui »',
     forbidden: 'Votre rôle ne vous permet pas d’ouvrir cette page.',
     imageInvalid: 'Image invalide : JPEG, PNG ou WebP de 2 Mo maximum.',
   },
@@ -149,7 +149,6 @@ export const fr = {
   },
   dashboard: {
     greeting: 'Bonjour {{name}}',
-    subtitle: 'Vue d’ensemble de la prospection {{organization, de}}.',
     stats: {
       activeOrganizations: 'Organisations actives',
       locatedOrganizations: 'Organisations géolocalisées',

@@ -35,8 +35,8 @@ describe('the labels putting « de » before a name', () => {
     expect(i18n.t('contacts.forget.title', { name: 'Émilie Dubois' })).toBe(
       `Effacer la fiche d’Émilie Dubois${NARROW_NO_BREAK_SPACE}?`,
     )
-    expect(i18n.t('dashboard.subtitle', { organization: 'Alstom' })).toBe(
-      'Vue d’ensemble de la prospection d’Alstom.',
+    expect(i18n.t('refusals.siretAlreadyUsed', { organization: 'Alstom' })).toBe(
+      'Ce SIRET est déjà celui d’Alstom.',
     )
   })
 

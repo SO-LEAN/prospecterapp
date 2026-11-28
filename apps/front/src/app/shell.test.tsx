@@ -250,7 +250,7 @@ describe('the shell of a signed-in member', () => {
   })
 
   it.each([
-    ['/', 'Tableau de bord'],
+    ['/', 'Aujourd’hui'],
     ['/settings/booking', 'Réglages'],
   ])('names the section of %s in the breadcrumb, %s', async (path, section) => {
     await renderTheSpaAt(path)

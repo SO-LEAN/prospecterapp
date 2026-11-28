@@ -13,6 +13,7 @@ import { dashboardQuery } from '@/features/dashboard/queries'
 import { startOfDay } from '@/features/exchanges/calendar/dates'
 import { MyDayCards, MyDaySkeleton } from '@/features/exchanges/my-day/components/my-day-cards'
 import { myDayQuery } from '@/features/exchanges/my-day/queries'
+import { DaySummary } from '@/features/exchanges/to-process/components/day-summary'
 import { ExchangesToProcessCard } from '@/features/exchanges/to-process/components/exchanges-to-process-card'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
 import { OrganizationCard } from '@/features/organizations/components/organization-card'
@@ -20,6 +21,7 @@ import { OrganizationPreview } from '@/features/organizations/components/organiz
 import { organizationsQuery } from '@/features/organizations/queries'
 import { ToDoLine } from '@/features/to-dos/components/to-do-line'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
+import { formatDayTitleAndWeek } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
@@ -42,10 +44,11 @@ export const Route = createFileRoute('/_app/')({
   },
   pendingComponent: () => <PageSkeleton />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
-  component: Dashboard,
+  component: Today,
 })
 
-function Dashboard() {
+/** « Aujourd’hui », the home page: the greeting and my day in a sentence, then what I have to process first. */
+function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
   const { data: account } = useSuspenseQuery(accountQuery())
@@ -68,7 +71,11 @@ function Dashboard() {
     <div className="space-y-8">
       <PageHeader
         title={t('dashboard.greeting', { name: myFirstName(account) })}
-        description={t('dashboard.subtitle', { organization: dashboard.organizationName })}
+        description={
+          <Suspense fallback={formatDayTitleAndWeek(new Date())}>
+            <DaySummary />
+          </Suspense>
+        }
       />
 
       <Suspense>
