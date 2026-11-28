@@ -75,10 +75,8 @@ test('sign in, start prospecting an organization, change it section by section, 
   })
 
   await test.step('a map marker opens a quick look, then the organization', async () => {
-    await page
-      .getByRole('link', { name: /^Aujourd’hui/ })
-      .first()
-      .click()
+    await page.getByRole('link', { name: 'Organisations' }).first().click()
+    await page.getByRole('tab', { name: 'Carte' }).click()
     await page.getByRole('button', { name, exact: true }).dispatchEvent('click')
     await page.getByRole('link', { name: 'Voir la fiche' }).click()
     await expect(organizationPage).toBeVisible()
@@ -107,12 +105,12 @@ test('sign in, start prospecting an organization, change it section by section, 
     organizationUrl = page.url()
   })
 
-  await test.step('leaving a section form, then back, returns to the dashboard', async () => {
+  await test.step('leaving a section form, then back, returns to the map', async () => {
     await page.getByRole('button', { name: 'Modifier : Observations' }).click()
     await page.getByRole('button', { name: 'Annuler' }).click()
     await expect(organizationPage).toBeVisible()
     await page.getByRole('button', { name: 'Retour' }).click()
-    await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Carte' })).toHaveAttribute('aria-selected', 'true')
   })
 
   await test.step('an organization that is not a UUID is not found', async () => {
