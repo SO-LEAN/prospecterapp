@@ -1,16 +1,25 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Building2, type LucideIcon, SlidersHorizontal, UserRound } from 'lucide-react'
-import { useEffect, useEffectEvent, useState } from 'react'
+import { type KeyboardEvent as KeyPressed, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account } from '@/features/account/mutations'
 import { accountQuery } from '@/features/account/queries'
 import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
+import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { type OrganizationSummary, organizationSlicesQuery } from '@/features/organizations/queries'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/shared/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog'
 import { Kbd } from '@/shared/ui/kbd'
+import {
+  GestureOnTheResult,
+  NOTHING_OFFERED,
+  type Offered,
+  type ResultGesture,
+  type Started,
+  useGesturesOffered,
+} from './gesture-on-the-result'
 import { MAIN_ENTRIES, reaches } from './navigation'
 
 type Entry = (typeof MAIN_ENTRIES)[number]
@@ -28,109 +37,191 @@ const PAGES: Page[] = [...MAIN_ENTRIES, { to: '/settings', label: 'nav.settings'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 
-/** The ⌘K palette: from any page, it finds an organization, a contact or a page, and goes there. */
+/**
+ * The ⌘K palette: from any page, it finds an organization, a contact or a page, and goes there. On the active
+ * organization or contact, it also starts a gesture: an exchange to note or to plan, or a to-do to note.
+ */
 export function CommandPalette({ open, onOpenChange }: Props) {
   const { t } = useTranslation()
   usePaletteShortcut(() => onOpenChange(true))
+  const [started, setStarted] = useState<Started | null>(null)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="gap-0 overflow-hidden p-0 sm:max-w-xl">
-        <DialogTitle className="sr-only">{t('palette.title')}</DialogTitle>
-        <Search onChosen={() => onOpenChange(false)} />
-        <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-muted-foreground text-xs">
-          <span className="flex items-center gap-1">
-            <Kbd>{t('palette.keys.up')}</Kbd>
-            <Kbd>{t('palette.keys.down')}</Kbd>
-            {t('palette.keys.move')}
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>{t('palette.keys.enter')}</Kbd>
-            {t('palette.keys.open')}
-          </span>
-          <DialogDescription className="ml-auto text-xs">{t('palette.help')}</DialogDescription>
-        </footer>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent showCloseButton={false} className="gap-0 overflow-hidden p-0 sm:max-w-xl">
+          <DialogTitle className="sr-only">{t('palette.title')}</DialogTitle>
+          <Search
+            onChosen={() => onOpenChange(false)}
+            onGesture={(gesture) => {
+              onOpenChange(false)
+              setStarted(gesture)
+            }}
+          />
+          <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-muted-foreground text-xs">
+            <span className="flex items-center gap-1">
+              <Kbd>{t('palette.keys.up')}</Kbd>
+              <Kbd>{t('palette.keys.down')}</Kbd>
+              {t('palette.keys.move')}
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>{t('palette.keys.enter')}</Kbd>
+              {t('palette.keys.open')}
+            </span>
+            <DialogDescription className="ml-auto text-xs">{t('palette.help')}</DialogDescription>
+          </footer>
+        </DialogContent>
+      </Dialog>
+      <GestureOnTheResult started={started} onClose={() => setStarted(null)} />
+    </>
   )
 }
 
-type Chosen = { onChosen: () => void }
+type OnChosen = { onChosen: () => void }
+
+/** Each gesture on the active result, its label and its key, pressed with Alt so that a letter typed in the field stays a letter. */
+const GESTURES = [
+  { gesture: 'note', label: 'palette.gestures.note', key: 'L' },
+  { gesture: 'plan', label: 'palette.gestures.plan', key: 'P' },
+  { gesture: 'toDo', label: 'palette.gestures.toDo', key: 'A' },
+] as const satisfies { gesture: ResultGesture; label: string; key: string }[]
+
+/** The gesture a key pressed with Alt alone starts, if any. Windows reports AltGr as Ctrl and Alt. */
+function gestureOf(event: KeyPressed) {
+  if (!event.altKey || event.ctrlKey || event.metaKey) return undefined
+  return GESTURES.find(({ key }) => key === letterOf(event))?.gesture
+}
+
+/**
+ * The characters macOS's Option composes with the gestures' letters, on the American and French layouts. The key's
+ * code would not do: it names the key's place on a QWERTY keyboard, where a French Mac has its Q under the A.
+ */
+const COMPOSED_BY_OPTION: Record<string, string> = { '¬': 'L', π: 'P', å: 'A', æ: 'A' }
+
+/** The letter of a key pressed with Alt, or the one Option composed a character with. */
+function letterOf(event: KeyPressed) {
+  return /^[a-z]$/i.test(event.key) ? event.key.toUpperCase() : COMPOSED_BY_OPTION[event.key]
+}
+
+/** The gestures, in their order, that a result offers. */
+const theOffered = (offered: Offered) => GESTURES.filter(({ gesture }) => offered[gesture])
 
 /**
  * The two searches the lists run, sent together once the member pauses their typing, then the pages whose names
  * start like the text. What is chosen opens.
  */
-function Search({ onChosen }: Chosen) {
+function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Started) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
+  const [active, setActive] = useState('')
   const q = useDebouncedValue(text.trim())
+  const found = useFound(q)
+  const activeResult = found.find((result) => cmdkValueOf(result) === active) ?? null
+  const offered = useGesturesOffered(activeResult)
+  const gesturesOf = (result: Result) => (result === activeResult ? offered : NOTHING_OFFERED)
+  /** A gesture's key does nothing else, even when the result does not offer the gesture. */
+  const onKeyDown = (event: KeyPressed) => {
+    const gesture = gestureOf(event)
+    if (!gesture || !activeResult) return
+    event.preventDefault()
+    if (offered[gesture]) onGesture({ gesture, chosen: activeResult })
+  }
 
   return (
-    <Command shouldFilter={false}>
+    <Command shouldFilter={false} value={active} onValueChange={setActive} onKeyDown={onKeyDown}>
       <CommandInput value={text} onValueChange={setText} placeholder={t('palette.placeholder')} />
       <CommandList>
-        {q !== '' && (
-          <>
-            <OrganizationsFound q={q} onChosen={onChosen} />
-            <ContactsFound q={q} onChosen={onChosen} />
-          </>
-        )}
+        <FoundIn
+          heading={t('palette.organizations')}
+          icon={Building2}
+          found={found}
+          kind="organization"
+          gesturesOf={gesturesOf}
+          onChosen={onChosen}
+        />
+        <FoundIn
+          heading={t('palette.contacts')}
+          icon={UserRound}
+          found={found}
+          kind="person"
+          gesturesOf={gesturesOf}
+          onChosen={onChosen}
+        />
         <PagesFound text={text.trim()} onChosen={onChosen} />
       </CommandList>
     </Command>
   )
 }
 
-function OrganizationsFound({ q, onChosen }: { q: string } & Chosen) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
-  const organizations = useInfiniteQuery(organizationSlicesQuery(q))
-  const found = organizations.data?.pages[0]?.items ?? []
-  if (found.length === 0) return null
+/** A result: an organization or a contact, by its name and its details. */
+type Result = Chosen & { details: (string | null | undefined)[] }
 
-  return (
-    <CommandGroup heading={t('palette.organizations')}>
-      {found.map((organization) => (
-        <CommandItem
-          key={organization.id}
-          value={`organization ${organization.id}`}
-          onSelect={() => {
-            onChosen()
-            void navigate({
-              to: '/organizations/$organizationId',
-              params: { organizationId: organization.id },
-            })
-          }}
-        >
-          <Building2 aria-hidden />
-          <Found name={organization.name} details={[placeOf(organization)]} />
-        </CommandItem>
-      ))}
-    </CommandGroup>
-  )
+/** The organizations, then the contacts, found once the member typed something. */
+function useFound(q: string): Result[] {
+  const { t } = useTranslation()
+  const organizations = useInfiniteQuery({ ...organizationSlicesQuery(q), enabled: q !== '' })
+  const contacts = useInfiniteQuery({ ...contactSlicesQuery(q), enabled: q !== '' })
+  if (q === '') return []
+
+  return [
+    ...(organizations.data?.pages[0]?.items ?? []).map(
+      (organization): Result => ({
+        kind: 'organization',
+        id: organization.id,
+        name: organization.name,
+        details: [placeOf(organization)],
+      }),
+    ),
+    ...(contacts.data?.pages[0]?.items ?? []).map(
+      (contact): Result => ({
+        kind: 'person',
+        id: contact.id,
+        name: fullNameOf(contact) || t('palette.unnamedContact'),
+        details: detailsOf(contact),
+      }),
+    ),
+  ]
 }
 
-function ContactsFound({ q, onChosen }: { q: string } & Chosen) {
-  const { t } = useTranslation()
+/** The value cmdk knows a result by. */
+const cmdkValueOf = ({ kind, id }: Chosen) => `${kind} ${id}`
+
+/** Where the card of each kind of result is. */
+const CARDS = {
+  organization: (id: string) => ({ to: '/organizations/$organizationId', params: { organizationId: id } }),
+  person: (id: string) => ({ to: '/contacts/$contactId', params: { contactId: id } }),
+} as const
+
+type FoundInProps = OnChosen & {
+  heading: string
+  icon: LucideIcon
+  found: Result[]
+  kind: Chosen['kind']
+  /** The gestures a result shows: those the active result offers, none for the others. */
+  gesturesOf: (result: Result) => Offered
+}
+
+/** The section of the results of one kind, if any. Each one opens its card. */
+function FoundIn({ heading, icon: Icon, found, kind, gesturesOf, onChosen }: FoundInProps) {
   const navigate = useNavigate()
-  const contacts = useInfiniteQuery(contactSlicesQuery(q))
-  const found = contacts.data?.pages[0]?.items ?? []
-  if (found.length === 0) return null
+  const ofItsKind = found.filter((result) => result.kind === kind)
+  if (ofItsKind.length === 0) return null
 
   return (
-    <CommandGroup heading={t('palette.contacts')}>
-      {found.map((contact) => (
+    <CommandGroup heading={heading}>
+      {ofItsKind.map((result) => (
         <CommandItem
-          key={contact.id}
-          value={`contact ${contact.id}`}
+          key={result.id}
+          value={cmdkValueOf(result)}
+          aria-keyshortcuts={keyShortcutsOf(gesturesOf(result))}
           onSelect={() => {
             onChosen()
-            void navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } })
+            void navigate(CARDS[kind](result.id))
           }}
         >
-          <UserRound aria-hidden />
-          <Found name={fullNameOf(contact) || t('palette.unnamedContact')} details={detailsOf(contact)} />
+          <Icon aria-hidden />
+          <Found name={result.name} details={result.details} />
+          <Gestures offered={gesturesOf(result)} />
         </CommandItem>
       ))}
     </CommandGroup>
@@ -138,7 +229,7 @@ function ContactsFound({ q, onChosen }: { q: string } & Chosen) {
 }
 
 /** The pages my account reaches whose name has a word starting with the text. */
-function PagesFound({ text, onChosen }: { text: string } & Chosen) {
+function PagesFound({ text, onChosen }: { text: string } & OnChosen) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const account = useQuery(accountQuery())
@@ -165,6 +256,30 @@ function PagesFound({ text, onChosen }: { text: string } & Chosen) {
       ))}
     </CommandGroup>
   )
+}
+
+/** The gestures of the active result, each with its key. */
+function Gestures({ offered }: { offered: Offered }) {
+  const { t } = useTranslation()
+
+  return (
+    <span className="ml-auto flex shrink-0 gap-2 text-muted-foreground text-xs empty:hidden">
+      {theOffered(offered).map(({ gesture, label, key }) => (
+        <span key={gesture} className="flex items-center gap-1">
+          {t(label)}
+          <Kbd>
+            {t('palette.keys.alt')} {key}
+          </Kbd>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** The shortcuts of the offered gestures, as `aria-keyshortcuts` names them, or none. */
+function keyShortcutsOf(offered: Offered) {
+  const shortcuts = theOffered(offered).map(({ key }) => `Alt+${key}`)
+  return shortcuts.length > 0 ? shortcuts.join(' ') : undefined
 }
 
 /** What was found: its name, then each detail it has, after a middle dot. */

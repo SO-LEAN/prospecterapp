@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -88,10 +88,15 @@ const safranAndSophie = {
 /** Every read the API received, by its path and its query. */
 let reads: string[] = []
 
+/** Every request the API received to change something: its path and its body. */
+let sent: { path: string; body: unknown }[] = []
+
 /** The API serves my account and the shell's reads, then the given answers, keyed by their path and query, or by their path alone. */
 function theApiAnswers(answers: Record<string, unknown> = {}) {
   theApi.mockImplementation(async (input) => {
-    const url = new URL((input as Request).url)
+    const request = input as Request
+    const url = new URL(request.url)
+    if (request.method === 'POST') return aChangeAccepted(url.pathname, await request.json())
     reads.push(`${url.pathname}${url.search}`)
     const read: Record<string, unknown> = {
       '/api/me': me,
@@ -111,6 +116,56 @@ function theApiAnswers(answers: Record<string, unknown> = {}) {
       read[`${url.pathname}${url.search}`] ?? read[url.pathname] ?? { items: [], _links: {} },
     )
   })
+}
+
+/** Keeps the change, and answers as the API does: what it noted is at the response's location. */
+function aChangeAccepted(path: string, body: unknown) {
+  sent.push({ path, body })
+  return Response.json(
+    { items: [], toRedact: 0, _links: { self: { href: path, method: 'GET' } } },
+    { status: 201, headers: { Location: `/api/exchanges/${NOTED}` } },
+  )
+}
+
+const NOTED = '0190a1c0-0000-7000-8000-00000000c001'
+
+const POST = (href: string) => ({ href, method: 'POST' })
+
+/** A timeline with no exchange, which offers to note and to plan one. */
+const aTimelineOfferingBoth = (path: string) => ({
+  items: [],
+  toRedact: 0,
+  _links: { self: { href: path, method: 'GET' }, noteExchange: POST(path), planExchange: POST(path) },
+})
+
+/** A list with no to-do, which offers to note one. */
+const toDosOfferingANewOne = (path: string) => ({
+  toDos: [],
+  _links: { self: { href: path, method: 'GET' }, noteToDo: POST(path) },
+})
+
+/** Safran SA and Sophie Safra are found, and each offers every gesture. */
+const everyGestureOffered = {
+  ...safranAndSophie,
+  [`/api/organizations/${SAFRAN}/exchanges`]: aTimelineOfferingBoth(`/api/organizations/${SAFRAN}/exchanges`),
+  [`/api/organizations/${SAFRAN}/to-dos`]: toDosOfferingANewOne(`/api/organizations/${SAFRAN}/to-dos`),
+  [`/api/contacts/${SOPHIE}/exchanges`]: aTimelineOfferingBoth(`/api/contacts/${SOPHIE}/exchanges`),
+  [`/api/contacts/${SOPHIE}/to-dos`]: toDosOfferingANewOne(`/api/contacts/${SOPHIE}/to-dos`),
+  [`/api/organizations/${SAFRAN}/contacts`]: {
+    items: [
+      {
+        id: SOPHIE,
+        name: { firstName: 'Sophie', lastName: 'Safra' },
+        title: 'ms',
+        contactDetails: { email: null, phoneNumber: null, links: [] },
+        masked: false,
+        _links: {
+          contact: { href: `/api/contacts/${SOPHIE}`, method: 'GET' },
+          noteToDo: POST(`/api/contacts/${SOPHIE}/to-dos`),
+        },
+      },
+    ],
+  },
 }
 
 /** Past the 300 ms the palette waits for the member to pause their typing. */
@@ -141,6 +196,7 @@ describe('the ⌘K palette', () => {
     theApi.mockReset()
     usePreferences.setState({ sidebarCollapsed: false })
     reads = []
+    sent = []
     theApiAnswers()
   })
 
@@ -415,5 +471,200 @@ describe('the ⌘K palette', () => {
     await userEvent.keyboard('{Enter}')
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/settings/profile'))
+  })
+
+  describe('acting on the active result', () => {
+    /** Opens the palette, then finds Safran SA and Sophie Safra, Safran SA active and showing its gestures. */
+    async function findSafranAndSophie() {
+      theApiAnswers(everyGestureOffered)
+      await openThePaletteAt('/contacts')
+      await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
+      await theOptionsOf('Contacts')
+      await waitFor(() =>
+        expect(within(thePalette()).getAllByRole('option')[0]).toHaveAttribute('aria-keyshortcuts'),
+      )
+    }
+
+    it('notes an exchange with the active organization on Alt L, which sends it once', async () => {
+      await findSafranAndSophie()
+
+      await userEvent.keyboard('{Alt>}l{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+      expect(dialog).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Safran SA.')
+      await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(sent).toEqual([
+        {
+          path: `/api/organizations/${SAFRAN}/exchanges`,
+          body: expect.objectContaining({
+            personId: null,
+            exchange: expect.objectContaining({ channel: 'call' }),
+          }),
+        },
+      ])
+    })
+
+    it('types an l without Alt into the field, and starts no gesture', async () => {
+      await findSafranAndSophie()
+
+      await userEvent.keyboard('l')
+
+      expect(within(thePalette()).getByRole('combobox')).toHaveValue('safl')
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
+    })
+
+    it('plans an exchange with the contact I reach with the arrows on Alt P, which sends it once', async () => {
+      await findSafranAndSophie()
+
+      await userEvent.keyboard('{ArrowDown}{Alt>}p{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Planifier un échange' })
+      expect(dialog).toHaveAccessibleDescription(
+        'Un appel, un rendez-vous ou une visio à venir avec Sophie Safra.',
+      )
+      await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Demain 9h' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(sent).toEqual([
+        {
+          path: `/api/contacts/${SOPHIE}/upcoming-exchanges`,
+          body: expect.objectContaining({
+            channel: 'call',
+            occurredAt: new Date(2026, 10, 19, 9, 0).toISOString(),
+          }),
+        },
+      ])
+    })
+
+    it('notes a to-do for the contact I reach with the arrows on Alt A, which sends it once', async () => {
+      await findSafranAndSophie()
+
+      await userEvent.keyboard('{ArrowDown}{Alt>}a{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+      await userEvent.type(
+        await within(dialog).findByLabelText('Ce qu’il y a à faire'),
+        'Relancer pour le devis',
+      )
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(sent).toEqual([
+        {
+          path: `/api/contacts/${SOPHIE}/to-dos`,
+          body: { text: 'Relancer pour le devis', dueOn: '2026-11-18', dueAt: null },
+        },
+      ])
+    })
+
+    it('notes a to-do for the active organization on Alt A, its contacts offered as recipients', async () => {
+      await findSafranAndSophie()
+
+      await userEvent.keyboard('{Alt>}a{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+      expect(await within(dialog).findByRole('radio', { name: 'Safran SA' })).toBeChecked()
+      expect(await within(dialog).findByRole('radio', { name: 'Sophie Safra' })).not.toBeChecked()
+      await userEvent.type(within(dialog).getByLabelText('Ce qu’il y a à faire'), 'Envoyer le devis')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(sent).toEqual([
+        {
+          path: `/api/organizations/${SAFRAN}/to-dos`,
+          body: { text: 'Envoyer le devis', dueOn: '2026-11-18', dueAt: null },
+        },
+      ])
+    })
+
+    it('shows the gestures of the active result only, each with its key', async () => {
+      await findSafranAndSophie()
+
+      const [safranSA, sophieSafra] = within(thePalette()).getAllByRole('option')
+      await waitFor(() =>
+        expect(safranSA).toHaveTextContent(/^Safran SA · 75015 ParisNoterAlt LPlanifierAlt PActionAlt A$/),
+      )
+      expect(safranSA).toHaveAttribute('aria-keyshortcuts', 'Alt+L Alt+P Alt+A')
+      expect(sophieSafra).toHaveTextContent(/^Sophie Safra · Acheteuse · Safran SA$/)
+      expect(sophieSafra).not.toHaveAttribute('aria-keyshortcuts')
+    })
+
+    it('offers no gesture whose link the result lacks, and its key does nothing', async () => {
+      const path = `/api/organizations/${SAFRAN}/exchanges`
+      theApiAnswers({
+        ...everyGestureOffered,
+        [path]: {
+          items: [],
+          toRedact: 0,
+          _links: { self: { href: path, method: 'GET' }, planExchange: POST(path) },
+        },
+      })
+      await openThePaletteAt('/contacts')
+      await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
+      const [safranSA] = await within(
+        await within(thePalette()).findByRole('group', { name: 'Organisations' }),
+      ).findAllByRole('option')
+      await waitFor(() =>
+        expect(safranSA).toHaveTextContent(/^Safran SA · 75015 ParisPlanifierAlt PActionAlt A$/),
+      )
+
+      const typed = fireEvent.keyDown(within(thePalette()).getByRole('combobox'), {
+        key: 'l',
+        code: 'KeyL',
+        altKey: true,
+      })
+
+      expect(typed).toBe(false)
+      expect(safranSA).toHaveAttribute('aria-keyshortcuts', 'Alt+P Alt+A')
+      expect(within(thePalette()).getByRole('combobox')).toHaveValue('saf')
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['¬', 'KeyL', 'Noter un échange'],
+      ['æ', 'KeyQ', 'Nouvelle action à faire'],
+    ])(
+      'starts the gesture on macOS too, where Option composes « %s » on the key %s',
+      async (key, code, dialog) => {
+        await findSafranAndSophie()
+
+        fireEvent.keyDown(within(thePalette()).getByRole('combobox'), { key, code, altKey: true })
+
+        expect(await screen.findByRole('dialog', { name: dialog })).toBeInTheDocument()
+      },
+    )
+
+    it('starts no gesture on Option Q of a French Mac, which sits where QWERTY has its A', async () => {
+      await findSafranAndSophie()
+
+      const typed = fireEvent.keyDown(within(thePalette()).getByRole('combobox'), {
+        key: '‡',
+        code: 'KeyA',
+        altKey: true,
+      })
+
+      expect(typed).toBe(true)
+      expect(screen.queryByRole('dialog', { name: 'Nouvelle action à faire' })).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['AltGr, which Windows reports as Ctrl and Alt', { ctrlKey: true }],
+      ['⌘ with Alt', { metaKey: true }],
+    ])('starts no gesture on %s', async (_, modifier) => {
+      await findSafranAndSophie()
+
+      const typed = fireEvent.keyDown(within(thePalette()).getByRole('combobox'), {
+        key: 'l',
+        code: 'KeyL',
+        altKey: true,
+        ...modifier,
+      })
+
+      expect(typed).toBe(true)
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
+    })
   })
 })
