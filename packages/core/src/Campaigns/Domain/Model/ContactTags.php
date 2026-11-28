@@ -21,15 +21,17 @@ final readonly class ContactTags
 
     /**
      * A tag that the contact carries by hand and also inherits is its own, shown once. An inherited tag names every
-     * organization it comes from.
+     * organization it comes from. It is geographic when it comes from where they are, which no one tags by hand.
      *
      * @param list<Tag>                $own
      * @param array<string, list<Tag>> $byOrganization the tags put by hand on each organization that names the
      *                                                 contact, by organization id
+     * @param array<string, list<Tag>> $byLocation     the tags for where each of those organizations is, by
+     *                                                 organization id
      */
-    public static function of(array $own, array $byOrganization, Reach $reach): self
+    public static function of(array $own, array $byOrganization, Reach $reach, array $byLocation = []): self
     {
-        return new self(self::sorted($own), self::inheritedBesides($own, $byOrganization), self::sorted($reach->automaticTags()));
+        return new self(self::sorted($own), self::inheritedBesides($own, $byOrganization, $byLocation), self::sorted($reach->automaticTags()));
     }
 
     /**
@@ -44,10 +46,45 @@ final readonly class ContactTags
     /**
      * @param list<Tag>                $own
      * @param array<string, list<Tag>> $byOrganization
+     * @param array<string, list<Tag>> $byLocation
      *
      * @return list<InheritedTag>
      */
-    private static function inheritedBesides(array $own, array $byOrganization): array
+    private static function inheritedBesides(array $own, array $byOrganization, array $byLocation): array
+    {
+        $sources = self::sourcesBesides($own, self::joined($byOrganization, $byLocation));
+        $located = array_merge([], ...array_values($byLocation));
+
+        return array_map(
+            static fn (string $name, array $from): InheritedTag => new InheritedTag(Tag::written(Tag::MARK.$name), $from, array_any($located, static fn (Tag $tag): bool => $tag->name === $name)),
+            array_map(strval(...), array_keys($sources)),
+            $sources,
+        );
+    }
+
+    /**
+     * @param array<string, list<Tag>> $byOrganization
+     * @param array<string, list<Tag>> $byLocation
+     *
+     * @return array<string, list<Tag>> every tag each organization gives, by organization id
+     */
+    private static function joined(array $byOrganization, array $byLocation): array
+    {
+        foreach ($byLocation as $organization => $tags) {
+            $byOrganization[$organization] = [...$byOrganization[$organization] ?? [], ...$tags];
+        }
+
+        return $byOrganization;
+    }
+
+    /**
+     * @param list<Tag>                $own
+     * @param array<string, list<Tag>> $byOrganization
+     *
+     * @return array<string, list<OrganizationId>> the organizations each inherited tag comes from, by tag name, both
+     *                                             sorted
+     */
+    private static function sourcesBesides(array $own, array $byOrganization): array
     {
         ksort($byOrganization, SORT_STRING);
         $sources = [];
@@ -62,7 +99,7 @@ final readonly class ContactTags
 
         ksort($sources, SORT_STRING);
 
-        return array_map(static fn (string $name, array $from): InheritedTag => new InheritedTag(Tag::written(Tag::MARK.$name), $from), array_map(strval(...), array_keys($sources)), $sources);
+        return $sources;
     }
 
     /**

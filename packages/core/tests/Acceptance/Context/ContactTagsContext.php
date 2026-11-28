@@ -41,10 +41,27 @@ final class ContactTagsContext implements Context
     #[Then('/^"(?<contact>[^"]+)" porte "(?<tag>[^"]+)", hérité de (?<organizations>"[^"]+"(?: et "[^"]+")*)$/')]
     public function carriesInheritedFrom(string $contact, string $tag, string $organizations): void
     {
+        $inherited = $this->inheritedFrom($contact, $tag, $organizations);
+
+        Expect::that(!$inherited->geographic, sprintf('%s inherits %s from where its organizations are', $contact, $tag));
+    }
+
+    #[Then('/^"(?<contact>[^"]+)" porte "(?<tag>[^"]+)", hérité de l\'adresse de (?<organizations>"[^"]+"(?: et "[^"]+")*)$/')]
+    public function carriesFromTheAddressOf(string $contact, string $tag, string $organizations): void
+    {
+        $inherited = $this->inheritedFrom($contact, $tag, $organizations);
+
+        Expect::that($inherited->geographic, sprintf('%s inherits %s from a tag put by hand', $contact, $tag));
+    }
+
+    private function inheritedFrom(string $contact, string $tag, string $organizations): InheritedTagResponse
+    {
         $inherited = array_find($this->tagsOf($contact)->inherited, static fn (InheritedTagResponse $inherited): bool => $inherited->name === $tag);
 
         $inherited = Expect::present($inherited, sprintf('%s does not inherit %s', $contact, $tag));
         Expect::same(self::listed($organizations), array_map(fn (string $id): string => $this->scenario->nameOf(new OrganizationId($id)), $inherited->from));
+
+        return $inherited;
     }
 
     #[Then(':contact porte :tag, le sien')]

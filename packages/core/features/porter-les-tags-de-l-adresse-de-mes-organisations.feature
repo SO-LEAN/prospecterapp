@@ -41,7 +41,7 @@ Fonctionnalité: Les tags géographiques
     Et l'organisation "Globex" appartient à "SOLEAN IT", située à Paris
     Quand je rattache le contact "Ada Lovelace" à "Globex"
     Alors "Ada Lovelace" porte "#STRASBOURG" et "#PARIS"
-    Et "Ada Lovelace" porte "#STRASBOURG", hérité de "ACME"
+    Et "Ada Lovelace" porte "#STRASBOURG", hérité de l'adresse de "ACME"
 
   Scénario: Une adresse que le géocodeur ne trouve pas ne donne aucun tag géographique
     Soit "ACME" est située à Strasbourg

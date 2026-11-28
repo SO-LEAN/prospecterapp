@@ -54,7 +54,7 @@ Each lane alone: [Campaign](../event-storming/campaigns/campaign.svg), [Recipien
 - **Daily cap** (`DailyCap`): the most recipients of a campaign processed in a day, 1 or more. It keeps the member's mailbox or LinkedIn account from being flagged. It is only a guard. An AI stops at it and asks its member, who may go beyond it. A campaign may have no cap.
 - **A contact's tags** (`ContactTags`):
   - its own tags, put on it by hand;
-  - the tags it **inherits** from the organizations that name it. These are the tags put by hand on those organizations, and the tags set by where they are (`InheritedTag`, with those organizations);
+  - the tags it **inherits** from the organizations that name it. These are the tags put by hand on those organizations, and the tags set by where they are (`InheritedTag`, with those organizations). An inherited tag says whether it is geographic, set by where they are;
   - the **automatic** tags of its reach.
 - **An organization's tags**: the ones put by hand, then the automatic ones for where it is.
 
