@@ -588,8 +588,7 @@ describe('a free slot', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Planifier' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ada Lovelace' }))
     expect(await within(dialog).findByText('Avec Ada Lovelace')).toBeInTheDocument()
-    expect(await within(dialog).findByLabelText('Date')).toHaveValue('2026-11-19')
-    expect(within(dialog).getByLabelText('Heure')).toHaveValue('10:00')
+    expect(await within(dialog).findByLabelText('Quand')).toHaveTextContent('jeu. 19 nov. · 10h00')
     expect(within(dialog).getByLabelText('Durée')).toHaveValue(30)
   })
 

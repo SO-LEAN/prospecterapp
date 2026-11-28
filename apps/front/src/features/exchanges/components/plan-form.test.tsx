@@ -77,11 +77,26 @@ afterEach(() => {
 })
 
 /** The durations of the overlap checks that the form asked the API for. */
+/** The durations of the overlap checks that the form asked the API for, apart from its reads of whole days. */
 const checkedDurations = () =>
   theApi.mock.calls
     .map(([request]) => new URL((request as Request).url))
     .filter((url) => url.pathname === '/api/me/planned-exchanges')
     .map((url) => url.searchParams.get('durationInMinutes'))
+    .filter((minutes) => minutes !== A_DAYS_WINDOW)
+
+const A_DAYS_WINDOW = '480'
+
+/** The API answers the exchanges I planned, those the planned function gives for a window, and nothing else. */
+const theApiAnswersMyPlannedExchanges = (
+  planned: (startsAt: string | null) => PlannedExchanges['items'] = () => [],
+) =>
+  theApi.mockImplementation(async (request) => {
+    const url = new URL((request as Request).url)
+    return url.pathname === '/api/me/planned-exchanges'
+      ? Response.json({ items: planned(url.searchParams.get('startsAt')) })
+      : Response.json({}, { status: 404 })
+  })
 
 const duration = () => screen.getByLabelText('Durée')
 
@@ -109,6 +124,62 @@ describe('PlanForm', () => {
       },
       ROBERT,
     )
+  })
+
+  it('proposes the next free working slot, never the current time', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-25T03:00'))
+    theApiAnswersMyPlannedExchanges((startsAt) =>
+      startsAt === new Date('2026-11-25T08:00').toISOString()
+        ? [anOverlap(new Date('2026-11-25T09:00').toISOString(), 60)]
+        : [],
+    )
+    const { onSubmit, user } = renderForm()
+
+    await waitFor(() => expect(screen.getByLabelText('Quand').textContent).toBe('mer. 25 nov. · 10h00'))
+    await user.click(screen.getByLabelText('Appel'))
+    await user.click(save())
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ occurredAt: new Date('2026-11-25T10:00').toISOString() }),
+      null,
+    )
+  })
+
+  it('proposes the next working day when my day is full', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-25T03:00'))
+    theApiAnswersMyPlannedExchanges((startsAt) =>
+      startsAt === new Date('2026-11-25T08:00').toISOString()
+        ? [anOverlap(new Date('2026-11-25T09:00').toISOString(), 9 * 60)]
+        : [],
+    )
+    renderForm()
+
+    await waitFor(() => expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov. · 9h00'))
+  })
+
+  it('keeps the moment I chose while my planned exchanges were read', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-25T03:00'))
+    const unanswered: (() => void)[] = []
+    theApi.mockImplementation(async (request) => {
+      const url = new URL((request as Request).url)
+      if (url.pathname !== '/api/me/planned-exchanges') return Response.json({}, { status: 404 })
+      const items =
+        url.searchParams.get('startsAt') === new Date('2026-11-25T08:00').toISOString()
+          ? [anOverlap(new Date('2026-11-25T09:00').toISOString(), 60)]
+          : []
+      return new Promise((answered) => unanswered.push(() => answered(Response.json({ items }))))
+    })
+    const { user } = renderForm()
+    await waitFor(() => expect(unanswered.length).toBeGreaterThanOrEqual(3))
+
+    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    for (const answer of unanswered) answer()
+
+    await new Promise((settled) => setTimeout(settled, 50))
+    expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov. · 9h00')
   })
 
   it('offers no message to plan, a Malt message no more than the others', () => {
@@ -283,8 +354,9 @@ describe('PlanForm', () => {
     const { onSubmit, user } = renderForm()
 
     await user.click(screen.getByLabelText('Appel'))
-    await user.clear(screen.getByLabelText('Date'))
-    await user.type(screen.getByLabelText('Date'), '2020-01-01')
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'lundi 16 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '9h00' }))
     await user.click(save())
 
     expect(await screen.findByText('Un échange planifié est dans le futur.')).toBeInTheDocument()
@@ -312,7 +384,7 @@ describe('PlanForm', () => {
   })
 
   it('checks the overlaps only once the duration is typed, not for 12 on the way to 120', async () => {
-    theApi.mockImplementation(async () => Response.json({ items: [] }))
+    theApiAnswersMyPlannedExchanges()
     const { user } = renderForm()
     await waitFor(() => expect(checkedDurations()).toEqual(['30']))
     theApi.mockClear()
@@ -357,7 +429,7 @@ describe('PlanForm', () => {
   })
 })
 
-const anOverlap = (occurredAt: string): PlannedExchanges['items'][number] => ({
+const anOverlap = (occurredAt: string, durationInMinutes = 30): PlannedExchanges['items'][number] => ({
   exchange: {
     id: '0190a1c0-0000-7000-8000-000000000010',
     channel: 'meeting',
@@ -365,7 +437,7 @@ const anOverlap = (occurredAt: string): PlannedExchanges['items'][number] => ({
     canceller: null,
     occurredAt,
     status: 'planned',
-    durationInMinutes: 30,
+    durationInMinutes,
     text: null,
     textFlagged: false,
     textToRedact: false,

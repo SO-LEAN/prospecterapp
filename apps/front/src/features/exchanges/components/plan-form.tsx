@@ -1,14 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { TriangleAlert } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
+import { useEffect, useMemo, useState } from 'react'
+import { Controller, type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
+import { DateField } from '@/shared/forms/date-field'
 import { FormField } from '@/shared/forms/form-field'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
+import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
+import { useNextFreeWorkingSlot } from '@/shared/hooks/use-next-free-working-slot'
 import { formatRange } from '@/shared/lib/format'
+import { firstWorkingSlotFrom } from '@/shared/lib/time-slots'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
@@ -26,6 +30,7 @@ import {
   type Slot,
   slotOf,
   toPlannedExchange,
+  USUAL_DURATION,
 } from '../planning'
 import {
   isGoogleConnected,
@@ -55,17 +60,21 @@ type Props = {
 }
 
 /**
- * Plans an exchange in a few clicks. By default it starts at the next quarter hour and lasts half an hour. Shortcuts
- * set the usual moments and durations, and a meeting gets a proposed place. The form warns me of an exchange of mine
- * that it overlaps, without stopping me.
+ * Plans an exchange in a few clicks. By default it starts at the next free working slot and lasts half an hour.
+ * Shortcuts set the usual moments and durations, and a meeting gets a proposed place. The form warns me of an exchange
+ * of mine that it overlaps, without stopping me.
  */
 export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedPlace, slot }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
+  const [now] = useState(() => new Date())
+  const calendar = useHolidayCalendar()
+  const [firstWorkingSlot] = useState(() => firstWorkingSlotFrom(now, calendar, USUAL_DURATION))
   const form = useForm<PlanValues>({
     resolver: zodResolver(planSchema),
-    defaultValues: { ...newPlan(new Date(), proposedPlace, slot), channel },
+    defaultValues: { ...newPlan(now, proposedPlace, slot ?? slotAt(firstWorkingSlot)), channel },
   })
+  useTheFreeSlotOnceKnown(form, now, slot === undefined ? firstWorkingSlot : null)
   const { errors, isSubmitting } = useFormState({ control: form.control })
   const googleConnected = isGoogleConnected(useQuery(myConnectionsQuery()).data)
   const setMoment = (moment: Date) => {
@@ -146,14 +155,7 @@ export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedP
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-2 gap-3">
-        <FormField form={form} name="date" label={t('exchanges.date')}>
-          <Input type="date" {...form.register('date')} />
-        </FormField>
-        <FormField form={form} name="time" label={t('exchanges.time')}>
-          <Input type="time" step={900} {...form.register('time')} />
-        </FormField>
-      </div>
+      <PlanMoment form={form} />
 
       <FormField form={form} name="durationInMinutes" label={t('exchanges.duration')}>
         <Input
@@ -181,6 +183,57 @@ export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedP
         </Button>
       </div>
     </form>
+  )
+}
+
+/** The first working slot, half an hour long, to plan when nothing else is proposed. */
+const slotAt = (moment: WorkingSlot | null): Slot | undefined =>
+  moment
+    ? { startsAt: new Date(`${moment.day}T${moment.time}`), durationInMinutes: USUAL_DURATION }
+    : undefined
+
+type WorkingSlot = { day: string; time: string }
+
+/**
+ * Moves the proposed moment to the first slot my planned exchanges leave free, once they are read. A moment I chose
+ * meanwhile stays.
+ */
+function useTheFreeSlotOnceKnown(form: UseFormReturn<PlanValues>, now: Date, proposed: WorkingSlot | null) {
+  const free = useNextFreeWorkingSlot(now, USUAL_DURATION, proposed !== null)
+
+  useEffect(() => {
+    const [date, time] = form.getValues(['date', 'time'])
+    if (!free || !proposed || date !== proposed.day || time !== proposed.time) return
+    form.setValue('date', free.day)
+    form.setValue('time', free.time)
+  }, [form, free, proposed])
+}
+
+/** When the exchange starts, chosen in the sales calendar among the day's quarter hours. */
+function PlanMoment({ form }: { form: UseFormReturn<PlanValues> }) {
+  const { t } = useTranslation()
+  const durationInMinutes = useWatch({ control: form.control, name: 'durationInMinutes' })
+
+  return (
+    <Controller
+      control={form.control}
+      name="date"
+      render={({ field: date }) => (
+        <Controller
+          control={form.control}
+          name="time"
+          render={({ field: time }) => (
+            <FormField form={form} name="time" label={t('exchanges.when')}>
+              <DateField
+                day={date.value}
+                onDayChange={date.onChange}
+                time={{ value: time.value, onChange: time.onChange, durationInMinutes }}
+              />
+            </FormField>
+          )}
+        />
+      )}
+    />
   )
 }
 
