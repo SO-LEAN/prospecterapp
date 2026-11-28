@@ -10,6 +10,8 @@ use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
 use Prospecter\Core\Campaigns\Domain\Port\TaggedAccounts;
 use Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 
 /**
  * The operations erase a campaign whatever its status, found by its id alone. They do so to clean up a test, or on a
@@ -17,9 +19,12 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
  */
 final readonly class EraseCampaignHandler implements CommandHandler
 {
+    use PublishesEvents;
+
     public function __construct(
         private CampaignRepository $campaigns,
         private TaggedAccounts $accounts,
+        private Events $events,
     ) {
     }
 
@@ -28,7 +33,10 @@ final readonly class EraseCampaignHandler implements CommandHandler
      */
     public function __invoke(EraseCampaign $command): void
     {
-        $this->campaigns->remove($this->found(new CampaignId($command->campaignId)));
+        $campaign = $this->found(new CampaignId($command->campaignId));
+        $campaign->erase($command->executedAt);
+        $this->campaigns->remove($campaign);
+        $this->publishWhatHappenedTo($campaign);
     }
 
     /**

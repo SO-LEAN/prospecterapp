@@ -37,6 +37,7 @@ final readonly class DomainEventTypes extends EventTypes
         ],
         'prospecter.campaigns.internal' => [
             'CampaignDiscarded.v1' => Campaigns\CampaignDiscarded::class,
+            'CampaignErased.v1' => Campaigns\CampaignErased::class,
             'CampaignFrozen.v1' => Campaigns\CampaignFrozen::class,
             'CampaignPrepared.v1' => Campaigns\CampaignPrepared::class,
             'CampaignRecipientsChanged.v1' => Campaigns\CampaignRecipientsChanged::class,
