@@ -1,7 +1,6 @@
 import { linkOptions } from '@tanstack/react-router'
 import { Building2, CalendarDays, MapPinned, MessagesSquare, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ORGANIZATIONS_MAP } from '../organizations-map'
 import type { DashboardStats } from '../queries'
 import { StatCard } from './stat-card'
 
@@ -26,7 +25,7 @@ export function DashboardFigures({ stats }: Props) {
         label={t('dashboard.stats.locatedOrganizations')}
         value={stats.locatedOrganizations}
         destination={{
-          link: linkOptions({ to: '/', hash: ORGANIZATIONS_MAP }),
+          link: linkOptions({ to: '/organizations', search: { view: 'map' } }),
           name: t('dashboard.stats.destination.map'),
         }}
       />
