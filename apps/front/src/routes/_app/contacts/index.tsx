@@ -39,7 +39,7 @@ export const Route = createFileRoute('/_app/contacts/')({
       deps.tags
         ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
         : context.queryClient.ensureInfiniteQueryData(contactSlicesQuery(deps.q)),
-      context.queryClient.ensureQueryData(suggestedTagsQuery()),
+      context.queryClient.prefetchQuery(suggestedTagsQuery()),
     ]),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,

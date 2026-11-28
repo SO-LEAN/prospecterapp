@@ -49,9 +49,12 @@ const suggested: SuggestedTags = {
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#GRAND_EST'],
 }
 
-function theApiAnswers() {
+function theApiAnswers({ tagsFail = false } = {}) {
   theApi.mockImplementation(async (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
+    if (tagsFail && url.pathname === '/api/tags') {
+      return Response.json({ title: 'Internal Server Error' }, { status: 500 })
+    }
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -93,5 +96,14 @@ describe('my contacts as a table', () => {
       'href',
       'mailto:n.bonnet@safran.test',
     )
+  })
+
+  it('still lists my contacts when the tags proposed to my account cannot be read, their tags unfolded', async () => {
+    theApiAnswers({ tagsFail: true })
+
+    await renderTheSpaAt('/contacts')
+
+    const row = (await screen.findByRole('link', { name: 'Nicolas Bonnet' })).closest('tr') as HTMLElement
+    expect(within(row).getByRole('link', { name: '#EMAIL' })).toBeInTheDocument()
   })
 })
