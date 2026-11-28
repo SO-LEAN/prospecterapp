@@ -58,6 +58,23 @@ describe('OrganizationsTable', () => {
     expect(row).toHaveTextContent('75015 Paris, France')
   })
 
+  it('shows the organization’s logo in its small size', async () => {
+    await renderTheTable(
+      aSummary({
+        logo: {
+          url: 'https://static.test/logo.png',
+          smallUrl: 'https://static.test/logo-small.png',
+          mediumUrl: 'https://static.test/logo-medium.png',
+        },
+      }),
+    )
+
+    expect(rowOf('Safran SA').querySelector('img')).toHaveAttribute(
+      'src',
+      'https://static.test/logo-small.png',
+    )
+  })
+
   it('flags the organization whose address is not geolocated, not the others', async () => {
     await renderTheTable(
       aSummary({ city: 'Nulle-Part', location: null }),
@@ -221,6 +238,49 @@ describe('OrganizationsTable', () => {
       await userEvent.keyboard(`{${modifier}>}a{/${modifier}}`)
 
       expect(onGesture).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['up from the first row', '{ArrowUp}k', 'Acme SAS'],
+      ['down from the last row', '{ArrowDown}{ArrowDown}{ArrowDown}j', 'Lovelace SA'],
+    ])('stays on its row when the keys go %s', async (_where, keys, name) => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard(`${keys}p`)
+
+      expect(screen.getByRole('link', { name })).toHaveFocus()
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith('plan', expect.objectContaining({ name }))
+    })
+
+    it('leaves a row’s possible duplicates out of the tab order until the row is active', async () => {
+      const lovelace = {
+        id: LOVELACE,
+        name: 'Lovelace SA',
+        _links: { self: { href: `/api/organizations/${LOVELACE}`, method: 'GET' } },
+      }
+      await renderTheTable(
+        aSummary({ id: ACME, name: 'Acme SAS' }),
+        aSummary({ possibleDuplicates: [lovelace] }),
+      )
+      const duplicate = within(rowOf('Safran SA')).getByRole('link', { name: 'Lovelace SA' })
+      expect(duplicate).toHaveAttribute('tabindex', '-1')
+
+      await userEvent.hover(rowOf('Safran SA'))
+
+      expect(duplicate).toHaveAttribute('tabindex', '0')
+    })
+
+    it('answers the keys in capitals too, as the buttons show them', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard('JP')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
     })
 
     it('moves down with J and up with K as well', async () => {
