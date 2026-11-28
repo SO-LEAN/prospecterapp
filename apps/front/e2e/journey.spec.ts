@@ -134,7 +134,7 @@ test('sign in, start prospecting an organization, change it section by section, 
       .getByRole('navigation', { name: 'Navigation principale' })
       .getByRole('link', { name: 'Contacts' })
       .click()
-    const listed = page.getByRole('listitem').filter({ hasText: lastName })
+    const listed = page.getByRole('row').filter({ hasText: lastName })
     await expect(listed.getByRole('link', { name })).toBeVisible()
 
     await page.goto(organizationUrl)
