@@ -6,6 +6,7 @@ import { formatDayTitle, formatMonthTitle, formatWeekTitle } from '@/shared/lib/
 import { Button } from '@/shared/ui/button'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import { useOpenTheExchange } from '../../components/opened-exchange'
 import type { InterlocutorSearch } from '../../components/with-the-chosen'
 import type { Slot } from '../../planning'
 import { useNow } from '../../use-now'
@@ -23,7 +24,6 @@ import { type Shortcut, useCalendarShortcuts } from '../shortcuts'
 import { AgendaView } from './agenda-view'
 import { CalendarLegend } from './calendar-legend'
 import { type ReviseToDo, ToDoBoxOf, toDoDrop } from './calendar-to-do'
-import { ExchangeDialog } from './exchange-dialog'
 import { MiniMonth } from './mini-month'
 import { MonthView } from './month-view'
 import { PlanInASlot } from './plan-in-a-slot'
@@ -49,8 +49,6 @@ type Props = {
   /** What the member hides from the legend. The URL keeps it, as it keeps the view and the day. */
   hidden: readonly LegendEntry[]
   onFilter: (hidden: LegendEntry[]) => void
-  /** Who a contact is, a short version of their card, in the opened exchange. The page that composes the contacts gives it. */
-  contactSummary: (contactId: string) => ReactNode
   /** The search for who to plan with in a free slot. The page that composes the contacts and organizations gives it. */
   interlocutorSearch: InterlocutorSearch
   /** The box that ticks a to-do off or unticks it. The page that composes the to-dos gives it. */
@@ -63,7 +61,7 @@ type Props = {
  * My calendar. The shown view and day come from the URL, and each change goes back to it. Only the shown period is
  * read. The next and the previous ones are read when the member hovers their arrow, and the days around a day are
  * read ahead. It shows my exchanges and my to-dos, except those its legend hides, and flags what is late. An
- * exchange opens in a dialog. An upcoming exchange can be dragged, and a to-do can be dragged to another day. A free
+ * exchange opens in the exchange's panel. An upcoming exchange can be dragged, and a to-do can be dragged to another day. A free
  * slot can be planned when the API offers the search for contacts to plan with.
  */
 export function CalendarPage({
@@ -72,7 +70,6 @@ export function CalendarPage({
   onShow,
   hidden,
   onFilter,
-  contactSummary,
   interlocutorSearch,
   toDoBox,
   reviseToDo,
@@ -83,15 +80,15 @@ export function CalendarPage({
   const period = periodOf(view, day)
   const { data } = useSuspenseQuery(calendarQuery(period))
   const [jumping, setJumping] = useState(false)
-  const [opened, setOpened] = useState<CalendarExchange | null>(null)
+  const openTheExchange = useOpenTheExchange()
   const [slot, setSlot] = useState<Slot | null>(null)
   const { items, toDos } = shownOf(data, hidden)
   const late = new Set(data.late)
   const dropOn = toDoDrop(data.toDos, reviseToDo)
   const move = useMoveInTheCalendar()
-  const open = (item: CalendarExchange) => {
+  const open = ({ exchange }: CalendarExchange) => {
     withdrawTheOfferToMoveBack()
-    setOpened(item)
+    openTheExchange(exchange.id)
   }
   const gestures = { onOpen: open, onMove: move.mutate }
 
@@ -195,7 +192,6 @@ export function CalendarPage({
           />
         )}
         {view === 'agenda' && <AgendaView items={items} toDos={toDos} late={late} now={now} onOpen={open} />}
-        <ExchangeDialog item={opened} onClose={() => setOpened(null)} contactSummary={contactSummary} />
         <PlanInASlot slot={slot} onClose={() => setSlot(null)} interlocutorSearch={interlocutorSearch} />
 
         <p className="hidden text-muted-foreground text-xs md:block">{t('calendar.shortcuts')}</p>

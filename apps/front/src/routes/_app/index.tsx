@@ -5,7 +5,6 @@ import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
-import { ContactSummary } from '@/features/contacts/components/contact-summary'
 import { ContactToAttachLine } from '@/features/contacts-to-attach/components/contact-to-attach-line'
 import { DashboardFigures } from '@/features/dashboard/components/dashboard-figures'
 import { ORGANIZATIONS_MAP } from '@/features/dashboard/organizations-map'
@@ -80,7 +79,6 @@ function Today() {
 
       <Suspense>
         <ExchangesToProcessCard
-          contactSummary={(contactId) => <ContactSummary contactId={contactId} />}
           toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
             <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
           )}
@@ -92,7 +90,7 @@ function Today() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Suspense fallback={<MyDaySkeleton />}>
-          <MyDayCards contactSummary={(contactId) => <ContactSummary contactId={contactId} />} />
+          <MyDayCards />
         </Suspense>
       </div>
 

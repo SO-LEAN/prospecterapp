@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
+import type { DayExchange } from '@/features/exchanges/my-day/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -89,23 +90,43 @@ const itsDetail: ExchangeDetail = {
   },
 }
 
-/** The API serves my account, Ada, her timeline with the video call to come, and the call's detail. */
-function theApiAnswers() {
+/** The video call to come, as my day, what I have to process and my calendar list it. */
+const theVideoCallOfMyDay: DayExchange = {
+  exchange: theVideoCall,
+  interlocutor: itsDetail.interlocutor,
+  organization: null,
+}
+
+const nothingYet = {
+  stats: {},
+  markers: [],
+  items: [],
+  toDos: [],
+  contactsToAttach: [],
+  late: [],
+  _links: {},
+}
+
+/**
+ * The API serves my account, Ada, her timeline with the video call to come, and the call's detail. My day, what I have
+ * to process and my calendar hold nothing but what the test gives them.
+ */
+function theApiAnswers(lists: Record<string, unknown> = {}) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
     const answers: Record<string, unknown> = {
+      ...lists,
       '/api/me': me,
       '/api/me/connections': { connections: [], _links: {} },
-      '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       [`/api/contacts/${ADA}`]: ada,
       [`/api/contacts/${ADA}/upcoming-exchanges`]: { items: [theVideoCall], _links: {} },
       [`/api/exchanges/${VIDEO_CALL}`]: itsDetail,
     }
-    return Response.json(answers[pathname] ?? { items: [], _links: {} })
+    return Response.json(answers[pathname] ?? nothingYet)
   })
 }
 
-beforeEach(theApiAnswers)
+beforeEach(() => theApiAnswers())
 
 afterEach(() => {
   theApi.mockReset()
@@ -165,5 +186,47 @@ describe('the exchange’s panel', () => {
     expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
     expect(within(panel).queryByRole('region', { name: 'Le contact' })).not.toBeInTheDocument()
     expect(within(panel).queryByRole('link', { name: 'Ouvrir la fiche' })).not.toBeInTheDocument()
+  })
+
+  it('opens an exchange of my day on « Aujourd’hui », its address naming it', async () => {
+    theApiAnswers({ '/api/me/day': { today: [], next: [theVideoCallOfMyDay], _links: {} } })
+    const router = await renderTheSpaAt('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /Ada Lovelace/ }))
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL }))
+  })
+
+  it('opens an exchange to process on its report from its « Fait », its address saying so', async () => {
+    theApiAnswers({
+      '/api/me/exchanges-to-process': { ...nothingYet, items: [theVideoCallOfMyDay] },
+      '/api/me/day': { today: [], next: [], _links: {} },
+    })
+    const router = await renderTheSpaAt('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Fait' }))
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByLabelText(/Ce qui s’est dit/)).toHaveValue('Présenter la démonstration')
+    await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL, on: 'report' }))
+  })
+
+  it('opens an exchange of my calendar, its address naming it beside the view and the day', async () => {
+    theApiAnswers({ '/api/me/calendar': { ...nothingYet, items: [theVideoCallOfMyDay] } })
+    const router = await renderTheSpaAt('/calendar?view=week&date=2026-11-20')
+
+    await userEvent.click(await screen.findByRole('button', { name: /Visio avec Ada Lovelace/ }))
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        view: 'week',
+        date: '2026-11-20',
+        exchange: VIDEO_CALL,
+      }),
+    )
   })
 })

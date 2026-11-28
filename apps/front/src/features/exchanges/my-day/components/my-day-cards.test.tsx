@@ -6,6 +6,7 @@ import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { Toaster } from '@/shared/ui/sonner'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { startOfDay } from '../../calendar/dates'
+import { OpenedExchange } from '../../components/opened-exchange'
 import { UNDO_DELAY_MS } from '../../mutations'
 import type { ExchangeDetail } from '../../queries'
 import { type DayExchange, type MyDay, myDayQuery } from '../queries'
@@ -131,7 +132,8 @@ async function showMyDay(myDay: MyDay) {
   queryClient.setQueryData(myDayQuery(startOfDay(NOW)).queryKey, myDay)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <MyDayCards contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
+      <MyDayCards />
+      <OpenedExchange contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
       <Toaster />
     </QueryClientProvider>,
   )
@@ -209,7 +211,7 @@ describe('my day on the dashboard', () => {
     expect(await screen.findByRole('link', { name: 'Appeler' })).toHaveAttribute('href', 'tel:+33388112233')
   })
 
-  it('opens an exchange in the dialog of the calendar', async () => {
+  it('opens an exchange in the exchange’s panel', async () => {
     const meeting = planned('meeting', new Date(2026, 10, 13, 16, 0))
     theApiAnswers({
       [`/api/exchanges/${meeting.exchange.id}`]: theDetail(meeting, { text: 'Démonstration' }),
