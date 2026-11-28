@@ -2087,6 +2087,22 @@
             "arm": null
         },
         {
+            "from": "command:Prospecter\\Core\\PersonalData\\Application\\Profile\\CollectTheFounderProfile\\CollectTheFounderProfile",
+            "to": "aggregate:Prospecter\\Core\\PersonalData\\Domain\\Model\\Person",
+            "via": "collect",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\PersonalData\\Application\\Profile\\CollectTheMemberProfile\\CollectTheMemberProfile",
+            "to": "aggregate:Prospecter\\Core\\PersonalData\\Domain\\Model\\Person",
+            "via": "collect",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
             "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheFounderProfilePolicy",
             "via": null,

@@ -738,6 +738,14 @@
             "arm": null
         },
         {
+            "from": "command:Prospecter\\Core\\Accounts\\Application\\Member\\RegisterTheFounder\\RegisterTheFounder",
+            "to": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
+            "via": "register",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Reminders\\ChangeMyReminders\\ChangeMyReminders",
             "to": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
             "via": "changeReminders",

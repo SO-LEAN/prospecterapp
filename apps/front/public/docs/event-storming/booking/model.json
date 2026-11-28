@@ -58,6 +58,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment",
+            "slug": "aggregate:Appointment",
+            "type": "aggregate",
+            "label": "Appointment",
+            "feature": null,
+            "name": "Appointment",
+            "class": "Prospecter\\Core\\Booking\\Domain\\Model\\Appointment",
+            "context": "Booking",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "slug": "aggregate:BookingPage",
             "type": "aggregate",
@@ -787,10 +804,26 @@
             "arm": null
         },
         {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment",
+            "via": null,
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\AddInactivePeriod\\AddInactivePeriod",
             "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "via": "addInactivePeriod",
             "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\AddInactivePeriod\\AddInactivePeriod",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "via": "setUpFor",
+            "certain": false,
             "when": null,
             "arm": null
         },
@@ -812,6 +845,14 @@
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\ChangeBookingLink\\ChangeBookingLink",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "via": "setUpFor",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\ChangeBookingLink\\ChangeBookingLink",
             "to": "externalSystem:Prospecter\\Core\\Booking\\Domain\\Port\\Hosts",
             "via": null,
             "certain": true,
@@ -823,6 +864,14 @@
             "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "via": "close",
             "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\CloseBooking\\CloseBooking",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "via": "setUpFor",
+            "certain": false,
             "when": null,
             "arm": null
         },
@@ -844,6 +893,14 @@
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OfferChannels\\OfferChannels",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "via": "setUpFor",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OfferChannels\\OfferChannels",
             "to": "externalSystem:Prospecter\\Core\\Booking\\Domain\\Port\\Hosts",
             "via": null,
             "certain": true,
@@ -855,6 +912,14 @@
             "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "via": "open",
             "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "via": "setUpFor",
+            "certain": false,
             "when": null,
             "arm": null
         },
@@ -879,6 +944,14 @@
             "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "via": "removeInactivePeriod",
             "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\SetWeeklyWindows\\SetWeeklyWindows",
+            "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "via": "setUpFor",
+            "certain": false,
             "when": null,
             "arm": null
         },
