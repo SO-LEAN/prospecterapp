@@ -19,7 +19,7 @@ const aContact = (id: string, firstName: string, lastName: string): ContactInLis
   contactDetails: { email: 'contact@safran.test', phoneNumber: null, links: [] },
   masked: false,
   organizations: [],
-  tags: [],
+  tags: { own: [], inherited: [], automatic: [] },
   contact: { href: `/api/contacts/${id}`, method: 'GET' },
 })
 
@@ -30,7 +30,7 @@ async function renderTheTableWithItsHandlers(previewed: string | null = null) {
   const handlers = { onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
   await renderInARouter(
     <TooltipProvider>
-      <ContactsTable contacts={[nicolas, julie]} automaticTags={[]} preview={{ previewed, ...handlers }} />
+      <ContactsTable contacts={[nicolas, julie]} preview={{ previewed, ...handlers }} />
     </TooltipProvider>,
   )
   return handlers

@@ -24,7 +24,7 @@ const nicolas: ContactInList = {
   organizations: [
     { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
   ],
-  tags: [],
+  tags: { own: [], inherited: [], automatic: [] },
   contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
 }
 

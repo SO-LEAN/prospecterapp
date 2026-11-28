@@ -23,7 +23,7 @@ export type Preview = {
   onClose: () => void
 }
 
-type Props = { contacts: ContactInList[]; automaticTags: string[]; preview?: Preview }
+type Props = { contacts: ContactInList[]; preview?: Preview }
 
 const CELL = 'px-3 py-2 align-middle'
 
@@ -39,7 +39,7 @@ const PREVIEW_KEYS = 'ArrowDown ArrowUp Enter Escape'
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
  * them in one click.
  */
-export function ContactsTable({ contacts, automaticTags, preview }: Props) {
+export function ContactsTable({ contacts, preview }: Props) {
   const { t } = useTranslation()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   /** Previews the contact of a row, whose button takes the focus, so that the keys act from there. */
@@ -80,7 +80,6 @@ export function ContactsTable({ contacts, automaticTags, preview }: Props) {
             <ContactRow
               key={contact.id}
               contact={contact}
-              automaticTags={automaticTags}
               previewing={
                 preview && {
                   previewed: preview.previewed === contact.id,
@@ -111,9 +110,9 @@ type Previewing = {
   onKeyDown: (event: KeyboardEvent) => void
 }
 
-type RowProps = { contact: ContactInList; automaticTags: string[]; previewing?: Previewing }
+type RowProps = { contact: ContactInList; previewing?: Previewing }
 
-function ContactRow({ contact, automaticTags, previewing }: RowProps) {
+function ContactRow({ contact, previewing }: RowProps) {
   const { t } = useTranslation()
   const name = fullNameOf(contact) || t('contacts.unnamed')
 
@@ -175,7 +174,7 @@ function ContactRow({ contact, automaticTags, previewing }: RowProps) {
         </ul>
       </td>
       <td className={CELL}>
-        <ContactTags name={name} tags={contact.tags} automatic={automaticTags} />
+        <ContactTags name={name} tags={contact.tags} organizations={contact.organizations} />
       </td>
       <td className={CELL}>
         {contact.masked ? (

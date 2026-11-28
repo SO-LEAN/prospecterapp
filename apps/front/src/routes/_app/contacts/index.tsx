@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Plus, Search, SearchX, UsersRound } from 'lucide-react'
@@ -10,7 +10,6 @@ import { ContactsTable } from '@/features/contacts/components/contacts-table'
 import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
 import { ExchangesAtAGlance } from '@/features/exchanges/components/exchanges-at-a-glance'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
-import { suggestedTagsQuery } from '@/features/tags/queries'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
@@ -27,8 +26,7 @@ const searchSchema = z.object({
 })
 
 /**
- * The persons my organization prospects, in a table, one slice after another. The tags offered to my account name the
- * automatic tags, which each row folds. The URL holds the search.
+ * The persons my organization prospects, in a table, one slice after another. The URL holds the search.
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
@@ -38,12 +36,9 @@ export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) =>
-    Promise.all([
-      deps.tags
-        ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
-        : context.queryClient.ensureInfiniteQueryData(contactSlicesQuery(deps.q)),
-      context.queryClient.prefetchQuery(suggestedTagsQuery()),
-    ]),
+    deps.tags
+      ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
+      : context.queryClient.ensureInfiniteQueryData(contactSlicesQuery(deps.q)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Contacts,
@@ -55,7 +50,6 @@ function Contacts() {
   const navigate = useNavigate({ from: Route.fullPath })
   const chosen = chosenTagsIn(search.tags)
   const list = useContactList(search.q, search.tags)
-  const automaticTags = useQuery(suggestedTagsQuery()).data?.automatic ?? []
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
   const [previewedId, setPreviewed] = useState<string | null>(null)
   const previewed = list.items.find((contact) => contact.id === previewedId)
@@ -111,7 +105,6 @@ function Contacts() {
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
             <ContactsTable
               contacts={list.items}
-              automaticTags={automaticTags}
               preview={{
                 previewed: previewed?.id ?? null,
                 onPreview: (contact) => setPreviewed(contact.id),

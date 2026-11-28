@@ -2832,6 +2832,23 @@ export interface components {
             name: string;
             organization: components["schemas"]["LinkResource"];
         };
+        InheritedTagResource: {
+            /**
+             * @description Written with its `#`
+             * @example #ESN
+             */
+            name: string;
+            /** @description The organizations it comes from, sorted by id */
+            from: string[];
+        };
+        TagsOfContactResource: {
+            /** @description Put on the contact by hand */
+            own: string[];
+            /** @description Put by hand on the organizations that name the contact, or set by where they are, without the contact's own tags */
+            inherited: components["schemas"]["InheritedTagResource"][];
+            /** @description Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN */
+            automatic: string[];
+        };
         ContactInListResource: {
             id: string;
             name: components["schemas"]["PersonNameResource"];
@@ -2844,8 +2861,7 @@ export interface components {
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
             masked: boolean;
             organizations: components["schemas"]["OrganizationOfContactResource"][];
-            /** @description Every tag the contact carries, their own, inherited and automatic ones, ordered by name */
-            tags: string[];
+            tags: components["schemas"]["TagsOfContactResource"];
             contact: components["schemas"]["LinkResource"];
         };
         ContactListLinksResource: {
@@ -3275,15 +3291,6 @@ export interface components {
              */
             name: string;
             _links: components["schemas"]["TagLinksResource"];
-        };
-        InheritedTagResource: {
-            /**
-             * @description Written with its `#`
-             * @example #ESN
-             */
-            name: string;
-            /** @description The organizations it comes from, sorted by id */
-            from: string[];
         };
         TagsLinksResource: {
             self: components["schemas"]["LinkResource"];

@@ -1,40 +1,57 @@
 import { Link } from '@tanstack/react-router'
+import { Building2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchOfTags } from '@/shared/api/tagged-contacts'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import type { TagsOfContact } from '../queries'
 
-type Props = { name: string; tags: string[]; automatic: string[] }
+type Props = { name: string; tags: TagsOfContact; organizations: { id: string; name: string }[] }
 
 /**
- * A contact's tags in the list. Each one opens the contacts that carry it. The automatic tags are folded behind their
- * count, and dimmed once unfolded.
+ * A contact's tags in the list: their own tags, then the inherited ones, then the automatic ones. Each one opens the
+ * contacts that carry it. An inherited tag shows a building and names, on hover, the contact's organizations it comes
+ * from. The automatic tags are folded behind their count, and dimmed once unfolded.
  */
-export function ContactTags({ name, tags, automatic }: Props) {
+export function ContactTags({ name, tags, organizations }: Props) {
   const { t } = useTranslation()
   const [unfolded, setUnfolded] = useState(false)
-  const isAutomatic = (tag: string) => automatic.includes(tag)
-  const folded = tags.filter(isAutomatic)
-  const shown = unfolded ? tags : tags.filter((tag) => !isAutomatic(tag))
+  const origin = (from: string[]) => {
+    const named = organizations.filter((organization) => from.includes(organization.id))
+    return named.length > 0
+      ? t('tags.inheritedFrom', { organizations: named.map((organization) => organization.name).join(', ') })
+      : t('tags.inheritedFromAnOrganization')
+  }
 
   return (
     <ul className="flex flex-wrap items-center gap-1" aria-label={t('contacts.tagsOf', { name })}>
-      {shown.map((tag) => (
+      {tags.own.map((tag) => (
         <li key={tag}>
-          <TagChip tag={tag} automatic={isAutomatic(tag)} />
+          <TagChip tag={tag} />
         </li>
       ))}
-      {!unfolded && folded.length > 0 && (
+      {tags.inherited.map((tag) => (
+        <li key={tag.name}>
+          <TagChip tag={tag.name} inheritedFrom={origin(tag.from)} />
+        </li>
+      ))}
+      {unfolded &&
+        tags.automatic.map((tag) => (
+          <li key={tag}>
+            <TagChip tag={tag} automatic />
+          </li>
+        ))}
+      {!unfolded && tags.automatic.length > 0 && (
         <li>
           <Button
             type="button"
             variant="ghost"
             size="xs"
-            aria-label={t('contacts.automaticTags.unfold', { count: folded.length })}
+            aria-label={t('contacts.automaticTags.unfold', { count: tags.automatic.length })}
             onClick={() => setUnfolded(true)}
           >
-            +{folded.length}
+            +{tags.automatic.length}
           </Button>
         </li>
       )}
@@ -42,14 +59,17 @@ export function ContactTags({ name, tags, automatic }: Props) {
   )
 }
 
-function TagChip({ tag, automatic }: { tag: string; automatic: boolean }) {
+type TagChipProps = { tag: string; automatic?: boolean; inheritedFrom?: string }
+
+function TagChip({ tag, automatic = false, inheritedFrom }: TagChipProps) {
   return (
     <Badge
       variant={automatic ? 'outline' : 'secondary'}
       className={automatic ? 'border-dashed text-muted-foreground' : undefined}
       asChild
     >
-      <Link to="/contacts" search={{ tags: searchOfTags([tag]) }}>
+      <Link to="/contacts" search={{ tags: searchOfTags([tag]) }} title={inheritedFrom}>
+        {inheritedFrom && <Building2 aria-hidden />}
         {tag}
       </Link>
     </Badge>
