@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\PHPStan\EventStorming;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -16,9 +17,10 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;
 
 /**
- * Reads, in each method, the methods it calls on the types it calls them on, and the objects it creates (Call).
+ * Reads, in each method, the methods it calls on the types it calls them on, and the objects it creates (Call), with
+ * the classes each call's result and arguments are of.
  *
- * @implements Collector<CallLike, list<array{caller: string, callerMethod: string, target: string, targetMethod: string, line: int}>>
+ * @implements Collector<CallLike, list<array{caller: string, callerMethod: string, target: string, targetMethod: string, line: int, returns: list<string>, arguments: list<string>}>>
  */
 final readonly class CallsCollector implements Collector
 {
@@ -36,11 +38,22 @@ final readonly class CallsCollector implements Collector
             return null;
         }
         $calls = array_map(
-            static fn (string $target): array => ['caller' => $caller->getName(), 'callerMethod' => $method->getName(), 'target' => $target, 'targetMethod' => $targetMethod, 'line' => $node->getStartLine()],
+            static fn (string $target): array => ['caller' => $caller->getName(), 'callerMethod' => $method->getName(), 'target' => $target, 'targetMethod' => $targetMethod, 'line' => $node->getStartLine(), 'returns' => $scope->getType($node)->getObjectClassNames(), 'arguments' => self::argumentsOf($node, $scope)],
             self::targetsOf($node, $scope),
         );
 
         return [] === $calls ? null : $calls;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function argumentsOf(CallLike $call, Scope $scope): array
+    {
+        $arguments = $call->isFirstClassCallable() ? [] : $call->getArgs();
+        $classes = array_map(static fn (Arg $argument): array => $scope->getType($argument->value)->getObjectClassNames(), $arguments);
+
+        return array_values(array_unique(array_merge(...$classes)));
     }
 
     private static function targetMethodOf(CallLike $call): ?string
