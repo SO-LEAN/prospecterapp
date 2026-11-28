@@ -146,7 +146,7 @@ describe('the organizations’ table', () => {
     ).toBeInTheDocument()
   })
 
-  it('notes a to-do on A, for the organization of the row or one of its contacts', async () => {
+  it('notes a to-do on A, for the row’s organization or one of its contacts', async () => {
     theApiAnswers({
       '/api/organizations?q=': aSlice([safran]),
       [`/api/organizations/${SAFRAN}/to-dos`]: {
@@ -211,14 +211,34 @@ describe('the organizations’ table', () => {
     expect(screen.getByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
   })
 
-  it('tells the keys the table answers', async () => {
+  it('tells each key the table answers to, beside what it does', async () => {
     theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
     await renderTheSpaAt('/organizations')
 
-    expect(await screen.findByText('naviguer')).toBeInTheDocument()
-    for (const gesture of ['ouvrir', 'noter', 'planifier', 'action']) {
-      expect(screen.getByText(gesture)).toBeInTheDocument()
-    }
+    const legend = (await screen.findByText('naviguer')).parentElement
+    expect(legend).toHaveTextContent('↑↓naviguer↵ouvrirLnoterPplanifierAaction')
+  })
+
+  it('closes the dialog of the row’s gesture on Escape', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+    await renderTheSpaAt('/organizations')
+    await focusTheRowOf('Safran SA')
+    await userEvent.keyboard('p')
+    await screen.findByRole('dialog', { name: 'Planifier un échange' })
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('reads no organization’s contacts until a to-do is noted from its row', async () => {
+    const read = theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+    await renderTheSpaAt('/organizations')
+    await focusTheRowOf('Safran SA')
+    await userEvent.keyboard('p')
+    await screen.findByRole('dialog', { name: 'Planifier un échange' })
+
+    expect(read.filter((path) => path.endsWith('/contacts'))).toEqual([])
   })
 })
 
