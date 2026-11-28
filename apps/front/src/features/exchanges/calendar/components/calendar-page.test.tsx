@@ -175,6 +175,23 @@ describe('CalendarPage', () => {
     )
   })
 
+  it('drops the hour of a pill too narrow for it, its « À rattacher » kept whole', async () => {
+    await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 13, 9, 0), { contactToAttach: true }),
+    ])
+    const pill = thePillOf(screen.getByRole('button', { name: /9h00, Visio/ }))
+
+    expect(pill).toHaveClass('@container')
+    expect(within(pill as HTMLElement).getByText('9h00')).toHaveClass('@max-[9rem]:hidden')
+    expect(within(pill as HTMLElement).getByText('À rattacher')).toHaveClass('shrink-0')
+  })
+
+  it('keeps the hour of a narrow pill without a marker', async () => {
+    await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 13, 9, 0))])
+
+    expect(screen.getByText('9h00')).not.toHaveClass('@max-[9rem]:hidden')
+  })
+
   it('names each family in its legend, all shown, and hides the one pressed', async () => {
     await showTheCalendar('month', TODAY)
     const legend = screen.getByRole('group', { name: 'Afficher' })
