@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { formatCalendarDay } from '@/shared/lib/format'
 import { Toaster } from '@/shared/ui/sonner'
+import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
 import { UNDO_DELAY_MS } from '../mutations'
@@ -80,6 +82,7 @@ async function renderTheDetail(exchange: ExchangeDetail) {
   })
   queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
   queryClient.setQueryData(googleSyncQuery(exchange.id).queryKey, { sync: null, _links: { self } })
+  myAccountIs(queryClient)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
       <ExchangeDetailSheet exchangeId={exchange.id} onClose={vi.fn()} />
@@ -102,8 +105,9 @@ async function renderTheDetail(exchange: ExchangeDetail) {
  */
 type Sent = [method: string, path: string, body: Record<string, unknown> | null]
 
+/** A gesture changes something: the reads around it, its push into Google or my planned exchanges, are left out. */
 const isAGesture = ([request]: Parameters<typeof globalThis.fetch>) =>
-  !(request instanceof Request && request.url.endsWith('/google-sync'))
+  !(request instanceof Request && request.method === 'GET')
 
 async function requestsToTheApi(): Promise<Sent[]> {
   return Promise.all(
@@ -194,14 +198,15 @@ describe('handling a planned exchange', () => {
   })
 
   it('moves it and changes its duration in one request', async () => {
-    theApi.mockResolvedValue(Response.json(aPlannedExchange({ occurredAt: '2099-11-19T13:00:00+00:00' })))
+    theApi.mockImplementation(async () =>
+      Response.json(aPlannedExchange({ occurredAt: '2026-11-19T13:00:00+00:00' })),
+    )
     const user = await renderTheDetail(aPlannedExchange({ durationInMinutes: 30 }))
 
     await user.click(screen.getByRole('button', { name: 'Déplacer' }))
-    await user.clear(screen.getByLabelText('Date'))
-    await user.type(screen.getByLabelText('Date'), '2099-11-19')
-    await user.clear(screen.getByLabelText('Heure'))
-    await user.type(screen.getByLabelText('Heure'), '14:00')
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'jeudi 19 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '14h00' }))
     await user.click(screen.getByRole('button', { name: '1 h' }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
@@ -209,7 +214,7 @@ describe('handling a planned exchange', () => {
       [
         'PATCH',
         `/api/exchanges/${EXCHANGE}/moment`,
-        { occurredAt: new Date(2099, 10, 19, 14, 0).toISOString(), durationInMinutes: 60 },
+        { occurredAt: new Date(2026, 10, 19, 14, 0).toISOString(), durationInMinutes: 60 },
       ],
     ])
   })
@@ -291,21 +296,22 @@ describe('handling a planned exchange', () => {
   })
 
   it('moves it to another moment and keeps the duration it is not given', async () => {
-    theApi.mockResolvedValue(Response.json(aPlannedExchange({ occurredAt: '2099-11-18T08:00:00+00:00' })))
+    theApi.mockImplementation(async () =>
+      Response.json(aPlannedExchange({ occurredAt: '2026-11-20T08:00:00+00:00' })),
+    )
     const user = await renderTheDetail(aPlannedExchange({}))
 
     await user.click(screen.getByRole('button', { name: 'Déplacer' }))
-    await user.clear(screen.getByLabelText('Date'))
-    await user.type(screen.getByLabelText('Date'), '2099-11-18')
-    await user.clear(screen.getByLabelText('Heure'))
-    await user.type(screen.getByLabelText('Heure'), '09:00')
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'vendredi 20 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '9h00' }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await requestsToTheApi()).toEqual([
       [
         'PATCH',
         `/api/exchanges/${EXCHANGE}/moment`,
-        { occurredAt: new Date(2099, 10, 18, 9, 0).toISOString(), durationInMinutes: null },
+        { occurredAt: new Date(2026, 10, 20, 9, 0).toISOString(), durationInMinutes: null },
       ],
     ])
   })
@@ -511,8 +517,9 @@ describe('handling a planned exchange', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Dans 1 semaine' }))
     const aWeekAhead = dateAndTimeOf(SHORTCUTS.inAWeek(THE_MOMENT_OF_THE_TESTS))
-    expect(screen.getByLabelText('Date')).toHaveValue(aWeekAhead.date)
-    expect(screen.getByLabelText('Heure')).toHaveValue(aWeekAhead.time)
+    expect(screen.getByLabelText('Quand')).toHaveTextContent(
+      formatCalendarDay(aWeekAhead.date, THE_MOMENT_OF_THE_TESTS, aWeekAhead.time),
+    )
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByRole('button', { name: 'Déplacer' })).toBeInTheDocument()
@@ -520,15 +527,17 @@ describe('handling a planned exchange', () => {
   })
 
   it('refuses a move into the past, sending nothing', async () => {
+    theApi.mockImplementation(async () => Response.json({ items: [] }))
     const user = await renderTheDetail(aPlannedExchange({}))
 
     await user.click(screen.getByRole('button', { name: 'Déplacer' }))
-    await user.clear(screen.getByLabelText('Date'))
-    await user.type(screen.getByLabelText('Date'), '2020-01-01')
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'lundi 16 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '9h00' }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByText('Un échange planifié est dans le futur.')).toBeInTheDocument()
-    expect(theApi).not.toHaveBeenCalled()
+    expect(await requestsToTheApi()).toEqual([])
   })
 
   it('tells the refusal of the API when the exchange no longer moves', async () => {
