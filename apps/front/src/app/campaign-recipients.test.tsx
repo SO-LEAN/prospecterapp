@@ -414,13 +414,13 @@ describe('the recipients of a campaign', () => {
     expect(screen.getByText('Terminée')).toBeInTheDocument()
   })
 
-  it('are listed once frozen, to handle, its tags and its channel shown but no longer changed', async () => {
+  it('are listed once frozen, calm while to handle, its tags and its channel shown but no longer changed', async () => {
     theApiAnswers(frozen)
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
 
     const list = await screen.findByRole('list', { name: 'Destinataires' })
     expect(within(list).getByText('Ada Lovelace')).toBeInTheDocument()
-    expect(within(list).getAllByText('À traiter')).toHaveLength(2)
+    expect(within(list).queryByText('À traiter')).not.toBeInTheDocument()
     expect(screen.getByText('2 destinataires')).toBeInTheDocument()
     expect(screen.getByText('#ESN')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Filtrer par tag' })).not.toBeInTheDocument()
