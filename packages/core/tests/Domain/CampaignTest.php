@@ -16,6 +16,10 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStopped;
 use Prospecter\Core\Campaigns\Domain\Event\DailyCapSet;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientDismissed;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientExchangeForgotten;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientProcessed;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientReopened;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignWithoutRecipient;
 use Prospecter\Core\Campaigns\Domain\Model\Addressee;
@@ -70,6 +74,37 @@ final class CampaignTest extends TestCase
         $campaign->erase($this->later());
 
         $this->assertEquals([new CampaignErased(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), $this->later())], $campaign->releaseEvents());
+    }
+
+    public function testForgettingARecipientRecordsItWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Frozen);
+        $campaign->releaseEvents();
+
+        $campaign->forget(new ContactId(self::ADA), $this->later());
+
+        $this->assertEquals([new RecipientForgotten(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->later())], $campaign->releaseEvents());
+    }
+
+    public function testProcessingARecipientRecordsItWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->releaseEvents();
+
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->later());
+
+        $this->assertEquals([new RecipientProcessed(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->later())], $campaign->releaseEvents());
+    }
+
+    public function testProcessingARecipientHandledAlreadyRecordsNothing(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->dismiss(new ContactId(self::ADA), null, new MemberId(self::ME), $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->later());
+
+        $this->assertSame([], $campaign->releaseEvents());
     }
 
     public function testAPreparedCampaignIsADraft(): void
@@ -270,7 +305,7 @@ final class CampaignTest extends TestCase
         $campaign = $this->in(CampaignStatus::Started);
         $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Missed, at: $this->now());
 
-        $campaign->forgetExchangeGoneWithItsOrganization(self::EXCHANGE);
+        $campaign->forgetExchangeGoneWithItsOrganization(self::EXCHANGE, $this->now());
 
         $state = StateOf::the($campaign);
         $this->assertEquals([CampaignStatus::Started, new Recipient(new ContactId(self::ADA), RecipientStatus::Processed, missed: true, processedAt: $this->now())], [$state->object('status', CampaignStatus::class), $state->object('recipients', Recipients::class)->recipients[0]]);
@@ -288,7 +323,40 @@ final class CampaignTest extends TestCase
         $this->assertEquals([CampaignStatus::Stopped, Recipient::pending(new ContactId(self::ADA))], [$state->object('status', CampaignStatus::class), $state->object('recipients', Recipients::class)->recipients[0]]);
     }
 
-    public function testTheReopeningRecordsNoEvent(): void
+    public function testForgettingAnExchangeGoneWithItsOrganizationRecordsItWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->forgetExchangeGoneWithItsOrganization(self::EXCHANGE, $this->later());
+
+        $this->assertEquals([new RecipientExchangeForgotten(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), self::EXCHANGE, $this->later())], $campaign->releaseEvents());
+    }
+
+    public function testAnExchangeOfNoRecipientGoneWithItsOrganizationRecordsNothing(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->forgetExchangeGoneWithItsOrganization(self::OTHER_EXCHANGE, $this->later());
+
+        $this->assertSame([], $campaign->releaseEvents());
+    }
+
+    public function testTheErasureOfAnotherExchangeRecordsNothing(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->reopenAfterErasureOf(self::OTHER_EXCHANGE, $this->later());
+
+        $this->assertSame([], $campaign->releaseEvents());
+    }
+
+    public function testTheReopeningRecordsItWithoutAMember(): void
     {
         $campaign = $this->in(CampaignStatus::Started);
         $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
@@ -296,7 +364,7 @@ final class CampaignTest extends TestCase
 
         $campaign->reopenAfterErasureOf(self::EXCHANGE, $this->later());
 
-        $this->assertSame([], $campaign->releaseEvents());
+        $this->assertEquals([new RecipientReopened(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), self::EXCHANGE, $this->later())], $campaign->releaseEvents());
     }
 
     #[DataProvider('offered')]

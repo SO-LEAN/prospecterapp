@@ -155,6 +155,12 @@ final readonly class Recipients
     }
 
     #[\NoDiscard]
+    public function isPending(ContactId $contact): bool
+    {
+        return array_any($this->recipients, static fn (Recipient $recipient): bool => $recipient->is($contact) && $recipient->isPending());
+    }
+
+    #[\NoDiscard]
     public function nonePending(): bool
     {
         return !array_any($this->recipients, static fn (Recipient $recipient): bool => $recipient->isPending());
