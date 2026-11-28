@@ -130,7 +130,8 @@ const sent = (...methods: string[]) =>
     .filter(({ method }) => methods.includes(method))
     .map(({ method, url }) => [method, new URL(url).pathname])
 
-const toProcess = () => screen.queryByRole('region', { name: 'Actions à faire' })
+/** The to-do's line in « À traiter », gone once the list read again leaves it out. */
+const theToDoToProcess = () => screen.queryByText('Envoyer le CV à Nicolas Bonnet')
 
 const theToast = async () =>
   (await screen.findByText('Action faite')).closest('[data-sonner-toast]') as HTMLElement
@@ -158,7 +159,7 @@ describe('a to-do in « À traiter »', () => {
     await renderTheSpaAt('/')
 
     await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher/ }))
-    await waitFor(() => expect(toProcess()).not.toBeInTheDocument())
+    await waitFor(() => expect(theToDoToProcess()).not.toBeInTheDocument())
     await userEvent.click(within(await theToast()).getByRole('button', { name: 'Annuler' }))
 
     expect(await screen.findByText('Envoyer le CV à Nicolas Bonnet')).toBeInTheDocument()
@@ -177,7 +178,7 @@ describe('a to-do in « À traiter »', () => {
     await userEvent.click(within(revision).getByRole('button', { name: 'Demain' }))
     await userEvent.click(within(revision).getByRole('button', { name: 'Enregistrer' }))
 
-    await waitFor(() => expect(toProcess()).not.toBeInTheDocument())
+    await waitFor(() => expect(theToDoToProcess()).not.toBeInTheDocument())
     expect(sent('POST', 'PATCH', 'DELETE')).toEqual([['PATCH', `/api/to-dos/${TO_DO}`]])
     const [request] = theApi.mock.calls
       .map(([call]) => call as Request)
