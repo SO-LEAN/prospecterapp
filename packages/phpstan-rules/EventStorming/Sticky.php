@@ -57,6 +57,14 @@ final readonly class Sticky implements \JsonSerializable
     }
 
     /**
+     * @param list<Elsewhere> $readBy
+     */
+    public function withReadBy(array $readBy): self
+    {
+        return clone ($this, ['readBy' => $readBy]);
+    }
+
+    /**
      * @return array<string, string|bool|list<string>|list<Elsewhere>|null>
      */
     public function jsonSerialize(): array

@@ -31,6 +31,11 @@ final readonly class Elsewhere implements \JsonSerializable
         return clone ($this, ['label' => $label]);
     }
 
+    public function withSlug(?string $slug): self
+    {
+        return clone ($this, ['slug' => $slug]);
+    }
+
     /**
      * @return array{context: string|null, slug: string|null, label: string}
      */
