@@ -2,17 +2,15 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CampaignDailyCount } from '@/features/campaigns/components/campaign-daily-count'
 import { CampaignEnded } from '@/features/campaigns/components/campaign-ended'
 import { CampaignForm } from '@/features/campaigns/components/campaign-form'
 import { CampaignMenu } from '@/features/campaigns/components/campaign-menu'
-import { CampaignProgress } from '@/features/campaigns/components/campaign-progress'
+import { CampaignPace } from '@/features/campaigns/components/campaign-pace'
 import { CampaignRecipients } from '@/features/campaigns/components/campaign-recipients'
 import { CampaignRun } from '@/features/campaigns/components/campaign-run'
 import { CampaignStatusBadge } from '@/features/campaigns/components/campaign-status-badge'
 import { CampaignSummary } from '@/features/campaigns/components/campaign-summary'
 import { CampaignTarget } from '@/features/campaigns/components/campaign-target'
-import { DailyCapSetting } from '@/features/campaigns/components/daily-cap-setting'
 import { FreezeCampaign } from '@/features/campaigns/components/freeze-campaign'
 import { StartCampaign } from '@/features/campaigns/components/start-campaign'
 import { useReviseCampaign } from '@/features/campaigns/mutations'
@@ -32,8 +30,8 @@ import { PageSkeleton } from '@/shared/ui/page-skeleton'
  * A campaign. Its form is on the left, and the member revises it as a whole. On the right, a draft shows the contacts
  * it targets as the member types, until the draft is frozen. A frozen campaign's recipients change by hand, but its
  * channel and its tags no longer change. Nothing changes in a started campaign: the member runs it recipient after
- * recipient (ADR 0145), and its header shows its progress. A stopped or ended campaign is read-only, and an ended one
- * says so. The API renders the saved message for the hovered contact (ADR 0144).
+ * recipient (ADR 0145), and reads its progress beside its daily cap. A stopped or ended campaign is read-only,
+ * and an ended one says so. The API renders the saved message for the hovered contact (ADR 0144).
  */
 export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   params: uuidParams('campaignId'),
@@ -67,8 +65,6 @@ function CampaignPage() {
         description={
           <span className="flex items-center gap-3">
             <CampaignStatusBadge status={campaign.status} />
-            {campaign.startedAt && <CampaignProgress campaign={campaign} />}
-            {campaign.status === 'started' && <CampaignDailyCount campaign={campaign} />}
           </span>
         }
         actions={
@@ -82,7 +78,7 @@ function CampaignPage() {
           </div>
         }
       />
-      <DailyCapSetting campaign={campaign} />
+      <CampaignPace campaign={campaign} />
       <CampaignInItsState campaign={campaign} />
     </div>
   )

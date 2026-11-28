@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -103,6 +103,37 @@ describe('the daily cap of a campaign', () => {
     expect(await screen.findByText('12 / 30 aujourd’hui')).toBeInTheDocument()
   })
 
+  it('shows a bar of how far the campaign went: its recipients handled out of those targeted', async () => {
+    theApiAnswers({ ...started, progress: { processed: 9, dismissed: 3 } })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const bar = await screen.findByRole('progressbar', { name: 'Progression de la campagne' })
+    expect(bar).toHaveAttribute('aria-valuenow', '12')
+    expect(bar).toHaveAttribute('aria-valuemax', '40')
+    expect(bar).toHaveAttribute('aria-valuetext', '12 traités sur 40 ciblés')
+    expect(within(bar).getByTestId('progress-fill')).toHaveStyle({ width: '30%' })
+    expect(screen.getByText('traités ou écartés')).toBeInTheDocument()
+  })
+
+  it('sets the cap beside the bar, with the count of the day', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const pace = await screen.findByRole('region', { name: 'Progression' })
+    expect(within(pace).getByRole('progressbar')).toBeInTheDocument()
+    expect(within(pace).getByText('12 / 30 aujourd’hui')).toBeInTheDocument()
+    expect(within(pace).getByLabelText('Plafond par jour')).toHaveValue(30)
+  })
+
+  it('shows no pace for a campaign neither started nor capped by the member', async () => {
+    const { setDailyCap: _, ...links } = started._links
+    theApiAnswers({ ...started, status: 'frozen', startedAt: null, _links: links })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    expect((await screen.findAllByRole('heading', { name: 'Relance PHP' })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: 'Progression' })).not.toBeInTheDocument()
+  })
+
   it('counts the recipients processed today on the reader’s clock', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
@@ -149,6 +180,16 @@ describe('the daily cap of a campaign', () => {
 
     expect((await screen.findAllByRole('heading', { name: 'Relance PHP' })).length).toBeGreaterThan(0)
     expect(screen.queryByLabelText('Plafond par jour')).not.toBeInTheDocument()
+  })
+
+  it('still shows how far a stopped campaign went, without its count of the day', async () => {
+    const { setDailyCap: _, ...links } = started._links
+    theApiAnswers({ ...started, status: 'stopped', _links: links })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const pace = await screen.findByRole('region', { name: 'Progression' })
+    expect(within(pace).getByRole('progressbar', { name: 'Progression de la campagne' })).toBeInTheDocument()
+    expect(within(pace).queryByText('12 / 30 aujourd’hui')).not.toBeInTheDocument()
   })
 
   it('shows the count in orange beyond the cap', async () => {
