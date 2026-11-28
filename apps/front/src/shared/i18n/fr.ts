@@ -150,6 +150,7 @@ export const fr = {
       dayWithItsNote: '{{day}}, {{note}}',
       slotsOf: 'Créneaux du {{day}}',
       taken: '{{hour}}, déjà pris',
+      noTime: 'Sans heure',
     },
   },
   errors: {

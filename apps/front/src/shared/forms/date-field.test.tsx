@@ -28,9 +28,11 @@ function ADay({ initial }: { initial: string }) {
 function AMoment({
   initial,
   durationInMinutes,
+  optional,
 }: {
   initial: { day: string; time: string }
   durationInMinutes?: number
+  optional?: boolean
 }) {
   const [day, setDay] = useState(initial.day)
   const [time, setTime] = useState(initial.time)
@@ -40,7 +42,7 @@ function AMoment({
       <DateField
         day={day}
         onDayChange={setDay}
-        time={{ value: time, onChange: setTime, durationInMinutes }}
+        time={{ value: time, onChange: setTime, durationInMinutes, optional }}
       />
     </Field>
   )
@@ -51,6 +53,7 @@ function renderTheMoment(
   time: string,
   planned: PlannedExchange[] = [],
   durationInMinutes?: number,
+  optional?: boolean,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -59,7 +62,7 @@ function renderTheMoment(
   plannedOn(queryClient, day, planned)
   render(
     <QueryClientProvider client={queryClient}>
-      <AMoment initial={{ day, time }} durationInMinutes={durationInMinutes} />
+      <AMoment initial={{ day, time }} durationInMinutes={durationInMinutes} optional={optional} />
     </QueryClientProvider>,
   )
 
@@ -277,5 +280,18 @@ describe('DateField with a time', () => {
 
     expect(screen.getByRole('button', { name: '9h45, déjà pris' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '9h30' })).toBeInTheDocument()
+  })
+
+  it('offers no time first, when the time is optional', async () => {
+    const user = renderTheMoment('2026-11-26', '10:00', [], undefined, true)
+
+    await user.click(screen.getByLabelText('Quand'))
+    const slots = within(screen.getByRole('list', { name: 'Créneaux du jeu. 26 nov.' })).getAllByRole(
+      'button',
+    )
+    expect(slots[0]).toHaveTextContent('Sans heure')
+    await user.click(screen.getByRole('button', { name: 'Sans heure' }))
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov.')
   })
 })

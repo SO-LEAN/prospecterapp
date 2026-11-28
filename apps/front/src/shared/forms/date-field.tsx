@@ -29,6 +29,8 @@ type TimeChoice = {
   onChange: (time: string) => void
   /** How long the exchange being placed lasts. A quarter hour when left out. */
   durationInMinutes?: number
+  /** Whether the day may go without a time. */
+  optional?: boolean
 }
 
 const QUARTER_HOUR = 15
@@ -91,6 +93,7 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
             day={day}
             chosen={time.value}
             durationInMinutes={time.durationInMinutes ?? QUARTER_HOUR}
+            optional={time.optional ?? false}
             onChoose={(chosenTime) => {
               time.onChange(chosenTime)
               setOpen(false)
