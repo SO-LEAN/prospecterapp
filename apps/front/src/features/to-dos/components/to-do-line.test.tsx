@@ -126,6 +126,31 @@ describe('a to-do in « À traiter »', () => {
     expect(within(told).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
   })
 
+  it('is ticked off by « Fait », that request alone, and a toast says it is done', async () => {
+    theApi.mockResolvedValue(Response.json(done(aToDo())))
+    await showTheLine(aToDo())
+
+    await userEvent.click(within(theLine()).getByRole('button', { name: 'Fait' }))
+
+    expect(sent()).toEqual([['POST', `/api/to-dos/${ID}/done`]])
+    expect(await theToast()).toBeInTheDocument()
+  })
+
+  it('offers « Fait » once only, while its tick is on its way', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    await showTheLine(aToDo())
+
+    await userEvent.click(within(theLine()).getByRole('button', { name: 'Fait' }))
+
+    expect(within(theLine()).getByRole('button', { name: 'Fait' })).toBeDisabled()
+  })
+
+  it('offers no « Fait » when the to-do does not carry the link that ticks it off', async () => {
+    await showTheLine(aToDo({ _links: { self: link(`/api/to-dos/${ID}`) } }))
+
+    expect(within(theLine()).queryByRole('button', { name: 'Fait' })).not.toBeInTheDocument()
+  })
+
   it('is struck through, then folds, while its tick is on its way', async () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await showTheLine(aToDo())
@@ -207,6 +232,12 @@ describe('a to-do’s line in a card', () => {
     expect(screen.getByText('Envoyer le CV à Nicolas Bonnet')).toHaveClass('line-through')
     expect(theFold()).toHaveClass('grid-rows-[1fr]')
     expect(theFold()).not.toHaveClass('grid-rows-[0fr]')
+  })
+
+  it('is ticked off by its box alone, without « Fait »', async () => {
+    await showTheLineOfACard(aToDo())
+
+    expect(within(theLine()).queryByRole('button', { name: 'Fait' })).not.toBeInTheDocument()
   })
 
   it('says « En retard » on a to-do past its day, without saying since when it waits', async () => {
