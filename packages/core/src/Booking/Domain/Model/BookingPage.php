@@ -7,6 +7,7 @@ namespace Prospecter\Core\Booking\Domain\Model;
 use Prospecter\Core\Booking\Domain\Event\BookingClosed;
 use Prospecter\Core\Booking\Domain\Event\BookingLinkChanged;
 use Prospecter\Core\Booking\Domain\Event\BookingOpened;
+use Prospecter\Core\Booking\Domain\Event\BookingPageSetUp;
 use Prospecter\Core\Booking\Domain\Event\ChannelsOffered;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodAdded;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodRemoved;
@@ -56,7 +57,10 @@ final class BookingPage implements ReleasesEvents
      */
     public static function setUpFor(MemberId $host, AccountId $accountId, \DateTimeImmutable $at): self
     {
-        return new self($host, $accountId, new WeeklyWindows(), new OfferedChannels(), $at);
+        $page = new self($host, $accountId, new WeeklyWindows(), new OfferedChannels(), $at);
+        $page->recordThat(new BookingPageSetUp($accountId, $host, $at));
+
+        return $page;
     }
 
     public function setWindows(WeeklyWindows $windows, HostTimeZone $timeZone, \DateTimeImmutable $at): void
