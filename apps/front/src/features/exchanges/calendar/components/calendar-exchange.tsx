@@ -70,7 +70,9 @@ export function CalendarExchangeChip({
         className={cn('h-full overflow-hidden', className)}
       >
         <span className="shrink-0 tabular-nums">{formatHour(exchange.occurredAt)}</span>
-        <span className="truncate font-medium">{name}</span>
+        <span title={name} className="truncate font-medium">
+          {name}
+        </span>
         <ToAttachMarker exchange={exchange} />
       </EventPill>
       {children}

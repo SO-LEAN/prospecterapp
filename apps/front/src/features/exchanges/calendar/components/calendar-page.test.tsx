@@ -163,6 +163,18 @@ describe('CalendarPage', () => {
     ).toHaveClass('border-dashed', 'line-through')
   })
 
+  it('ends a name too long for its pill with an ellipsis, the whole name in its tooltip', async () => {
+    await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 13, 9, 0), {}, 'Marie-Christine de La Rochefoucauld'),
+    ])
+
+    expect(screen.getByText('Marie-Christine de La Rochefoucauld')).toHaveClass('truncate')
+    expect(screen.getByText('Marie-Christine de La Rochefoucauld')).toHaveAttribute(
+      'title',
+      'Marie-Christine de La Rochefoucauld',
+    )
+  })
+
   it('names each family in its legend, all shown, and hides the one pressed', async () => {
     await showTheCalendar('month', TODAY)
     const legend = screen.getByRole('group', { name: 'Afficher' })
