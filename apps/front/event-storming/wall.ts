@@ -413,9 +413,14 @@ class WallUnderConstruction {
     for (const port of step.notes.filter((note) => note.port)) port.y += lower
   }
 
+  /** The external systems a use case asks that tell something about it, not only who acts. */
+  private telling(useCase: Sticky): Link[] {
+    return this.out(useCase.id, 'externalSystem').filter((asked) => !this.sticky(asked.to).identifiesTheActor)
+  }
+
   /** What a use case asks, tucked under it. */
   private portsOf(step: Step, useCase: Sticky, node: Note): void {
-    this.out(useCase.id, 'externalSystem').forEach((asked, index) => {
+    this.telling(useCase).forEach((asked, index) => {
       const sticky = this.sticky(asked.to)
       const port = this.put(
         step,
@@ -865,8 +870,26 @@ class WallUnderConstruction {
         { z: 4 },
       )
       this.link(note, node, asked?.certain ?? true, false)
+      this.nameWhoIdentifies(note, node.sticky)
       step.senders.push(note)
     })
+  }
+
+  /** The ports that only find who acts stand on no step: the actor's post-it names them, and who answers them. */
+  private nameWhoIdentifies(actor: Note, useCase: Sticky | null): void {
+    for (const asked of this.out(useCase?.id ?? '', 'externalSystem')) {
+      const port = this.sticky(asked.to)
+      if (!port.identifiesTheActor) continue
+      const verb = `Identified by “${port.label}”, answered by`
+      for (const service of port.answers) actor.jumps.push(away(service, verb))
+      if (port.answers.length === 0)
+        actor.jumps.push({
+          to: null,
+          href: null,
+          back: false,
+          tip: `${verb} ${port.answeredBy.map(sentenceOf).join(', ')}`,
+        })
+    }
   }
 
   /**
