@@ -5,6 +5,7 @@ import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
 import type { DayExchange } from '@/features/exchanges/my-day/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
+import type { Organization } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The exchange's panel, on the SPA's routes: the same on every page, its address naming the exchange it shows. */
@@ -26,6 +27,9 @@ vi.mock('@/shared/auth/session', () => ({
 
 const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const VIDEO_CALL = '0190a1c0-0000-7000-8000-000000000020'
+const ACME = '0190a1c0-0000-7000-8000-00000000ac00'
+const BETA = '0190a1c0-0000-7000-8000-00000000be00'
+const GRACE = '0190a1c0-0000-7000-8000-000000000002'
 const self = { href: `/api/exchanges/${VIDEO_CALL}`, method: 'GET' }
 
 const me: Account = {
@@ -48,6 +52,21 @@ const ada: Contact = {
     self: { href: `/api/contacts/${ADA}`, method: 'GET' },
     exchanges: { href: `/api/contacts/${ADA}/exchanges`, method: 'GET' },
   },
+}
+
+const acme: Organization = {
+  id: ACME,
+  revision: 1,
+  name: 'ACME',
+  legalIdentity: { corporateName: 'ACME' },
+  contactDetails: { links: [] },
+  contactIds: [],
+  possibleDuplicates: [],
+  holdingId: null,
+  createdByAnAI: false,
+  createdAt: '2026-11-17T09:00:00+00:00',
+  modifiedAt: '2026-11-17T09:00:00+00:00',
+  _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
 }
 
 const theVideoCall: Exchange = {
@@ -90,6 +109,13 @@ const itsDetail: ExchangeDetail = {
   },
 }
 
+/** The same video call, with the organization ACME itself. */
+const theVideoCallWithAcme: ExchangeDetail = {
+  ...itsDetail,
+  interlocutor: { kind: 'organization', id: ACME, name: 'ACME', presence: null },
+  _links: { ...itsDetail._links, interlocutor: { href: `/api/organizations/${ACME}`, method: 'GET' } },
+}
+
 /** The video call to come, as my day, what I have to process and my calendar list it. */
 const theVideoCallOfMyDay: DayExchange = {
   exchange: theVideoCall,
@@ -115,12 +141,12 @@ function theApiAnswers(lists: Record<string, unknown> = {}) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
     const answers: Record<string, unknown> = {
-      ...lists,
       '/api/me': me,
       '/api/me/connections': { connections: [], _links: {} },
       [`/api/contacts/${ADA}`]: ada,
       [`/api/contacts/${ADA}/upcoming-exchanges`]: { items: [theVideoCall], _links: {} },
       [`/api/exchanges/${VIDEO_CALL}`]: itsDetail,
+      ...lists,
     }
     return Response.json(answers[pathname] ?? nothingYet)
   })
@@ -161,13 +187,14 @@ describe('the exchange’s panel', () => {
     expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
     const theContact = within(panel).getByRole('region', { name: 'Le contact' })
     expect(await within(theContact).findByText('Ada Lovelace')).toBeInTheDocument()
+    expect(within(theContact).queryByRole('heading', { name: 'Derniers échanges' })).not.toBeInTheDocument()
     expect(within(panel).getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
       'href',
       `/contacts/${ADA}`,
     )
   })
 
-  it('closes by Échap, the page left as it was, its address without the exchange nor what it opened on', async () => {
+  it('closes on Échap, leaving the page as it was and its address without the exchange or what it opened on', async () => {
     const router = await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}&on=report`)
     await screen.findByRole('dialog', { name: 'Échange' })
 
@@ -177,6 +204,113 @@ describe('the exchange’s panel', () => {
     expect(router.state.location.pathname).toBe('/organizations')
     expect(router.state.location.search).not.toHaveProperty('exchange')
     expect(router.state.location.search).not.toHaveProperty('on')
+  })
+
+  it('closes on a click outside, leaving the page as it was and its address without the exchange or what it opened on', async () => {
+    const router = await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}&on=report`)
+    await screen.findByRole('dialog', { name: 'Échange' })
+
+    await userEvent.click(document.querySelector('[data-slot="sheet-overlay"]') as HTMLElement)
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
+    expect(router.state.location.pathname).toBe('/organizations')
+    expect(router.state.location.search).not.toHaveProperty('exchange')
+    expect(router.state.location.search).not.toHaveProperty('on')
+  })
+
+  it('opens on the exchange itself when its address names something else to open on', async () => {
+    const router = await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}&on=anything`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
+    expect(within(panel).queryByLabelText(/Ce qui s’est dit/)).not.toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: '', exchange: VIDEO_CALL })
+  })
+
+  it('shows the contact’s last three exchanges only', async () => {
+    const past = ['Premier', 'Deuxième', 'Troisième', 'Quatrième'].map((text, index) => ({
+      ...theVideoCall,
+      id: `0190a1c0-0000-7000-8000-00000000003${index}`,
+      status: 'done',
+      text: `${text} appel`,
+      _links: { self: { href: `/api/exchanges/0190a1c0-0000-7000-8000-00000000003${index}`, method: 'GET' } },
+    }))
+    theApiAnswers({ [`/api/contacts/${ADA}/exchanges`]: { items: past, _links: {} } })
+    await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
+
+    const theContact = within(await screen.findByRole('region', { name: 'Le contact' }))
+    expect(await theContact.findByText('Troisième appel')).toBeInTheDocument()
+    expect(theContact.getByRole('heading', { name: 'Derniers échanges' })).toBeInTheDocument()
+    expect(theContact.getByText('Premier appel')).toBeInTheDocument()
+    expect(theContact.queryByText('Quatrième appel')).not.toBeInTheDocument()
+  })
+
+  it('closes over the calendar, which keeps its view and its day', async () => {
+    const router = await renderTheSpaAt(`/calendar?view=week&date=2026-11-20&exchange=${VIDEO_CALL}`)
+    await screen.findByRole('dialog', { name: 'Échange' })
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
+    expect(router.state.location.search).toEqual({ view: 'week', date: '2026-11-20' })
+  })
+
+  it('leaves no step back to the exchange once closed: the back button returns to before it opened', async () => {
+    const router = await renderTheSpaAt(`/organizations?q=acme`)
+    await router.navigate({ to: '/contacts/$contactId', params: { contactId: ADA } })
+    await userEvent.click(await screen.findByRole('button', { name: /Visio/ }))
+    await screen.findByRole('dialog', { name: 'Échange' })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
+
+    router.history.back()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/contacts/${ADA}`))
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+  })
+
+  it('leads to the contact’s card over another contact’s card', async () => {
+    theApiAnswers({
+      [`/api/contacts/${GRACE}`]: { ...ada, id: GRACE, name: { firstName: 'Grace', lastName: 'Hopper' } },
+    })
+    await renderTheSpaAt(`/contacts/${GRACE}?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+      'href',
+      `/contacts/${ADA}`,
+    )
+  })
+
+  it('leads to the organization’s card over another organization’s card', async () => {
+    theApiAnswers({
+      [`/api/organizations/${BETA}`]: {
+        ...acme,
+        id: BETA,
+        name: 'Beta',
+        legalIdentity: { corporateName: 'Beta' },
+      },
+      [`/api/exchanges/${VIDEO_CALL}`]: theVideoCallWithAcme,
+    })
+    await renderTheSpaAt(`/organizations/${BETA}?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+      'href',
+      `/organizations/${ACME}`,
+    )
+  })
+
+  it('does not lead to the organization’s card over that card', async () => {
+    theApiAnswers({
+      [`/api/organizations/${ACME}`]: acme,
+      [`/api/exchanges/${VIDEO_CALL}`]: theVideoCallWithAcme,
+    })
+    await renderTheSpaAt(`/organizations/${ACME}?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
+    expect(within(panel).queryByRole('link', { name: 'Ouvrir la fiche' })).not.toBeInTheDocument()
   })
 
   it('does not show the contact again over their own card', async () => {
