@@ -444,6 +444,7 @@ export const fr = {
       },
       gmail: {
         import: 'Importer mes e-mails Gmail',
+        sentence: 'Les e-mails échangés avec mes contacts deviennent des échanges, une fois chacun.',
         lastNotified: 'Import actif, dernière notification reçue le {{at}}.',
         neverNotified: 'Import actif, aucune notification reçue pour le moment.',
         toReconnect: 'Google n’accorde plus la lecture de Gmail : réactivez l’import pour le reconnecter.',

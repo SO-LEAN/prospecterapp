@@ -117,6 +117,14 @@ describe('GoogleCalendarCard, the import of my e-mails of Gmail', () => {
     expect(await screen.findByText('L’import de vos e-mails Gmail est coupé.')).toBeInTheDocument()
   })
 
+  it('says in one sentence what the switch does', () => {
+    renderTheCard(importing('off'))
+
+    expect(screen.getByRole('switch', { name: 'Importer mes e-mails Gmail' })).toHaveAccessibleDescription(
+      'Les e-mails échangés avec mes contacts deviennent des échanges, une fois chacun.',
+    )
+  })
+
   it('says nothing more of an import off', () => {
     renderTheCard(importing('off'))
 
