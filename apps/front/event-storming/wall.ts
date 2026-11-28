@@ -191,7 +191,7 @@ const CLUSTER = {
  */
 const ROWS_UNDER_A_HOTSPOT = 1.25
 
-/** The row after a post-it of the events' column that stands this far under the first row. */
+/** The row that follows a post-it standing `offset` below the events' first row. */
 function rowAfter(offset: number): number {
   return Math.ceil(offset / CLUSTER.event.pitch) + 1
 }
@@ -637,7 +637,7 @@ class WallUnderConstruction {
     let rows = 0
     let right = 0
     let floor = Number.NEGATIVE_INFINITY
-    let lastKind: Kind | null = null
+    let afterAHotspot = false
     for (const change of this.out(command.id, 'aggregate')) {
       const aggregate = this.put(
         step,
@@ -651,15 +651,11 @@ class WallUnderConstruction {
       const records = this.out(change.to, 'event').filter((link) => link.via === change.via)
       if (records.length === 0) {
         const nominal = CLUSTER.hotspot.y + rows * CLUSTER.event.pitch
-        const hotspot = this.markAChangeWithoutEvent(
-          step,
-          aggregate,
-          lastKind === null ? nominal : Math.max(nominal, floor),
-        )
+        const hotspot = this.markAChangeWithoutEvent(step, aggregate, Math.max(nominal, floor))
         right = Math.max(right, hotspot.x + SIZE.hotspot)
         floor = hotspot.y + hotspot.h + CLUSTER.hotspot.room
         rows = Math.max(rows + ROWS_UNDER_A_HOTSPOT, rowAfter(hotspot.y - CLUSTER.hotspot.y))
-        lastKind = 'hotspot'
+        afterAHotspot = true
       }
       for (const recorded of records) {
         const nominal = CLUSTER.event.y + rows * CLUSTER.event.pitch
@@ -667,14 +663,14 @@ class WallUnderConstruction {
           step,
           this.sticky(recorded.to),
           'event',
-          { x: node.x + CLUSTER.recorded.x, y: lastKind === 'hotspot' ? Math.max(nominal, floor) : nominal },
+          { x: node.x + CLUSTER.recorded.x, y: afterAHotspot ? Math.max(nominal, floor) : nominal },
           { z: 3 },
         )
         this.link(aggregate, event, recorded.certain, false, null, recorded.arm)
         right = Math.max(right, this.hearersOf(step, event))
         floor = event.y + event.h + CLUSTER.hotspot.room
-        rows = Math.max(rows + 1, rowAfter(event.y - CLUSTER.event.y))
-        lastKind = 'event'
+        rows = rowAfter(event.y - CLUSTER.event.y)
+        afterAHotspot = false
       }
     }
     return { rows, right }
