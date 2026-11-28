@@ -65,7 +65,7 @@ final readonly class ContextStorming
         $board = new Board();
         $this->stickTheCommands($board, $context);
         $this->stickThePolicies($board, $context);
-        $this->stickTheReactions($board, $context);
+        $this->stickTheTranslations($board, $context);
         $this->stickTheSubscribers($board, $context);
         $this->stickTheReadModels($board, $context);
         $this->stickTheProjections($board, $context);
@@ -291,10 +291,18 @@ final readonly class ContextStorming
         return $sticky;
     }
 
-    private function stickTheReactions(Board $board, string $context): void
+    /**
+     * A translator (an event handler, ADR 0203) is no post-it: the integration event it publishes takes the place of
+     * the domain event it hears.
+     */
+    private function stickTheTranslations(Board $board, string $context): void
     {
-        foreach ($this->handlersOf($context, self::EVENT_HANDLER) as $handler) {
-            $this->tellWhatItChanges($board, $this->reactionOf($board, $handler, $context), $handler->name, $context);
+        foreach ($this->handlersOf($context, self::EVENT_HANDLER) as $translator) {
+            foreach ($this->reachedFrom($translator->name, self::ENTRY, $context, Layer::Application) as $published) {
+                foreach ($translator->firstParameter() as $heard) {
+                    $board->translate(StickyType::Event->value.':'.$heard, $this->stickyOf(StickyType::Event, $published->class, $context), $published->certain);
+                }
+            }
         }
     }
 

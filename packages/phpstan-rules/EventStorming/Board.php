@@ -39,6 +39,28 @@ final class Board
         $this->links[$link->from."\n".$link->to."\n".$link->via] ??= $link;
     }
 
+    /**
+     * Puts the published event in the place of the event it translates: the arrows into the one heard and out of it
+     * move to the published one, and the one heard goes. The arrows into it lead there for sure only when the
+     * translator publishes it for sure.
+     */
+    public function translate(string $heard, Sticky $published, bool $certain): void
+    {
+        $this->stick($published);
+        foreach ($this->links as $key => $link) {
+            $moved = match ($heard) {
+                $link->to => new Link($link->from, $published->id, $link->via, $certain && $link->certain, $link->when, $link->arm),
+                $link->from => new Link($published->id, $link->to, $link->via, $link->certain, $link->when, $link->arm),
+                default => null,
+            };
+            if (null !== $moved) {
+                unset($this->links[$key]);
+                $this->link($moved);
+            }
+        }
+        unset($this->stickies[$heard]);
+    }
+
     public function model(string $context): Model
     {
         ksort($this->stickies);
