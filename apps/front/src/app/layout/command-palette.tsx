@@ -70,8 +70,12 @@ function Search({ onChosen }: Chosen) {
     <Command shouldFilter={false}>
       <CommandInput value={text} onValueChange={setText} placeholder={t('palette.placeholder')} />
       <CommandList>
-        <OrganizationsFound q={q} onChosen={onChosen} />
-        <ContactsFound q={q} onChosen={onChosen} />
+        {q !== '' && (
+          <>
+            <OrganizationsFound q={q} onChosen={onChosen} />
+            <ContactsFound q={q} onChosen={onChosen} />
+          </>
+        )}
         <PagesFound text={text.trim()} onChosen={onChosen} />
       </CommandList>
     </Command>
@@ -81,7 +85,7 @@ function Search({ onChosen }: Chosen) {
 function OrganizationsFound({ q, onChosen }: { q: string } & Chosen) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const organizations = useInfiniteQuery({ ...organizationSlicesQuery(q), enabled: q !== '' })
+  const organizations = useInfiniteQuery(organizationSlicesQuery(q))
   const found = organizations.data?.pages[0]?.items ?? []
   if (found.length === 0) return null
 
@@ -110,7 +114,7 @@ function OrganizationsFound({ q, onChosen }: { q: string } & Chosen) {
 function ContactsFound({ q, onChosen }: { q: string } & Chosen) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const contacts = useInfiniteQuery({ ...contactSlicesQuery(q), enabled: q !== '' })
+  const contacts = useInfiniteQuery(contactSlicesQuery(q))
   const found = contacts.data?.pages[0]?.items ?? []
   if (found.length === 0) return null
 
