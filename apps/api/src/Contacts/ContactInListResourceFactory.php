@@ -6,6 +6,7 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\ContactInListResource;
 use App\Contacts\Resource\OrganizationOfContactResource;
+use App\Contacts\Resource\TagsOfContactResource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Shared\Links;
@@ -22,9 +23,8 @@ final readonly class ContactInListResourceFactory
 
     /**
      * @param list<OrganizationOfContactResource> $organizations
-     * @param list<string>                        $tags
      */
-    public function create(PersonCard $contact, array $organizations, array $tags): ContactInListResource
+    public function create(PersonCard $contact, array $organizations, TagsOfContactResource $tags): ContactInListResource
     {
         return new ContactInListResource(
             id: $contact->id,

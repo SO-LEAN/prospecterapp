@@ -16,7 +16,6 @@ final readonly class ContactInListResource
 {
     /**
      * @param list<OrganizationOfContactResource> $organizations
-     * @param list<string>                        $tags
      */
     public function __construct(
         public string $id,
@@ -27,8 +26,7 @@ final readonly class ContactInListResource
         public PersonContactDetailsResource $contactDetails,
         public bool $masked,
         public array $organizations,
-        #[OA\Property(description: 'Every tag the contact carries, their own, inherited and automatic ones, ordered by name', items: new OA\Items(type: 'string', example: '#ESN'))]
-        public array $tags,
+        public TagsOfContactResource $tags,
         #[OA\Property(description: 'The contact, GET /api/contacts/{id}')]
         public LinkResource $contact,
     ) {
