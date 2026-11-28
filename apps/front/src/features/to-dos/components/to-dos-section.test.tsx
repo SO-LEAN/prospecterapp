@@ -170,6 +170,28 @@ describe('ToDosCard', () => {
     expect(onNote).not.toHaveBeenCalled()
   })
 
+  it('closes the dialog on « Annuler », adding nothing', async () => {
+    const onNote = vi.fn(async () => undefined)
+    await renderTheCard(listOf([]), onNote)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await userEvent.type(await screen.findByLabelText('Ce qu’il y a à faire'), 'Relancer')
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Annuler' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(onNote).not.toHaveBeenCalled()
+  })
+
+  it('says in the dialog what a new to-do holds', async () => {
+    await renderTheCard(listOf([]))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Nouvelle action à faire' }),
+    ).toHaveAccessibleDescription('Ce qu’il y a à faire, pour quel jour, et à quelle heure si elle compte.')
+  })
+
   it('refuses a to-do without a text', async () => {
     const onNote = vi.fn(async () => undefined)
     await renderTheCard(listOf([]), onNote)
