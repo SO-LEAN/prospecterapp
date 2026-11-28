@@ -1,5 +1,5 @@
 import { escaped } from './html.ts'
-import { folderOf, type Model, type Sticky } from './model.ts'
+import { type Elsewhere, folderOf, type Model, type Sticky } from './model.ts'
 import type { Assets } from './page.ts'
 import { sentenceOf } from './wall.ts'
 
@@ -15,6 +15,8 @@ interface Published {
 interface Asked {
   from: string
   port: Sticky
+  /** Where the port's link leads on its wall: the port, or the actor when the port only identifies it. */
+  at: string
   to: string
   service: { slug: string; label: string }
 }
@@ -31,7 +33,7 @@ const MAP = { width: 760, height: 560, radius: 210, box: { w: 150, h: 52 } } as 
 export function overviewOf(models: Model[], assets: Assets): string {
   const sorted = [...models].sort((a, b) => a.context.localeCompare(b.context, 'en'))
   const published = sorted.flatMap(publishedBy)
-  const asked = sorted.flatMap(askedBy)
+  const asked = sorted.flatMap((model) => askedBy(model, sorted))
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -73,7 +75,7 @@ function publishedBy(model: Model): Published[] {
     .sort((a, b) => `${a.event.label}|${a.to}`.localeCompare(`${b.event.label}|${b.to}`, 'en'))
 }
 
-function askedBy(model: Model): Asked[] {
+function askedBy(model: Model, models: Model[]): Asked[] {
   return model.stickies
     .filter((sticky) => sticky.type === 'externalSystem' && sticky.context === model.context)
     .flatMap((port) =>
@@ -84,6 +86,7 @@ function askedBy(model: Model): Asked[] {
               {
                 from: model.context,
                 port,
+                at: landingOf(port, service, models),
                 to: service.context,
                 service: { slug: service.slug, label: service.label },
               },
@@ -139,10 +142,21 @@ function publishedRow(relation: Published): string[] {
 function askedRow(relation: Asked): string[] {
   return [
     escaped(sentenceOf(relation.from)),
-    linkTo(relation.from, relation.port.slug, relation.port.label),
+    linkTo(relation.from, relation.at, relation.port.label),
     escaped(sentenceOf(relation.to)),
     linkTo(relation.to, relation.service.slug, relation.service.label),
   ]
+}
+
+/**
+ * The post-it of its wall that stands for a port, as the published service it asks names it among its readers: the
+ * port itself, or the actor when the port only identifies it and stands on no wall.
+ */
+function landingOf(port: Sticky, service: Elsewhere, models: Model[]): string {
+  const answering = models.find((model) => model.context === service.context)
+  const published = answering?.stickies.find((sticky) => sticky.slug === service.slug)
+  const reader = published?.readBy.find((read) => read.context === port.context && read.label === port.label)
+  return reader?.slug ?? port.slug
 }
 
 function linkTo(context: string, slug: string, label: string): string {

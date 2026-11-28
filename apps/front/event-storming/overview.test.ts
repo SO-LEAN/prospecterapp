@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Link, Model, Sticky } from './model.ts'
+import { folderOf, type Link, type Model, type Sticky } from './model.ts'
 import { overviewOf } from './overview.ts'
+import { wallOf } from './wall.ts'
 
 /** Every context's model, as the generator last read them from the code. Vitest runs in the front's folder. */
 const WALLS = 'public/docs/event-storming'
@@ -147,6 +148,23 @@ describe('the overview of the contexts', () => {
 
   it('lists the published services the ports of a context ask of another one', () => {
     expect(rowsOf('services')).toContain('Booking | Hosts | Accounts | Members')
+  })
+
+  it('still lists a port that only identifies the actor among those that ask another context', () => {
+    expect(rowsOf('services')).toContain('Prospecting | Prospectors | Accounts | Members')
+  })
+
+  it('links each port that asks another context to a post-it of its wall, the actor for a port that identifies it', () => {
+    const lost = [...document.querySelectorAll<HTMLAnchorElement>('#services tbody tr td:nth-child(2) a')]
+      .map((link) => link.getAttribute('href') ?? '')
+      .filter((href) => {
+        const [folder, at] = href.split('/#at=')
+        const model = MODELS.find((candidate) => `${folderOf(candidate.context)}` === folder)
+        const slug = decodeURIComponent(at ?? '')
+        return model === undefined || !wallOf(model).notes.some((note) => !note.badge && note.slug === slug)
+      })
+
+    expect(lost).toEqual([])
   })
 
   it('links each event to its post-it on the wall that publishes it', () => {
