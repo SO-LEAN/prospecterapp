@@ -61,8 +61,8 @@ export const fr = {
   },
   theme: { label: 'Thème', light: 'Clair', dark: 'Sombre', system: 'Système' },
   signIn: {
-    title: 'Connexion',
-    subtitle: 'Accédez à votre espace de prospection.',
+    title: 'Se connecter',
+    subtitle: 'Votre mot de passe ne quitte jamais votre navigateur.',
     email: 'E-mail',
     password: 'Mot de passe',
     submit: 'Se connecter',
