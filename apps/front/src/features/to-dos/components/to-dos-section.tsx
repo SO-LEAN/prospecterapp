@@ -87,7 +87,7 @@ function AddToDoDialog({ onNote, recipients, open, onOpenChange }: AddProps) {
   )
 }
 
-/** The window of a new to-do, with its title and its description. */
+/** A new to-do's window, with its title and description. */
 export function AddToDoContent({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
 

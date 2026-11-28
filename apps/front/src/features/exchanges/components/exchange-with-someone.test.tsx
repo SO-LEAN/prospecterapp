@@ -313,7 +313,7 @@ async function openFromTheRow(gesture: Gesture, onClose = () => {}) {
 }
 
 describe('an exchange with someone already chosen, from a row', () => {
-  it('plans it with the organization of the row, without a search', async () => {
+  it('plans it with the row’s organization, without a search', async () => {
     const sent = theApiAnswers()
     const onClose = vi.fn()
     const dialog = await openFromTheRow('plan', onClose)
@@ -335,7 +335,7 @@ describe('an exchange with someone already chosen, from a row', () => {
     ])
   })
 
-  it('logs it with the organization of the row, without a search', async () => {
+  it('logs it with the row’s organization, without a search', async () => {
     const sent = theApiAnswers()
     const onClose = vi.fn()
     const dialog = await openFromTheRow('note', onClose)
@@ -377,6 +377,16 @@ describe('an exchange with someone already chosen, from a row', () => {
     const dialog = await openFromTheRow('plan', onClose)
 
     await userEvent.click(await within(dialog).findByRole('button', { name: 'Annuler' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('closes on Escape', async () => {
+    theApiAnswers()
+    const onClose = vi.fn()
+    await openFromTheRow('plan', onClose)
+
+    await userEvent.keyboard('{Escape}')
 
     expect(onClose).toHaveBeenCalledOnce()
   })
