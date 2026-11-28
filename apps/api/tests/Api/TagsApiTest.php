@@ -115,16 +115,20 @@ class TagsApiTest extends ApiTestCase
         $this->assertSame([], $this->requestJson('GET', '/api/organizations/'.$organization.'/tags')['automatic']);
     }
 
-    public function testTheListOfTheContactsShowsTheTagsEachCarries(): void
+    public function testTheListOfTheContactsShowsTheTagsEachCarriesByKind(): void
     {
         $organization = $this->anOrganization('ACME');
         $ada = $this->aReachedContactOf($organization);
         $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN']]);
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#DECIDEUR']]);
 
         $list = $this->requestJson('GET', '/api/contacts?q=Lovelace');
 
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(['#EMAIL', '#ESN', '#LINKEDIN', '#PHONE', '#SMS'], array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada)['tags'] ?? null);
+        $this->assertSame(
+            ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization]]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS']],
+            array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada)['tags'] ?? null,
+        );
     }
 
     public function testTheCardsLeadToTheirTags(): void

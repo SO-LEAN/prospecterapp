@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Contacts;
 
+use App\Contacts\Resource\TagsOfContactResource;
+use App\Tags\Resource\InheritedTagResource;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\KeptContactTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 
 /**
- * Reads the tags contacts carry in Campaigns, in one batch: their own tags, the inherited ones and the automatic ones
- * together (ADR 0141).
+ * Reads the tags contacts carry in Campaigns, in one batch, by kind: their own tags, the inherited ones and the
+ * automatic ones (ADR 0141).
  */
 final readonly class TagsOfContacts
 {
@@ -22,13 +25,22 @@ final readonly class TagsOfContacts
     /**
      * @param list<string> $contactIds
      *
-     * @return array<string, list<string>> by contact id, ordered by tag name
+     * @return array<string, TagsOfContactResource> by contact id
      */
     public function read(string $reader, array $contactIds): array
     {
         $kept = new KeptContactTags();
         $this->consultContactTags->__invoke(new ConsultContactTags($reader, $contactIds), $kept);
 
-        return array_column(array_map(static fn (ContactTagsResponse $contact): array => [$contact->contactId, $contact->carried()], $kept->contacts), 1, 0);
+        return array_column(array_map(static fn (ContactTagsResponse $contact): array => [$contact->contactId, self::resourceOf($contact)], $kept->contacts), 1, 0);
+    }
+
+    private static function resourceOf(ContactTagsResponse $contact): TagsOfContactResource
+    {
+        return new TagsOfContactResource(
+            $contact->own,
+            array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from), $contact->inherited),
+            $contact->automatic,
+        );
     }
 }

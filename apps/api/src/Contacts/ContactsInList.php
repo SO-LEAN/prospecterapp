@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contacts;
 
 use App\Contacts\Resource\ContactInListResource;
+use App\Contacts\Resource\TagsOfContactResource;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
@@ -51,7 +52,7 @@ final readonly class ContactsInList
         $contacts = [];
 
         foreach ($cards as $card) {
-            $contacts[$card->id] = $this->contactInListResourceFactory->create($card, $organizations[$card->id] ?? [], $tags[$card->id] ?? []);
+            $contacts[$card->id] = $this->contactInListResourceFactory->create($card, $organizations[$card->id] ?? [], $tags[$card->id] ?? TagsOfContactResource::none());
         }
 
         return $contacts;

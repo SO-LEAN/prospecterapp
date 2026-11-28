@@ -10717,6 +10717,61 @@
                 },
                 "type": "object"
             },
+            "InheritedTagResource": {
+                "required": [
+                    "name",
+                    "from"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Written with its `#`",
+                        "type": "string",
+                        "example": "#ESN"
+                    },
+                    "from": {
+                        "description": "The organizations it comes from, sorted by id",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TagsOfContactResource": {
+                "required": [
+                    "own",
+                    "inherited",
+                    "automatic"
+                ],
+                "properties": {
+                    "own": {
+                        "description": "Put on the contact by hand",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "#DECIDEUR"
+                        }
+                    },
+                    "inherited": {
+                        "description": "Put by hand on the organizations that name the contact, or set by where they are, without the contact's own tags",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InheritedTagResource"
+                        }
+                    },
+                    "automatic": {
+                        "description": "Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "#EMAIL"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "ContactInListResource": {
                 "required": [
                     "id",
@@ -10761,12 +10816,7 @@
                         }
                     },
                     "tags": {
-                        "description": "Every tag the contact carries, their own, inherited and automatic ones, ordered by name",
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "example": "#ESN"
-                        }
+                        "$ref": "#/components/schemas/TagsOfContactResource"
                     },
                     "contact": {
                         "$ref": "#/components/schemas/LinkResource"
@@ -12079,28 +12129,6 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/TagLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "InheritedTagResource": {
-                "required": [
-                    "name",
-                    "from"
-                ],
-                "properties": {
-                    "name": {
-                        "description": "Written with its `#`",
-                        "type": "string",
-                        "example": "#ESN"
-                    },
-                    "from": {
-                        "description": "The organizations it comes from, sorted by id",
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "format": "uuid"
-                        }
                     }
                 },
                 "type": "object"
