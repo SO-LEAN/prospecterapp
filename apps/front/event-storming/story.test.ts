@@ -152,6 +152,39 @@ describe('the story of a post-it', () => {
     )
   })
 
+  it('says that a command removes an aggregate without an event', () => {
+    const step = noteOf('command:ForgetAppointmentOfErasedExchange', 'command').step
+
+    expect(cardIn(sentenceAbout(wall, step)).textContent).toContain(
+      'Appointment is removed, and records no event.',
+    )
+  })
+
+  it('says that a command changes and removes an aggregate without an event', () => {
+    const forget =
+      'command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange'
+    const restored = wallOf({
+      ...BOOKING,
+      links: [
+        ...BOOKING.links,
+        {
+          from: forget,
+          to: 'aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment',
+          via: 'restore',
+          certain: true,
+          when: null,
+          arm: null,
+        },
+      ],
+    })
+    const command = restored.notes.find((note) => note.slug === 'command:ForgetAppointmentOfErasedExchange')
+    if (command === undefined) throw new Error('No post-it Forget appointment of erased exchange on the wall')
+
+    expect(cardIn(sentenceAbout(restored, command.step)).textContent).toContain(
+      'Appointment changes through restore() and is removed, and records no event.',
+    )
+  })
+
   it('names once an aggregate that its command changes through several methods without an event', () => {
     const told = pushExchangeTold()
 

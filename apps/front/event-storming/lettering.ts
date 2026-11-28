@@ -1,5 +1,5 @@
 import { type Font, linesOf, widthOf } from './ink.ts'
-import { type Note, sentenceOf } from './wall.ts'
+import { changeOf, type Note, sentenceOf } from './wall.ts'
 
 /** What a piece of text says on its post-it. */
 export type Role = 'label' | 'whenever' | 'via' | 'cap' | 'stamp' | 'answered' | 'bang'
@@ -97,7 +97,7 @@ function paperLetters(note: Note): Letters[] {
 
 function aggregateLetters(note: Note): Letters[] {
   const label = block('label', note.label, SIZES.aggregate, LINE.label, note, AGGREGATE)
-  const via = block('via', `${note.via ?? ''}()`, SIZES.via, LINE.mono, note, AGGREGATE, 'mono')
+  const via = block('via', changeOf(note), SIZES.via, LINE.mono, note, AGGREGATE, 'mono')
   const top = AGGREGATE.top
   return [
     { ...label, y: top },
