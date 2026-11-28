@@ -190,7 +190,6 @@ export const fr = {
         calendar: 'le calendrier du mois',
       },
     },
-    map: { title: 'Carte des organisations', empty: 'Aucune organisation géolocalisée pour l’instant.' },
     recent: { title: 'Dernières organisations', viewAll: 'Tout voir', empty: 'Aucune organisation.' },
   },
   reminders: {

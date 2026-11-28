@@ -40,14 +40,14 @@ describe('the figures of the dashboard', () => {
     ).toHaveAttribute('href', '/organizations')
   })
 
-  it("leads from the located organizations to the dashboard's map", async () => {
+  it('leads from the located organizations to their map', async () => {
     await renderInARouter(<DashboardFigures stats={myStats} />)
 
     expect(
       screen.getByRole('link', {
         name: `340 Organisations géolocalisées${NO_BREAK_SPACE}: voir la carte des organisations`,
       }),
-    ).toHaveAttribute('href', '/#organizations-map')
+    ).toHaveAttribute('href', '/organizations?view=map')
   })
 
   it('leads from the contacts to their list', async () => {

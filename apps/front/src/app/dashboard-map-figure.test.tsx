@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
- * The dashboard on the SPA's routes (`routes/_app/index.tsx`). The organizations' map has no page. The located
- * organizations' figure leads to it, on the dashboard.
+ * The dashboard on the SPA's routes (`routes/_app/index.tsx`). The organizations' map is a view of their list. The
+ * located organizations' figure leads to it.
  */
 
 const theApi = vi.hoisted(() => {
@@ -73,7 +73,7 @@ function theApiAnswersMyDashboard() {
   })
 }
 
-describe('the map of the organizations on the dashboard', () => {
+describe('the map of the organizations, from the dashboard', () => {
   it('is where the figure of the located organizations leads', async () => {
     theApiAnswersMyDashboard()
     const router = await renderTheSpaAt('/')
@@ -84,7 +84,15 @@ describe('the map of the organizations on the dashboard', () => {
       }),
     )
 
-    expect(router.state.location.pathname).toBe('/')
-    expect(document.getElementById(router.state.location.hash)).toHaveTextContent('Carte des organisations')
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/organizations'))
+    expect(router.state.location.search).toEqual({ q: '', view: 'map' })
+  })
+
+  it('is no longer on the dashboard', async () => {
+    theApiAnswersMyDashboard()
+    await renderTheSpaAt('/')
+    await screen.findByRole('link', { name: /Organisations géolocalisées/ })
+
+    expect(screen.queryByText('Carte des organisations')).not.toBeInTheDocument()
   })
 })
