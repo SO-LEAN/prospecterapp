@@ -143,7 +143,7 @@ export function TimeGridView({
                   <li
                     key={item.exchange.id}
                     style={placed({ '--start': start, '--length': length, '--lane': lane, '--lanes': lanes })}
-                    className="absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] h-[calc(var(--length)*var(--hour))] w-[calc(100%/var(--lanes))] p-px"
+                    className="absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] grid h-[calc(var(--length)*var(--hour))] w-[calc(100%/var(--lanes))] p-px"
                   >
                     <CalendarExchangeChip
                       item={item}

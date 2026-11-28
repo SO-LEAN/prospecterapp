@@ -73,13 +73,22 @@ export function CampaignMarker({ name }: { name?: string | null }) {
   )
 }
 
-/** « À rattacher » on an exchange whose contact waits to be attached to an organization (ADR 0146). */
-export function ToAttachMarker({ exchange }: { exchange: Partial<Pick<Exchange, 'contactToAttach'>> }) {
+/**
+ * « À rattacher » on an exchange whose contact waits to be attached to an organization (ADR 0146). On a coloured pill,
+ * the class names write it in the pill's colour.
+ */
+export function ToAttachMarker({
+  exchange,
+  className,
+}: {
+  exchange: Partial<Pick<Exchange, 'contactToAttach'>>
+  className?: string
+}) {
   const { t } = useTranslation()
 
   if (!exchange.contactToAttach) return null
   return (
-    <Badge variant="outline" className={cn(MARKER, 'border-warning')}>
+    <Badge variant="outline" className={cn(MARKER, 'border-warning', className)}>
       {t('events.markers.toAttach')}
     </Badge>
   )
