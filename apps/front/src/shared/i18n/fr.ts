@@ -800,6 +800,7 @@ export const fr = {
     planned: 'Échange planifié',
     date: 'Date',
     time: 'Heure',
+    when: 'Quand',
     duration: 'Durée',
     agenda: 'Ordre du jour',
     place: 'Lieu',

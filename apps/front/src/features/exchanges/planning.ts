@@ -11,7 +11,8 @@ const QUARTER_MS = 15 * 60_000
 const SHORTEST = 5
 /** The longest a planned exchange lasts, in minutes (ADR 0111). */
 export const LONGEST = 8 * 60
-const USUAL = 30
+/** How long an exchange planned lasts unless the member says otherwise, in minutes. */
+export const USUAL_DURATION = 30
 const NINE = 9
 const MONDAY = 1
 const WEEK = 7
@@ -116,7 +117,7 @@ export type Slot = { startsAt: Date; durationInMinutes: number }
 export const newPlan = (
   now: Date,
   proposedPlace = '',
-  slot: Slot = { startsAt: nextQuarterHour(now), durationInMinutes: USUAL },
+  slot: Slot = { startsAt: nextQuarterHour(now), durationInMinutes: USUAL_DURATION },
 ): DefaultValues<PlanValues> => ({
   ...dateAndTimeOf(slot.startsAt),
   durationInMinutes: slot.durationInMinutes,
