@@ -62,4 +62,29 @@ describe('the calendar in the URL', () => {
     router.history.back()
     await vi.waitFor(() => expect(router.state.location.search).toEqual({ view: 'day', date: A_DAY }))
   })
+
+  it('writes the families the legend hides in the URL', async () => {
+    const router = await renderTheSpaAt(`/calendar?view=month&date=${A_DAY}`)
+    await screen.findByRole('heading', { name: 'Calendrier' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Écrits' }))
+
+    await vi.waitFor(() =>
+      expect(router.state.location.search).toEqual({ view: 'month', date: A_DAY, hide: ['written'] }),
+    )
+    expect(screen.getByRole('button', { name: 'Écrits' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('keeps what the legend hides when the view changes', async () => {
+    const router = await renderTheSpaAt(
+      `/calendar?view=day&date=${A_DAY}&hide=${encodeURIComponent('["toDo"]')}`,
+    )
+    await screen.findByRole('heading', { name: 'Calendrier' })
+
+    await userEvent.keyboard('m')
+
+    await vi.waitFor(() =>
+      expect(router.state.location.search).toEqual({ view: 'month', date: A_DAY, hide: ['toDo'] }),
+    )
+  })
 })

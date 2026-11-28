@@ -156,6 +156,8 @@ async function showTheCalendar(view: View, calendar: ReturnType<typeof aCalendar
         view={view}
         day={TUESDAY}
         onShow={onShow}
+        hidden={[]}
+        onFilter={() => undefined}
         contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>}
         interlocutorSearch={(onChoose) => (
           <>

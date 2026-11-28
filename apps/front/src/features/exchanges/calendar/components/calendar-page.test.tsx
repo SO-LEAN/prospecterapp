@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { dayOf, parseDay, periodOf, type View } from '../dates'
+import type { LegendEntry } from '../legend'
 import { type CalendarExchange, calendarQuery } from '../queries'
 import { CalendarPage } from './calendar-page'
 
@@ -67,9 +68,17 @@ const periodsAsked = () =>
 /** The pill that draws an exchange in its button: its channel's tint and its status's material. */
 const thePillOf = (button: HTMLElement) => button.querySelector('[data-slot="event-pill"]')
 
+/** What the legend asks the URL to hide. */
+const filtered = vi.fn()
+
 const CALENDAR_LINKS = { self: { href: '/api/me/calendar', method: 'GET' } }
 
-async function showTheCalendar(view: View, day: Date, items: CalendarExchange[] = []) {
+async function showTheCalendar(
+  view: View,
+  day: Date,
+  items: CalendarExchange[] = [],
+  hidden: LegendEntry[] = [],
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
@@ -86,6 +95,8 @@ async function showTheCalendar(view: View, day: Date, items: CalendarExchange[] 
         view={view}
         day={day}
         onShow={onShow}
+        hidden={hidden}
+        onFilter={filtered}
         contactSummary={() => null}
         interlocutorSearch={() => null}
         toDoBox={() => null}
@@ -107,6 +118,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   theApi.mockReset()
+  filtered.mockReset()
 })
 
 describe('CalendarPage', () => {
@@ -139,6 +151,40 @@ describe('CalendarPage', () => {
         }),
       ),
     ).toHaveClass('border-dashed', 'line-through')
+  })
+
+  it('names each family in its legend, all shown, and hides the one pressed', async () => {
+    await showTheCalendar('month', TODAY)
+    const legend = screen.getByRole('group', { name: 'Afficher' })
+
+    expect(
+      within(legend)
+        .getAllByRole('button', { pressed: true })
+        .map((entry) => entry.textContent),
+    ).toEqual(['Rendez-vous', 'Visio', 'Appel', 'Action à faire', 'Écrits'])
+    await userEvent.click(within(legend).getByRole('button', { name: 'Écrits' }))
+
+    expect(filtered).toHaveBeenCalledWith(['written'])
+  })
+
+  it('leaves out the exchanges of a family hidden, which its legend shows again', async () => {
+    await showTheCalendar(
+      'month',
+      TODAY,
+      [
+        anExchange(new Date(2026, 10, 13, 9, 0), { channel: 'email' }),
+        anExchange(new Date(2026, 10, 13, 16, 0)),
+      ],
+      ['written', 'toDo'],
+    )
+
+    expect(screen.queryByRole('button', { name: /E-mail avec/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Visio avec/ })).toBeInTheDocument()
+    const written = screen.getByRole('button', { name: 'Écrits' })
+    expect(written).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(written)
+
+    expect(filtered).toHaveBeenCalledWith(['toDo'])
   })
 
   it('shows three exchanges of a day in the month, then how many more, which opens the day', async () => {

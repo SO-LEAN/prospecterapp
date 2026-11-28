@@ -10,6 +10,7 @@ import type { InterlocutorSearch } from '../../components/with-the-chosen'
 import type { Slot } from '../../planning'
 import { useNow } from '../../use-now'
 import { neighbourOf, type Period, periodOf, startOfDay, VIEWS, type View } from '../dates'
+import { type LegendEntry, shownOf } from '../legend'
 import { useMoveInTheCalendar, withdrawTheOfferToMoveBack } from '../mutations'
 import {
   type CalendarExchange,
@@ -19,8 +20,8 @@ import {
   readTheNeighbourAhead,
 } from '../queries'
 import { type Shortcut, useCalendarShortcuts } from '../shortcuts'
-import { SHOWN, type Shown, shownOf } from '../to-dos'
 import { AgendaView } from './agenda-view'
+import { CalendarLegend } from './calendar-legend'
 import { type ReviseToDo, ToDoBoxOf, toDoDrop } from './calendar-to-do'
 import { ExchangeDialog } from './exchange-dialog'
 import { MiniMonth } from './mini-month'
@@ -45,6 +46,9 @@ type Props = {
   view: View
   day: Date
   onShow: (view: View, day: Date) => void
+  /** What the member hides from the legend. The URL keeps it, as it keeps the view and the day. */
+  hidden: readonly LegendEntry[]
+  onFilter: (hidden: LegendEntry[]) => void
   /** Who a contact is, a short version of their card, in the opened exchange. The page that composes the contacts gives it. */
   contactSummary: (contactId: string) => ReactNode
   /** The search for who to plan with in a free slot. The page that composes the contacts and organizations gives it. */
@@ -58,14 +62,16 @@ type Props = {
 /**
  * My calendar. The shown view and day come from the URL, and each change goes back to it. Only the shown period is
  * read. The next and the previous ones are read when the member hovers their arrow, and the days around a day are
- * read ahead. It shows my exchanges and my to-dos, or one of them, and flags what is late. An exchange opens in a
- * dialog. An upcoming exchange can be dragged, and a to-do can be dragged to another day. A free slot can be planned
- * when the API offers the search for contacts to plan with.
+ * read ahead. It shows my exchanges and my to-dos, except those its legend hides, and flags what is late. An
+ * exchange opens in a dialog. An upcoming exchange can be dragged, and a to-do can be dragged to another day. A free
+ * slot can be planned when the API offers the search for contacts to plan with.
  */
 export function CalendarPage({
   view,
   day,
   onShow,
+  hidden,
+  onFilter,
   contactSummary,
   interlocutorSearch,
   toDoBox,
@@ -79,8 +85,7 @@ export function CalendarPage({
   const [jumping, setJumping] = useState(false)
   const [opened, setOpened] = useState<CalendarExchange | null>(null)
   const [slot, setSlot] = useState<Slot | null>(null)
-  const [shown, setShown] = useState<Shown>('both')
-  const { items, toDos } = shownOf(data, shown)
+  const { items, toDos } = shownOf(data, hidden)
   const late = new Set(data.late)
   const dropOn = toDoDrop(data.toDos, reviseToDo)
   const move = useMoveInTheCalendar()
@@ -146,20 +151,6 @@ export function CalendarPage({
             </PopoverContent>
           </Popover>
           <fieldset className="ml-auto flex rounded-lg border p-0.5">
-            <legend className="sr-only">{t('calendar.shown.label')}</legend>
-            {SHOWN.map((filter) => (
-              <Button
-                key={filter}
-                variant={filter === shown ? 'secondary' : 'ghost'}
-                size="sm"
-                aria-pressed={filter === shown}
-                onClick={() => setShown(filter)}
-              >
-                {t(`calendar.shown.${filter}`)}
-              </Button>
-            ))}
-          </fieldset>
-          <fieldset className="flex rounded-lg border p-0.5">
             <legend className="sr-only">{t('calendar.view')}</legend>
             {VIEWS.map((shown) => (
               <Button
@@ -174,6 +165,7 @@ export function CalendarPage({
             ))}
           </fieldset>
         </div>
+        <CalendarLegend hidden={hidden} onFilter={onFilter} />
 
         {view === 'month' && (
           <MonthView
