@@ -156,6 +156,15 @@ describe('previewing contacts with the keyboard', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('names the keys it answers to on the button that answers them', async () => {
+    await renderTheTable(NICOLAS)
+
+    expect(screen.getByRole('button', { name: 'Aperçu de Nicolas Bonnet' })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'ArrowDown ArrowUp Enter Escape',
+    )
+  })
+
   it('leaves the other keys to the page', async () => {
     const { onPreview, onOpen, onClose } = await renderTheTableWithItsHandlers(JULIE)
     screen.getByRole('button', { name: 'Aperçu de Julie Martin' }).focus()
