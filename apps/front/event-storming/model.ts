@@ -30,6 +30,8 @@ export interface Sticky {
   readBy: Elsewhere[]
   /** The access refusals that a command's aggregates may raise, in English: the rights they check. */
   rights: string[]
+  /** An external system that only finds who acts: the actor's post-it names it, and no step carries it. */
+  identifiesTheActor: boolean
 }
 
 /** A post-it of another wall: its context and its slug there. A class of the delivery stands on no wall. */

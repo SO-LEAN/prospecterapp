@@ -86,17 +86,41 @@ describe('the wall of a context', () => {
     ]).toEqual(['Booking page', 'open', 'Booking opened', true, true])
   })
 
-  it('tucks what a command asks under it, one under the other', () => {
-    const open = noteOf('command:OpenBooking')
-    const ports = open.step.notes.filter((note) => note.port)
+  it('tucks what a command asks under it, one under the other, but the ports that only identify the actor', () => {
+    const book = noteOf('command:BookSlot')
+    const ports = book.step.notes.filter((note) => note.port)
     const stacked = ports
       .slice(1)
       .every((port, index) => port.y <= (ports[index]?.y ?? 0) + (ports[index]?.h ?? 0) + 2)
 
-    expect([ports.map((port) => port.label), overlaps(open, ports[0]), stacked]).toEqual([
-      ['Connected calendars', 'Hosts'],
+    expect([ports.map((port) => port.label), overlaps(book, ports[0]), stacked]).toEqual([
+      ['Connected calendars', 'Host agendas'],
       true,
       true,
+    ])
+  })
+
+  it('names on the actor the port that identifies it, and leads to the service that answers it', () => {
+    const member = noteOf('command:BookSlot').step.notes.find((note) => note.kind === 'actor')
+
+    expect(member?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
+      [
+        '../accounts/#at=readModel%3AConsultMembers',
+        'Identified by “Hosts”, answered by “Members” · Accounts',
+      ],
+    ])
+  })
+
+  it('names on the actor the contexts that answer the port that identifies it, when no published service is seen answering', () => {
+    const unanswered = wallOf({
+      ...BOOKING,
+      stickies: BOOKING.stickies.map((sticky) => ({ ...sticky, answers: [] })),
+    })
+    const book = unanswered.notes.find((note) => note.slug === 'command:BookSlot')
+    const member = book?.step.notes.find((note) => note.kind === 'actor')
+
+    expect(member?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
+      [null, 'Identified by “Hosts”, answered by Accounts'],
     ])
   })
 
@@ -540,12 +564,13 @@ describe('the wall of a context', () => {
       stickies: BOOKING.stickies.map((sticky) => ({
         ...sticky,
         answers: [],
-        answeredBy: sticky.slug === 'externalSystem:Hosts' ? ['Accounts', 'PersonalData'] : sticky.answeredBy,
+        answeredBy:
+          sticky.slug === 'externalSystem:HostAgendas' ? ['Accounts', 'PersonalData'] : sticky.answeredBy,
       })),
     })
-    const hosts = unanswered.notes.find((note) => note.slug === 'externalSystem:Hosts')
+    const agendas = unanswered.notes.find((note) => note.slug === 'externalSystem:HostAgendas')
 
-    expect(hosts?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
+    expect(agendas?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
       [null, 'Answered by Accounts, Personal data'],
     ])
   })

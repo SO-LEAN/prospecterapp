@@ -47,6 +47,7 @@ function sticky(
     answers,
     readBy: [],
     rights: [],
+    identifiesTheActor: false,
   }
 }
 
