@@ -224,7 +224,7 @@ describe('the shell of a signed-in member', () => {
     expect(within(theSidebar()).getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/settings')
   })
 
-  it("opens my avatar's menu at the sidebar's foot: my account, the theme and the sign-out", async () => {
+  it("opens my avatar's menu at the sidebar's foot: the settings, the theme and the sign-out", async () => {
     await renderTheSpaAt('/')
     await screen.findByRole('heading', { name: 'Bonjour Ada' })
 
@@ -232,12 +232,12 @@ describe('the shell of a signed-in member', () => {
     expect(myAvatar).toHaveTextContent(/^ALAda Lovelace$/)
     await userEvent.click(myAvatar)
 
-    expect(await screen.findByRole('menuitem', { name: 'Mon compte' })).toHaveAttribute('href', '/account')
+    expect(await screen.findByRole('menuitem', { name: 'Réglages' })).toHaveAttribute('href', '/settings')
     expect(screen.getByRole('menuitemradio', { name: 'Clair' })).toBeInTheDocument()
     expect(screen.getByRole('menuitemradio', { name: 'Sombre' })).toBeInTheDocument()
     expect(screen.getByRole('menuitemradio', { name: 'Système' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Se déconnecter' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Configuration' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Mon compte' })).not.toBeInTheDocument()
   })
 
   it("shows the page's breadcrumb in the top bar, from my account to the page shown", async () => {
@@ -251,8 +251,7 @@ describe('the shell of a signed-in member', () => {
 
   it.each([
     ['/', 'Tableau de bord'],
-    ['/settings', 'Réglages'],
-    ['/account', 'Mon compte'],
+    ['/settings/booking', 'Réglages'],
   ])('names the section of %s in the breadcrumb, %s', async (path, section) => {
     await renderTheSpaAt(path)
 

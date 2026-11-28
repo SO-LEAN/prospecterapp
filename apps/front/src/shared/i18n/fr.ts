@@ -7,7 +7,6 @@ export const fr = {
     contacts: 'Contacts',
     calendar: 'Calendrier',
     campaigns: 'Campagnes',
-    account: 'Mon compte',
     settings: 'Réglages',
     architecture: 'Architecture',
     signOut: 'Se déconnecter',
@@ -398,7 +397,7 @@ export const fr = {
   },
   settings: {
     title: 'Réglages',
-    subtitle: 'Vos réglages, les mêmes sur chacun de vos appareils.',
+    subtitle: 'Votre profil, votre société et vos préférences, les mêmes sur chacun de vos appareils.',
     sectionsNavigation: 'Sections des réglages',
     sections: {
       profile: 'Profil',
@@ -616,8 +615,6 @@ export const fr = {
     },
   },
   account: {
-    title: 'Mon compte',
-    subtitle: 'Vos informations personnelles et celles de votre organisation.',
     sections: {
       picture: 'Photo de profil',
       name: 'Nom',

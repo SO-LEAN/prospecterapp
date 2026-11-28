@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { LogOut, Monitor, MonitorOff, Moon, Network, Sun, UserRound } from 'lucide-react'
+import { LogOut, Monitor, MonitorOff, Moon, Network, SlidersHorizontal, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { myName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
@@ -28,7 +28,7 @@ const themes = [
   { value: 'system', icon: Monitor },
 ] as const
 
-/** My avatar at the foot of the sidebar, and its menu: my account, the theme, the architecture, the sign-out. */
+/** My avatar at the foot of the sidebar, and its menu: my settings, the theme, the architecture, the sign-out. */
 export function UserMenu({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation()
   const { data: account, isPending } = useQuery(accountQuery())
@@ -70,8 +70,8 @@ export function UserMenu({ collapsed }: { collapsed: boolean }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/account">
-            <UserRound /> {t('nav.account')}
+          <Link to="/settings">
+            <SlidersHorizontal /> {t('nav.settings')}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
