@@ -51,6 +51,11 @@ final readonly class ClassName
         return ['Domain', 'Port'] === \array_slice($this->segmentsInTheCore(), 1, 2);
     }
 
+    public function isARepository(): bool
+    {
+        return ['Domain', 'Repository'] === \array_slice($this->segmentsInTheCore(), 1, 2);
+    }
+
     /**
      * The facts another context publishes, which a projection keeps (ADR 0103, 0141).
      */

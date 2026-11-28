@@ -52,6 +52,8 @@ final readonly class ContextStorming
 
     private const string ENTRY = '__invoke';
 
+    private const string SAVE = 'save';
+
     /**
      * @param array<string, string> $titles        each use case's feature title, by its short name, or by its context and short name (Booking/OpenBooking)
      * @param array<array<mixed>>   $subscriptions the subscriptions of the delivery, by their name
@@ -105,6 +107,38 @@ final readonly class ContextStorming
                 $this->stickTheEvent($board, $aggregate, $event, $context, $intention->method);
             }
         }
+        $this->tellWhatItCreates($board, $useCase, $handler, $context);
+    }
+
+    /**
+     * A named constructor whose aggregate the use case saves creates it, an intention like the others (ADR 0043,
+     * 0228): the wall shows it even when it records no event.
+     */
+    private function tellWhatItCreates(Board $board, Sticky $useCase, string $handler, string $context): void
+    {
+        $saved = $this->classesItsRepositoriesTake($handler, self::SAVE, $context);
+        foreach ($this->reachedFrom($handler, self::ENTRY, $context, Layer::Application, sought: self::createsItsClass(...)) as $creation) {
+            if (\in_array($creation->class, $saved, true)) {
+                $aggregate = $this->stickyOf(StickyType::Aggregate, $creation->class, $context);
+                $board->stick($aggregate);
+                $board->link(new Link($useCase->id, $aggregate->id, $creation->method, $creation->certain));
+            }
+        }
+    }
+
+    private static function createsItsClass(ClassName $target, Call $call): bool
+    {
+        return $target->isAnAggregate() && \in_array($call->target, $call->returns, true);
+    }
+
+    /**
+     * @return list<string> the classes the use case hands to a method of its context's repositories
+     */
+    private function classesItsRepositoriesTake(string $handler, string $method, string $context): array
+    {
+        $calls = $this->reachedFrom($handler, self::ENTRY, $context, Layer::Application, sought: static fn (ClassName $target, Call $call): bool => $target->isARepository() && $method === $call->targetMethod);
+
+        return array_values(array_unique(array_merge(...array_map(static fn (Reached $call): array => $call->arguments, $calls))));
     }
 
     /**
@@ -166,7 +200,7 @@ final readonly class ContextStorming
             };
             $target = new ClassName($call->target);
             if ($sought($target, $call)) {
-                $reached[] = new Reached($call->target, $call->targetMethod, $certainOnTheWay, $armOnTheWay);
+                $reached[] = new Reached($call->target, $call->targetMethod, $certainOnTheWay, $armOnTheWay, $call->arguments);
             } elseif ($target->isOf($context) && $layer->goesThrough($target)) {
                 $reached = [...$reached, ...$this->reachedFrom($call->target, $call->targetMethod, $context, $layer, $certainOnTheWay, $visited, $sought, $armOnTheWay)];
             }
