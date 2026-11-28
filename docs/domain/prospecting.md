@@ -25,8 +25,8 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - cancel it (ADR 0112, 0119).
 
   While it is planned, it is in the holder's **agenda**. The agenda tells when a `Slot` overlaps it (ADR 0111).
-- **My day**: the exchanges a member still has planned on the reader's day, shown on their dashboard (`ConsultMyDay`). Those whose time has come come first, to handle. The first five planned after that moment follow. A cancelled, done or missed exchange leaves the day's programme.
-- **What is to process**: two lists on a member's dashboard:
+- **My day**: the exchanges a member still has planned on the reader's day, shown on their « Aujourd’hui » page (`ConsultMyDay`). Those whose time has come come first, to handle. The first five planned after that moment follow. A cancelled, done or missed exchange leaves the day's programme.
+- **What is to process**: two lists, which a member's « Aujourd’hui » page shows in one queue with the contacts they hold to attach:
   - the exchanges they planned whose end has passed and that they have not marked done, missed or cancelled (`ConsultWhatIsToProcess`). They come oldest first, whatever their day, and the member handles each one from there. An exchange still in progress is not to process yet;
   - the to-dos they still have to do, due on the reading day at any hour, or on earlier days. The most overdue comes first. Each shows the number of days since its day, read on the member's clock (ADR 0134).
 - **Calendar**: a member reads it one period at a time, six weeks at most (`CalendarPeriod`, ADR 0115). It shows:
