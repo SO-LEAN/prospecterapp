@@ -22,7 +22,8 @@ type Props = Omit<ComponentProps<'button'>, 'children'> & {
 /**
  * A calendar exchange: its hour and who it is with, on a pill of its channel's tint in its status's material. One to
  * handle or late has a red edge and an icon, and a late one pulses once when shown. A click opens it. When the API
- * lets it move, the member can grab it to drag it. The class names style the pill, which fills the button.
+ * lets it move, the member can grab it to drag it. The class names style the pill, which fills the button. A pill
+ * too narrow for its « À rattacher » drops its hour, which its place and its name for screen readers still give.
  */
 export function CalendarExchangeChip({
   item,
@@ -67,9 +68,11 @@ export function CalendarExchangeChip({
         channel={exchange.channel}
         status={exchange.status}
         late={late || toHandle}
-        className={cn('h-full overflow-hidden', className)}
+        className={cn('@container h-full overflow-hidden', className)}
       >
-        <span className="shrink-0 tabular-nums">{formatHour(exchange.occurredAt)}</span>
+        <span className={cn('shrink-0 tabular-nums', exchange.contactToAttach && '@max-[9rem]:hidden')}>
+          {formatHour(exchange.occurredAt)}
+        </span>
         <span title={name} className="truncate font-medium">
           {name}
         </span>
