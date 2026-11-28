@@ -151,6 +151,14 @@ describe('the to-dos of my calendar', () => {
     expect(screen.getByText('8h30')).toBeInTheDocument()
   })
 
+  it('end a text too long for their pill with an ellipsis, the whole text in its tooltip', async () => {
+    const text = 'Envoyer le dossier de candidature complet à la responsable du recrutement'
+    await showTheCalendar('month', { toDos: [aToDo(text, '2026-11-12')] })
+
+    expect(screen.getByText(text)).toHaveClass('truncate')
+    expect(screen.getByText(text)).toHaveAttribute('title', text)
+  })
+
   it('take the amber edge while to do, with the box the page gives them', async () => {
     await showTheCalendar('month', { toDos: [aToDo('Envoyer mon CV', '2026-11-12')] })
 

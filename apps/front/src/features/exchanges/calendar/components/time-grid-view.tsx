@@ -151,7 +151,7 @@ export function TimeGridView({
                       late={late.has(item.exchange.id)}
                       movable
                       dragged={gestures.draggedId === item.exchange.id}
-                      className="h-full"
+                      className="items-start"
                       onClick={() => gestures.unlessDraggedJustNow(() => onOpen(item))}
                       onPointerDown={gestures.grab(item, 'move')}
                     >

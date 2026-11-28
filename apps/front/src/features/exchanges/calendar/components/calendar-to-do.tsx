@@ -48,7 +48,9 @@ export function CalendarToDoChip({ toDo, late, withTheLateLabel = false, classNa
     >
       <ToDoPill done={Boolean(toDo.doneAt)} late={late} box={boxOf(toDo)} className={className}>
         {toDo.dueAt && <span className="shrink-0 tabular-nums">{formatClockTime(toDo.dueAt)}</span>}
-        <span className="min-w-0 truncate">{toDo.text}</span>
+        <span title={toDo.text} className="min-w-0 truncate">
+          {toDo.text}
+        </span>
         {late && (
           <>
             <TriangleAlert aria-hidden className="size-3 shrink-0" />
