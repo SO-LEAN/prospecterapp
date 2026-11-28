@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -139,6 +139,16 @@ describe("a contact's exchanges at a glance", () => {
     )
 
     expect(screen.queryByText('Aucun échange n’est encore noté.')).not.toBeInTheDocument()
+  })
+
+  it('closes the exchange to note once it is cancelled', async () => {
+    await renderAtAGlance(thePast(), toCome())
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('offers no exchange to note when their timeline does not offer it', async () => {
