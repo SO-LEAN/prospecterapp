@@ -281,6 +281,7 @@ export const fr = {
     },
     noResult: { title: 'Aucun résultat', description: 'Aucune organisation ne correspond à « {{query}} ».' },
     preview: { open: 'Voir la fiche' },
+    views: { title: 'Vue', list: 'Liste', map: 'Carte' },
     map: {
       unlocated_one: '{{count}} organisation non géolocalisée',
       unlocated_other: '{{count}} organisations non géolocalisées',
