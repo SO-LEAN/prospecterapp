@@ -929,6 +929,7 @@ export const fr = {
       title: 'Destinataires',
       count_one: '{{count}} destinataire',
       count_other: '{{count}} destinataires',
+      toHandle: '{{count}} à traiter',
       status: { pending: 'À traiter', processed: 'Traité', dismissed: 'Écarté', erased: 'Plus à traiter' },
       missed: 'Manqué',
       erased: 'Contact effacé',

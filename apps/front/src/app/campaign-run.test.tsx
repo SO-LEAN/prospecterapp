@@ -28,6 +28,7 @@ const CAMPAIGN = '0190a1c0-0000-7000-8000-00000000ca00'
 const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const ALAN = '0190a1c0-0000-7000-8000-000000000003'
 const GRACE = '0190a1c0-0000-7000-8000-000000000002'
+const MARGARET = '0190a1c0-0000-7000-8000-000000000004'
 const GRACE_EXCHANGE = '0190a1c0-0000-7000-8000-000000000e02'
 
 const me: Account = {
@@ -183,6 +184,42 @@ describe('a started campaign', () => {
     expect(screen.getByRole('link', { name: 'Ouvrir' })).toHaveAttribute('href', 'tel:+33612345678')
     expect(screen.getByText('Appel · Émis')).toBeInTheDocument()
     expect(screen.getByLabelText(/^Texte/)).toHaveValue('Pitch pour Ada')
+  })
+
+  it('leaves its recipients to handle without a badge, those handled with the badge of their status', async () => {
+    theApiAnswers({
+      toLead: {
+        ...recipients,
+        items: [
+          ...recipients.items,
+          {
+            contact: aContact(MARGARET, 'Margaret', 'Hamilton', '+33 6 00 00 00 00'),
+            status: 'dismissed',
+            missed: false,
+            reason: 'Partie',
+            _links: {},
+          },
+        ],
+      },
+    })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const list = await screen.findByRole('list', { name: 'Destinataires' })
+    const lineOf = (name: string) => within(list).getByText(name).closest('li') as HTMLElement
+    expect(within(list).queryByText('À traiter')).not.toBeInTheDocument()
+    expect(within(lineOf('Ada Lovelace')).queryByText(/Traité|Manqué|Écarté/)).not.toBeInTheDocument()
+    expect(within(lineOf('Grace Hopper')).getByText('Manqué')).toBeInTheDocument()
+    expect(within(lineOf('Margaret Hamilton')).getByText('Écarté')).toBeInTheDocument()
+  })
+
+  it('counts its recipients left to handle above their list, one fewer once one is handled', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    expect(await screen.findByText('2 à traiter')).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Écarter' }))
+
+    expect(await screen.findByText('1 à traiter')).toBeInTheDocument()
   })
 
   it('offers the exchange noted for a recipient processed, the others none', async () => {
