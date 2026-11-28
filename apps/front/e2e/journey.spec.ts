@@ -30,7 +30,7 @@ test('sign in, start prospecting an organization, change it section by section, 
   let organizationUrl = ''
 
   async function myOrganizationIn(city: string) {
-    await page.goto('/account')
+    await page.goto('/settings/organization')
     await page.getByRole('button', { name: 'Modifier : Adresse de mon organisation' }).click()
     await page.getByLabel('Ville').fill(city)
     await page.getByRole('button', { name: 'Enregistrer' }).click()

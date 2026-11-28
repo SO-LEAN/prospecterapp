@@ -5,13 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
 import { MAIN_ENTRIES } from './navigation'
 
-type Section = { to: string; label: (typeof MAIN_ENTRIES)[number]['label'] | 'nav.settings' | 'nav.account' }
+type Section = { to: string; label: (typeof MAIN_ENTRIES)[number]['label'] | 'nav.settings' }
 
-const SECTIONS: Section[] = [
-  ...MAIN_ENTRIES,
-  { to: '/settings', label: 'nav.settings' },
-  { to: '/account', label: 'nav.account' },
-]
+const SECTIONS: Section[] = [...MAIN_ENTRIES, { to: '/settings', label: 'nav.settings' }]
 
 /** Where the page shown sits: my account, then its section, a link back to it from a page inside it. */
 export function Breadcrumb() {

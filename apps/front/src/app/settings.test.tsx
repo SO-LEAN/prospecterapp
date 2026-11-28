@@ -1,7 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { BookingPage } from '@/features/booking/mutations'
+import type { Connections } from '@/features/connectors/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** « Réglages »: my account's settings and my configuration on one page, a section and an address each. */
@@ -53,6 +54,16 @@ const myBookingPage: BookingPage = {
 
 const mySignIn = { loginEmail: 'grace@babbage.example', _links: { self: link('/api/me/sign-in', 'GET') } }
 
+const myReminders = { enabled: false, minutesBefore: 15, _links: { self: link('/api/me/reminders', 'GET') } }
+
+const noConnection: Connections = {
+  connections: [],
+  _links: {
+    self: link('/api/me/connections', 'GET'),
+    check: link('/api/me/connections/checks', 'POST'),
+  },
+}
+
 function theApiAnswers() {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
@@ -60,6 +71,9 @@ function theApiAnswers() {
       '/api/me': me,
       '/api/me/booking-page': myBookingPage,
       '/api/me/sign-in': mySignIn,
+      '/api/me/reminders': myReminders,
+      '/api/me/connections': noConnection,
+      '/api/me/connections/checks': noConnection,
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
@@ -148,5 +162,26 @@ describe('the settings', () => {
       ['Prise de rendez-vous', '/settings/booking'],
       ['Connecteurs', '/settings/connectors'],
     ])
+  })
+})
+
+describe('the former addresses of my account and of the configuration', () => {
+  afterEach(() => {
+    theApi.mockReset()
+  })
+
+  it.each([
+    ['/account', '/settings/profile', 'Profil'],
+    ['/settings', '/settings/profile', 'Profil'],
+    ['/settings?section=reminders', '/settings/reminders', 'Rappels'],
+    ['/settings?section=booking', '/settings/booking', 'Prise de rendez-vous'],
+    ['/settings?section=connectors', '/settings/connectors', 'Connecteurs'],
+  ])('lead from %s to %s', async (former, address, section) => {
+    theApiAnswers()
+    const router = await renderTheSpaAt(former)
+
+    await waitFor(() => expect(theSectionShown()).toBe(section))
+    expect(router.state.location.pathname).toBe(address)
+    expect(router.state.location.searchStr).toBe('')
   })
 })
