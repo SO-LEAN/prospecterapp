@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { type Exchange, type Timeline, timelineQuery, upcomingQuery } from '../queries'
 import { ExchangesAtAGlance } from './exchanges-at-a-glance'
@@ -60,6 +60,16 @@ async function renderAtAGlance(past: Timeline, upcoming: Timeline) {
   )
 }
 
+/** A request to the API that stays pending, as a slow answer does. */
+function theApiNeverAnswers() {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof globalThis.fetch>(() => new Promise(() => {})),
+  )
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
 describe("a contact's exchanges at a glance", () => {
   it('shows the next exchange planned with them, at its moment', async () => {
     await renderAtAGlance(thePast(), toCome(aMeetingOnSunday))
@@ -68,6 +78,22 @@ describe("a contact's exchanges at a glance", () => {
     expect(within(next).getByText('dim. 29 nov. · 17h45')).toBeInTheDocument()
     expect(within(next).getByText('Rendez-vous, À venir')).toBeInTheDocument()
     expect(screen.queryByText('Aucun échange n’est encore noté.')).not.toBeInTheDocument()
+  })
+
+  it('shows only the soonest of the exchanges planned with them', async () => {
+    const aCallOnMonday = anExchange('0190a1c0-0000-7000-8000-000000000021', {
+      occurredAt: '2026-11-30T10:00:00+00:00',
+      status: 'planned',
+    })
+
+    await renderAtAGlance(thePast(), toCome(aMeetingOnSunday, aCallOnMonday))
+
+    const next = await screen.findByRole('region', { name: 'Prochain échange' })
+    expect(
+      within(next)
+        .getAllByRole('time')
+        .map((moment) => moment.textContent),
+    ).toEqual(['dim. 29 nov. · 17h45'])
   })
 
   it('shows their last three exchanges, the most recent first, at their moments', async () => {
@@ -100,6 +126,19 @@ describe("a contact's exchanges at a glance", () => {
     await userEvent.click(screen.getByRole('button', { name: 'Noter un échange' }))
     const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
     expect(dialog).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Nicolas Bonnet.')
+  })
+
+  it('says nothing while their upcoming exchanges are still read', async () => {
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(timelineQuery(NICOLAS).queryKey, { pages: [thePast()], pageParams: [undefined] })
+    theApiNeverAnswers()
+    await renderInARouter(
+      <QueryClientProvider client={queryClient}>
+        <ExchangesAtAGlance contactId={NICOLAS} name="Nicolas Bonnet" />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.queryByText('Aucun échange n’est encore noté.')).not.toBeInTheDocument()
   })
 
   it('offers no exchange to note when their timeline does not offer it', async () => {
