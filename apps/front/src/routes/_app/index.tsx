@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
 import { ContactSummary } from '@/features/contacts/components/contact-summary'
-import { ContactsToAttachSection } from '@/features/contacts-to-attach/components/contacts-to-attach-section'
+import { ContactToAttachLine } from '@/features/contacts-to-attach/components/contact-to-attach-line'
 import { DashboardFigures } from '@/features/dashboard/components/dashboard-figures'
 import { ORGANIZATIONS_MAP } from '@/features/dashboard/organizations-map'
 import { dashboardQuery } from '@/features/dashboard/queries'
@@ -77,7 +77,15 @@ function Dashboard() {
           toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
             <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
           )}
-          contactsToAttach={(contacts) => <ContactsToAttachSection contacts={contacts} />}
+          contactsToAttach={(contacts) => (
+            <ul className="mt-3 space-y-2">
+              {contacts.map((contact) => (
+                <li key={contact.id}>
+                  <ContactToAttachLine contact={contact} />
+                </li>
+              ))}
+            </ul>
+          )}
         />
       </Suspense>
 

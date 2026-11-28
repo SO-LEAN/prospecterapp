@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/shared/ui/sonner'
 import { renderInARouter } from '@/test/render-in-a-router'
-import { ContactsToAttachSection } from './components/contacts-to-attach-section'
+import { ContactToAttachLine } from './components/contact-to-attach-line'
 import { ErasureReminders } from './components/erasure-reminders'
 import { ToAttachBanner } from './components/to-attach-banner'
 import { daysBeforeErasure } from './erasure'
@@ -82,6 +82,18 @@ async function show(ui: React.ReactNode) {
   )
 }
 
+/** The contact's line, in the list of what is to process. */
+const showTheLine = (contact: ContactToAttach) =>
+  show(
+    <ul>
+      <li>
+        <ContactToAttachLine contact={contact} />
+      </li>
+    </ul>,
+  )
+
+const theLine = () => screen.getByRole('listitem').firstElementChild as HTMLElement
+
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true })
   localStorage.clear()
@@ -101,11 +113,11 @@ describe('the days before the erasure', () => {
   })
 })
 
-describe('the contacts to attach to process', () => {
+describe('a contact to attach, as a line to process', () => {
   it('shows each with their email and the days left before their erasure, orange from a week, red the day before', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 10, 25))]} />)
+    await showTheLine(ada(new Date(2026, 10, 25)))
 
-    const line = screen.getByRole('listitem')
+    const line = theLine()
     expect(within(line).getByRole('link', { name: 'Ada Lovelace' })).toHaveAttribute(
       'href',
       `/contacts/${ADA}`,
@@ -115,7 +127,7 @@ describe('the contacts to attach to process', () => {
   })
 
   it('shows the days left in short, and says them in full to a screen reader', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 10, 25))]} />)
+    await showTheLine(ada(new Date(2026, 10, 25)))
 
     const days = screen.getByTitle('Effacé dans 7 jours')
     expect(within(days).getByText('7 jours')).toHaveAttribute('aria-hidden', 'true')
@@ -123,16 +135,16 @@ describe('the contacts to attach to process', () => {
   })
 
   it('opens each line on the figure of a person, in a round tile', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 10, 25))]} />)
+    await showTheLine(ada(new Date(2026, 10, 25)))
 
-    const tile = screen.getByRole('listitem').firstElementChild
+    const tile = theLine().firstElementChild
     expect(tile).toHaveClass('rounded-full', 'shrink-0')
     expect(tile).toHaveAttribute('aria-hidden', 'true')
     expect(tile?.querySelector('svg')).toHaveClass('lucide-user-round')
   })
 
   it('shows the days left in a neutral chip until the last week', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+    await showTheLine(ada(new Date(2026, 11, 20)))
 
     const days = screen.getByTitle('Effacé dans 32 jours')
     expect(days).toHaveAttribute('data-urgency', 'later')
@@ -140,33 +152,33 @@ describe('the contacts to attach to process', () => {
   })
 
   it('shapes the days left as a small rounded chip', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+    await showTheLine(ada(new Date(2026, 11, 20)))
 
     expect(screen.getByTitle('Effacé dans 32 jours')).toHaveClass('rounded-md', 'px-1.5', 'py-0.5', 'text-xs')
   })
 
   it('says the day before in red', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 10, 19))]} />)
+    await showTheLine(ada(new Date(2026, 10, 19)))
 
     expect(screen.getByTitle('Effacé dans 1 jour')).toHaveAttribute('data-urgency', 'imminent')
   })
 
   describe('on a phone, its layout set by its classes that jsdom does not compute', () => {
     it('keeps the date of the last meeting on one line', async () => {
-      await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+      await showTheLine(ada(new Date(2026, 11, 20)))
 
       expect(screen.getByText('ven. 20 nov. · 14h00')).toHaveClass('whitespace-nowrap')
     })
 
     it('keeps the name and the date beside the attachment, in the room the line leaves them', async () => {
-      await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+      await showTheLine(ada(new Date(2026, 11, 20)))
 
-      expect(screen.getByRole('listitem')).not.toHaveClass('flex-wrap')
+      expect(theLine()).not.toHaveClass('flex-wrap')
       expect(screen.getByText('ven. 20 nov. · 14h00').parentElement).toHaveClass('min-w-0', 'flex-1')
     })
 
     it('stacks the days left above the attachment, side by side on a wider screen', async () => {
-      await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+      await showTheLine(ada(new Date(2026, 11, 20)))
 
       const days = screen.getByTitle('Effacé dans 32 jours')
       expect(days.parentElement).toHaveClass('flex-col', 'items-end', 'sm:flex-row', 'sm:items-center')
@@ -174,7 +186,7 @@ describe('the contacts to attach to process', () => {
     })
 
     it('leaves the icon of the attachment out, to keep room for the date', async () => {
-      await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+      await showTheLine(ada(new Date(2026, 11, 20)))
 
       expect(screen.getByRole('button', { name: 'Rattacher' }).querySelector('svg')).toHaveClass(
         'max-sm:hidden',
@@ -182,21 +194,21 @@ describe('the contacts to attach to process', () => {
     })
 
     it('offers to attach on a target of 44 pixels', async () => {
-      await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+      await showTheLine(ada(new Date(2026, 11, 20)))
 
       expect(screen.getByRole('button', { name: 'Rattacher' })).toHaveClass('h-11', 'sm:h-8')
     })
   })
 
   it('offers to attach as a secondary action', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+    await showTheLine(ada(new Date(2026, 11, 20)))
 
     expect(screen.getByRole('button', { name: 'Rattacher' })).toHaveAttribute('data-variant', 'outline')
   })
 
   it('names the contact in the dialog that attaches them, and Échap closes it', async () => {
     theApiProposes({ id: ACME, name: 'ACME' })
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+    await showTheLine(ada(new Date(2026, 11, 20)))
 
     await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
     expect(await screen.findByRole('dialog', { name: 'Rattacher Ada Lovelace' })).toBeInTheDocument()
@@ -207,7 +219,7 @@ describe('the contacts to attach to process', () => {
 
   it('attaches the contact to the organization proposed by the domain of their email', async () => {
     theApiProposes({ id: ACME, name: 'ACME' })
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+    await showTheLine(ada(new Date(2026, 11, 20)))
 
     await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Rattacher à ACME' }))
@@ -219,7 +231,7 @@ describe('the contacts to attach to process', () => {
 
   it('creates a new organization for their domain, its name deduced from it, then attaches them to it', async () => {
     theApiProposes(null)
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+    await showTheLine(ada(new Date(2026, 11, 20)))
 
     await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle organisation' }))
@@ -251,7 +263,7 @@ describe('the contacts to attach to process', () => {
   })
 
   it('offers no attachment without the right to manage personal data', async () => {
-    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20), '*****', false)]} />)
+    await showTheLine(ada(new Date(2026, 11, 20), '*****', false))
 
     expect(screen.queryByRole('button', { name: 'Rattacher' })).not.toBeInTheDocument()
   })
