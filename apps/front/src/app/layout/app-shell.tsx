@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet'
 import { BrandMark } from './brand'
 import { Breadcrumb } from './breadcrumb'
+import { CommandPalette } from './command-palette'
 import { Navigation } from './navigation'
 import { NewMenu } from './new-menu'
 
@@ -15,6 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const collapsed = usePreferences((state) => state.sidebarCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   return (
     <div className="flex min-h-dvh">
@@ -54,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">{children}</main>
       </div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   )
 }

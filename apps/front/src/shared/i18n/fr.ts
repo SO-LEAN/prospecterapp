@@ -27,6 +27,16 @@ export const fr = {
       campaigns_other: '{{count}} campagnes en cours',
     },
   },
+  palette: {
+    title: 'Rechercher, agir…',
+    placeholder: 'Une organisation, un contact, une page…',
+    help: 'La recherche lit le début des noms et des e-mails.',
+    keys: { up: '↑', down: '↓', move: 'naviguer', enter: 'Entrée', open: 'ouvrir' },
+    organizations: 'Organisations',
+    contacts: 'Contacts',
+    pages: 'Pages',
+    unnamedContact: 'Contact sans nom',
+  },
   calendar: {
     title: 'Calendrier',
     subtitle: 'Mes échanges, passés et à venir, et mes actions à faire.',
