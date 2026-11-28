@@ -20,15 +20,4 @@ final readonly class ContactTagsResponse
         public array $automatic,
     ) {
     }
-
-    /**
-     * @return list<string> every tag it carries, once each, sorted by name
-     */
-    public function carried(): array
-    {
-        $names = [...$this->own, ...array_map(static fn (InheritedTagResponse $tag): string => $tag->name, $this->inherited), ...$this->automatic];
-        sort($names, SORT_STRING);
-
-        return $names;
-    }
 }

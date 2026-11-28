@@ -10,6 +10,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
@@ -180,7 +181,8 @@ final class GeographicTagsContext implements Context
     public function carries(string $contact, string $tags): void
     {
         $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), [$this->scenario->personIdOf($contact)]));
-        $carried = $kept?->contacts[0]?->carried() ?? throw new \LogicException(sprintf('The tags of %s were refused', $contact));
+        $response = $kept?->contacts[0] ?? throw new \LogicException(sprintf('The tags of %s were refused', $contact));
+        $carried = [...$response->own, ...array_map(static fn (InheritedTagResponse $tag): string => $tag->name, $response->inherited), ...$response->automatic];
         preg_match_all('/#\w+/', $tags, $expected);
 
         foreach ($expected[0] as $tag) {
