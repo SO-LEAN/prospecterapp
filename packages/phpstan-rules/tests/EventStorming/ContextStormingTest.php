@@ -349,16 +349,87 @@ final class ContextStormingTest extends TestCase
         );
     }
 
-    public function testAReactionToAnEventPublishesWhatItCreates(): void
+    public function testATranslatorIsNoPolicy(): void
     {
-        $model = self::modelOf(new Facts([new ClassFacts(self::PUBLISH_SLOT_BOOKED, interfaces: [self::EVENT_HANDLER], parameters: [[self::SLOT_BOOKED]])], [
+        $model = self::modelOf(self::slotBookedTranslated());
+
+        self::assertNull(self::stickyOf($model, 'policy:'.self::PUBLISH_SLOT_BOOKED));
+    }
+
+    public function testTheAggregateThatRecordsATranslatedEventLeadsToTheEventPublished(): void
+    {
+        $model = self::modelOf(self::slotBookedTranslated());
+
+        self::assertSame([
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testATranslatorThatMayPublishNothingLeadsToTheEventPublishedUncertainly(): void
+    {
+        $model = self::modelOf(self::slotBookedTranslated(published: false));
+
+        self::assertSame(
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => null],
+            self::linksOf($model)[0] ?? null,
+        );
+    }
+
+    public function testAnEventRecordedUnderAConditionIsPublishedUnderItToo(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::BOOK_SLOT), new ClassFacts(self::PUBLISH_SLOT_BOOKED, interfaces: [self::EVENT_HANDLER], parameters: [[self::SLOT_BOOKED]])], [
+            new Call(self::BOOK_SLOT.'Handler', '__invoke', self::BOOKING_PAGE, 'book'),
+            new Call(self::BOOKING_PAGE, 'book', self::SLOT_BOOKED, Call::CREATION, conditional: true),
             new Call(self::PUBLISH_SLOT_BOOKED, '__invoke', self::PUBLISHED_SLOT_BOOKED, Call::CREATION),
         ]));
 
+        self::assertSame(
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => null],
+            self::linksOf($model)[0] ?? null,
+        );
+    }
+
+    public function testAnEventRecordedInAnArmIsPublishedInIt(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::BOOK_SLOT), new ClassFacts(self::PUBLISH_SLOT_BOOKED, interfaces: [self::EVENT_HANDLER], parameters: [[self::SLOT_BOOKED]])], [
+            new Call(self::BOOK_SLOT.'Handler', '__invoke', self::BOOKING_PAGE, 'book'),
+            new Call(self::BOOKING_PAGE, 'book', self::SLOT_BOOKED, Call::CREATION, true, new Arm(self::BOOKING_PAGE.'::book#0', 1)),
+            new Call(self::PUBLISH_SLOT_BOOKED, '__invoke', self::PUBLISHED_SLOT_BOOKED, Call::CREATION),
+        ]));
+
+        self::assertSame(
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => ['choice' => self::BOOKING_PAGE.'::book#0', 'index' => 1]],
+            self::linksOf($model)[0] ?? null,
+        );
+    }
+
+    public function testAPolicyOfTheContextThatHearsATranslatedEventHearsTheEventPublished(): void
+    {
+        $model = self::modelOf(self::slotBookedTranslated([new ClassFacts(self::FORGET_POLICY, interfaces: [self::POLICY], parameters: [[self::SLOT_BOOKED]], returns: [self::FORGET_APPOINTMENT])]));
+
+        self::assertSame(
+            ['from' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'to' => 'policy:'.self::FORGET_POLICY, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            self::linksOf($model)[2] ?? null,
+        );
+    }
+
+    public function testAUseCaseThatPublishesAnEventItselfLeadsToIt(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::BOOK_SLOT)], [
+            new Call(self::BOOK_SLOT.'Handler', '__invoke', self::PUBLISHED_SLOT_BOOKED, Call::CREATION),
+        ]));
+
         self::assertSame([
-            ['from' => 'event:'.self::SLOT_BOOKED, 'to' => 'policy:'.self::PUBLISH_SLOT_BOOKED, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'policy:'.self::PUBLISH_SLOT_BOOKED, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
         ], self::linksOf($model));
+    }
+
+    public function testATranslatedEventLeavesNoPostItOfItsOwn(): void
+    {
+        $model = self::modelOf(self::slotBookedTranslated());
+
+        self::assertNull(self::stickyOf($model, 'event:'.self::SLOT_BOOKED));
     }
 
     public function testAQueryIsAReadModelNamingWhatItPresents(): void
@@ -393,7 +464,7 @@ final class ContextStormingTest extends TestCase
             new Call(self::PUBLISH_SLOT_BOOKED, '__invoke', self::PUBLISHED_SLOT_BOOKED, Call::CREATION),
         ]));
 
-        self::assertSame(['published:SlotBooked', 'event:SlotBooked'], [self::stickyOf($model, 'event:'.self::PUBLISHED_SLOT_BOOKED)['slug'] ?? null, self::stickyOf($model, 'event:'.self::SLOT_BOOKED)['slug'] ?? null]);
+        self::assertSame('published:SlotBooked', self::stickyOf($model, 'event:'.self::PUBLISHED_SLOT_BOOKED)['slug'] ?? null);
     }
 
     public function testAnEventAndItsAggregateReadInEnglish(): void
@@ -865,6 +936,22 @@ final class ContextStormingTest extends TestCase
         $calls = array_map(static fn (array $controller): Call => new Call($controller[0], '__invoke', $controller[1], Call::CREATION), array_values($controllers));
 
         return new Facts($classes, $calls);
+    }
+
+    /**
+     * Booking a slot records the domain event, which its translator publishes to the other contexts.
+     *
+     * @param list<ClassFacts> $classes
+     * @param list<Call>       $calls
+     */
+    private static function slotBookedTranslated(array $classes = [], array $calls = [], bool $published = true): Facts
+    {
+        return new Facts([self::handlerOf(self::BOOK_SLOT), new ClassFacts(self::PUBLISH_SLOT_BOOKED, interfaces: [self::EVENT_HANDLER], parameters: [[self::SLOT_BOOKED]]), ...$classes], [
+            new Call(self::BOOK_SLOT.'Handler', '__invoke', self::BOOKING_PAGE, 'book'),
+            new Call(self::BOOKING_PAGE, 'book', self::SLOT_BOOKED, Call::CREATION),
+            new Call(self::PUBLISH_SLOT_BOOKED, '__invoke', self::PUBLISHED_SLOT_BOOKED, Call::CREATION, conditional: !$published),
+            ...$calls,
+        ]);
     }
 
     /**
