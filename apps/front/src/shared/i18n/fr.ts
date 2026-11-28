@@ -148,6 +148,8 @@ export const fr = {
       previousMonth: 'Mois précédent',
       nextMonth: 'Mois suivant',
       dayWithItsNote: '{{day}}, {{note}}',
+      slotsOf: 'Créneaux du {{day}}',
+      taken: '{{hour}}, déjà pris',
     },
   },
   errors: {

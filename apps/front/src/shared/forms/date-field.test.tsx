@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
 import { Field } from '@/shared/ui/form/field'
+import { aPlannedMeeting, plannedOn } from '@/test/planned-exchanges'
 import { DateField } from './date-field'
 
 vi.mock('@/shared/auth/session', () => ({
@@ -13,6 +14,7 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 type Account = components['schemas']['AccountResource']
+type PlannedExchange = components['schemas']['PlannedExchangesResource']['items'][number]
 
 const AN_ACCOUNT_IN_STRASBOURG: Account = {
   name: { firstName: 'Ada', lastName: 'Lovelace' },
@@ -32,6 +34,47 @@ function ADay({ initial }: { initial: string }) {
       <DateField day={day} onDayChange={setDay} />
     </Field>
   )
+}
+
+function AMoment({
+  initial,
+  durationInMinutes,
+}: {
+  initial: { day: string; time: string }
+  durationInMinutes?: number
+}) {
+  const [day, setDay] = useState(initial.day)
+  const [time, setTime] = useState(initial.time)
+
+  return (
+    <Field label="Quand">
+      <DateField
+        day={day}
+        onDayChange={setDay}
+        time={{ value: time, onChange: setTime, durationInMinutes }}
+      />
+    </Field>
+  )
+}
+
+function renderTheMoment(
+  day: string,
+  time: string,
+  planned: PlannedExchange[] = [],
+  durationInMinutes?: number,
+) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+  })
+  queryClient.setQueryData(api.queryOptions('get', '/api/me').queryKey, AN_ACCOUNT_IN_STRASBOURG)
+  plannedOn(queryClient, day, planned)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AMoment initial={{ day, time }} durationInMinutes={durationInMinutes} />
+    </QueryClientProvider>,
+  )
+
+  return userEvent.setup()
 }
 
 function renderTheField(day: string) {
@@ -185,5 +228,65 @@ describe('DateField', () => {
     renderTheField('')
 
     expect(screen.getByLabelText('Date')).toHaveTextContent('Choisir un jour')
+  })
+})
+
+describe('DateField with a time', () => {
+  it('lists the quarter hours, from 9:00 to 18:00 first, those a planned exchange takes struck through', async () => {
+    const user = renderTheMoment('2026-11-26', '09:00', [
+      aPlannedMeeting(new Date('2026-11-26T10:00').toISOString(), 60),
+    ])
+
+    await user.click(screen.getByLabelText('Quand'))
+
+    const slots = within(screen.getByRole('list', { name: 'Créneaux du jeu. 26 nov.' })).getAllByRole(
+      'button',
+    )
+    expect(slots.slice(0, 3).map((slot) => slot.textContent)).toEqual(['9h00', '9h15', '9h30'])
+    expect(slots[36]).toHaveTextContent('18h00')
+    expect(screen.getByRole('button', { name: '10h45, déjà pris' })).toHaveClass('line-through')
+    expect(screen.getByRole('button', { name: '11h00' })).not.toHaveClass('line-through')
+  })
+
+  it('reads the chosen day and time', () => {
+    renderTheMoment('2026-11-26', '10:00')
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov. · 10h00')
+  })
+
+  it('chooses a slot already taken, and closes', async () => {
+    const user = renderTheMoment('2026-11-26', '09:00', [
+      aPlannedMeeting(new Date('2026-11-26T10:00').toISOString(), 60),
+    ])
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: '10h30, déjà pris' }))
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov. · 10h30')
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
+
+  it('stays open on the day chosen, for its time', async () => {
+    const user = renderTheMoment('2026-11-26', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'vendredi 27 novembre 2026' }))
+
+    expect(screen.getByRole('list', { name: 'Créneaux du ven. 27 nov.' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Quand')).toHaveTextContent('ven. 27 nov. · 9h00')
+  })
+
+  it('takes the slots that the whole exchange would overlap', async () => {
+    const user = renderTheMoment(
+      '2026-11-26',
+      '09:00',
+      [aPlannedMeeting(new Date('2026-11-26T10:00').toISOString(), 60)],
+      30,
+    )
+
+    await user.click(screen.getByLabelText('Quand'))
+
+    expect(screen.getByRole('button', { name: '9h45, déjà pris' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '9h30' })).toBeInTheDocument()
   })
 })
