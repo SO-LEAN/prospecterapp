@@ -76,7 +76,7 @@ const theCard: Contact = {
 
 const itsTags: ContactTags = {
   tags: [],
-  inherited: [{ name: '#ESN', from: [] }],
+  inherited: [{ name: '#ESN', from: [], geographic: false }],
   automatic: ['#EMAIL'],
   _links: {
     self: { href: `/api/contacts/${ADA}/tags`, method: 'GET' },

@@ -2840,6 +2840,8 @@ export interface components {
             name: string;
             /** @description The organizations it comes from, sorted by id */
             from: string[];
+            /** @description Set by where those organizations are: their big city, department or region */
+            geographic: boolean;
         };
         TagsOfContactResource: {
             /** @description Put on the contact by hand */

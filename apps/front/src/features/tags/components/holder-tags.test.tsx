@@ -153,7 +153,9 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('shows the tags the contact inherits and the automatic ones after its own, none taken off', async () => {
-    adaCarries(contactTagsOf(['#CLIENT'], [{ name: '#ESN', from: [ACME] }], ['#EMAIL', '#SMS']))
+    adaCarries(
+      contactTagsOf(['#CLIENT'], [{ name: '#ESN', from: [ACME], geographic: false }], ['#EMAIL', '#SMS']),
+    )
 
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
 
@@ -171,7 +173,7 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('says which organization an inherited tag comes from', async () => {
-    adaCarries(contactTagsOf([], [{ name: '#ESN', from: [ACME] }]))
+    adaCarries(contactTagsOf([], [{ name: '#ESN', from: [ACME], geographic: false }]))
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
 
     await userEvent.hover(await screen.findByRole('link', { name: '#ESN' }))
@@ -180,7 +182,7 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('says an inherited tag comes from an organization while their names are not read yet', async () => {
-    adaCarries(contactTagsOf([], [{ name: '#ESN', from: [ACME] }]))
+    adaCarries(contactTagsOf([], [{ name: '#ESN', from: [ACME], geographic: false }]))
     await renderWithACache(<ContactTags contactId={ADA} organizations={[]} />)
 
     await userEvent.hover(await screen.findByRole('link', { name: '#ESN' }))
@@ -198,7 +200,7 @@ describe('the tags of an organization or of a contact', () => {
   })
 
   it('leads from each tag, its own, inherited or automatic, to the contacts carrying it', async () => {
-    adaCarries(contactTagsOf(['#CLIENT'], [{ name: '#ESN', from: [ACME] }], ['#EMAIL']))
+    adaCarries(contactTagsOf(['#CLIENT'], [{ name: '#ESN', from: [ACME], geographic: false }], ['#EMAIL']))
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
 
     expect(await screen.findByRole('link', { name: '#CLIENT' })).toHaveAttribute(
