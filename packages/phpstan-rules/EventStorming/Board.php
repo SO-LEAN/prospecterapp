@@ -40,7 +40,7 @@ final class Board
     }
 
     /**
-     * Puts the published event in the place of the event it translates: the arrows into the one heard and out of it
+     * Puts the published event in place of the event it translates: the arrows into the one heard and out of it
      * move to the published one, and the one heard goes. The arrows into it lead there for sure only when the
      * translator publishes it for sure.
      */
