@@ -7,7 +7,7 @@ type Marked = Exclude<Recipient['status'], 'pending'> | 'missed'
 
 const MARKS: Record<Marked, { icon: LucideIcon; tint: string }> = {
   processed: { icon: Check, tint: 'bg-success/10 text-success' },
-  missed: { icon: X, tint: 'bg-secondary text-secondary-foreground' },
+  missed: { icon: X, tint: '' },
   dismissed: { icon: Ban, tint: 'bg-transparent text-muted-foreground' },
   erased: { icon: Minus, tint: 'bg-transparent text-muted-foreground' },
 }
