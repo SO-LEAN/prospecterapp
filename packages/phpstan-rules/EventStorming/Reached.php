@@ -6,7 +6,7 @@ namespace Prospecter\PHPStan\EventStorming;
 
 /**
  * A method that a chain of calls reaches, for sure or only under a condition met on the way, and the arm of an
- * exclusive choice when that arm is its only condition. It takes the classes its arguments are of.
+ * exclusive choice when that arm is its only condition. It also lists its arguments' classes.
  */
 final readonly class Reached
 {

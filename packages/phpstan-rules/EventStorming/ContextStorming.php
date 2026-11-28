@@ -114,8 +114,8 @@ final readonly class ContextStorming
     }
 
     /**
-     * A named constructor whose aggregate the use case saves creates it, an intention like the others (ADR 0043,
-     * 0228): the wall shows it even when it records no event.
+     * A named constructor creates its aggregate when the use case saves it. It is an intention like the others (ADR
+     * 0043, 0228): the wall shows it even when it records no event.
      */
     private function tellWhatItCreates(Board $board, Sticky $useCase, string $handler, string $context): void
     {
@@ -168,7 +168,9 @@ final readonly class ContextStorming
      */
     private function classesItsRepositoriesTake(string $handler, string $method, string $context): array
     {
-        return array_values(array_unique(array_merge(...array_map(static fn (Reached $call): array => $call->arguments, $this->repositoryCalls($handler, $method, $context)))));
+        $calls = $this->repositoryCalls($handler, $method, $context);
+
+        return array_merge(...array_map(static fn (Reached $call): array => $call->arguments, $calls));
     }
 
     /**
