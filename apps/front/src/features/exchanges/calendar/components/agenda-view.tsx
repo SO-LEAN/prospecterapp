@@ -1,9 +1,10 @@
 import { CalendarDays } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDayTitle } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
-import { byDay, isSameDay, parseDay } from '../dates'
+import { byDay, dayOf, isSameDay, parseDay } from '../dates'
 import type { CalendarExchange, CalendarToDo } from '../queries'
 import { toDosByDay } from '../to-dos'
 import { CalendarExchangeChip } from './calendar-exchange'
@@ -20,13 +21,19 @@ type Props = {
 
 /**
  * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, and today is
- * marked. A phone shows this view first.
+ * marked. It opens on today, or on the next day that holds something. A phone shows this view first.
  */
 export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
   const { t } = useTranslation()
   const exchangesOf = byDay(items)
   const toDosOf = toDosByDay(toDos)
   const days = [...new Set([...exchangesOf.keys(), ...toDosOf.keys()])].sort()
+  const opening = days.find((written) => written >= dayOf(now))
+  const openedOn = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    openedOn.current?.scrollIntoView({ block: 'start' })
+  }, [])
 
   if (days.length === 0) return <EmptyState icon={CalendarDays} title={t('calendar.empty')} />
   return (
@@ -36,7 +43,11 @@ export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
         const today = isSameDay(day, now)
 
         return (
-          <li key={written} className="overflow-hidden rounded-xl border bg-card">
+          <li
+            key={written}
+            ref={written === opening ? openedOn : undefined}
+            className="scroll-mt-4 overflow-hidden rounded-xl border bg-card"
+          >
             <h2 className={cn('border-b bg-muted/40 px-4 py-2 font-medium text-sm', today && 'text-primary')}>
               {formatDayTitle(day)}
               {today && <span className="ml-2 font-normal text-muted-foreground">{t('calendar.today')}</span>}

@@ -68,6 +68,15 @@ const periodsAsked = () =>
 /** The pill that draws an exchange in its button: its channel's tint and its status's material. */
 const thePillOf = (button: HTMLElement) => button.querySelector('[data-slot="event-pill"]')
 
+/** The elements the page scrolls into view. The test's document lays nothing out, so it only records them. */
+function theScrolledElements() {
+  const scrolled: Element[] = []
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+    scrolled.push(this)
+  })
+  return scrolled
+}
+
 /** What the legend asks the URL to hide. */
 const filtered = vi.fn()
 
@@ -119,6 +128,7 @@ afterEach(() => {
   vi.useRealTimers()
   theApi.mockReset()
   filtered.mockReset()
+  vi.restoreAllMocks()
 })
 
 describe('CalendarPage', () => {
@@ -301,6 +311,38 @@ describe('CalendarPage', () => {
     expect(today).toHaveTextContent('Vendredi 13 novembre 2026Aujourd’hui')
     expect(tuesday).toHaveTextContent('Mardi 17 novembre 2026')
     expect(screen.getByRole('button', { name: '9h00, Appel avec Ada Lovelace, À venir' })).toBeInTheDocument()
+  })
+
+  it('scrolls the agenda to today', async () => {
+    const scrolled = theScrolledElements()
+    await showTheCalendar('agenda', TODAY, [
+      anExchange(new Date(2026, 10, 3, 9, 0)),
+      anExchange(new Date(2026, 10, 13, 16, 0)),
+      anExchange(new Date(2026, 10, 17, 9, 0)),
+    ])
+
+    expect(scrolled.map((element) => element.querySelector('h2')?.textContent)).toEqual([
+      'Vendredi 13 novembre 2026Aujourd’hui',
+    ])
+  })
+
+  it('scrolls the agenda to the next day holding something when today holds nothing', async () => {
+    const scrolled = theScrolledElements()
+    await showTheCalendar('agenda', TODAY, [
+      anExchange(new Date(2026, 10, 3, 9, 0)),
+      anExchange(new Date(2026, 10, 17, 9, 0)),
+    ])
+
+    expect(scrolled.map((element) => element.querySelector('h2')?.textContent)).toEqual([
+      'Mardi 17 novembre 2026',
+    ])
+  })
+
+  it('leaves the agenda of a month past at its start', async () => {
+    const scrolled = theScrolledElements()
+    await showTheCalendar('agenda', parseDay('2026-10-13'), [anExchange(new Date(2026, 9, 13, 9, 0))])
+
+    expect(scrolled).toEqual([])
   })
 
   it('titles each view by its period', async () => {
