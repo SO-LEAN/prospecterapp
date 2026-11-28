@@ -26,6 +26,7 @@ final readonly class DomainEventTypes extends EventTypes
             'RemindersChanged.v1' => Accounts\RemindersChanged::class,
         ],
         'prospecter.booking.internal' => [
+            'AppointmentForgotten.v1' => Booking\AppointmentForgotten::class,
             'BookingClosed.v1' => Booking\BookingClosed::class,
             'BookingLinkChanged.v1' => Booking\BookingLinkChanged::class,
             'BookingOpened.v1' => Booking\BookingOpened::class,
