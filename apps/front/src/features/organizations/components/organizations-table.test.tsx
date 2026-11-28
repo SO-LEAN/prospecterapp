@@ -1,0 +1,250 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { renderInARouter } from '@/test/render-in-a-router'
+import type { OrganizationSummary } from '../queries'
+import { type OnGesture, OrganizationsTable } from './organizations-table'
+
+const SAFRAN = '0190a1c0-0000-7000-8000-000000000001'
+const LOVELACE = '0190a1c0-0000-7000-8000-000000000002'
+const ACME = '0190a1c0-0000-7000-8000-000000000003'
+const UNLOCATED = 'Non géolocalisée'
+
+const aSummary = (organization: Partial<OrganizationSummary>): OrganizationSummary => ({
+  id: SAFRAN,
+  name: 'Safran SA',
+  possibleDuplicates: [],
+  ...organization,
+})
+
+async function renderTheTable(...organizations: OrganizationSummary[]) {
+  const onGesture = vi.fn<OnGesture>()
+  await renderInARouter(<OrganizationsTable organizations={organizations} onGesture={onGesture} />)
+  return onGesture
+}
+
+const threeOrganizations = () => [
+  aSummary({ id: ACME, name: 'Acme SAS' }),
+  aSummary({}),
+  aSummary({ id: LOVELACE, name: 'Lovelace SA' }),
+]
+
+/** The table, whose search then finds only its first organization. */
+function TheSearchNarrows({ onGesture }: { onGesture: OnGesture }) {
+  const [organizations, setOrganizations] = useState(threeOrganizations)
+
+  return (
+    <>
+      <button type="button" onClick={() => setOrganizations(organizations.slice(0, 1))}>
+        Narrow
+      </button>
+      <OrganizationsTable organizations={organizations} onGesture={onGesture} />
+    </>
+  )
+}
+
+const rowOf = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
+
+describe('OrganizationsTable', () => {
+  it('shows on its row the organization’s name, linked to its card, and its locality', async () => {
+    await renderTheTable(aSummary({ postalCode: '75015', city: 'Paris', country: 'FR' }))
+
+    const row = rowOf('Safran SA')
+    expect(within(row).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+      'href',
+      `/organizations/${SAFRAN}`,
+    )
+    expect(row).toHaveTextContent('75015 Paris, France')
+  })
+
+  it('flags the organization whose address is not geolocated, not the others', async () => {
+    await renderTheTable(
+      aSummary({ city: 'Nulle-Part', location: null }),
+      aSummary({
+        id: LOVELACE,
+        name: 'Lovelace SA',
+        city: 'Strasbourg',
+        location: { latitude: 48.5834, longitude: 7.7456 },
+      }),
+    )
+
+    expect(rowOf('Safran SA')).toHaveTextContent(UNLOCATED)
+    expect(rowOf('Lovelace SA')).not.toHaveTextContent(UNLOCATED)
+  })
+
+  it('flags a possible duplicate, with a link to the organization it resembles', async () => {
+    await renderTheTable(
+      aSummary({
+        possibleDuplicates: [
+          {
+            id: ACME,
+            name: 'Acme SAS',
+            _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
+          },
+        ],
+      }),
+    )
+
+    const row = rowOf('Safran SA')
+    expect(row).toHaveTextContent('Doublon possible : Acme SAS')
+    expect(within(row).getByRole('link', { name: 'Acme SAS' })).toHaveAttribute(
+      'href',
+      `/organizations/${ACME}`,
+    )
+  })
+
+  it('names each organization it resembles, one after the other', async () => {
+    await renderTheTable(
+      aSummary({
+        possibleDuplicates: [
+          {
+            id: ACME,
+            name: 'Acme SAS',
+            _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
+          },
+          {
+            id: LOVELACE,
+            name: 'Lovelace SA',
+            _links: { self: { href: `/api/organizations/${LOVELACE}`, method: 'GET' } },
+          },
+        ],
+      }),
+    )
+
+    expect(rowOf('Safran SA')).toHaveTextContent('Doublon possible : Acme SAS, Lovelace SA')
+  })
+
+  it('flags no possible duplicate when the organization resembles none', async () => {
+    await renderTheTable(aSummary({}))
+
+    expect(rowOf('Safran SA')).not.toHaveTextContent('Doublon possible')
+  })
+
+  it('flags nothing without an address', async () => {
+    await renderTheTable(aSummary({ location: null }))
+
+    expect(rowOf('Safran SA')).not.toHaveTextContent(UNLOCATED)
+  })
+
+  describe('the gestures on the row', () => {
+    it('plans an exchange with the row reached by the arrows', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard('{ArrowDown}p')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+
+    it.each([
+      ['l', 'note'],
+      ['a', 'toDo'],
+    ])('answers %s with the gesture %s on the active row', async (key, gesture) => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard(`{ArrowDown}${key}`)
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        gesture,
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+
+    it.each([
+      ['Noter', 'note', 'L'],
+      ['Planifier', 'plan', 'P'],
+      ['Action', 'toDo', 'A'],
+    ])('offers « %s » on the row the pointer is over, and only there', async (label, gesture, key) => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.hover(rowOf('Safran SA'))
+      const button = within(rowOf('Safran SA')).getByRole('button', { name: label })
+      await userEvent.click(button)
+
+      expect(button).toHaveAttribute('aria-keyshortcuts', key)
+      expect(within(rowOf('Acme SAS')).queryByRole('button', { name: label })).not.toBeInTheDocument()
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        gesture,
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+
+    it('keeps a single row in the tab order, the active one, then its gestures', async () => {
+      await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard('{ArrowDown}')
+      await userEvent.tab({ shift: true })
+      await userEvent.tab()
+      expect(screen.getByRole('link', { name: 'Safran SA' })).toHaveFocus()
+
+      await userEvent.tab()
+      expect(within(rowOf('Safran SA')).getByRole('button', { name: 'Noter' })).toHaveFocus()
+    })
+
+    it.each(['ArrowDown', 'p'])('keeps %s from scrolling the page or typing elsewhere', async (key) => {
+      await renderTheTable(...threeOrganizations())
+
+      const handled = fireEvent.keyDown(screen.getByRole('link', { name: 'Acme SAS' }), { key })
+
+      expect(handled).toBe(false)
+    })
+
+    it('leaves the other keys to the browser', async () => {
+      await renderTheTable(...threeOrganizations())
+
+      const handled = fireEvent.keyDown(screen.getByRole('link', { name: 'Acme SAS' }), { key: 'x' })
+
+      expect(handled).toBe(true)
+    })
+
+    it('keeps a row active when the search finds fewer organizations', async () => {
+      const onGesture = vi.fn<OnGesture>()
+      await renderInARouter(<TheSearchNarrows onGesture={onGesture} />)
+
+      await userEvent.hover(rowOf('Lovelace SA'))
+      await userEvent.click(screen.getByRole('button', { name: 'Narrow' }))
+      await userEvent.click(within(rowOf('Acme SAS')).getByRole('button', { name: 'Planifier' }))
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith('plan', expect.objectContaining({ name: 'Acme SAS' }))
+    })
+
+    it.each(['Control', 'Meta', 'Alt'])('leaves a key pressed with %s to the browser', async (modifier) => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard(`{${modifier}>}a{/${modifier}}`)
+
+      expect(onGesture).not.toHaveBeenCalled()
+    })
+
+    it('moves down with J and up with K as well', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard('jjkp')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+
+    it('goes back up with the up arrow', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.tab()
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}p')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+  })
+})
