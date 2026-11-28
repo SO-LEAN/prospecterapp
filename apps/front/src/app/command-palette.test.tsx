@@ -128,7 +128,7 @@ async function openThePaletteAt(path: string) {
   return router
 }
 
-/** The options of a section of the palette, by their text. */
+/** A palette section's options, as their texts. */
 async function theOptionsOf(section: string) {
   const group = await within(thePalette()).findByRole('group', { name: section })
   return within(group)
@@ -243,7 +243,7 @@ describe('the ⌘K palette', () => {
     expect(await theOptionsOf('Contacts')).toEqual(['Sophie Safra · Acheteuse · Safran SA'])
   })
 
-  it('shows only the details it has, and names a contact without a name', async () => {
+  it('shows only the details an organization and a contact have', async () => {
     theApiAnswers({
       '/api/organizations?q=saf': {
         ...safranFound,
@@ -251,7 +251,7 @@ describe('the ⌘K palette', () => {
       },
       '/api/contacts?q=saf': {
         ...sophieFound,
-        items: [{ ...sophieFound.items[0], name: {}, jobTitle: null, organizations: [] }],
+        items: [{ ...sophieFound.items[0], jobTitle: null, organizations: [] }],
       },
     })
     await openThePaletteAt('/contacts')
@@ -259,7 +259,39 @@ describe('the ⌘K palette', () => {
     await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
 
     expect(await theOptionsOf('Organisations')).toEqual(['Safran SA'])
-    expect(await theOptionsOf('Contacts')).toEqual(['Contact sans nom'])
+    expect(await theOptionsOf('Contacts')).toEqual(['Sophie Safra'])
+  })
+
+  it('names a contact without a name « Contact sans nom »', async () => {
+    theApiAnswers({
+      ...safranAndSophie,
+      '/api/contacts?q=saf': { ...sophieFound, items: [{ ...sophieFound.items[0], name: {} }] },
+    })
+    await openThePaletteAt('/contacts')
+
+    await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
+
+    expect(await theOptionsOf('Contacts')).toEqual(['Contact sans nom · Acheteuse · Safran SA'])
+  })
+
+  it('shows no contact before I type, though the contacts list has some', async () => {
+    theApiAnswers({ '/api/contacts?q=': sophieFound })
+    await openThePaletteAt('/contacts')
+
+    await new Promise((resolve) => setTimeout(resolve, PAST_THE_TYPING_PAUSE_MS))
+
+    expect(within(thePalette()).queryByRole('group', { name: 'Contacts' })).not.toBeInTheDocument()
+  })
+
+  it('shows no section for a search that finds nothing', async () => {
+    await openThePaletteAt('/contacts')
+
+    await userEvent.type(within(thePalette()).getByRole('combobox'), 'cal')
+
+    await theOptionsOf('Pages')
+    await new Promise((resolve) => setTimeout(resolve, PAST_THE_TYPING_PAUSE_MS))
+    expect(within(thePalette()).queryByRole('group', { name: 'Organisations' })).not.toBeInTheDocument()
+    expect(within(thePalette()).queryByRole('group', { name: 'Contacts' })).not.toBeInTheDocument()
   })
 
   it('sends each of the two searches once, after a short pause in my typing', async () => {
