@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -50,11 +51,6 @@ export function SignInForm({ onSubmit }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4">
-      {refusal && (
-        <Alert variant="destructive">
-          <AlertDescription>{refusal}</AlertDescription>
-        </Alert>
-      )}
       <FormField form={form} name="email" label={t('signIn.email')}>
         <Input type="email" autoComplete="username" autoFocus {...form.register('email')} />
       </FormField>
@@ -64,6 +60,12 @@ export function SignInForm({ onSubmit }: Props) {
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? t('signIn.submitting') : t('signIn.submit')}
       </Button>
+      {refusal && (
+        <Alert variant="destructive">
+          <CircleAlert aria-hidden />
+          <AlertDescription>{refusal}</AlertDescription>
+        </Alert>
+      )}
     </form>
   )
 }
