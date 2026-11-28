@@ -140,9 +140,9 @@ function Organizations() {
 /** A gesture started on a row, with the row's organization. */
 type Opened = { gesture: RowGesture; organization: OrganizationSummary }
 
-/** The dialog for a gesture started on a row: an exchange to note or to plan, or a to-do to note. */
 type GestureProps = { opened: Opened | null; onClose: () => void; onCloseAutoFocus: (event: Event) => void }
 
+/** The dialog for a gesture started on a row: an exchange to note or to plan, or a to-do to note. */
 function GestureOnTheRow({ opened, onClose, onCloseAutoFocus }: GestureProps) {
   const toDoFor = opened?.gesture === 'toDo' ? opened.organization : null
   const contacts = useQuery({ ...organizationContactsQuery(toDoFor?.id ?? ''), enabled: toDoFor !== null })
