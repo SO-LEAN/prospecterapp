@@ -21,6 +21,7 @@ type Props = {
 export function GmailImport({ connection, goTo }: Props) {
   const { t } = useTranslation()
   const switchId = useId()
+  const sentenceId = useId()
   const activate = useImportGmail(goTo)
   const stop = useStopGmailImport()
   const { importGmail, stopGmailImport } = connection._links
@@ -41,12 +42,18 @@ export function GmailImport({ connection, goTo }: Props) {
   return (
     <div className="space-y-2 border-t pt-4">
       <div className="flex items-center justify-between gap-4">
-        <Label htmlFor={switchId} className="flex items-center gap-2">
-          <Mail aria-hidden className="size-4 shrink-0" />
-          {t('settings.connectors.gmail.import')}
-        </Label>
+        <div className="space-y-1">
+          <Label htmlFor={switchId} className="flex items-center gap-2">
+            <Mail aria-hidden className="size-4 shrink-0" />
+            {t('settings.connectors.gmail.import')}
+          </Label>
+          <p id={sentenceId} className="text-muted-foreground">
+            {t('settings.connectors.gmail.sentence')}
+          </p>
+        </div>
         <Switch
           id={switchId}
+          aria-describedby={sentenceId}
           checked={connection.gmailImport === 'active'}
           disabled={activate.isPending || stop.isPending}
           onCheckedChange={turn}
