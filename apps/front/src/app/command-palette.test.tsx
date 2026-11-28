@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization } from '@/features/organizations/queries'
+import { usePreferences } from '@/shared/stores/preferences'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The ⌘K palette, on the SPA's routes: from any page, it finds an organization, a contact or a page, and goes there. */
@@ -138,6 +139,7 @@ async function theOptionsOf(section: string) {
 describe('the ⌘K palette', () => {
   beforeEach(() => {
     theApi.mockReset()
+    usePreferences.setState({ sidebarCollapsed: false })
     reads = []
     theApiAnswers()
   })
@@ -181,6 +183,43 @@ describe('the ⌘K palette', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/contacts')
+  })
+
+  it('opens from « Rechercher, agir… » in the sidebar, which names its shortcut', async () => {
+    await renderTheSpaAt('/contacts')
+    const sidebar = screen.getByRole('complementary')
+    const entry = await within(sidebar).findByRole('button', { name: 'Rechercher, agir…' })
+
+    await userEvent.click(entry)
+
+    expect(entry).toHaveTextContent(/^Rechercher, agir…⌘K$/)
+    expect(entry).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K')
+    expect(within(thePalette()).getByRole('combobox')).toHaveFocus()
+  })
+
+  it('keeps only its icon in the folded sidebar, named by a tooltip', async () => {
+    usePreferences.setState({ sidebarCollapsed: true })
+    await renderTheSpaAt('/contacts')
+    const entry = await within(screen.getByRole('complementary')).findByRole('button', {
+      name: 'Rechercher, agir…',
+    })
+
+    await userEvent.hover(entry)
+
+    expect(entry).toHaveTextContent(/^Rechercher, agir…$/)
+    expect(await screen.findByRole('tooltip', { name: 'Rechercher, agir…' })).toBeInTheDocument()
+  })
+
+  it('opens from the mobile menu, which closes', async () => {
+    await renderTheSpaAt('/contacts')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
+    const menu = await screen.findByRole('dialog', { name: 'Navigation principale' })
+
+    await userEvent.click(within(menu).getByRole('button', { name: 'Rechercher, agir…' }))
+
+    expect(within(thePalette()).getByRole('combobox')).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('says that the search reads the start of the names and the emails, and promises nothing more', async () => {
