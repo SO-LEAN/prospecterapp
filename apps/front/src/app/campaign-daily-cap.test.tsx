@@ -112,7 +112,9 @@ describe('the daily cap of a campaign', () => {
     expect(bar).toHaveAttribute('aria-valuemax', '40')
     expect(bar).toHaveAttribute('aria-valuetext', '12 traités sur 40 ciblés')
     expect(within(bar).getByTestId('progress-fill')).toHaveStyle({ width: '30%' })
-    expect(screen.getByText('traités ou écartés')).toBeInTheDocument()
+    expect(screen.getByText('traités ou écartés').parentElement).toHaveTextContent(
+      /^12 \/ 40 traités ou écartés$/,
+    )
   })
 
   it('sets the cap beside the bar, with the count of the day', async () => {
@@ -132,6 +134,15 @@ describe('the daily cap of a campaign', () => {
 
     expect((await screen.findAllByRole('heading', { name: 'Relance PHP' })).length).toBeGreaterThan(0)
     expect(screen.queryByRole('region', { name: 'Progression' })).not.toBeInTheDocument()
+  })
+
+  it('offers the cap of a campaign not started yet without a bar of its progress', async () => {
+    theApiAnswers({ ...started, status: 'frozen', startedAt: null })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const pace = await screen.findByRole('region', { name: 'Progression' })
+    expect(within(pace).getByLabelText('Plafond par jour')).toBeInTheDocument()
+    expect(within(pace).queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
   it('counts the recipients processed today on the reader’s clock', async () => {
