@@ -26,14 +26,18 @@ const aContact = (id: string, firstName: string, lastName: string): ContactInLis
 const nicolas = aContact(NICOLAS, 'Nicolas', 'Bonnet')
 const julie = aContact(JULIE, 'Julie', 'Martin')
 
-async function renderTheTable(previewed: string | null = null) {
-  const onPreview = vi.fn()
+async function renderTheTableWithItsHandlers(previewed: string | null = null) {
+  const handlers = { onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
   await renderInARouter(
     <TooltipProvider>
-      <ContactsTable contacts={[nicolas, julie]} automaticTags={[]} preview={{ previewed, onPreview }} />
+      <ContactsTable contacts={[nicolas, julie]} automaticTags={[]} preview={{ previewed, ...handlers }} />
     </TooltipProvider>,
   )
-  return onPreview
+  return handlers
+}
+
+async function renderTheTable(previewed: string | null = null) {
+  return (await renderTheTableWithItsHandlers(previewed)).onPreview
 }
 
 const rowOf = (name: string) => screen.getByRole('link', { name }).closest('tr') as HTMLElement
@@ -66,5 +70,57 @@ describe('previewing a contact from the table', () => {
     expect(julies).toHaveAttribute('aria-pressed', 'false')
     await userEvent.click(julies)
     expect(onPreview).toHaveBeenCalledExactlyOnceWith(julie)
+  })
+
+  it('moves the focus to the row it previews on a click', async () => {
+    await renderTheTable()
+
+    await userEvent.click(within(rowOf('Julie Martin')).getByText('Engineering Manager'))
+
+    expect(screen.getByRole('button', { name: 'Aperçu de Julie Martin' })).toHaveFocus()
+  })
+})
+
+describe('previewing contacts with the keyboard', () => {
+  it('previews the next contact with the down arrow, and the previous one with the up arrow', async () => {
+    const onPreview = await renderTheTable(NICOLAS)
+    screen.getByRole('button', { name: 'Aperçu de Nicolas Bonnet' }).focus()
+
+    await userEvent.keyboard('{ArrowDown}')
+    expect(onPreview).toHaveBeenLastCalledWith(julie)
+    expect(screen.getByRole('button', { name: 'Aperçu de Julie Martin' })).toHaveFocus()
+
+    await userEvent.keyboard('{ArrowUp}')
+    expect(onPreview).toHaveBeenLastCalledWith(nicolas)
+    expect(screen.getByRole('button', { name: 'Aperçu de Nicolas Bonnet' })).toHaveFocus()
+  })
+
+  it('stays on the last contact with the down arrow', async () => {
+    const onPreview = await renderTheTable(JULIE)
+    screen.getByRole('button', { name: 'Aperçu de Julie Martin' }).focus()
+
+    await userEvent.keyboard('{ArrowDown}')
+
+    expect(onPreview).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Aperçu de Julie Martin' })).toHaveFocus()
+  })
+
+  it('opens the card of the contact previewed with Enter', async () => {
+    const { onPreview, onOpen } = await renderTheTableWithItsHandlers(JULIE)
+    screen.getByRole('button', { name: 'Aperçu de Julie Martin' }).focus()
+
+    await userEvent.keyboard('{Enter}')
+
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(julie)
+    expect(onPreview).not.toHaveBeenCalled()
+  })
+
+  it('closes the preview with Escape', async () => {
+    const { onClose } = await renderTheTableWithItsHandlers(JULIE)
+    screen.getByRole('button', { name: 'Aperçu de Julie Martin' }).focus()
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })

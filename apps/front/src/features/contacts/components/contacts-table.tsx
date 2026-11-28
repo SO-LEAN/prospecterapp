@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { PanelRightOpen } from 'lucide-react'
-import type { MouseEvent } from 'react'
+import { type KeyboardEvent, type MouseEvent, type Ref, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { initials } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
@@ -12,8 +12,13 @@ import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
 
-/** The contact whose preview shows, and how to preview another. */
-export type Preview = { previewed: string | null; onPreview: (contact: ContactInList) => void }
+/** The contact whose preview shows, how to preview another, to open the card of the one previewed, and to close it. */
+export type Preview = {
+  previewed: string | null
+  onPreview: (contact: ContactInList) => void
+  onOpen: (contact: ContactInList) => void
+  onClose: () => void
+}
 
 type Props = { contacts: ContactInList[]; automaticTags: string[]; preview?: Preview }
 
@@ -21,12 +26,36 @@ const CELL = 'px-3 py-2 align-middle'
 
 const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
 
+/** The keys that preview the next or the previous contact. */
+const MOVES: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 }
+
 /**
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
  * them in one click.
  */
 export function ContactsTable({ contacts, automaticTags, preview }: Props) {
   const { t } = useTranslation()
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  /** Previews the contact of a row, whose button takes the focus, so that the keys act from there. */
+  const previewAt = (index: number) => {
+    const contact = contacts[index]
+    if (!contact) return
+    buttons.current[index]?.focus()
+    preview?.onPreview(contact)
+  }
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    const move = MOVES[event.key]
+    const contact = contacts[index]
+    if (move) {
+      event.preventDefault()
+      previewAt(index + move)
+    } else if (event.key === 'Enter' && contact) {
+      event.preventDefault()
+      preview?.onOpen(contact)
+    } else if (event.key === 'Escape') {
+      preview?.onClose()
+    }
+  }
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
@@ -41,8 +70,22 @@ export function ContactsTable({ contacts, automaticTags, preview }: Props) {
           </tr>
         </thead>
         <tbody>
-          {contacts.map((contact) => (
-            <ContactRow key={contact.id} contact={contact} automaticTags={automaticTags} preview={preview} />
+          {contacts.map((contact, index) => (
+            <ContactRow
+              key={contact.id}
+              contact={contact}
+              automaticTags={automaticTags}
+              previewing={
+                preview && {
+                  previewed: preview.previewed === contact.id,
+                  buttonRef: (button) => {
+                    buttons.current[index] = button
+                  },
+                  onPreview: () => previewAt(index),
+                  onKeyDown: (event) => onKeyDown(event, index),
+                }
+              }
+            />
           ))}
         </tbody>
       </table>
@@ -54,18 +97,25 @@ export function ContactsTable({ contacts, automaticTags, preview }: Props) {
 const isOnAControl = (event: MouseEvent) =>
   event.target instanceof Element && event.target.closest('a, button') !== null
 
-type RowProps = { contact: ContactInList; automaticTags: string[]; preview?: Preview }
+/** How a row previews its contact: from a click on it, or from its button, which answers the keys. */
+type Previewing = {
+  previewed: boolean
+  buttonRef: Ref<HTMLButtonElement>
+  onPreview: () => void
+  onKeyDown: (event: KeyboardEvent) => void
+}
 
-function ContactRow({ contact, automaticTags, preview }: RowProps) {
+type RowProps = { contact: ContactInList; automaticTags: string[]; previewing?: Previewing }
+
+function ContactRow({ contact, automaticTags, previewing }: RowProps) {
   const { t } = useTranslation()
   const name = fullNameOf(contact) || t('contacts.unnamed')
-  const previewed = preview?.previewed === contact.id
 
   return (
     <tr
-      data-previewed={previewed || undefined}
+      data-previewed={previewing?.previewed || undefined}
       className="border-b last:border-b-0 hover:bg-muted/50 data-previewed:bg-accent"
-      onClick={(event) => !isOnAControl(event) && preview?.onPreview(contact)}
+      onClick={(event) => !isOnAControl(event) && previewing?.onPreview()}
     >
       <td className={CELL}>
         <div className="flex min-w-48 items-center gap-3">
@@ -84,13 +134,15 @@ function ContactRow({ contact, automaticTags, preview }: RowProps) {
                 {name}
               </Link>
               <CivilityMark civility={contact.title} />
-              {preview && (
+              {previewing && (
                 <Button
+                  ref={previewing.buttonRef}
                   variant="ghost"
                   size="icon-sm"
-                  aria-pressed={previewed}
+                  aria-pressed={previewing.previewed}
                   aria-label={t('contacts.preview.label', { name })}
-                  onClick={() => preview.onPreview(contact)}
+                  onClick={previewing.onPreview}
+                  onKeyDown={previewing.onKeyDown}
                 >
                   <PanelRightOpen aria-hidden />
                 </Button>
