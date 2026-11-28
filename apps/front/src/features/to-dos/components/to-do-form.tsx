@@ -5,6 +5,7 @@ import { useForm, useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
+import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -31,7 +32,7 @@ type Props = {
   recipients?: Recipients
 }
 
-/** What there is to do, then its day by a shortcut, and an hour when it matters. The text has the focus once the form opens. */
+/** What there is to do, then its day by a shortcut or in the date picker, and an hour when it matters. The text has the focus once the form opens. */
 export function ToDoForm({
   onSubmit,
   submitLabel,
@@ -94,16 +95,11 @@ export function ToDoForm({
           ))}
         </Choices>
       )}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <FormField form={form} name="text" label={t('toDos.text')}>
           <Input placeholder={t('toDos.textPlaceholder')} {...form.register('text')} />
         </FormField>
-        <FormField form={form} name="dueOn" label={t('toDos.dueOn')}>
-          <Input type="date" {...form.register('dueOn')} />
-        </FormField>
-        <FormField form={form} name="dueAt" label={t('toDos.dueAt')} optional={t('common.optional')}>
-          <Input type="time" {...form.register('dueAt')} />
-        </FormField>
+        <DateTimeField form={form} dayName="dueOn" timeName="dueAt" label={t('toDos.dueOn')} timeOptional />
       </div>
       <fieldset className="flex flex-wrap gap-1">
         <legend className="sr-only">{t('toDos.shortcuts')}</legend>

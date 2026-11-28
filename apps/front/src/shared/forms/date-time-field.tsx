@@ -9,6 +9,8 @@ type Props<Values extends FieldValues> = Omit<FormFieldProps<Values>, 'children'
   timeName: Path<Values>
   /** How long the exchange being placed lasts, to strike the slots it would overlap. */
   durationInMinutes?: number
+  /** Whether the day may go without a time. */
+  timeOptional?: boolean
 }
 
 /**
@@ -20,6 +22,7 @@ export function DateTimeField<Values extends FieldValues>({
   dayName,
   timeName,
   durationInMinutes,
+  timeOptional,
   ...field
 }: Props<Values>) {
   return (
@@ -35,7 +38,12 @@ export function DateTimeField<Values extends FieldValues>({
               <DateField
                 day={day.value}
                 onDayChange={day.onChange}
-                time={{ value: time.value, onChange: time.onChange, durationInMinutes }}
+                time={{
+                  value: time.value,
+                  onChange: time.onChange,
+                  durationInMinutes,
+                  optional: timeOptional,
+                }}
               />
             </FormField>
           )}

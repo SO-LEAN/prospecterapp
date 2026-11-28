@@ -3,6 +3,8 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { formatCalendarDay } from '@/shared/lib/format'
+import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
 import type { ToDo, ToDoInput, ToDoList } from '../queries'
@@ -55,6 +57,7 @@ async function renderTheCard(
   queryClient = new QueryClient(),
   recipients?: Recipients,
 ) {
+  myAccountIs(queryClient)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
       <ToDosCard
@@ -145,7 +148,7 @@ describe('ToDosCard', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
     const text = within(dialog).getByLabelText('Ce qu’il y a à faire')
     expect(text).toHaveFocus()
-    expect(within(dialog).getByLabelText(/^Pour/)).toHaveValue(dayOf(inDays(1)))
+    expect(within(dialog).getByLabelText('Pour le')).toHaveTextContent(formatCalendarDay(dayOf(inDays(1))))
     await userEvent.type(text, 'Relancer pour le devis')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
     expect(text).toHaveFocus()
@@ -209,12 +212,12 @@ describe('ToDosCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog')
     const text = () => within(dialog).getByLabelText('Ce qu’il y a à faire')
-    const day = () => within(dialog).getByLabelText(/^Pour/)
-    const hour = () => within(dialog).getByLabelText(/^À\s*\(facultatif/)
+    const due = () => within(dialog).getByLabelText('Pour le')
     const addAnother = () => within(dialog).getByRole('button', { name: 'Ajouter et en noter une autre' })
 
     await userEvent.type(text(), 'Envoyer mon CV')
-    await userEvent.type(hour(), '08:30')
+    await userEvent.click(due())
+    await userEvent.click(await screen.findByRole('button', { name: '8h30' }))
     await userEvent.click(addAnother())
     expect(onNote).toHaveBeenLastCalledWith(
       { text: 'Envoyer mon CV', dueOn: dayOf(inDays(1)), dueAt: '08:30' },
@@ -222,7 +225,7 @@ describe('ToDosCard', () => {
     )
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(text()).toHaveValue('')
-    expect(hour()).toHaveValue('')
+    expect(due().textContent).toBe(formatCalendarDay(dayOf(inDays(1))))
     expect(text()).toHaveFocus()
 
     await userEvent.type(text(), 'Relancer par e-mail')
@@ -232,7 +235,7 @@ describe('ToDosCard', () => {
       expect.objectContaining({ text: 'Relancer par e-mail', dueOn: dayOf(inDays(7)) }),
       null,
     )
-    expect(day()).toHaveValue(dayOf(inDays(1)))
+    expect(due().textContent).toBe(formatCalendarDay(dayOf(inDays(1))))
 
     await userEvent.type(text(), 'Envoyer la plaquette{Enter}')
     expect(screen.queryByText('Ce champ est obligatoire.')).not.toBeInTheDocument()
