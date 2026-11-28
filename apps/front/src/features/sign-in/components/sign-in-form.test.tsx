@@ -45,6 +45,35 @@ describe('SignInForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou mot de passe incorrect.')
   })
 
+  it('shows a refusal under the form', async () => {
+    const { user } = renderForm(vi.fn().mockRejectedValue(refusal('NotAuthorizedException')))
+
+    await signIn(user, 'wrong password')
+
+    const theRefusal = await screen.findByRole('alert')
+    const theSubmitButton = screen.getByRole('button', { name: 'Se connecter' })
+    expect(theSubmitButton.compareDocumentPosition(theRefusal)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('marks a refusal with an icon beside its text', async () => {
+    const { user } = renderForm(vi.fn().mockRejectedValue(refusal('NotAuthorizedException')))
+
+    await signIn(user, 'wrong password')
+
+    const theRefusal = await screen.findByRole('alert')
+    const theIcon = theRefusal.querySelector(':scope > svg')
+    expect(theIcon).toHaveAttribute('aria-hidden', 'true')
+    expect(theRefusal).toHaveTextContent('E-mail ou mot de passe incorrect.')
+  })
+
+  it('writes a refusal in the danger color', async () => {
+    const { user } = renderForm(vi.fn().mockRejectedValue(refusal('NotAuthorizedException')))
+
+    await signIn(user, 'wrong password')
+
+    expect(await screen.findByRole('alert')).toHaveClass('text-destructive')
+  })
+
   it('asks to wait after too many failed attempts', async () => {
     const { user } = renderForm(
       vi.fn().mockRejectedValue(refusal('NotAuthorizedException', 'Password attempts exceeded')),
