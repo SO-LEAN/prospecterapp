@@ -182,7 +182,7 @@ const CLUSTER = {
   recorded: { x: 2 * SIZE.sticky - 32 },
   published: { x: SIZE.sticky - 3 },
   event: { y: 7, pitch: 100 },
-  hotspot: { x: 13, y: 22 },
+  hotspot: { x: 13, y: 22, room: 16 },
 } as const
 
 /**
@@ -190,6 +190,11 @@ const CLUSTER = {
  * that the hotspot covers no published stamp.
  */
 const ROWS_UNDER_A_HOTSPOT = 1.25
+
+/** The row after a post-it of the events' column that stands this far under the first row. */
+function rowAfter(offset: number): number {
+  return Math.ceil(offset / CLUSTER.event.pitch) + 1
+}
 
 /** What a command changes, publishes or keeps, in the column its ports would run under. */
 const BESIDE_A_COMMAND: Kind[] = ['aggregate', 'event', 'readModel']
@@ -613,10 +618,15 @@ class WallUnderConstruction {
     return { senders, x }
   }
 
-  /** Each aggregate a command changes, under its edge, and the events it records, each on its own row. */
+  /**
+   * Each aggregate a command changes, under its edge, and the events it records, each on its own row. A hotspot stands
+   * clear of the events above and under it, so a row it pushes down pushes the next ones.
+   */
   private stickTheChanges(step: Step, command: Sticky, node: Note): { rows: number; right: number } {
     let rows = 0
     let right = 0
+    let floor = Number.NEGATIVE_INFINITY
+    let lastKind: Kind | null = null
     for (const change of this.out(command.id, 'aggregate')) {
       const aggregate = this.put(
         step,
@@ -629,20 +639,31 @@ class WallUnderConstruction {
       right = Math.max(right, aggregate.x + SIZE.sticky)
       const records = this.out(change.to, 'event').filter((link) => link.via === change.via)
       if (records.length === 0) {
-        right = Math.max(right, this.markAChangeWithoutEvent(step, node, aggregate, rows))
-        rows += ROWS_UNDER_A_HOTSPOT
+        const nominal = CLUSTER.hotspot.y + rows * CLUSTER.event.pitch
+        const hotspot = this.markAChangeWithoutEvent(
+          step,
+          aggregate,
+          lastKind === null ? nominal : Math.max(nominal, floor),
+        )
+        right = Math.max(right, hotspot.x + SIZE.hotspot)
+        floor = hotspot.y + hotspot.h + CLUSTER.hotspot.room
+        rows = Math.max(rows + ROWS_UNDER_A_HOTSPOT, rowAfter(hotspot.y - CLUSTER.hotspot.y))
+        lastKind = 'hotspot'
       }
       for (const recorded of records) {
+        const nominal = CLUSTER.event.y + rows * CLUSTER.event.pitch
         const event = this.put(
           step,
           this.sticky(recorded.to),
           'event',
-          { x: node.x + CLUSTER.recorded.x, y: CLUSTER.event.y + rows * CLUSTER.event.pitch },
+          { x: node.x + CLUSTER.recorded.x, y: lastKind === 'hotspot' ? Math.max(nominal, floor) : nominal },
           { z: 3 },
         )
         this.link(aggregate, event, recorded.certain, false, null, recorded.arm)
         right = Math.max(right, this.hearersOf(step, event))
-        rows++
+        floor = event.y + event.h + CLUSTER.hotspot.room
+        rows = Math.max(rows + 1, rowAfter(event.y - CLUSTER.event.y))
+        lastKind = 'event'
       }
     }
     return { rows, right }
@@ -672,13 +693,13 @@ class WallUnderConstruction {
     return { rows, right }
   }
 
-  /** An aggregate changed without an event gets a hotspot where its event would stand. Returns its right edge. */
-  private markAChangeWithoutEvent(step: Step, node: Note, aggregate: Note, row: number): number {
+  /** An aggregate changed without an event gets a hotspot right of it, where its event would stand. */
+  private markAChangeWithoutEvent(step: Step, aggregate: Note, y: number): Note {
     const hotspot = this.put(
       step,
       null,
       'hotspot',
-      { x: node.x + CLUSTER.recorded.x, y: CLUSTER.hotspot.y + row * CLUSTER.event.pitch },
+      { x: aggregate.x + SIZE.sticky + CLUSTER.hotspot.x, y },
       {
         label: 'No event recorded',
         z: 4,
@@ -686,7 +707,7 @@ class WallUnderConstruction {
       },
     )
     this.link(aggregate, hotspot, true, false)
-    return hotspot.x + SIZE.hotspot
+    return hotspot
   }
 
   /** A command that records no event gets a hotspot after it. Returns the step's right edge. */

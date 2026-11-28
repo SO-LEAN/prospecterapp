@@ -1768,6 +1768,14 @@
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "of",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "pushed",
             "certain": false,
             "when": null,
@@ -1856,6 +1864,14 @@
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "of",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "pushed",
             "certain": false,
             "when": null,
@@ -1921,6 +1937,14 @@
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "awaits",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "of",
             "certain": false,
             "when": null,
             "arm": null
@@ -2009,6 +2033,14 @@
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "awaits",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "of",
             "certain": false,
             "when": null,
             "arm": null
@@ -2097,6 +2129,14 @@
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "awaits",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "of",
             "certain": false,
             "when": null,
             "arm": null

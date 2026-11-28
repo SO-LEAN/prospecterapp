@@ -1928,6 +1928,14 @@
         },
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\EraseCampaign\\EraseCampaign",
+            "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\EraseCampaign\\EraseCampaign",
             "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggedAccounts",
             "via": null,
             "certain": true,
@@ -2138,6 +2146,30 @@
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Recipient\\ReopenRecipientOfErasedExchange\\ReopenRecipientOfErasedExchange",
             "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "via": "reopenAfterErasureOf",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ForgetTagsOfForgottenContact\\ForgetTagsOfForgottenContact",
+            "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "via": null,
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ForgetTagsOfUnprospectedOrganization\\ForgetTagsOfUnprospectedOrganization",
+            "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "via": null,
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\PutTags\\PutTags",
+            "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "via": "of",
             "certain": false,
             "when": null,
             "arm": null

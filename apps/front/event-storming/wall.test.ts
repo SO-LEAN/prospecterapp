@@ -397,6 +397,12 @@ describe('the wall of a context', () => {
 
     expect(hotspots).toEqual([
       'Forget appointment of erased exchange: No event recorded',
+      'Add inactive period: No event recorded',
+      'Change booking link: No event recorded',
+      'Close booking: No event recorded',
+      'Offer channels: No event recorded',
+      'Open booking: No event recorded',
+      'Set weekly windows: No event recorded',
       'Book slot: Offered where?',
     ])
   })
@@ -428,13 +434,13 @@ describe('the wall of a context', () => {
   })
 
   it('keeps the hotspot alone after a command that changes no aggregate', () => {
-    const erase = wallOf(modelOf('campaigns')).notes.find(
-      (note) => note.slug === 'command:EraseCampaign' && note.kind === 'command',
+    const ask = wallOf(modelOf('connectors')).notes.find(
+      (note) => note.slug === 'command:AskForAuthorization' && note.kind === 'command',
     )
 
     expect(
-      erase?.step.notes
-        .filter((note) => !note.port && note !== erase && note.kind !== 'actor')
+      ask?.step.notes
+        .filter((note) => !note.port && note !== ask && note.kind !== 'actor')
         .map((note) => [note.kind, note.why]),
     ).toEqual([
       [
@@ -451,7 +457,10 @@ describe('the wall of a context', () => {
       'readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage'
     const projected = wallOf({
       ...BOOKING,
-      links: [...BOOKING.links, { from: forget, to: page, via: null, certain: true, when: null, arm: null }],
+      links: [
+        ...BOOKING.links.filter((link) => !(link.from === forget && link.to.startsWith('aggregate:'))),
+        { from: forget, to: page, via: null, certain: true, when: null, arm: null },
+      ],
     })
     const command = projected.notes.find((note) => note.slug === 'command:ForgetAppointmentOfErasedExchange')
     const kept = command?.step.notes.find((note) => note.kind === 'readModel')
@@ -559,12 +568,13 @@ describe('the wall of a context', () => {
   })
 
   it('says nobody sends a command that no actor and no policy sends', () => {
-    const close = 'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\CloseBooking\\CloseBooking'
+    const remove =
+      'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\RemoveInactivePeriod\\RemoveInactivePeriod'
     const unsent = wallOf({
       ...BOOKING,
-      links: BOOKING.links.filter((link) => !(link.to === close && link.from.startsWith('actor:'))),
+      links: BOOKING.links.filter((link) => !(link.to === remove && link.from.startsWith('actor:'))),
     })
-    const command = unsent.notes.find((note) => note.slug === 'command:CloseBooking')
+    const command = unsent.notes.find((note) => note.slug === 'command:RemoveInactivePeriod')
 
     expect(command?.step.notes.filter((note) => note.kind === 'hotspot').map((note) => note.label)).toEqual([
       'Nobody sends this',

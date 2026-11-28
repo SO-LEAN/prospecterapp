@@ -156,7 +156,7 @@ describe('the story of a post-it', () => {
     const told = pushExchangeTold()
 
     expect(told).toContain(
-      'Calendar entry changes through awaits(), pushed() and refused(), and records no event.',
+      'Calendar entry changes through awaits(), of(), pushed() and refused(), and records no event.',
     )
     expect(told.split('Calendar entry').length - 1).toBe(1)
   })
