@@ -448,6 +448,36 @@ describe('the wall of a context', () => {
     ])
   })
 
+  for (const [order, first] of [
+    ['after', true],
+    ['before', false],
+  ] as const) {
+    it(`keeps the hotspot of a change without event clear of an event recorded ${order} it, inside its step`, () => {
+      const remove =
+        'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\RemoveInactivePeriod\\RemoveInactivePeriod'
+      const setUp = {
+        from: remove,
+        to: 'aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage',
+        via: 'setUp',
+        certain: true,
+        when: null,
+        arm: null,
+      }
+      const mixed = wallOf({
+        ...BOOKING,
+        links: first ? [setUp, ...BOOKING.links] : [...BOOKING.links, setUp],
+      })
+      const step = mixed.notes.find((note) => note.slug === 'command:RemoveInactivePeriod')?.step
+      const hotspot = step?.notes.find((note) => note.kind === 'hotspot')
+      const others = step?.notes.filter((note) => note !== hotspot && !note.port) ?? []
+
+      expect([
+        others.filter((note) => overlaps(hotspot, note)).map((note) => note.label),
+        (hotspot?.x ?? 0) + (hotspot?.w ?? 0) <= (step?.width ?? 0),
+      ]).toEqual([[], true])
+    })
+  }
+
   it('keeps the hotspot alone after a command that changes no aggregate', () => {
     const ask = wallOf(modelOf('connectors')).notes.find(
       (note) => note.slug === 'command:AskForAuthorization' && note.kind === 'command',
