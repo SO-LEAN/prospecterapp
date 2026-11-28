@@ -36,7 +36,7 @@ final readonly class PutTagsHandler implements CommandHandler
         $accountId = $this->taggers->accountOf($member);
         $holder = Holder::of($command->holder, $command->holderId);
         $this->holders->ensureKnownBy($accountId, $holder);
-        $tagging = $this->taggings->find($accountId, $holder) ?? Tagging::of($accountId, $holder, $command->executedAt);
+        $tagging = $this->taggings->find($accountId, $holder) ?? Tagging::of($accountId, $holder, $member, $command->executedAt);
         $tagging->tagWith(array_map(Tag::written(...), $command->tags), by: $member, at: $command->executedAt);
         $this->taggings->save($tagging);
         $this->publishWhatHappenedTo($tagging);

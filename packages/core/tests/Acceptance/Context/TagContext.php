@@ -146,7 +146,7 @@ final class TagContext implements Context
 
     private function tag(AccountId $accountId, Holder $holder, string $tag): void
     {
-        $tagging = $this->application->taggings->find($accountId, $holder) ?? Tagging::of($accountId, $holder, $this->application->now());
+        $tagging = $this->application->taggings->find($accountId, $holder) ?? Tagging::of($accountId, $holder, new MemberId($this->application->newIdentity()), $this->application->now());
         $tagging->tagWith([Tag::written($tag)], by: new MemberId($this->application->newIdentity()), at: $this->application->now());
         $this->application->taggings->save($tagging);
     }

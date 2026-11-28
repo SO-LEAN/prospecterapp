@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
+use Prospecter\Core\Campaigns\Domain\Event\ContactTaggingStarted;
 use Prospecter\Core\Campaigns\Domain\Event\ContactTagsChanged;
+use Prospecter\Core\Campaigns\Domain\Event\ContactTagsForgotten;
+use Prospecter\Core\Campaigns\Domain\Event\OrganizationTaggingStarted;
 use Prospecter\Core\Campaigns\Domain\Event\OrganizationTagsChanged;
+use Prospecter\Core\Campaigns\Domain\Event\OrganizationTagsForgotten;
 use Prospecter\Core\Campaigns\Domain\Exception\AutomaticTag;
 use Prospecter\Core\Campaigns\Domain\Exception\TagAbsent;
 use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
@@ -34,9 +38,15 @@ final class Tagging implements ReleasesEvents
         $this->modifiedAt = $createdAt;
     }
 
-    public static function of(AccountId $accountId, Holder $holder, \DateTimeImmutable $at): self
+    public static function of(AccountId $accountId, Holder $holder, MemberId $by, \DateTimeImmutable $at): self
     {
-        return new self($accountId, $holder, $at);
+        $tagging = new self($accountId, $holder, $at);
+        $tagging->recordThat(match ($holder->kind) {
+            HolderKind::Organization => new OrganizationTaggingStarted($accountId, $by, new OrganizationId($holder->id->value), $at),
+            HolderKind::Contact => new ContactTaggingStarted($accountId, $by, new ContactId($holder->id->value), $at),
+        });
+
+        return $tagging;
     }
 
     /**
@@ -69,6 +79,18 @@ final class Tagging implements ReleasesEvents
 
         $this->tags = array_values(array_filter($this->tags, static fn (Tag $carried): bool => !$carried->equals($tag)));
         $this->changedBy($by, $at);
+    }
+
+    /**
+     * Its holder is gone: a contact that PersonalData forgot, or an organization the account no longer prospects. The
+     * tags go once the repository removes the tagging (ADR 0138). No member does it.
+     */
+    public function forget(\DateTimeImmutable $at): void
+    {
+        $this->recordThat(match ($this->holder->kind) {
+            HolderKind::Organization => new OrganizationTagsForgotten($this->accountId, new OrganizationId($this->holder->id->value), $at),
+            HolderKind::Contact => new ContactTagsForgotten($this->accountId, new ContactId($this->holder->id->value), $at),
+        });
     }
 
     public function accountId(): AccountId

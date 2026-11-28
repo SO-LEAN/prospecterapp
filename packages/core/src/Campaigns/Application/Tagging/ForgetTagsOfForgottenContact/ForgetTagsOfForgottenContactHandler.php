@@ -8,6 +8,8 @@ use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Model\Holder;
 use Prospecter\Core\Campaigns\Domain\Repository\TaggingRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -16,8 +18,12 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class ForgetTagsOfForgottenContactHandler implements CommandHandler
 {
-    public function __construct(private TaggingRepository $taggings)
-    {
+    use PublishesEvents;
+
+    public function __construct(
+        private TaggingRepository $taggings,
+        private Events $events,
+    ) {
     }
 
     public function __invoke(ForgetTagsOfForgottenContact $command): void
@@ -25,7 +31,9 @@ final readonly class ForgetTagsOfForgottenContactHandler implements CommandHandl
         $tagging = $this->taggings->find(new AccountId($command->accountId), Holder::contact(new ContactId($command->contactId)));
 
         if (null !== $tagging) {
+            $tagging->forget($command->executedAt);
             $this->taggings->remove($tagging);
+            $this->publishWhatHappenedTo($tagging);
         }
     }
 }
