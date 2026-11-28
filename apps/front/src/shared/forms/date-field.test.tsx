@@ -3,9 +3,9 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
 import { Field } from '@/shared/ui/form/field'
+import { myAccountIs } from '@/test/my-account'
 import { aPlannedMeeting, plannedOn } from '@/test/planned-exchanges'
 import { DateField } from './date-field'
 
@@ -13,18 +13,7 @@ vi.mock('@/shared/auth/session', () => ({
   session: { accessToken: async () => null, renewedAccessToken: async () => null },
 }))
 
-type Account = components['schemas']['AccountResource']
 type PlannedExchange = components['schemas']['PlannedExchangesResource']['items'][number]
-
-const AN_ACCOUNT_IN_STRASBOURG: Account = {
-  name: { firstName: 'Ada', lastName: 'Lovelace' },
-  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
-  organization: {
-    legalIdentity: { corporateName: 'Babbage & Co' },
-    address: { street: null, postalCode: '67000', city: 'Strasbourg', country: 'FR' },
-  },
-  _links: { self: { href: '/api/me', method: 'GET' } },
-}
 
 function ADay({ initial }: { initial: string }) {
   const [day, setDay] = useState(initial)
@@ -66,7 +55,7 @@ function renderTheMoment(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
-  queryClient.setQueryData(api.queryOptions('get', '/api/me').queryKey, AN_ACCOUNT_IN_STRASBOURG)
+  myAccountIs(queryClient)
   plannedOn(queryClient, day, planned)
   render(
     <QueryClientProvider client={queryClient}>
@@ -81,7 +70,7 @@ function renderTheField(day: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
-  queryClient.setQueryData(api.queryOptions('get', '/api/me').queryKey, AN_ACCOUNT_IN_STRASBOURG)
+  myAccountIs(queryClient)
   render(
     <QueryClientProvider client={queryClient}>
       <ADay initial={day} />

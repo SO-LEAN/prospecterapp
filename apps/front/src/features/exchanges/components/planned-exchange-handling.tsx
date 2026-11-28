@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useForm, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
+import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -230,14 +231,13 @@ export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
           </Button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <FormField form={form} name="date" label={t('exchanges.date')}>
-          <Input type="date" {...form.register('date')} />
-        </FormField>
-        <FormField form={form} name="time" label={t('exchanges.time')}>
-          <Input type="time" step={900} {...form.register('time')} />
-        </FormField>
-      </div>
+      <DateTimeField
+        form={form}
+        dayName="date"
+        timeName="time"
+        label={t('exchanges.when')}
+        durationInMinutes={duration}
+      />
       <FormField form={form} name="duration" label={t('exchanges.duration')}>
         <Input
           type="number"
