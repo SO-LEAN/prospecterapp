@@ -52,7 +52,7 @@ final readonly class Facts
                 self::records($collected['classes'] ?? null),
             ),
             array_map(
-                static fn (array $call): Call => new Call(self::text($call['caller'] ?? null), self::text($call['callerMethod'] ?? null), self::text($call['target'] ?? null), self::text($call['targetMethod'] ?? null), true === ($call['conditional'] ?? null), self::arm($call['arm'] ?? null)),
+                static fn (array $call): Call => new Call(self::text($call['caller'] ?? null), self::text($call['callerMethod'] ?? null), self::text($call['target'] ?? null), self::text($call['targetMethod'] ?? null), true === ($call['conditional'] ?? null), self::arm($call['arm'] ?? null), self::texts($call['returns'] ?? null), self::texts($call['arguments'] ?? null)),
                 self::records($collected['calls'] ?? null),
             ),
         );
