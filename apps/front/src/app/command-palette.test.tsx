@@ -215,7 +215,10 @@ describe('the ⌘K palette', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
     const menu = await screen.findByRole('dialog', { name: 'Navigation principale' })
 
-    await userEvent.click(within(menu).getByRole('button', { name: 'Rechercher, agir…' }))
+    const entry = within(menu).getByRole('button', { name: 'Rechercher, agir…' })
+    expect(entry).toHaveTextContent(/^Rechercher, agir…⌘K$/)
+
+    await userEvent.click(entry)
 
     expect(within(thePalette()).getByRole('combobox')).toHaveFocus()
     await userEvent.keyboard('{Escape}')
@@ -231,6 +234,27 @@ describe('the ⌘K palette', () => {
       'Une organisation, un contact, une page…',
     )
     expect(thePalette()).not.toHaveTextContent(/ville|échange/i)
+  })
+
+  it('tells the keys that move through it and open what it found', async () => {
+    await openThePaletteAt('/contacts')
+
+    expect(thePalette()).toHaveTextContent(/↑↓naviguerEntréeouvrir/)
+  })
+
+  it('has no close button: Escape closes it', async () => {
+    await openThePaletteAt('/contacts')
+
+    expect(within(thePalette()).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('reads the text without the spaces around it', async () => {
+    await openThePaletteAt('/contacts')
+
+    await userEvent.type(within(thePalette()).getByRole('combobox'), ' cal ')
+
+    expect(await theOptionsOf('Pages')).toEqual(['Calendrier'])
+    await vi.waitFor(() => expect(reads).toContain('/api/organizations?q=cal'))
   })
 
   it('finds the organizations and the contacts whose names start with what I type', async () => {
@@ -381,5 +405,15 @@ describe('the ⌘K palette', () => {
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/organizations'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('goes to the settings, which open on their first section', async () => {
+    const router = await openThePaletteAt('/contacts')
+
+    await userEvent.type(within(thePalette()).getByRole('combobox'), 'reg')
+    await theOptionsOf('Pages')
+    await userEvent.keyboard('{Enter}')
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/settings/profile'))
   })
 })
