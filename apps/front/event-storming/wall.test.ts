@@ -100,7 +100,7 @@ describe('the wall of a context', () => {
     ])
   })
 
-  it('names on the actor the port that identifies it, and leads to the service that answers it', () => {
+  it("names the port that identifies the actor on the actor's post-it, leading to the service that answers it", () => {
     const member = noteOf('command:BookSlot').step.notes.find((note) => note.kind === 'actor')
 
     expect(member?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
@@ -111,7 +111,7 @@ describe('the wall of a context', () => {
     ])
   })
 
-  it('names on the actor the contexts that answer the port that identifies it, when no published service is seen answering', () => {
+  it("names the contexts that answer an identifying port on the actor's post-it when no published service answers it", () => {
     const unanswered = wallOf({
       ...BOOKING,
       stickies: BOOKING.stickies.map((sticky) => ({ ...sticky, answers: [] })),

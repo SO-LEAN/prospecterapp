@@ -108,8 +108,8 @@ function row(term: string, html: string): string {
 }
 
 /**
- * The ports that only find who an actor is, each with the contexts that answer it and the use cases of this wall it
- * is asked for, as no step carries them.
+ * The ports that only find who an actor is, each with the contexts that answer it and the use cases on this wall that
+ * ask it. No step carries them.
  */
 function identifiedBy(wall: Wall, twins: Note[]): string {
   const ports = [...new Set(twins.flatMap((twin) => twin.identifiedBy))]
