@@ -124,10 +124,10 @@ function Organizations() {
   )
 }
 
-/** A gesture started on a row, with the organization of the row. */
+/** A gesture started on a row, with the row's organization. */
 type Opened = { gesture: RowGesture; organization: OrganizationSummary }
 
-/** The dialog of the gesture started on a row: an exchange to note or to plan, or a to-do to note. */
+/** The dialog for a gesture started on a row: an exchange to note or to plan, or a to-do to note. */
 function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: () => void }) {
   const toDoFor = opened?.gesture === 'toDo' ? opened.organization : null
   const contacts = useQuery({ ...organizationContactsQuery(toDoFor?.id ?? ''), enabled: toDoFor !== null })
@@ -157,7 +157,7 @@ function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: 
 
 const chosenOf = ({ id, name }: OrganizationSummary): Chosen => ({ kind: 'organization', id, name })
 
-/** The keys the table answers, on a pointer's screen. */
+/** The keys the table answers to, shown on wide screens. */
 function KeysLegend() {
   const { t } = useTranslation()
 
