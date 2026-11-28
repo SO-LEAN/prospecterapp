@@ -2,10 +2,18 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Model } from './model.ts'
 import { cardOf, sentenceAbout, storyOf } from './story.ts'
+import { removedWithoutItsIntention, withoutTheEvents } from './test/gaps.ts'
 import { type Note, type Wall, wallOf } from './wall.ts'
 
 /** Booking's model, as the generator last read it from the code. Vitest runs in the front's folder. */
 const BOOKING = JSON.parse(readFileSync('public/docs/event-storming/booking/model.json', 'utf8')) as Model
+
+/** Booking's model, as if forgetting an appointment removed it through the repository alone, without an event. */
+const APPOINTMENT_REMOVED_WITHOUT_EVENT = removedWithoutItsIntention(
+  withoutTheEvents(BOOKING, 'AppointmentForgotten'),
+  'ForgetAppointmentOfErasedExchange',
+  'forget',
+)
 
 /** Built again in each test, so that the mutation knows which tests run each line of the generator. */
 let wall: Wall
@@ -153,6 +161,7 @@ describe('the story of a post-it', () => {
   })
 
   it('says that a command removes an aggregate without an event', () => {
+    wall = wallOf(APPOINTMENT_REMOVED_WITHOUT_EVENT)
     const step = noteOf('command:ForgetAppointmentOfErasedExchange', 'command').step
 
     expect(cardIn(sentenceAbout(wall, step)).textContent).toContain(
@@ -164,9 +173,9 @@ describe('the story of a post-it', () => {
     const forget =
       'command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange'
     const restored = wallOf({
-      ...BOOKING,
+      ...APPOINTMENT_REMOVED_WITHOUT_EVENT,
       links: [
-        ...BOOKING.links,
+        ...APPOINTMENT_REMOVED_WITHOUT_EVENT.links,
         {
           from: forget,
           to: 'aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment',
@@ -189,7 +198,7 @@ describe('the story of a post-it', () => {
     const told = pushExchangeTold()
 
     expect(told).toContain(
-      'Calendar entry changes through awaits(), of(), pushed() and refused(), and records no event.',
+      'Calendar entry changes through awaits(), forget(), of(), pushed() and refused(), and records no event.',
     )
     expect(told.split('Calendar entry').length - 1).toBe(1)
   })
@@ -202,7 +211,7 @@ describe('the story of a post-it', () => {
 
   it('joins by "or" the events that the arms of one choice record', () => {
     expect(toldOf('campaigns', 'Put tags')).toContain(
-      'Tagging records Contact tags changed or Organization tags changed.',
+      'Tagging records Contact tagging started or Organization tagging started and Contact tags changed or Organization tags changed.',
     )
   })
 
@@ -210,7 +219,9 @@ describe('the story of a post-it', () => {
     const campaigns = modelIn('campaigns')
     const links = campaigns.links.filter((link) => !link.to.endsWith('OrganizationTagsChanged'))
 
-    expect(toldIn({ ...campaigns, links }, 'Put tags')).toContain('Tagging may record Contact tags changed.')
+    expect(toldIn({ ...campaigns, links }, 'Put tags')).toContain(
+      'Tagging records Contact tagging started or Organization tagging started, and may record Contact tags changed.',
+    )
   })
 
   it('joins by "and" the events that one arm of a choice records', () => {
@@ -224,7 +235,7 @@ describe('the story of a post-it', () => {
     const links = [...campaigns.links, { ...contact, to: started.id }]
 
     expect(toldIn({ ...campaigns, links }, 'Put tags')).toContain(
-      'Tagging records Contact tags changed and Campaign started or Organization tags changed.',
+      'Tagging records Contact tagging started or Organization tagging started and Contact tags changed and Campaign started or Organization tags changed.',
     )
   })
 
@@ -258,10 +269,20 @@ describe('the story of a post-it', () => {
   })
 })
 
-/** The sentence of Connectors' Push exchange, whose command changes two aggregates through three methods each. */
+/**
+ * The sentence of Connectors' Push exchange, whose command changes two aggregates through several methods each, as if
+ * its calendar entry recorded no event.
+ */
 function pushExchangeTold(): string {
   const connectors = wallOf(
-    JSON.parse(readFileSync('public/docs/event-storming/connectors/model.json', 'utf8')) as Model,
+    withoutTheEvents(
+      modelIn('connectors'),
+      'CalendarEntryCreated',
+      'ExchangePushed',
+      'PushRefused',
+      'PushPostponed',
+      'CalendarEntryForgotten',
+    ),
   )
   const push = connectors.notes.find((note) => note.kind === 'command' && note.label === 'Push exchange')
   if (push === undefined) throw new Error('No post-it Push exchange on the wall of Connectors')

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { folderOf, type Model } from './model.ts'
+import { removedWithoutItsIntention, withoutTheEvents } from './test/gaps.ts'
 import { type Note, SIZE, type Wall, wallOf } from './wall.ts'
 
 /** Booking's model, as the generator last read it from the code. Vitest runs in the front's folder. */
@@ -391,6 +392,7 @@ describe('the wall of a context', () => {
   })
 
   it('says when a command records no event, and when no view of its actor offers it', () => {
+    wall = wallOf(withoutTheEvents(BOOKING, 'AppointmentForgotten', 'BookingPageSetUp'))
     const hotspots = wall.notes
       .filter((note) => note.kind === 'hotspot')
       .map((note) => `${note.step.main?.label}: ${note.label}`)
@@ -408,7 +410,9 @@ describe('the wall of a context', () => {
   })
 
   it('shows the aggregate a command changes without an event, then says no event is recorded', () => {
-    const campaigns = wallOf(modelOf('campaigns'))
+    const campaigns = wallOf(
+      withoutTheEvents(modelOf('campaigns'), 'RecipientReopened', 'RecipientExchangeForgotten'),
+    )
     const reopen = campaigns.notes.find(
       (note) => note.slug === 'command:ReopenRecipientOfErasedExchange' && note.kind === 'command',
     )
@@ -434,9 +438,13 @@ describe('the wall of a context', () => {
   })
 
   it('shows the aggregate a command removes without an event, then says no event is recorded', () => {
-    const erase = wallOf(modelOf('campaigns')).notes.find(
-      (note) => note.slug === 'command:EraseCampaign' && note.kind === 'command',
-    )
+    const erase = wallOf(
+      removedWithoutItsIntention(
+        withoutTheEvents(modelOf('campaigns'), 'CampaignErased'),
+        'EraseCampaign',
+        'erase',
+      ),
+    ).notes.find((note) => note.slug === 'command:EraseCampaign' && note.kind === 'command')
     const removed = erase?.step.notes.filter((note) => note.kind === 'aggregate') ?? []
     const gaps = erase?.step.notes.filter((note) => note.kind === 'hotspot') ?? []
 

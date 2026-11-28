@@ -262,6 +262,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\AppointmentForgotten",
+            "slug": "event:AppointmentForgotten",
+            "type": "event",
+            "label": "Appointment forgotten",
+            "feature": null,
+            "name": "AppointmentForgotten",
+            "class": "Prospecter\\Core\\Booking\\Domain\\Event\\AppointmentForgotten",
+            "context": "Booking",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingClosed",
             "slug": "event:BookingClosed",
             "type": "event",
@@ -303,6 +320,23 @@
             "feature": null,
             "name": "BookingOpened",
             "class": "Prospecter\\Core\\Booking\\Domain\\Event\\BookingOpened",
+            "context": "Booking",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingPageSetUp",
+            "slug": "event:BookingPageSetUp",
+            "type": "event",
+            "label": "Booking page set up",
+            "feature": null,
+            "name": "BookingPageSetUp",
+            "class": "Prospecter\\Core\\Booking\\Domain\\Event\\BookingPageSetUp",
             "context": "Booking",
             "module": null,
             "detail": null,
@@ -740,6 +774,14 @@
             "arm": null
         },
         {
+            "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment",
+            "to": "event:Prospecter\\Core\\Booking\\Domain\\Event\\AppointmentForgotten",
+            "via": "forget",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "to": "event:Prospecter\\Core\\Booking\\Contract\\Event\\SlotBooked",
             "via": "book",
@@ -767,6 +809,14 @@
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "to": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingOpened",
             "via": "open",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "to": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingPageSetUp",
+            "via": "setUpFor",
             "certain": true,
             "when": null,
             "arm": null
@@ -806,7 +856,7 @@
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange",
             "to": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment",
-            "via": null,
+            "via": "forget",
             "certain": false,
             "when": null,
             "arm": null

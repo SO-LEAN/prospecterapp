@@ -673,6 +673,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\ProfileCollected",
+            "slug": "event:ProfileCollected",
+            "type": "event",
+            "label": "Profile collected",
+            "feature": null,
+            "name": "ProfileCollected",
+            "class": "Prospecter\\Core\\PersonalData\\Domain\\Event\\ProfileCollected",
+            "context": "PersonalData",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\TitleChanged",
             "slug": "event:TitleChanged",
             "type": "event",
@@ -1802,6 +1819,14 @@
             "from": "aggregate:Prospecter\\Core\\PersonalData\\Domain\\Model\\Person",
             "to": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\PersonRenamed",
             "via": "rename",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\PersonalData\\Domain\\Model\\Person",
+            "to": "event:Prospecter\\Core\\PersonalData\\Domain\\Event\\ProfileCollected",
+            "via": "collect",
             "certain": true,
             "when": null,
             "arm": null
