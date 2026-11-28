@@ -49,9 +49,9 @@ final class ActorLandingsTest extends TestCase
         $prospecting = self::prospecting(identifiesTheActor: true);
         $admin = new Sticky('actor:ROLE_ADMIN', 'actor:ROLE_ADMIN', StickyType::Actor, 'Admin', null, 'ROLE_ADMIN', null, 'Prospecting', null);
         $other = new Sticky('command:Tag', 'command:Tag', StickyType::Command, 'Tag', null, 'Tag', 'Tag', 'Prospecting', 'Organization');
-        $withAnOtherUseCase = new Model('Prospecting', $prospecting->modules, [...$prospecting->stickies, $admin, $other], [new Link($admin->id, $other->id), new Link($other->id, 'externalSystem:Taggers'), ...$prospecting->links]);
+        $withAnotherUseCase = new Model('Prospecting', $prospecting->modules, [...$prospecting->stickies, $admin, $other], [new Link($admin->id, $other->id), new Link($other->id, 'externalSystem:Taggers'), ...$prospecting->links]);
 
-        self::assertEquals([new Elsewhere('Prospecting', 'actor:ROLE_USER', 'Prospectors')], self::readersIn(ActorLandings::of([self::accounts(), $withAnOtherUseCase])));
+        self::assertEquals([new Elsewhere('Prospecting', 'actor:ROLE_USER', 'Prospectors')], self::readersIn(ActorLandings::of([self::accounts(), $withAnotherUseCase])));
     }
 
     public function testEachPortOfAWallThatIdentifiesTheActorLandsOnItsActor(): void
