@@ -6,6 +6,7 @@ import { arrowOf } from './marker.ts'
 import type { Model } from './model.ts'
 import { dataOf } from './page-data.ts'
 import { pictogramsOf, rowOf } from './pictograms.ts'
+import { removedWithoutItsIntention, withoutTheEvents } from './test/gaps.ts'
 import { type Note, type Wall, wallOf } from './wall.ts'
 
 /** Booking's model, as the generator last read it from the code. Vitest runs in the front's folder. */
@@ -55,6 +56,13 @@ describe('the lettering of a post-it', () => {
   })
 
   it('writes under an aggregate its repository removes that it is removed', () => {
+    wall = wallOf(
+      removedWithoutItsIntention(
+        withoutTheEvents(BOOKING, 'AppointmentForgotten'),
+        'ForgetAppointmentOfErasedExchange',
+        'forget',
+      ),
+    )
     const via = lettersOf(noteOf('aggregate:Appointment', 'aggregate')).find(
       (letters) => letters.role === 'via',
     )

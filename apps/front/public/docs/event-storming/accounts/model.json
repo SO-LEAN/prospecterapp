@@ -332,6 +332,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\FounderRegistered",
+            "slug": "event:FounderRegistered",
+            "type": "event",
+            "label": "Founder registered",
+            "feature": null,
+            "name": "FounderRegistered",
+            "class": "Prospecter\\Core\\Accounts\\Domain\\Event\\FounderRegistered",
+            "context": "Accounts",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\RemindersChanged",
             "slug": "event:RemindersChanged",
             "type": "event",
@@ -691,6 +708,14 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
+            "to": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\FounderRegistered",
+            "via": "registerTheFounder",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
             "to": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\RemindersChanged",
             "via": "changeReminders",
             "certain": true,
@@ -740,7 +765,7 @@
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Member\\RegisterTheFounder\\RegisterTheFounder",
             "to": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
-            "via": "register",
+            "via": "registerTheFounder",
             "certain": true,
             "when": null,
             "arm": null

@@ -500,6 +500,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
+            "slug": "event:CampaignErased",
+            "type": "event",
+            "label": "Campaign erased",
+            "feature": null,
+            "name": "CampaignErased",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignFrozen",
             "slug": "event:CampaignFrozen",
             "type": "event",
@@ -602,6 +619,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTaggingStarted",
+            "slug": "event:ContactTaggingStarted",
+            "type": "event",
+            "label": "Contact tagging started",
+            "feature": null,
+            "name": "ContactTaggingStarted",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTaggingStarted",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsChanged",
             "slug": "event:ContactTagsChanged",
             "type": "event",
@@ -609,6 +643,23 @@
             "feature": null,
             "name": "ContactTagsChanged",
             "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsChanged",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsForgotten",
+            "slug": "event:ContactTagsForgotten",
+            "type": "event",
+            "label": "Contact tags forgotten",
+            "feature": null,
+            "name": "ContactTagsForgotten",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsForgotten",
             "context": "Campaigns",
             "module": null,
             "detail": null,
@@ -636,6 +687,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTaggingStarted",
+            "slug": "event:OrganizationTaggingStarted",
+            "type": "event",
+            "label": "Organization tagging started",
+            "feature": null,
+            "name": "OrganizationTaggingStarted",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTaggingStarted",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTagsChanged",
             "slug": "event:OrganizationTagsChanged",
             "type": "event",
@@ -653,6 +721,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTagsForgotten",
+            "slug": "event:OrganizationTagsForgotten",
+            "type": "event",
+            "label": "Organization tags forgotten",
+            "feature": null,
+            "name": "OrganizationTagsForgotten",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTagsForgotten",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientDismissed",
             "slug": "event:RecipientDismissed",
             "type": "event",
@@ -660,6 +745,74 @@
             "feature": null,
             "name": "RecipientDismissed",
             "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientDismissed",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientExchangeForgotten",
+            "slug": "event:RecipientExchangeForgotten",
+            "type": "event",
+            "label": "Recipient exchange forgotten",
+            "feature": null,
+            "name": "RecipientExchangeForgotten",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientExchangeForgotten",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientForgotten",
+            "slug": "event:RecipientForgotten",
+            "type": "event",
+            "label": "Recipient forgotten",
+            "feature": null,
+            "name": "RecipientForgotten",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientForgotten",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientProcessed",
+            "slug": "event:RecipientProcessed",
+            "type": "event",
+            "label": "Recipient processed",
+            "feature": null,
+            "name": "RecipientProcessed",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientProcessed",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientReopened",
+            "slug": "event:RecipientReopened",
+            "type": "event",
+            "label": "Recipient reopened",
+            "feature": null,
+            "name": "RecipientReopened",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientReopened",
             "context": "Campaigns",
             "module": null,
             "detail": null,
@@ -1788,6 +1941,14 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
+            "via": "erase",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignFrozen",
             "via": "freeze",
             "certain": true,
@@ -1867,6 +2028,49 @@
             "arm": null
         },
         {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientExchangeForgotten",
+            "via": "forgetExchangeGoneWithItsOrganization",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientForgotten",
+            "via": "forget",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientProcessed",
+            "via": "process",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientReopened",
+            "via": "reopenAfterErasureOf",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTaggingStarted",
+            "via": "of",
+            "certain": false,
+            "when": null,
+            "arm": {
+                "choice": "Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging::of#0",
+                "index": 1
+            }
+        },
+        {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsChanged",
             "via": "tagWith",
@@ -1886,6 +2090,28 @@
             "arm": {
                 "choice": "Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging::tagsChanged#0",
                 "index": 1
+            }
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\ContactTagsForgotten",
+            "via": "forget",
+            "certain": false,
+            "when": null,
+            "arm": {
+                "choice": "Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging::forget#0",
+                "index": 1
+            }
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTaggingStarted",
+            "via": "of",
+            "certain": false,
+            "when": null,
+            "arm": {
+                "choice": "Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging::of#0",
+                "index": 0
             }
         },
         {
@@ -1907,6 +2133,17 @@
             "when": null,
             "arm": {
                 "choice": "Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging::tagsChanged#0",
+                "index": 0
+            }
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\OrganizationTagsForgotten",
+            "via": "forget",
+            "certain": false,
+            "when": null,
+            "arm": {
+                "choice": "Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging::forget#0",
                 "index": 0
             }
         },
@@ -1929,7 +2166,7 @@
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\EraseCampaign\\EraseCampaign",
             "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
-            "via": null,
+            "via": "erase",
             "certain": true,
             "when": null,
             "arm": null
@@ -2153,7 +2390,7 @@
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ForgetTagsOfForgottenContact\\ForgetTagsOfForgottenContact",
             "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
-            "via": null,
+            "via": "forget",
             "certain": false,
             "when": null,
             "arm": null
@@ -2161,7 +2398,7 @@
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ForgetTagsOfUnprospectedOrganization\\ForgetTagsOfUnprospectedOrganization",
             "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Tagging",
-            "via": null,
+            "via": "forget",
             "certain": false,
             "when": null,
             "arm": null

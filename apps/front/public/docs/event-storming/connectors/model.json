@@ -579,6 +579,40 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarEntryCreated",
+            "slug": "event:CalendarEntryCreated",
+            "type": "event",
+            "label": "Calendar entry created",
+            "feature": null,
+            "name": "CalendarEntryCreated",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarEntryCreated",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarEntryForgotten",
+            "slug": "event:CalendarEntryForgotten",
+            "type": "event",
+            "label": "Calendar entry forgotten",
+            "feature": null,
+            "name": "CalendarEntryForgotten",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarEntryForgotten",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarRecreated",
             "slug": "event:CalendarRecreated",
             "type": "event",
@@ -681,6 +715,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ExchangePushed",
+            "slug": "event:ExchangePushed",
+            "type": "event",
+            "label": "Exchange pushed",
+            "feature": null,
+            "name": "ExchangePushed",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\ExchangePushed",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailImportLost",
             "slug": "event:MailImportLost",
             "type": "event",
@@ -773,6 +824,40 @@
             "feature": null,
             "name": "MailboxMessageAdded",
             "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxMessageAdded",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\PushPostponed",
+            "slug": "event:PushPostponed",
+            "type": "event",
+            "label": "Push postponed",
+            "feature": null,
+            "name": "PushPostponed",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\PushPostponed",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\PushRefused",
+            "slug": "event:PushRefused",
+            "type": "event",
+            "label": "Push refused",
+            "feature": null,
+            "name": "PushRefused",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\PushRefused",
             "context": "Connectors",
             "module": null,
             "detail": null,
@@ -1558,6 +1643,46 @@
             "arm": null
         },
         {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarEntryCreated",
+            "via": "of",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarEntryForgotten",
+            "via": "forget",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ExchangePushed",
+            "via": "pushed",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\PushPostponed",
+            "via": "awaits",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\PushRefused",
+            "via": "refused",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
             "to": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
             "via": "push",
@@ -1768,6 +1893,14 @@
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "forget",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "of",
             "certain": false,
             "when": null,
@@ -1937,6 +2070,14 @@
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "awaits",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "forget",
             "certain": false,
             "when": null,
             "arm": null
@@ -2033,6 +2174,14 @@
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
             "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
             "via": "awaits",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
+            "to": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
+            "via": "forget",
             "certain": false,
             "when": null,
             "arm": null
