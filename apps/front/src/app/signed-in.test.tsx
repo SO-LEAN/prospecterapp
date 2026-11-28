@@ -232,12 +232,17 @@ describe('the layout of a member signed in', () => {
     expect(router.state.location.pathname).toBe('/auth/sign-in')
   })
 
-  it('greets a member while their day is still being read', async () => {
+  it('greets a member while their day is still being read, saying the day and its week alone', async () => {
     myDay = aDayNeverRead
     theApiAnswers(myProfileNamed)
     await signIn()
 
-    expect(await screen.findByRole('heading', { name: 'Bonjour Ada' })).toBeInTheDocument()
+    const greeting = await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    expect(
+      within(greeting.parentElement as HTMLElement).getByText(
+        /^\p{Lu}\p{Ll}+ \d+ \p{Ll}+ \d{4}, semaine \d+$/u,
+      ),
+    ).toBeInTheDocument()
     expect(screen.queryByText('Rien de prévu aujourd’hui')).not.toBeInTheDocument()
   })
 
