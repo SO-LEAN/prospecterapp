@@ -47,6 +47,13 @@ final class FactsTest extends TestCase
         self::assertEquals([new Call('A', 'b', 'F', 'g', true)], $facts->calls);
     }
 
+    public function testACallIsReadWithTheClassesItReturnsAndTakes(): void
+    {
+        $facts = Facts::read(['calls' => [['caller' => 'A', 'callerMethod' => 'b', 'target' => 'C', 'targetMethod' => 'save', 'conditional' => false, 'returns' => ['D'], 'arguments' => ['E', 1]]]]);
+
+        self::assertEquals([new Call('A', 'b', 'C', 'save', returns: ['D'], arguments: ['E'])], $facts->calls);
+    }
+
     public function testTheContextsAreThoseWhoseApplicationHandlesAMessageSorted(): void
     {
         $facts = new Facts([
