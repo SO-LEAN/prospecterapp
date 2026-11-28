@@ -336,6 +336,7 @@ export const fr = {
     masked: 'Données masquées',
     organizationsOf: 'Organisations {{name, de}}',
     tagsOf: 'Tags {{name, de}}',
+    columns: { contact: 'Contact', organization: 'Organisation', tags: 'Tags', reach: 'Joindre' },
     automaticTags: {
       unfold_one: 'Voir le tag automatique',
       unfold_other: 'Voir les {{count}} tags automatiques',

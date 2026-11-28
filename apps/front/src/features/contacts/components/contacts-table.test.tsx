@@ -1,0 +1,91 @@
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { TooltipProvider } from '@/shared/ui/tooltip'
+import { renderInARouter } from '@/test/render-in-a-router'
+import type { ContactInList } from '../queries'
+import { ContactsTable } from './contacts-table'
+
+const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
+const SAFRAN = '0190a1c0-0000-7000-8000-000000000101'
+
+const nicolas: ContactInList = {
+  id: NICOLAS,
+  name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+  title: 'mr',
+  jobTitle: 'Engineering Manager',
+  contactDetails: { email: 'n.bonnet@safran.test', phoneNumber: '+33 6 12 00 00 00', links: [] },
+  masked: false,
+  organizations: [
+    { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+  ],
+  tags: ['#DECIDEUR', '#EMAIL'],
+  contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+}
+
+async function renderTheTable(contacts: ContactInList[]) {
+  await renderInARouter(
+    <TooltipProvider>
+      <ContactsTable contacts={contacts} automaticTags={['#EMAIL']} />
+    </TooltipProvider>,
+  )
+}
+
+describe('the contacts as a table', () => {
+  it('heads its columns', async () => {
+    await renderTheTable([nicolas])
+
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Contact',
+      'Organisation',
+      'Tags',
+      'Joindre',
+    ])
+  })
+
+  it('shows on each row the avatar, the name, the job title, the organization, the tags and how to reach', async () => {
+    await renderTheTable([nicolas])
+
+    const [contact, organization, tags, reach] = within(
+      screen.getAllByRole('row')[1] as HTMLElement,
+    ).getAllByRole('cell')
+    expect(within(contact as HTMLElement).getByText('NB')).toBeInTheDocument()
+    expect(within(contact as HTMLElement).getByRole('link', { name: 'Nicolas Bonnet' })).toHaveAttribute(
+      'href',
+      `/contacts/${NICOLAS}`,
+    )
+    expect(within(contact as HTMLElement).getByRole('img', { name: 'Monsieur' })).toBeInTheDocument()
+    expect(contact).toHaveTextContent('Engineering Manager')
+    expect(within(organization as HTMLElement).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+      'href',
+      `/organizations/${SAFRAN}`,
+    )
+    expect(within(tags as HTMLElement).getByRole('link', { name: '#DECIDEUR' })).toBeInTheDocument()
+    expect(
+      within(tags as HTMLElement).getByRole('button', { name: 'Voir le tag automatique' }),
+    ).toBeInTheDocument()
+    expect(
+      within(reach as HTMLElement).getByRole('link', { name: 'Appeler Nicolas Bonnet' }),
+    ).toBeInTheDocument()
+  })
+
+  it('says a contact read masked is masked, and offers no way to reach them', async () => {
+    await renderTheTable([
+      {
+        ...nicolas,
+        jobTitle: '********',
+        contactDetails: { email: '********', phoneNumber: '********', links: [] },
+        masked: true,
+      },
+    ])
+
+    const reach = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')[3] as HTMLElement
+    expect(reach).toHaveTextContent('Données masquées')
+    expect(within(reach).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('names a contact without a name as such', async () => {
+    await renderTheTable([{ ...nicolas, name: { firstName: null, lastName: null } }])
+
+    expect(screen.getByRole('link', { name: 'Contact sans nom' })).toBeInTheDocument()
+  })
+})
