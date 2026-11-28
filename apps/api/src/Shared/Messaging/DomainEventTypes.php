@@ -88,6 +88,7 @@ final readonly class DomainEventTypes extends EventTypes
             'PersonContactDetailsChanged.v1' => PersonalData\PersonContactDetailsChanged::class,
             'PersonPictureChanged.v1' => PersonalData\PersonPictureChanged::class,
             'PersonRenamed.v1' => PersonalData\PersonRenamed::class,
+            'ProfileCollected.v1' => PersonalData\ProfileCollected::class,
         ],
         'prospecter.prospecting.internal' => [
             'AttachedToHolding.v1' => Prospecting\AttachedToHolding::class,

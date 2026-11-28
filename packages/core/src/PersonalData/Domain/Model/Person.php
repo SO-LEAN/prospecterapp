@@ -15,6 +15,7 @@ use Prospecter\Core\PersonalData\Domain\Event\JobTitleChanged;
 use Prospecter\Core\PersonalData\Domain\Event\PersonContactDetailsChanged;
 use Prospecter\Core\PersonalData\Domain\Event\PersonPictureChanged;
 use Prospecter\Core\PersonalData\Domain\Event\PersonRenamed;
+use Prospecter\Core\PersonalData\Domain\Event\ProfileCollected;
 use Prospecter\Core\PersonalData\Domain\Event\TitleChanged;
 use Prospecter\Core\PersonalData\Domain\Exception\ContactWithoutOrganization;
 use Prospecter\Core\PersonalData\Domain\Exception\NotASuspectedDuplicateContact;
@@ -84,7 +85,10 @@ final class Person implements ReleasesEvents
      */
     public static function collect(Gesture $gesture, PersonId $id, Purpose $purpose, ContactCard $card = new ContactCard()): self
     {
-        return self::carded($id, $gesture->accountId, $purpose, $card, $gesture->at);
+        $person = self::carded($id, $gesture->accountId, $purpose, $card, $gesture->at);
+        $person->recordThat(new ProfileCollected($gesture->accountId, $gesture->by, $id, $gesture->at));
+
+        return $person;
     }
 
     /**
