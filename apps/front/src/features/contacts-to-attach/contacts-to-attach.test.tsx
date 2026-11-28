@@ -194,6 +194,17 @@ describe('the contacts to attach to process', () => {
     expect(screen.getByRole('button', { name: 'Rattacher' })).toHaveAttribute('data-variant', 'outline')
   })
 
+  it('names the contact in the dialog that attaches them, and Échap closes it', async () => {
+    theApiProposes({ id: ACME, name: 'ACME' })
+    await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+    expect(await screen.findByRole('dialog', { name: 'Rattacher Ada Lovelace' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('attaches the contact to the organization proposed by the domain of their email', async () => {
     theApiProposes({ id: ACME, name: 'ACME' })
     await show(<ContactsToAttachSection contacts={[ada(new Date(2026, 11, 20))]} />)
