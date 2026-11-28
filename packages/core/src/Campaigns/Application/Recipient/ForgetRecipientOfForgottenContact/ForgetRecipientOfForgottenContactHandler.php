@@ -7,6 +7,8 @@ namespace Prospecter\Core\Campaigns\Application\Recipient\ForgetRecipientOfForgo
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -16,8 +18,12 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class ForgetRecipientOfForgottenContactHandler implements CommandHandler
 {
-    public function __construct(private CampaignRepository $campaigns)
-    {
+    use PublishesEvents;
+
+    public function __construct(
+        private CampaignRepository $campaigns,
+        private Events $events,
+    ) {
     }
 
     public function __invoke(ForgetRecipientOfForgottenContact $command): void
@@ -27,6 +33,7 @@ final readonly class ForgetRecipientOfForgottenContactHandler implements Command
         foreach ($this->campaigns->withRecipient(new AccountId($command->accountId), $contact) as $campaign) {
             $campaign->forget($contact, $command->executedAt);
             $this->campaigns->save($campaign);
+            $this->publishWhatHappenedTo($campaign);
         }
     }
 }

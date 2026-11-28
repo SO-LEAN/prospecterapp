@@ -7,6 +7,8 @@ namespace Prospecter\Core\Campaigns\Application\Recipient\ReopenRecipientOfErase
 use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
 use Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -17,8 +19,12 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class ReopenRecipientOfErasedExchangeHandler implements CommandHandler
 {
-    public function __construct(private CampaignRepository $campaigns)
-    {
+    use PublishesEvents;
+
+    public function __construct(
+        private CampaignRepository $campaigns,
+        private Events $events,
+    ) {
     }
 
     public function __invoke(ReopenRecipientOfErasedExchange $command): void
@@ -30,11 +36,12 @@ final readonly class ReopenRecipientOfErasedExchangeHandler implements CommandHa
         }
 
         if ($command->erasedWithItsOrganization) {
-            $campaign->forgetExchangeGoneWithItsOrganization($command->exchangeId);
+            $campaign->forgetExchangeGoneWithItsOrganization($command->exchangeId, $command->executedAt);
         } else {
             $campaign->reopenAfterErasureOf($command->exchangeId, $command->executedAt);
         }
 
         $this->campaigns->save($campaign);
+        $this->publishWhatHappenedTo($campaign);
     }
 }

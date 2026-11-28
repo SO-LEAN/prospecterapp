@@ -14,6 +14,10 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStopped;
 use Prospecter\Core\Campaigns\Domain\Event\DailyCapSet;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientDismissed;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientExchangeForgotten;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientProcessed;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientReopened;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotFrozen;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignWithoutRecipient;
@@ -180,23 +184,24 @@ final class Campaign implements ReleasesEvents
 
     /**
      * Processes a recipient when Prospecting reports that an exchange was logged for them in the campaign. This is a
-     * system reaction, and it records nothing. A recipient already handled, or a campaign no longer running, stays as
-     * it is.
+     * system reaction: its event names no member (ADR 0231). A recipient already handled, or a campaign no longer
+     * running, stays as it is and records nothing.
      */
     public function process(ContactId $contact, string $exchangeId, RecipientOutcome $outcome, \DateTimeImmutable $at): void
     {
-        if (!$this->status->isRunning()) {
+        if (!$this->status->isRunning() || !$this->recipients->isPending($contact)) {
             return;
         }
 
         $this->recipients = $this->recipients->processing($contact, $exchangeId, $outcome, $at);
+        $this->recordThat(new RecipientProcessed($this->accountId, $this->id, $contact, $at));
         $this->endOnceNobodyIsPending($at);
     }
 
     /**
      * Puts a recipient back to handle when Prospecting reports that the exchange that processed them was erased (ADR
-     * 0152). An ended campaign runs again. A stopped one stays stopped. This is a system reaction, and it records
-     * nothing. An exchange that processed nobody changes nothing.
+     * 0152). An ended campaign runs again. A stopped one stays stopped. This is a system reaction: its event names no
+     * member (ADR 0231). An exchange that processed nobody changes nothing and records nothing.
      */
     public function reopenAfterErasureOf(string $exchangeId, \DateTimeImmutable $at): void
     {
@@ -206,6 +211,7 @@ final class Campaign implements ReleasesEvents
 
         $this->recipients = $this->recipients->reopening($exchangeId);
         $this->modifiedAt = $at;
+        $this->recordThat(new RecipientReopened($this->accountId, $this->id, $exchangeId, $at));
 
         if (CampaignStatus::Ended === $this->status) {
             $this->status = CampaignStatus::Started;
@@ -215,12 +221,17 @@ final class Campaign implements ReleasesEvents
 
     /**
      * Keeps a recipient processed when the exchange that processed them went with its organization, and no member
-     * erased it. The recipient no longer links to the exchange (ADR 0155). This is a system reaction, and it records
-     * nothing.
+     * erased it. The recipient no longer links to the exchange (ADR 0155). This is a system reaction: its event names
+     * no member (ADR 0231).
      */
-    public function forgetExchangeGoneWithItsOrganization(string $exchangeId): void
+    public function forgetExchangeGoneWithItsOrganization(string $exchangeId, \DateTimeImmutable $at): void
     {
+        if (!$this->recipients->processedBy($exchangeId)) {
+            return;
+        }
+
         $this->recipients = $this->recipients->forgettingExchange($exchangeId);
+        $this->recordThat(new RecipientExchangeForgotten($this->accountId, $this->id, $exchangeId, $at));
     }
 
     /**
@@ -305,6 +316,7 @@ final class Campaign implements ReleasesEvents
     public function forget(ContactId $contact, \DateTimeImmutable $at): void
     {
         $this->recipients = $this->status->hasStarted() ? $this->recipients->erasing($contact) : $this->recipients->forgetting($contact);
+        $this->recordThat(new RecipientForgotten($this->accountId, $this->id, $contact, $at));
 
         if ($this->status->isRunning()) {
             $this->endOnceNobodyIsPending($at);

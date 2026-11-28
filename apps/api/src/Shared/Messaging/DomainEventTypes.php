@@ -47,6 +47,10 @@ final readonly class DomainEventTypes extends EventTypes
             'ContactTagsChanged.v1' => Campaigns\ContactTagsChanged::class,
             'DailyCapSet.v1' => Campaigns\DailyCapSet::class,
             'RecipientDismissed.v1' => Campaigns\RecipientDismissed::class,
+            'RecipientExchangeForgotten.v1' => Campaigns\RecipientExchangeForgotten::class,
+            'RecipientForgotten.v1' => Campaigns\RecipientForgotten::class,
+            'RecipientProcessed.v1' => Campaigns\RecipientProcessed::class,
+            'RecipientReopened.v1' => Campaigns\RecipientReopened::class,
             'OrganizationTagsChanged.v1' => Campaigns\OrganizationTagsChanged::class,
         ],
         'prospecter.connectors.internal' => [
