@@ -4,6 +4,7 @@ import {
   formatClockTime,
   formatDayAndWeek,
   formatDayTitle,
+  formatDayTitleAndWeek,
   formatFullDay,
   formatHour,
   formatMoment,
@@ -98,6 +99,12 @@ describe('formatWeekTitle', () => {
 describe('formatDayAndWeek', () => {
   it('writes the day, a middle dot, then the number of its week', () => {
     expect(formatDayAndWeek(new Date('2026-11-17T11:00'), NOW)).toBe('mar. 17 nov. · S47')
+  })
+})
+
+describe('formatDayTitleAndWeek', () => {
+  it('writes the day in full, then its week number', () => {
+    expect(formatDayTitleAndWeek(new Date('2026-11-17T11:00'))).toBe('Mardi 17 novembre 2026, semaine 47')
   })
 })
 
