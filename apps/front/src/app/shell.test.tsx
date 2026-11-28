@@ -283,4 +283,15 @@ describe('the shell of a signed-in member', () => {
     const theNewButton = within(theTopBar as HTMLElement).getByRole('button', { name: 'Nouveau' })
     expect(theNewButton).toHaveAttribute('data-variant', 'gold')
   })
+
+  it('closes the mobile menu once I pick a page in it', async () => {
+    const router = await renderTheSpaAt('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
+    const menu = await screen.findByRole('dialog', { name: 'Navigation principale' })
+
+    await userEvent.click(within(menu).getByRole('link', { name: /^Organisations/ }))
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/organizations'))
+    expect(screen.queryByRole('dialog', { name: 'Navigation principale' })).not.toBeInTheDocument()
+  })
 })
