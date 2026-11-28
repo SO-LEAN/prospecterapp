@@ -77,6 +77,15 @@ function theScrolledElements() {
   return scrolled
 }
 
+/** How the page scrolled each element into view. */
+function theScrolls() {
+  const scrolls: unknown[] = []
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation((options) => {
+    scrolls.push(options)
+  })
+  return scrolls
+}
+
 /** What the legend asks the URL to hide. */
 const filtered = vi.fn()
 
@@ -132,7 +141,7 @@ afterEach(() => {
 })
 
 describe('CalendarPage', () => {
-  it('shows each exchange on its day as a pill of its channel tint, in the material of its status', async () => {
+  it("shows each exchange on its day as a pill in its channel's tint and its status's material", async () => {
     await showTheCalendar('month', TODAY, [
       anExchange(new Date(2026, 10, 13, 9, 0)),
       anExchange(new Date(2026, 10, 13, 16, 0), { channel: 'call' }),
@@ -147,6 +156,9 @@ describe('CalendarPage', () => {
     expect(
       thePillOf(within(today).getByRole('button', { name: '16h00, Appel avec Ada Lovelace, À venir' })),
     ).toHaveClass('bg-event-call', 'text-primary-foreground')
+    expect(
+      thePillOf(within(today).getByRole('button', { name: '16h00, Appel avec Ada Lovelace, À venir' })),
+    ).not.toHaveClass('border-l-destructive')
     expect(
       thePillOf(
         within(screen.getByRole('listitem', { name: 'mardi 3 novembre 2026' })).getByRole('button', {
@@ -175,6 +187,17 @@ describe('CalendarPage', () => {
     )
   })
 
+  it('fills the slot of an exchange with its button, as a block', async () => {
+    await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 13, 9, 0))])
+
+    expect(screen.getByRole('button', { name: /9h00, Visio/ })).toHaveClass(
+      'block',
+      'h-full',
+      'w-full',
+      'min-w-0',
+    )
+  })
+
   it('drops the hour of a pill too narrow for it, its « À rattacher » kept whole', async () => {
     await showTheCalendar('week', TODAY, [
       anExchange(new Date(2026, 10, 13, 9, 0), { contactToAttach: true }),
@@ -189,24 +212,36 @@ describe('CalendarPage', () => {
   it('keeps the hour of a narrow pill without a marker', async () => {
     await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 13, 9, 0))])
 
+    expect(screen.getByText('9h00')).toHaveClass('shrink-0', 'tabular-nums')
     expect(screen.getByText('9h00')).not.toHaveClass('@max-[9rem]:hidden')
   })
 
-  it('names each family in its legend, all shown, and hides the one pressed', async () => {
+  it('names each family in its legend by its tint, all shown', async () => {
     await showTheCalendar('month', TODAY)
     const legend = screen.getByRole('group', { name: 'Afficher' })
 
     expect(
       within(legend)
         .getAllByRole('button', { pressed: true })
-        .map((entry) => entry.textContent),
-    ).toEqual(['Rendez-vous', 'Visio', 'Appel', 'Action à faire', 'Écrits'])
-    await userEvent.click(within(legend).getByRole('button', { name: 'Écrits' }))
+        .map((entry) => [entry.textContent, entry.querySelector('[aria-hidden]')?.className]),
+    ).toEqual([
+      ['Rendez-vous', 'size-2 rounded-full bg-event-meeting'],
+      ['Visio', 'size-2 rounded-full bg-event-video'],
+      ['Appel', 'size-2 rounded-full bg-event-call'],
+      ['Action à faire', 'size-2 rounded-full bg-event-todo'],
+      ['Écrits', 'size-2 rounded-full bg-event-written'],
+    ])
+  })
+
+  it('hides the family pressed in its legend', async () => {
+    await showTheCalendar('month', TODAY)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Écrits' }))
 
     expect(filtered).toHaveBeenCalledWith(['written'])
   })
 
-  it('leaves out the exchanges of a family hidden, which its legend shows again', async () => {
+  it('leaves out the exchanges of a hidden family, its legend entry not pressed', async () => {
     await showTheCalendar(
       'month',
       TODAY,
@@ -214,14 +249,40 @@ describe('CalendarPage', () => {
         anExchange(new Date(2026, 10, 13, 9, 0), { channel: 'email' }),
         anExchange(new Date(2026, 10, 13, 16, 0)),
       ],
-      ['written', 'toDo'],
+      ['written'],
     )
 
     expect(screen.queryByRole('button', { name: /E-mail avec/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Visio avec/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Écrits' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('greys out and strikes through a hidden family in its legend, its dot grey', async () => {
+    await showTheCalendar('month', TODAY, [], ['written'])
     const written = screen.getByRole('button', { name: 'Écrits' })
-    expect(written).toHaveAttribute('aria-pressed', 'false')
-    await userEvent.click(written)
+
+    expect(written).toHaveClass('text-muted-foreground', 'line-through')
+    expect(written.querySelector('[aria-hidden]')).toHaveClass('bg-muted-foreground/40')
+    expect(screen.getByRole('button', { name: 'Appel' })).not.toHaveClass('line-through')
+  })
+
+  it('draws each legend entry as a rounded chip, after its small title', async () => {
+    await showTheCalendar('month', TODAY)
+    const legend = screen.getByRole('group', { name: 'Afficher' })
+
+    expect(within(legend).getByText('Afficher', { selector: 'span' })).toHaveClass('text-xs', 'uppercase')
+    expect(within(legend).getByRole('button', { name: 'Appel' })).toHaveClass(
+      'inline-flex',
+      'rounded-full',
+      'border',
+      'text-xs',
+    )
+  })
+
+  it('shows a hidden family again when its legend entry is pressed', async () => {
+    await showTheCalendar('month', TODAY, [], ['written', 'toDo'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Écrits' }))
 
     expect(filtered).toHaveBeenCalledWith(['toDo'])
   })
@@ -248,20 +309,33 @@ describe('CalendarPage', () => {
     ).toHaveTextContent('+3')
   })
 
-  it('lists all of a day by its « +3 », which leads to the whole day', async () => {
-    const day = new Date(2026, 10, 17)
-    const onShow = await showTheCalendar(
+  it('lists the whole day under its « +3 »', async () => {
+    await showTheCalendar(
       'month',
       TODAY,
       [9, 10, 11, 14, 15, 16].map((hour) => anExchange(new Date(2026, 10, 17, hour, 0))),
     )
 
     await userEvent.click(screen.getByRole('button', { name: /3 de plus/ }))
-    const list = screen.getByRole('dialog', { name: 'Mardi 17 novembre 2026' })
-    expect(within(list).getAllByRole('button', { name: /avec Ada Lovelace/ })).toHaveLength(6)
-    await userEvent.click(within(list).getByRole('button', { name: 'Voir la journée' }))
 
-    expect(onShow).toHaveBeenCalledWith('day', day)
+    expect(
+      within(screen.getByRole('dialog', { name: 'Mardi 17 novembre 2026' }))
+        .getAllByRole('button', { name: /avec Ada Lovelace/ })
+        .map((exchange) => exchange.getAttribute('aria-label')),
+    ).toEqual([9, 10, 11, 14, 15, 16].map((hour) => `${hour}h00, Visio avec Ada Lovelace, À venir`))
+  })
+
+  it('leads from the list of a day to the whole day', async () => {
+    const onShow = await showTheCalendar(
+      'month',
+      TODAY,
+      [9, 10, 11, 14].map((hour) => anExchange(new Date(2026, 10, 17, hour, 0))),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: /1 de plus/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Voir la journée' }))
+
+    expect(onShow).toHaveBeenCalledWith('day', new Date(2026, 10, 17))
   })
 
   it('goes to the next period, read as soon as its arrow is hovered', async () => {
@@ -353,6 +427,13 @@ describe('CalendarPage', () => {
     expect(scrolled.map((element) => element.querySelector('h2')?.textContent)).toEqual([
       'Vendredi 13 novembre 2026Aujourd’hui',
     ])
+  })
+
+  it('scrolls the agenda so that today starts at its top', async () => {
+    const scrolls = theScrolls()
+    await showTheCalendar('agenda', TODAY, [anExchange(new Date(2026, 10, 13, 16, 0))])
+
+    expect(scrolls).toEqual([{ block: 'start' }])
   })
 
   it('scrolls the agenda to the next day holding something when today holds nothing', async () => {

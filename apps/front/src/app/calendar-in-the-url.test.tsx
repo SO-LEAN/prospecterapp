@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -86,5 +86,11 @@ describe('the calendar in the URL', () => {
     await vi.waitFor(() =>
       expect(router.state.location.search).toEqual({ view: 'month', date: A_DAY, hide: ['toDo'] }),
     )
+  })
+  it('shows every family when the URL hides something the legend does not name', async () => {
+    await renderTheSpaAt(`/calendar?view=month&date=${A_DAY}&hide=${encodeURIComponent('["nothing"]')}`)
+    const legend = await screen.findByRole('group', { name: 'Afficher' })
+
+    expect(within(legend).getAllByRole('button', { pressed: true })).toHaveLength(5)
   })
 })
