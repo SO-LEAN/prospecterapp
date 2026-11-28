@@ -56,6 +56,34 @@ test('in the dark theme, the name of the brand stays readable on the background'
   expect(contrastBetween(text, background), 'the name').toBeGreaterThanOrEqual(READABLE_TEXT_CONTRAST)
 })
 
+const PETROL_TILE = [0x0e, 0x7c, 0x84]
+
+/** A token of `app/styles.css`, in the theme the page shows. */
+function tokenOf(page: Page, token: '--background' | '--primary') {
+  return colorOf(page.locator('html'), token)
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`in the ${theme} theme, the sign-in screen wears the Filon: petrol tile, paper, petrol button`, async ({
+    page,
+  }) => {
+    await chooseBeforeLoading(page, theme)
+    await page.goto('/auth/sign-in')
+    const isDark = await page.locator('html').evaluate((html) => html.classList.contains('dark'))
+    expect(isDark, `the ${theme} theme on`).toBe(theme === 'dark')
+    const tile = brandOf(page).logo.locator('rect')
+    const theButton = page.getByRole('button', { name: 'Se connecter' })
+
+    expect(await colorOf(tile, 'fill'), 'the logo on its petrol tile').toEqual(PETROL_TILE)
+    expect(await colorOf(page.getByRole('main'), 'background-color'), 'the paper').toEqual(
+      await tokenOf(page, '--background'),
+    )
+    expect(await colorOf(theButton, 'background-color'), 'the petrol button').toEqual(
+      await tokenOf(page, '--primary'),
+    )
+  })
+}
+
 /** The theme chosen in the app, as its preferences keep it in the tab's storage before the page loads. */
 async function chooseBeforeLoading(page: Page, theme: 'light' | 'dark') {
   await page.addInitScript((chosen) => {
