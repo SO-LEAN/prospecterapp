@@ -3,6 +3,7 @@ import { type ComponentProps, createContext, type DragEvent, type ReactNode, use
 import { useTranslation } from 'react-i18next'
 import { formatClockTime } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
+import { ToDoPill } from '@/shared/ui/event/to-do-pill'
 import type { CalendarToDo } from '../queries'
 import { movedTo, type ToDoRevision } from '../to-dos'
 
@@ -23,14 +24,14 @@ type Props = Omit<ComponentProps<'div'>, 'children'> & {
 }
 
 /**
- * A calendar to-do: its box, its hour when given, and its text. A done to-do stays, greyed. A late one shows its
- * lateness by its edge, an icon and « En retard », never by the colour alone, and pulses once when shown. When the
- * API lets the member revise it, they can drag it to another day.
+ * A calendar to-do: its box, its hour when given, and its text, on an amber pill. A done to-do stays, filled and
+ * struck through. A late one shows its lateness by a red edge, an icon and « En retard », never by the colour alone,
+ * and pulses once when shown. When the API lets the member revise it, they can drag it to another day. The class
+ * names style the pill.
  */
 export function CalendarToDoChip({ toDo, late, withTheLateLabel = false, className, ...props }: Props) {
   const { t } = useTranslation()
   const boxOf = use(ToDoBoxOf)
-  const done = Boolean(toDo.doneAt)
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: dragging is a shortcut of the pointer, the keyboard revises the day of a to-do from its card
@@ -39,23 +40,24 @@ export function CalendarToDoChip({ toDo, late, withTheLateLabel = false, classNa
       onDragStart={(event) => event.dataTransfer.setData(TO_DO_DRAGGED, toDo.id)}
       data-late={late ? '' : undefined}
       className={cn(
-        'flex min-w-0 select-none items-center gap-1 rounded-md border bg-card px-1.5 py-0.5 text-xs leading-5',
+        'min-w-0 select-none rounded-md',
         toDo._links.revise && 'cursor-grab',
-        done && 'bg-muted text-muted-foreground',
-        late && 'border-l-4 border-l-warning motion-safe:animate-late-once',
-        className,
+        late && 'motion-safe:animate-late-once',
       )}
       {...props}
     >
-      {boxOf(toDo)}
-      {toDo.dueAt && <span className="shrink-0 tabular-nums">{formatClockTime(toDo.dueAt)}</span>}
-      <span className={cn('min-w-0 truncate', done && 'line-through')}>{toDo.text}</span>
-      {late && (
-        <>
-          <TriangleAlert aria-hidden className="size-3 shrink-0" />
-          <span className={withTheLateLabel ? 'shrink-0 font-medium' : 'sr-only'}>{t('calendar.late')}</span>
-        </>
-      )}
+      <ToDoPill done={Boolean(toDo.doneAt)} late={late} box={boxOf(toDo)} className={className}>
+        {toDo.dueAt && <span className="shrink-0 tabular-nums">{formatClockTime(toDo.dueAt)}</span>}
+        <span className="min-w-0 truncate">{toDo.text}</span>
+        {late && (
+          <>
+            <TriangleAlert aria-hidden className="size-3 shrink-0" />
+            <span className={withTheLateLabel ? 'shrink-0 font-medium' : 'sr-only'}>
+              {t('calendar.late')}
+            </span>
+          </>
+        )}
+      </ToDoPill>
     </div>
   )
 }

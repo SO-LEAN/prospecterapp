@@ -100,6 +100,9 @@ async function showTheCalendar(view: View, calendar: Partial<Calendar>) {
   return reviseToDo
 }
 
+/** The pill that draws a to-do: its amber edge, or its soft fill once done. */
+const thePillOf = (text: string) => screen.getByText(text).closest('[data-slot="to-do-pill"]')
+
 /** What a browser carries from the dragged to-do to where it is dropped. */
 function aDrag() {
   const carried = new Map<string, string>()
@@ -146,14 +149,22 @@ describe('the to-dos of my calendar', () => {
     expect(screen.getByText('8h30')).toBeInTheDocument()
   })
 
-  it('stay done, greyed, with the box the page gives them', async () => {
+  it('take the amber edge while to do, with the box the page gives them', async () => {
+    await showTheCalendar('month', { toDos: [aToDo('Envoyer mon CV', '2026-11-12')] })
+
+    expect(thePillOf('Envoyer mon CV')).toHaveClass('border-event-todo')
+    expect(thePillOf('Envoyer mon CV')).toContainElement(
+      screen.getByRole('checkbox', { name: 'La case de Envoyer mon CV' }),
+    )
+  })
+
+  it('stay done, filled, struck through, with the box the page gives them', async () => {
     await showTheCalendar('month', {
       toDos: [aToDo('Envoyer mon CV', '2026-11-12', { doneAt: '2026-11-12T09:00:00+01:00' })],
     })
 
     expect(screen.getByRole('checkbox', { name: 'La case de Envoyer mon CV' })).toBeChecked()
-    expect(screen.getByText('Envoyer mon CV')).toHaveClass('line-through')
-    expect(screen.getByText('Envoyer mon CV').closest('[draggable]')).toHaveClass('bg-muted')
+    expect(thePillOf('Envoyer mon CV')).toHaveClass('bg-event-todo-soft', 'line-through')
   })
 
   it('flag what is late by an icon and its words, never the colour alone', async () => {
@@ -166,6 +177,7 @@ describe('the to-dos of my calendar', () => {
     })
 
     expect(screen.getByText('Envoyer mon CV').closest('[data-late]')).toHaveTextContent('En retard')
+    expect(thePillOf('Envoyer mon CV')).toHaveClass('border-l-destructive')
     expect(screen.getByText('Relancer').closest('[data-late]')).toBeNull()
     expect(screen.getByRole('button', { name: '14h00, Appel avec Ada Lovelace, En retard' })).toHaveAttribute(
       'data-late',
