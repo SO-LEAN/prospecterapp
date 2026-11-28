@@ -192,7 +192,7 @@ test('sign in, start prospecting an organization, change it section by section, 
   })
 
   await test.step('my Google account connects through Google, its double, then disconnects', async () => {
-    await page.goto('/settings?section=connectors')
+    await page.goto('/settings/connectors')
     await expect(theConnectButton(page).or(theDisconnectButton(page))).toBeVisible()
     if (await theDisconnectButton(page).isVisible()) {
       await disconnectGoogle(page)
@@ -200,7 +200,7 @@ test('sign in, start prospecting an organization, change it section by section, 
 
     await theConnectButton(page).click()
     await expect(page.getByText('Votre compte Google est connecté.')).toBeVisible()
-    await expect(page).toHaveURL(/\/settings\?section=connectors/)
+    await expect(page).toHaveURL(/\/settings\/connectors$/)
     await page.reload()
     await expect(
       page.getByText(`Connecté au compte ${ACCOUNT_OF_THE_DOUBLE}`),

@@ -149,12 +149,12 @@ describe('the section of the connectors', () => {
 
   it('checks the connections as it opens, not as a link to it is hovered', async () => {
     theApiAnswers()
-    const router = await renderTheSpaAt('/settings')
+    const router = await renderTheSpaAt('/settings/reminders')
 
-    await router.preloadRoute({ to: '/settings', search: { section: 'connectors' } })
+    await router.preloadRoute({ to: '/settings/connectors' })
     expect(checksSent()).toBe(0)
 
-    await router.navigate({ to: '/settings', search: { section: 'connectors' } })
+    await router.navigate({ to: '/settings/connectors' })
 
     expect(await screen.findByText('Google Agenda')).toBeInTheDocument()
     await waitFor(() => expect(checksSent()).toBe(1))
@@ -162,9 +162,9 @@ describe('the section of the connectors', () => {
 
   it('says Google is unavailable, without offering to connect it, while the API does not offer it', async () => {
     theApiAnswers(googleNotOffered)
-    const router = await renderTheSpaAt('/settings')
+    const router = await renderTheSpaAt('/settings/reminders')
 
-    await router.navigate({ to: '/settings', search: { section: 'connectors' } })
+    await router.navigate({ to: '/settings/connectors' })
 
     expect(await screen.findByText('Google Agenda n’est pas disponible pour le moment.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Connecter' })).not.toBeInTheDocument()
@@ -172,8 +172,8 @@ describe('the section of the connectors', () => {
 
   it('says in French that Google is no longer available when the API refuses to connect it', async () => {
     theApiAnswers()
-    const router = await renderTheSpaAt('/settings')
-    await router.navigate({ to: '/settings', search: { section: 'connectors' } })
+    const router = await renderTheSpaAt('/settings/reminders')
+    await router.navigate({ to: '/settings/connectors' })
     theApiNoLongerOffersGoogle()
 
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Connecter' }))
@@ -184,9 +184,9 @@ describe('the section of the connectors', () => {
   it('shows the connection as last seen and says Google does not answer while the check fails', async () => {
     theApiAnswers(connectedToGoogle)
     googleDoesNotAnswer()
-    const router = await renderTheSpaAt('/settings')
+    const router = await renderTheSpaAt('/settings/reminders')
 
-    await router.navigate({ to: '/settings', search: { section: 'connectors' } })
+    await router.navigate({ to: '/settings/connectors' })
 
     expect(await screen.findByText(/Connecté au compte agenda@exemple\.fr/)).toBeInTheDocument()
     expect(
@@ -198,8 +198,8 @@ describe('the section of the connectors', () => {
   it('disconnects the member while Google does not answer', async () => {
     theApiAnswers(connectedToGoogle)
     googleDoesNotAnswer()
-    const router = await renderTheSpaAt('/settings')
-    await router.navigate({ to: '/settings', search: { section: 'connectors' } })
+    const router = await renderTheSpaAt('/settings/reminders')
+    await router.navigate({ to: '/settings/connectors' })
     const user = userEvent.setup()
 
     await user.click(await screen.findByRole('button', { name: 'Déconnecter' }))

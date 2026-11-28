@@ -24,6 +24,9 @@ import { Route as AppContactsIndexRouteImport } from './../routes/_app/contacts/
 import { Route as AppContactsNewRouteImport } from './../routes/_app/contacts/new'
 import { Route as AppOrganizationsIndexRouteImport } from './../routes/_app/organizations/index'
 import { Route as AppOrganizationsNewRouteImport } from './../routes/_app/organizations/new'
+import { Route as AppSettingsBookingRouteImport } from './../routes/_app/settings/booking'
+import { Route as AppSettingsConnectorsRouteImport } from './../routes/_app/settings/connectors'
+import { Route as AppSettingsRemindersRouteImport } from './../routes/_app/settings/reminders'
 import { Route as AppContactsContactIdIndexRouteImport } from './../routes/_app/contacts/$contactId/index'
 import { Route as AppOrganizationsOrganizationIdIndexRouteImport } from './../routes/_app/organizations/$organizationId/index'
 import { Route as AppSettingsConnectorsGoogleRouteImport } from './../routes/_app/settings_.connectors.google'
@@ -102,6 +105,21 @@ const AppOrganizationsNewRoute = AppOrganizationsNewRouteImport.update({
   path: '/organizations/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsBookingRoute = AppSettingsBookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsConnectorsRoute = AppSettingsConnectorsRouteImport.update({
+  id: '/connectors',
+  path: '/connectors',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsRemindersRoute = AppSettingsRemindersRouteImport.update({
+  id: '/reminders',
+  path: '/reminders',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppContactsContactIdIndexRoute =
   AppContactsContactIdIndexRouteImport.update({
     id: '/contacts/$contactId/',
@@ -126,13 +144,16 @@ export interface FileRoutesByFullPath {
   '/account': typeof AppAccountRoute
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
-  '/settings': typeof AppSettingsRoute
+  '/settings': typeof AppSettingsRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
   '/booking/$code': typeof BookingCodeRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
   '/contacts/new': typeof AppContactsNewRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
+  '/settings/booking': typeof AppSettingsBookingRoute
+  '/settings/connectors': typeof AppSettingsConnectorsRoute
+  '/settings/reminders': typeof AppSettingsRemindersRoute
   '/campaigns/': typeof AppCampaignsIndexRoute
   '/contacts/': typeof AppContactsIndexRoute
   '/organizations/': typeof AppOrganizationsIndexRoute
@@ -144,7 +165,7 @@ export interface FileRoutesByTo {
   '/account': typeof AppAccountRoute
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
-  '/settings': typeof AppSettingsRoute
+  '/settings': typeof AppSettingsRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
   '/booking/$code': typeof BookingCodeRoute
   '/': typeof AppIndexRoute
@@ -152,6 +173,9 @@ export interface FileRoutesByTo {
   '/campaigns/new': typeof AppCampaignsNewRoute
   '/contacts/new': typeof AppContactsNewRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
+  '/settings/booking': typeof AppSettingsBookingRoute
+  '/settings/connectors': typeof AppSettingsConnectorsRoute
+  '/settings/reminders': typeof AppSettingsRemindersRoute
   '/campaigns': typeof AppCampaignsIndexRoute
   '/contacts': typeof AppContactsIndexRoute
   '/organizations': typeof AppOrganizationsIndexRoute
@@ -165,7 +189,7 @@ export interface FileRoutesById {
   '/_app/account': typeof AppAccountRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/catalogue': typeof AppCatalogueRoute
-  '/_app/settings': typeof AppSettingsRoute
+  '/_app/settings': typeof AppSettingsRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
   '/booking/$code': typeof BookingCodeRoute
   '/_app/': typeof AppIndexRoute
@@ -173,6 +197,9 @@ export interface FileRoutesById {
   '/_app/campaigns/new': typeof AppCampaignsNewRoute
   '/_app/contacts/new': typeof AppContactsNewRoute
   '/_app/organizations/new': typeof AppOrganizationsNewRoute
+  '/_app/settings/booking': typeof AppSettingsBookingRoute
+  '/_app/settings/connectors': typeof AppSettingsConnectorsRoute
+  '/_app/settings/reminders': typeof AppSettingsRemindersRoute
   '/_app/campaigns/': typeof AppCampaignsIndexRoute
   '/_app/contacts/': typeof AppContactsIndexRoute
   '/_app/organizations/': typeof AppOrganizationsIndexRoute
@@ -194,6 +221,9 @@ export interface FileRouteTypes {
     | '/campaigns/new'
     | '/contacts/new'
     | '/organizations/new'
+    | '/settings/booking'
+    | '/settings/connectors'
+    | '/settings/reminders'
     | '/campaigns/'
     | '/contacts/'
     | '/organizations/'
@@ -213,6 +243,9 @@ export interface FileRouteTypes {
     | '/campaigns/new'
     | '/contacts/new'
     | '/organizations/new'
+    | '/settings/booking'
+    | '/settings/connectors'
+    | '/settings/reminders'
     | '/campaigns'
     | '/contacts'
     | '/organizations'
@@ -233,6 +266,9 @@ export interface FileRouteTypes {
     | '/_app/campaigns/new'
     | '/_app/contacts/new'
     | '/_app/organizations/new'
+    | '/_app/settings/booking'
+    | '/_app/settings/connectors'
+    | '/_app/settings/reminders'
     | '/_app/campaigns/'
     | '/_app/contacts/'
     | '/_app/organizations/'
@@ -354,6 +390,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrganizationsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/booking': {
+      id: '/_app/settings/booking'
+      path: '/booking'
+      fullPath: '/settings/booking'
+      preLoaderRoute: typeof AppSettingsBookingRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/connectors': {
+      id: '/_app/settings/connectors'
+      path: '/connectors'
+      fullPath: '/settings/connectors'
+      preLoaderRoute: typeof AppSettingsConnectorsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/reminders': {
+      id: '/_app/settings/reminders'
+      path: '/reminders'
+      fullPath: '/settings/reminders'
+      preLoaderRoute: typeof AppSettingsRemindersRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/contacts/$contactId/': {
       id: '/_app/contacts/$contactId/'
       path: '/contacts/$contactId'
@@ -378,11 +435,27 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppSettingsRouteChildren {
+  AppSettingsBookingRoute: typeof AppSettingsBookingRoute
+  AppSettingsConnectorsRoute: typeof AppSettingsConnectorsRoute
+  AppSettingsRemindersRoute: typeof AppSettingsRemindersRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsBookingRoute: AppSettingsBookingRoute,
+  AppSettingsConnectorsRoute: AppSettingsConnectorsRoute,
+  AppSettingsRemindersRoute: AppSettingsRemindersRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppCalendarRoute: typeof AppCalendarRoute
   AppCatalogueRoute: typeof AppCatalogueRoute
-  AppSettingsRoute: typeof AppSettingsRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppCampaignsCampaignIdRoute: typeof AppCampaignsCampaignIdRoute
   AppCampaignsNewRoute: typeof AppCampaignsNewRoute
@@ -400,7 +473,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppCalendarRoute: AppCalendarRoute,
   AppCatalogueRoute: AppCatalogueRoute,
-  AppSettingsRoute: AppSettingsRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppCampaignsCampaignIdRoute: AppCampaignsCampaignIdRoute,
   AppCampaignsNewRoute: AppCampaignsNewRoute,

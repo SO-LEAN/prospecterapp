@@ -49,10 +49,7 @@ describe('BookingSuspendedBanner', () => {
     await renderTheBanner(myPage(true))
 
     expect(screen.getByRole('status')).toHaveTextContent(BANNER)
-    expect(screen.getByRole('link', { name: 'Reconnecter' })).toHaveAttribute(
-      'href',
-      '/settings?section=connectors',
-    )
+    expect(screen.getByRole('link', { name: 'Reconnecter' })).toHaveAttribute('href', '/settings/connectors')
   })
 
   it('says nothing while my link offers its slots', async () => {
