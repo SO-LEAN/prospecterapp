@@ -5,6 +5,7 @@ import { ContactSummary } from '@/features/contacts/components/contact-summary'
 import { CalendarPage } from '@/features/exchanges/calendar/components/calendar-page'
 import { CalendarSkeleton } from '@/features/exchanges/calendar/components/calendar-skeleton'
 import { dayOf, isDay, parseDay, periodOf, VIEWS, type View } from '@/features/exchanges/calendar/dates'
+import { LEGEND } from '@/features/exchanges/calendar/legend'
 import { calendarQuery } from '@/features/exchanges/calendar/queries'
 import { defaultView } from '@/features/exchanges/calendar/view'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
@@ -15,6 +16,7 @@ import { ErrorState } from '@/shared/ui/feedback/error-state'
 const searchSchema = z.object({
   view: z.enum(VIEWS).optional().catch(undefined),
   date: z.string().refine(isDay).optional().catch(undefined),
+  hide: z.array(z.enum(LEGEND)).optional().catch(undefined),
 })
 
 type Shown = { view: View; day: Date }
@@ -25,10 +27,10 @@ const shownBy = ({ view, date }: z.infer<typeof searchSchema>): Shown => ({
   day: parseDay(date ?? ''),
 })
 
-/** My calendar. The URL holds its view and its day, so the back button and a reload keep them. */
+/** My calendar. The URL holds its view, its day and what its legend hides, so the back button and a reload keep them. */
 export const Route = createFileRoute('/_app/calendar')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search }) => search,
+  loaderDeps: ({ search: { view, date } }) => ({ view, date }),
   loader: ({ context, deps }) => {
     const { view, day } = shownBy(deps)
     return context.queryClient.ensureQueryData(calendarQuery(periodOf(view, day)))
@@ -39,7 +41,8 @@ export const Route = createFileRoute('/_app/calendar')({
 })
 
 function Calendar() {
-  const { view, day } = shownBy(Route.useSearch())
+  const search = Route.useSearch()
+  const { view, day } = shownBy(search)
   const navigate = useNavigate({ from: Route.fullPath })
   const revise = useReviseToDo({ fromAForm: false })
 
@@ -47,7 +50,11 @@ function Calendar() {
     <CalendarPage
       view={view}
       day={day}
-      onShow={(shownView, shownDay) => navigate({ search: { view: shownView, date: dayOf(shownDay) } })}
+      onShow={(shownView, shownDay) =>
+        navigate({ search: (former) => ({ ...former, view: shownView, date: dayOf(shownDay) }) })
+      }
+      hidden={search.hide ?? []}
+      onFilter={(hide) => navigate({ search: (former) => ({ ...former, hide }) })}
       contactSummary={(contactId) => <ContactSummary contactId={contactId} />}
       interlocutorSearch={(onChoose) => <InterlocutorSearch onChoose={onChoose} />}
       toDoBox={(toDo) => <ToDoBox toDo={toDo} undoable />}

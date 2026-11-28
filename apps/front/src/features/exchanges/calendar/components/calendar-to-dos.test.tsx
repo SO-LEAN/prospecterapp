@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { parseDay, periodOf, type View } from '../dates'
+import type { LegendEntry } from '../legend'
 import { type Calendar, type CalendarExchange, type CalendarToDo, calendarQuery } from '../queries'
 import { CalendarPage } from './calendar-page'
 
@@ -72,7 +72,7 @@ const theBoxOf = (toDo: CalendarToDo) => (
   <input type="checkbox" aria-label={`La case de ${toDo.text}`} defaultChecked={Boolean(toDo.doneAt)} />
 )
 
-async function showTheCalendar(view: View, calendar: Partial<Calendar>) {
+async function showTheCalendar(view: View, calendar: Partial<Calendar>, hidden: LegendEntry[] = []) {
   const reviseToDo = vi.fn()
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -90,6 +90,8 @@ async function showTheCalendar(view: View, calendar: Partial<Calendar>) {
         view={view}
         day={TODAY}
         onShow={vi.fn()}
+        hidden={hidden}
+        onFilter={vi.fn()}
         contactSummary={() => null}
         interlocutorSearch={() => null}
         toDoBox={theBoxOf}
@@ -222,24 +224,17 @@ describe('the to-dos of my calendar', () => {
     expect(reviseToDo).not.toHaveBeenCalled()
   })
 
-  it('show the exchanges, the to-dos or both, as filtered', async () => {
-    await showTheCalendar('agenda', {
-      toDos: [aToDo('Envoyer mon CV', '2026-11-13')],
-      items: [aPlannedCall(new Date(2026, 10, 16, 14, 0))],
-    })
+  it('leave the calendar while the legend hides them', async () => {
+    await showTheCalendar(
+      'agenda',
+      {
+        toDos: [aToDo('Envoyer mon CV', '2026-11-13')],
+        items: [aPlannedCall(new Date(2026, 10, 16, 14, 0))],
+      },
+      ['toDo'],
+    )
 
-    await userEvent.click(screen.getByRole('button', { name: 'Échanges' }))
-    expect([screen.queryByText('Envoyer mon CV'), screen.queryByText('Ada Lovelace')]).toEqual([
-      null,
-      expect.anything(),
-    ])
-    await userEvent.click(screen.getByRole('button', { name: 'À faire' }))
-    expect([screen.queryByText('Envoyer mon CV'), screen.queryByText('Ada Lovelace')]).toEqual([
-      expect.anything(),
-      null,
-    ])
-    await userEvent.click(screen.getByRole('button', { name: 'Tout' }))
-    expect(screen.getByText('Envoyer mon CV')).toBeInTheDocument()
+    expect(screen.queryByText('Envoyer mon CV')).not.toBeInTheDocument()
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CalendarToDo } from './queries'
-import { hoursOfDue, movedTo, SHOWN, shownOf, toDosByDay } from './to-dos'
+import { hoursOfDue, movedTo, toDosByDay } from './to-dos'
 
 const aToDo = (id: string, dueOn: string, dueAt: string | null = null): CalendarToDo => ({
   id,
@@ -37,15 +37,5 @@ describe('the to-dos of the calendar', () => {
       dueOn: '2026-11-16',
       dueAt: '10:00',
     })
-  })
-
-  it('show the exchanges, the to-dos or both, as the member filters them', () => {
-    const calendar = { items: ['an exchange'], toDos: ['a to-do'] }
-
-    expect(SHOWN.map((shown) => shownOf(calendar, shown))).toEqual([
-      { items: ['an exchange'], toDos: ['a to-do'] },
-      { items: ['an exchange'], toDos: [] },
-      { items: [], toDos: ['a to-do'] },
-    ])
   })
 })

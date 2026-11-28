@@ -6,21 +6,6 @@ const MINUTES_IN_AN_HOUR = 60
 /** What a to-do's revision sends: its text, its day, its hour. */
 export type ToDoRevision = components['schemas']['ToDoInput']
 
-/** What the calendar shows: the exchanges and the to-dos, or only one of them. */
-export const SHOWN = ['both', 'exchanges', 'toDos'] as const
-export type Shown = (typeof SHOWN)[number]
-
-/** A period's exchanges and to-dos, as the member filters them. */
-export function shownOf<Exchange, ToDo>(
-  calendar: { items: Exchange[]; toDos: ToDo[] },
-  shown: Shown,
-): { items: Exchange[]; toDos: ToDo[] } {
-  return {
-    items: shown === 'toDos' ? [] : calendar.items,
-    toDos: shown === 'exchanges' ? [] : calendar.toDos,
-  }
-}
-
 /**
  * Each day's to-dos, keyed by "2026-11-17", in the order they come. Each one is on its written day, never converted
  * to an instant, whatever the browser's time zone (ADR 0134).
