@@ -83,6 +83,30 @@ describe('the story of a post-it', () => {
     })
   })
 
+  it("names in an actor's card the ports that identify it, who answers them and the use cases that ask them", () => {
+    const card = cardIn(cardOf(wall, noteOf('actor:ROLE_USER', 'actor')))
+
+    expect(termOf(card, 'Identified by')).toBe(
+      'Hosts, answered by Accounts: Add inactive period, Change booking link, Close booking, Offer channels, Open booking, Set weekly windows',
+    )
+  })
+
+  it("names in an actor's card each port that identifies it with only the use cases that ask that port", () => {
+    const calendars = wallOf({
+      ...BOOKING,
+      stickies: BOOKING.stickies.map((sticky) => ({
+        ...sticky,
+        identifiesTheActor: sticky.identifiesTheActor || sticky.slug === 'externalSystem:ConnectedCalendars',
+      })),
+    })
+    const member = calendars.notes.find((note) => note.slug === 'actor:ROLE_USER' && !note.badge)
+    const card = cardIn(member === undefined ? '' : cardOf(calendars, member))
+
+    expect(termOf(card, 'Identified by')?.split('Hosts, ')[0]).toBe(
+      'Connected calendars, answered by Connectors: My booking page, Open booking',
+    )
+  })
+
   it('names in a card the view that offers a command, its link and its condition', () => {
     const card = cardIn(cardOf(wall, noteOf('command:OpenBooking', 'command')))
 

@@ -48,6 +48,8 @@ export interface Note {
   /** Why a hotspot stands there. */
   why: string | null
   jumps: Jump[]
+  /** The ports that only find who an actor is, which its use case asks: the actor names them, no step carries them. */
+  identifiedBy: Sticky[]
 }
 
 /**
@@ -343,6 +345,7 @@ class WallUnderConstruction {
       whenever: null,
       why: null,
       jumps: [],
+      identifiedBy: [],
       ...extra,
     }
     note.seed = seedOf(note)
@@ -880,6 +883,7 @@ class WallUnderConstruction {
     for (const asked of this.out(useCase?.id ?? '', 'externalSystem')) {
       const port = this.sticky(asked.to)
       if (!port.identifiesTheActor) continue
+      actor.identifiedBy.push(port)
       const verb = `Identified by “${port.label}”, answered by`
       for (const service of port.answers) actor.jumps.push(away(service, verb))
       if (port.answers.length === 0)

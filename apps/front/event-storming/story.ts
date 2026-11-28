@@ -80,6 +80,7 @@ export function cardOf(wall: Wall, note: Note): string {
     row(note.kind === 'actor' ? 'Can' : 'Then', note.port ? '' : chips(after)),
     row('Offered by', note.step.main === note ? offersOf(wall, note) : ''),
     row('Access refusals', escaped((sticky?.rights ?? []).join(', '))),
+    row('Identified by', identifiedBy(wall, twins)),
     row('Source', sourceOf(note)),
   ]
   const conditions = wall.edges
@@ -104,6 +105,22 @@ const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 
 function row(term: string, html: string): string {
   return html === '' ? '' : `<dt>${term}</dt><dd>${html}</dd>`
+}
+
+/**
+ * The ports that only find who an actor is, each with the contexts that answer it and the use cases of this wall it
+ * is asked for, as no step carries them.
+ */
+function identifiedBy(wall: Wall, twins: Note[]): string {
+  const ports = [...new Set(twins.flatMap((twin) => twin.identifiedBy))]
+  return ports
+    .map((port) => {
+      const asking = twins
+        .filter((twin) => twin.identifiedBy.includes(port))
+        .flatMap((twin) => (twin.step.main === null ? [] : [chipOf(wall, twin.step.main)]))
+      return `${escaped(port.label)}, answered by ${escaped(port.answeredBy.map(sentenceOf).join(', '))}: ${asking.join(', ')}`
+    })
+    .join('<br>')
 }
 
 function whereOf(wall: Wall, note: Note, places: number): string {
