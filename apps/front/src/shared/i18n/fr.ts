@@ -823,6 +823,11 @@ export const fr = {
       other: 'un échange',
     },
     lasting: '{{moment}}, {{duration}}',
+    atAGlance: {
+      next: 'Prochain échange',
+      last: 'Derniers échanges',
+      none: 'Aucun échange n’est encore noté.',
+    },
     nextExchange: 'Prochain échange : {{channel}} {{moment}}',
     catchUpGmail: {
       action: 'Rattraper Gmail',

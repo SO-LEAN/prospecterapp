@@ -1,0 +1,111 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { renderInARouter } from '@/test/render-in-a-router'
+import { type Exchange, type Timeline, timelineQuery, upcomingQuery } from '../queries'
+import { ExchangesAtAGlance } from './exchanges-at-a-glance'
+
+const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
+const timelineLink = { href: `/api/contacts/${NICOLAS}/exchanges`, method: 'GET' }
+const upcomingLink = { href: `/api/contacts/${NICOLAS}/upcoming-exchanges`, method: 'GET' }
+
+const anExchange = (id: string, exchange: Partial<Exchange>): Exchange => ({
+  id,
+  channel: 'call',
+  direction: 'outbound',
+  canceller: null,
+  occurredAt: '2026-11-16T14:00:00+00:00',
+  status: 'done',
+  durationInMinutes: null,
+  text: null,
+  textFlagged: false,
+  textToRedact: false,
+  toRedact: false,
+  organizationIds: [],
+  attachmentCount: 0,
+  contactToAttach: false,
+  bookedByLink: false,
+  createdByAnAI: false,
+  _links: { self: { href: `/api/exchanges/${id}`, method: 'GET' } },
+  ...exchange,
+})
+
+const aMeetingOnSunday = anExchange('0190a1c0-0000-7000-8000-000000000020', {
+  channel: 'meeting',
+  occurredAt: '2026-11-29T17:45:00+00:00',
+  status: 'planned',
+  durationInMinutes: 60,
+})
+
+const noteLink = { href: `/api/contacts/${NICOLAS}/exchanges`, method: 'POST' }
+
+/** The past exchanges, in a timeline that offers to note one. */
+const thePast = (...items: Exchange[]): Timeline => ({
+  items,
+  _links: { self: timelineLink, noteExchange: noteLink },
+})
+const toCome = (...items: Exchange[]): Timeline => ({ items, _links: { self: upcomingLink } })
+
+async function renderAtAGlance(past: Timeline, upcoming: Timeline) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+  })
+  queryClient.setQueryData(timelineQuery(NICOLAS).queryKey, { pages: [past], pageParams: [undefined] })
+  queryClient.setQueryData(upcomingQuery(NICOLAS).queryKey, { pages: [upcoming], pageParams: [undefined] })
+  await renderInARouter(
+    <QueryClientProvider client={queryClient}>
+      <ExchangesAtAGlance contactId={NICOLAS} name="Nicolas Bonnet" />
+    </QueryClientProvider>,
+  )
+}
+
+describe("a contact's exchanges at a glance", () => {
+  it('shows the next exchange planned with them, at its moment', async () => {
+    await renderAtAGlance(thePast(), toCome(aMeetingOnSunday))
+
+    const next = await screen.findByRole('region', { name: 'Prochain échange' })
+    expect(within(next).getByText('dim. 29 nov. · 17h45')).toBeInTheDocument()
+    expect(within(next).getByText('Rendez-vous, À venir')).toBeInTheDocument()
+    expect(screen.queryByText('Aucun échange n’est encore noté.')).not.toBeInTheDocument()
+  })
+
+  it('shows their last three exchanges, the most recent first, at their moments', async () => {
+    const exchangeOn = (id: string, occurredAt: string) =>
+      anExchange(`0190a1c0-0000-7000-8000-00000000003${id}`, { occurredAt })
+
+    await renderAtAGlance(
+      thePast(
+        exchangeOn('1', '2026-11-16T14:00:00+00:00'),
+        exchangeOn('2', '2026-11-10T14:21:00+00:00'),
+        exchangeOn('3', '2026-10-02T09:00:00+00:00'),
+        exchangeOn('4', '2026-09-01T09:00:00+00:00'),
+      ),
+      toCome(),
+    )
+
+    const last = await screen.findByRole('region', { name: 'Derniers échanges' })
+    expect(
+      within(last)
+        .getAllByRole('time')
+        .map((moment) => moment.textContent),
+    ).toEqual(['lun. 16 nov. · 14h00', 'mar. 10 nov. · 14h21', 'ven. 2 oct. · 9h00'])
+    expect(screen.queryByRole('region', { name: 'Prochain échange' })).not.toBeInTheDocument()
+  })
+
+  it('says that no exchange is noted yet, and offers to note one with them', async () => {
+    await renderAtAGlance(thePast(), toCome())
+
+    expect(await screen.findByText('Aucun échange n’est encore noté.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Noter un échange' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(dialog).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Nicolas Bonnet.')
+  })
+
+  it('offers no exchange to note when their timeline does not offer it', async () => {
+    await renderAtAGlance({ ...thePast(), _links: { self: timelineLink } }, toCome())
+
+    expect(await screen.findByText('Aucun échange n’est encore noté.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
+  })
+})
