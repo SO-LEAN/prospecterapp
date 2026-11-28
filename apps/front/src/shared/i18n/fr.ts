@@ -239,8 +239,15 @@ export const fr = {
     },
     noResult: { title: 'Aucun résultat', description: 'Aucune organisation ne correspond à « {{query}} ».' },
     preview: { open: 'Voir la fiche' },
+    table: {
+      organization: 'Organisation',
+      locality: 'Localité',
+      flags: 'Signalements',
+      gestures: { title: 'Gestes', note: 'Noter', plan: 'Planifier', toDo: 'Action' },
+    },
     possibleDuplicates: {
       of: 'Doublon possible de',
+      flag: 'Doublon possible :',
       explanation: 'Elle ressemble, par son nom et sa ville, à :',
     },
     start: {
