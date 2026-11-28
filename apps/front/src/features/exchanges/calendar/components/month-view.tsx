@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next'
 import { formatFullDay, formatWeekday } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
@@ -9,8 +8,9 @@ import { toDosByDay } from '../to-dos'
 import { useGestures } from '../use-gestures'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
+import { TheWholeDay } from './the-whole-day'
 
-/** Beyond this many, a day in the month says how many more it holds, and opens on its own. */
+/** Beyond this many, a day in the month says how many more it holds, and lists them all on demand. */
 export const SHOWN_IN_A_DAY_OF_THE_MONTH = 3
 
 type Props = {
@@ -29,9 +29,9 @@ type Props = {
 }
 
 /**
- * A month's weeks. Each day shows its first to-dos and exchanges, and how many more it holds. The days of the
- * surrounding months are faded, and today is marked. An exchange that the API lets move can be dragged to another
- * day, at its own hour. So can a to-do.
+ * A month's weeks. Each day shows its first to-dos and exchanges, and a « +n » for the rest, which lists the whole
+ * day. The days of the surrounding months are faded, and today is marked. An exchange that the API lets move can be
+ * dragged to another day, at its own hour. So can a to-do.
  */
 export function MonthView({
   period,
@@ -45,7 +45,6 @@ export function MonthView({
   onOpen,
   onMove,
 }: Props) {
-  const { t } = useTranslation()
   const days = daysOf(period)
   const gestures = useGestures({ items, onMove })
   const exchangesOf = byDay(gestures.shown)
@@ -106,14 +105,16 @@ export function MonthView({
                 />
               ))}
               {hidden > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onOpenDay(day)}
-                  aria-label={t('calendar.moreOn', { count: hidden, day: formatFullDay(day) })}
-                  className="self-start rounded px-1.5 font-medium text-muted-foreground text-xs hover:bg-accent hover:text-foreground"
-                >
-                  {t('calendar.more', { count: hidden })}
-                </button>
+                <TheWholeDay
+                  day={day}
+                  more={hidden}
+                  toDos={toDosOf.get(dayOf(day)) ?? []}
+                  items={ofTheDay}
+                  late={late}
+                  now={now}
+                  onOpen={onOpen}
+                  onOpenDay={onOpenDay}
+                />
               )}
             </li>
           )

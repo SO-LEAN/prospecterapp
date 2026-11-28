@@ -491,6 +491,32 @@ describe('an exchange opened from the calendar', () => {
   })
 })
 
+describe('an exchange listed under « +n » in the month', () => {
+  it('opens from the list, which closes', async () => {
+    const visio = aVideoCall(new Date(2026, 10, 17, 16, 0))
+    const another = (hour: number) => {
+      const id = `0190a1c0-0000-7000-8000-00000000000${hour % 10}`
+      return aVideoCall(new Date(2026, 10, 17, hour, 0), {
+        id,
+        _links: { self: { href: `/api/exchanges/${id}`, method: 'GET' } },
+      })
+    }
+    theApiAnswers({ [`GET ${self.href}`]: () => ({ body: theDetail(visio) }) })
+    await showTheCalendar('month', aCalendarOf([another(9), another(10), another(11), visio]))
+
+    await userEvent.click(screen.getByRole('button', { name: /1 de plus/ }))
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'Mardi 17 novembre 2026' })).getByRole('button', {
+        name: /16h00, Visio/,
+      }),
+    )
+
+    const dialog = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(dialog).findByText('Démonstration')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Mardi 17 novembre 2026' })).not.toBeInTheDocument()
+  })
+})
+
 describe('an exchange opened from the calendar, with no contact to show', () => {
   it('leads an exchange with an organization to its card, without a contact', async () => {
     const meeting = {
