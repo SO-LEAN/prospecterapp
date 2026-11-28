@@ -86,7 +86,7 @@ class TagsApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(['#PHP'], array_column(self::recordsAt($tagged, 'tags'), 'name'));
-        $this->assertSame([['name' => '#ESN', 'from' => [$organization]]], $tagged['inherited']);
+        $this->assertSame([['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], $tagged['inherited']);
         $this->assertSame(['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], $tagged['automatic']);
         $this->assertSame($tagged, $this->requestJson('GET', '/api/contacts/'.$ada.'/tags'));
 
@@ -94,7 +94,7 @@ class TagsApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame([], $takenOff['tags']);
-        $this->assertSame([['name' => '#ESN', 'from' => [$organization]], ['name' => '#PHP', 'from' => [$organization]]], $takenOff['inherited']);
+        $this->assertSame([['name' => '#ESN', 'from' => [$organization], 'geographic' => false], ['name' => '#PHP', 'from' => [$organization], 'geographic' => false]], $takenOff['inherited']);
     }
 
     public function testAnOrganizationCarriesTheTagsOfWhereItIsAndItsContactsInheritThem(): void
@@ -104,8 +104,27 @@ class TagsApiTest extends ApiTestCase
         $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');
 
         $this->assertSame(['#STRASBOURG', '#67', '#GRAND_EST'], $this->requestJson('GET', '/api/organizations/'.$organization.'/tags')['automatic']);
-        $this->assertContains(['name' => '#STRASBOURG', 'from' => [$organization]], self::arrayAt($this->requestJson('GET', '/api/contacts/'.$ada.'/tags'), 'inherited'));
+        $this->assertContains(['name' => '#STRASBOURG', 'from' => [$organization], 'geographic' => true], self::arrayAt($this->requestJson('GET', '/api/contacts/'.$ada.'/tags'), 'inherited'));
         $this->assertSame(['#67', '#GRAND_EST', '#STRASBOURG'], array_values(array_intersect(Typed::strings(self::valueAt($this->requestJson('GET', '/api/tags'), 'automatic')), ['#67', '#GRAND_EST', '#STRASBOURG'])));
+    }
+
+    public function testTheListOfTheContactsTellsTheTagsOfWhereTheirOrganizationIs(): void
+    {
+        $organization = $this->anOrganizationTheGeocoderPlacesIn(self::ILLKIRCH, ['street' => '12 rue de la Haye', 'postalCode' => '67400', 'city' => 'Illkirch-Graffenstaden', 'country' => 'FR']);
+        $ada = $this->aContactOf($organization, 'Ada', 'Lovelace');
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#ESN']]);
+
+        $list = $this->requestJson('GET', '/api/contacts?q=Lovelace');
+
+        $this->assertSame(
+            [
+                ['name' => '#67', 'from' => [$organization], 'geographic' => true],
+                ['name' => '#ESN', 'from' => [$organization], 'geographic' => false],
+                ['name' => '#GRAND_EST', 'from' => [$organization], 'geographic' => true],
+                ['name' => '#STRASBOURG', 'from' => [$organization], 'geographic' => true],
+            ],
+            self::valueAt(array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada) ?? [], 'tags', 'inherited'),
+        );
     }
 
     public function testAnAddressAbroadGivesNoGeographicTag(): void
@@ -126,7 +145,7 @@ class TagsApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(
-            ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization]]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS']],
+            ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS']],
             array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada)['tags'] ?? null,
         );
     }
@@ -239,7 +258,7 @@ class TagsApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(200);
         $this->requestJson('GET', '/api/tags');
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame([['name' => '#ESN', 'from' => [$organization]]], $this->requestJson('GET', '/api/contacts/'.$ada.'/tags')['inherited']);
+        $this->assertSame([['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], $this->requestJson('GET', '/api/contacts/'.$ada.'/tags')['inherited']);
         $this->assertResponseStatusCodeSame(200);
     }
 

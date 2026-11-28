@@ -39,7 +39,7 @@ final readonly class TagsOfContacts
     {
         return new TagsOfContactResource(
             $contact->own,
-            array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from), $contact->inherited),
+            array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from, $tag->geographic), $contact->inherited),
             $contact->automatic,
         );
     }
