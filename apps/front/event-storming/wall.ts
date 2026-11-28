@@ -502,7 +502,7 @@ class WallUnderConstruction {
     this.out(sticky.id, 'policy')
       .filter((heard) => this.sticky(heard.to).context !== this.model.context)
       .forEach((heard, index) => {
-        if (this.isACopy(event)) {
+        if (this.isACopy(event, sticky)) {
           event.jumps.push(away(foreignOf(this.sticky(heard.to)), 'Heard by'))
           return
         }
@@ -521,8 +521,8 @@ class WallUnderConstruction {
   }
 
   /** Whether an event stands on the wall before this post-it: an aggregate may record it in several steps. */
-  private isACopy(event: Note): boolean {
-    return event.sticky !== null && this.firstOf.get(event.sticky.id) !== event
+  private isACopy(event: Note, sticky: Sticky): boolean {
+    return this.firstOf.get(sticky.id) !== event
   }
 
   /** A policy of this context that only sends one command is drawn in line before it. */
