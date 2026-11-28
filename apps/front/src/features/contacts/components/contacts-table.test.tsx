@@ -55,7 +55,10 @@ describe('the contacts as a table', () => {
     )
     expect(within(contact as HTMLElement).getByRole('img', { name: 'Monsieur' })).toBeInTheDocument()
     expect(contact).toHaveTextContent('Engineering Manager')
-    expect(within(organization as HTMLElement).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+    const organizations = within(organization as HTMLElement).getByRole('list', {
+      name: 'Organisations de Nicolas Bonnet',
+    })
+    expect(within(organizations).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
       'href',
       `/organizations/${SAFRAN}`,
     )

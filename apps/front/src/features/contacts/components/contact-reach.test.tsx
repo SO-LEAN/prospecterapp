@@ -16,19 +16,17 @@ describe('how to reach a listed contact', () => {
   it('calls their phone through its tel: link', () => {
     render(<ContactReach contact={nicolas({ phoneNumber: '+33 6 12 00 00 00', links: [] })} />)
 
-    expect(screen.getByRole('link', { name: 'Appeler Nicolas Bonnet' })).toHaveAttribute(
-      'href',
-      'tel:+33612000000',
-    )
+    const call = screen.getByRole('link', { name: 'Appeler Nicolas Bonnet' })
+    expect(call).toHaveAttribute('href', 'tel:+33612000000')
+    expect(call).not.toHaveAttribute('target')
   })
 
   it('writes to their e-mail through its mailto: link', () => {
     render(<ContactReach contact={nicolas({ email: 'n.bonnet@safran.test', links: [] })} />)
 
-    expect(screen.getByRole('link', { name: 'Écrire à Nicolas Bonnet' })).toHaveAttribute(
-      'href',
-      'mailto:n.bonnet@safran.test',
-    )
+    const write = screen.getByRole('link', { name: 'Écrire à Nicolas Bonnet' })
+    expect(write).toHaveAttribute('href', 'mailto:n.bonnet@safran.test')
+    expect(write).not.toHaveAttribute('target')
   })
 
   it('opens their LinkedIn profile in a new tab', () => {
@@ -80,6 +78,6 @@ describe('how to reach a listed contact', () => {
       />,
     )
 
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   })
 })
