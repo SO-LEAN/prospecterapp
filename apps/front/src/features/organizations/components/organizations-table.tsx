@@ -2,11 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { CopyCheck } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type Ref, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { countryName } from '@/shared/lib/countries'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
+import { localityOf } from '../locality'
 import type { OrganizationSummary } from '../queries'
 import { OrganizationAvatar } from './organization-avatar'
 
@@ -202,10 +202,4 @@ function PossibleDuplicateFlag({
 /** It has an address, but the geocoder found no place for it. */
 function isUnlocated(organization: OrganizationSummary) {
   return localityOf(organization) !== '' && !organization.location
-}
-
-/** Its postal code and city, then its country: « 75015 Paris, France ». */
-function localityOf(organization: OrganizationSummary) {
-  const place = [organization.postalCode, organization.city].filter(Boolean).join(' ')
-  return [place, countryName(organization.country)].filter(Boolean).join(', ')
 }
