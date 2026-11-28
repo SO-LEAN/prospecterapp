@@ -859,6 +859,7 @@ export const fr = {
       today: '{{processed}} / {{cap}} aujourd’hui',
     },
     by: 'par {{name}}',
+    promise: 'par {{name}} · vous contactez vous-même chaque personne, rien n’est envoyé par Prospecter',
     new: { title: 'Nouvelle campagne', submit: 'Préparer la campagne' },
     prepared: 'Campagne préparée',
     discarded: 'Campagne supprimée',

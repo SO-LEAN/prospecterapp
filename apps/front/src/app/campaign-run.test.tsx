@@ -222,6 +222,21 @@ describe('a started campaign', () => {
     expect(await screen.findByText('1 à traiter')).toBeInTheDocument()
   })
 
+  it('reminds under its title, with its channel and its author, that Prospecter sends nothing', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const header = (await screen.findByRole('heading', { level: 1, name: 'Appels ESN' })).closest(
+      'header',
+    ) as HTMLElement
+    expect(within(header).getByText('Appel')).toBeInTheDocument()
+    expect(
+      within(header).getByText(
+        'par Alan Turing · vous contactez vous-même chaque personne, rien n’est envoyé par Prospecter',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('offers the exchange noted for a recipient processed, the others none', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
