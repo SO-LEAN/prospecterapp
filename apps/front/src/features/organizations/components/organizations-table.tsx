@@ -21,7 +21,7 @@ const MOVES: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }
 /** The keys of the gestures on the active row. */
 const GESTURES: Record<string, RowGesture> = { l: 'note', p: 'plan', a: 'toDo' }
 
-/** A letter whatever its case, with Shift or Caps Lock; any other key as named. */
+/** Lowercases a letter typed with Shift or Caps Lock. Any other key keeps its name. */
 const keyOf = (event: KeyboardEvent) => (event.key.length === 1 ? event.key.toLowerCase() : event.key)
 
 type Props = { organizations: OrganizationSummary[]; onGesture: OnGesture }
