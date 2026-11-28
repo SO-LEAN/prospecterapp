@@ -136,15 +136,20 @@ function aContactToAttach(): ExchangesToProcess['contactsToAttach'][number] {
   }
 }
 
-/** A to-do of mine for Ada Lovelace, to tick off, `daysOverdue` days after its day. */
-function aToDoToProcess(text: string, dueOn: string, daysOverdue: number): ToDoToProcess {
+/** A to-do of mine for Ada Lovelace, to tick off, `daysOverdue` days after its day, at `dueAt` when given. */
+function aToDoToProcess(
+  text: string,
+  dueOn: string,
+  daysOverdue: number,
+  dueAt: string | null = null,
+): ToDoToProcess {
   const id = nextId()
   return {
     toDo: {
       id,
       text,
       dueOn,
-      dueAt: null,
+      dueAt,
       doneAt: null,
       heldBy: { name: { firstName: 'Grace', lastName: 'Hopper' } },
       contact: { id: ADA, name: { firstName: 'Ada', lastName: 'Lovelace' } },
@@ -170,9 +175,13 @@ function aQueryClientWith(
   return queryClient
 }
 
-async function showTheCard(items: ExchangeToProcess[], toDos: ToDoToProcess[] = []) {
+async function showTheCard(
+  items: ExchangeToProcess[],
+  toDos: ToDoToProcess[] = [],
+  contactsToAttach: ExchangesToProcess['contactsToAttach'] = [],
+) {
   await renderInARouter(
-    <QueryClientProvider client={aQueryClientWith(items, toDos)}>
+    <QueryClientProvider client={aQueryClientWith(items, toDos, contactsToAttach)}>
       <Suspense>
         <ExchangesToProcessCard
           contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>}
@@ -181,6 +190,7 @@ async function showTheCard(items: ExchangeToProcess[], toDos: ToDoToProcess[] = 
               {`${toDo.text}, en retard de ${daysOverdue}`}
             </button>
           )}
+          contactToAttachLine={(contact) => <p>{`${contact.name.firstName} à rattacher`}</p>}
         />
       </Suspense>
       <Toaster />
@@ -331,23 +341,72 @@ describe('the exchanges to process on the dashboard', () => {
   })
 })
 
-describe('my to-dos to process', () => {
-  it('are listed, the most overdue first, each by the line the page gives it, told since when it waits', async () => {
+describe('the queue of what is to process', () => {
+  it('lists everything in one queue: the late ones first, the oldest first, then today by hour, then the contacts', async () => {
     await showTheCard(
-      [],
+      [ended('call', new Date(2026, 10, 12, 14, 30))],
       [
-        aToDoToProcess('Relancer', '2026-11-10', 3),
-        aToDoToProcess('Envoyer mon CV', '2026-11-12', 1),
-        aToDoToProcess('Préparer la proposition', '2026-11-13', 0),
+        aToDoToProcess('Envoyer mon CV', '2026-11-13', 0, '11:00'),
+        aToDoToProcess('Relancer', '2026-11-09', 4),
       ],
+      [aContactToAttach()],
     )
 
-    const toDos = within(screen.getByRole('region', { name: 'Actions à faire' })).getAllByRole('listitem')
-    expect(toDos.map((toDo) => toDo.textContent)).toEqual([
-      'Relancer, en retard de 3',
-      'Envoyer mon CV, en retard de 1',
-      'Préparer la proposition, en retard de 0',
+    const lines = within(screen.getByRole('list', { name: 'À traiter' })).getAllByRole('listitem')
+    expect(lines.map((line) => line.textContent)).toEqual([
+      'Relancer, en retard de 4',
+      expect.stringMatching(/jeu\. 12 nov\. · 14h30.*Appel.*Ada Lovelace/),
+      'Envoyer mon CV, en retard de 0',
+      'Grace à rattacher',
     ])
+  })
+
+  it('counts what is to process beside its title', async () => {
+    await showTheCard(
+      [ended('call', new Date(2026, 10, 12, 14, 30))],
+      [aToDoToProcess('Relancer', '2026-11-09', 4)],
+      [aContactToAttach()],
+    )
+
+    const title = theCard().querySelector('[data-slot="card-title"]') as HTMLElement
+    expect(within(title).getByText('3')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(title).getByText('3 éléments à traiter')).toHaveClass('sr-only')
+  })
+
+  it('counts one less at once when a line leaves', async () => {
+    const user = letTimeRun()
+    await showTheCard(
+      [ended('call', new Date(2026, 10, 12, 14, 30))],
+      [aToDoToProcess('Relancer', '2026-11-09', 4)],
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Manqué' }))
+
+    expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
+  })
+
+  it('takes a call away and counts one less once it is marked done from its report', async () => {
+    const call = ended('call', new Date(2026, 10, 12, 14, 30))
+    const other = ended('videoCall', new Date(2026, 10, 13, 9, 0))
+    theApiAnswers(
+      {
+        [`/api/exchanges/${call.exchange.id}`]: theDetail(call),
+        [`/api/exchanges/${call.exchange.id}/done`]: theDetail(call),
+      },
+      [other],
+    )
+    await showTheCard([call, other])
+
+    await userEvent.click(within(theCard()).getAllByRole('button', { name: 'Fait' })[0] as HTMLElement)
+    await userEvent.click(
+      await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Enregistrer' }),
+    )
+    await within(screen.getByRole('dialog')).findByText(/Planifier la suite avec ce même interlocuteur/)
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(within(theCard()).getAllByRole('listitem')).toHaveLength(1))
+    expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
+    expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/done`])
   })
 })
 
@@ -364,18 +423,10 @@ describe('the count of the exchanges to process in the menu', () => {
     await renderInARouter(
       <QueryClientProvider client={aQueryClientWith([], [], [aContactToAttach()])}>
         <ToProcessCount />
-        <Suspense>
-          <ExchangesToProcessCard
-            contactSummary={() => null}
-            toDoLine={() => null}
-            contactsToAttach={(contacts) => <p>{`${contacts.length} contact à rattacher`}</p>}
-          />
-        </Suspense>
       </QueryClientProvider>,
     )
 
     expect(screen.getByText('1 élément à traiter')).toHaveClass('sr-only')
-    expect(screen.getByText('1 contact à rattacher')).toBeInTheDocument()
   })
 
   it('tells how many are left to process', async () => {

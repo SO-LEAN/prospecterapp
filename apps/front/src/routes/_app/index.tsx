@@ -77,15 +77,7 @@ function Dashboard() {
           toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
             <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
           )}
-          contactsToAttach={(contacts) => (
-            <ul className="mt-3 space-y-2">
-              {contacts.map((contact) => (
-                <li key={contact.id}>
-                  <ContactToAttachLine contact={contact} />
-                </li>
-              ))}
-            </ul>
-          )}
+          contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
         />
       </Suspense>
 
