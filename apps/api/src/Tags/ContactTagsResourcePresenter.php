@@ -38,7 +38,7 @@ final class ContactTagsResourcePresenter implements ConsultContactTagsOutput
 
         $this->resource = new ContactTagsResource(
             array_map(fn (string $name): TagResource => new TagResource($name, new TagLinksResource($this->links->to('api_contacts_take_off_tag', [...$id, 'tag' => ltrim($name, self::MARK)]))), $contact->own),
-            array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from), $contact->inherited),
+            array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from, $tag->geographic), $contact->inherited),
             $contact->automatic,
             new TagsLinksResource($this->links->to('api_contacts_tags', $id), $this->links->to('api_contacts_tag', $id)),
         );

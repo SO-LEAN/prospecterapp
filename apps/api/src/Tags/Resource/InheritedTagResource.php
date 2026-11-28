@@ -16,6 +16,8 @@ final readonly class InheritedTagResource
         public string $name,
         #[OA\Property(description: 'The organizations it comes from, sorted by id', items: new OA\Items(type: 'string', format: 'uuid'))]
         public array $from,
+        #[OA\Property(description: 'Set by where those organizations are: their big city, department or region')]
+        public bool $geographic,
     ) {
     }
 }

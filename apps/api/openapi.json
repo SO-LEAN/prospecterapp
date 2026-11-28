@@ -10720,7 +10720,8 @@
             "InheritedTagResource": {
                 "required": [
                     "name",
-                    "from"
+                    "from",
+                    "geographic"
                 ],
                 "properties": {
                     "name": {
@@ -10735,6 +10736,10 @@
                             "type": "string",
                             "format": "uuid"
                         }
+                    },
+                    "geographic": {
+                        "description": "Set by where those organizations are: their big city, department or region",
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
