@@ -2,10 +2,13 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Plus, Search, SearchX, UsersRound } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { ContactPreview } from '@/features/contacts/components/contact-preview'
 import { ContactsTable } from '@/features/contacts/components/contacts-table'
-import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
+import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
+import { ExchangesAtAGlance } from '@/features/exchanges/components/exchanges-at-a-glance'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { suggestedTagsQuery } from '@/features/tags/queries'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
@@ -29,7 +32,7 @@ const searchSchema = z.object({
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
- * a contact.
+ * a contact. A row opens its contact's preview beside the list, with their exchanges.
  */
 export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
@@ -54,6 +57,8 @@ function Contacts() {
   const list = useContactList(search.q, search.tags)
   const automaticTags = useQuery(suggestedTagsQuery()).data?.automatic ?? []
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
+  const [previewedId, setPreviewed] = useState<string | null>(null)
+  const previewed = list.items.find((contact) => contact.id === previewedId)
 
   return (
     <div className="space-y-6">
@@ -102,8 +107,21 @@ function Contacts() {
       {list.loaded && list.items.length === 0 ? (
         <NoContact query={search.q} tagged={chosen.length > 0} />
       ) : (
-        <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
-          <ContactsTable contacts={list.items} automaticTags={automaticTags} />
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
+            <ContactsTable
+              contacts={list.items}
+              automaticTags={automaticTags}
+              preview={{
+                previewed: previewed?.id ?? null,
+                onPreview: (contact) => setPreviewed(contact.id),
+                onOpen: (contact) =>
+                  navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
+                onClose: () => setPreviewed(null),
+              }}
+            />
+          </div>
+          {previewed && <PreviewBeside contact={previewed} onClose={() => setPreviewed(null)} />}
         </div>
       )}
 
@@ -118,6 +136,26 @@ function Contacts() {
           </Button>
         </div>
       )}
+    </div>
+  )
+}
+
+/**
+ * A contact's preview beside the list. The list keeps its search. The preview reads the contact's exchanges once it
+ * opens. On a narrow screen, it floats over the bottom of the list.
+ */
+function PreviewBeside({ contact, onClose }: { contact: ContactInList; onClose: () => void }) {
+  const { t } = useTranslation()
+
+  return (
+    <div className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-card max-lg:shadow-lift lg:sticky lg:top-17">
+      <ContactPreview
+        contact={contact}
+        exchanges={
+          <ExchangesAtAGlance contactId={contact.id} name={fullNameOf(contact) || t('contacts.unnamed')} />
+        }
+        onClose={onClose}
+      />
     </div>
   )
 }
