@@ -15,7 +15,6 @@ import { orNull, text } from '@/shared/forms/text'
 import { i18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
@@ -32,6 +31,7 @@ import { meansOf, openingOf } from '../reach'
 import { CampaignEnded } from './campaign-ended'
 import { CampaignSummary } from './campaign-summary'
 import { OpenTheExchange } from './open-the-exchange'
+import { RecipientStatusMark } from './recipient-status-mark'
 
 type Contact = NonNullable<Recipient['contact']>
 type Handled = 'processed' | 'dismissed'
@@ -96,10 +96,13 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-baseline justify-between gap-2">
           <CardTitle>
             <h2>{t('campaigns.recipients.title')}</h2>
           </CardTitle>
+          <p className="text-muted-foreground text-sm tabular-nums">
+            {t('campaigns.recipients.toHandle', { count: toHandle.length })}
+          </p>
         </CardHeader>
         <CardContent>
           <ul aria-label={t('campaigns.recipients.title')} className="divide-y">
@@ -153,10 +156,7 @@ function RecipientLine({
 }) {
   const { t } = useTranslation()
   const { contact } = recipient
-  const statusLabel =
-    recipient.missed && status === 'processed'
-      ? t('campaigns.recipients.missed')
-      : t(`campaigns.recipients.status.${status}`)
+  const mark = <RecipientStatusMark status={status} missed={recipient.missed} />
 
   if (!contact) {
     return (
@@ -164,7 +164,7 @@ function RecipientLine({
         <span className="flex-1 px-2 py-2 text-muted-foreground text-sm italic">
           {t('campaigns.recipients.erased')}
         </span>
-        <Badge variant="outline">{statusLabel}</Badge>
+        {mark}
       </li>
     )
   }
@@ -195,7 +195,7 @@ function RecipientLine({
       ) : (
         <span className="flex min-w-0 flex-1 flex-col items-start px-2 py-2 text-sm">{who}</span>
       )}
-      <Badge variant={status === 'pending' ? 'default' : 'secondary'}>{statusLabel}</Badge>
+      {mark}
       <OpenTheExchange exchange={recipient._links.exchange} name={fullNameOf(contact)} />
     </li>
   )
