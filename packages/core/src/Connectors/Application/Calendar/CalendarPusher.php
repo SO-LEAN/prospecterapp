@@ -54,21 +54,21 @@ final readonly class CalendarPusher
      * Reads the exchange again as it is now, whatever the order its changes arrive in (ADR 0127). A planned exchange is
      * pushed. A cancelled or erased exchange is withdrawn. A done or missed exchange stays as it was.
      */
-    public function follow(ExchangeId $id, AccountId $accountId, \DateTimeImmutable $at): void
+    public function follow(ExchangeId $id, AccountId $accountId, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $exchange = $this->exchanges->find($accountId, $id);
 
         if (null !== $exchange && $exchange->belongsInTheCalendar()) {
-            $this->push($exchange, $at);
+            $this->push($exchange, $by, $at);
         } elseif (null === $exchange || $exchange->isCalledOff()) {
-            $this->withdraw($id, $accountId, $exchange?->holder, $at);
+            $this->withdraw($id, $accountId, $exchange?->holder, $by, $at);
         }
     }
 
     /**
      * The event names its contact as the holder reads them. It names nobody once the contact is forgotten.
      */
-    public function push(HeldExchange $exchange, \DateTimeImmutable $at): void
+    public function push(HeldExchange $exchange, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $connection = $this->connections->find($exchange->holder, self::PROVIDER);
         $client = $this->clients->find($exchange->accountId, self::PROVIDER);
@@ -79,9 +79,9 @@ final readonly class CalendarPusher
         $entry = $this->entries->find($exchange->id);
         try {
             $this->putInto($connection, $exchange, $entry, $client->credentials(), $at);
-            $this->keepThePushOf($exchange, $entry, $connection, $at);
+            $this->keepThePushOf($exchange, $entry, $connection, $by, $at);
         } catch (CalendarRefusedThePush) {
-            $this->keepTheRefusal($entry ?? CalendarEntry::of($exchange, self::PROVIDER, $at), $at);
+            $this->keepTheRefusal($entry ?? CalendarEntry::of($exchange, self::PROVIDER, $by, $at), $by, $at);
         }
 
         $this->connections->replace($connection);
@@ -126,29 +126,35 @@ final readonly class CalendarPusher
      * The entry is synced once the push reached the calendar. A connection to reconnect reached nothing. Then an
      * exchange already pushed waits for its change to be pushed.
      */
-    private function keepThePushOf(HeldExchange $exchange, ?CalendarEntry $entry, Connection $connection, \DateTimeImmutable $at): void
+    private function keepThePushOf(HeldExchange $exchange, ?CalendarEntry $entry, Connection $connection, ?MemberId $by, \DateTimeImmutable $at): void
     {
         if ($connection->isConnected()) {
-            $entry ??= CalendarEntry::of($exchange, self::PROVIDER, $at);
-            $entry->pushed($exchange, $at);
-            $this->entries->save($entry);
+            $entry ??= CalendarEntry::of($exchange, self::PROVIDER, $by, $at);
+            $entry->pushed($exchange, $by, $at);
+            $this->keep($entry);
         } elseif (null !== $entry) {
-            $entry->awaits($at);
-            $this->entries->save($entry);
+            $entry->awaits($by, $at);
+            $this->keep($entry);
         }
     }
 
-    private function keepTheRefusal(CalendarEntry $entry, \DateTimeImmutable $at): void
+    private function keepTheRefusal(CalendarEntry $entry, ?MemberId $by, \DateTimeImmutable $at): void
     {
-        $entry->refused(self::REFUSED, $at);
+        $entry->refused(self::REFUSED, $by, $at);
+        $this->keep($entry);
+    }
+
+    private function keep(CalendarEntry $entry): void
+    {
         $this->entries->save($entry);
+        $this->publishWhatHappenedTo($entry);
     }
 
     /**
      * Withdraws an erased exchange from the calendar it was pushed into. Prospecting may no longer know its holder, so
      * the entry names the holder. The entry is forgotten, unless the provider refused the withdrawal.
      */
-    public function withdraw(ExchangeId $id, AccountId $accountId, ?MemberId $holder, \DateTimeImmutable $at): void
+    public function withdraw(ExchangeId $id, AccountId $accountId, ?MemberId $holder, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $entry = $this->entries->find($id);
         $member = $holder ?? $entry?->member();
@@ -159,27 +165,27 @@ final readonly class CalendarPusher
         $connection = $this->connections->find($member, self::PROVIDER);
         $client = $this->clients->find($accountId, self::PROVIDER);
         if (null === $connection || null === $client) {
-            $this->forget($entry);
+            $this->forget($entry, $by, $at);
 
             return;
         }
 
-        $this->withdrawFrom($connection, $id, $client->credentials(), $entry, $at);
+        $this->withdrawFrom($connection, $id, $client->credentials(), $entry, $by, $at);
         $this->connections->replace($connection);
         $this->publishWhatHappenedTo($connection);
     }
 
-    private function withdrawFrom(Connection $connection, ExchangeId $id, ClientCredentials $client, ?CalendarEntry $entry, \DateTimeImmutable $at): void
+    private function withdrawFrom(Connection $connection, ExchangeId $id, ClientCredentials $client, ?CalendarEntry $entry, ?MemberId $by, \DateTimeImmutable $at): void
     {
         try {
             $this->takeOut($connection, $id, $client, $entry, $at);
-            $this->forget($entry);
+            $this->forget($entry, $by, $at);
         } catch (CalendarRefusedThePush $refusal) {
             if (null === $entry) {
                 throw $refusal;
             }
 
-            $this->keepTheRefusal($entry, $at);
+            $this->keepTheRefusal($entry, $by, $at);
         }
     }
 
@@ -195,10 +201,12 @@ final readonly class CalendarPusher
         }
     }
 
-    private function forget(?CalendarEntry $entry): void
+    private function forget(?CalendarEntry $entry, ?MemberId $by, \DateTimeImmutable $at): void
     {
         if (null !== $entry) {
+            $entry->forget($by, $at);
             $this->entries->remove($entry);
+            $this->publishWhatHappenedTo($entry);
         }
     }
 }

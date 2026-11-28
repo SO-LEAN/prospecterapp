@@ -29,7 +29,7 @@ final readonly class RetryFailedPushesHandler implements CommandHandler
         $failed = array_filter($this->entries->ofMember($me->id), static fn (CalendarEntry $entry): bool => $entry->hasFailed());
 
         foreach ($failed as $entry) {
-            $this->pusher->follow($entry->exchange(), $me->accountId, $command->executedAt);
+            $this->pusher->follow($entry->exchange(), $me->accountId, $me->id, $command->executedAt);
         }
     }
 }

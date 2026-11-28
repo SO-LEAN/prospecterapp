@@ -264,8 +264,8 @@ class GoogleSyncApiTest extends ApiTestCase
     private function anEntryOfMinePushedOn(string $moment): void
     {
         $exchange = new HeldExchange(new ConnectorsExchangeId(self::newIdentity()), $this->accountOfTheFixtures(), new MemberId($this->memberIdOf('prospector-user')), ConnectorsExchangeStatus::Done, ConnectorsChannel::Call, new \DateTimeImmutable($moment), 30, null, null, new ConnectorsOrganizationId(self::newIdentity()), 'Globex');
-        $entry = CalendarEntry::of($exchange, Provider::Google, new \DateTimeImmutable($moment));
-        $entry->pushed($exchange, new \DateTimeImmutable($moment));
+        $entry = CalendarEntry::of($exchange, Provider::Google, null, new \DateTimeImmutable($moment));
+        $entry->pushed($exchange, null, new \DateTimeImmutable($moment));
         self::service(CalendarEntryRepository::class)->save($entry);
     }
 

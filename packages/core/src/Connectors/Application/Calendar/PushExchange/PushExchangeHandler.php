@@ -22,6 +22,6 @@ final readonly class PushExchangeHandler implements CommandHandler
 
     public function __invoke(PushExchange $command): void
     {
-        $this->pusher->follow(new ExchangeId($command->exchangeId), new AccountId($command->accountId), $command->executedAt);
+        $this->pusher->follow(new ExchangeId($command->exchangeId), new AccountId($command->accountId), null, $command->executedAt);
     }
 }

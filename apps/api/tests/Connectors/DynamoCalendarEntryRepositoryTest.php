@@ -48,11 +48,13 @@ class DynamoCalendarEntryRepositoryTest extends ApiTestCase
     {
         $exchange = self::heldExchange(null);
         $entry = self::entryOf($exchange);
-        $entry->pushed($exchange, new \DateTimeImmutable('2026-10-15 09:00 UTC'));
+        $entry->pushed($exchange, null, new \DateTimeImmutable('2026-10-15 09:00 UTC'));
+        $entry->releaseEvents();
         $this->entries()->save($entry);
         $this->assertEquals($entry, $this->entries()->find($entry->exchange()));
 
-        $entry->refused('calendarRefusedThePush', new \DateTimeImmutable('2026-10-15 10:00 UTC'));
+        $entry->refused('calendarRefusedThePush', null, new \DateTimeImmutable('2026-10-15 10:00 UTC'));
+        $entry->releaseEvents();
         $this->entries()->save($entry);
 
         $this->assertEquals($entry, $this->entries()->find($entry->exchange()));
@@ -63,7 +65,7 @@ class DynamoCalendarEntryRepositoryTest extends ApiTestCase
     {
         $exchange = new HeldExchange(new ExchangeId(self::newIdentity()), new AccountId(self::newIdentity()), new MemberId(self::newIdentity()), ExchangeStatus::Planned, Channel::VideoCall, new \DateTimeImmutable('2026-10-20 14:00 UTC'), 15, null, new ContactId(self::newIdentity()), null, null, linkRequested: true, bookedByLink: true);
         $entry = self::entryOf($exchange);
-        $entry->pushed($exchange, new \DateTimeImmutable('2026-10-15 09:00 UTC'));
+        $entry->pushed($exchange, null, new \DateTimeImmutable('2026-10-15 09:00 UTC'));
 
         $this->entries()->save($entry);
 
@@ -72,7 +74,10 @@ class DynamoCalendarEntryRepositoryTest extends ApiTestCase
 
     private static function entryOf(HeldExchange $exchange): CalendarEntry
     {
-        return CalendarEntry::of($exchange, Provider::Google, new \DateTimeImmutable('2026-10-15 09:00 UTC'));
+        $entry = CalendarEntry::of($exchange, Provider::Google, null, new \DateTimeImmutable('2026-10-15 09:00 UTC'));
+        $entry->releaseEvents();
+
+        return $entry;
     }
 
     private static function heldExchange(?ContactId $contact): HeldExchange
