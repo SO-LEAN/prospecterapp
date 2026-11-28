@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { renderInARouter } from '@/test/render-in-a-router'
 import {
   type Exchange,
@@ -58,6 +59,14 @@ const theDetailOf = (exchange: Exchange): ExchangeDetail => ({
   _links: { ...exchange._links, interlocutor: timelineLink },
 })
 
+const AMADEUS = '0190a1c0-0000-7000-8000-00000000a001'
+const ACME = '0190a1c0-0000-7000-8000-00000000a002'
+const anOrganization = (id: string, name: string): OrganizationOfContact => ({
+  id,
+  name,
+  organization: { href: `/api/organizations/${id}`, method: 'GET' },
+})
+
 const upcomingLink = { href: `/api/contacts/${ADA}/upcoming-exchanges`, method: 'GET' }
 const nothingToCome: Timeline = { items: [], _links: { self: upcomingLink } }
 
@@ -66,12 +75,14 @@ async function renderTheSection(
   detail?: ExchangeDetail,
   upcoming = nothingToCome,
   mayCatchUpGmail = false,
+  organizations: OrganizationOfContact[] = [],
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
   queryClient.setQueryData(timelineQuery(ADA).queryKey, { pages: [timeline], pageParams: [undefined] })
   queryClient.setQueryData(upcomingQuery(ADA).queryKey, { pages: [upcoming], pageParams: [undefined] })
+  queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, { items: organizations })
   if (detail) {
     queryClient.setQueryData(exchangeQuery(detail.id).queryKey, detail)
   }
@@ -106,6 +117,23 @@ describe('ExchangesSection', () => {
     expect(linkedIn).toHaveTextContent('Intéressée par une mission en mars')
     expect(within(call as HTMLElement).getByText('Appel, Manqué')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Noter un échange' })).toBeInTheDocument()
+  })
+
+  it('names the organization of the contact an exchange is kept for, and no other of their organizations', async () => {
+    await renderTheSection(
+      {
+        items: [anExchange({ channel: 'call', organizationIds: [AMADEUS] })],
+        _links: { self: timelineLink },
+      },
+      undefined,
+      nothingToCome,
+      false,
+      [anOrganization(ACME, 'ACME'), anOrganization(AMADEUS, 'Amadeus SAS')],
+    )
+
+    const call = screen.getByRole('listitem')
+    expect(call).toHaveTextContent('Amadeus SAS')
+    expect(call).not.toHaveTextContent('ACME')
   })
 
   it('shows a Malt message by its own label and icon', async () => {

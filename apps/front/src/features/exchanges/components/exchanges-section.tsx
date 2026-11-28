@@ -1,8 +1,15 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { placeOf } from '@/shared/lib/address'
 import { attachTheFiles, useAttachFiles, useNoteExchange, usePlanExchange } from '../mutations'
 import type { Slot } from '../planning'
-import { meetingPlaceQuery, type PlannedExchangeInput, timelineQuery, upcomingQuery } from '../queries'
+import {
+  type Exchange,
+  meetingPlaceQuery,
+  type PlannedExchangeInput,
+  timelineQuery,
+  upcomingQuery,
+} from '../queries'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import { ExchangeForm } from './exchange-form'
@@ -18,6 +25,13 @@ type Props = {
   mayCatchUpGmail?: boolean
   className?: string
 }
+
+/**
+ * The contact's organization an exchange is kept for, as the other timelines name it. The contact is the card's
+ * subject: their line names only that organization. Once the contact has left it, the line names no organization.
+ */
+const organizationKeptFor = (exchange: Exchange, organizations: OrganizationOfContact[]) =>
+  organizations.find((organization) => exchange.organizationIds.includes(organization.id))?.name
 
 type ProposedProps = { contactId: string; contactName: string; open: boolean; onClose: () => void }
 
@@ -45,6 +59,7 @@ export function NoteTheExchangeWithTheContact({ contactId, contactName, open, on
 export function ExchangesSection({ contactId, contactName, mayCatchUpGmail = false, className }: Props) {
   const timeline = useInfiniteQuery(timelineQuery(contactId))
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))
+  const organizations = useQuery(organizationsOfContactQuery(contactId))
   const note = useNoteExchange()
   const plan = usePlanExchange()
   const attach = useAttachFiles()
@@ -67,6 +82,7 @@ export function ExchangesSection({ contactId, contactName, mayCatchUpGmail = fal
       renderItem={(exchange, open) => (
         <ExchangeLine
           exchange={exchange}
+          organization={organizationKeptFor(exchange, organizations.data?.items ?? [])}
           onOpen={() => open()}
           actions={<ExchangeActions exchange={exchange} onOpen={open} />}
         />

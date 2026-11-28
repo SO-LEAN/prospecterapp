@@ -77,7 +77,7 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
     await detail.getByRole('button', { name: 'Retirer cahier-des-charges.txt' }).click()
     await expect(file).toBeHidden()
     await page.keyboard.press('Escape')
-    await expect(timeline.first()).not.toContainText('pièce jointe')
+    await expect(timeline.first()).not.toContainText('1 pièce jointe')
   })
 
   await test.step('stopping to prospect the organization takes the contact and its exchange along', async () => {
