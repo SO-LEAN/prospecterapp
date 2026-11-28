@@ -878,6 +878,9 @@ export const fr = {
     },
     progress: '{{handled}} / {{targeted}}',
     progressLabel: '{{handled}} traités sur {{targeted}} ciblés',
+    progressBar: 'Progression de la campagne',
+    pace: 'Progression',
+    handledOrDismissed: 'traités ou écartés',
     dailyCap: {
       label: 'Plafond par jour',
       hint: 'Le plus de destinataires traités par jour : l’IA s’y arrête et vous demande si elle le dépasse.',
