@@ -219,6 +219,7 @@ function theApiAnswers(
       [`/api/campaigns/${CAMPAIGN}/recipients`]: kept,
       '/api/tagged-contacts': taggedContacts,
       '/api/contacts': { items: [aContact(ALAN, 'Alan', 'Turing')], _links: {} },
+      [`/api/contacts/${ADA}`]: aContact(ADA, 'Ada', 'Lovelace'),
       [`/api/campaigns/${CAMPAIGN}/messages/${ADA}`]: { subject: null, text: 'Bonjour Ada' },
       [`/api/campaigns/${CAMPAIGN}/messages/${GRACE}`]: { subject: null, text: 'Bonjour Grace' },
       [`/api/exchanges/${EXCHANGE}`]: theExchangeOfAda,

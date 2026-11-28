@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import { SquareArrowOutUpRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,12 +17,15 @@ type Props = { exchange: ExchangeDetail; contactSummary?: ContactSummaryOf }
 
 /**
  * Who the exchange is with, below it: the contact's summary and their last exchanges, when the page gives the summary,
- * then their card or the organization's. A forgotten contact has neither.
+ * then their card or the organization's. A forgotten contact has neither. Over that card, the page already shows them.
  */
 export function ExchangeInterlocutor({ exchange, contactSummary }: Props) {
   const { t } = useTranslation()
   const { interlocutor } = exchange
   const aContactToShow = interlocutor.kind === 'person' && interlocutor.presence !== 'forgotten'
+  const overTheirCard = useIsTheCardOf(interlocutor)
+
+  if (overTheirCard) return null
 
   return (
     <>
@@ -34,6 +37,18 @@ export function ExchangeInterlocutor({ exchange, contactSummary }: Props) {
       )}
       {exchange._links.interlocutor && <OpenTheCard interlocutor={interlocutor} />}
     </>
+  )
+}
+
+type TheInterlocutor = ExchangeDetail['interlocutor']
+
+function useIsTheCardOf(interlocutor: TheInterlocutor): boolean {
+  const matchRoute = useMatchRoute()
+
+  return Boolean(
+    interlocutor.kind === 'person'
+      ? matchRoute({ to: '/contacts/$contactId', params: { contactId: interlocutor.id } })
+      : matchRoute({ to: '/organizations/$organizationId', params: { organizationId: interlocutor.id } }),
   )
 }
 
@@ -58,7 +73,7 @@ function LastExchanges({ contactId }: { contactId: string }) {
   )
 }
 
-function OpenTheCard({ interlocutor }: { interlocutor: ExchangeDetail['interlocutor'] }) {
+function OpenTheCard({ interlocutor }: { interlocutor: TheInterlocutor }) {
   const { t } = useTranslation()
 
   return (

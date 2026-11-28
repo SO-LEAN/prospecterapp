@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatMoment, telUrl } from '@/shared/lib/format'
 import { memberName } from '@/shared/lib/member-name'
+import type { OPENED_ON } from '@/shared/lib/route-params'
 import { Button } from '@/shared/ui/button'
 import {
   Dialog,
@@ -91,7 +92,7 @@ type PanelProps = {
   contactSummary?: ContactSummaryOf
 }
 
-export type StartWith = 'report' | 'move'
+export type StartWith = (typeof OPENED_ON)[number]
 
 /** What the panel opens on, when the exchange offers it. */
 function offered(startWith: StartWith | undefined, { _links }: ExchangeDetail): StartWith | null {

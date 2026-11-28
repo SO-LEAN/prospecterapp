@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -198,7 +197,7 @@ describe('ExchangesSection', () => {
     expect(within(upcoming).getByRole('link', { name: 'Rejoindre' })).toHaveAttribute('href', meet)
   })
 
-  it('offers on its line the gestures a planned exchange links, and opens its detail on the report to mark it done', async () => {
+  it('offers on its line the gestures a planned exchange links', async () => {
     const id = '0190a1c0-0000-7000-8000-000000000020'
     const planned = anExchange({
       id,
@@ -225,11 +224,6 @@ describe('ExchangesSection', () => {
         .getAllByRole('button')
         .map((button) => button.textContent?.trim()),
     ).toEqual(['Appel, À venir', 'Fait', 'Manqué', 'Annulé', 'Déplacer'])
-    await userEvent.setup().click(within(line).getByRole('button', { name: 'Fait' }))
-
-    expect(
-      await within(await screen.findByRole('dialog', { name: 'Échange' })).findByText('Compte rendu'),
-    ).toBeInTheDocument()
   })
 
   it('shows how many files are joined to an exchange', async () => {
@@ -324,47 +318,5 @@ describe('ExchangesSection', () => {
     })
 
     expect(screen.getByRole('button', { name: 'Charger plus' })).toBeInTheDocument()
-  })
-
-  it('opens the whole exchange beside the card when a line is clicked', async () => {
-    const text = 'Intéressée par une mission en mars,\nà recontacter après le salon de novembre'
-    await renderTheSection(
-      { items: [anExchange({ text })], _links: { self: timelineLink } },
-      {
-        revision: 1,
-        id: EXCHANGE,
-        interlocutor: { kind: 'person', id: ADA, name: 'Ada Lovelace', presence: 'present' },
-        channel: 'sms',
-        direction: 'inbound',
-        canceller: null,
-        linkAwaited: false,
-        occurredAt: '2026-10-15T12:30:00+00:00',
-        status: 'done',
-        durationInMinutes: null,
-        text,
-        textFlagged: false,
-        textToRedact: false,
-        toRedact: false,
-        organizationIds: [],
-        noted: {
-          at: '2026-10-15T12:35:00+00:00',
-          by: { name: { firstName: 'Michel' }, email: 'michel@solean-it.io' },
-        },
-        corrected: null,
-        redacted: null,
-        attachments: [],
-        hiddenAttachments: 0,
-        bookedByLink: false,
-        createdByAnAI: false,
-        _links: { self: { href: `/api/exchanges/${EXCHANGE}`, method: 'GET' }, interlocutor: timelineLink },
-      },
-    )
-
-    await userEvent.setup().click(screen.getByRole('button', { name: /SMS, Reçu/ }))
-
-    const panel = await screen.findByRole('dialog', { name: 'Échange' })
-    expect(within(panel).getByText('Ada Lovelace')).toBeInTheDocument()
-    expect(within(panel).getByText(/à recontacter après le salon de novembre/)).toBeInTheDocument()
-    expect(within(panel).getByText(/^Noté le .* par Michel$/)).toBeInTheDocument()
   })
 })

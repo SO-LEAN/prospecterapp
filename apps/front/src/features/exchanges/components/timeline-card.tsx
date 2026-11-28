@@ -13,7 +13,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/dialog'
-import { ExchangeDetailSheet, type StartWith } from './exchange-detail'
+import type { StartWith } from './exchange-detail'
+import { useOpenTheExchange } from './opened-exchange'
 
 type Props<Item> = {
   timeline: UseInfiniteQueryResult
@@ -61,7 +62,7 @@ export function TimelineCard<Item>({
     }
   }
   const end = useWhenVisible<HTMLDivElement>(loadWhatFollows)
-  const [opened, setOpened] = useState<Opened | null>(null)
+  const open = useOpenTheExchange()
 
   return (
     <Card className={className}>
@@ -85,7 +86,7 @@ export function TimelineCard<Item>({
               items={upcomingItems}
               keyOf={keyOf}
               renderItem={renderItem}
-              onOpen={setOpened}
+              onOpen={open}
             />
             {upcoming?.hasNextPage && (
               <div className="flex justify-center pt-1">
@@ -110,7 +111,7 @@ export function TimelineCard<Item>({
             items={items}
             keyOf={keyOf}
             renderItem={renderItem}
-            onOpen={setOpened}
+            onOpen={open}
           />
         </section>
         <div ref={end} />
@@ -121,22 +122,14 @@ export function TimelineCard<Item>({
             </Button>
           </div>
         )}
-        <ExchangeDetailSheet
-          exchangeId={opened?.exchangeId ?? null}
-          startWith={opened?.startWith}
-          onClose={() => setOpened(null)}
-        />
       </CardContent>
     </Card>
   )
 }
 
-/** The exchange whose detail is open, and what it opened on. */
-type Opened = { exchangeId: string; startWith?: StartWith }
-
 type ExchangesProps<Item> = Pick<Props<Item>, 'items' | 'keyOf' | 'renderItem'> & {
   label: string
-  onOpen: (opened: Opened) => void
+  onOpen: (exchangeId: string, startWith?: StartWith) => void
 }
 
 function Exchanges<Item>({ label, items, keyOf, renderItem, onOpen }: ExchangesProps<Item>) {
@@ -144,7 +137,7 @@ function Exchanges<Item>({ label, items, keyOf, renderItem, onOpen }: ExchangesP
     <ol className="divide-y" aria-label={label}>
       {items.map((item) => (
         <li key={keyOf(item)} className="-mx-2 py-1 first:pt-0 last:pb-0">
-          {renderItem(item, (startWith) => onOpen({ exchangeId: keyOf(item), startWith }))}
+          {renderItem(item, (startWith) => onOpen(keyOf(item), startWith))}
         </li>
       ))}
     </ol>

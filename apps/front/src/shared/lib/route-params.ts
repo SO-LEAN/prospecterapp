@@ -15,8 +15,17 @@ export const uuidParams = <Key extends string>(key: Key) => ({
   stringify: (params: Record<Key, string>): Record<Key, string> => params,
 })
 
-/** `?exchange=<id>` on a card opens that exchange's details over the card, from a reminder. A value that is not a UUID is ignored. */
-export const openedExchangeSearch = z.object({ exchange: uuid.optional().catch(undefined) })
+/** What the exchange's panel opens on, besides the exchange itself: its report, to mark it done, or its move. */
+export const OPENED_ON = ['report', 'move'] as const
+
+/**
+ * `?exchange=<id>` on any page opens that exchange's panel over the page, possibly `&on=` its report or its move. A
+ * value that is not a UUID, or not one of them, is ignored.
+ */
+export const openedExchangeSearch = z.object({
+  exchange: uuid.optional().catch(undefined),
+  on: z.enum(OPENED_ON).optional().catch(undefined),
+})
 
 /** A resource that the API does not know, or does not show to me, is a missing page, like a malformed id. */
 export const notFoundWhenTheApiSaysSo = (error: unknown): never => {

@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
+import { zodValidator } from '@tanstack/zod-adapter'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@/app/layout/app-shell'
 import { CardPage } from '@/app/layout/card-page'
@@ -11,14 +12,17 @@ import type { Account } from '@/features/account/mutations'
 import { accountQuery, myAccountBeingPreparedQuery, signInQuery } from '@/features/account/queries'
 import { BookingSuspendedBanner } from '@/features/booking/components/booking-suspended-banner'
 import { ReconnectBanner } from '@/features/connectors/components/reconnect-banner'
+import { ContactSummary } from '@/features/contacts/components/contact-summary'
 import { ErasureReminders } from '@/features/contacts-to-attach/components/erasure-reminders'
 import { NewBookings } from '@/features/exchanges/bookings/new-bookings'
+import { OpenedExchange } from '@/features/exchanges/components/opened-exchange'
 import { ExchangeReminders } from '@/features/exchanges/reminders/components/exchange-reminders'
 import { ToDoReminders } from '@/features/exchanges/reminders/components/to-do-reminders'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { session } from '@/shared/auth/session'
+import { openedExchangeSearch } from '@/shared/lib/route-params'
 import { PageError } from '@/shared/ui/feedback/page-error'
 
 /** There is no account yet while the member's profile is being prepared. The page waits for it. */
@@ -31,9 +35,11 @@ const noAccountWhileMyProfileIsPrepared = (error: unknown) => {
 
 /**
  * Every page below requires a signed-in member. Anonymous visitors sign in, then come back. A member whose profile
- * is being prepared waits for it. A member whose profile has no name completes it first.
+ * is being prepared waits for it. A member whose profile has no name completes it first. Any page opens the exchange
+ * its address names in the exchange's panel.
  */
 export const Route = createFileRoute('/_app')({
+  validateSearch: zodValidator(openedExchangeSearch),
   beforeLoad: async ({ location }) => {
     if (!(await session.accessToken())) {
       throw redirect({ to: '/auth/sign-in', search: { returnTo: location.href } })
@@ -78,6 +84,7 @@ function SignedIn() {
       <ReconnectBanner />
       <BookingSuspendedBanner />
       <Outlet />
+      <OpenedExchange contactSummary={(contactId) => <ContactSummary contactId={contactId} />} />
       <MyReminders />
       <NewBookings />
     </AppShell>
