@@ -54,6 +54,8 @@ final readonly class ContextStorming
 
     private const string SAVE = 'save';
 
+    private const string REMOVE = 'remove';
+
     /**
      * @param array<string, string> $titles        each use case's feature title, by its short name, or by its context and short name (Booking/OpenBooking)
      * @param array<array<mixed>>   $subscriptions the subscriptions of the delivery, by their name
@@ -108,6 +110,7 @@ final readonly class ContextStorming
             }
         }
         $this->tellWhatItCreates($board, $useCase, $handler, $context);
+        $this->tellWhatItRemoves($board, $useCase, $handler, $context);
     }
 
     /**
@@ -126,6 +129,35 @@ final readonly class ContextStorming
         }
     }
 
+    /**
+     * A removal through a repository is an intention too (ADR 0043, 0228). No method of the aggregate carries it. A
+     * removal that follows an intention of the use case on the same aggregate is told by that intention.
+     */
+    private function tellWhatItRemoves(Board $board, Sticky $useCase, string $handler, string $context): void
+    {
+        $changed = $this->aggregatesItChanges($handler, $context);
+        foreach ($this->repositoryCalls($handler, self::REMOVE, $context) as $removal) {
+            foreach (array_diff($removal->arguments, $changed) as $removed) {
+                $aggregate = $this->stickyOf(StickyType::Aggregate, $removed, $context);
+                $board->stick($aggregate);
+                $board->link(new Link($useCase->id, $aggregate->id, certain: $removal->certain));
+            }
+        }
+    }
+
+    /**
+     * @return list<string> the aggregates the use case changes through their intentions, with an event or without
+     */
+    private function aggregatesItChanges(string $handler, string $context): array
+    {
+        $intentions = array_filter(
+            $this->reachedFrom($handler, self::ENTRY, $context, Layer::Application),
+            fn (Reached $intention): bool => $this->changes($intention) || [] !== $this->reachedFrom($intention->class, $intention->method, $context, Layer::Domain),
+        );
+
+        return array_values(array_map(static fn (Reached $intention): string => $intention->class, $intentions));
+    }
+
     private static function createsItsClass(ClassName $target, Call $call): bool
     {
         return $target->isAnAggregate() && \in_array($call->target, $call->returns, true);
@@ -136,9 +168,15 @@ final readonly class ContextStorming
      */
     private function classesItsRepositoriesTake(string $handler, string $method, string $context): array
     {
-        $calls = $this->reachedFrom($handler, self::ENTRY, $context, Layer::Application, sought: static fn (ClassName $target, Call $call): bool => $target->isARepository() && $method === $call->targetMethod);
+        return array_values(array_unique(array_merge(...array_map(static fn (Reached $call): array => $call->arguments, $this->repositoryCalls($handler, $method, $context)))));
+    }
 
-        return array_values(array_unique(array_merge(...array_map(static fn (Reached $call): array => $call->arguments, $calls))));
+    /**
+     * @return list<Reached> the calls of a method of its context's repositories that the use case reaches
+     */
+    private function repositoryCalls(string $handler, string $method, string $context): array
+    {
+        return $this->reachedFrom($handler, self::ENTRY, $context, Layer::Application, sought: static fn (ClassName $target, Call $call): bool => $target->isARepository() && $method === $call->targetMethod);
     }
 
     /**

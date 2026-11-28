@@ -398,6 +398,55 @@ final class ContextStormingTest extends TestCase
         self::assertSame([], self::linksOf($model));
     }
 
+    public function testACommandRemovesTheAggregateItsRepositoryRemoves(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testARemovalAfterAnIntentionOnTheSameAggregateIsNotShownApart(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'erase'),
+            new Call(self::BOOKING_PAGE, 'erase', self::BOOKING_OPENED, Call::CREATION),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'erase', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'erase', 'certain' => true, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testARemovalAfterAChangeWithoutEventOfTheSameAggregateIsNotShownApart(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING), new ClassFacts(self::BOOKING_PAGE, changes: ['close'])], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'close'),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'close', 'certain' => true, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testARemovalAfterAQueryOfTheSameAggregateIsShown(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'host'),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', conditional: true, arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => false, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
     public function testAPolicyTurnsTheEventItListensToIntoItsCommand(): void
     {
         $model = self::modelOf(new Facts([new ClassFacts(self::FORGET_POLICY, interfaces: [self::POLICY], parameters: [[self::EXCHANGE_FACTS_CHANGED]], returns: [self::FORGET_APPOINTMENT])], []));
