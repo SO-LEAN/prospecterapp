@@ -19,6 +19,7 @@ import { revisionOf } from '@/features/campaigns/schema'
 import { useLiveTarget } from '@/features/campaigns/use-live-target'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
+import { memberName } from '@/shared/lib/member-name'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { BackButton } from '@/shared/ui/back-button'
 import { Badge } from '@/shared/ui/badge'
@@ -53,6 +54,7 @@ export const Route = createFileRoute('/_app/campaigns/$campaignId')({
 })
 
 function CampaignPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { campaignId } = Route.useParams()
   const { data: campaign } = useSuspenseQuery(campaignQuery(campaignId))
@@ -63,8 +65,10 @@ function CampaignPage() {
       <PageHeader
         title={campaign.name}
         description={
-          <span className="flex items-center gap-3">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <CampaignStatusBadge status={campaign.status} />
+            <Badge variant="outline">{t(`exchanges.channels.${campaign.channel}`)}</Badge>
+            <span>{t('campaigns.promise', { name: memberName(campaign.author) })}</span>
           </span>
         }
         actions={
