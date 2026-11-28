@@ -16,16 +16,19 @@ import { WindowsCard } from './windows-card'
 
 type Props = { page: BookingPage }
 
-/** My booking page in the settings (ADR 0148): its switch, its windows, its inactive periods, its channels and its link. */
+/**
+ * My booking page in the settings (ADR 0148): its link first, to copy or show as a QR code, then its switch, its
+ * windows, its inactive periods and its channels.
+ */
 export function BookingSection({ page }: Props) {
   return (
     <div className="space-y-6">
       {!page.calendarConnected && <NoCalendar />}
+      <LinkCard page={page} />
       <OpenSwitch page={page} />
       <WindowsCard key={JSON.stringify(page.windows)} page={page} />
       <InactivePeriodsCard page={page} />
       <ChannelsCard page={page} />
-      <LinkCard page={page} />
     </div>
   )
 }

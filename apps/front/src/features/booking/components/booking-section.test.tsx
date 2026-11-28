@@ -122,7 +122,24 @@ afterEach(() => {
   toast.dismiss()
 })
 
+const theCardsShown = () =>
+  Array.from(document.querySelectorAll('[data-slot="card-title"]'), (title) => title.textContent)
+
 describe('BookingSection', () => {
+  it('puts my link, its copy and its QR code first, then my page and when it can be booked', async () => {
+    await renderTheSection(open)
+
+    expect(theCardsShown()).toEqual([
+      'Mon lien',
+      'Prise de rendez-vous',
+      'Plages',
+      'Périodes inactives',
+      'Canaux proposés',
+    ])
+    expect(screen.getByRole('button', { name: 'Copier' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'QR code' })).toBeInTheDocument()
+  })
+
   it('asks to connect Google before opening, nothing to open without it', async () => {
     await renderTheSection({ ...neverSet, calendarConnected: false })
 
