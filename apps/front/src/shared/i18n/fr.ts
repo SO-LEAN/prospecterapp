@@ -336,6 +336,11 @@ export const fr = {
     masked: 'Données masquées',
     organizationsOf: 'Organisations {{name, de}}',
     tagsOf: 'Tags {{name, de}}',
+    reach: {
+      call: 'Appeler {{name}}',
+      write: 'Écrire à {{name}}',
+      linkedIn: 'Profil LinkedIn {{name, de}}',
+    },
     found_one: '{{count}} contact trouvé',
     found_other: '{{count}} contacts trouvés',
     noneTagged: {

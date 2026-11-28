@@ -1,0 +1,85 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import type { ContactInList } from '../queries'
+import { ContactReach } from './contact-reach'
+
+const nicolas = (
+  contactDetails: ContactInList['contactDetails'],
+  masked = false,
+): Pick<ContactInList, 'name' | 'contactDetails' | 'masked'> => ({
+  name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+  contactDetails,
+  masked,
+})
+
+describe('how to reach a listed contact', () => {
+  it('calls their phone through its tel: link', () => {
+    render(<ContactReach contact={nicolas({ phoneNumber: '+33 6 12 00 00 00', links: [] })} />)
+
+    expect(screen.getByRole('link', { name: 'Appeler Nicolas Bonnet' })).toHaveAttribute(
+      'href',
+      'tel:+33612000000',
+    )
+  })
+
+  it('writes to their e-mail through its mailto: link', () => {
+    render(<ContactReach contact={nicolas({ email: 'n.bonnet@safran.test', links: [] })} />)
+
+    expect(screen.getByRole('link', { name: 'Écrire à Nicolas Bonnet' })).toHaveAttribute(
+      'href',
+      'mailto:n.bonnet@safran.test',
+    )
+  })
+
+  it('opens their LinkedIn profile in a new tab', () => {
+    render(
+      <ContactReach
+        contact={nicolas({
+          links: [
+            { source: 'malt', identifier: 'nbonnet', address: 'https://www.malt.fr/profile/nbonnet' },
+            {
+              source: 'linkedInProfile',
+              identifier: 'nbonnet',
+              address: 'https://www.linkedin.com/in/nbonnet',
+            },
+          ],
+        })}
+      />,
+    )
+
+    const profile = screen.getByRole('link', { name: 'Profil LinkedIn de Nicolas Bonnet' })
+    expect(profile).toHaveAttribute('href', 'https://www.linkedin.com/in/nbonnet')
+    expect(profile).toHaveAttribute('target', '_blank')
+    expect(profile).toHaveAttribute('rel', 'noreferrer')
+  })
+
+  it('offers only what their details hold: a call and an e-mail, without LinkedIn', () => {
+    render(
+      <ContactReach
+        contact={nicolas({ phoneNumber: '+33 6 12 00 00 00', email: 'n.bonnet@safran.test', links: [] })}
+      />,
+    )
+
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Appeler Nicolas Bonnet',
+      'Écrire à Nicolas Bonnet',
+    ])
+  })
+
+  it('offers nothing masked', () => {
+    render(
+      <ContactReach
+        contact={nicolas(
+          {
+            phoneNumber: '********',
+            email: '********',
+            links: [{ source: 'linkedInProfile', identifier: '********', address: '********' }],
+          },
+          true,
+        )}
+      />,
+    )
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+})
