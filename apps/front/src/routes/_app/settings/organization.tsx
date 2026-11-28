@@ -6,14 +6,9 @@ import {
   MyOrganizationLogoSection,
 } from '@/features/account/components/account-sections'
 import { accountQuery } from '@/features/account/queries'
-import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
-import { ErrorState } from '@/shared/ui/feedback/error-state'
-import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
+/** The app's layout has already read my account. */
 export const Route = createFileRoute('/_app/settings/organization')({
-  loader: ({ context }) => ensureSharedQueryData(context.queryClient, accountQuery()),
-  pendingComponent: () => <PageSkeleton />,
-  errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: MyOrganization,
 })
 
