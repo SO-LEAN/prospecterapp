@@ -9,6 +9,8 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -18,12 +20,18 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class CollectTheFounderProfileHandler implements CommandHandler
 {
-    public function __construct(private PersonRepository $persons)
-    {
+    use PublishesEvents;
+
+    public function __construct(
+        private PersonRepository $persons,
+        private Events $events,
+    ) {
     }
 
     public function __invoke(CollectTheFounderProfile $command): void
     {
-        $this->persons->save(Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->founderId), $command->executedAt), new PersonId($command->profileId), Purpose::Membership));
+        $profile = Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->founderId), $command->executedAt), new PersonId($command->profileId), Purpose::Membership);
+        $this->persons->save($profile);
+        $this->publishWhatHappenedTo($profile);
     }
 }

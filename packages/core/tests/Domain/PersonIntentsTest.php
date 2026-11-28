@@ -6,6 +6,7 @@ namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Prospecter\Core\PersonalData\Domain\Event\ProfileCollected;
 use Prospecter\Core\PersonalData\Domain\Model\Civility;
 use Prospecter\Core\PersonalData\Domain\Model\ContactSupplement;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
@@ -39,10 +40,18 @@ class PersonIntentsTest extends TestCase
     private const string PERSON = '0190a1c0-0000-7000-8000-000000000003';
     private const string COLLEAGUE = '0190a1c0-0000-7000-8000-000000000004';
 
+    public function testCollectingAProfileRecordsIt(): void
+    {
+        $person = Person::collect(new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::COLLEAGUE), new \DateTimeImmutable(self::AT)), new PersonId(self::PERSON), Purpose::Membership);
+
+        $this->assertEquals([new ProfileCollected(new AccountId(self::ACCOUNT), new MemberId(self::COLLEAGUE), new PersonId(self::PERSON), new \DateTimeImmutable(self::AT))], $person->releaseEvents());
+    }
+
     #[DataProvider('situations')]
     public function testAnIntentionIsRefusedExactlyWhenItIsNotOffered(PersonIntent $intent, Purpose $purpose, Reader $reader): void
     {
         $person = Person::collect(new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::COLLEAGUE), new \DateTimeImmutable(self::AT)), new PersonId(self::PERSON), $purpose);
+        $person->releaseEvents();
         $offered = in_array($intent, PersonPossibilities::given($reader, new PersonId(self::PERSON), new AccountId(self::ACCOUNT), $purpose), true);
 
         $accepted = $this->isAccepted($intent, $person, $reader);
