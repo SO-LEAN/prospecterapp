@@ -1,17 +1,27 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Building2, Plus, Search, SearchX } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { OrganizationCard } from '@/features/organizations/components/organization-card'
-import { organizationSlicesQuery } from '@/features/organizations/queries'
+import { ExchangeWith } from '@/features/exchanges/components/exchange-with-someone'
+import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
+import { type Gesture, OrganizationsTable } from '@/features/organizations/components/organizations-table'
+import {
+  contactsToNoteAToDoFor,
+  type OrganizationSummary,
+  organizationContactsQuery,
+  organizationSlicesQuery,
+} from '@/features/organizations/queries'
+import { ToDoForTheOrganization } from '@/features/to-dos/components/to-do-for-the-organization'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { Input } from '@/shared/ui/input'
+import { Kbd } from '@/shared/ui/kbd'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
@@ -39,6 +49,7 @@ function Organizations() {
   })
   const items = data?.pages.flatMap((slice) => slice.items) ?? []
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
+  const [opened, setOpened] = useState<Opened | null>(null)
 
   return (
     <div className="space-y-6">
@@ -91,27 +102,83 @@ function Organizations() {
           />
         )
       ) : (
-        <ul
-          className={cn(
-            'grid grid-cols-1 gap-3 transition-opacity md:grid-cols-2',
-            isPlaceholderData && 'opacity-60',
-          )}
-        >
-          {items.map((organization) => (
-            <li key={organization.id}>
-              <OrganizationCard organization={organization} />
-            </li>
-          ))}
-        </ul>
+        <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <OrganizationsTable
+            organizations={items}
+            onGesture={(gesture, organization) => setOpened({ gesture, organization })}
+          />
+        </div>
       )}
 
-      {hasNextPage && (
-        <div className="flex justify-center">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <KeysLegend />
+        {hasNextPage && (
           <Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
             {t('common.loadMore')}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
+
+      <GestureOnTheRow opened={opened} onClose={() => setOpened(null)} />
     </div>
   )
 }
+
+/** A gesture started on a row, with the organization of the row. */
+type Opened = { gesture: Gesture; organization: OrganizationSummary }
+
+/** The dialog of the gesture started on a row: an exchange to note or to plan, or a to-do to note. */
+function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: () => void }) {
+  const toDoFor = opened?.gesture === 'toDo' ? opened.organization : null
+  const contacts = useQuery({ ...organizationContactsQuery(toDoFor?.id ?? ''), enabled: toDoFor !== null })
+
+  return (
+    <>
+      <ExchangeWith
+        opened={
+          opened && opened.gesture !== 'toDo'
+            ? { gesture: opened.gesture, chosen: chosenOf(opened.organization) }
+            : null
+        }
+        onClose={onClose}
+      />
+      <ToDoForTheOrganization
+        organization={toDoFor}
+        recipients={
+          toDoFor
+            ? { organization: toDoFor.name, contacts: contactsToNoteAToDoFor(contacts.data?.items ?? []) }
+            : undefined
+        }
+        onClose={onClose}
+      />
+    </>
+  )
+}
+
+const chosenOf = ({ id, name }: OrganizationSummary): Chosen => ({ kind: 'organization', id, name })
+
+/** The keys the table answers, on a pointer's screen. */
+function KeysLegend() {
+  const { t } = useTranslation()
+
+  return (
+    <p className="hidden flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs md:flex">
+      {KEYS.map(({ keys, label }) => (
+        <span key={label} className="inline-flex items-center gap-1">
+          {keys.map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
+          {t(label)}
+        </span>
+      ))}
+    </p>
+  )
+}
+
+const KEYS = [
+  { keys: ['↑', '↓'], label: 'organizations.table.keys.move' },
+  { keys: ['↵'], label: 'organizations.table.keys.open' },
+  { keys: ['L'], label: 'organizations.table.keys.note' },
+  { keys: ['P'], label: 'organizations.table.keys.plan' },
+  { keys: ['A'], label: 'organizations.table.keys.toDo' },
+] as const

@@ -1,0 +1,228 @@
+import { act, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Account } from '@/features/account/mutations'
+import type { OrganizationContact, OrganizationSummary } from '@/features/organizations/queries'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/** The organizations' list, on the SPA's routes: a dense table whose rows offer their gestures. */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+const me: Account = {
+  name: { firstName: 'Alan', lastName: 'Turing' },
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  _links: { self: { href: '/api/me', method: 'GET' } },
+}
+
+const anOrganization = (index: number): OrganizationSummary => ({
+  id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+  name: `Organisation ${index}`,
+  possibleDuplicates: [],
+})
+
+const SAFRAN = '0190a1c0-0000-7000-8000-00000000a000'
+const safran: OrganizationSummary = { id: SAFRAN, name: 'Safran SA', city: 'Paris', possibleDuplicates: [] }
+const acme = anOrganization(1)
+
+const NICOLAS = '0190a1c0-0000-7000-8000-00000000b000'
+const nicolas: OrganizationContact = {
+  id: NICOLAS,
+  name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+  title: 'mr',
+  contactDetails: { email: null, phoneNumber: null, links: [] },
+  masked: false,
+  _links: {
+    contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+    noteToDo: { href: `/api/contacts/${NICOLAS}/to-dos`, method: 'POST' },
+  },
+}
+
+const aSlice = (items: OrganizationSummary[], next?: string) => ({
+  items,
+  _links: {
+    self: { href: '/api/organizations', method: 'GET' },
+    ...(next && { next: { href: `/api/organizations?after=${next}`, method: 'GET' } }),
+  },
+})
+
+/** The organization's timeline, which offers to note and to plan. */
+const aTimelineOffering = (path: string) => ({
+  items: [],
+  toRedact: 0,
+  _links: {
+    self: { href: path, method: 'GET' },
+    noteExchange: { href: path, method: 'POST' },
+    planExchange: { href: path, method: 'POST' },
+  },
+})
+
+/** What the shell reads around every page. */
+const THE_SHELLS_READS = {
+  '/api/me': me,
+  '/api/me/connections': {
+    connections: [],
+    _links: { self: { href: '/api/me/connections', method: 'GET' } },
+  },
+  '/api/me/reminders': {
+    enabled: false,
+    minutesBefore: 10,
+    _links: { self: { href: '/api/me/reminders', method: 'GET' } },
+  },
+  '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
+  '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+  '/api/dashboard': {
+    organizationName: 'Babbage & Co',
+    markers: [],
+    stats: {
+      activeOrganizations: 0,
+      locatedOrganizations: 0,
+      contacts: 0,
+      exchanges: 0,
+      exchangesThisMonth: 0,
+    },
+  },
+}
+
+/** The API serves the shell's reads and the given reads, keyed by their path and query or by their path. Any other read finds nothing. */
+function theApiAnswers(answers: Record<string, unknown>) {
+  const read: string[] = []
+  theApi.mockImplementation(async (input) => {
+    const url = new URL((input as Request).url)
+    const key = `${url.pathname}${url.search}`
+    read.push(key)
+    if (url.pathname.endsWith('/exchanges')) return Response.json(aTimelineOffering(url.pathname))
+    const answer = { ...THE_SHELLS_READS, ...answers }
+    return Response.json(
+      answer[key as keyof typeof answer] ??
+        answer[url.pathname as keyof typeof answer] ?? { items: [], _links: {} },
+    )
+  })
+  return read
+}
+
+afterEach(() => theApi.mockReset())
+
+describe('the organizations’ table', () => {
+  it('plans an exchange with the row the arrows reach, on P', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
+    await renderTheSpaAt('/organizations')
+    await screen.findByRole('link', { name: 'Organisation 1' })
+
+    act(() => screen.getByRole('link', { name: 'Organisation 1' }).focus())
+    await userEvent.keyboard('{ArrowDown}p')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Planifier un échange' })
+    expect(
+      within(dialog).getByText('Un appel, un rendez-vous ou une visio à venir avec Safran SA.'),
+    ).toBeInTheDocument()
+    expect(await within(dialog).findByRole('radio', { name: 'Appel' })).toBeInTheDocument()
+  })
+
+  it('notes an exchange with the row on L', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+    await renderTheSpaAt('/organizations')
+    await focusTheRowOf('Safran SA')
+
+    await userEvent.keyboard('l')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(
+      within(dialog).getByText('Un appel, un message ou un rendez-vous avec Safran SA.'),
+    ).toBeInTheDocument()
+  })
+
+  it('notes a to-do on A, for the organization of the row or one of its contacts', async () => {
+    theApiAnswers({
+      '/api/organizations?q=': aSlice([safran]),
+      [`/api/organizations/${SAFRAN}/to-dos`]: {
+        toDos: [],
+        _links: {
+          self: { href: `/api/organizations/${SAFRAN}/to-dos`, method: 'GET' },
+          noteToDo: { href: `/api/organizations/${SAFRAN}/to-dos`, method: 'POST' },
+        },
+      },
+      [`/api/organizations/${SAFRAN}/contacts`]: { items: [nicolas] },
+    })
+    await renderTheSpaAt('/organizations')
+    await focusTheRowOf('Safran SA')
+
+    await userEvent.keyboard('a')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(await within(dialog).findByRole('radio', { name: 'Safran SA' })).toBeChecked()
+    expect(await within(dialog).findByRole('radio', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
+  })
+
+  it('opens the card of the row on Enter', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
+    const router = await renderTheSpaAt('/organizations')
+    await focusTheRowOf('Organisation 1')
+
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`))
+  })
+
+  it('shows 20 organizations, then the next 20 on « Charger plus »', async () => {
+    const first = Array.from({ length: 20 }, (_, index) => anOrganization(index + 1))
+    const next = Array.from({ length: 20 }, (_, index) => anOrganization(index + 21))
+    theApiAnswers({
+      '/api/organizations?q=': aSlice(first, first[19]?.id),
+      [`/api/organizations?q=&after=${first[19]?.id}`]: aSlice(next, next[19]?.id),
+    })
+    await renderTheSpaAt('/organizations')
+    await screen.findByRole('link', { name: 'Organisation 20' })
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 20)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
+
+    expect(await screen.findByRole('link', { name: 'Organisation 40' })).toBeInTheDocument()
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 40)
+  })
+
+  it('searches the organizations whose name or email starts with what is typed', async () => {
+    const read = theApiAnswers({
+      '/api/organizations?q=': aSlice([acme, safran]),
+      '/api/organizations?q=saf': aSlice([safran]),
+    })
+    await renderTheSpaAt('/organizations')
+
+    await userEvent.type(await screen.findByRole('searchbox'), 'saf')
+
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'Organisation 1' })).not.toBeInTheDocument(),
+    )
+    expect(read).toContain('/api/organizations?q=saf')
+    expect(screen.getByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+  })
+
+  it('tells the keys the table answers', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+    await renderTheSpaAt('/organizations')
+
+    expect(await screen.findByText('naviguer')).toBeInTheDocument()
+    for (const gesture of ['ouvrir', 'noter', 'planifier', 'action']) {
+      expect(screen.getByText(gesture)).toBeInTheDocument()
+    }
+  })
+})
+
+async function focusTheRowOf(name: string) {
+  const link = await screen.findByRole('link', { name })
+  act(() => link.focus())
+}
