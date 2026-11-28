@@ -11,6 +11,6 @@ const formerSearchSchema = z.object({
 export const Route = createFileRoute('/_app/settings/')({
   validateSearch: zodValidator(formerSearchSchema),
   beforeLoad: ({ search: { section } }) => {
-    throw redirect({ to: `/settings/${section ?? 'profile'}`, replace: true })
+    throw redirect({ to: `/settings/${section ?? 'profile'}` })
   },
 })
