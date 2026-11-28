@@ -11,7 +11,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 ## Language
 
 - **Host**: the member who owns the booking page, the one who is booked.
-- **Booking page** (`BookingPage`): one per member, identified by the member and theirs alone. The member's first action on it sets it up; until then it is closed and empty.
+- **Booking page** (`BookingPage`): one per member, identified by the member and theirs alone. The member's first action on it sets it up (`BookingPageSetUp`); until then it is closed and empty.
 - **Window** (`Window`): when the host may be booked on a day of the week (`Weekday`), from a time to a later one (`WallClockTime`, HH:MM on the host's clock).
   - Both times fall on the quarter hour (`WindowOffTheQuarterHour`).
   - A window holds at least one 15-minute slot (`WindowTooShort`, « A window must last at least 15 minutes »).

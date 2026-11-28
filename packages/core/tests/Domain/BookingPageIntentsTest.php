@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Booking\Domain\Event\BookingClosed;
 use Prospecter\Core\Booking\Domain\Event\BookingLinkChanged;
 use Prospecter\Core\Booking\Domain\Event\BookingOpened;
+use Prospecter\Core\Booking\Domain\Event\BookingPageSetUp;
 use Prospecter\Core\Booking\Domain\Event\ChannelsOffered;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodAdded;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodRemoved;
@@ -119,6 +120,11 @@ final class BookingPageIntentsTest extends TestCase
         yield 'change the link' => [static fn (BookingPage $page) => $page->changeLink(new BookingCode(self::OTHER_CODE), $now), new BookingLinkChanged($account, $host, $now)];
     }
 
+    public function testSettingAPageUpRecordsIt(): void
+    {
+        $this->assertEquals([new BookingPageSetUp(new AccountId(self::ACCOUNT), new MemberId(self::HOST), $this->now())], $this->aPageSetUp()->releaseEvents());
+    }
+
     public function testOpeningRecordsIt(): void
     {
         $this->assertEquals([new ChannelsOffered(new AccountId(self::ACCOUNT), new MemberId(self::HOST), $this->now()), new BookingOpened(new AccountId(self::ACCOUNT), new MemberId(self::HOST), $this->now())], $this->open()->releaseEvents());
@@ -144,6 +150,14 @@ final class BookingPageIntentsTest extends TestCase
     }
 
     private function aPageNeverSet(): BookingPage
+    {
+        $page = $this->aPageSetUp();
+        $page->releaseEvents();
+
+        return $page;
+    }
+
+    private function aPageSetUp(): BookingPage
     {
         return BookingPage::setUpFor(new MemberId(self::HOST), new AccountId(self::ACCOUNT), $this->now());
     }

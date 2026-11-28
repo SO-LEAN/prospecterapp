@@ -30,6 +30,7 @@ final readonly class DomainEventTypes extends EventTypes
             'BookingClosed.v1' => Booking\BookingClosed::class,
             'BookingLinkChanged.v1' => Booking\BookingLinkChanged::class,
             'BookingOpened.v1' => Booking\BookingOpened::class,
+            'BookingPageSetUp.v1' => Booking\BookingPageSetUp::class,
             'ChannelsOffered.v1' => Booking\ChannelsOffered::class,
             'InactivePeriodAdded.v1' => Booking\InactivePeriodAdded::class,
             'InactivePeriodRemoved.v1' => Booking\InactivePeriodRemoved::class,
