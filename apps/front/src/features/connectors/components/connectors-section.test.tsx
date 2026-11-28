@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { type Connections, connectionsQuery, type GoogleClient, googleClientQuery } from '../queries'
@@ -43,17 +43,24 @@ function renderTheSection(forAnAdministrator: boolean) {
 }
 
 describe('ConnectorsSection', () => {
-  it('lets an administrator configure the client of Google of the account', async () => {
+  it("lets an administrator configure the account's Google client, apart in « Administration », after my connection", async () => {
     renderTheSection(true)
 
-    expect(await screen.findByText('Client Google du compte')).toBeInTheDocument()
-    expect(screen.getByText('Google Agenda')).toBeInTheDocument()
+    const administration = await screen.findByRole('region', { name: 'Administration' })
+    expect(within(administration).getByText('Client Google du compte')).toBeInTheDocument()
+    expect(within(administration).getByText('Visible du seul administrateur du compte.')).toBeInTheDocument()
+    expect(within(administration).queryByText('Google Agenda')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Google Agenda').compareDocumentPosition(administration) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
-  it('shows another member neither the client nor its configuration', async () => {
+  it('shows another member neither « Administration » nor the client', async () => {
     renderTheSection(false)
 
     expect(await screen.findByText('Google Agenda')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Administration' })).not.toBeInTheDocument()
     expect(screen.queryByText('Client Google du compte')).not.toBeInTheDocument()
   })
 })

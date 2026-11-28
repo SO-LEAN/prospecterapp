@@ -407,6 +407,10 @@ export const fr = {
       booking: 'Prise de rendez-vous',
       connectors: 'Connecteurs',
     },
+    administration: {
+      title: 'Administration',
+      description: 'Visible du seul administrateur du compte.',
+    },
     connectors: {
       google: {
         title: 'Google Agenda',
