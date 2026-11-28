@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -47,15 +47,20 @@ export function OrganizationToDosSection({
   ...props
 }: SectionProps & { organizationId: string; recipients?: Recipients }) {
   const { data } = useQuery(organizationToDosQuery(organizationId))
+  const note = useNoteForTheOrganization(organizationId)
+
+  return data && <ToDosCard list={data} withTheirContact onNote={note} {...props} />
+}
+
+/** Notes a to-do for the organization itself, or for the contact chosen among its recipients. */
+export function useNoteForTheOrganization(organizationId: string) {
   const noteForTheOrganization = useNoteOrganizationToDo()
   const noteForTheContact = useNoteToDo()
 
-  const note = (body: ToDoInput, contactId: string | null) =>
+  return (body: ToDoInput, contactId: string | null) =>
     contactId
       ? noteForTheContact.mutateAsync({ params: { path: { id: contactId } }, body })
       : noteForTheOrganization.mutateAsync({ params: { path: { id: organizationId } }, body })
-
-  return data && <ToDosCard list={data} withTheirContact onNote={note} {...props} />
 }
 
 type CardProps = SectionProps & {
@@ -71,38 +76,58 @@ type AddProps = Pick<CardProps, 'onNote' | 'recipients'> & {
   onOpenChange: (open: boolean) => void
 }
 
-/**
- * Adds a new to-do in a dialog. The dialog closes once the to-do is added, or stays open for another one. It then shows
- * a new, empty form, due tomorrow, with its text focused. Emptying the same form in place would count on a render that
- * registers its fields again, and the React Compiler skips that render (`docs/architecture/front.md`, Forms).
- */
+/** Adds a new to-do in a dialog. */
 function AddToDoDialog({ onNote, recipients, open, onOpenChange }: AddProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <AddToDoContent>
+        <AddToDoForm onNote={onNote} recipients={recipients} onDone={() => onOpenChange(false)} />
+      </AddToDoContent>
+    </Dialog>
+  )
+}
+
+/** The window of a new to-do, with its title and its description. */
+export function AddToDoContent({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+
+  return (
+    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogHeader>
+        <DialogTitle>{t('toDos.new')}</DialogTitle>
+        <DialogDescription>{t('toDos.newDescription')}</DialogDescription>
+      </DialogHeader>
+      {children}
+    </DialogContent>
+  )
+}
+
+type AddFormProps = Pick<CardProps, 'onNote' | 'recipients'> & { onDone: () => void }
+
+/**
+ * The form is done once the to-do is added, or stays for another one. It then shows a new, empty form, due tomorrow,
+ * with its text focused. Emptying the same form in place would count on a render that registers its fields again, and
+ * the React Compiler skips that render (`docs/architecture/front.md`, Forms).
+ */
+export function AddToDoForm({ onNote, recipients, onDone }: AddFormProps) {
   const { t } = useTranslation()
   const [added, setAdded] = useState(0)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{t('toDos.new')}</DialogTitle>
-          <DialogDescription>{t('toDos.newDescription')}</DialogDescription>
-        </DialogHeader>
-        <ToDoForm
-          key={added}
-          submitLabel={t('toDos.add')}
-          recipients={recipients}
-          onCancel={() => onOpenChange(false)}
-          onSubmit={async (body, contactId) => {
-            await onNote(body, contactId)
-            onOpenChange(false)
-          }}
-          onSubmitThenAnother={async (body, contactId) => {
-            await onNote(body, contactId)
-            setAdded((count) => count + 1)
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+    <ToDoForm
+      key={added}
+      submitLabel={t('toDos.add')}
+      recipients={recipients}
+      onCancel={onDone}
+      onSubmit={async (body, contactId) => {
+        await onNote(body, contactId)
+        onDone()
+      }}
+      onSubmitThenAnother={async (body, contactId) => {
+        await onNote(body, contactId)
+        setAdded((count) => count + 1)
+      }}
+    />
   )
 }
 
