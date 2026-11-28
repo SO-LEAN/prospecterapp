@@ -1,3 +1,7 @@
+import { isoDayOf } from './iso-day'
+import type { HolidayCalendar } from './public-holidays'
+import { isWorkingDay, workingDayAfter } from './sales-calendar'
+
 const QUARTER = 15
 const MINUTES_IN_AN_HOUR = 60
 const MINUTES_IN_A_DAY = 24 * MINUTES_IN_AN_HOUR
@@ -59,3 +63,24 @@ export function quarterHoursOfADay(): string[] {
     timeOf,
   )
 }
+
+/** The first quarter hour still to come between 9:00 and 18:00 on a working day, from a moment on. */
+export function firstWorkingSlotFrom(
+  now: Date,
+  calendar: HolidayCalendar,
+  durationInMinutes: number,
+): { day: string; time: string } | null {
+  let day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  for (let searched = 0; searched < DAYS_SEARCHED; searched++) {
+    const time = isWorkingDay(day, calendar)
+      ? firstFreeWorkingTime(isoDayOf(day), now, durationInMinutes, [])
+      : null
+    if (time) return { day: isoDayOf(day), time }
+    day = workingDayAfter(day, calendar, 1)
+  }
+
+  return null
+}
+
+/** How far the search for a working slot goes: beyond, no exchange that long fits in the working hours. */
+const DAYS_SEARCHED = 31
