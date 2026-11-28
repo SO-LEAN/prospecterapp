@@ -49,7 +49,7 @@ function TagChip({ tag, automatic }: { tag: string; automatic: boolean }) {
       className={automatic ? 'border-dashed text-muted-foreground' : undefined}
       asChild
     >
-      <Link to="/contacts" search={{ tags: searchOfTags([tag]) }} data-automatic={automatic || undefined}>
+      <Link to="/contacts" search={{ tags: searchOfTags([tag]) }}>
         {tag}
       </Link>
     </Badge>
