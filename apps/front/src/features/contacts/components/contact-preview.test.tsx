@@ -87,6 +87,19 @@ describe("a contact's preview", () => {
     ).toEqual([' n.bonnet@safran.test'])
   })
 
+  it('offers no LinkedIn profile from a link to another site', async () => {
+    const preview = await renderThePreview({
+      ...nicolas,
+      contactDetails: {
+        email: null,
+        phoneNumber: null,
+        links: [{ source: 'web', identifier: 'nbonnet.test', address: 'https://nbonnet.test' }],
+      },
+    })
+
+    expect(within(preview).queryByRole('link', { name: 'Profil LinkedIn' })).not.toBeInTheDocument()
+  })
+
   it('opens their card', async () => {
     const preview = await renderThePreview(nicolas)
 
