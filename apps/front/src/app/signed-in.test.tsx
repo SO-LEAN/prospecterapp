@@ -162,7 +162,7 @@ describe('the layout of a member signed in', () => {
     expect(screen.getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument()
   })
 
-  it('greets a member by their first name, the menu of their name offering their settings', async () => {
+  it("greets a member by their first name, and their name's menu offers their settings", async () => {
     theApiAnswers(myProfileNamed)
     await signIn()
 

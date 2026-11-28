@@ -181,14 +181,14 @@ test('sign in, start prospecting an organization, change it section by section, 
 
   await test.step('my account changes section by section', async () => {
     await page.getByRole('button', { name: /menu du compte/ }).click()
-    await page.getByRole('menuitem', { name: 'Mon compte' }).click()
+    await page.getByRole('menuitem', { name: 'Réglages' }).click()
+    await expect(page).toHaveURL(/\/settings\/profile$/)
     await page.getByRole('button', { name: 'Modifier : Nom' }).click()
     await page.getByLabel('Prénom').fill('Paul')
     await page.getByRole('button', { name: 'Enregistrer' }).click()
 
     await expect(page.getByRole('button', { name: 'Modifier : Nom' })).toBeVisible()
     await expect(page.getByRole('main').getByText('Paul', { exact: true })).toBeVisible()
-    await expect(page.getByRole('main').getByText('SOLEAN IT', { exact: true })).toBeVisible()
   })
 
   await test.step('my Google account connects through Google, its double, then disconnects', async () => {

@@ -43,7 +43,7 @@ function renderTheSection(forAnAdministrator: boolean) {
 }
 
 describe('ConnectorsSection', () => {
-  it("lets an administrator configure the account's Google client, apart in « Administration », after my connection", async () => {
+  it("lets an administrator configure the account's Google client in its own « Administration » section, below my connection", async () => {
     renderTheSection(true)
 
     const administration = await screen.findByRole('region', { name: 'Administration' })

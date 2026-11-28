@@ -98,7 +98,7 @@ The shadows have three levels, tinted with the ink and never black (`--shadow-in
 - `shared/ui/undo-toast.ts`: `useUndoToast`, the message at the bottom of the screen that tells a gesture's outcome, with « Annuler » for 6 seconds when the gesture can be undone. Escape and the cross close a toast without undoing anything (`Toaster`).
 - `shared/ui/icons-provider.tsx`: `IconsProvider`, at the app's root, draws every lucide icon with a 1.75 px stroke.
 - `app/layout/`: the app shell, as the audit draws it:
-  - the ink sidebar, 232 px wide (`w-58`), folded to its icons on 64 px (`w-16`), each folded entry named by a tooltip. The folded state is a device preference, kept with the theme. The sidebar shows the logo, then my account's name, then the navigation. A gold mark at the left of an entry says the page shown. Its foot holds « Réglages » and my avatar, whose menu offers my account, the theme, the architecture where the instance serves it, and the sign-out;
+  - the ink sidebar, 232 px wide (`w-58`), folded to its icons on 64 px (`w-16`), each folded entry named by a tooltip. The folded state is a device preference, kept with the theme. The sidebar shows the logo, then my account's name, then the navigation. A gold mark at the left of an entry says the page shown. Its foot holds « Réglages » and my avatar, whose menu offers « Réglages », the theme, the architecture where the instance serves it, and the sign-out;
   - the mobile sheet, which holds the same navigation;
   - the top bar, 52 px high (`h-13`), sticky and blurred. It shows the breadcrumb (my account, then the section of the page shown, a link back to it from a page inside it), the current day with its week (« mar. 17 nov. · S47 », `formatDayAndWeek`), and « Nouveau » in gold.
 
