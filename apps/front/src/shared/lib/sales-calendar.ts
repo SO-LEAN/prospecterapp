@@ -63,3 +63,20 @@ function workdayOrSchoolHolidays(day: Date): SalesDay {
 
   return holidays ? { nature: 'schoolHolidays', holidays } : { nature: 'workday' }
 }
+
+/**
+ * The first working day after a day, or before it. Weekend days and public holidays are not working days. A likely
+ * bridge and school holidays stay working days.
+ */
+export function workingDayAfter(day: Date, calendar: HolidayCalendar, direction: 1 | -1): Date {
+  let next = dayAfter(day, direction)
+  while (!isWorkingDay(next, calendar)) next = dayAfter(next, direction)
+
+  return next
+}
+
+/** A day the member can sell on: neither a weekend day nor a public holiday. */
+export const isWorkingDay = (day: Date, calendar: HolidayCalendar) =>
+  !NOT_WORKING.includes(salesDayOf(day, calendar).nature)
+
+const NOT_WORKING: SalesDay['nature'][] = ['weekend', 'publicHoliday']
