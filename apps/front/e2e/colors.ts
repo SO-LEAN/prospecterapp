@@ -2,7 +2,8 @@ import type { Locator } from '@playwright/test'
 
 export { contrastBetween, READABLE_GRAPHIC_CONTRAST, READABLE_TEXT_CONTRAST } from '../src/test/contrast'
 
-export type ColorProperty = 'fill' | 'color' | 'background-color' | 'border-top-color'
+/** A property that holds a color, or a custom property (a token of `app/styles.css`) that holds one. */
+export type ColorProperty = 'fill' | 'color' | 'background-color' | 'border-top-color' | `--${string}`
 
 /** The color of a CSS property as sRGB channels, whatever the notation (`oklch()`, hex…), painted on a pixel. */
 export async function colorOf(locator: Locator, property: ColorProperty) {
