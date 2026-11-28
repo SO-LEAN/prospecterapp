@@ -18,7 +18,7 @@ use PHPStan\Collectors\Collector;
 
 /**
  * Reads, in each method, the methods it calls on the types it calls them on, and the objects it creates (Call), with
- * the classes each call's result and arguments are of.
+ * each call's result classes and argument classes.
  *
  * @implements Collector<CallLike, list<array{caller: string, callerMethod: string, target: string, targetMethod: string, line: int, returns: list<string>, arguments: list<string>}>>
  */
@@ -46,14 +46,14 @@ final readonly class CallsCollector implements Collector
     }
 
     /**
+     * PHPStan hands a first-class callable to the collector as a node of its own, never as a call: every call here has
+     * its arguments.
+     *
      * @return list<string>
      */
     private static function argumentsOf(CallLike $call, Scope $scope): array
     {
-        $arguments = $call->isFirstClassCallable() ? [] : $call->getArgs();
-        $classes = array_map(static fn (Arg $argument): array => $scope->getType($argument->value)->getObjectClassNames(), $arguments);
-
-        return array_values(array_unique(array_merge(...$classes)));
+        return array_merge(...array_map(static fn (Arg $argument): array => $scope->getType($argument->value)->getObjectClassNames(), $call->getArgs()));
     }
 
     private static function targetMethodOf(CallLike $call): ?string
