@@ -1468,23 +1468,6 @@
             "identifiesTheActor": false
         },
         {
-            "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactLeftUnattached",
-            "slug": "event:ContactLeftUnattached",
-            "type": "event",
-            "label": "Contact left unattached",
-            "feature": null,
-            "name": "ContactLeftUnattached",
-            "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactLeftUnattached",
-            "context": "Prospecting",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
             "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactRemoved",
             "slug": "event:ContactRemoved",
             "type": "event",
@@ -1560,23 +1543,6 @@
             "feature": null,
             "name": "ContactToAttachMetAgain",
             "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactToAttachMetAgain",
-            "context": "Prospecting",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactsLeftWithoutOrganization",
-            "slug": "event:ContactsLeftWithoutOrganization",
-            "type": "event",
-            "label": "Contacts left without organization",
-            "feature": null,
-            "name": "ContactsLeftWithoutOrganization",
-            "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactsLeftWithoutOrganization",
             "context": "Prospecting",
             "module": null,
             "detail": null,
@@ -1713,23 +1679,6 @@
             "feature": null,
             "name": "ExchangeErased",
             "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeErased",
-            "context": "Prospecting",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeEvent",
-            "slug": "event:ExchangeEvent",
-            "type": "event",
-            "label": "Exchange event",
-            "feature": null,
-            "name": "ExchangeEvent",
-            "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeEvent",
             "context": "Prospecting",
             "module": null,
             "detail": null,
@@ -2053,23 +2002,6 @@
             "feature": null,
             "name": "OrganizationCompleted",
             "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\OrganizationCompleted",
-            "context": "Prospecting",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\OrganizationEvent",
-            "slug": "event:OrganizationEvent",
-            "type": "event",
-            "label": "Organization event",
-            "feature": null,
-            "name": "OrganizationEvent",
-            "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\OrganizationEvent",
             "context": "Prospecting",
             "module": null,
             "detail": null,
@@ -2554,74 +2486,6 @@
             "class": "Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactsLeftWithoutOrganizationPolicy",
             "context": "PersonalData",
             "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactLeftUnattached\\PublishContactLeftUnattachedHandler",
-            "slug": "policy:PublishContactLeftUnattachedHandler",
-            "type": "policy",
-            "label": "Publish contact left unattached",
-            "feature": null,
-            "name": "PublishContactLeftUnattachedHandler",
-            "class": "Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactLeftUnattached\\PublishContactLeftUnattachedHandler",
-            "context": "Prospecting",
-            "module": "Contact",
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactsLeftWithoutOrganization\\PublishContactsLeftWithoutOrganizationHandler",
-            "slug": "policy:PublishContactsLeftWithoutOrganizationHandler",
-            "type": "policy",
-            "label": "Publish contacts left without organization",
-            "feature": null,
-            "name": "PublishContactsLeftWithoutOrganizationHandler",
-            "class": "Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactsLeftWithoutOrganization\\PublishContactsLeftWithoutOrganizationHandler",
-            "context": "Prospecting",
-            "module": "Contact",
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishExchangeFacts\\PublishExchangeFactsHandler",
-            "slug": "policy:PublishExchangeFactsHandler",
-            "type": "policy",
-            "label": "Publish exchange facts",
-            "feature": null,
-            "name": "PublishExchangeFactsHandler",
-            "class": "Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishExchangeFacts\\PublishExchangeFactsHandler",
-            "context": "Prospecting",
-            "module": "Facts",
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishOrganizationFacts\\PublishOrganizationFactsHandler",
-            "slug": "policy:PublishOrganizationFactsHandler",
-            "type": "policy",
-            "label": "Publish organization facts",
-            "feature": null,
-            "name": "PublishOrganizationFactsHandler",
-            "class": "Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishOrganizationFacts\\PublishOrganizationFactsHandler",
-            "context": "Prospecting",
-            "module": "Facts",
             "detail": null,
             "answeredBy": [],
             "answers": [],
@@ -4993,7 +4857,7 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
-            "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactLeftUnattached",
+            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
             "via": "eraseLeftUnattached",
             "certain": true,
             "when": null,
@@ -5217,6 +5081,22 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
+            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
+            "via": "removeContact",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
+            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
+            "via": "stopBeingProspected",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
             "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachedToHolding",
             "via": "attachToHolding",
             "certain": true,
@@ -5244,22 +5124,6 @@
             "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactRemoved",
             "via": "removeContact",
             "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
-            "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactsLeftWithoutOrganization",
-            "via": "removeContact",
-            "certain": false,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
-            "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactsLeftWithoutOrganization",
-            "via": "stopBeingProspected",
-            "certain": false,
             "when": null,
             "arm": null
         },
@@ -6176,6 +6040,14 @@
             "arm": null
         },
         {
+            "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
+            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
             "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactsLeftWithoutOrganizationPolicy",
             "via": null,
@@ -6288,30 +6160,6 @@
             "arm": null
         },
         {
-            "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactLeftUnattached",
-            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactLeftUnattached\\PublishContactLeftUnattachedHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactLeftUnattached",
-            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactsLeftWithoutOrganization",
-            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactsLeftWithoutOrganization\\PublishContactsLeftWithoutOrganizationHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspected",
             "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\SuspectDuplicateInReturnPolicy",
             "via": null,
@@ -6346,14 +6194,6 @@
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeErased",
             "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardAttachmentsOfErasedExchangePolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeEvent",
-            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishExchangeFacts\\PublishExchangeFactsHandler",
             "via": null,
             "certain": true,
             "when": null,
@@ -6400,14 +6240,6 @@
             "arm": null
         },
         {
-            "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\OrganizationEvent",
-            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishOrganizationFacts\\PublishOrganizationFactsHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStopped",
             "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangesPolicy",
             "via": null,
@@ -6426,38 +6258,6 @@
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoLeftWithoutOrganization",
             "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoLeftWithoutOrganizationPolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactLeftUnattached\\PublishContactLeftUnattachedHandler",
-            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Contact\\PublishContactsLeftWithoutOrganization\\PublishContactsLeftWithoutOrganizationHandler",
-            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishExchangeFacts\\PublishExchangeFactsHandler",
-            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Facts\\PublishOrganizationFacts\\PublishOrganizationFactsHandler",
-            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
             "via": null,
             "certain": true,
             "when": null,

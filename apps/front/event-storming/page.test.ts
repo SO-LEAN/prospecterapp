@@ -19,9 +19,9 @@ beforeEach(() => {
 describe('the page of a wall', () => {
   it('writes one wall for the context, each module a lane named on a tape', () => {
     expect([...document.querySelectorAll('.lane-tape')].map((tape) => tape.textContent)).toEqual([
+      'Appointment',
       'Booking page',
       'Public link',
-      'Appointment',
     ])
   })
 
@@ -132,8 +132,9 @@ describe('the page of a wall', () => {
   })
 
   it('draws a pictogram of this wall plain, with its arrow, and one away with its own', () => {
-    const on = stickyOf('Slot booked', 'button.jump')
-    const away = stickyOf('Slot booked', 'a.jump')
+    document = accountsPage()
+    const on = stickyOf('Account opened', 'button.jump')
+    const away = stickyOf('Account opened', 'a.jump')
 
     expect([
       on?.className,
@@ -143,7 +144,7 @@ describe('the page of a wall', () => {
   })
 
   it('draws a pictogram back with its arrow back', () => {
-    const back = [...document.querySelectorAll('.sticky button.jump')].find((jump) =>
+    const back = [...accountsPage().querySelectorAll('.sticky button.jump')].find((jump) =>
       jump.getAttribute('style')?.startsWith('left:'),
     )
 
@@ -171,9 +172,14 @@ describe('the page of a wall', () => {
 })
 
 /** Accounts' published service of the members, whose readers outnumber the room of its post-it. */
-function membersOf(): Element | undefined {
+/** The page of Accounts, whose published Account opened a policy of its own wall hears. */
+function accountsPage(): Document {
   const accounts = JSON.parse(readFileSync('public/docs/event-storming/accounts/model.json', 'utf8')) as Model
-  const page = new DOMParser().parseFromString(pageOf(accounts, ASSETS), 'text/html')
+  return new DOMParser().parseFromString(pageOf(accounts, ASSETS), 'text/html')
+}
+
+function membersOf(): Element | undefined {
+  const page = accountsPage()
   return [...page.querySelectorAll('.sticky')].find(
     (sticky) =>
       sticky.querySelector('.role-label')?.textContent === 'Members' &&

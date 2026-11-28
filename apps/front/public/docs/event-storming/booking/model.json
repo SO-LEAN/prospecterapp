@@ -347,23 +347,6 @@
             "identifiesTheActor": false
         },
         {
-            "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\SlotBooked",
-            "slug": "event:SlotBooked",
-            "type": "event",
-            "label": "Slot booked",
-            "feature": null,
-            "name": "SlotBooked",
-            "class": "Prospecter\\Core\\Booking\\Domain\\Event\\SlotBooked",
-            "context": "Booking",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
             "id": "event:Prospecter\\Core\\Booking\\Domain\\Event\\WindowsSet",
             "slug": "event:WindowsSet",
             "type": "event",
@@ -496,23 +479,6 @@
             "readBy": [],
             "rights": [],
             "identifiesTheActor": true
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Booking\\Application\\Appointment\\PublishSlotBooked\\PublishSlotBookedHandler",
-            "slug": "policy:PublishSlotBookedHandler",
-            "type": "policy",
-            "label": "Publish slot booked",
-            "feature": null,
-            "name": "PublishSlotBookedHandler",
-            "class": "Prospecter\\Core\\Booking\\Application\\Appointment\\PublishSlotBooked\\PublishSlotBookedHandler",
-            "context": "Booking",
-            "module": "Appointment",
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Booking\\Application\\Policy\\ForgetAppointmentOfErasedExchangePolicy",
@@ -758,6 +724,14 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
+            "to": "event:Prospecter\\Core\\Booking\\Contract\\Event\\SlotBooked",
+            "via": "book",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "to": "event:Prospecter\\Core\\Booking\\Domain\\Event\\BookingClosed",
             "via": "close",
             "certain": true,
@@ -800,14 +774,6 @@
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
             "to": "event:Prospecter\\Core\\Booking\\Domain\\Event\\InactivePeriodRemoved",
             "via": "removeInactivePeriod",
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
-            "to": "event:Prospecter\\Core\\Booking\\Domain\\Event\\SlotBooked",
-            "via": "book",
             "certain": true,
             "when": null,
             "arm": null
@@ -973,24 +939,8 @@
             "arm": null
         },
         {
-            "from": "event:Prospecter\\Core\\Booking\\Domain\\Event\\SlotBooked",
-            "to": "policy:Prospecter\\Core\\Booking\\Application\\Appointment\\PublishSlotBooked\\PublishSlotBookedHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
             "to": "policy:Prospecter\\Core\\Booking\\Application\\Policy\\ForgetAppointmentOfErasedExchangePolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Booking\\Application\\Appointment\\PublishSlotBooked\\PublishSlotBookedHandler",
-            "to": "event:Prospecter\\Core\\Booking\\Contract\\Event\\SlotBooked",
             "via": null,
             "certain": true,
             "when": null,

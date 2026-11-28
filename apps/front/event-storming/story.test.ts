@@ -32,7 +32,6 @@ describe('the story of a post-it', () => {
         'Book slot',
         'Booking page',
         'Slot booked',
-        'Publish slot booked',
         'Identify booker',
       ]),
     )
@@ -149,7 +148,7 @@ describe('the story of a post-it', () => {
     const step = noteOf('command:BookSlot', 'command').step
 
     expect(cardIn(sentenceAbout(wall, step)).textContent).toBe(
-      'Anyone with the link asks to Book slot, which asks Connected calendars, Host agendas. Booking page records Slot booked. ?! Offered where?',
+      'Anyone with the link asks to Book slot, which asks Connected calendars, Host agendas. Booking page records Slot booked. Personal data hears it: Identify booker. ?! Offered where?',
     )
   })
 
@@ -164,7 +163,7 @@ describe('the story of a post-it', () => {
 
   it('names once an aggregate that its command changes through several methods, and each event it may record once', () => {
     expect(pushExchangeTold()).toContain(
-      'Connection may record Connection lost, Calendar recreated and Video call link created.',
+      'Connection may record Connection lost, Video call link created and Calendar recreated.',
     )
   })
 

@@ -195,7 +195,7 @@ function heardBy(wall: Wall, step: Step, policy: Note): string {
 /** How a policy sends what it leads to: always, or only in some states. */
 function sendingOf(edge: Edge): string {
   if (!edge.certain) return `may send (only ${escaped(edge.when ?? 'in some states')})`
-  return edge.to.kind === 'event' ? 'publishes' : 'sends'
+  return 'sends'
 }
 
 /** What starts a command that no actor sends: the policy of another step that sends it, or nothing said. */
