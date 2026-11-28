@@ -37,6 +37,7 @@ import { correctionOf } from '../schema'
 import { CampaignOfTheExchange } from './campaign-of-the-exchange'
 import { ExchangeAttachments } from './exchange-attachments'
 import { ExchangeForm } from './exchange-form'
+import { type ContactSummaryOf, ExchangeInterlocutor } from './exchange-interlocutor'
 import { ExchangeSummary } from './exchange-line'
 import { ExchangeText } from './exchange-text'
 import { FollowUp } from './follow-up'
@@ -51,15 +52,19 @@ type Props = {
   onClose: () => void
   /** A line's gesture opens it on its report, to mark it done, or on its move. */
   startWith?: StartWith
+  contactSummary?: ContactSummaryOf
 }
 
-/** The whole exchange, beside the card it was opened from. That card stays where it was. */
-export function ExchangeDetailSheet({ exchangeId, onClose, startWith }: Props) {
+/**
+ * The whole exchange, in the panel that slides from the right on every screen, over the page it was opened from. That
+ * page stays where it was. Échap or a click outside closes it.
+ */
+export function ExchangeDetailSheet({ exchangeId, onClose, startWith, contactSummary }: Props) {
   const { t } = useTranslation()
 
   return (
     <Sheet open={exchangeId !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent className="w-full gap-3 overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{t('exchanges.detail.title')}</SheetTitle>
           <SheetDescription className="sr-only">{t('exchanges.detail.description')}</SheetDescription>
@@ -70,6 +75,7 @@ export function ExchangeDetailSheet({ exchangeId, onClose, startWith }: Props) {
             exchangeId={exchangeId}
             onErased={onClose}
             startWith={startWith}
+            contactSummary={contactSummary}
           />
         )}
       </SheetContent>
@@ -82,6 +88,7 @@ type PanelProps = {
   onErased: () => void
   /** The dashboard opens it on its report, to mark it done at once, or on its move. */
   startWith?: StartWith
+  contactSummary?: ContactSummaryOf
 }
 
 export type StartWith = 'report' | 'move'
@@ -93,8 +100,8 @@ function offered(startWith: StartWith | undefined, { _links }: ExchangeDetail): 
   return null
 }
 
-/** The whole exchange and what it offers, read from the API. It shows in its sheet, in the calendar or in the day. */
-export function ExchangePanel({ exchangeId, onErased, startWith }: PanelProps) {
+/** The whole exchange and what it offers, read from the API, then who it is with. */
+function ExchangePanel({ exchangeId, onErased, startWith, contactSummary }: PanelProps) {
   const exchange = useQuery(exchangeQuery(exchangeId))
 
   if (!exchange.data) {
@@ -106,7 +113,12 @@ export function ExchangePanel({ exchangeId, onErased, startWith }: PanelProps) {
     )
   }
 
-  return <Exchange exchange={exchange.data} onErased={onErased} startWith={startWith} />
+  return (
+    <>
+      <Exchange exchange={exchange.data} onErased={onErased} startWith={startWith} />
+      <ExchangeInterlocutor exchange={exchange.data} contactSummary={contactSummary} />
+    </>
+  )
 }
 
 /**
@@ -134,7 +146,7 @@ function Exchange({
   exchange,
   onErased,
   startWith,
-}: { exchange: ExchangeDetail } & Omit<PanelProps, 'exchangeId'>) {
+}: { exchange: ExchangeDetail } & Omit<PanelProps, 'exchangeId' | 'contactSummary'>) {
   const { t } = useTranslation()
   const [correcting, setCorrecting] = useState<Correcting>(offered(startWith, exchange))
   const correct = useCorrectExchange()

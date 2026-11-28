@@ -460,7 +460,7 @@ describe('dragging an exchange to come', () => {
 })
 
 describe('an exchange opened from the calendar', () => {
-  it('shows all of it, its contact and their last exchanges, leads to their card and closes by Échap', async () => {
+  it('shows all of it in the side panel, its contact and their last exchanges, leads to their card and closes by Échap', async () => {
     const visio = aVideoCall(new Date(2026, 10, 17, 14, 0))
     theApiAnswers({
       [`GET ${self.href}`]: () => ({ body: theDetail(visio) }),
@@ -476,6 +476,7 @@ describe('an exchange opened from the calendar', () => {
     await userEvent.click(screen.getByRole('button', { name: /14h00, Visio/ }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(dialog).toHaveAttribute('data-slot', 'sheet-content')
     expect(await within(dialog).findByText('Démonstration')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: /Déplacer/ })).toBeInTheDocument()
     expect(within(dialog).getByText(`Résumé du contact ${ADA}`)).toBeInTheDocument()
