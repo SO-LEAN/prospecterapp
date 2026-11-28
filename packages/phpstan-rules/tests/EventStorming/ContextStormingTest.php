@@ -358,6 +358,26 @@ final class ContextStormingTest extends TestCase
         ], self::linksOf($model));
     }
 
+    public function testACreatedAggregateStandsOnTheWall(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'create', returns: [self::BOOKING_PAGE]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'save', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame('Booking page', self::stickyOf($model, 'aggregate:'.self::BOOKING_PAGE)['label'] ?? null);
+    }
+
+    public function testAClassOfTheApplicationThatReturnsItselfCreatesNoAggregate(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::MY_BOOKING_PAGE, 'of', returns: [self::MY_BOOKING_PAGE]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'save', arguments: [self::MY_BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([], self::linksOf($model));
+    }
+
     public function testANamedConstructorWhoseResultNoRepositorySavesCreatesNoAggregate(): void
     {
         $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
@@ -409,7 +429,7 @@ final class ContextStormingTest extends TestCase
         ], self::linksOf($model));
     }
 
-    public function testARemovalAfterAnIntentionOnTheSameAggregateIsNotShownApart(): void
+    public function testARemovalAfterAnIntentionOnTheSameAggregateIsNotShownSeparately(): void
     {
         $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
             new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'erase'),
@@ -423,7 +443,7 @@ final class ContextStormingTest extends TestCase
         ], self::linksOf($model));
     }
 
-    public function testARemovalAfterAChangeWithoutEventOfTheSameAggregateIsNotShownApart(): void
+    public function testARemovalAfterAChangeWithoutEventOfTheSameAggregateIsNotShownSeparately(): void
     {
         $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING), new ClassFacts(self::BOOKING_PAGE, changes: ['close'])], [
             new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'close'),
@@ -439,12 +459,32 @@ final class ContextStormingTest extends TestCase
     {
         $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
             new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'host'),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testARemovalUnderAConditionRemovesItsAggregateUncertainly(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
             new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', conditional: true, arguments: [self::BOOKING_PAGE]),
         ]));
 
         self::assertSame([
             ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => false, 'when' => null, 'arm' => null],
         ], self::linksOf($model));
+    }
+
+    public function testARemovedAggregateStandsOnTheWall(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'remove', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame('Booking page', self::stickyOf($model, 'aggregate:'.self::BOOKING_PAGE)['label'] ?? null);
     }
 
     public function testAPolicyTurnsTheEventItListensToIntoItsCommand(): void
