@@ -112,4 +112,14 @@ describe('ToDoForTheOrganization', () => {
 
     expect(onClose).toHaveBeenCalledOnce()
   })
+
+  it('closes on Escape', async () => {
+    theApiAnswers(Response.json(aList(true)))
+    const onClose = vi.fn()
+    await openFor(onClose)
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
 })

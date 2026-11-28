@@ -16,7 +16,7 @@ type Props = {
   onClose: () => void
 }
 
-/** A to-do noted from a list's row, for the organization of the row or for one of its contacts. */
+/** A to-do noted from a list's row, for the row's organization or for one of its contacts. */
 export function ToDoForTheOrganization({ organization, recipients, onClose }: Props) {
   return (
     <Dialog open={organization !== null} onOpenChange={(open) => !open && onClose()}>
