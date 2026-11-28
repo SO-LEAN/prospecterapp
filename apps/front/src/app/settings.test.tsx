@@ -51,12 +51,15 @@ const myBookingPage: BookingPage = {
   },
 }
 
+const mySignIn = { loginEmail: 'grace@babbage.example', _links: { self: link('/api/me/sign-in', 'GET') } }
+
 function theApiAnswers() {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/booking-page': myBookingPage,
+      '/api/me/sign-in': mySignIn,
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
@@ -64,6 +67,17 @@ function theApiAnswers() {
 }
 
 const theSections = () => screen.getByRole('navigation', { name: 'Sections des réglages' })
+
+const theSectionShown = () =>
+  within(theSections())
+    .getAllByRole('link')
+    .find((section) => section.getAttribute('aria-current') === 'page')?.textContent
+
+const theCardsShown = () =>
+  Array.from(
+    screen.getByRole('main').querySelectorAll('[data-slot="card-title"]'),
+    (title) => title.textContent,
+  )
 
 describe('the settings', () => {
   afterEach(() => {
@@ -84,5 +98,55 @@ describe('the settings', () => {
       '/settings/booking',
     )
     expect(screen.getByText('Lien de prise de rendez-vous coupé')).toBeInTheDocument()
+  })
+
+  it('shows my profile in « Réglages › Profil »: my picture, my name and my contact details', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/profile')
+
+    expect(await screen.findByText('Photo de profil')).toBeInTheDocument()
+    expect(theSectionShown()).toBe('Profil')
+    expect(theCardsShown()).toEqual(['Photo de profil', 'Nom', 'Coordonnées'])
+  })
+
+  it('shows my organization in « Réglages › Société »: its identity, its address and its logo', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/organization')
+
+    expect(await screen.findByText('Mon organisation')).toBeInTheDocument()
+    expect(theSectionShown()).toBe('Société')
+    expect(theCardsShown()).toEqual([
+      'Mon organisation',
+      'Adresse de mon organisation',
+      'Logo de mon organisation',
+    ])
+  })
+
+  it('shows how I sign in in « Réglages › Connexion »: my login email and my password', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/sign-in')
+
+    expect(await screen.findByText('grace@babbage.example')).toBeInTheDocument()
+    expect(theSectionShown()).toBe('Connexion')
+    expect(theCardsShown()).toEqual(['E-mail de connexion', 'Mot de passe'])
+  })
+
+  it('lists the sections in their order, each at its own address', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/profile')
+    await screen.findByText('Photo de profil')
+
+    expect(
+      within(theSections())
+        .getAllByRole('link')
+        .map((section) => [section.textContent, section.getAttribute('href')]),
+    ).toEqual([
+      ['Profil', '/settings/profile'],
+      ['Société', '/settings/organization'],
+      ['Connexion', '/settings/sign-in'],
+      ['Rappels', '/settings/reminders'],
+      ['Prise de rendez-vous', '/settings/booking'],
+      ['Connecteurs', '/settings/connectors'],
+    ])
   })
 })

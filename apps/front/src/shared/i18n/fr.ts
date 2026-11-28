@@ -400,7 +400,14 @@ export const fr = {
     title: 'Réglages',
     subtitle: 'Vos réglages, les mêmes sur chacun de vos appareils.',
     sectionsNavigation: 'Sections des réglages',
-    sections: { reminders: 'Rappels', booking: 'Prise de rendez-vous', connectors: 'Connecteurs' },
+    sections: {
+      profile: 'Profil',
+      organization: 'Société',
+      'sign-in': 'Connexion',
+      reminders: 'Rappels',
+      booking: 'Prise de rendez-vous',
+      connectors: 'Connecteurs',
+    },
     connectors: {
       google: {
         title: 'Google Agenda',

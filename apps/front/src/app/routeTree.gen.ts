@@ -26,7 +26,10 @@ import { Route as AppOrganizationsIndexRouteImport } from './../routes/_app/orga
 import { Route as AppOrganizationsNewRouteImport } from './../routes/_app/organizations/new'
 import { Route as AppSettingsBookingRouteImport } from './../routes/_app/settings/booking'
 import { Route as AppSettingsConnectorsRouteImport } from './../routes/_app/settings/connectors'
+import { Route as AppSettingsOrganizationRouteImport } from './../routes/_app/settings/organization'
+import { Route as AppSettingsProfileRouteImport } from './../routes/_app/settings/profile'
 import { Route as AppSettingsRemindersRouteImport } from './../routes/_app/settings/reminders'
+import { Route as AppSettingsSignInRouteImport } from './../routes/_app/settings/sign-in'
 import { Route as AppContactsContactIdIndexRouteImport } from './../routes/_app/contacts/$contactId/index'
 import { Route as AppOrganizationsOrganizationIdIndexRouteImport } from './../routes/_app/organizations/$organizationId/index'
 import { Route as AppSettingsConnectorsGoogleRouteImport } from './../routes/_app/settings_.connectors.google'
@@ -115,9 +118,24 @@ const AppSettingsConnectorsRoute = AppSettingsConnectorsRouteImport.update({
   path: '/connectors',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsOrganizationRoute = AppSettingsOrganizationRouteImport.update({
+  id: '/organization',
+  path: '/organization',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsProfileRoute = AppSettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsRemindersRoute = AppSettingsRemindersRouteImport.update({
   id: '/reminders',
   path: '/reminders',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsSignInRoute = AppSettingsSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => AppSettingsRoute,
 } as any)
 const AppContactsContactIdIndexRoute =
@@ -153,7 +171,10 @@ export interface FileRoutesByFullPath {
   '/organizations/new': typeof AppOrganizationsNewRoute
   '/settings/booking': typeof AppSettingsBookingRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
+  '/settings/organization': typeof AppSettingsOrganizationRoute
+  '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/reminders': typeof AppSettingsRemindersRoute
+  '/settings/sign-in': typeof AppSettingsSignInRoute
   '/campaigns/': typeof AppCampaignsIndexRoute
   '/contacts/': typeof AppContactsIndexRoute
   '/organizations/': typeof AppOrganizationsIndexRoute
@@ -175,7 +196,10 @@ export interface FileRoutesByTo {
   '/organizations/new': typeof AppOrganizationsNewRoute
   '/settings/booking': typeof AppSettingsBookingRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
+  '/settings/organization': typeof AppSettingsOrganizationRoute
+  '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/reminders': typeof AppSettingsRemindersRoute
+  '/settings/sign-in': typeof AppSettingsSignInRoute
   '/campaigns': typeof AppCampaignsIndexRoute
   '/contacts': typeof AppContactsIndexRoute
   '/organizations': typeof AppOrganizationsIndexRoute
@@ -199,7 +223,10 @@ export interface FileRoutesById {
   '/_app/organizations/new': typeof AppOrganizationsNewRoute
   '/_app/settings/booking': typeof AppSettingsBookingRoute
   '/_app/settings/connectors': typeof AppSettingsConnectorsRoute
+  '/_app/settings/organization': typeof AppSettingsOrganizationRoute
+  '/_app/settings/profile': typeof AppSettingsProfileRoute
   '/_app/settings/reminders': typeof AppSettingsRemindersRoute
+  '/_app/settings/sign-in': typeof AppSettingsSignInRoute
   '/_app/campaigns/': typeof AppCampaignsIndexRoute
   '/_app/contacts/': typeof AppContactsIndexRoute
   '/_app/organizations/': typeof AppOrganizationsIndexRoute
@@ -223,7 +250,10 @@ export interface FileRouteTypes {
     | '/organizations/new'
     | '/settings/booking'
     | '/settings/connectors'
+    | '/settings/organization'
+    | '/settings/profile'
     | '/settings/reminders'
+    | '/settings/sign-in'
     | '/campaigns/'
     | '/contacts/'
     | '/organizations/'
@@ -245,7 +275,10 @@ export interface FileRouteTypes {
     | '/organizations/new'
     | '/settings/booking'
     | '/settings/connectors'
+    | '/settings/organization'
+    | '/settings/profile'
     | '/settings/reminders'
+    | '/settings/sign-in'
     | '/campaigns'
     | '/contacts'
     | '/organizations'
@@ -268,7 +301,10 @@ export interface FileRouteTypes {
     | '/_app/organizations/new'
     | '/_app/settings/booking'
     | '/_app/settings/connectors'
+    | '/_app/settings/organization'
+    | '/_app/settings/profile'
     | '/_app/settings/reminders'
+    | '/_app/settings/sign-in'
     | '/_app/campaigns/'
     | '/_app/contacts/'
     | '/_app/organizations/'
@@ -404,11 +440,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsConnectorsRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/organization': {
+      id: '/_app/settings/organization'
+      path: '/organization'
+      fullPath: '/settings/organization'
+      preLoaderRoute: typeof AppSettingsOrganizationRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/profile': {
+      id: '/_app/settings/profile'
+      path: '/profile'
+      fullPath: '/settings/profile'
+      preLoaderRoute: typeof AppSettingsProfileRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/reminders': {
       id: '/_app/settings/reminders'
       path: '/reminders'
       fullPath: '/settings/reminders'
       preLoaderRoute: typeof AppSettingsRemindersRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/sign-in': {
+      id: '/_app/settings/sign-in'
+      path: '/sign-in'
+      fullPath: '/settings/sign-in'
+      preLoaderRoute: typeof AppSettingsSignInRouteImport
       parentRoute: typeof AppSettingsRoute
     }
     '/_app/contacts/$contactId/': {
@@ -438,13 +495,19 @@ declare module '@tanstack/react-router' {
 interface AppSettingsRouteChildren {
   AppSettingsBookingRoute: typeof AppSettingsBookingRoute
   AppSettingsConnectorsRoute: typeof AppSettingsConnectorsRoute
+  AppSettingsOrganizationRoute: typeof AppSettingsOrganizationRoute
+  AppSettingsProfileRoute: typeof AppSettingsProfileRoute
   AppSettingsRemindersRoute: typeof AppSettingsRemindersRoute
+  AppSettingsSignInRoute: typeof AppSettingsSignInRoute
 }
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsBookingRoute: AppSettingsBookingRoute,
   AppSettingsConnectorsRoute: AppSettingsConnectorsRoute,
+  AppSettingsOrganizationRoute: AppSettingsOrganizationRoute,
+  AppSettingsProfileRoute: AppSettingsProfileRoute,
   AppSettingsRemindersRoute: AppSettingsRemindersRoute,
+  AppSettingsSignInRoute: AppSettingsSignInRoute,
 }
 
 const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
