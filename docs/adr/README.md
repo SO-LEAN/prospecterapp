@@ -229,6 +229,5 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0225](0225-the-event-storming-reads-role-constants-authenticators-and-the-rights-aggregates-check.md) | The event storming reads role constants, authenticators and the rights aggregates check | architecture | Accepted | 2026-11-28 |
 | [0226](0226-what-an-ai-created-reads-ia-on-every-screen.md) | What an AI created reads « IA » on every screen | domain | Accepted | 2026-11-28 |
 | [0227](0227-the-event-storming-generator-is-checked-apart-from-the-spa.md) | The event storming's generator is checked apart from the SPA | architecture | Accepted | 2026-11-28 |
-| [0230](0230-the-event-storming-folds-the-ports-that-only-identify-the-actor-into-the-actor.md) | The event storming folds the ports that only identify the actor into the actor | architecture | Accepted | 2026-11-28 |
-| [0229](0229-the-event-storming-draws-a-translator-as-no-policy.md) | The event storming draws a translator as no policy: its two events are one published post-it | architecture | Accepted | 2026-11-28 |
 | [0229](0229-the-event-storming-draws-no-translator.md) | The event storming draws no translator: its two events become one published post-it | architecture | Accepted | 2026-11-28 |
+| [0230](0230-the-event-storming-folds-the-ports-that-only-identify-the-actor-into-the-actor.md) | The event storming folds the ports that only identify the actor into the actor | architecture | Accepted | 2026-11-28 |
