@@ -325,6 +325,10 @@ export const fr = {
     masked: 'Données masquées',
     organizationsOf: 'Organisations {{name, de}}',
     tagsOf: 'Tags {{name, de}}',
+    automaticTags: {
+      unfold_one: 'Voir le tag automatique',
+      unfold_other: 'Voir les {{count}} tags automatiques',
+    },
     reach: {
       call: 'Appeler {{name}}',
       write: 'Écrire à {{name}}',
