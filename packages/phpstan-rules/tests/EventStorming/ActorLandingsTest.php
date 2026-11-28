@@ -44,6 +44,30 @@ final class ActorLandingsTest extends TestCase
         self::assertEquals([new Elsewhere('Prospecting', 'externalSystem:Prospectors', 'Prospectors')], self::readersIn(ActorLandings::of([self::accounts(), $booking])));
     }
 
+    public function testTheActorOfAUseCaseThatDoesNotAskThePortIsNoLanding(): void
+    {
+        $prospecting = self::prospecting(identifiesTheActor: true);
+        $admin = new Sticky('actor:ROLE_ADMIN', 'actor:ROLE_ADMIN', StickyType::Actor, 'Admin', null, 'ROLE_ADMIN', null, 'Prospecting', null);
+        $other = new Sticky('command:Tag', 'command:Tag', StickyType::Command, 'Tag', null, 'Tag', 'Tag', 'Prospecting', 'Organization');
+        $withAnOtherUseCase = new Model('Prospecting', $prospecting->modules, [...$prospecting->stickies, $admin, $other], [new Link($admin->id, $other->id), new Link($other->id, 'externalSystem:Taggers'), ...$prospecting->links]);
+
+        self::assertEquals([new Elsewhere('Prospecting', 'actor:ROLE_USER', 'Prospectors')], self::readersIn(ActorLandings::of([self::accounts(), $withAnOtherUseCase])));
+    }
+
+    public function testEachPortOfAWallThatIdentifiesTheActorLandsOnItsActor(): void
+    {
+        $prospecting = self::prospecting(identifiesTheActor: true);
+        $readers = new Sticky('externalSystem:Readers', 'externalSystem:Readers', StickyType::ExternalSystem, 'Readers', null, 'Readers', 'Readers', 'Prospecting', null, identifiesTheActor: true);
+        $withTwoPorts = new Model('Prospecting', $prospecting->modules, [$readers, ...$prospecting->stickies], [new Link('command:StartProspecting', $readers->id), ...$prospecting->links]);
+        $accounts = self::accounts();
+        $readByBoth = $accounts->withStickies([$accounts->stickies[0]->withReadBy([new Elsewhere('Prospecting', 'externalSystem:Prospectors', 'Prospectors'), new Elsewhere('Prospecting', 'externalSystem:Readers', 'Readers')])]);
+
+        self::assertEquals(
+            [new Elsewhere('Prospecting', 'actor:ROLE_USER', 'Prospectors'), new Elsewhere('Prospecting', 'actor:ROLE_USER', 'Readers')],
+            self::readersIn(ActorLandings::of([$readByBoth, $withTwoPorts])),
+        );
+    }
+
     /**
      * @param list<Model> $models
      *
