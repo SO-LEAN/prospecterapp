@@ -8,13 +8,13 @@ function mapOf(page: Page) {
   return page.locator('.maplibregl-map')
 }
 
-async function theDashboardWithItsMap(page: Page) {
-  await openSignedIn(page)
+async function theOrganizationsMap(page: Page) {
+  await openSignedIn(page, '/organizations?view=map')
   await expect(page.locator('.maplibregl-marker').first()).toBeVisible()
 }
 
 test('the controls of the map are announced in French', async ({ page }) => {
-  await theDashboardWithItsMap(page)
+  await theOrganizationsMap(page)
   const map = mapOf(page)
 
   await expect(map.getByRole('region', { name: 'Carte' })).toBeVisible()
@@ -26,7 +26,7 @@ test('the controls of the map are announced in French', async ({ page }) => {
 })
 
 test('scrolling over the map without Ctrl tells, in French, how to zoom', async ({ page }) => {
-  await theDashboardWithItsMap(page)
+  await theOrganizationsMap(page)
   const help = page.locator('.maplibregl-cooperative-gesture-screen')
 
   // the sections above the map may still be loading, moving it away from the mouse: the page scrolls instead
@@ -42,7 +42,7 @@ test('scrolling over the map without Ctrl tells, in French, how to zoom', async 
 })
 
 test('the cross of the popup of an organization on the map is announced « Fermer »', async ({ page }) => {
-  await theDashboardWithItsMap(page)
+  await theOrganizationsMap(page)
 
   await page.locator('.maplibregl-marker button').last().click()
 

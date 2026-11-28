@@ -7,6 +7,7 @@ const openSignedIn = signInOncePerFile()
 
 type ThemeName = 'Clair' | 'Sombre'
 
+const THE_ORGANIZATIONS_MAP = '/organizations?view=map'
 const AN_ORGANIZATION = /^\/api\/organizations\/[^/]+$/
 const EVERY_LINE = {
   address: { street: '1 place Kléber', postalCode: '67000', city: 'Strasbourg', country: 'FR' },
@@ -107,7 +108,7 @@ async function expectThePopupToLookLikeTheFloatingSurfaces(page: Page) {
 test('in the dark theme, the popup of an organization on the map is a dark floating surface', async ({
   page,
 }) => {
-  await openSignedIn(page)
+  await openSignedIn(page, THE_ORGANIZATIONS_MAP)
   await choose(page, 'Sombre')
   await openThePopupOfAnOrganizationOnTheMap(page)
 
@@ -115,7 +116,7 @@ test('in the dark theme, the popup of an organization on the map is a dark float
 })
 
 test('in the light theme, MapLibre adds no padding around the content of the popup', async ({ page }) => {
-  await openSignedIn(page)
+  await openSignedIn(page, THE_ORGANIZATIONS_MAP)
   await choose(page, 'Clair')
   await openThePopupOfAnOrganizationOnTheMap(page)
 
@@ -124,7 +125,7 @@ test('in the light theme, MapLibre adds no padding around the content of the pop
 })
 
 test('the popup open follows a change of theme without closing', async ({ page }) => {
-  await openSignedIn(page)
+  await openSignedIn(page, THE_ORGANIZATIONS_MAP)
   await choose(page, 'Clair')
   await openThePopupOfAnOrganizationOnTheMap(page)
 
@@ -137,7 +138,7 @@ test('the popup open follows a change of theme without closing', async ({ page }
 
 test('with the system theme on a dark system, the popup is dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await openSignedIn(page)
+  await openSignedIn(page, THE_ORGANIZATIONS_MAP)
   await openThePopupOfAnOrganizationOnTheMap(page)
 
   await expect(page.locator('html'), 'the dark theme on').toHaveClass(/\bdark\b/)

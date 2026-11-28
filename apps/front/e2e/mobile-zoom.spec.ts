@@ -70,14 +70,14 @@ function widthBeyondTheScreen(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 }
 
-async function theDashboardWithItsMap(page: Page) {
-  await openSignedIn(page)
+async function theOrganizationsMap(page: Page) {
+  await openSignedIn(page, '/organizations?view=map')
   await expect(page.locator('.maplibregl-marker').first()).toBeVisible()
   await page.waitForLoadState('networkidle')
 }
 
 test('on a phone, pinching the map zooms the map', async ({ page }) => {
-  await theDashboardWithItsMap(page)
+  await theOrganizationsMap(page)
   await mapOf(page).scrollIntoViewIfNeeded()
   const before = await mapOf(page).screenshot()
 
@@ -89,8 +89,8 @@ test('on a phone, pinching the map zooms the map', async ({ page }) => {
 test('on a phone, the page never zooms, on the map or out of it, and a finger on the map scrolls it', async ({
   page,
 }) => {
-  await theDashboardWithItsMap(page)
-  const theText = page.getByRole('heading', { name: /Bonjour/ })
+  await theOrganizationsMap(page)
+  const theText = page.getByRole('heading', { name: 'Organisations', exact: true })
 
   await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', NO_PAGE_ZOOM)
   await expect(theText).toHaveCSS('touch-action', PAGE_SCROLL_ONLY)
@@ -126,11 +126,11 @@ async function organizationsWithALongName(page: Page) {
   )
 }
 
-test('on a phone, the dashboard and its map fit the width of the screen, whatever the names listed', async ({
+test('on a phone, the dashboard fits the width of the screen, whatever the names listed', async ({
   page,
 }) => {
   await organizationsWithALongName(page)
-  await theDashboardWithItsMap(page)
+  await openSignedIn(page)
 
   await expect(page.getByText(A_LONG_NAME).first()).toBeVisible()
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
