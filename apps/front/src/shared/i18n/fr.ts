@@ -397,9 +397,9 @@ export const fr = {
     tryAgainLater: 'Réessayez plus tard.',
   },
   settings: {
-    title: 'Configuration',
+    title: 'Réglages',
     subtitle: 'Vos réglages, les mêmes sur chacun de vos appareils.',
-    sectionsNavigation: 'Sections de la configuration',
+    sectionsNavigation: 'Sections des réglages',
     sections: { reminders: 'Rappels', booking: 'Prise de rendez-vous', connectors: 'Connecteurs' },
     connectors: {
       google: {

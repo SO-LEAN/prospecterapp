@@ -20,11 +20,7 @@ export function ReconnectBanner() {
     >
       <CircleAlert aria-hidden className="size-4 shrink-0 text-warning" />
       <span>{t('settings.connectors.banner.text')}</span>
-      <Link
-        to="/settings"
-        search={{ section: 'connectors' }}
-        className="ml-auto font-medium text-primary hover:underline"
-      >
+      <Link to="/settings/connectors" className="ml-auto font-medium text-primary hover:underline">
         {t('settings.connectors.reconnect')}
       </Link>
     </div>

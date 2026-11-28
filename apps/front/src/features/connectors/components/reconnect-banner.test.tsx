@@ -50,10 +50,7 @@ describe('ReconnectBanner', () => {
     await renderTheBanner(connections('toReconnect'))
 
     expect(screen.getByRole('status')).toHaveTextContent(BANNER)
-    expect(screen.getByRole('link', { name: 'Reconnecter' })).toHaveAttribute(
-      'href',
-      '/settings?section=connectors',
-    )
+    expect(screen.getByRole('link', { name: 'Reconnecter' })).toHaveAttribute('href', '/settings/connectors')
   })
 
   it('says nothing while my connections are connected, or when I have none', async () => {

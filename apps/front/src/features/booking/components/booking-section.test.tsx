@@ -129,7 +129,7 @@ describe('BookingSection', () => {
     expect(screen.getByText('Connectez Google pour activer la prise de rendez-vous')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Aller aux connecteurs' })).toHaveAttribute(
       'href',
-      '/settings?section=connectors',
+      '/settings/connectors',
     )
     expect(screen.getByRole('switch', { name: 'Lien de prise de rendez-vous coupé' })).toBeDisabled()
   })

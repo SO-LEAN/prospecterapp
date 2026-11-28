@@ -22,7 +22,7 @@ function GoogleAnswer() {
   return (
     <GoogleAnswerPage
       answer={answer}
-      onDone={() => void navigate({ to: '/settings', search: { section: 'connectors' }, replace: true })}
+      onDone={() => void navigate({ to: '/settings/connectors', replace: true })}
     />
   )
 }

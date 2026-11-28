@@ -40,9 +40,7 @@ function NoCalendar() {
       <AlertDescription>
         <p>{t('booking.noCalendar.description')}</p>
         <Button asChild variant="link" className="h-auto p-0">
-          <Link to="/settings" search={{ section: 'connectors' }}>
-            {t('booking.noCalendar.action')}
-          </Link>
+          <Link to="/settings/connectors">{t('booking.noCalendar.action')}</Link>
         </Button>
       </AlertDescription>
     </Alert>
