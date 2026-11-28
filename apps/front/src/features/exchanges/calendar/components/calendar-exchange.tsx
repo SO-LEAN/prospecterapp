@@ -58,7 +58,7 @@ export function CalendarExchangeChip({
       data-movable={movable && exchange._links.move ? '' : undefined}
       data-late={late ? '' : undefined}
       className={cn(
-        'relative block h-full w-full min-w-0 select-none rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-movable:cursor-grab data-movable:touch-none',
+        'relative block w-full min-w-0 select-none rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-movable:cursor-grab data-movable:touch-none',
         late && 'motion-safe:animate-late-once',
         dragged && 'z-20 cursor-grabbing opacity-90 shadow-lg ring-2 ring-ring',
       )}
@@ -76,7 +76,7 @@ export function CalendarExchangeChip({
         <span title={name} className="truncate font-medium">
           {name}
         </span>
-        <ToAttachMarker exchange={exchange} />
+        <ToAttachMarker exchange={exchange} className="text-current" />
       </EventPill>
       {children}
     </button>

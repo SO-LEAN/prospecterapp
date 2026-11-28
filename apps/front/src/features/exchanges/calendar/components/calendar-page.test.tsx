@@ -187,15 +187,18 @@ describe('CalendarPage', () => {
     )
   })
 
-  it('fills the slot of an exchange with its button, as a block', async () => {
+  it('stretches the button of an exchange over its slot in the grid', async () => {
     await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 13, 9, 0))])
+    const button = screen.getByRole('button', { name: /9h00, Visio/ })
 
-    expect(screen.getByRole('button', { name: /9h00, Visio/ })).toHaveClass(
-      'block',
-      'h-full',
-      'w-full',
-      'min-w-0',
-    )
+    expect(button.closest('li')).toHaveClass('grid')
+    expect(button).toHaveClass('block', 'w-full', 'min-w-0')
+  })
+
+  it('keeps a pill of the month to the height of its line', async () => {
+    await showTheCalendar('month', TODAY, [anExchange(new Date(2026, 10, 13, 9, 0))])
+
+    expect(screen.getByRole('button', { name: /9h00, Visio/ })).not.toHaveClass('h-full')
   })
 
   it('drops the hour of a pill too narrow for it, its « À rattacher » kept whole', async () => {
@@ -207,6 +210,14 @@ describe('CalendarPage', () => {
     expect(pill).toHaveClass('@container')
     expect(within(pill as HTMLElement).getByText('9h00')).toHaveClass('@max-[9rem]:hidden')
     expect(within(pill as HTMLElement).getByText('À rattacher')).toHaveClass('shrink-0')
+  })
+
+  it('writes « À rattacher » in the colour of its pill, legible on its solid tint', async () => {
+    await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 13, 9, 0), { contactToAttach: true }),
+    ])
+
+    expect(screen.getByText('À rattacher')).toHaveClass('text-current')
   })
 
   it('keeps the hour of a narrow pill without a marker', async () => {
