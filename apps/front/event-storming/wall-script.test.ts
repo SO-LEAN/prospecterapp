@@ -56,9 +56,9 @@ describe('the wall in the browser', () => {
   })
 
   it('folds a lane into the names of its steps, and the lanes under it move up', () => {
-    const publicLink = document.querySelector<HTMLElement>('[data-lane="1"]')
+    const publicLink = document.querySelector<HTMLElement>('[data-lane="2"]')
     const before = publicLink?.style.top
-    document.querySelector<HTMLElement>('[data-fold="0"]')?.click()
+    document.querySelector<HTMLElement>('[data-fold="1"]')?.click()
 
     expect({
       mini: stickyOf('command:OpenBooking', data).classList.contains('mini'),
@@ -66,7 +66,7 @@ describe('the wall in the browser', () => {
       moved: publicLink?.style.top !== before,
       link: location.hash.includes('fold=BookingPage'),
     }).toEqual({ mini: true, names: true, moved: true, link: true })
-    document.querySelector<HTMLElement>('[data-fold="0"]')?.click()
+    document.querySelector<HTMLElement>('[data-fold="1"]')?.click()
   })
 
   it('turns what a use case asks into squares in compact rows', () => {
@@ -116,26 +116,6 @@ describe('the wall in the browser', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
-  it('jumps from an event to the policy that hears it', () => {
-    const booked = data.notes.findIndex((note) => note.slug === 'event:SlotBooked' && note.jumps.length > 0)
-    document.querySelector<HTMLElement>(`[data-node="${booked}"] .jump`)?.click()
-
-    expect(location.hash).toBe('#at=policy%3APublishSlotBookedHandler')
-  })
-
-  it('follows a pictogram that a « +n » lists', () => {
-    const booked = data.notes.findIndex((note) => note.slug === 'event:SlotBooked' && note.jumps.length > 0)
-    go(`#at=${encodeURIComponent('event:SlotBooked')}`)
-    const listed = document.createElement('span')
-    listed.className = 'more-jumps'
-    listed.innerHTML = '<button data-jump="0" tabindex="-1"><span>Heard by</span></button>'
-    document.querySelector(`[data-node="${booked}"]`)?.append(listed)
-    listed.querySelector<HTMLElement>('span')?.click()
-    listed.remove()
-
-    expect(location.hash).toBe('#at=policy%3APublishSlotBookedHandler')
-  })
-
   it('opens the list of a « +n » without pinning its post-it', () => {
     go('#')
     const more = document.createElement('button')
@@ -167,20 +147,6 @@ describe('the wall in the browser', () => {
       ?.dispatchEvent(new WheelEvent('wheel', { deltaY: 200, bubbles: true, cancelable: true }))
 
     expect([world?.style.transform !== transform, view() !== top]).toEqual([true, true])
-  })
-
-  it('comes back from a jump with Back', async () => {
-    const booked = data.notes.findIndex((note) => note.slug === 'event:SlotBooked' && note.jumps.length > 0)
-    go(`#at=${encodeURIComponent('event:SlotBooked')}`)
-    document.querySelector<HTMLElement>(`[data-node="${booked}"] .jump`)?.click()
-    const back = new Promise((resolve) => addEventListener('popstate', resolve, { once: true }))
-    history.back()
-    await back
-
-    expect([
-      location.hash,
-      document.querySelector(`[data-node="${booked}"]`)?.classList.contains('pinned'),
-    ]).toEqual(['#at=event%3ASlotBooked', true])
   })
 
   it('opens the wall on a lane from its link', () => {

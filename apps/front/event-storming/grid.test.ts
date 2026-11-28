@@ -36,10 +36,16 @@ describe('the grid of a wall', () => {
   })
 
   it('moves a step to the right only when a reaction starts it, right of the event it hears', () => {
-    const booked = wall.notes.find((note) => note.slug === 'event:SlotBooked' && note.jumps.length > 0)
-    const publish = placeOf('policy:PublishSlotBookedHandler')
+    const connectors = wallOf(
+      JSON.parse(readFileSync('public/docs/event-storming/connectors/model.json', 'utf8')),
+    )
+    const placed = gridOf(connectors, 'roomy')
+    const push = connectors.notes.find((note) => note.slug === 'policy:PushUpcomingExchangesPolicy')
+    const connected = connectors.edges.find((edge) => edge.drawn && edge.to === push)?.from
+    const xOf = (note: Note | undefined): number =>
+      note === undefined ? 0 : (placed.places.get(note)?.x ?? 0)
 
-    expect(publish.x).toBeGreaterThan((booked === undefined ? 0 : (grid.places.get(booked)?.x ?? 0)) + 132)
+    expect([connected?.slug, xOf(push) > xOf(connected) + 132]).toEqual(['event:CalendarRecreated', true])
   })
 
   it('gives a lane the width of its rightmost post-it and the margin of the wall', () => {
@@ -52,7 +58,7 @@ describe('the grid of a wall', () => {
   })
 
   it('orders the commands a view offers by aggregate, then by name', () => {
-    const commands = wall.lanes[0]?.blocks[0]?.commands ?? []
+    const commands = wall.lanes.find((lane) => lane.name === 'BookingPage')?.blocks[0]?.commands ?? []
     const byHeight = [...commands].sort(
       (a, b) => (grid.places.get(a.main as Note)?.y ?? 0) - (grid.places.get(b.main as Note)?.y ?? 0),
     )
@@ -146,7 +152,7 @@ describe('the grid of a wall', () => {
   })
 
   it('names the steps of a folded lane, one name after the other', () => {
-    const [bookingPage] = wall.lanes
+    const bookingPage = wall.lanes.find((lane) => lane.name === 'BookingPage')
     const labels = bookingPage === undefined ? [] : (grid.lanes.get(bookingPage)?.labels ?? [])
     const apart = labels.every((label, index) => {
       const before = labels[index - 1]

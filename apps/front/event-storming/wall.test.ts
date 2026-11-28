@@ -27,8 +27,14 @@ function noteOf(slug: string, kind?: Note['kind']): Note {
 }
 
 describe('the wall of a context', () => {
-  it('gives each module a lane, a module that hears another one under it', () => {
-    expect(wall.lanes.map((lane) => lane.label)).toEqual(['Booking page', 'Public link', 'Appointment'])
+  it("gives each module a lane, in the modules' order when no lane hears another one", () => {
+    expect(wall.lanes.map((lane) => lane.label)).toEqual(['Appointment', 'Booking page', 'Public link'])
+  })
+
+  it('puts a lane that hears another one under it', () => {
+    const lanes = wallOf(modelOf('connectors')).lanes.map((lane) => lane.name)
+
+    expect(lanes.indexOf('Connection') < lanes.indexOf('Calendar')).toBe(true)
   })
 
   it('puts first, of lanes that hear each other, the one whose reactions to the others most outnumber those it hears', () => {
@@ -158,7 +164,6 @@ describe('the wall of a context', () => {
       'Exchange facts changed → Forget appointment of erased exchange',
       'Forget appointment of erased exchange → Forget appointment of erased exchange',
       'Slot booked → Identify booker',
-      'Slot booked → Publish slot booked',
     ])
   })
 
@@ -576,13 +581,16 @@ describe('the wall of a context', () => {
   })
 
   it('jumps from an event to the policy of this wall that hears it, and back', () => {
-    const published = noteOf('policy:PublishSlotBookedHandler')
-    const booked = wall.notes.find((note) => note.slug === 'event:SlotBooked' && note.jumps.length > 0)
+    const accounts = wallOf(modelOf('accounts'))
+    const register = accounts.notes.find((note) => note.slug === 'policy:RegisterTheFounderPolicy')
+    const opened = accounts.notes.find(
+      (note) => note.slug === 'published:AccountOpened' && note.jumps.some((jump) => jump.to !== null),
+    )
 
     expect([
-      booked?.jumps.map((jump) => jump.to),
-      published.jumps.map((jump) => [jump.to, jump.back]),
-    ]).toEqual([[published], [[booked, true]]])
+      opened?.jumps.filter((jump) => jump.to !== null).map((jump) => jump.to),
+      register?.jumps.map((jump) => [jump.to, jump.back]),
+    ]).toEqual([[register], [[opened, true]]])
   })
 
   it('names on a pictogram the other contexts that answer a port, when no published service is seen answering', () => {
@@ -638,6 +646,20 @@ describe('the wall of a context', () => {
     expect(published?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
       ['../personal-data/#at=policy%3AIdentifyBookerPolicy', 'Heard by “Identify booker” · Personal data'],
     ])
+  })
+
+  it('draws the policies of other contexts that hear an event once, right of its first copy, and a pictogram on each copy', () => {
+    const connectors = wallOf(modelOf('connectors'))
+    const copies = connectors.notes.filter((note) => note.slug === 'published:VideoCallLinkCreated')
+    const hearers = connectors.notes.filter(
+      (note) => note.slug === 'Prospecting/policy:KeepCreatedVideoCallLinkPolicy',
+    )
+
+    expect([
+      copies.length > 1,
+      hearers.map((hearer) => hearer.step === copies[0]?.step),
+      copies.every((copy) => copy.jumps.some((jump) => jump.tip.startsWith('Heard by'))),
+    ]).toEqual([true, [true], true])
   })
 
   it('jumps from the event of another context a policy hears to that event, on its wall', () => {

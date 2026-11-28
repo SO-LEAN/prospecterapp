@@ -29,7 +29,7 @@ function svgFolder(from = process.cwd()): string {
 
 describe('the SVGs of a wall', () => {
   it('draws the whole wall and each of its lanes', () => {
-    expect(Object.keys(svgs)).toEqual(['wall.svg', 'booking-page.svg', 'public-link.svg', 'appointment.svg'])
+    expect(Object.keys(svgs)).toEqual(['wall.svg', 'appointment.svg', 'booking-page.svg', 'public-link.svg'])
   })
 
   it("draws in a lane's SVG the post-its of that lane only", () => {

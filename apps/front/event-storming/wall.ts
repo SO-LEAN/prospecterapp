@@ -185,6 +185,12 @@ const CLUSTER = {
   hotspot: { x: 13, y: 22 },
 } as const
 
+/**
+ * A hotspot stands lower than an event and reaches into the next row: the post-it under it stands a little lower, so
+ * that the hotspot covers no published stamp.
+ */
+const ROWS_UNDER_A_HOTSPOT = 1.25
+
 /** What a command changes, publishes or keeps, in the column its ports would run under. */
 const BESIDE_A_COMMAND: Kind[] = ['aggregate', 'event', 'readModel']
 
@@ -485,7 +491,10 @@ class WallUnderConstruction {
     }
   }
 
-  /** The policies of other contexts that hear an event, after it on their paper. Returns the step's right edge. */
+  /**
+   * The policies of other contexts that hear an event, after its first copy on their paper, and a pictogram to them on
+   * each copy. Returns the step's right edge.
+   */
   private hearersOf(step: Step, event: Note): number {
     let right = event.x + SIZE.sticky
     const sticky = event.sticky
@@ -493,6 +502,10 @@ class WallUnderConstruction {
     this.out(sticky.id, 'policy')
       .filter((heard) => this.sticky(heard.to).context !== this.model.context)
       .forEach((heard, index) => {
+        if (this.isACopy(event)) {
+          event.jumps.push(away(foreignOf(this.sticky(heard.to)), 'Heard by'))
+          return
+        }
         const policy = this.put(
           step,
           this.sticky(heard.to),
@@ -507,12 +520,16 @@ class WallUnderConstruction {
     return right
   }
 
+  /** Whether an event stands on the wall before this post-it: an aggregate may record it in several steps. */
+  private isACopy(event: Note): boolean {
+    return event.sticky !== null && this.firstOf.get(event.sticky.id) !== event
+  }
+
   /** A policy of this context that only sends one command is drawn in line before it. */
   private sendsOnly(policy: Sticky, command: Sticky): boolean {
     return (
       policy.context === this.model.context &&
       this.out(policy.id, 'command').length === 1 &&
-      this.out(policy.id, 'event').length === 0 &&
       (policy.module === null || policy.module === command.module)
     )
   }
@@ -613,7 +630,7 @@ class WallUnderConstruction {
       const records = this.out(change.to, 'event').filter((link) => link.via === change.via)
       if (records.length === 0) {
         right = Math.max(right, this.markAChangeWithoutEvent(step, node, aggregate, rows))
-        rows++
+        rows += ROWS_UNDER_A_HOTSPOT
       }
       for (const recorded of records) {
         const event = this.put(
@@ -711,22 +728,10 @@ class WallUnderConstruction {
     const node = this.put(step, policy, 'policy', { x, y: 0 }, { z: 3, whenever: this.wheneverOf(policy) })
     step.main = node
     this.wire(step, policy, node)
-    let right = x + SIZE.sticky
-    this.out(policy.id, 'event').forEach((published, row) => {
-      const event = this.put(
-        step,
-        this.sticky(published.to),
-        'event',
-        { x: x + SIZE.sticky - 3, y: 9 + row * 100 },
-        { z: 3 },
-      )
-      this.link(node, event, published.certain, false)
-      right = Math.max(right, this.hearersOf(step, event))
-    })
     for (const sent of this.out(policy.id, 'command')) {
       this.pending.push({ from: node, to: sent.to, certain: sent.certain })
     }
-    step.width = right
+    step.width = x + SIZE.sticky
     return step
   }
 

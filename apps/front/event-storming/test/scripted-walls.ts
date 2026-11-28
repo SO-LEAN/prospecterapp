@@ -14,6 +14,7 @@ export interface ScriptedWall {
 
 declare module 'vitest' {
   export interface ProvidedContext {
+    accounts: ScriptedWall
     booking: ScriptedWall
     prospecting: ScriptedWall
   }
@@ -25,6 +26,7 @@ declare module 'vitest' {
  * the generator would run outside any test, and the mutation would run all the tests against each of its mutants.
  */
 export default function provideTheScriptedWalls(project: TestProject): void {
+  project.provide('accounts', scriptedWallOf('accounts'))
   project.provide('booking', scriptedWallOf('booking'))
   project.provide('prospecting', scriptedWallOf('prospecting'))
 }

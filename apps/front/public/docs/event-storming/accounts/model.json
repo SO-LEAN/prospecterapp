@@ -315,23 +315,6 @@
             "identifiesTheActor": false
         },
         {
-            "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountOpened",
-            "slug": "event:AccountOpened",
-            "type": "event",
-            "label": "Account opened",
-            "feature": null,
-            "name": "AccountOpened",
-            "class": "Prospecter\\Core\\Accounts\\Domain\\Event\\AccountOpened",
-            "context": "Accounts",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
             "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountRelocated",
             "slug": "event:AccountRelocated",
             "type": "event",
@@ -339,23 +322,6 @@
             "feature": null,
             "name": "AccountRelocated",
             "class": "Prospecter\\Core\\Accounts\\Domain\\Event\\AccountRelocated",
-            "context": "Accounts",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\MemberRegistered",
-            "slug": "event:MemberRegistered",
-            "type": "event",
-            "label": "Member registered",
-            "feature": null,
-            "name": "MemberRegistered",
-            "class": "Prospecter\\Core\\Accounts\\Domain\\Event\\MemberRegistered",
             "context": "Accounts",
             "module": null,
             "detail": null,
@@ -375,40 +341,6 @@
             "class": "Prospecter\\Core\\Accounts\\Domain\\Event\\RemindersChanged",
             "context": "Accounts",
             "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Accounts\\Application\\Account\\PublishAccountOpened\\PublishAccountOpenedHandler",
-            "slug": "policy:PublishAccountOpenedHandler",
-            "type": "policy",
-            "label": "Publish account opened",
-            "feature": null,
-            "name": "PublishAccountOpenedHandler",
-            "class": "Prospecter\\Core\\Accounts\\Application\\Account\\PublishAccountOpened\\PublishAccountOpenedHandler",
-            "context": "Accounts",
-            "module": "Account",
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Accounts\\Application\\Member\\PublishMemberRegistered\\PublishMemberRegisteredHandler",
-            "slug": "policy:PublishMemberRegisteredHandler",
-            "type": "policy",
-            "label": "Publish member registered",
-            "feature": null,
-            "name": "PublishMemberRegisteredHandler",
-            "class": "Prospecter\\Core\\Accounts\\Application\\Member\\PublishMemberRegistered\\PublishMemberRegisteredHandler",
-            "context": "Accounts",
-            "module": "Member",
             "detail": null,
             "answeredBy": [],
             "answers": [],
@@ -719,6 +651,14 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
+            "to": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
+            "via": "openBy",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
             "to": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountIdentityRevised",
             "via": "reviseLegalIdentity",
             "certain": true,
@@ -735,14 +675,6 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
-            "to": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountOpened",
-            "via": "openBy",
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
             "to": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountRelocated",
             "via": "relocateTo",
             "certain": true,
@@ -751,7 +683,7 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
-            "to": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\MemberRegistered",
+            "to": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\MemberRegistered",
             "via": "registerBy",
             "certain": true,
             "when": null,
@@ -815,6 +747,14 @@
         },
         {
             "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
+            "to": "policy:Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
             "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheFounderProfilePolicy",
             "via": null,
             "certain": true,
@@ -824,46 +764,6 @@
         {
             "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\MemberRegistered",
             "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheMemberProfilePolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountOpened",
-            "to": "policy:Prospecter\\Core\\Accounts\\Application\\Account\\PublishAccountOpened\\PublishAccountOpenedHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\AccountOpened",
-            "to": "policy:Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "event:Prospecter\\Core\\Accounts\\Domain\\Event\\MemberRegistered",
-            "to": "policy:Prospecter\\Core\\Accounts\\Application\\Member\\PublishMemberRegistered\\PublishMemberRegisteredHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Accounts\\Application\\Account\\PublishAccountOpened\\PublishAccountOpenedHandler",
-            "to": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Accounts\\Application\\Member\\PublishMemberRegistered\\PublishMemberRegisteredHandler",
-            "to": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\MemberRegistered",
             "via": null,
             "certain": true,
             "when": null,

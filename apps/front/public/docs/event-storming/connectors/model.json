@@ -783,23 +783,6 @@
             "identifiesTheActor": false
         },
         {
-            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\VideoCallLinkCreated",
-            "slug": "event:VideoCallLinkCreated",
-            "type": "event",
-            "label": "Video call link created",
-            "feature": null,
-            "name": "VideoCallLinkCreated",
-            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\VideoCallLinkCreated",
-            "context": "Connectors",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
             "slug": "PersonalData/published:ContactForgotten",
             "type": "event",
@@ -1083,23 +1066,6 @@
             "context": "Connectors",
             "module": null,
             "detail": "GoogleMailbox",
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "policy:Prospecter\\Core\\Connectors\\Application\\Calendar\\PublishVideoCallLinkCreated\\PublishVideoCallLinkCreatedHandler",
-            "slug": "policy:PublishVideoCallLinkCreatedHandler",
-            "type": "policy",
-            "label": "Publish video call link created",
-            "feature": null,
-            "name": "PublishVideoCallLinkCreatedHandler",
-            "class": "Prospecter\\Core\\Connectors\\Application\\Calendar\\PublishVideoCallLinkCreated\\PublishVideoCallLinkCreatedHandler",
-            "context": "Connectors",
-            "module": "Calendar",
-            "detail": null,
             "answeredBy": [],
             "answers": [],
             "readBy": [],
@@ -1593,6 +1559,14 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
+            "to": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
+            "via": "push",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
             "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarRecreated",
             "via": "push",
             "certain": false,
@@ -1739,14 +1713,6 @@
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
             "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxMessageAdded",
             "via": "readMailboxHistory",
-            "certain": false,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
-            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\VideoCallLinkCreated",
-            "via": "push",
             "certain": false,
             "when": null,
             "arm": null
@@ -2712,14 +2678,6 @@
             "arm": null
         },
         {
-            "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\VideoCallLinkCreated",
-            "to": "policy:Prospecter\\Core\\Connectors\\Application\\Calendar\\PublishVideoCallLinkCreated\\PublishVideoCallLinkCreatedHandler",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
             "to": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\UnnameForgottenContactPolicy",
             "via": null,
@@ -2730,14 +2688,6 @@
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
             "to": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushExchangePolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "policy:Prospecter\\Core\\Connectors\\Application\\Calendar\\PublishVideoCallLinkCreated\\PublishVideoCallLinkCreatedHandler",
-            "to": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
             "via": null,
             "certain": true,
             "when": null,
