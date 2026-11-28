@@ -92,11 +92,17 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
           type="button"
           onClick={onSearch}
           aria-keyshortcuts="Meta+K Control+K"
-          className={cn(ENTRY, 'border border-sidebar-border', collapsed && 'justify-center px-0')}
+          className={cn(
+            ENTRY,
+            'gap-2 border border-sidebar-border font-normal',
+            collapsed && 'justify-center px-0',
+          )}
         >
           <Search className="size-[18px] shrink-0" aria-hidden />
-          <span className={cn(collapsed && 'sr-only')}>{t('palette.title')}</span>
-          {!collapsed && <Kbd className="ml-auto">{t('palette.shortcut')}</Kbd>}
+          <span className={cn('min-w-0 flex-1 truncate text-left', collapsed && 'sr-only')}>
+            {t('palette.title')}
+          </span>
+          {!collapsed && <Kbd className="shrink-0">{t('palette.shortcut')}</Kbd>}
         </button>
       </Explained>
 
