@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { parseDay, periodOf, type View } from '../dates'
@@ -159,6 +160,23 @@ describe('the to-dos of my calendar', () => {
     expect(screen.getByText(text)).toHaveAttribute('title', text)
   })
 
+  it('come first in the list of a day of the month, the late ones said', async () => {
+    const late = aToDo('Envoyer mon CV', '2026-11-16', { dueAt: '08:30' })
+    await showTheCalendar('month', {
+      toDos: [late, aToDo('Relancer ACME', '2026-11-16'), aToDo('Préparer le salon', '2026-11-16')],
+      items: [aPlannedCall(new Date(2026, 10, 16, 14, 0))],
+      late: [late.id],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: /1 de plus/ }))
+
+    expect(
+      within(screen.getByRole('dialog', { name: 'Lundi 16 novembre 2026' }))
+        .getAllByRole('listitem')
+        .map((entry) => entry.textContent),
+    ).toEqual(['8h30Envoyer mon CVEn retard', 'Relancer ACME', 'Préparer le salon', '14h00Ada Lovelace'])
+  })
+
   it('take the amber edge while to do, with the box the page gives them', async () => {
     await showTheCalendar('month', { toDos: [aToDo('Envoyer mon CV', '2026-11-12')] })
 
@@ -188,15 +206,25 @@ describe('the to-dos of my calendar', () => {
 
     expect(screen.getByText('Envoyer mon CV').closest('[data-late]')).toHaveTextContent('En retard')
     expect(thePillOf('Envoyer mon CV')).toHaveClass('border-l-destructive')
+    expect(screen.getByText('En retard', { selector: 'span' })).toHaveClass('font-medium')
     expect(screen.getByText('Relancer').closest('[data-late]')).toBeNull()
     expect(screen.getByRole('button', { name: '14h00, Appel avec Ada Lovelace, En retard' })).toHaveAttribute(
       'data-late',
     )
   })
 
+  it('say they are late to screen readers alone where there is no room', async () => {
+    const late = aToDo('Envoyer mon CV', '2026-11-12')
+    await showTheCalendar('month', { toDos: [late], late: [late.id] })
+
+    expect(screen.getByText('En retard', { selector: 'span' })).toHaveClass('sr-only')
+  })
+
   it('pulse once only, and not at all when the motion is reduced', async () => {
     const late = aToDo('Envoyer mon CV', '2026-11-12')
     await showTheCalendar('month', { toDos: [late], late: [late.id] })
+
+    expect(screen.getByText('Envoyer mon CV').closest('[data-late]')).toHaveClass('min-w-0', 'rounded-md')
 
     expect(screen.getByText('Envoyer mon CV').closest('[data-late]')).toHaveClass(
       'motion-safe:animate-late-once',
