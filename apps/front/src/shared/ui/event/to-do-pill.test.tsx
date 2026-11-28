@@ -28,6 +28,17 @@ describe('ToDoPill', () => {
     ).toBeInTheDocument()
   })
 
+  it('puts the box it is given, which ticks it off, in place of its drawn box', () => {
+    render(
+      <ToDoPill done={false} box={<input type="checkbox" aria-label="Cocher" />}>
+        Relancer
+      </ToDoPill>,
+    )
+
+    expect(thePill()).toContainElement(screen.getByRole('checkbox', { name: 'Cocher' }))
+    expect(screen.queryByRole('img', { name: 'À faire' })).not.toBeInTheDocument()
+  })
+
   it('edges a late to-do in red, and says it is late', () => {
     render(
       <ToDoPill done={false} late>
