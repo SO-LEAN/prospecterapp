@@ -34,7 +34,10 @@ describe('the wall of a context', () => {
   it('puts a lane that hears another one under it', () => {
     const lanes = wallOf(modelOf('connectors')).lanes.map((lane) => lane.name)
 
-    expect(lanes.indexOf('Connection') < lanes.indexOf('Calendar')).toBe(true)
+    expect([lanes.includes('Connection'), lanes.indexOf('Connection') < lanes.indexOf('Calendar')]).toEqual([
+      true,
+      true,
+    ])
   })
 
   it('puts first, of lanes that hear each other, the one whose reactions to the others most outnumber those it hears', () => {
