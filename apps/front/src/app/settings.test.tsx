@@ -165,7 +165,7 @@ describe('the settings', () => {
   })
 })
 
-describe('the former addresses of my account and of the configuration', () => {
+describe("my account's and the configuration's former addresses", () => {
   afterEach(() => {
     theApi.mockReset()
   })
@@ -176,6 +176,7 @@ describe('the former addresses of my account and of the configuration', () => {
     ['/settings?section=reminders', '/settings/reminders', 'Rappels'],
     ['/settings?section=booking', '/settings/booking', 'Prise de rendez-vous'],
     ['/settings?section=connectors', '/settings/connectors', 'Connecteurs'],
+    ['/settings?section=team', '/settings/profile', 'Profil'],
   ])('lead from %s to %s', async (former, address, section) => {
     theApiAnswers()
     const router = await renderTheSpaAt(former)
