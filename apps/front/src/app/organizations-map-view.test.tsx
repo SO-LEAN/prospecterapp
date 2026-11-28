@@ -97,6 +97,17 @@ describe('the organizations’ map view', () => {
     expect(router.state.location.search).toEqual({ q: '', view: 'map' })
   })
 
+  it('keeps the search in progress once « Carte » is chosen', async () => {
+    theApiFinds({ '': [safran, acme], saf: [safran] })
+    const router = await renderTheSpaAt('/organizations?q=saf')
+    await screen.findByRole('link', { name: 'Safran SA' })
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
+
+    expect(await theMap()).toHaveTextContent(/^Safran SA$/)
+    expect(router.state.location.search).toEqual({ q: 'saf', view: 'map' })
+  })
+
   it('follows the search on the map', async () => {
     theApiFinds({ '': [safran, acme], saf: [safran] })
     const router = await renderTheSpaAt('/organizations?view=map')
