@@ -251,6 +251,17 @@ export function sentenceOf(name: string): string {
   return words.map((word, index) => (index === 0 ? word : word.toLowerCase())).join(' ')
 }
 
+/** How an aggregate changes: through the method its link names, or removed by its repository when it names none. */
+export function changeOf(aggregate: Note): string {
+  return aggregate.via === null ? 'removed' : `${aggregate.via}()`
+}
+
+function changeWithoutEventOf(aggregate: Note): string {
+  return aggregate.via === null
+    ? `This command removes “${aggregate.label}”, and that removal records no event`
+    : `This command changes “${aggregate.label}” through ${aggregate.via}(), and that change records no event`
+}
+
 class WallUnderConstruction {
   private readonly model: Model
   private readonly byId: Map<string, Sticky>
@@ -703,7 +714,7 @@ class WallUnderConstruction {
       {
         label: 'No event recorded',
         z: 4,
-        why: `This command changes “${aggregate.label}” through ${aggregate.via}(), and that change records no event: nothing on the wall says what happened. Either an event is missing, or the generator cannot see it.`,
+        why: `${changeWithoutEventOf(aggregate)}: nothing on the wall says what happened. Either an event is missing, or the generator cannot see it.`,
       },
     )
     this.link(aggregate, hotspot, true, false)

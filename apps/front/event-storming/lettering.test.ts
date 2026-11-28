@@ -54,6 +54,14 @@ describe('the lettering of a post-it', () => {
     expect(answered?.lines).toEqual(['asks Personal data'])
   })
 
+  it('writes under an aggregate its repository removes that it is removed', () => {
+    const via = lettersOf(noteOf('aggregate:Appointment', 'aggregate')).find(
+      (letters) => letters.role === 'via',
+    )
+
+    expect(via?.lines).toEqual(['removed'])
+  })
+
   it('stamps an event published to the other contexts', () => {
     const roles = lettersOf(noteOf('published:SlotBooked', 'event')).map((letters) => letters.role)
 

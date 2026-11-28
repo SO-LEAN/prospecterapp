@@ -433,6 +433,21 @@ describe('the wall of a context', () => {
     ])
   })
 
+  it('shows the aggregate a command removes without an event, then says no event is recorded', () => {
+    const erase = wallOf(modelOf('campaigns')).notes.find(
+      (note) => note.slug === 'command:EraseCampaign' && note.kind === 'command',
+    )
+    const removed = erase?.step.notes.filter((note) => note.kind === 'aggregate') ?? []
+    const gaps = erase?.step.notes.filter((note) => note.kind === 'hotspot') ?? []
+
+    expect([removed.map((aggregate) => aggregate.label), gaps.map((gap) => gap.why)]).toEqual([
+      ['Campaign'],
+      [
+        'This command removes “Campaign”, and that removal records no event: nothing on the wall says what happened. Either an event is missing, or the generator cannot see it.',
+      ],
+    ])
+  })
+
   it('keeps the hotspot alone after a command that changes no aggregate', () => {
     const ask = wallOf(modelOf('connectors')).notes.find(
       (note) => note.slug === 'command:AskForAuthorization' && note.kind === 'command',

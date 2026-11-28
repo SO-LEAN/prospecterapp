@@ -1,5 +1,5 @@
 import { escaped } from './html.ts'
-import { type Edge, type Kind, type Note, type Step, sentenceOf, type Wall } from './wall.ts'
+import { changeOf, type Edge, type Kind, type Note, type Step, sentenceOf, type Wall } from './wall.ts'
 
 /**
  * What lights with a post-it: its story from end to end, upstream and downstream. The walk stops at an actor and at a
@@ -246,8 +246,7 @@ function changesIn(wall: Wall, step: Step): string[] {
     )
     const aggregate = chipOf(wall, first)
     if (edges.length > 0) return `${aggregate} ${whatItRecords(wall, edges)}.`
-    const methods = inWords(copies.map((copy) => escaped(`${copy.via ?? ''}()`)))
-    return `${aggregate} changes through ${methods}, and records no event.`
+    return `${aggregate} ${howItChanges(copies)}, and records no event.`
   })
 }
 
@@ -275,6 +274,16 @@ function whatItRecords(wall: Wall, edges: Edge[]): string {
   const records = always.length > 0 ? `records ${inWords(always)}` : ''
   const mayRecord = maybe.length > 0 ? `may record ${chips(maybe)}` : ''
   return [records, mayRecord].filter((part) => part !== '').join(', and ')
+}
+
+/** "changes through a() and b()", "is removed", or both. */
+function howItChanges(copies: Note[]): string {
+  const methods = copies.filter((copy) => copy.via !== null).map((copy) => escaped(changeOf(copy)))
+  const removed = copies.some((copy) => copy.via === null)
+  return [
+    ...(methods.length > 0 ? [`changes through ${inWords(methods)}`] : []),
+    ...(removed ? ['is removed'] : []),
+  ].join(' and ')
 }
 
 /** The first of the notes that share a key, in their order. */

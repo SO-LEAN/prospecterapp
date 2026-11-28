@@ -44,6 +44,7 @@ export interface Elsewhere {
 export interface Link {
   from: string
   to: string
+  /** The method a link goes through. A link to an aggregate names none when its repository removes the aggregate. */
   via: string | null
   certain: boolean
   /** When an uncertain link happens, in English, if the code writes it. */
