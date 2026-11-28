@@ -25,6 +25,7 @@ use Prospecter\Core\Booking\Domain\Model\BookingPage;
 use Prospecter\Core\Booking\Domain\Port\ConnectedCalendars;
 use Prospecter\Core\Booking\Domain\Port\HostAgendas;
 use Prospecter\Core\Booking\Domain\Port\Hosts;
+use Prospecter\Core\Booking\Domain\Repository\BookingPageRepository;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
 use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaign;
 use Prospecter\Core\Campaigns\Application\Campaign\ConsultCampaign\ConsultCampaignHandler;
@@ -97,6 +98,10 @@ final class ContextStormingTest extends TestCase
     private const string BOOKING_PAGE = BookingPage::class;
 
     private const string BOOKING_OPENED = BookingOpened::class;
+
+    private const string BOOKING_PAGES = BookingPageRepository::class;
+
+    private const string BOOKING_PAGE_ID = 'Prospecter\Core\Booking\Domain\Model\BookingPageId';
 
     private const string HOSTS_ONLY = 'Prospecter\Core\Booking\Domain\Exception\HostsOnly';
 
@@ -327,6 +332,70 @@ final class ContextStormingTest extends TestCase
             ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::SLOT_BOOKED, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
             ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
         ], self::linksOf($model));
+    }
+
+    public function testACommandCreatesTheAggregateWhoseNamedConstructorItSavesEvenWhenItRecordsNoEvent(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'create', returns: [self::BOOKING_PAGE]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'save', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'create', 'certain' => true, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testANamedConstructorCalledUnderAConditionCreatesItsAggregateUncertainly(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'create', conditional: true, returns: [self::BOOKING_PAGE]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'save', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'create', 'certain' => false, 'when' => null, 'arm' => null],
+        ], self::linksOf($model));
+    }
+
+    public function testANamedConstructorWhoseResultNoRepositorySavesCreatesNoAggregate(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE_ID, 'generate', returns: [self::BOOKING_PAGE_ID]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'save', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([], self::linksOf($model));
+    }
+
+    public function testAMethodOfASavedAggregateThatReturnsAnotherClassCreatesNothing(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'host', returns: [self::BOOKING_PAGE_ID]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'save', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([], self::linksOf($model));
+    }
+
+    public function testANamedConstructorHandedToAnotherMethodOfTheRepositoryCreatesNothing(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'create', returns: [self::BOOKING_PAGE]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGES, 'contains', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([], self::linksOf($model));
+    }
+
+    public function testANamedConstructorSavedThroughAPortCreatesNothing(): void
+    {
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], [
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::BOOKING_PAGE, 'create', returns: [self::BOOKING_PAGE]),
+            new Call(self::OPEN_BOOKING.'Handler', '__invoke', self::HOST_AGENDAS, 'save', arguments: [self::BOOKING_PAGE]),
+        ]));
+
+        self::assertSame([], self::linksOf($model));
     }
 
     public function testAPolicyTurnsTheEventItListensToIntoItsCommand(): void
