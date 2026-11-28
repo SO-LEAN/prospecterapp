@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { holidayCalendarOf, salesDayOf } from './sales-calendar'
+import { holidayCalendarOf, salesDayOf, workingDayAfter } from './sales-calendar'
 
 const day = (written: string) => new Date(`${written}T00:00`)
 
@@ -102,5 +102,19 @@ describe('salesDayOf', () => {
       nature: 'weekend',
       holiday: 'saintStephensDay',
     })
+  })
+})
+
+describe('workingDayAfter', () => {
+  it('skips the public holiday and the weekend after a Thursday', () => {
+    expect(workingDayAfter(day('2026-12-24'), holidayCalendarOf(STRASBOURG), 1)).toEqual(day('2026-12-28'))
+  })
+
+  it('goes back over the weekend and the public holiday before a Monday', () => {
+    expect(workingDayAfter(day('2026-12-28'), holidayCalendarOf(STRASBOURG), -1)).toEqual(day('2026-12-24'))
+  })
+
+  it('stops on a likely bridge', () => {
+    expect(workingDayAfter(day('2026-07-10'), holidayCalendarOf(PARIS), 1)).toEqual(day('2026-07-13'))
   })
 })
