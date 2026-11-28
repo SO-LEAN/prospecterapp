@@ -2,11 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Controller, type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
+import { type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
-import { DateField } from '@/shared/forms/date-field'
+import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
@@ -215,24 +215,12 @@ function PlanMoment({ form }: { form: UseFormReturn<PlanValues> }) {
   const durationInMinutes = useWatch({ control: form.control, name: 'durationInMinutes' })
 
   return (
-    <Controller
-      control={form.control}
-      name="date"
-      render={({ field: date }) => (
-        <Controller
-          control={form.control}
-          name="time"
-          render={({ field: time }) => (
-            <FormField form={form} name="time" label={t('exchanges.when')}>
-              <DateField
-                day={date.value}
-                onDayChange={date.onChange}
-                time={{ value: time.value, onChange: time.onChange, durationInMinutes }}
-              />
-            </FormField>
-          )}
-        />
-      )}
+    <DateTimeField
+      form={form}
+      dayName="date"
+      timeName="time"
+      label={t('exchanges.when')}
+      durationInMinutes={durationInMinutes}
     />
   )
 }
