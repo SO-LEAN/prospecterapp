@@ -472,9 +472,10 @@ describe('the wall of a context', () => {
       const others = step?.notes.filter((note) => note !== hotspot && !note.port) ?? []
 
       expect([
+        hotspot?.label,
         others.filter((note) => overlaps(hotspot, note)).map((note) => note.label),
         (hotspot?.x ?? 0) + (hotspot?.w ?? 0) <= (step?.width ?? 0),
-      ]).toEqual([[], true])
+      ]).toEqual(['No event recorded', [], true])
     })
   }
 
