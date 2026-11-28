@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { ToDo } from '../queries'
 import { ToDoLine } from './to-do-line'
@@ -37,8 +38,10 @@ const aToDo = (toDo: Partial<ToDo> = {}): ToDo => ({
 })
 
 async function showTheLine(toDo: ToDo, daysOverdue = 0) {
+  const queryClient = new QueryClient()
+  myAccountIs(queryClient)
   await renderInARouter(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <ToDoLine toDo={toDo} daysOverdue={daysOverdue} />
       <Toaster />
     </QueryClientProvider>,
