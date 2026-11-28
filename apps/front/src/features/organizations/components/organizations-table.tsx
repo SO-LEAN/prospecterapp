@@ -99,7 +99,7 @@ function OrganizationRow({ organization, linkRef, active, onActivate, onKeyDown,
       onPointerEnter={onActivate}
       onKeyDown={onKeyDown}
     >
-      <td className="w-full md:w-auto md:px-4 md:py-1.5">
+      <td className="w-full min-w-0 md:w-2/5 md:max-w-0 md:px-4 md:py-1.5">
         <span className="flex min-w-0 items-center gap-3">
           <OrganizationAvatar
             name={organization.name}
@@ -111,20 +111,22 @@ function OrganizationRow({ organization, linkRef, active, onActivate, onKeyDown,
             tabIndex={active ? 0 : -1}
             to="/organizations/$organizationId"
             params={{ organizationId: organization.id }}
-            className="truncate font-semibold after:absolute after:inset-0 focus-visible:outline-none"
+            className="min-w-0 truncate font-semibold after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
             {organization.name}
           </Link>
         </span>
       </td>
-      <td className="pl-10 text-muted-foreground md:px-4 md:py-1.5">{localityOf(organization)}</td>
+      <td className="max-w-full truncate pl-10 text-muted-foreground md:w-1/5 md:max-w-0 md:px-4 md:py-1.5">
+        {localityOf(organization)}
+      </td>
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
         <span className="flex flex-wrap gap-1.5">
           <PossibleDuplicateFlag organization={organization} />
           {isUnlocated(organization) && <UnlocatedBadge />}
         </span>
       </td>
-      <td className="relative w-full md:w-auto md:px-4 md:py-1.5">
+      <td className="relative w-full pl-10 max-md:empty:hidden md:w-auto md:whitespace-nowrap md:px-4 md:py-1.5">
         {active && <RowGestures onGesture={onGesture} />}
       </td>
     </tr>
@@ -167,7 +169,7 @@ function PossibleDuplicateFlag({ organization }: { organization: OrganizationSum
   }
 
   return (
-    <Badge variant="outline" className="relative border-warning bg-warning/15">
+    <Badge variant="outline" className="relative max-w-full whitespace-normal border-warning bg-warning/15">
       <CopyCheck className="text-warning" aria-hidden />
       {t('organizations.possibleDuplicates.flag')}{' '}
       {organization.possibleDuplicates.map((duplicate, index) => (
