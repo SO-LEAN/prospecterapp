@@ -75,7 +75,10 @@ test('sign in, start prospecting an organization, change it section by section, 
   })
 
   await test.step('a map marker opens a quick look, then the organization', async () => {
-    await page.getByRole('link', { name: 'Tableau de bord' }).first().click()
+    await page
+      .getByRole('link', { name: /^Aujourd’hui/ })
+      .first()
+      .click()
     await page.getByRole('button', { name, exact: true }).dispatchEvent('click')
     await page.getByRole('link', { name: 'Voir la fiche' }).click()
     await expect(organizationPage).toBeVisible()

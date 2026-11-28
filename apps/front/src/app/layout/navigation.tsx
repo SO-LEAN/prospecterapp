@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import {
   Building2,
   CalendarDays,
-  LayoutDashboard,
+  House,
   type LucideIcon,
   Megaphone,
   PanelLeftClose,
@@ -27,7 +27,7 @@ import { UserMenu } from './user-menu'
 
 type Item = {
   to: '/' | '/organizations' | '/contacts' | '/calendar' | '/campaigns'
-  label: 'nav.dashboard' | 'nav.organizations' | 'nav.contacts' | 'nav.calendar' | 'nav.campaigns'
+  label: 'nav.today' | 'nav.organizations' | 'nav.contacts' | 'nav.calendar' | 'nav.campaigns'
   icon: LucideIcon
   exact?: boolean
   /** What there is there, counted beside the link from what the app already read. */
@@ -37,7 +37,7 @@ type Item = {
 }
 
 export const MAIN_ENTRIES: Item[] = [
-  { to: '/', label: 'nav.dashboard', icon: LayoutDashboard, exact: true, count: ToProcessCount },
+  { to: '/', label: 'nav.today', icon: House, exact: true, count: ToProcessCount },
   { to: '/organizations', label: 'nav.organizations', icon: Building2, count: OrganizationsCount },
   { to: '/contacts', label: 'nav.contacts', icon: UsersRound, count: ContactsCount },
   { to: '/calendar', label: 'nav.calendar', icon: CalendarDays },

@@ -366,7 +366,7 @@ describe('the ⌘K palette', () => {
   })
 
   it.each([
-    ['bord', 'Tableau de bord'],
+    ['aujo', 'Aujourd’hui'],
     ['reg', 'Réglages'],
   ])('finds a page by the start of any word of its name, its accents aside: %s', async (typed, page) => {
     await openThePaletteAt('/contacts')

@@ -172,6 +172,18 @@ describe('the layout of a member signed in', () => {
     expect(screen.getByRole('menuitem', { name: 'Se déconnecter' })).toBeInTheDocument()
   })
 
+  it('sums up their day under the greeting', async () => {
+    theApiAnswers(myProfileNamed)
+    await signIn()
+
+    const greeting = await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    expect(
+      await within(greeting.parentElement as HTMLElement).findByText(
+        /, semaine \d+\. Rien à traiter, aucun échange prévu aujourd’hui\.$/,
+      ),
+    ).toBeInTheDocument()
+  })
+
   it("opens the architecture's walls in a new tab from the menu of their name, where the instance serves them", async () => {
     theInstance = theDocumentsServed
     theApiAnswers(myProfileNamed)
@@ -226,16 +238,16 @@ describe('the layout of a member signed in', () => {
     await signIn()
 
     expect(await screen.findByRole('heading', { name: 'Bonjour Ada' })).toBeInTheDocument()
-    expect(screen.queryByText('Aujourd’hui')).not.toBeInTheDocument()
+    expect(screen.queryByText('Rien de prévu aujourd’hui')).not.toBeInTheDocument()
   })
 
-  it('leads by the main navigation to the dashboard, the organizations, the contacts and the calendar', async () => {
+  it('leads by the main navigation to « Aujourd’hui », the organizations, the contacts and the calendar', async () => {
     theApiAnswers(myProfileNamed)
     await signIn()
 
     const mainNavigation = await screen.findByRole('navigation', { name: 'Navigation principale' })
     const linkTo = (name: string) => within(mainNavigation).getByRole('link', { name })
-    expect(linkTo('Tableau de bord')).toHaveAttribute('href', '/')
+    expect(linkTo('Aujourd’hui')).toHaveAttribute('href', '/')
     expect(linkTo('Organisations')).toHaveAttribute('href', '/organizations')
     expect(linkTo('Contacts')).toHaveAttribute('href', '/contacts')
     expect(linkTo('Calendrier')).toHaveAttribute('href', '/calendar')
