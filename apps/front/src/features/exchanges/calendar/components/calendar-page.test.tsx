@@ -187,20 +187,40 @@ describe('CalendarPage', () => {
     expect(filtered).toHaveBeenCalledWith(['toDo'])
   })
 
-  it('shows three exchanges of a day in the month, then how many more, which opens the day', async () => {
+  it('shows the first three of six exchanges of a day in the month, then how many more', async () => {
+    await showTheCalendar(
+      'month',
+      TODAY,
+      [9, 10, 11, 14, 15, 16].map((hour) => anExchange(new Date(2026, 10, 17, hour, 0))),
+    )
+
+    const cell = screen.getByRole('listitem', { name: 'mardi 17 novembre 2026' })
+    expect(
+      within(cell)
+        .getAllByRole('button', { name: /avec Ada Lovelace/ })
+        .map((exchange) => exchange.getAttribute('aria-label')),
+    ).toEqual([
+      '9h00, Visio avec Ada Lovelace, À venir',
+      '10h00, Visio avec Ada Lovelace, À venir',
+      '11h00, Visio avec Ada Lovelace, À venir',
+    ])
+    expect(
+      within(cell).getByRole('button', { name: '3 de plus le mardi 17 novembre 2026, voir la liste' }),
+    ).toHaveTextContent('+3')
+  })
+
+  it('lists all of a day by its « +3 », which leads to the whole day', async () => {
     const day = new Date(2026, 10, 17)
     const onShow = await showTheCalendar(
       'month',
       TODAY,
-      [9, 10, 11, 14, 15].map((hour) => anExchange(new Date(2026, 10, 17, hour, 0))),
+      [9, 10, 11, 14, 15, 16].map((hour) => anExchange(new Date(2026, 10, 17, hour, 0))),
     )
 
-    const cell = screen.getByRole('listitem', { name: 'mardi 17 novembre 2026' })
-    expect(within(cell).getAllByRole('button', { name: /avec Ada Lovelace/ })).toHaveLength(3)
-    expect(within(cell).getByRole('button', { name: /de plus/ })).toHaveTextContent('+2')
-    await userEvent.click(
-      within(cell).getByRole('button', { name: '2 de plus le mardi 17 novembre 2026, voir la journée' }),
-    )
+    await userEvent.click(screen.getByRole('button', { name: /3 de plus/ }))
+    const list = screen.getByRole('dialog', { name: 'Mardi 17 novembre 2026' })
+    expect(within(list).getAllByRole('button', { name: /avec Ada Lovelace/ })).toHaveLength(6)
+    await userEvent.click(within(list).getByRole('button', { name: 'Voir la journée' }))
 
     expect(onShow).toHaveBeenCalledWith('day', day)
   })
