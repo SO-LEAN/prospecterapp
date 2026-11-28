@@ -15,6 +15,7 @@ const isWordedByAForm = (error: unknown) => isProblem(error) && (error.status ==
 const isShownByItsForm = (error: unknown, mutation: Mutation<unknown, unknown, unknown, unknown>) => {
   const meta = mutation.options.meta
   return (
+    meta?.silentErrors === true ||
     (meta?.silentValidation === true && isWordedByAForm(error)) ||
     (meta?.silentClientErrors === true && isClientError(error))
   )
@@ -56,6 +57,6 @@ export const queryClient = new QueryClient({
 
 declare module '@tanstack/react-query' {
   interface Register {
-    mutationMeta: { silentValidation?: boolean; silentClientErrors?: boolean }
+    mutationMeta: { silentErrors?: boolean; silentValidation?: boolean; silentClientErrors?: boolean }
   }
 }

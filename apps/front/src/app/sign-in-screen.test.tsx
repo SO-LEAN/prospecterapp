@@ -1,6 +1,16 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+
+const theUserPool = vi.hoisted(() => ({
+  signIn: vi.fn<(email: string, password: string) => Promise<void>>(),
+}))
+
+vi.mock('@/shared/auth/session', async (importOriginal) => {
+  const { session } = await importOriginal<typeof import('@/shared/auth/session')>()
+  return { session: { ...session, signIn: theUserPool.signIn } }
+})
 
 /** The sign-in screen (`routes/auth/sign-in.tsx`), as the Filon draws it, on the SPA's routes. */
 describe('the sign-in screen', () => {
@@ -16,5 +26,22 @@ describe('the sign-in screen', () => {
     expect(
       await screen.findByText('Votre mot de passe ne quitte jamais votre navigateur.'),
     ).toBeInTheDocument()
+  })
+
+  it('tells a wrong password under the form alone, without a toast', async () => {
+    theUserPool.signIn.mockRejectedValue({
+      code: 'NotAuthorizedException',
+      message: 'Incorrect username or password.',
+    })
+    await renderTheSpaAt('/auth/sign-in')
+
+    await userEvent.type(await screen.findByLabelText('E-mail'), 'prospector@solean-it.io')
+    await userEvent.type(screen.getByLabelText('Mot de passe'), 'wrong password')
+    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou mot de passe incorrect.')
+    expect(
+      screen.queryByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
+    ).not.toBeInTheDocument()
   })
 })

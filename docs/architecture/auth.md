@@ -95,7 +95,7 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
   - `tests/Api/SignInOfTheAIsApiTest`: an AI signed in through the facade on MiniStack's sign-in page (`mcp.md`).
 - Front:
   - `features/sign-in/components/sign-in-form.test.tsx`: a refusal shows under the form, in the danger color, with an icon beside its text;
-  - `app/sign-in-screen.test.tsx`: the screen's title and its subtitle;
+  - `app/sign-in-screen.test.tsx`: the screen's title and its subtitle, and a wrong password told under the form alone, without a toast;
   - `shared/auth/session.test.ts`: signing out of the app alone, signing out everywhere;
   - `app/signed-in.test.tsx`: « Se déconnecter partout » from the account menu;
   - `e2e/journey.spec.ts` signs in through the real screen and SRP, then signs out;
