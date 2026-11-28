@@ -64,6 +64,9 @@ const periodsAsked = () =>
     return dayOf(new Date(url.searchParams.get('from') ?? ''))
   })
 
+/** The pill that draws an exchange in its button: its channel's tint and its status's material. */
+const thePillOf = (button: HTMLElement) => button.querySelector('[data-slot="event-pill"]')
+
 const CALENDAR_LINKS = { self: { href: '/api/me/calendar', method: 'GET' } }
 
 async function showTheCalendar(view: View, day: Date, items: CalendarExchange[] = []) {
@@ -107,7 +110,7 @@ afterEach(() => {
 })
 
 describe('CalendarPage', () => {
-  it('shows each exchange on its day with its hour, its channel and who it is with, in the look of its status', async () => {
+  it('shows each exchange on its day as a pill of its channel tint, in the material of its status', async () => {
     await showTheCalendar('month', TODAY, [
       anExchange(new Date(2026, 10, 13, 9, 0)),
       anExchange(new Date(2026, 10, 13, 16, 0), { channel: 'call' }),
@@ -117,21 +120,25 @@ describe('CalendarPage', () => {
 
     const today = screen.getByRole('listitem', { name: 'vendredi 13 novembre 2026' })
     expect(
-      within(today).getByRole('button', { name: '9h00, Visio avec Ada Lovelace, À traiter' }),
-    ).toHaveClass('bg-warning')
+      thePillOf(within(today).getByRole('button', { name: '9h00, Visio avec Ada Lovelace, À traiter' })),
+    ).toHaveClass('bg-event-video', 'border-l-destructive')
     expect(
-      within(today).getByRole('button', { name: '16h00, Appel avec Ada Lovelace, À venir' }),
-    ).toHaveClass('bg-primary')
+      thePillOf(within(today).getByRole('button', { name: '16h00, Appel avec Ada Lovelace, À venir' })),
+    ).toHaveClass('bg-event-call', 'text-primary-foreground')
     expect(
-      within(screen.getByRole('listitem', { name: 'mardi 3 novembre 2026' })).getByRole('button', {
-        name: /Fait/,
-      }),
-    ).toHaveClass('bg-muted')
+      thePillOf(
+        within(screen.getByRole('listitem', { name: 'mardi 3 novembre 2026' })).getByRole('button', {
+          name: /Fait/,
+        }),
+      ),
+    ).toHaveClass('bg-event-call-soft')
     expect(
-      within(screen.getByRole('listitem', { name: 'vendredi 20 novembre 2026' })).getByRole('button', {
-        name: /Annulé/,
-      }),
-    ).toHaveClass('line-through')
+      thePillOf(
+        within(screen.getByRole('listitem', { name: 'vendredi 20 novembre 2026' })).getByRole('button', {
+          name: /Annulé/,
+        }),
+      ),
+    ).toHaveClass('border-dashed', 'line-through')
   })
 
   it('shows three exchanges of a day in the month, then how many more, which opens the day', async () => {
