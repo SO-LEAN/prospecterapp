@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { Toaster } from '@/shared/ui/sonner'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { OpenedExchange } from '../../components/opened-exchange'
 import type { ExchangeDetail } from '../../queries'
 import { parseDay, periodOf, type View } from '../dates'
 import { type CalendarExchange, calendarQuery } from '../queries'
@@ -158,7 +159,6 @@ async function showTheCalendar(view: View, calendar: ReturnType<typeof aCalendar
         onShow={onShow}
         hidden={[]}
         onFilter={() => undefined}
-        contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>}
         interlocutorSearch={(onChoose) => (
           <>
             <button type="button" onClick={() => onChoose({ kind: 'person', id: ADA, name: 'Ada Lovelace' })}>
@@ -172,6 +172,7 @@ async function showTheCalendar(view: View, calendar: ReturnType<typeof aCalendar
         toDoBox={() => null}
         reviseToDo={() => undefined}
       />
+      <OpenedExchange contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
     </QueryClientProvider>,
   )
   theGridIsLaidOut()

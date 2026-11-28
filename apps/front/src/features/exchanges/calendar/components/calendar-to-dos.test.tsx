@@ -93,7 +93,6 @@ async function showTheCalendar(view: View, calendar: Partial<Calendar>, hidden: 
         onShow={vi.fn()}
         hidden={hidden}
         onFilter={vi.fn()}
-        contactSummary={() => null}
         interlocutorSearch={() => null}
         toDoBox={theBoxOf}
         reviseToDo={reviseToDo}

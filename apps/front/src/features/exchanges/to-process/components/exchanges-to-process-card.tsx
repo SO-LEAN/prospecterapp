@@ -5,10 +5,10 @@ import { toast } from 'sonner'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
-import { ExchangeDialog } from '../../calendar/components/exchange-dialog'
 import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestures } from '../../components/exchange-gestures'
 import { ExchangeLine } from '../../components/exchange-line'
+import { useOpenTheExchange } from '../../components/opened-exchange'
 import {
   type ContactsToAttach,
   countOf,
@@ -18,8 +18,6 @@ import {
 } from '../queries'
 import { type QueueLine, queueOf } from '../queue'
 
-type Opened = { item: ExchangeToProcess; startWith?: StartWith }
-
 /**
  * A to-do's line, ticked off in place, which says since when it waits. The page that composes the to-dos gives it,
  * because a feature never imports another.
@@ -27,8 +25,6 @@ type Opened = { item: ExchangeToProcess; startWith?: StartWith }
 export type ToDoLineOf = (toDo: ToDoToProcess, onTickedOff: () => void) => ReactNode
 
 type Props = {
-  /** Who a contact is, a short version of their card, in the opened exchange. The page that composes the contacts gives it. */
-  contactSummary: (contactId: string) => ReactNode
   toDoLine: ToDoLineOf
   /** A contact I hold to attach, on its line. The page that composes the contacts to attach gives it (ADR 0146). */
   contactToAttachLine: (contact: ContactsToAttach[number]) => ReactNode
@@ -38,21 +34,21 @@ type Props = {
  * On « Aujourd’hui », while there is anything, one queue of what I have to process: the exchanges I planned whose end
  * has passed and that I have not handled yet, my to-dos due today and the late ones, then the contacts I hold to
  * attach. I mark each exchange done from its report, or missed or cancelled at once, which its toast can take back. I
- * can also move it. I tick each to-do off in place. An exchange's dialog outlives the card, so I can plan what follows
+ * can also move it. I tick each to-do off in place. An exchange's panel outlives the card, so I can plan what follows
  * its report once the last exchange is done.
  */
-export function ExchangesToProcessCard({ contactSummary, toDoLine, contactToAttachLine }: Props) {
+export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props) {
   const { t } = useTranslation()
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
-  const [opened, setOpened] = useState<Opened | null>(null)
+  const openTheExchange = useOpenTheExchange()
   const leaving = useLeavingLines()
   const processed = useEverythingProcessedTold(countOf(toProcess) === 0)
   const queue = queueOf(toProcess)
   const left = queue.filter((line) => !leaving.has(line.key)).length
 
-  const open = (item: ExchangeToProcess, startWith?: StartWith) => {
+  const open = ({ exchange }: ExchangeToProcess, startWith?: StartWith) => {
     processed.started()
-    setOpened({ item, startWith })
+    openTheExchange(exchange.id, startWith)
   }
 
   const lineOf = (line: QueueLine) => {
@@ -72,33 +68,25 @@ export function ExchangesToProcessCard({ contactSummary, toDoLine, contactToAtta
     )
   }
 
+  if (queue.length === 0) return null
+
   return (
-    <>
-      {queue.length > 0 && (
-        <Card className="border-warning">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              {t('toProcess.title')}
-              <Badge className="bg-warning px-1.5 text-foreground tabular-nums">
-                <span aria-hidden>{left}</span>
-                <span className="sr-only">{t('toProcess.count', { count: left })}</span>
-              </Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul aria-label={t('toProcess.title')} className="space-y-2">
-              {queue.map(lineOf)}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
-      <ExchangeDialog
-        item={opened?.item ?? null}
-        startWith={opened?.startWith}
-        onClose={() => setOpened(null)}
-        contactSummary={contactSummary}
-      />
-    </>
+    <Card className="border-warning">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          {t('toProcess.title')}
+          <Badge className="bg-warning px-1.5 text-foreground tabular-nums">
+            <span aria-hidden>{left}</span>
+            <span className="sr-only">{t('toProcess.count', { count: left })}</span>
+          </Badge>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ul aria-label={t('toProcess.title')} className="space-y-2">
+          {queue.map(lineOf)}
+        </ul>
+      </CardContent>
+    </Card>
   )
 }
 

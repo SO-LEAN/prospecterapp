@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, CalendarPlus, CircleCheck, PhoneMissed } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatMoment, formatTimeLeft, formatUpcoming } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
@@ -11,46 +11,29 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/u
 import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
 import { ToAttachMarker } from '@/shared/ui/event/markers'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { ExchangeDialog } from '../../calendar/components/exchange-dialog'
 import { isToHandle, startOfDay } from '../../calendar/dates'
 import { CallTheInterlocutor } from '../../components/call-the-interlocutor'
 import { JoinTheVideoCall } from '../../components/join-the-video-call'
+import { useOpenTheExchange } from '../../components/opened-exchange'
 import { useMarkExchangeMissed, useUndoable } from '../../mutations'
 import { useNow } from '../../use-now'
 import { isInProgress } from '../moments'
 import { type DayExchange, myDayQuery } from '../queries'
 
-type Opened = { item: DayExchange; startWith?: 'report' }
-
-type Props = {
-  /** Who a contact is, a short version of their card, in the opened exchange. The page that composes the contacts gives it. */
-  contactSummary: (contactId: string) => ReactNode
-}
-
 /**
  * My day on the dashboard: what I planned today, with the exchange in progress set apart and those whose hour has
- * passed to handle. Then the next five upcoming exchanges. An exchange opens in the calendar's dialog.
+ * passed to handle. Then the next five upcoming exchanges. An exchange opens in the exchange's panel.
  */
-export function MyDayCards({ contactSummary }: Props) {
+export function MyDayCards() {
   const now = useNow()
   const { data: myDay } = useSuspenseQuery(myDayQuery(startOfDay(now)))
-  const [opened, setOpened] = useState<Opened | null>(null)
+  const openTheExchange = useOpenTheExchange()
+  const open = ({ exchange }: DayExchange, startWith?: 'report') => openTheExchange(exchange.id, startWith)
 
   return (
     <>
-      <TodayCard
-        items={myDay.today}
-        now={now}
-        mayPlan={Boolean(myDay._links.searchContacts)}
-        onOpen={(item, startWith) => setOpened({ item, startWith })}
-      />
-      <UpcomingCard items={myDay.next} now={now} onOpen={(item) => setOpened({ item })} />
-      <ExchangeDialog
-        item={opened?.item ?? null}
-        startWith={opened?.startWith}
-        onClose={() => setOpened(null)}
-        contactSummary={contactSummary}
-      />
+      <TodayCard items={myDay.today} now={now} mayPlan={Boolean(myDay._links.searchContacts)} onOpen={open} />
+      <UpcomingCard items={myDay.next} now={now} onOpen={open} />
     </>
   )
 }

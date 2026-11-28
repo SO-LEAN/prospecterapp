@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { Toaster } from '@/shared/ui/sonner'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { OpenedExchange } from '../../components/opened-exchange'
 import { UNDO_DELAY_MS } from '../../mutations'
 import type { ExchangeDetail } from '../../queries'
 import {
@@ -184,7 +185,6 @@ async function showTheCard(
     <QueryClientProvider client={aQueryClientWith(items, toDos, contactsToAttach)}>
       <Suspense>
         <ExchangesToProcessCard
-          contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>}
           toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
             <button type="button" onClick={onTickedOff}>
               {`${toDo.text}, en retard de ${daysOverdue}`}
@@ -193,6 +193,7 @@ async function showTheCard(
           contactToAttachLine={(contact) => <p>{`${contact.name.firstName} à rattacher`}</p>}
         />
       </Suspense>
+      <OpenedExchange contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
       <Toaster />
     </QueryClientProvider>,
   )

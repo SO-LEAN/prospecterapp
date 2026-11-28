@@ -115,7 +115,6 @@ async function showTheCalendar(
         onShow={onShow}
         hidden={hidden}
         onFilter={filtered}
-        contactSummary={() => null}
         interlocutorSearch={() => null}
         toDoBox={() => null}
         reviseToDo={() => undefined}
