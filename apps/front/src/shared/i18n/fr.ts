@@ -186,6 +186,15 @@ export const fr = {
     seeTheCalendar: 'Voir le calendrier',
     inProgress: 'En cours',
   },
+  today: {
+    summary: '{{day}}. {{toProcess}}, {{exchanges}}.',
+    toProcess_zero: 'Rien à traiter',
+    toProcess_one: 'Une chose à traiter',
+    toProcess_other: '{{count}} choses à traiter',
+    exchanges_zero: 'aucun échange prévu aujourd’hui',
+    exchanges_one: 'un échange prévu aujourd’hui',
+    exchanges_other: '{{count}} échanges prévus aujourd’hui',
+  },
   toProcess: {
     title: 'À traiter',
     cancelled: 'Annulé',
