@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { MonthGrid, THE_DAY_IN_THE_TAB_ORDER } from './month-grid'
 import { noteOf } from './sales-day-note'
+import { TimeSlotsList } from './time-slots-list'
 
 type Props = {
   id?: string
@@ -17,8 +18,20 @@ type Props = {
   /** "2026-12-21", or empty while no day is chosen. */
   day: string
   onDayChange: (day: string) => void
+  /** The time on that day, chosen among its quarter hours. Without it, the field chooses a day alone. */
+  time?: TimeChoice
   className?: string
 }
+
+type TimeChoice = {
+  /** "10:00", or empty while no time is chosen. */
+  value: string
+  onChange: (time: string) => void
+  /** How long the exchange being placed lasts. A quarter hour when left out. */
+  durationInMinutes?: number
+}
+
+const QUARTER_HOUR = 15
 
 /** The grid opens with the focus on the chosen day, so that the arrows move it at once. */
 function focusTheChosenDay(event: Event) {
@@ -29,7 +42,7 @@ function focusTheChosenDay(event: Event) {
 }
 
 /** A day to choose in the sales calendar: weekend days, public holidays and school holidays stand out. */
-export function DateField({ day, onDayChange, className, ...control }: Props) {
+export function DateField({ day, onDayChange, time, className, ...control }: Props) {
   const { t } = useTranslation()
   const calendar = useHolidayCalendar()
   const [open, setOpen] = useState(false)
@@ -51,14 +64,14 @@ export function DateField({ day, onDayChange, className, ...control }: Props) {
           {...control}
         >
           {day ? (
-            <strong className="font-semibold">{formatCalendarDay(day)}</strong>
+            <strong className="font-semibold">{formatCalendarDay(day, new Date(), time?.value)}</strong>
           ) : (
             t('dates.picker.choose')
           )}
           {note && <span className="font-normal text-muted-foreground text-xs">{note}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto" onOpenAutoFocus={focusTheChosenDay}>
+      <PopoverContent align="start" className="flex w-auto gap-4" onOpenAutoFocus={focusTheChosenDay}>
         <MonthGrid
           month={month}
           chosen={chosen}
@@ -66,13 +79,24 @@ export function DateField({ day, onDayChange, className, ...control }: Props) {
           onBrowse={setMonth}
           onChoose={(picked) => {
             onDayChange(isoDayOf(picked))
-            setOpen(false)
+            if (!time) setOpen(false)
           }}
           onMove={(reached) => {
             onDayChange(isoDayOf(reached))
             setMonth(reached)
           }}
         />
+        {time && day && (
+          <TimeSlotsList
+            day={day}
+            chosen={time.value}
+            durationInMinutes={time.durationInMinutes ?? QUARTER_HOUR}
+            onChoose={(chosenTime) => {
+              time.onChange(chosenTime)
+              setOpen(false)
+            }}
+          />
+        )}
       </PopoverContent>
     </Popover>
   )
