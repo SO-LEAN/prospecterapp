@@ -33,7 +33,7 @@ final readonly class RetryPushHandler implements CommandHandler
         $me = $this->members->get(new MemberId($command->memberId));
         $id = new ExchangeId($command->exchangeId);
         $this->ensureHeldBy($me->id, $id, $me->accountId);
-        $this->pusher->follow($id, $me->accountId, $command->executedAt);
+        $this->pusher->follow($id, $me->accountId, $me->id, $command->executedAt);
     }
 
     private function ensureHeldBy(MemberId $me, ExchangeId $id, AccountId $accountId): void

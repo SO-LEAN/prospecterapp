@@ -33,7 +33,7 @@ final readonly class PushUpcomingExchangesHandler implements CommandHandler
         );
 
         foreach (array_slice($upcoming, 0, self::MOST_EXCHANGES_PUSHED_AT_ONCE) as $exchange) {
-            $this->pusher->push($exchange, $command->executedAt);
+            $this->pusher->push($exchange, null, $command->executedAt);
         }
     }
 }

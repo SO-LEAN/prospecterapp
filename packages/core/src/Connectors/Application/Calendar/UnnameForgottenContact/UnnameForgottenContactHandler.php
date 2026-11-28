@@ -39,7 +39,7 @@ final readonly class UnnameForgottenContactHandler implements CommandHandler
     {
         $exchange = $this->exchanges->find($accountId, $entry->exchange());
         if (null !== $exchange && $exchange->staysInTheCalendar()) {
-            $this->pusher->push($exchange, $at);
+            $this->pusher->push($exchange, null, $at);
         }
     }
 }

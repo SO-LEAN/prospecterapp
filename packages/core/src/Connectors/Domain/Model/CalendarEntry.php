@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Connectors\Domain\Model;
 
+use Prospecter\Core\Connectors\Domain\Event\CalendarEntryCreated;
+use Prospecter\Core\Connectors\Domain\Event\CalendarEntryForgotten;
+use Prospecter\Core\Connectors\Domain\Event\ExchangePushed;
+use Prospecter\Core\Connectors\Domain\Event\PushPostponed;
+use Prospecter\Core\Connectors\Domain\Event\PushRefused;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -34,35 +39,50 @@ final class CalendarEntry implements ReleasesEvents
     ) {
     }
 
-    public static function of(HeldExchange $exchange, Provider $provider, \DateTimeImmutable $at): self
+    public static function of(HeldExchange $exchange, Provider $provider, ?MemberId $by, \DateTimeImmutable $at): self
     {
-        return new self($exchange->id, $exchange->accountId, $exchange->holder, $provider, $exchange->contact, $exchange->startsAt, $at);
+        $entry = new self($exchange->id, $exchange->accountId, $exchange->holder, $provider, $exchange->contact, $exchange->startsAt, $at);
+        $entry->recordThat(new CalendarEntryCreated($exchange->accountId, $by, $exchange->id, $at));
+
+        return $entry;
     }
 
     /**
      * The push reached the calendar with the exchange as it was then.
      */
-    public function pushed(HeldExchange $exchange, \DateTimeImmutable $at): void
+    public function pushed(HeldExchange $exchange, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->startsAt = $exchange->startsAt;
         $this->invitesAGuest = $exchange->invitesItsContact();
         $this->becomes(SyncState::Synced, null, $at);
+        $this->recordThat(new ExchangePushed($this->accountId, $by, $this->exchange, $at));
     }
 
     /**
      * The provider refused the push for good. The member decides whether to push the exchange again.
      */
-    public function refused(string $reason, \DateTimeImmutable $at): void
+    public function refused(string $reason, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->becomes(SyncState::Failed, $reason, $at);
+        $this->recordThat(new PushRefused($this->accountId, $by, $this->exchange, $at));
     }
 
     /**
      * A push reached nothing because the connection is to reconnect. The calendar may miss what changed.
      */
-    public function awaits(\DateTimeImmutable $at): void
+    public function awaits(?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->becomes(SyncState::Pending, null, $at);
+        $this->recordThat(new PushPostponed($this->accountId, $by, $this->exchange, $at));
+    }
+
+    /**
+     * The exchange left the calendar, or nothing is left to withdraw it from. Connectors no longer keeps its push once
+     * the repository removes the entry.
+     */
+    public function forget(?MemberId $by, \DateTimeImmutable $at): void
+    {
+        $this->recordThat(new CalendarEntryForgotten($this->accountId, $by, $this->exchange, $at));
     }
 
     private function becomes(SyncState $state, ?string $reason, \DateTimeImmutable $at): void
