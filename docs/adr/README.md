@@ -229,4 +229,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0225](0225-the-event-storming-reads-role-constants-authenticators-and-the-rights-aggregates-check.md) | The event storming reads role constants, authenticators and the rights aggregates check | architecture | Accepted | 2026-11-28 |
 | [0226](0226-what-an-ai-created-reads-ia-on-every-screen.md) | What an AI created reads « IA » on every screen | domain | Accepted | 2026-11-28 |
 | [0227](0227-the-event-storming-generator-is-checked-apart-from-the-spa.md) | The event storming's generator is checked apart from the SPA | architecture | Accepted | 2026-11-28 |
-| [0230](0230-the-event-storming-folds-into-the-actor-the-ports-that-only-identify-it.md) | The event storming folds into the actor the ports that only identify it | architecture | Accepted | 2026-11-28 |
+| [0230](0230-the-event-storming-folds-the-ports-that-only-identify-the-actor-into-the-actor.md) | The event storming folds the ports that only identify the actor into the actor | architecture | Accepted | 2026-11-28 |

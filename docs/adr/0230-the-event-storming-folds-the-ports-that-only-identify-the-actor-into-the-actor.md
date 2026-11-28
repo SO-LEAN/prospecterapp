@@ -1,4 +1,4 @@
-# 0230. The event storming folds into the actor the ports that only identify it
+# 0230. The event storming folds the ports that only identify the actor into the actor
 
 - Date: 2026-11-28
 - Type: architecture
@@ -27,7 +27,7 @@ Some ports only find who acts: the member, their account, their right. Booking's
 
 ## Alternatives considered
 
-- For the way the generator knows such a port: a marker interface in the shared kernel would change the core's ports, which the ticket left out, and put a concern of the documentation in the core. A naming rule fails, as the six names share no form. Deriving it from the adapter, one that takes Accounts' members service, fails too: Taggers, Source accounts and Host presentations take that service and tell something about their use case, and Member first names takes PersonalData's.
+- For the way the generator knows such a port: a marker interface in the shared kernel would change the core's ports, which the ticket left out, and put a documentation concern in the core. A naming rule fails, as the six names share no form. Deriving it from the adapter, one that takes Accounts' members service, fails too: Taggers, Source accounts and Host presentations take that service and tell something about their use case, and Member first names takes PersonalData's.
 - For the port's card: keeping one post-it per port and per wall, outside the steps, would have kept its card and the search, at the cost of a new place on the wall. The maintainer chose the actor's card.
 
 ## Revisit when
