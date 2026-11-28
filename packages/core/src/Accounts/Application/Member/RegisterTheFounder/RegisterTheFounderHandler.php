@@ -6,23 +6,30 @@ namespace Prospecter\Core\Accounts\Application\Member\RegisterTheFounder;
 
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
-use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Repository\MemberRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * An account's founder is its first member and has every role.
+ * Registers an account's founder once Accounts opened it.
  */
 final readonly class RegisterTheFounderHandler implements CommandHandler
 {
-    public function __construct(private MemberRepository $members)
-    {
+    use PublishesEvents;
+
+    public function __construct(
+        private MemberRepository $members,
+        private Events $events,
+    ) {
     }
 
     public function __invoke(RegisterTheFounder $command): void
     {
-        $this->members->save(Member::register(new MemberId($command->founderId), new AccountId($command->accountId), new ProfileId($command->founderProfileId), ...Role::cases()));
+        $founder = Member::registerTheFounder(new MemberId($command->founderId), new AccountId($command->accountId), new ProfileId($command->founderProfileId), $command->executedAt);
+        $this->members->save($founder);
+        $this->publishWhatHappenedTo($founder);
     }
 }

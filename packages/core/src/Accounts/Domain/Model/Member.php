@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Accounts\Domain\Model;
 
+use Prospecter\Core\Accounts\Domain\Event\FounderRegistered;
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Event\RemindersChanged;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
@@ -39,6 +40,17 @@ final class Member implements ReleasesEvents
     public static function register(MemberId $id, AccountId $accountId, ProfileId $personId, Role ...$roles): self
     {
         return new self($id, $accountId, $personId, ...$roles);
+    }
+
+    /**
+     * An account's founder is its first member and has every role.
+     */
+    public static function registerTheFounder(MemberId $id, AccountId $accountId, ProfileId $profile, \DateTimeImmutable $at): self
+    {
+        $founder = new self($id, $accountId, $profile, ...Role::cases());
+        $founder->recordThat(new FounderRegistered($accountId, $id, $profile, $at));
+
+        return $founder;
     }
 
     /**

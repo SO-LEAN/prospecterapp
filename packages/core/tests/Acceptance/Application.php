@@ -1539,7 +1539,7 @@ final class Application
             new ForgetTagsOfUnprospectedOrganizationHandler($this->taggings, $this->events),
             new ForgetRecipientOfForgottenContactHandler($this->campaigns, $this->events),
             new ForgetTagsOfForgottenContactHandler($this->taggings, $this->events),
-            new RegisterTheFounderHandler($this->members),
+            new RegisterTheFounderHandler($this->members, $this->events),
             new ForgetAppointmentOfErasedExchangeHandler($this->appointments, $this->events),
             new RecordOrganizationFactsHandler($this->factRecorder),
             new RecordExchangeFactsHandler($this->factRecorder),
