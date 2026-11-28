@@ -1,0 +1,130 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { OrganizationSummary } from '@/features/organizations/queries'
+import type { MapMarker } from '@/shared/ui/map/geo-map'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/** The organizations' list on the SPA's routes, seen as a map of its search. */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+/** The markers by their name, with the popup a click on them opens. */
+vi.mock('@/shared/ui/map/geo-map', () => ({
+  GeoMap: ({ markers }: { markers: MapMarker[]; renderPopup?: (marker: MapMarker) => ReactNode }) => (
+    <ul aria-label="Carte">
+      {markers.map((marker) => (
+        <li key={marker.id}>{marker.label}</li>
+      ))}
+    </ul>
+  ),
+}))
+
+const located = (index: number, name: string): OrganizationSummary => ({
+  id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+  name,
+  location: { latitude: 48.85, longitude: 2.35 },
+  possibleDuplicates: [],
+})
+
+const safran = located(1, 'Safran SA')
+const acme = located(2, 'ACME')
+
+const aSlice = (items: OrganizationSummary[]) => ({
+  items,
+  _links: { self: { href: '/api/organizations', method: 'GET' } },
+})
+
+/** What the shell reads around every page. */
+const THE_SHELLS_READS: Record<string, unknown> = {
+  '/api/me': {
+    name: { firstName: 'Alan', lastName: 'Turing' },
+    contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+    organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+    _links: { self: { href: '/api/me', method: 'GET' } },
+  },
+  '/api/me/connections': {
+    connections: [],
+    _links: { self: { href: '/api/me/connections', method: 'GET' } },
+  },
+  '/api/me/reminders': {
+    enabled: false,
+    minutesBefore: 10,
+    _links: { self: { href: '/api/me/reminders', method: 'GET' } },
+  },
+  '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
+  '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+}
+
+/** The API serves the shell's reads and the searches given by their query. Any other read finds nothing. */
+function theApiFinds(searches: Record<string, OrganizationSummary[]>) {
+  theApi.mockImplementation(async (input) => {
+    const url = new URL((input as Request).url)
+    if (url.pathname === '/api/organizations') {
+      return Response.json(aSlice(searches[url.searchParams.get('q') ?? ''] ?? []))
+    }
+    return Response.json(THE_SHELLS_READS[url.pathname] ?? { items: [], _links: {} })
+  })
+}
+
+const theMap = () => screen.findByRole('list', { name: 'Carte' })
+
+afterEach(() => theApi.mockReset())
+
+describe('the organizations’ map view', () => {
+  it('places the search’s located organizations on the map once « Carte » is chosen, and keeps the view in the URL', async () => {
+    theApiFinds({ '': [safran, acme] })
+    const router = await renderTheSpaAt('/organizations')
+    await screen.findByRole('link', { name: 'Safran SA' })
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
+
+    expect(await theMap()).toHaveTextContent('Safran SAACME')
+    expect(router.state.location.search).toEqual({ q: '', view: 'map' })
+  })
+
+  it('follows the search on the map', async () => {
+    theApiFinds({ '': [safran, acme], saf: [safran] })
+    const router = await renderTheSpaAt('/organizations?view=map')
+    await theMap()
+
+    await userEvent.type(screen.getByRole('searchbox'), 'saf')
+
+    await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', view: 'map' }))
+    await vi.waitFor(async () => expect(await theMap()).toHaveTextContent(/^Safran SA$/))
+  })
+
+  it('leaves out the table’s keys, which the map does not answer', async () => {
+    theApiFinds({ '': [safran] })
+    await renderTheSpaAt('/organizations?view=map')
+    await theMap()
+
+    expect(screen.queryByText('naviguer')).not.toBeInTheDocument()
+  })
+
+  it('goes back to the table on « Liste »', async () => {
+    theApiFinds({ '': [safran] })
+    const router = await renderTheSpaAt('/organizations?view=map')
+    await theMap()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Liste' }))
+
+    expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Carte' })).not.toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: '', view: 'list' })
+  })
+})
