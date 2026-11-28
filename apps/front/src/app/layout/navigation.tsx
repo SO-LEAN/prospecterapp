@@ -8,6 +8,7 @@ import {
   Megaphone,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   SlidersHorizontal,
   UsersRound,
 } from 'lucide-react'
@@ -18,6 +19,7 @@ import { accountQuery } from '@/features/account/queries'
 import { ToProcessCount } from '@/features/exchanges/to-process/components/to-process-count'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
+import { Kbd } from '@/shared/ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { BrandMark } from './brand'
 import { CampaignsCount, ContactsCount, OrganizationsCount } from './navigation-counts'
@@ -50,10 +52,13 @@ const ENTRY = cn(
   'before:absolute before:top-2 before:bottom-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-gold before:opacity-0 data-[status=active]:before:opacity-100',
 )
 
-type Props = { collapsed?: boolean; onNavigate?: () => void }
+type Props = { collapsed?: boolean; onNavigate?: () => void; onSearch: () => void }
 
-/** Brand, my account, the main links, then the settings and my avatar: the desktop sidebar and the mobile sheet. */
-export function Navigation({ collapsed = false, onNavigate }: Props) {
+/**
+ * Brand, my account, the palette's entry, the main links, then the settings and my avatar: the desktop sidebar and the
+ * mobile sheet.
+ */
+export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
   const { t } = useTranslation()
   const toggleSidebar = usePreferences((state) => state.toggleSidebar)
   const account = useQuery(accountQuery())
@@ -76,6 +81,19 @@ export function Navigation({ collapsed = false, onNavigate }: Props) {
           </div>
         )}
       </div>
+
+      <Explained collapsed={collapsed} label={t('palette.title')}>
+        <button
+          type="button"
+          onClick={onSearch}
+          aria-keyshortcuts="Meta+K Control+K"
+          className={cn(ENTRY, 'border border-sidebar-border', collapsed && 'justify-center px-0')}
+        >
+          <Search className="size-[18px] shrink-0" aria-hidden />
+          <span className={cn(collapsed && 'sr-only')}>{t('palette.title')}</span>
+          {!collapsed && <Kbd className="ml-auto">{t('palette.shortcut')}</Kbd>}
+        </button>
+      </Explained>
 
       <nav aria-label={t('nav.mainNavigation')} className="flex flex-1 flex-col gap-1">
         {reachable.map(({ to, label, icon: Icon, exact, count: Count }) => (

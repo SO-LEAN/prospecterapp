@@ -29,6 +29,7 @@ export const fr = {
   },
   palette: {
     title: 'Rechercher, agir…',
+    shortcut: '⌘K',
     placeholder: 'Une organisation, un contact, une page…',
     help: 'La recherche lit le début des noms et des e-mails.',
     keys: { up: '↑', down: '↓', move: 'naviguer', enter: 'Entrée', open: 'ouvrir' },

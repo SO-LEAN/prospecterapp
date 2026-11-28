@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? 'w-16' : 'w-58',
         )}
       >
-        <Navigation collapsed={collapsed} />
+        <Navigation collapsed={collapsed} onSearch={() => setPaletteOpen(true)} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -39,7 +39,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetTrigger>
             <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
               <SheetTitle className="sr-only">{t('nav.mainNavigation')}</SheetTitle>
-              <Navigation onNavigate={() => setMobileOpen(false)} />
+              <Navigation
+                onNavigate={() => setMobileOpen(false)}
+                onSearch={() => {
+                  setMobileOpen(false)
+                  setPaletteOpen(true)
+                }}
+              />
             </SheetContent>
           </Sheet>
           <BrandMark className="size-7 md:hidden" />
