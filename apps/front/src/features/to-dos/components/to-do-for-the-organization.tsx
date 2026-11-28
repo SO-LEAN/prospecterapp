@@ -14,13 +14,15 @@ type Props = {
   organization: Organization | null
   recipients?: Recipients
   onClose: () => void
+  /** Where the focus goes once the dialog closes. Without a trigger, the dialog would leave it nowhere. */
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 /** A to-do noted from a list's row, for the row's organization or for one of its contacts. */
-export function ToDoForTheOrganization({ organization, recipients, onClose }: Props) {
+export function ToDoForTheOrganization({ organization, recipients, onClose, onCloseAutoFocus }: Props) {
   return (
     <Dialog open={organization !== null} onOpenChange={(open) => !open && onClose()}>
-      <AddToDoContent>
+      <AddToDoContent onCloseAutoFocus={onCloseAutoFocus}>
         {organization && <NoteFor organization={organization} recipients={recipients} onClose={onClose} />}
       </AddToDoContent>
     </Dialog>

@@ -37,15 +37,23 @@ export function ExchangeWithSomeone({ gesture, onClose, interlocutorSearch }: Pr
   )
 }
 
-type WithProps = { opened: { gesture: Gesture; chosen: Chosen } | null; onClose: () => void }
+type WithProps = {
+  opened: { gesture: Gesture; chosen: Chosen } | null
+  onClose: () => void
+  /** Where the focus goes once the dialog closes. Without a trigger, the dialog would leave it nowhere. */
+  onCloseAutoFocus?: (event: Event) => void
+}
 
 /** An exchange noted or planned with whoever a list's row holds: the member has already chosen them. */
-export function ExchangeWith({ opened, onClose }: WithProps) {
+export function ExchangeWith({ opened, onClose, onCloseAutoFocus }: WithProps) {
   const { t } = useTranslation()
 
   return (
     <Dialog open={opened !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         {opened && (
           <>
             <DialogHeader>
