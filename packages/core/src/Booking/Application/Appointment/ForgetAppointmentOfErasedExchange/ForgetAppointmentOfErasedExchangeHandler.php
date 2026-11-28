@@ -7,6 +7,8 @@ namespace Prospecter\Core\Booking\Application\Appointment\ForgetAppointmentOfEra
 use Prospecter\Core\Booking\Domain\Model\AppointmentId;
 use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 
 /**
  * An appointment lives as long as the exchange it became, which has the same id (ADR 0171). A member may erase the
@@ -15,8 +17,12 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
  */
 final readonly class ForgetAppointmentOfErasedExchangeHandler implements CommandHandler
 {
-    public function __construct(private AppointmentRepository $appointments)
-    {
+    use PublishesEvents;
+
+    public function __construct(
+        private AppointmentRepository $appointments,
+        private Events $events,
+    ) {
     }
 
     public function __invoke(ForgetAppointmentOfErasedExchange $command): void
@@ -24,7 +30,9 @@ final readonly class ForgetAppointmentOfErasedExchangeHandler implements Command
         $appointment = $this->appointments->find(new AppointmentId($command->exchangeId));
 
         if (null !== $appointment) {
+            $appointment->forget($command->executedAt);
             $this->appointments->remove($appointment);
+            $this->publishWhatHappenedTo($appointment);
         }
     }
 }

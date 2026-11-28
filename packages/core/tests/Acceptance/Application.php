@@ -1540,7 +1540,7 @@ final class Application
             new ForgetRecipientOfForgottenContactHandler($this->campaigns, $this->events),
             new ForgetTagsOfForgottenContactHandler($this->taggings, $this->events),
             new RegisterTheFounderHandler($this->members),
-            new ForgetAppointmentOfErasedExchangeHandler($this->appointments),
+            new ForgetAppointmentOfErasedExchangeHandler($this->appointments, $this->events),
             new RecordOrganizationFactsHandler($this->factRecorder),
             new RecordExchangeFactsHandler($this->factRecorder),
             new RecordContactFactsHandler($this->factRecorder),

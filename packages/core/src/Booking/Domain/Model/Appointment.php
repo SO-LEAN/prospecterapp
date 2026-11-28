@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Domain\Model;
 
+use Prospecter\Core\Booking\Domain\Event\AppointmentForgotten;
 use Prospecter\Core\Booking\Domain\Event\SlotBooked;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
@@ -45,6 +46,15 @@ final class Appointment implements ReleasesEvents
         $appointment->recordThat(new SlotBooked($accountId, $host, $request->id, $request->bookerId, $at));
 
         return $appointment;
+    }
+
+    /**
+     * The exchange it became was erased, by its host or with its organization. The slot is free again once the
+     * repository removes the appointment (ADR 0171). No member does it.
+     */
+    public function forget(\DateTimeImmutable $at): void
+    {
+        $this->recordThat(new AppointmentForgotten($this->accountId, $this->id, $at));
     }
 
     public function id(): AppointmentId
