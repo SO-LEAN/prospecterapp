@@ -4,6 +4,7 @@ import type { Account } from '@/features/account/mutations'
 import type { BookingPage } from '@/features/booking/mutations'
 import type { Connections } from '@/features/connectors/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 
 /** « Réglages »: my account's settings and my configuration on one page, a section and an address each. */
 
@@ -64,9 +65,29 @@ const noConnection: Connections = {
   },
 }
 
-function theApiAnswers() {
+/** The sections that read their own data, and the request each one reads it by. */
+const SECTIONS_THAT_LOAD = [
+  ['/settings/sign-in', '/api/me/sign-in'],
+  ['/settings/reminders', '/api/me/reminders'],
+  ['/settings/booking', '/api/me/booking-page'],
+  ['/settings/connectors', '/api/me/connections/checks'],
+] as const
+
+/**
+ * The router shows a section's pending state once its loader has run for a second, on the clock it reads. The test's
+ * clock stands still, so the test moves it past that second.
+ */
+const PAST_THE_PENDING_DELAY_MS = 2_000
+
+function aMomentLater() {
+  vi.setSystemTime(theMomentOfTheTest().getTime() + PAST_THE_PENDING_DELAY_MS)
+}
+
+function theApiAnswers(otherwise: Record<string, () => Promise<Response> | Response> = {}) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
+    const answer = otherwise[pathname]
+    if (answer) return answer()
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/booking-page': myBookingPage,
@@ -144,6 +165,55 @@ describe('the settings', () => {
     expect(theSectionShown()).toBe('Connexion')
     expect(theCardsShown()).toEqual(['E-mail de connexion', 'Mot de passe'])
   })
+
+  it('shows my reminders in « Réglages › Rappels »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/reminders')
+
+    expect(await screen.findByLabelText('Me rappeler mes échanges planifiés')).not.toBeChecked()
+    expect(theSectionShown()).toBe('Rappels')
+    expect(theCardsShown()).toEqual(['Rappels'])
+  })
+
+  it('leads back from a section to the settings by the breadcrumb', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/booking')
+
+    const breadcrumb = await screen.findByRole('navigation', { name: "Fil d'Ariane" })
+    expect(within(breadcrumb).getByRole('link', { name: 'Réglages' })).toHaveAttribute('href', '/settings')
+  })
+
+  it.each(SECTIONS_THAT_LOAD)(
+    'says %s failed to load inside the settings, its sections still offered',
+    async (address, failing) => {
+      theApiAnswers({ [failing]: () => Response.json({ detail: 'down' }, { status: 500 }) })
+      await renderTheSpaAt(address)
+
+      expect(await screen.findByText('Une erreur est survenue')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+      expect(theSections()).toBeInTheDocument()
+    },
+  )
+
+  it.each(SECTIONS_THAT_LOAD)(
+    'shows %s loading inside the settings while its data comes',
+    async (address, slow) => {
+      theApiAnswers({ [slow]: () => new Promise<Response>(() => {}) })
+      const router = await renderTheSpaAt('/settings/profile')
+      await screen.findByText('Photo de profil')
+
+      void router.navigate({ to: address })
+      aMomentLater()
+
+      await waitFor(
+        () => expect(screen.getByRole('main').querySelector('[aria-busy="true"]')).not.toBeNull(),
+        {
+          timeout: PAST_THE_PENDING_DELAY_MS,
+        },
+      )
+      expect(theSections()).toBeInTheDocument()
+    },
+  )
 
   it('lists the sections in their order, each at its own address', async () => {
     theApiAnswers()

@@ -160,6 +160,25 @@ describe('the section of the connectors', () => {
     await waitFor(() => expect(checksSent()).toBe(1))
   })
 
+  it('shows the connection as checked while Google answers the check', async () => {
+    theApiAnswers(connectedToGoogle)
+    await renderTheSpaAt('/settings/connectors')
+
+    expect(await screen.findByText(/Connecté au compte agenda@exemple\.fr/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Google ne répond pas/)).not.toBeInTheDocument()
+  })
+
+  it('comes back from Google to the section, in place of the page Google brought me back to', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/settings/connectors/google?error=access_denied')
+
+    expect(
+      await screen.findByText('La connexion à Google a été annulée : rien n’est connecté.'),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/connectors'))
+    expect(router.history.length).toBe(1)
+  })
+
   it('says Google is unavailable, without offering to connect it, while the API does not offer it', async () => {
     theApiAnswers(googleNotOffered)
     const router = await renderTheSpaAt('/settings/reminders')
