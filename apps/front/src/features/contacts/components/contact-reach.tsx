@@ -11,7 +11,7 @@ type Reachable = Pick<ContactInList, 'name' | 'contactDetails' | 'masked'>
 type Means = { kind: 'call' | 'write' | 'linkedIn'; href: string; icon: ReactNode; external: boolean }
 
 /** The source of a person's LinkedIn profile among their links. */
-const LINKEDIN_PROFILE = 'linkedInProfile'
+export const LINKEDIN_PROFILE = 'linkedInProfile'
 
 const ICON = 'size-4'
 

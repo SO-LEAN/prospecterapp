@@ -1,0 +1,92 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { renderInARouter } from '@/test/render-in-a-router'
+import type { ContactInList } from '../queries'
+import { ContactPreview } from './contact-preview'
+
+const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
+const SAFRAN = '0190a1c0-0000-7000-8000-000000000101'
+
+const nicolas: ContactInList = {
+  id: NICOLAS,
+  name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+  title: 'mr',
+  jobTitle: 'Engineering Manager',
+  contactDetails: {
+    email: 'n.bonnet@safran.test',
+    phoneNumber: '+33 6 12 00 00 00',
+    links: [
+      { source: 'linkedInProfile', identifier: 'nbonnet', address: 'https://www.linkedin.com/in/nbonnet' },
+    ],
+  },
+  masked: false,
+  organizations: [
+    { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+  ],
+  tags: [],
+  contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+}
+
+async function renderThePreview(contact: ContactInList, onClose = () => {}) {
+  await renderInARouter(
+    <ContactPreview contact={contact} exchanges={<p>Ses échanges</p>} onClose={onClose} />,
+  )
+  return screen.getByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
+}
+
+describe("a contact's preview", () => {
+  it('shows their name, their job title, their organization and the means to reach them', async () => {
+    const preview = await renderThePreview(nicolas)
+
+    expect(within(preview).getByRole('heading', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
+    expect(preview).toHaveTextContent('Engineering Manager')
+    expect(within(preview).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+      'href',
+      `/organizations/${SAFRAN}`,
+    )
+    expect(within(preview).getByRole('link', { name: '+33 6 12 00 00 00' })).toHaveAttribute(
+      'href',
+      'tel:+33612000000',
+    )
+    expect(within(preview).getByRole('link', { name: 'n.bonnet@safran.test' })).toHaveAttribute(
+      'href',
+      'mailto:n.bonnet@safran.test',
+    )
+    expect(within(preview).getByRole('link', { name: 'Profil LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/nbonnet',
+    )
+    expect(within(preview).getByText('Ses échanges')).toBeInTheDocument()
+  })
+
+  it('shows nothing that is masked to a member without the right to personal data, and says it is masked', async () => {
+    const preview = await renderThePreview({
+      ...nicolas,
+      jobTitle: '********',
+      contactDetails: { email: '********', phoneNumber: '********', links: [] },
+      masked: true,
+    })
+
+    expect(preview).not.toHaveTextContent('********')
+    expect(within(preview).getByText('Données masquées')).toBeInTheDocument()
+    expect(within(preview).getByRole('heading', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
+    expect(within(preview).getByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+  })
+
+  it('opens their card, and closes', async () => {
+    const onClose = vi.fn()
+    const preview = await renderThePreview(nicolas, onClose)
+
+    expect(within(preview).getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+      'href',
+      `/contacts/${NICOLAS}`,
+    )
+    expect(within(preview).getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Enter',
+    )
+    await userEvent.click(within(preview).getByRole('button', { name: 'Fermer l’aperçu' }))
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+})
