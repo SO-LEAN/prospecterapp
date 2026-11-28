@@ -145,6 +145,18 @@ describe('a to-do in « À traiter »', () => {
     expect(within(theLine()).getByRole('button', { name: 'Fait' })).toBeDisabled()
   })
 
+  it('moves its pill and its gestures under its text on a phone, its layout set by classes jsdom does not compute', async () => {
+    await showTheLine(aToDo())
+
+    const text = screen.getByText('Envoyer le CV à Nicolas Bonnet').parentElement as HTMLElement
+    const gestures = within(theLine()).getByRole('button', { name: 'Fait' }).parentElement as HTMLElement
+    expect(theLine()).toHaveClass('flex-wrap')
+    expect(text).toHaveClass('min-w-0', 'flex-1', 'basis-40')
+    expect(gestures).toHaveClass('ms-auto', 'flex', 'flex-wrap', 'items-center', 'justify-end')
+    expect(gestures).toContainElement(screen.getByText('Pour aujourd’hui'))
+    expect(gestures).toContainElement(within(theLine()).getByRole('button', { name: 'Reporter' }))
+  })
+
   it('offers no « Fait » when the to-do does not carry the link that ticks it off', async () => {
     await showTheLine(aToDo({ _links: { self: link(`/api/to-dos/${ID}`) } }))
 

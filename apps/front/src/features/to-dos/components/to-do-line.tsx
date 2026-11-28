@@ -72,7 +72,7 @@ export function ToDoLine({
           data-to-do
           data-late={late ? '' : undefined}
           className={cn(
-            'flex items-center gap-3 rounded-lg border p-3',
+            'flex flex-wrap items-center gap-3 rounded-lg border p-3',
             late && 'border-l-4 border-l-warning',
           )}
         >
@@ -83,7 +83,7 @@ export function ToDoLine({
           >
             <CircleCheck aria-hidden className="size-4" />
           </span>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-40">
             <p
               className={cn(
                 'break-words font-medium text-sm',
@@ -94,22 +94,24 @@ export function ToDoLine({
             </p>
             <p className="text-muted-foreground text-xs">{dueAndForWhom}</p>
           </div>
-          {daysOverdue === undefined ? (
-            late && <LateMarker />
-          ) : (
-            <SinceWhenItWaits daysOverdue={daysOverdue} />
-          )}
-          {daysOverdue !== undefined && toDo._links.tickOff && (
-            <Button size="sm" disabled={toggle.disabled} onClick={toggle.onChange}>
-              <CircleCheck aria-hidden /> {t('toDos.markDone')}
-            </Button>
-          )}
-          {toDo._links.revise && (
-            <Button variant="outline" size="sm" onClick={() => setPostponing(true)}>
-              {t('toDos.postpone')}
-            </Button>
-          )}
-          {toDo._links.erase && <EraseMenu toDo={toDo} />}
+          <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+            {daysOverdue === undefined ? (
+              late && <LateMarker />
+            ) : (
+              <SinceWhenItWaits daysOverdue={daysOverdue} />
+            )}
+            {daysOverdue !== undefined && toDo._links.tickOff && (
+              <Button size="sm" disabled={toggle.disabled} onClick={toggle.onChange}>
+                <CircleCheck aria-hidden /> {t('toDos.markDone')}
+              </Button>
+            )}
+            {toDo._links.revise && (
+              <Button variant="outline" size="sm" onClick={() => setPostponing(true)}>
+                {t('toDos.postpone')}
+              </Button>
+            )}
+            {toDo._links.erase && <EraseMenu toDo={toDo} />}
+          </div>
         </div>
       </div>
       {toDo._links.revise && <ReviseToDoDialog toDo={toDo} open={postponing} onOpenChange={setPostponing} />}
