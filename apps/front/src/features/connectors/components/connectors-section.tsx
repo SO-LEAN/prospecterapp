@@ -18,7 +18,7 @@ type Props = {
 
 /**
  * The services that the member connects their accounts at. Google Calendar is the only one so far. The connections
- * are checked when the page opens. An administrator also sees the account's Google client, apart, below.
+ * are checked when the page opens. An administrator also sees the account's Google client, below, in a section of its own.
  */
 export function ConnectorsSection({ googleUnreachable = false }: Props) {
   const { data: connections } = useSuspenseQuery(connectionsQuery())
