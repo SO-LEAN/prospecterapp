@@ -76,7 +76,7 @@ class DynamoTaggedContactsRetrieverTest extends ApiTestCase
 
     private function tag(Holder $holder, string $tag): void
     {
-        $tagging = Tagging::of($this->account, $holder, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $tagging = Tagging::of($this->account, $holder, new MemberId(self::newIdentity()), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
         $tagging->tagWith([Tag::written($tag)], by: new MemberId(self::newIdentity()), at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
         $this->taggings()->save($tagging);
     }
