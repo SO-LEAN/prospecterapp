@@ -64,7 +64,7 @@ export function ContactPreview({ contact, exchanges, onClose }: Props) {
       {exchanges}
       <footer className="border-t pt-3">
         <Button variant="outline" size="sm" asChild>
-          <Link to="/contacts/$contactId" params={{ contactId: contact.id }} aria-keyshortcuts="Enter">
+          <Link to="/contacts/$contactId" params={{ contactId: contact.id }}>
             {t('contacts.preview.open')} <Kbd>↵</Kbd>
           </Link>
         </Button>

@@ -12,7 +12,10 @@ import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
 
-/** The contact whose preview shows, how to preview another, to open the card of the one previewed, and to close it. */
+/**
+ * The contact the preview shows, and the handlers that preview another contact, open the previewed contact's card, and
+ * close the preview.
+ */
 export type Preview = {
   previewed: string | null
   onPreview: (contact: ContactInList) => void
@@ -28,6 +31,9 @@ const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
 
 /** The keys that preview the next or the previous contact. */
 const MOVES: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 }
+
+/** The keys a row's preview button answers to: the moves, opening the card, and closing the preview. */
+const PREVIEW_KEYS = 'ArrowDown ArrowUp Enter Escape'
 
 /**
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
@@ -140,6 +146,7 @@ function ContactRow({ contact, automaticTags, previewing }: RowProps) {
                   variant="ghost"
                   size="icon-sm"
                   aria-pressed={previewing.previewed}
+                  aria-keyshortcuts={PREVIEW_KEYS}
                   aria-label={t('contacts.preview.label', { name })}
                   onClick={previewing.onPreview}
                   onKeyDown={previewing.onKeyDown}
