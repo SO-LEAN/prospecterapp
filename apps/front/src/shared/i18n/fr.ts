@@ -116,6 +116,7 @@ export const fr = {
     upcoming: '{{moment}} ({{relative}})',
     week: '{{first}} au {{last}} · S{{number}}',
     dayAndWeek: '{{day}} · S{{number}}',
+    dayTitleAndWeek: '{{day}}, semaine {{number}}',
   },
   errors: {
     title: 'Une erreur est survenue',

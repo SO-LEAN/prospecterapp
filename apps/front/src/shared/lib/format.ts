@@ -149,6 +149,11 @@ export function formatDayAndWeek(day: Date, now = new Date()): string {
   return i18n.t('dates.dayAndWeek', { day: formatDay(day, now), number: isoWeekOf(day) })
 }
 
+/** "Mardi 17 novembre 2026, semaine 47": the day a page is about, and where it falls in the year */
+export function formatDayTitleAndWeek(day: Date): string {
+  return i18n.t('dates.dayTitleAndWeek', { day: formatDayTitle(day), number: isoWeekOf(day) })
+}
+
 /** "16", "30 nov." when the week ends in another month, "28 déc. 2026" in another year: what the last day does not say */
 function firstDayOfTheWeek(first: Date, last: Date): string {
   if (first.getFullYear() !== last.getFullYear()) return dayOfMonthAndYearFormat.format(first)
