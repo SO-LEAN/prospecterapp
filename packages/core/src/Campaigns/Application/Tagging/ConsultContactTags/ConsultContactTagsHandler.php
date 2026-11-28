@@ -43,7 +43,7 @@ final readonly class ConsultContactTagsHandler implements QueryHandler
         return new ContactTagsResponse(
             $sources->contactId,
             self::written($tags->own),
-            array_map(static fn (InheritedTag $inherited): InheritedTagResponse => new InheritedTagResponse((string) $inherited->tag, array_map(static fn (OrganizationId $organization): string => $organization->value, $inherited->from)), $tags->inherited),
+            array_map(static fn (InheritedTag $inherited): InheritedTagResponse => new InheritedTagResponse((string) $inherited->tag, array_map(static fn (OrganizationId $organization): string => $organization->value, $inherited->from), $inherited->geographic), $tags->inherited),
             self::written($tags->automatic),
         );
     }

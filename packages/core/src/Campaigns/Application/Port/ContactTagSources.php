@@ -36,21 +36,15 @@ final readonly class ContactTagSources
     #[\NoDiscard]
     public function tags(): ContactTags
     {
-        return ContactTags::of(self::tagsNamed($this->own), $this->inheritable(), $this->reached());
+        return ContactTags::of(self::tagsNamed($this->own), array_map(self::tagsNamed(...), $this->byOrganization), $this->reached(), $this->located());
     }
 
     /**
-     * @return array<string, list<Tag>> the tags put by hand on each organization that names it, and the tags for where it is
+     * @return array<string, list<Tag>> the tags for where each organization that names it is
      */
-    private function inheritable(): array
+    private function located(): array
     {
-        $byOrganization = array_map(self::tagsNamed(...), $this->byOrganization);
-
-        foreach ($this->localities as $organization => $locality) {
-            $byOrganization[$organization] = [...$byOrganization[$organization] ?? [], ...Locality::read($locality)->geographicTags()];
-        }
-
-        return $byOrganization;
+        return array_map(static fn (array $locality): array => Locality::read($locality)->geographicTags(), $this->localities);
     }
 
     private function reached(): Reach

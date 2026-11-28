@@ -42,6 +42,22 @@ final class ContactTagsTest extends TestCase
         $this->assertSame(['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], self::written($tags->automatic));
     }
 
+    public function testATagSetByWhereAnOrganizationIsIsInheritedAsGeographic(): void
+    {
+        $tags = ContactTags::of([], [self::ACME => self::tags('#ESN')], Reach::none(), [self::ACME => self::tags('#STRASBOURG')]);
+
+        $this->assertSame([['#ESN', [self::ACME]], ['#STRASBOURG', [self::ACME]]], self::described($tags->inherited));
+        $this->assertSame(['#STRASBOURG'], self::geographic($tags->inherited));
+    }
+
+    public function testAGeographicTagNamesEveryOrganizationWhereItIs(): void
+    {
+        $tags = ContactTags::of([], [], Reach::none(), [self::GLOBEX => self::tags('#STRASBOURG'), self::ACME => self::tags('#STRASBOURG', '#67')]);
+
+        $this->assertSame([['#67', [self::ACME]], ['#STRASBOURG', [self::ACME, self::GLOBEX]]], self::described($tags->inherited));
+        $this->assertSame(['#67', '#STRASBOURG'], self::geographic($tags->inherited));
+    }
+
     public function testAnOrganizationWithoutTagsGivesNone(): void
     {
         $this->assertSame([], ContactTags::of([], [self::ACME => []], Reach::none())->inherited);
@@ -112,5 +128,15 @@ final class ContactTagsTest extends TestCase
     private static function described(array $inherited): array
     {
         return array_map(static fn (InheritedTag $tag): array => [(string) $tag->tag, array_map(static fn (OrganizationId $organization): string => $organization->value, $tag->from)], $inherited);
+    }
+
+    /**
+     * @param list<InheritedTag> $inherited
+     *
+     * @return list<string> the names of those set by where the organizations are
+     */
+    private static function geographic(array $inherited): array
+    {
+        return array_values(array_map(static fn (InheritedTag $tag): string => (string) $tag->tag, array_filter($inherited, static fn (InheritedTag $tag): bool => $tag->geographic)));
     }
 }
