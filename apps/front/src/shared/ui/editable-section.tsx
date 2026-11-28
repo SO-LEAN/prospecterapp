@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 
@@ -9,6 +10,8 @@ type Props = {
   children: ReactNode
   editable: boolean
   editor: (close: () => void) => ReactNode
+  /** The anchor a link lands on. The browser then scrolls the section into view. */
+  id?: string
   className?: string
 }
 
@@ -16,13 +19,13 @@ type Props = {
  * A card that shows one part of a resource. When `editable`, its own small form changes that part in place.
  * `editable` means the API offers the action: its link is there.
  */
-export function EditableSection({ title, children, editable, editor, className }: Props) {
+export function EditableSection({ title, children, editable, editor, id, className }: Props) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const close = () => setEditing(false)
 
   return (
-    <Card className={className}>
+    <Card id={id} className={cn('scroll-mt-20', className)}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {editable && !editing && (

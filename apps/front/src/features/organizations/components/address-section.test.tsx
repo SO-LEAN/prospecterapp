@@ -97,6 +97,12 @@ afterEach(() => {
 })
 
 describe('AddressSection', () => {
+  it('is the anchor a link lands on to complete the address', () => {
+    renderTheSection(anOrganization({ address: null, location: null }))
+
+    expect(document.getElementById('address')).toHaveTextContent('Adresse')
+  })
+
   it('saves on the revision the organization was read at', async () => {
     const user = renderTheSection(anOrganization({ revision: 7, address: null, location: null }))
     givenTheApiRelocatesItTo(anOrganization({ revision: 8, address: strasbourg, location: kleber }))

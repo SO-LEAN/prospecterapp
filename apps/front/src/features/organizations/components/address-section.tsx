@@ -15,6 +15,7 @@ import { GeoMap } from '@/shared/ui/map/geo-map'
 import { ExplainedUnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { useRelocate } from '../mutations'
 import type { Organization } from '../queries'
+import { ADDRESS_SECTION } from '../sections'
 
 type Location = components['schemas']['LocationResource']
 
@@ -33,6 +34,7 @@ export function AddressSection({
 
   return (
     <EditableSection
+      id={ADDRESS_SECTION}
       title={t('organizations.sections.address')}
       editable={Boolean(organization._links.relocate)}
       editor={(close) => (
