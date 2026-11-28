@@ -8,6 +8,8 @@ export type Gesture = 'note' | 'plan'
 
 const TITLES = { note: 'exchanges.note', plan: 'exchanges.planAnExchange' } as const
 
+const DESCRIPTIONS = { note: 'exchanges.noteDescription', plan: 'exchanges.planDescription' } as const
+
 type Props = { gesture: Gesture | null; onClose: () => void; interlocutorSearch: InterlocutorSearch }
 
 /** An exchange noted or planned away from any card: the member first chooses who it is with, by the search. */
@@ -27,13 +29,51 @@ export function ExchangeWithSomeone({ gesture, onClose, interlocutorSearch }: Pr
           <DialogDescription>{t('exchanges.withSomeone')}</DialogDescription>
         </DialogHeader>
         {chosen === null && interlocutorSearch(setChosen)}
-        {chosen && gesture === 'note' && (
-          <NoteWith chosen={chosen} onCancel={() => setChosen(null)} onNoted={close} />
-        )}
-        {chosen && gesture === 'plan' && (
-          <PlanWith chosen={chosen} onCancel={() => setChosen(null)} onPlanned={close} />
+        {chosen && gesture && (
+          <GestureWith gesture={gesture} chosen={chosen} onCancel={() => setChosen(null)} onDone={close} />
         )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+type WithProps = { opened: { gesture: Gesture; chosen: Chosen } | null; onClose: () => void }
+
+/** An exchange noted or planned with whoever a list's row holds: the member has already chosen them. */
+export function ExchangeWith({ opened, onClose }: WithProps) {
+  const { t } = useTranslation()
+
+  return (
+    <Dialog open={opened !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
+        {opened && (
+          <>
+            <DialogHeader>
+              <DialogTitle>{t(TITLES[opened.gesture])}</DialogTitle>
+              <DialogDescription>
+                {t(DESCRIPTIONS[opened.gesture], { name: opened.chosen.name })}
+              </DialogDescription>
+            </DialogHeader>
+            <GestureWith
+              gesture={opened.gesture}
+              chosen={opened.chosen}
+              onCancel={onClose}
+              onDone={onClose}
+            />
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+type GestureProps = { gesture: Gesture; chosen: Chosen; onCancel: () => void; onDone: () => void }
+
+/** The gesture's form, with the chosen contact or organization. */
+function GestureWith({ gesture, chosen, onCancel, onDone }: GestureProps) {
+  return gesture === 'note' ? (
+    <NoteWith chosen={chosen} onCancel={onCancel} onNoted={onDone} />
+  ) : (
+    <PlanWith chosen={chosen} onCancel={onCancel} onPlanned={onDone} />
   )
 }

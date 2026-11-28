@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { Timeline } from '../queries'
-import { ExchangeWithSomeone, type Gesture } from './exchange-with-someone'
+import { ExchangeWith, ExchangeWithSomeone, type Gesture } from './exchange-with-someone'
 import type { Chosen, InterlocutorSearch } from './with-the-chosen'
 
 const theApi = vi.hoisted(() => {
@@ -274,5 +274,110 @@ describe("an exchange's dialog with someone first chosen", () => {
     expect(onClose).toHaveBeenCalledOnce()
     const again = await openAgain('plan')
     expect(within(again).getByRole('button', { name: 'Ada Lovelace' })).toBeInTheDocument()
+  })
+})
+
+/** A list's page whose row holds ACME: a gesture on the row opens the dialog with ACME already chosen. */
+function AListOfOrganizations({ onClose }: { onClose: () => void }) {
+  const [gesture, setGesture] = useState<Gesture | null>(null)
+
+  return (
+    <>
+      <button type="button" onClick={() => setGesture('note')}>
+        Noter avec ACME
+      </button>
+      <button type="button" onClick={() => setGesture('plan')}>
+        Planifier avec ACME
+      </button>
+      <ExchangeWith
+        opened={gesture && { gesture, chosen: acme }}
+        onClose={() => {
+          setGesture(null)
+          onClose()
+        }}
+      />
+    </>
+  )
+}
+
+const ROW_GESTURES = { note: 'Noter avec ACME', plan: 'Planifier avec ACME' } as const
+
+async function openFromTheRow(gesture: Gesture, onClose = () => {}) {
+  await renderInARouter(
+    <QueryClientProvider client={new QueryClient()}>
+      <AListOfOrganizations onClose={onClose} />
+    </QueryClientProvider>,
+  )
+  await userEvent.click(screen.getByRole('button', { name: ROW_GESTURES[gesture] }))
+  return screen.findByRole('dialog')
+}
+
+describe('an exchange with someone already chosen, from a row', () => {
+  it('plans it with the organization of the row, without a search', async () => {
+    const sent = theApiAnswers()
+    const onClose = vi.fn()
+    const dialog = await openFromTheRow('plan', onClose)
+
+    expect(within(dialog).getByRole('heading', { name: 'Planifier un échange' })).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('Un appel, un rendez-vous ou une visio à venir avec ACME.'),
+    ).toBeInTheDocument()
+    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Demain 9h' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(sent).toEqual([
+      {
+        path: `/api/organizations/${ACME}/upcoming-exchanges`,
+        body: { personId: null, exchange: aCallTomorrowAtNine() },
+      },
+    ])
+  })
+
+  it('logs it with the organization of the row, without a search', async () => {
+    const sent = theApiAnswers()
+    const onClose = vi.fn()
+    const dialog = await openFromTheRow('note', onClose)
+
+    expect(within(dialog).getByRole('heading', { name: 'Noter un échange' })).toBeInTheDocument()
+    expect(within(dialog).getByText('Un appel, un message ou un rendez-vous avec ACME.')).toBeInTheDocument()
+    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(sent).toEqual([
+      {
+        path: `/api/organizations/${ACME}/exchanges`,
+        body: expect.objectContaining({
+          personId: null,
+          exchange: expect.objectContaining({ channel: 'call' }),
+        }),
+      },
+    ])
+  })
+
+  it('says when the organization may not be noted with, and closes on « Retour »', async () => {
+    theApiAnswers((path) => ({ planExchange: { href: path, method: 'POST' } }))
+    const onClose = vi.fn()
+    const dialog = await openFromTheRow('note', onClose)
+
+    expect(
+      await within(dialog).findByText('Vous ne pouvez pas noter d’échange avec ACME.'),
+    ).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Retour' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('closes when the planning is cancelled', async () => {
+    theApiAnswers()
+    const onClose = vi.fn()
+    const dialog = await openFromTheRow('plan', onClose)
+
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Annuler' }))
+
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })
