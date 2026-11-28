@@ -231,6 +231,24 @@ describe('the organizations’ table', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
+  it.each([
+    ['p', 'Planifier un échange'],
+    ['a', 'Nouvelle action à faire'],
+  ])(
+    'gives the focus back to the row once the dialog of %s closes, for its keys to go on',
+    async (key, dialog) => {
+      theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+      await renderTheSpaAt('/organizations')
+      await focusTheRowOf('Safran SA')
+      await userEvent.keyboard(key)
+      await screen.findByRole('dialog', { name: dialog })
+
+      await userEvent.keyboard('{Escape}')
+
+      await waitFor(() => expect(screen.getByRole('link', { name: 'Safran SA' })).toHaveFocus())
+    },
+  )
+
   it('reads no organization’s contacts until a to-do is noted from its row', async () => {
     const read = theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
     await renderTheSpaAt('/organizations')

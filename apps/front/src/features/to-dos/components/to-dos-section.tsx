@@ -88,11 +88,17 @@ function AddToDoDialog({ onNote, recipients, open, onOpenChange }: AddProps) {
 }
 
 /** A new to-do's window, with its title and description. */
-export function AddToDoContent({ children }: { children: ReactNode }) {
+export function AddToDoContent({
+  children,
+  onCloseAutoFocus,
+}: {
+  children: ReactNode
+  onCloseAutoFocus?: (event: Event) => void
+}) {
   const { t } = useTranslation()
 
   return (
-    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+    <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" onCloseAutoFocus={onCloseAutoFocus}>
       <DialogHeader>
         <DialogTitle>{t('toDos.new')}</DialogTitle>
         <DialogDescription>{t('toDos.newDescription')}</DialogDescription>

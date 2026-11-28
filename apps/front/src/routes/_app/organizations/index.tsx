@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Building2, Plus, Search, SearchX } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { ExchangeWith } from '@/features/exchanges/components/exchange-with-someone'
@@ -50,6 +50,8 @@ function Organizations() {
   const items = data?.pages.flatMap((slice) => slice.items) ?? []
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
   const [opened, setOpened] = useState<Opened | null>(null)
+  /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
+  const startedFrom = useRef<HTMLElement | null>(null)
 
   return (
     <div className="space-y-6">
@@ -105,7 +107,11 @@ function Organizations() {
         <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
           <OrganizationsTable
             organizations={items}
-            onGesture={(gesture, organization) => setOpened({ gesture, organization })}
+            onGesture={(gesture, organization) => {
+              startedFrom.current =
+                document.activeElement instanceof HTMLElement ? document.activeElement : null
+              setOpened({ gesture, organization })
+            }}
           />
         </div>
       )}
@@ -119,7 +125,14 @@ function Organizations() {
         )}
       </div>
 
-      <GestureOnTheRow opened={opened} onClose={() => setOpened(null)} />
+      <GestureOnTheRow
+        opened={opened}
+        onClose={() => setOpened(null)}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          startedFrom.current?.focus()
+        }}
+      />
     </div>
   )
 }
@@ -128,7 +141,9 @@ function Organizations() {
 type Opened = { gesture: RowGesture; organization: OrganizationSummary }
 
 /** The dialog for a gesture started on a row: an exchange to note or to plan, or a to-do to note. */
-function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: () => void }) {
+type GestureProps = { opened: Opened | null; onClose: () => void; onCloseAutoFocus: (event: Event) => void }
+
+function GestureOnTheRow({ opened, onClose, onCloseAutoFocus }: GestureProps) {
   const toDoFor = opened?.gesture === 'toDo' ? opened.organization : null
   const contacts = useQuery({ ...organizationContactsQuery(toDoFor?.id ?? ''), enabled: toDoFor !== null })
 
@@ -141,6 +156,7 @@ function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: 
             : null
         }
         onClose={onClose}
+        onCloseAutoFocus={onCloseAutoFocus}
       />
       <ToDoForTheOrganization
         organization={toDoFor}
@@ -150,6 +166,7 @@ function GestureOnTheRow({ opened, onClose }: { opened: Opened | null; onClose: 
             : undefined
         }
         onClose={onClose}
+        onCloseAutoFocus={onCloseAutoFocus}
       />
     </>
   )
