@@ -479,6 +479,26 @@ describe('the wall of a context', () => {
     })
   }
 
+  it('stands each hotspot of a step a row and a quarter under the one before it', () => {
+    const remove =
+      'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\RemoveInactivePeriod\\RemoveInactivePeriod'
+    const changes = ['setUp', 'prepare', 'tidy'].map((via) => ({
+      from: remove,
+      to: 'aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage',
+      via,
+      certain: true,
+      when: null,
+      arm: null,
+    }))
+    const stacked = wallOf({ ...BOOKING, links: [...changes, ...BOOKING.links] })
+    const step = stacked.notes.find((note) => note.slug === 'command:RemoveInactivePeriod')?.step
+    const hotspots = step?.notes.filter((note) => note.kind === 'hotspot') ?? []
+
+    expect(hotspots.slice(1).map((hotspot, index) => hotspot.y - (hotspots[index]?.y ?? 0))).toEqual([
+      125, 125,
+    ])
+  })
+
   it('keeps the hotspot alone after a command that changes no aggregate', () => {
     const ask = wallOf(modelOf('connectors')).notes.find(
       (note) => note.slug === 'command:AskForAuthorization' && note.kind === 'command',

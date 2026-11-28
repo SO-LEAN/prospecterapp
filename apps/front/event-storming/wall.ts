@@ -191,9 +191,12 @@ const CLUSTER = {
  */
 const ROWS_UNDER_A_HOTSPOT = 1.25
 
-/** The row that follows a post-it standing `offset` below the events' first row. */
+/** The quarters a row splits into: a quarter row is exact in binary, so the post-its keep whole coordinates. */
+const QUARTERS = 4
+
+/** The row that follows a post-it standing `offset` below the events' first row, to the quarter row under it. */
 function rowAfter(offset: number): number {
-  return Math.ceil(offset / CLUSTER.event.pitch) + 1
+  return Math.ceil((offset / CLUSTER.event.pitch) * QUARTERS) / QUARTERS + 1
 }
 
 /** What a command changes, publishes or keeps, in the column its ports would run under. */
