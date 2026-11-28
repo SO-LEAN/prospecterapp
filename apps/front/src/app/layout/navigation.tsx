@@ -44,6 +44,11 @@ export const MAIN_ENTRIES: Item[] = [
   { to: '/campaigns', label: 'nav.campaigns', icon: Megaphone, link: 'campaigns', count: CampaignsCount },
 ]
 
+/** Whether my account reaches an entry: it carries the entry's link, when the entry has one. */
+export function reaches(account: Account | undefined, { link }: { link?: keyof Account['_links'] }) {
+  return !link || account?._links[link] !== undefined
+}
+
 /** An entry of the ink sidebar. The gold mark at its left says the page is the one shown. */
 const ENTRY = cn(
   'group relative flex h-9 items-center gap-3 rounded-lg px-2.5 font-medium text-sidebar-muted-foreground text-sm transition-colors',
@@ -62,7 +67,7 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
   const { t } = useTranslation()
   const toggleSidebar = usePreferences((state) => state.toggleSidebar)
   const account = useQuery(accountQuery())
-  const reachable = MAIN_ENTRIES.filter((item) => !item.link || account.data?._links[item.link] !== undefined)
+  const reachable = MAIN_ENTRIES.filter((item) => reaches(account.data, item))
 
   return (
     <div className="flex h-full flex-col gap-6 p-3 text-sidebar-foreground">
