@@ -94,7 +94,8 @@ function gestureOf(event: KeyPressed) {
 
 /**
  * The characters macOS's Option composes with the gestures' letters, on the American and French layouts. The key's
- * code would not do: it names the key's place on a QWERTY keyboard, where a French Mac has its Q under the A.
+ * code would not do: it names the key's position on a QWERTY keyboard, and a French Mac has its Q where QWERTY has
+ * its A.
  */
 const COMPOSED_BY_OPTION: Record<string, string> = { '¬': 'L', π: 'P', å: 'A', æ: 'A' }
 
