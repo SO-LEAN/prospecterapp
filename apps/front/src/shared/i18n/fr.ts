@@ -1002,6 +1002,7 @@ export const fr = {
     add: 'Ajouter',
     addAnother: 'Ajouter et en noter une autre',
     new: 'Nouvelle action à faire',
+    mayNotNote: 'Vous ne pouvez pas noter d’action à faire pour {{name}}.',
     newDescription: 'Ce qu’il y a à faire, pour quel jour, et à quelle heure si elle compte.',
     noted: 'Action à faire notée',
     erased: 'Action à faire supprimée',
