@@ -12,11 +12,14 @@ type Props = { name: string; tags: TagsOfContact; organizations: { id: string; n
 /**
  * A contact's tags in the list: their own tags, then the inherited ones, then the automatic ones. Each one opens the
  * contacts that carry it. An inherited tag shows a building and names, on hover, the contact's organizations it comes
- * from. The automatic tags are folded behind their count, and dimmed once unfolded.
+ * from. The automatic tags, and after them the tags for where those organizations are, are folded behind their count,
+ * and dimmed once unfolded.
  */
 export function ContactTags({ name, tags, organizations }: Props) {
   const { t } = useTranslation()
   const [unfolded, setUnfolded] = useState(false)
+  const inherited = tags.inherited.filter((tag) => !tag.geographic)
+  const folded = [...tags.automatic, ...tags.inherited.filter((tag) => tag.geographic).map((tag) => tag.name)]
   const origin = (from: string[]) => {
     const named = organizations.filter((organization) => from.includes(organization.id))
     return named.length > 0
@@ -31,27 +34,27 @@ export function ContactTags({ name, tags, organizations }: Props) {
           <TagChip tag={tag} />
         </li>
       ))}
-      {tags.inherited.map((tag) => (
+      {inherited.map((tag) => (
         <li key={tag.name}>
           <TagChip tag={tag.name} inheritedFrom={origin(tag.from)} />
         </li>
       ))}
       {unfolded &&
-        tags.automatic.map((tag) => (
+        folded.map((tag) => (
           <li key={tag}>
             <TagChip tag={tag} automatic />
           </li>
         ))}
-      {!unfolded && tags.automatic.length > 0 && (
+      {!unfolded && folded.length > 0 && (
         <li>
           <Button
             type="button"
             variant="ghost"
             size="xs"
-            aria-label={t('contacts.automaticTags.unfold', { count: tags.automatic.length })}
+            aria-label={t('contacts.automaticTags.unfold', { count: folded.length })}
             onClick={() => setUnfolded(true)}
           >
-            +{tags.automatic.length}
+            +{folded.length}
           </Button>
         </li>
       )}

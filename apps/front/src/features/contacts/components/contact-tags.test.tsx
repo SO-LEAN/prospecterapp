@@ -21,6 +21,10 @@ const tagged = (tags: Partial<TagsOfContact>): TagsOfContact => ({
   ...tags,
 })
 
+const fromHand = (name: string, ...from: string[]) => ({ name, from, geographic: false })
+
+const fromWhereItIs = (name: string, ...from: string[]) => ({ name, from, geographic: true })
+
 const renderTheTags = (tags: TagsOfContact) =>
   renderInARouter(<ContactTags name="Nicolas Bonnet" tags={tags} organizations={ORGANIZATIONS} />)
 
@@ -38,7 +42,7 @@ describe("a listed contact's tags", () => {
   })
 
   it('shows the inherited tags after its own, which open the contacts carrying them', async () => {
-    await renderTheTags(tagged({ own: ['#TECH'], inherited: [{ name: '#INDUSTRIE', from: [SAFRAN] }] }))
+    await renderTheTags(tagged({ own: ['#TECH'], inherited: [fromHand('#INDUSTRIE', SAFRAN)] }))
 
     expect(tagsShown()).toEqual(['#TECH', '#INDUSTRIE'])
     expect(screen.getByRole('link', { name: '#INDUSTRIE' })).toHaveAttribute(
@@ -48,7 +52,7 @@ describe("a listed contact's tags", () => {
   })
 
   it('marks an inherited tag with a building, and names the organizations it comes from', async () => {
-    await renderTheTags(tagged({ own: ['#TECH'], inherited: [{ name: '#INDUSTRIE', from: [SAFRAN] }] }))
+    await renderTheTags(tagged({ own: ['#TECH'], inherited: [fromHand('#INDUSTRIE', SAFRAN)] }))
 
     const inherited = screen.getByRole('link', { name: '#INDUSTRIE' })
     expect(inherited.querySelector('svg.lucide-building-2')).toBeInTheDocument()
@@ -59,7 +63,7 @@ describe("a listed contact's tags", () => {
   })
 
   it('names each organization an inherited tag comes from', async () => {
-    await renderTheTags(tagged({ inherited: [{ name: '#INDUSTRIE', from: [SAFRAN, THALES] }] }))
+    await renderTheTags(tagged({ inherited: [fromHand('#INDUSTRIE', SAFRAN, THALES)] }))
 
     expect(screen.getByRole('link', { name: '#INDUSTRIE' })).toHaveAccessibleDescription(
       'Hérité de Safran SA, Thales',
@@ -68,7 +72,7 @@ describe("a listed contact's tags", () => {
 
   it('says an inherited tag comes from an organization when the list names none of them', async () => {
     await renderTheTags(
-      tagged({ inherited: [{ name: '#INDUSTRIE', from: ['0190a1c0-0000-7000-8000-000000000999'] }] }),
+      tagged({ inherited: [fromHand('#INDUSTRIE', '0190a1c0-0000-7000-8000-000000000999')] }),
     )
 
     expect(screen.getByRole('link', { name: '#INDUSTRIE' })).toHaveAccessibleDescription(
@@ -93,7 +97,7 @@ describe("a listed contact's tags", () => {
     await renderTheTags(
       tagged({
         own: ['#DECIDEUR'],
-        inherited: [{ name: '#INDUSTRIE', from: [SAFRAN] }],
+        inherited: [fromHand('#INDUSTRIE', SAFRAN)],
         automatic: ['#EMAIL', '#PHONE', '#SMS'],
       }),
     )
@@ -108,5 +112,39 @@ describe("a listed contact's tags", () => {
     expect(own).toHaveAttribute('data-variant', 'secondary')
     expect(own).not.toHaveClass('text-muted-foreground')
     expect(screen.queryByRole('button', { name: /tags automatiques/ })).not.toBeInTheDocument()
+  })
+
+  it('folds the tags for where its organizations are with the automatic tags', async () => {
+    await renderTheTags(
+      tagged({
+        inherited: [
+          fromWhereItIs('#67', SAFRAN),
+          fromHand('#INDUSTRIE', SAFRAN),
+          fromWhereItIs('#STRASBOURG', SAFRAN),
+        ],
+        automatic: ['#EMAIL'],
+      }),
+    )
+
+    expect(tagsShown()).toEqual(['#INDUSTRIE'])
+    expect(screen.getByRole('button', { name: 'Voir les 3 tags automatiques' })).toHaveTextContent('+3')
+  })
+
+  it('unfolds the tags for where its organizations are, dimmed and without a building, after the automatic ones', async () => {
+    await renderTheTags(
+      tagged({
+        inherited: [fromWhereItIs('#67', SAFRAN), fromHand('#INDUSTRIE', SAFRAN)],
+        automatic: ['#EMAIL'],
+      }),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 2 tags automatiques' }))
+
+    expect(tagsShown()).toEqual(['#INDUSTRIE', '#EMAIL', '#67'])
+    const geographic = screen.getByRole('link', { name: '#67' })
+    expect(geographic).toHaveAttribute('data-variant', 'outline')
+    expect(geographic).toHaveClass('border-dashed', 'text-muted-foreground')
+    expect(geographic.querySelector('svg')).not.toBeInTheDocument()
+    expect(geographic).not.toHaveAccessibleDescription()
   })
 })

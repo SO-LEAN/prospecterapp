@@ -38,7 +38,11 @@ const nicolas: ContactInList = {
   contactDetails: { email: 'n.bonnet@safran.test', phoneNumber: '+33 6 12 00 00 00', links: [] },
   masked: false,
   organizations: [],
-  tags: { own: ['#DECIDEUR'], inherited: [], automatic: ['#EMAIL', '#PHONE', '#SMS'] },
+  tags: {
+    own: ['#DECIDEUR'],
+    inherited: [{ name: '#GRAND_EST', from: [], geographic: true }],
+    automatic: ['#EMAIL', '#PHONE'],
+  },
   contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
 }
 
