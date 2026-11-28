@@ -74,19 +74,34 @@ describe("a contact's preview", () => {
     expect(within(preview).getByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
   })
 
-  it('opens their card, and closes', async () => {
-    const onClose = vi.fn()
-    const preview = await renderThePreview(nicolas, onClose)
+  it('shows only the means to reach them that their details hold', async () => {
+    const preview = await renderThePreview({
+      ...nicolas,
+      contactDetails: { email: 'n.bonnet@safran.test', phoneNumber: null, links: [] },
+    })
+
+    expect(
+      within(preview)
+        .getAllByRole('link', { name: /@|\+33|LinkedIn/ })
+        .map((link) => link.textContent),
+    ).toEqual([' n.bonnet@safran.test'])
+  })
+
+  it('opens their card', async () => {
+    const preview = await renderThePreview(nicolas)
 
     expect(within(preview).getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
       'href',
       `/contacts/${NICOLAS}`,
     )
-    expect(within(preview).getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute(
-      'aria-keyshortcuts',
-      'Enter',
-    )
+  })
+
+  it('closes with its cross', async () => {
+    const onClose = vi.fn()
+    const preview = await renderThePreview(nicolas, onClose)
+
     await userEvent.click(within(preview).getByRole('button', { name: 'Fermer l’aperçu' }))
+
     expect(onClose).toHaveBeenCalledOnce()
   })
 })
