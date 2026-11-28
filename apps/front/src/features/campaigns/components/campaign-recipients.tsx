@@ -4,14 +4,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fullNameOf } from '@/features/contacts/queries'
 import { cn } from '@/shared/lib/utils'
-import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { useRemoveRecipient } from '../mutations'
-import { type Campaign, campaignRecipientsQuery, type Recipient, type RecipientList } from '../queries'
+import { type Campaign, campaignRecipientsQuery, type RecipientList } from '../queries'
 import { AddRecipients } from './add-recipients'
 import { MessagePreview } from './campaign-target'
 import { OpenTheExchange } from './open-the-exchange'
+import { RecipientStatusMark } from './recipient-status-mark'
 
 type Props = {
   campaign: Campaign
@@ -72,15 +72,13 @@ type RecipientItemsProps = {
 }
 
 /**
- * Each recipient with their status, and a cross while they can be removed. A processed recipient links to the
- * exchange logged for them. An erased recipient is named « Contact effacé », with what the team did with
- * them.
+ * Each recipient with their status mark, none while they are to handle, and a cross while they can be
+ * removed. A processed recipient links to the exchange logged for them. An erased recipient is named
+ * « Contact effacé », with what the team did with them.
  */
 function RecipientItems({ campaignId, recipients, previewed, onPreview }: RecipientItemsProps) {
   const { t } = useTranslation()
   const remove = useRemoveRecipient(campaignId)
-  const statusLabel = (status: Recipient['status'], missed: boolean) =>
-    missed ? t('campaigns.recipients.missed') : t(`campaigns.recipients.status.${status}`)
 
   return (
     <ul aria-label={t('campaigns.recipients.title')} className="divide-y">
@@ -91,7 +89,7 @@ function RecipientItems({ campaignId, recipients, previewed, onPreview }: Recipi
             <span className="flex-1 px-2 py-2 text-muted-foreground text-sm italic">
               {t('campaigns.recipients.erased')}
             </span>
-            <Badge variant="outline">{statusLabel(status, missed)}</Badge>
+            <RecipientStatusMark status={status} missed={missed} />
           </li>
         ) : (
           <li key={contact.id} className="flex items-center gap-2">
@@ -110,7 +108,7 @@ function RecipientItems({ campaignId, recipients, previewed, onPreview }: Recipi
                 {contact.organizations.map((organization) => organization.name).join(', ')}
               </span>
             </button>
-            <Badge variant="secondary">{statusLabel(status, missed)}</Badge>
+            <RecipientStatusMark status={status} missed={missed} />
             <OpenTheExchange exchange={_links.exchange} name={fullNameOf(contact)} />
             {_links.remove && (
               <Button
