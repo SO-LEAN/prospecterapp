@@ -1478,7 +1478,7 @@
                 },
                 {
                     "context": "Connectors",
-                    "slug": "externalSystem:MemberFirstNames",
+                    "slug": "actor:ROLE_ADMIN",
                     "label": "Member first names"
                 }
             ],

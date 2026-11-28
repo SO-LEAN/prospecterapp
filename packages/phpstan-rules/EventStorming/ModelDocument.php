@@ -34,7 +34,7 @@ final readonly class ModelDocument
         $facts = Facts::read($facts);
         $features = new FeatureTitles($this->features);
         $storming = new ContextStorming($facts, $features->byUseCase(), $this->readSubscriptions());
-        $models = ReadModelLabels::distinct(array_map($storming->model(...), $facts->contexts()));
+        $models = ActorLandings::of(ReadModelLabels::distinct(array_map($storming->model(...), $facts->contexts())));
         $untitled = array_merge(...array_map(self::untitledIn(...), $models));
         if ([] !== $untitled) {
             throw UntitledUseCases::named($untitled);

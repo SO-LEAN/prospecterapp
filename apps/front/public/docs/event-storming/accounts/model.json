@@ -522,12 +522,12 @@
                 },
                 {
                     "context": "Booking",
-                    "slug": "externalSystem:Hosts",
+                    "slug": "actor:ROLE_USER",
                     "label": "Hosts"
                 },
                 {
                     "context": "Campaigns",
-                    "slug": "externalSystem:Campaigners",
+                    "slug": "actor:ROLE_PERSONAL_DATA",
                     "label": "Campaigners"
                 },
                 {
@@ -537,17 +537,17 @@
                 },
                 {
                     "context": "Connectors",
-                    "slug": "externalSystem:AccountMembers",
+                    "slug": "actor:ROLE_ADMIN",
                     "label": "Account members"
                 },
                 {
                     "context": "PersonalData",
-                    "slug": "externalSystem:Readers",
+                    "slug": "actor:ROLE_PERSONAL_DATA",
                     "label": "Readers"
                 },
                 {
                     "context": "Prospecting",
-                    "slug": "externalSystem:Prospectors",
+                    "slug": "actor:ROLE_PERSONAL_DATA",
                     "label": "Prospectors"
                 },
                 {

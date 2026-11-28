@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Model } from './model.ts'
+import { folderOf, type Model } from './model.ts'
 import { type Note, SIZE, type Wall, wallOf } from './wall.ts'
 
 /** Booking's model, as the generator last read it from the code. Vitest runs in the front's folder. */
@@ -122,6 +122,33 @@ describe('the wall of a context', () => {
     expect(member?.jumps.map((jump) => [jump.href, jump.tip])).toEqual([
       [null, 'Identified by “Hosts”, answered by Accounts'],
     ])
+  })
+
+  it('leads each reader of a published service to a post-it of the wall it names', () => {
+    const folders = [
+      'accounts',
+      'booking',
+      'campaigns',
+      'connectors',
+      'personal-data',
+      'prospecting',
+      'reporting',
+    ]
+    const lost = folders.flatMap((folder) =>
+      modelOf(folder).stickies.flatMap((sticky) =>
+        sticky.readBy
+          .filter((reader) => reader.context !== null)
+          .filter(
+            (reader) =>
+              !wallOf(modelOf(folderOf(reader.context ?? ''))).notes.some(
+                (note) => !note.badge && note.slug === reader.slug,
+              ),
+          )
+          .map((reader) => `${folder} → ${reader.context}/${reader.slug}`),
+      ),
+    )
+
+    expect(lost).toEqual([])
   })
 
   it('draws an arrow only for a reaction', () => {
