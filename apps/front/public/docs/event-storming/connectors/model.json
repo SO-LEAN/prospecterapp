@@ -21,7 +21,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_GMAIL_PUSHER",
@@ -37,7 +38,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_PERSONAL_DATA",
@@ -53,7 +55,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_PROSPECTOR",
@@ -69,7 +72,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:ROLE_USER",
@@ -85,7 +89,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:mcp",
@@ -101,7 +106,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:operator",
@@ -117,7 +123,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "actor:schedule",
@@ -133,7 +140,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
@@ -149,7 +157,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -165,7 +174,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
@@ -181,7 +191,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -197,7 +208,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -213,7 +225,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -229,7 +242,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -245,7 +259,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -261,7 +276,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureClient\\ConfigureClient",
@@ -279,7 +295,8 @@
             "readBy": [],
             "rights": [
                 "Not the administrator"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureMailboxNotifications\\ConfigureMailboxNotifications",
@@ -297,7 +314,8 @@
             "readBy": [],
             "rights": [
                 "Not the administrator"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveClient\\RemoveClient",
@@ -315,7 +333,8 @@
             "readBy": [],
             "rights": [
                 "Not the administrator"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveMailboxNotifications\\RemoveMailboxNotifications",
@@ -333,7 +352,8 @@
             "readBy": [],
             "rights": [
                 "Not the administrator"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\AskForAuthorization\\AskForAuthorization",
@@ -349,7 +369,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\CheckMyConnections\\CheckMyConnections",
@@ -365,7 +386,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -381,7 +403,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -397,7 +420,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\AskToImportMail\\AskToImportMail",
@@ -413,7 +437,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -431,7 +456,8 @@
             "readBy": [],
             "rights": [
                 "Personal data managers only"
-            ]
+            ],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ImportMail\\ImportMail",
@@ -447,7 +473,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\NoteMailboxNotification\\NoteMailboxNotification",
@@ -463,7 +490,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ReadMailboxHistory\\ReadMailboxHistory",
@@ -479,7 +507,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\RenewMailWatch\\RenewMailWatch",
@@ -495,7 +524,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\StopMailImport\\StopMailImport",
@@ -511,7 +541,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged",
@@ -527,7 +558,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
@@ -543,7 +575,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarRecreated",
@@ -559,7 +592,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientConfigured",
@@ -575,7 +609,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientRemoved",
@@ -591,7 +626,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Connected",
@@ -607,7 +643,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ConnectionLost",
@@ -623,7 +660,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Disconnected",
@@ -639,7 +677,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailImportLost",
@@ -655,7 +694,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailImportStarted",
@@ -671,7 +711,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailImportStopped",
@@ -687,7 +728,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailWatchRenewed",
@@ -703,7 +745,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxChanged",
@@ -719,7 +762,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxMessageAdded",
@@ -735,7 +779,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\VideoCallLinkCreated",
@@ -751,7 +796,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -767,7 +813,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -783,7 +830,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\AccountMembers",
@@ -807,7 +855,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": true
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\ContactAddresses",
@@ -831,7 +880,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\ContactCorrespondents",
@@ -855,7 +905,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\ContactNames",
@@ -879,7 +930,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\HeldExchanges",
@@ -908,7 +960,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\MemberFirstNames",
@@ -932,7 +985,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": true
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\OrganizationAddresses",
@@ -956,7 +1010,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\OrganizationCorrespondents",
@@ -980,7 +1035,8 @@
                 }
             ],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\ProviderAccess",
@@ -996,7 +1052,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\ProviderCalendar",
@@ -1012,7 +1069,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "externalSystem:Prospecter\\Core\\Connectors\\Domain\\Port\\ProviderMailbox",
@@ -1028,7 +1086,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Calendar\\PublishVideoCallLinkCreated\\PublishVideoCallLinkCreatedHandler",
@@ -1044,7 +1103,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\ImportMailPolicy",
@@ -1060,7 +1120,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushExchangePolicy",
@@ -1076,7 +1137,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushUpcomingExchangesPolicy",
@@ -1092,7 +1154,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\ReadMailboxHistoryPolicy",
@@ -1108,7 +1171,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\UnnameForgottenContactPolicy",
@@ -1124,7 +1188,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepCreatedVideoCallLinkPolicy",
@@ -1140,7 +1205,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\NoteImportedEmailPolicy",
@@ -1156,7 +1222,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Connectors\\Application\\Calendar\\ConsultExchangeSync\\ConsultExchangeSync",
@@ -1172,7 +1239,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMailboxPusher\\ConsultMailboxPusher",
@@ -1188,7 +1256,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -1204,7 +1273,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -1220,7 +1290,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Connectors\\Application\\MailImport\\ConsultMailCatchUpIntents\\ConsultMailCatchUpIntents",
@@ -1236,7 +1307,8 @@
             "answeredBy": [],
             "answers": [],
             "readBy": [],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         },
         {
             "id": "readModel:Prospecter\\Core\\Connectors\\Contract\\Service\\WhichHaveAConnectedCalendar\\WhichHaveAConnectedCalendar",
@@ -1258,7 +1330,8 @@
                     "label": "Connected calendars"
                 }
             ],
-            "rights": []
+            "rights": [],
+            "identifiesTheActor": false
         }
     ],
     "links": [

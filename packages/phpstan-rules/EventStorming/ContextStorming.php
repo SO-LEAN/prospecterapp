@@ -220,7 +220,7 @@ final readonly class ContextStorming
 
         $answers = Elsewhere::sorted(array_merge(...array_map($this->servicesTakenBy(...), $adapters)));
 
-        return new Sticky(StickyType::ExternalSystem->value.':'.$port, self::slugOf(StickyType::ExternalSystem, $name, $context), StickyType::ExternalSystem, Wording::ofIntention($name->short()), null, $name->short(), $port, (string) $name->context(), null, '' === $detail ? null : $detail, $read, $answers);
+        return new Sticky(StickyType::ExternalSystem->value.':'.$port, self::slugOf(StickyType::ExternalSystem, $name, $context), StickyType::ExternalSystem, Wording::ofIntention($name->short()), null, $name->short(), $port, (string) $name->context(), null, '' === $detail ? null : $detail, $read, $answers, identifiesTheActor: ActorPorts::identify($port));
     }
 
     /**

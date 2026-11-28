@@ -34,6 +34,7 @@ final readonly class Sticky implements \JsonSerializable
         public array $answers = [],
         public array $readBy = [],
         public array $rights = [],
+        public bool $identifiesTheActor = false,
     ) {
     }
 
@@ -56,7 +57,7 @@ final readonly class Sticky implements \JsonSerializable
     }
 
     /**
-     * @return array<string, string|list<string>|list<Elsewhere>|null>
+     * @return array<string, string|bool|list<string>|list<Elsewhere>|null>
      */
     public function jsonSerialize(): array
     {
@@ -75,6 +76,7 @@ final readonly class Sticky implements \JsonSerializable
             'answers' => $this->answers,
             'readBy' => $this->readBy,
             'rights' => $this->rights,
+            'identifiesTheActor' => $this->identifiesTheActor,
         ];
     }
 }
