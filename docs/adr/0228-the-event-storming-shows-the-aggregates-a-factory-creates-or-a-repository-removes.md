@@ -18,7 +18,7 @@
 
 - A creation by a named constructor and a removal are intentions, like the intention methods. ADR 0043's rule covers them: each one records its event in the past tense, which carries the moment of the command (`at:`, from `executedAt`). A removal goes through an intention that records its event before the repository's `remove()` (`Exchange::erase()`, `Person::forget()`).
 - The wall shows each named constructor that the use case saves as a link to its aggregate, through that constructor ("Calendar entry · of()"). It shows it even when an intention of the same use case already changes that aggregate. A named constructor is a call on a class of `Domain/Model` whose result is of that class. The use case saves it when it hands that class to a `save()` of its context's repositories: no repository saves a value object.
-- The wall shows each `remove()` of the context's repositories as a link to the class it takes, through no method ("Campaign · removed"). A removal that follows an intention of the same use case on that aggregate is told by that intention and is not shown apart.
+- The wall shows each `remove()` of the context's repositories as a link to the class it takes, through no method ("Campaign · removed"). A removal that follows an intention of the same use case on that aggregate is told by that intention and is not shown separately.
 - Either one gets "No event recorded" when it records no event: a real hotspot, which the follow-up ticket closes by adding the events.
 - To read them, the analysis keeps, for each call, the classes of its result and of its arguments.
 
