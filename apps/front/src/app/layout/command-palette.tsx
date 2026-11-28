@@ -11,7 +11,7 @@ import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/shared/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog'
 import { Kbd } from '@/shared/ui/kbd'
-import { MAIN_ENTRIES } from './navigation'
+import { MAIN_ENTRIES, reaches } from './navigation'
 
 type Entry = (typeof MAIN_ENTRIES)[number]
 
@@ -137,16 +137,14 @@ function ContactsFound({ q, onChosen }: { q: string } & Chosen) {
   )
 }
 
-/** The pages my account reaches, one of whose words starts with the text. */
+/** The pages my account reaches whose name has a word starting with the text. */
 function PagesFound({ text, onChosen }: { text: string } & Chosen) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const account = useQuery(accountQuery())
   const typed = comparable(text)
   const found = PAGES.filter(
-    (page) =>
-      (!page.link || account.data?._links[page.link] !== undefined) &&
-      wordsOf(t(page.label)).some((word) => word.startsWith(typed)),
+    (page) => reaches(account.data, page) && wordsOf(t(page.label)).some((word) => word.startsWith(typed)),
   )
   if (found.length === 0) return null
 
