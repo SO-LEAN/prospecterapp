@@ -9,7 +9,7 @@ describe('NonWorkingDayMarker', () => {
   it('says an exchange on a Sunday falls on a day off', () => {
     render(<NonWorkingDayMarker moment={A_SUNDAY} calendar="national" />)
 
-    expect(screen.getByText('dimanche, jour non ouvré')).toBeInTheDocument()
+    expect(screen.getByText('dimanche, jour non ouvré')).toHaveClass('border-destructive', 'text-destructive')
   })
 
   it('says an exchange on a public holiday falls on a day off', () => {

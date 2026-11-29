@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -100,7 +100,10 @@ function renderTheSection(
       />
     </QueryClientProvider>,
   )
+  return queryClient
 }
+
+const PLAN_LINK = { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'POST' }
 
 describe('OrganizationActivityFeed', () => {
   afterEach(() => theApi.mockReset())
@@ -130,8 +133,13 @@ describe('OrganizationActivityFeed', () => {
       within(feed).getByText('Envoyer le CV'),
       within(feed).getByRole('region', { name: 'Passés' }),
     ]
-    expect(parts[0]).toHaveTextContent('Appel, À venir')
-    expect(parts[2]).toHaveTextContent('Appel, Reçu')
+    expect(within(parts[0] as HTMLElement).getByRole('list', { name: 'À venir' })).toHaveTextContent(
+      'Appel, À venir',
+    )
+    expect(within(parts[2] as HTMLElement).getByRole('list', { name: 'Passés' })).toHaveTextContent(
+      'Appel, Reçu',
+    )
+    expect(parts[2]).not.toHaveTextContent('Aucun échange noté.')
     for (const [index, part] of parts.slice(1).entries()) {
       expect(parts[index]?.compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
@@ -338,13 +346,14 @@ describe('OrganizationActivityFeed', () => {
     expect(
       screen.getByText('Ce contact a été effacé (RGPD) : retouchez ce contenu pour le rendre conforme.'),
     ).toBeInTheDocument()
+    const count = screen.getByRole('button', { name: '1 à rendre conforme' })
+    expect(count).toHaveAttribute('title', 'Afficher seulement les échanges à rendre conformes')
+    expect(count).toHaveAttribute('data-variant', 'outline')
 
-    await userEvent.setup().click(screen.getByRole('button', { name: '1 à rendre conforme' }))
+    await userEvent.setup().click(count)
 
-    expect(screen.getByRole('button', { name: '1 à rendre conforme' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    expect(count).toHaveAttribute('aria-pressed', 'true')
+    expect(count).toHaveAttribute('data-variant', 'secondary')
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 
@@ -353,7 +362,64 @@ describe('OrganizationActivityFeed', () => {
 
     expect(screen.getByText('Aucun échange noté.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Planifier' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rattraper Gmail' })).not.toBeInTheDocument()
+  })
+
+  it('offers to plan an exchange when the timeline links it', async () => {
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink, planExchange: PLAN_LINK } })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Planifier' }))
+
+    expect(within(screen.getByRole('dialog', { name: 'Planifier' })).getByText('Canal')).toBeInTheDocument()
+  })
+
+  it('counts no exchange to make conform while none is', () => {
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } })
+
+    expect(screen.queryByRole('button', { name: /à rendre conforme/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the whole feed again once nothing is left to make conform', async () => {
+    const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
+    const slice = {
+      items: [{ exchange: anExchange({ toRedact: true }), interlocutor: forgotten }],
+      toRedact: 1,
+      _links: { self: timelineLink },
+    }
+    const queryClient = renderTheSection(slice, slice, {
+      upcoming: [
+        {
+          exchange: anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' }),
+          interlocutor: itself,
+        },
+      ],
+    })
+    await userEvent.click(screen.getByRole('button', { name: '1 à rendre conforme' }))
+
+    act(() =>
+      queryClient.setQueryData(organizationTimelineQuery(ACME).queryKey, {
+        pages: [{ ...slice, toRedact: 0 }],
+        pageParams: [undefined],
+      }),
+    )
+
+    expect(await screen.findByRole('region', { name: 'À venir' })).toBeInTheDocument()
+  })
+
+  it('shows nothing while its past is not read yet', () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <OrganizationActivityFeed
+          organizationId={ACME}
+          interlocutors={{ organization: 'ACME', contacts: [] }}
+          holidayCalendar="national"
+        />
+      </QueryClientProvider>,
+    )
+
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('offers to catch up Gmail in its header when the timeline links it', () => {

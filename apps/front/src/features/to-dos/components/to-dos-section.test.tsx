@@ -111,6 +111,13 @@ describe('ToDosCard', () => {
     expect(toDo).toHaveTextContent('par Michel Maier')
     expect(screen.getByText('1 faite')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Décocher « Préparer la démo »' })).toBeChecked()
+    expect(screen.queryByText('Aucune action à faire')).not.toBeInTheDocument()
+  })
+
+  it('folds no done to-do while none is done', async () => {
+    await renderTheCard(listOf([aToDo({})]))
+
+    expect(screen.queryByText(/faite/)).not.toBeInTheDocument()
   })
 
   it('says « En retard » on a to-do past its day', async () => {
@@ -442,7 +449,9 @@ describe('OrganizationToDosSection', () => {
     expect(within(section).getByRole('heading', { name: 'À faire' })).toBeInTheDocument()
     expect(within(section).getByRole('listitem')).toHaveTextContent('Envoyer le CV')
     expect(within(section).getByRole('button', { name: 'Ajouter' })).toBeInTheDocument()
+    expect(section).not.toHaveTextContent('Aucune action à faire')
     expect(section.closest('[data-slot="card"]')).toBeNull()
+    expect(section).toHaveClass('space-y-1')
   })
 
   async function renderTheSection(list: ToDoList) {
@@ -466,6 +475,9 @@ describe('OrganizationToDosSection', () => {
 
     expect(section).toHaveTextContent('Aucune action à faire')
     expect(within(section).getByText('1 faite')).toBeInTheDocument()
+    expect(within(section).getByRole('list', { name: 'Faites', hidden: true })).toHaveTextContent(
+      'Envoyer mon CV',
+    )
   })
 
   it('offers no « Ajouter » when the list does not link the noting of a to-do', async () => {

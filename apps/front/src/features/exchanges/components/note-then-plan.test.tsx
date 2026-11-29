@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ import {
   upcomingQuery,
 } from '../queries'
 import { ExchangesSection } from './exchanges-section'
-import { OrganizationActivityFeed } from './organization-activity-feed'
+import { NoteTheExchangeWithTheOrganization, OrganizationActivityFeed } from './organization-activity-feed'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -63,6 +63,14 @@ async function noteThenPlan(user: ReturnType<typeof userEvent.setup>) {
   await noteThenChooseToPlan(user)
   await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
   await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+}
+
+/** The logging that the API received. */
+async function notingSent() {
+  const noting = theApi.mock.calls
+    .map(([request]) => request as Request)
+    .find((request) => request.method === 'POST' && request.url.endsWith('/exchanges'))
+  return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
 }
 
 /** The planning that the API received after the logging. */
@@ -193,5 +201,76 @@ describe('noting an exchange, then planning what follows', () => {
       path: `/api/organizations/${ACME}/upcoming-exchanges`,
       body: { personId: null, exchange: { channel: 'meeting' } },
     })
+  })
+
+  it('notes the exchange with the organization of the card', async () => {
+    theApiAnswers()
+    const user = await renderTheOrganizationCard()
+
+    await noteThenChooseToPlan(user)
+
+    await expect.poll(notingSent).toMatchObject({
+      path: `/api/organizations/${ACME}/exchanges`,
+      body: { personId: null, exchange: { channel: 'meeting' } },
+    })
+  })
+
+  it('plans an exchange with the organization from the card’s « Planifier »', async () => {
+    theApiAnswers()
+    const user = await renderTheOrganizationCard()
+
+    await user.click(screen.getByRole('button', { name: 'Planifier' }))
+    await user.click(screen.getByLabelText('Rendez-vous'))
+    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await expect.poll(planningSent).toMatchObject({
+      path: `/api/organizations/${ACME}/upcoming-exchanges`,
+      body: { personId: null, exchange: { channel: 'meeting' } },
+    })
+    expect(screen.queryByRole('dialog', { name: 'Planifier' })).not.toBeInTheDocument()
+  })
+})
+
+describe('the exchange a gesture on an organization’s card led to', () => {
+  async function propose(personId: string | null, onClose = vi.fn()) {
+    theApiAnswers()
+    const user = await renderWith(
+      <NoteTheExchangeWithTheOrganization
+        organizationId={ACME}
+        interlocutors={{ organization: 'ACME', contacts: [{ id: ADA, name: 'Ada Lovelace' }] }}
+        personId={personId}
+        open
+        onClose={onClose}
+      />,
+      aCache(),
+    )
+    return { user, dialog: screen.getByRole('dialog', { name: 'Noter un échange' }) }
+  }
+
+  it('proposes the exchange with the contact the gesture was for', async () => {
+    const { dialog } = await propose(ADA)
+
+    expect(within(dialog).getByRole('radio', { name: 'Ada Lovelace' })).toBeChecked()
+  })
+
+  it('proposes the exchange with the organization itself when the gesture was for no contact', async () => {
+    const { dialog } = await propose(null)
+
+    expect(within(dialog).getByRole('radio', { name: 'ACME' })).toBeChecked()
+  })
+
+  it('notes the exchange with the contact chosen, then closes', async () => {
+    const onClose = vi.fn()
+    const { user, dialog } = await propose(ADA, onClose)
+
+    await user.click(within(dialog).getByLabelText('Rendez-vous'))
+    await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+
+    await expect.poll(notingSent).toMatchObject({
+      path: `/api/organizations/${ACME}/exchanges`,
+      body: { personId: ADA, exchange: { channel: 'meeting' } },
+    })
+    await expect.poll(() => onClose.mock.calls.length).toBe(1)
   })
 })
