@@ -162,6 +162,8 @@ export const fr = {
     upcoming: '{{moment}} ({{relative}})',
     week: '{{first}} au {{last}} · S{{number}}',
     dayAndWeek: '{{day}} · S{{number}}',
+    weekNumber: 'S{{number}}',
+    workweek: '{{first}} – {{last}}',
     dayTitleAndWeek: '{{day}}, semaine {{number}}',
     salesDay: {
       weekend: 'week-end',
