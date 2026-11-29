@@ -51,7 +51,7 @@ final class Board
             $moved = match ($heard) {
                 $link->to => new Link($link->from, $published->id, $link->via, $certain && $link->certain, $link->when, $link->arm),
                 $link->from => new Link($published->id, $link->to, $link->via, $link->certain, $link->when, $link->arm),
-                default => null,
+                default => \in_array($heard, $link->heard, true) ? $link->hearing($heard, $published->id) : null,
             };
             if (null !== $moved) {
                 unset($this->links[$key]);
