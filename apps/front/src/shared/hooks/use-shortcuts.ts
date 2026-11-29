@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent } from 'react'
+import { create } from 'zustand'
 import type { fr } from '@/shared/i18n/fr'
 
 /** What a shortcut does, as the help names it. */
@@ -13,6 +14,30 @@ export function conflictsIn(shortcuts: readonly KeyShortcut[]): string[] {
   const startingASequence = shortcuts.filter(({ keys }) => keys.length > 1).map(({ keys }) => keys[0])
   return pressed.filter((keys, index) => pressed.indexOf(keys) !== index || startingASequence.includes(keys))
 }
+
+/** The shortcuts each mounted component publishes, as one entry per component. */
+const usePublished = create<{ entries: readonly { shortcuts: readonly KeyShortcut[] }[] }>(() => ({
+  entries: [],
+}))
+
+/** Publishes the shortcuts a component reads to the help, while the component is mounted. */
+export function useShortcutsShown(shortcuts: readonly KeyShortcut[]) {
+  useEffect(() => {
+    const entry = { shortcuts }
+    usePublished.setState(({ entries }) => ({ entries: [...entries, entry] }))
+    return () =>
+      usePublished.setState(({ entries }) => ({ entries: entries.filter((other) => other !== entry) }))
+  }, [shortcuts])
+}
+
+/** The shortcuts the components shown on the page read now. */
+export function useShortcutsOnThePage(): readonly KeyShortcut[] {
+  const entries = usePublished((state) => state.entries)
+  return entries.flatMap(({ shortcuts }) => shortcuts)
+}
+
+/** What a component that reads no key of its own publishes. */
+export const NO_SHORTCUTS: readonly KeyShortcut[] = []
 
 const FIELDS = ['INPUT', 'TEXTAREA', 'SELECT']
 const EDITABLE = '[contenteditable=""], [contenteditable="true"]'

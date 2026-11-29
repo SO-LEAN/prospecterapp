@@ -1,6 +1,12 @@
 import { renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { conflictsIn, useKeysReadBy } from './use-shortcuts'
+import {
+  conflictsIn,
+  type KeyShortcut,
+  useKeysReadBy,
+  useShortcutsOnThePage,
+  useShortcutsShown,
+} from './use-shortcuts'
 
 describe('useKeysReadBy, before the page', () => {
   const thePage = vi.fn((event: KeyboardEvent) => event.preventDefault())
@@ -33,6 +39,21 @@ describe('useKeysReadBy, before the page', () => {
     press('t')
 
     expect(thePage).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the shortcuts shown', () => {
+  const NOTE: KeyShortcut[] = [{ keys: ['L'], does: 'note' }]
+  const PLAN: KeyShortcut[] = [{ keys: ['P'], does: 'plan' }]
+
+  it('are those of the components mounted, until each unmounts', () => {
+    const note = renderHook(() => useShortcutsShown(NOTE))
+    renderHook(() => useShortcutsShown(PLAN))
+    const onThePage = renderHook(() => useShortcutsOnThePage())
+
+    note.unmount()
+
+    expect(onThePage.result.current).toEqual(PLAN)
   })
 })
 

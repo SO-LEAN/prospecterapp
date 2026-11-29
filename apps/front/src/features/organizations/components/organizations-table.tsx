@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { CopyCheck } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type Ref, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { KeyShortcut } from '@/shared/hooks/use-shortcuts'
+import { type KeyShortcut, useShortcutsShown } from '@/shared/hooks/use-shortcuts'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
@@ -43,6 +43,7 @@ type Props = { organizations: OrganizationInList[]; onGesture: OnGesture }
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
 export function OrganizationsTable({ organizations, onGesture }: Props) {
   const { t } = useTranslation()
+  useShortcutsShown(ORGANIZATIONS_TABLE_SHORTCUTS)
   const [activated, setActivated] = useState(0)
   const active = Math.min(activated, organizations.length - 1)
   const links = useRef<(HTMLAnchorElement | null)[]>([])
