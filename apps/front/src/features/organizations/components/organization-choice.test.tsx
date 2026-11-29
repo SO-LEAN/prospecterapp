@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fr } from '@/shared/i18n/fr'
 import { Field } from '@/shared/ui/form/field'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { OrganizationChoice } from './organization-choice'
@@ -98,6 +99,9 @@ describe('OrganizationChoice', () => {
     expect(screen.getByRole('link', { name: 'Commencer à prospecter' })).toHaveAttribute(
       'href',
       '/organizations/new',
+    )
+    expect(screen.getByRole('link', { name: 'Commencer à prospecter' }).parentElement?.textContent).toBe(
+      `${fr.organizations.choice.none.replace('{{q}}', 'Zorglub')} Commencer à prospecter`,
     )
     expect(onChoose).not.toHaveBeenCalled()
   })
