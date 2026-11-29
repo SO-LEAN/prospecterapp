@@ -9,14 +9,18 @@ import {
   formatFullMoment,
   formatHour,
   formatMoment,
+  formatMonthName,
   formatMonthTitle,
+  formatNearDay,
   formatRange,
   formatSize,
   formatTimeLeft,
   formatUpcoming,
   formatWeekday,
   formatWeekdayName,
+  formatWeekNumber,
   formatWeekTitle,
+  formatWorkweek,
   initials,
   telUrl,
 } from './format'
@@ -125,6 +129,36 @@ describe('formatWeekTitle', () => {
 describe('formatDayAndWeek', () => {
   it('writes the day, a middle dot, then the number of its week', () => {
     expect(formatDayAndWeek(new Date('2026-11-17T11:00'), NOW)).toBe('mar. 17 nov. · S47')
+  })
+})
+
+describe('formatWeekNumber', () => {
+  it('writes the ISO number of the week a day is in after an S', () => {
+    expect(formatWeekNumber(new Date('2027-01-01T10:00'))).toBe('S53')
+  })
+})
+
+describe('formatWorkweek', () => {
+  it('writes the month once when the week stays in it', () => {
+    expect(formatWorkweek(new Date('2026-12-21T00:00'), new Date('2026-12-25T00:00'))).toBe('21 – 25 déc.')
+  })
+
+  it('writes both months when the week runs over two', () => {
+    expect(formatWorkweek(new Date('2026-12-28T00:00'), new Date('2027-01-01T00:00'))).toBe(
+      '28 déc. – 1 janv.',
+    )
+  })
+})
+
+describe('formatNearDay', () => {
+  it('writes a day of the next year without its year', () => {
+    expect(formatNearDay(new Date('2027-01-04T00:00'))).toBe('lun. 4 janv.')
+  })
+})
+
+describe('formatMonthName', () => {
+  it('writes the month a day is in, as a sentence names it', () => {
+    expect(formatMonthName(new Date('2026-12-21T00:00'))).toBe('décembre')
   })
 })
 

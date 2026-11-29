@@ -173,6 +173,25 @@ export function formatDayAndWeek(day: Date, now = new Date()): string {
   return i18n.t('dates.dayAndWeek', { day: formatDay(day, now), number: isoWeekOf(day) })
 }
 
+/** "S47": the ISO number of the week a day is in */
+export function formatWeekNumber(day: Date): string {
+  return i18n.t('dates.weekNumber', { number: isoWeekOf(day) })
+}
+
+/** "21 – 25 déc.": the working days of a week, from Monday to Friday, without the year */
+export function formatWorkweek(monday: Date, friday: Date): string {
+  const first = monday.getMonth() === friday.getMonth() ? monday.getDate() : dayOfMonthFormat.format(monday)
+
+  return i18n.t('dates.workweek', { first, last: dayOfMonthFormat.format(friday) })
+}
+
+/** "lun. 4 janv.": a day of the next few weeks, whose year goes without saying even in the next year */
+export function formatNearDay(day: Date): string {
+  const { weekday, day: dayOfMonth, month } = clockOf(day)
+
+  return `${weekday} ${dayOfMonth} ${month}`
+}
+
 /** "Mardi 17 novembre 2026, semaine 47": the day a page is about, and where it falls in the year */
 export function formatDayTitleAndWeek(day: Date): string {
   return i18n.t('dates.dayTitleAndWeek', { day: formatDayTitle(day), number: isoWeekOf(day) })
@@ -206,6 +225,13 @@ const monthTitleFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year:
 /** "Novembre 2026": the month a day is in, heading a calendar */
 export function formatMonthTitle(day: Date): string {
   return capitalized(monthTitleFormat.format(day))
+}
+
+const monthNameFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long' })
+
+/** "décembre": the month a sentence names */
+export function formatMonthName(day: Date): string {
+  return monthNameFormat.format(day)
 }
 
 /** "mar.": the weekday heading a column of days */
