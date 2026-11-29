@@ -18,6 +18,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
+use Prospecter\Core\Prospecting\Contract\Event\ContactLeftUnattached;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
@@ -140,6 +141,17 @@ final class ContactToAttachContext implements Context
         Expect::same([[], null], [$this->application->persons->ofIds([$person]), $this->application->contactsToAttach->find(new ContactId($person->value))]);
     }
 
+    /**
+     * The other contexts learn that the holder erased the contact, and when.
+     */
+    #[Then('l\'effacement de :name est publié aux autres contextes')]
+    public function itsErasureIsPublished(string $name): void
+    {
+        $published = array_map(self::factsOf(...), $this->application->events->published(ContactLeftUnattached::class));
+
+        Expect::same([[$this->accountOfMine()->value, $this->application->signedIn(), $this->scenario->personIdOf($name), self::instant($this->application->now())]], $published);
+    }
+
     #[Then('ses échanges et ses actions à faire sont effacés')]
     public function itsExchangesAndToDosAreErased(): void
     {
@@ -162,6 +174,19 @@ final class ContactToAttachContext implements Context
     private function accountOfMine(): AccountId
     {
         return $this->application->prospectors->prospectorFrom(new MemberId($this->application->signedIn()))->accountId;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function factsOf(ContactLeftUnattached $erased): array
+    {
+        return [$erased->accountId, $erased->memberId, $erased->personId, self::instant($erased->occurredAt)];
+    }
+
+    private static function instant(\DateTimeImmutable $moment): string
+    {
+        return $moment->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\\TH:i:s.u\\Z');
     }
 
     private function dayOf(\DateTimeImmutable $moment): string
