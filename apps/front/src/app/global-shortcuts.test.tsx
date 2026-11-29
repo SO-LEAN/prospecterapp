@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -42,6 +42,62 @@ const anEmptyDashboard = {
     exchanges: 0,
     exchangesThisMonth: 0,
   },
+}
+
+const self = (href: string) => ({ self: { href, method: 'GET' } })
+
+const TO_DO = '0190a1c0-0000-7000-8000-0000000070d0'
+
+/** A to-do due today, which « À traiter » shows. */
+const somethingToProcess = {
+  items: [],
+  toDos: [
+    {
+      toDo: {
+        id: TO_DO,
+        text: 'Envoyer le CV à Nicolas Bonnet',
+        dueOn: '2026-11-18',
+        dueAt: null,
+        doneAt: null,
+        heldBy: { name: { firstName: 'Alan', lastName: 'Turing' } },
+        contact: null,
+        _links: self(`/api/to-dos/${TO_DO}`),
+      },
+      daysOverdue: 0,
+    },
+  ],
+  contactsToAttach: [],
+  _links: self('/api/me/exchanges-to-process'),
+}
+
+const safranFound = {
+  items: [
+    {
+      id: '0190a1c0-0000-7000-8000-00000000a001',
+      name: 'Safran SA',
+      postalCode: '75015',
+      city: 'Paris',
+      possibleDuplicates: [],
+    },
+  ],
+  _links: self('/api/organizations'),
+}
+
+const sophieFound = {
+  items: [
+    {
+      id: '0190a1c0-0000-7000-8000-00000000b001',
+      name: { firstName: 'Sophie', lastName: 'Safra' },
+      title: 'ms',
+      jobTitle: 'Acheteuse',
+      contactDetails: { links: [] },
+      masked: false,
+      organizations: [],
+      tags: { own: [], automatic: [], inherited: [] },
+      contact: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b001', method: 'GET' },
+    },
+  ],
+  _links: self('/api/contacts'),
 }
 
 /** The API serves my account, the shell's reads and the given answers, by path and query or by path. */
@@ -143,11 +199,21 @@ function theLinesOf(section: string) {
 }
 
 describe('the help on « ? »', () => {
+  beforeAll(() => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList
+  })
   afterEach(() => theApi.mockReset())
 
   it('lists every global shortcut, then those of the page', async () => {
-    theApiAnswers()
+    theApiAnswers({ '/api/contacts': sophieFound })
     await theShellAt('/contacts')
+    await screen.findByText('Sophie Safra')
 
     await userEvent.keyboard('?')
 
@@ -168,6 +234,60 @@ describe('the help on « ? »', () => {
       'Ouvrir la fiche ↵',
       'Fermer l’aperçu Échap',
     ])
+  })
+
+  it.each([
+    [
+      '« Aujourd’hui », with something to process',
+      '/',
+      { '/api/me/exchanges-to-process': somethingToProcess },
+      [
+        'Ligne suivante J',
+        'Ligne précédente K',
+        'Échange fait F',
+        'Échange manqué M',
+        'Déplacer l’échange D',
+        'Action faite E',
+        'Reporter l’action R',
+      ],
+    ],
+    [
+      'the calendar',
+      '/calendar',
+      { '/api/me/calendar': { items: [], toDos: [], late: [], _links: self('/api/me/calendar') } },
+      [
+        'Revenir à aujourd’hui T',
+        'Période précédente ←',
+        'Période suivante →',
+        'Vue mois M',
+        'Vue semaine S',
+        'Vue jour J',
+        'Vue agenda A',
+      ],
+    ],
+    [
+      'the organizations found',
+      '/organizations',
+      { '/api/organizations': safranFound },
+      [
+        'Ligne suivante ↓',
+        'Ligne suivante J',
+        'Ligne précédente ↑',
+        'Ligne précédente K',
+        'Ouvrir la fiche ↵',
+        'Noter un échange L',
+        'Planifier un échange P',
+        'Noter une action à faire A',
+      ],
+    ],
+  ])('lists the keys of %s', async (_, path, answers, lines) => {
+    theApiAnswers(answers)
+    await theShellAt(path)
+    await screen.findByRole('heading', { level: 1 })
+
+    await userEvent.keyboard('?')
+
+    expect(theLinesOf('Sur cette page')).toEqual(lines)
   })
 
   it('lists only the global shortcuts on a page that has none of its own', async () => {

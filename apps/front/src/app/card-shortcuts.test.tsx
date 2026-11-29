@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -163,5 +163,48 @@ describe('the shortcuts of a card', () => {
 
     expect(screen.getByRole('combobox')).toHaveValue('l')
     expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
+  })
+
+  it('opens no exchange on an L typed in a field of the card, and P still plans one once out of it', async () => {
+    theApiAnswers()
+    await theCardOf(`/organizations/${SAFRAN}`, 'Safran SA')
+    const field = screen.getByRole('main').appendChild(document.createElement('input'))
+
+    await userEvent.type(field, 'l')
+    field.blur()
+    await userEvent.keyboard('p')
+
+    expect(field).toHaveValue('l')
+    expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
+  })
+
+  it('opens no exchange on an L pressed in the help open over the card', async () => {
+    theApiAnswers()
+    await theCardOf(`/organizations/${SAFRAN}`, 'Safran SA')
+    await userEvent.keyboard('?')
+
+    await userEvent.keyboard('l')
+
+    expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [`/organizations/${SAFRAN}`, 'Safran SA'],
+    [`/contacts/${ADA}`, 'Ada Lovelace'],
+  ])('lists L and P in the help of %s', async (path, name) => {
+    theApiAnswers()
+    await theCardOf(path, name)
+
+    await userEvent.keyboard('?')
+
+    const help = screen.getByRole('dialog', { name: 'Raccourcis clavier' })
+    const ofThePage = within(help).getByRole('list', { name: 'Sur cette page' })
+    expect(
+      within(ofThePage)
+        .getAllByRole('listitem')
+        .map((line) => line.textContent),
+    ).toEqual(['Noter un échange L', 'Planifier un échange P'])
   })
 })
