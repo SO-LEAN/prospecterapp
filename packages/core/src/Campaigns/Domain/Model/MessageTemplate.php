@@ -10,8 +10,8 @@ use Prospecter\Core\Campaigns\Domain\Exception\SubjectOnlyForAnEmail;
 /**
  * The message that the member writes once for every contact in a campaign (ADR 0144). It is the text of an e-mail, an
  * SMS or a LinkedIn message, or a call's pitch, 5,000 characters at most. An e-mail also has a subject. Each variable
- * (`MessageVariable`) is replaced by what is known of each contact, or by nothing when nothing is known. An AI running the campaign sends
- * the message as rendered, unless the message is to be adapted to each person.
+ * (`MessageVariable`) is replaced by what is known of each contact, or by nothing when nothing is known. An AI running
+ * the campaign sends the message as rendered, unless the message is to be adapted to each person.
  */
 final readonly class MessageTemplate
 {

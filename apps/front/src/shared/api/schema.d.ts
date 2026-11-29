@@ -3450,7 +3450,7 @@ export interface components {
             tags: string[];
             /** @description The tags a targeted contact carries: the chosen tags and the channel's tag */
             targetedTags: string[];
-            /** @description The message, its variables (the campaign list's `messageVariables`) not rendered */
+            /** @description The message as written, its variables not replaced. The campaign list names them (`messageVariables`) */
             message: string;
             /** @description An e-mail's subject */
             subject?: string | null;
@@ -3492,7 +3492,7 @@ export interface components {
         };
         CampaignListResource: {
             items: components["schemas"]["CampaignResource"][];
-            /** @description The names of the variables a campaign's message can hold. The message writes each one between braces: `{firstName}` */
+            /** @description The names of the variables a campaign's message can hold. Each one goes between braces in the message: `{firstName}` */
             messageVariables: string[];
             _links: components["schemas"]["CampaignListLinksResource"];
         };
