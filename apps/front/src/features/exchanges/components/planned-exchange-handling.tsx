@@ -133,7 +133,10 @@ type ReportProps = {
   onCancel: () => void
 }
 
-/** The exchange's report, written from its agenda, with the moment it really took place and the files it brought. */
+/**
+ * The exchange's report, written from its agenda, with the moment it really took place and, while the exchange offers
+ * to attach them, the files it brought.
+ */
 export function ReportForm({ exchange, onSubmit, onCancel }: ReportProps) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
@@ -171,7 +174,7 @@ export function ReportForm({ exchange, onSubmit, onCancel }: ReportProps) {
       >
         <Textarea rows={5} {...form.register('text')} />
       </FormField>
-      <FilesField files={files} onChange={setFiles} />
+      {exchange._links.attachFile && <FilesField files={files} onChange={setFiles} />}
       <Actions onCancel={onCancel} submitting={isSubmitting} />
     </form>
   )
