@@ -52,15 +52,8 @@ final readonly class StartProspectingHandler implements CommandHandler
         $organization = Organization::prospectedBy(
             new Gesture($prospector->accountId, $prospector->id, $command->executedAt, Origin::byAnAI($command->byAnAI)),
             new OrganizationId($command->id),
-            new StartingPoint(
-                new LegalIdentity($command->corporateName, $command->form, $command->type),
-                new ContactDetails(Email::orNone($command->email), PhoneNumber::orNone($command->phoneNumber), $command->language),
-            ),
+            $this->startingPointOf($command),
         );
-        $this->placeOnTheWeb($organization, $command, $prospector->id);
-        $this->locate($organization, $command, $prospector->id);
-        $this->observe($organization, $command, $prospector->id);
-        $this->attachToTheHolding($organization, $command, $prospector->id);
         $this->emails->ensureAvailableFor($organization);
         $this->references->ensureAvailableFor($organization);
         $this->websites->ensureAvailableFor($organization);
@@ -69,42 +62,23 @@ final readonly class StartProspectingHandler implements CommandHandler
         $this->publishWhatHappenedTo($organization);
     }
 
-    /**
-     * Only what is known is told. An organization started without links or a website gets no change of contact details.
-     */
-    private function placeOnTheWeb(Organization $organization, StartProspecting $command, MemberId $author): void
-    {
-        $references = ExternalReferences::designating($command->links, Designated::Organization);
-        $website = Website::orNone($command->website);
-
-        if ([] !== $references->all() || null !== $website) {
-            $organization->changeContactDetails($organization->contactDetails(), new WebPresence($references, $website), $author, $command->executedAt);
-        }
-    }
-
-    /**
-     * Only what is known is told. An organization started without an address did not move.
-     */
-    private function locate(Organization $organization, StartProspecting $command, MemberId $author): void
+    private function startingPointOf(StartProspecting $command): StartingPoint
     {
         $address = new Address($command->street, $command->postalCode, $command->city, $command->country);
 
-        if (!$address->isEmpty()) {
-            $organization->relocateTo($address, $this->geoLocalizer->locate($address), by: $author, at: $command->executedAt);
-        }
+        return new StartingPoint(
+            new LegalIdentity($command->corporateName, $command->form, $command->type),
+            new ContactDetails(Email::orNone($command->email), PhoneNumber::orNone($command->phoneNumber), $command->language),
+            new WebPresence(ExternalReferences::designating($command->links, Designated::Organization), Website::orNone($command->website)),
+            $address,
+            $this->geoLocalizer->locate($address),
+            $command->observations,
+            $this->holdingOf($command),
+        );
     }
 
-    private function observe(Organization $organization, StartProspecting $command, MemberId $author): void
+    private function holdingOf(StartProspecting $command): ?Organization
     {
-        if (null !== $command->observations) {
-            $organization->writeObservations($command->observations, by: $author, at: $command->executedAt);
-        }
-    }
-
-    private function attachToTheHolding(Organization $organization, StartProspecting $command, MemberId $author): void
-    {
-        if (null !== $command->holdingId) {
-            $organization->attachToHolding($this->organizations->get(new OrganizationId($command->holdingId)), by: $author, at: $command->executedAt);
-        }
+        return null === $command->holdingId ? null : $this->organizations->get(new OrganizationId($command->holdingId));
     }
 }

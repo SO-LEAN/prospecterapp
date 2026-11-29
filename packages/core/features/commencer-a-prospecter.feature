@@ -159,3 +159,16 @@ Fonctionnalité: Commencer à prospecter une organisation
     Alors l'organisation "ACME" est enregistrée avec :
       | créée le    | 2026-10-15 10:30 |
       | modifiée le | 2026-10-15 10:30 |
+
+  Scénario: Une organisation commencée avec tout ce que je sais n'enregistre que son début
+    Soit l'organisation "Groupe ACME" fait partie de mes organisations
+    Et le géocodeur situe "Strasbourg" en 7.75, 48.58
+    Quand je commence à prospecter l'organisation :
+      | raison sociale | ACME                |
+      | site web       | https://www.acme.fr |
+      | ville          | Strasbourg          |
+      | observations   | Rencontré au salon  |
+      | holding        | Groupe ACME         |
+    Alors les faits de "ACME" ne sont publiés qu'une fois
+    Et les événements de "ACME" sont "ProspectingStarted"
+    Et l'événement « ProspectingStarted » de "ACME" nomme la holding "Groupe ACME"

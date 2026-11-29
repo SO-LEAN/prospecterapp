@@ -7,6 +7,7 @@ namespace Tests\Core\Acceptance\Context;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
+use Prospecter\Core\Prospecting\Domain\Event\ProspectingStarted;
 use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
@@ -38,6 +39,27 @@ final class PublishedEventsContext implements Context
     public function theEventIsPublishedOnce(string $event): void
     {
         Expect::same(1, count($this->publishedOfKind($event)));
+    }
+
+    /**
+     * Every event about the organization, oldest first, by kind and separated by commas.
+     */
+    #[Then('les événements de :name sont :events')]
+    public function theEventsOfTheOrganizationAre(string $name, string $events): void
+    {
+        $organizationId = $this->scenario->idOf($name);
+        $about = array_filter($this->application->events->published(DomainEvent::class), static fn (DomainEvent $event): bool => $event->subject()->value === $organizationId);
+
+        Expect::same($events, implode(', ', array_map(static fn (DomainEvent $event): string => new \ReflectionClass($event)->getShortName(), $about)));
+    }
+
+    #[Then('l\'événement « ProspectingStarted » de :name nomme la holding :holding')]
+    public function theStartNamesTheHolding(string $name, string $holding): void
+    {
+        $organizationId = $this->scenario->idOf($name);
+        $started = array_find($this->application->events->published(ProspectingStarted::class), static fn (ProspectingStarted $event): bool => $event->organization->value === $organizationId);
+
+        Expect::same($this->scenario->idOf($holding), Expect::present($started, sprintf('"%s" was not started', $name))->holding?->value);
     }
 
     #[Then('aucun événement « :event » n\'est publié')]
