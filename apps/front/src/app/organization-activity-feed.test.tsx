@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
@@ -161,10 +162,24 @@ const theMeetingInDetail: ExchangeDetail = {
   _links: { self: link(`/api/exchanges/${PLANNED}`) },
 }
 
-/** The API serves my account, with nothing to process, and Safran SA: a meeting to come, a to-do, a missed call. */
-function theApiAnswers() {
+/** Its past exchanges offer to note one with the organization or its contacts. */
+const offersNoting = (path: string) => ({ noteExchange: link(path, 'POST') })
+
+/**
+ * The API serves my account, with nothing to process, and Safran SA: a meeting to come, a to-do, a missed call. Its
+ * past exchanges offer what is given. It ticks the to-do off.
+ */
+function theApiAnswers(offered: (path: string) => object = () => ({})) {
   theApi.mockImplementation(async (input) => {
-    const { pathname } = new URL((input as Request).url)
+    const request = input as Request
+    const { pathname } = new URL(request.url)
+    if (request.method === 'POST' && pathname === `/api/to-dos/${TO_DO}/done`) {
+      return Response.json({
+        ...theToDo,
+        doneAt: '2026-11-18T09:00:00+00:00',
+        _links: { self: theToDo._links.self },
+      })
+    }
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': { connections: [], _links: { self: link('/api/me/connections') } },
@@ -176,10 +191,16 @@ function theApiAnswers() {
         [{ exchange: theMeeting, interlocutor: nicolas }],
         `/api/organizations/${SAFRAN}/upcoming-exchanges`,
       ),
-      [`/api/organizations/${SAFRAN}/exchanges`]: aSlice(
-        [{ exchange: theMissedCall, interlocutor: nicolas }],
-        `/api/organizations/${SAFRAN}/exchanges`,
-      ),
+      [`/api/organizations/${SAFRAN}/exchanges`]: {
+        ...aSlice(
+          [{ exchange: theMissedCall, interlocutor: nicolas }],
+          `/api/organizations/${SAFRAN}/exchanges`,
+        ),
+        _links: {
+          self: link(`/api/organizations/${SAFRAN}/exchanges`),
+          ...offered(`/api/organizations/${SAFRAN}/exchanges`),
+        },
+      },
       [`/api/organizations/${SAFRAN}/to-dos`]: {
         toDos: [theToDo],
         _links: { self: link(`/api/organizations/${SAFRAN}/to-dos`) },
@@ -249,5 +270,42 @@ describe('an organization’s activity feed', () => {
 
     const sheet = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(sheet).findByText('Périmètre de la mission')).toBeInTheDocument()
+  })
+})
+
+/** Leaves the page the time to act on the answers it was given. */
+const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+describe('a to-do ticked off in an organization’s activity feed', () => {
+  afterEach(async () => {
+    act(() => {
+      toast.dismiss()
+    })
+    await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).toBeNull())
+    theApi.mockReset()
+  })
+
+  it('proposes to note the exchange it led to while the past exchanges offer to note one', async () => {
+    theApiAnswers(offersNoting)
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await userEvent.click(
+      await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer le CV à Nicolas Bonnet/ }),
+    )
+
+    expect(await screen.findByText('Noter l’échange ?')).toBeInTheDocument()
+  })
+
+  it('proposes nothing to note while the past exchanges do not offer it', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await userEvent.click(
+      await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer le CV à Nicolas Bonnet/ }),
+    )
+
+    expect(await screen.findByText('Action faite')).toBeInTheDocument()
+    await theAnswersRead()
+    expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
   })
 })

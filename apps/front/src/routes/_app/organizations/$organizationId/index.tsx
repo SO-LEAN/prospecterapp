@@ -4,6 +4,7 @@ import { accountQuery } from '@/features/account/queries'
 import {
   NoteTheExchangeWithTheOrganization,
   OrganizationActivityFeed,
+  useMayNoteWithTheOrganization,
 } from '@/features/exchanges/components/organization-activity-feed'
 import { organizationTimelineQuery } from '@/features/exchanges/queries'
 import { AddressSection } from '@/features/organizations/components/address-section'
@@ -117,11 +118,12 @@ type FeedProps = { organization: Organization; name: string; holidayCalendar: Ho
 /**
  * The organization's activity, at the heart of its card: the exchanges to come, its to-dos, then the past exchanges,
  * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
- * to.
+ * to, while the past exchanges offer to note one.
  */
 function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
   const contacts = useQuery(organizationContactsQuery(organization.id))
   const proposal = useNoteTheExchangeProposal()
+  const mayNote = useMayNoteWithTheOrganization(organization.id)
   const interlocutors = {
     organization: name,
     contacts: (contacts.data?.items ?? []).map((contact) => ({
@@ -143,7 +145,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
             <OrganizationToDosSection
               organizationId={organization.id}
               recipients={recipients}
-              onTickedOff={proposal.propose}
+              onTickedOff={mayNote ? proposal.propose : undefined}
             />
           )
         }

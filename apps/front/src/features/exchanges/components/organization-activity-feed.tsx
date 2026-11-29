@@ -52,6 +52,13 @@ type ProposedProps = {
   onClose: () => void
 }
 
+/** The organization's past exchanges offer to note an exchange with it or one of its contacts. */
+export function useMayNoteWithTheOrganization(organizationId: string): boolean {
+  const timeline = useInfiniteQuery(organizationTimelineQuery(organizationId))
+
+  return Boolean(timeline.data?.pages[0]?._links.noteExchange)
+}
+
 /** The exchange with the organization or one of its contacts that a gesture led to. It is logged now when the member accepts. */
 export function NoteTheExchangeWithTheOrganization({
   organizationId,
