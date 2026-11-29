@@ -95,6 +95,8 @@ const NARROW_WEEKEND_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minm
 
 /** A Saturday or a Sunday of the week, narrower than a working day. */
 const NARROW_WEEKEND_COLUMN = 'flex-[0.6]'
+/** A working day of the week, which shares the width left. */
+const WORKING_DAY_COLUMN = 'flex-1'
 
 const CALENDAR_LINKS = { self: { href: '/api/me/calendar', method: 'GET' } }
 
@@ -709,9 +711,9 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(screen.getByRole('list', { name: 'Toute la journée du samedi 14 novembre 2026' })).toHaveClass(
       NARROW_WEEKEND_COLUMN,
     )
-    expect(screen.getByRole('list', { name: 'vendredi 13 novembre 2026' })).not.toHaveClass(
-      NARROW_WEEKEND_COLUMN,
-    )
+    const friday = screen.getByRole('list', { name: 'vendredi 13 novembre 2026' })
+    expect(friday).toHaveClass(WORKING_DAY_COLUMN)
+    expect(friday).not.toHaveClass(NARROW_WEEKEND_COLUMN)
     expect(within(saturday).getByRole('button', { name: /10h00, Visio avec Ada Lovelace/ })).toBeVisible()
   })
 
