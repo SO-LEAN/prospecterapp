@@ -9,7 +9,8 @@ import { ContactToAttachLine } from '@/features/contacts-to-attach/components/co
 import { DashboardFigures } from '@/features/dashboard/components/dashboard-figures'
 import { dashboardQuery } from '@/features/dashboard/queries'
 import { startOfDay } from '@/features/exchanges/calendar/dates'
-import { MyDayCards, MyDaySkeleton } from '@/features/exchanges/my-day/components/my-day-cards'
+import { DayAgenda, DayAgendaSkeleton } from '@/features/exchanges/my-day/components/day-agenda'
+import { UpcomingFigure } from '@/features/exchanges/my-day/components/upcoming-figure'
 import { myDayQuery } from '@/features/exchanges/my-day/queries'
 import { DaySummary } from '@/features/exchanges/to-process/components/day-summary'
 import { ExchangesToProcessCard } from '@/features/exchanges/to-process/components/exchanges-to-process-card'
@@ -24,6 +25,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/u
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
+import { Skeleton } from '@/shared/ui/skeleton'
 
 const RECENT = 4
 const recentQuery = () => organizationsQuery('')
@@ -43,7 +45,10 @@ export const Route = createFileRoute('/_app/')({
   component: Today,
 })
 
-/** « Aujourd’hui », the home page: the greeting and my day in a sentence, then what I have to process first. */
+/**
+ * « Aujourd’hui », the home page: the greeting and my day in a sentence, then the figures. What I have to process
+ * comes next, beside my day's agenda.
+ */
 function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
@@ -61,20 +66,25 @@ function Today() {
         }
       />
 
-      <Suspense>
-        <ExchangesToProcessCard
-          toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
-            <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
-          )}
-          contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
-        />
-      </Suspense>
+      <DashboardFigures stats={dashboard.stats}>
+        <Suspense fallback={<Skeleton className="h-full min-h-20 rounded-card" />}>
+          <UpcomingFigure />
+        </Suspense>
+      </DashboardFigures>
 
-      <DashboardFigures stats={dashboard.stats} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Suspense fallback={<MyDaySkeleton />}>
-          <MyDayCards />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Suspense>
+            <ExchangesToProcessCard
+              toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
+                <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
+              )}
+              contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
+            />
+          </Suspense>
+        </div>
+        <Suspense fallback={<DayAgendaSkeleton />}>
+          <DayAgenda />
         </Suspense>
       </div>
 

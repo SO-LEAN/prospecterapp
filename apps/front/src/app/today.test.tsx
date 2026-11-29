@@ -1,0 +1,128 @@
+import { screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/** « Aujourd’hui » on the SPA's routes (`routes/_app/index.tsx`): the figures, then my day's agenda beside the queue. */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+/** Friday 13 November 2026, 10:00 in the browser's time zone. */
+const NOW = new Date(2026, 10, 13, 10, 0)
+const NO_BREAK_SPACE = '\u00a0'
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+const notFound = () =>
+  json(
+    { type: 'about:blank', title: 'Refused', status: 404, detail: 'Refused: notFound', reason: 'notFound' },
+    404,
+  )
+
+const self = (href: string) => ({ self: { href, method: 'GET' } })
+
+function planned(id: string, channel: 'meeting' | 'videoCall', occurredAt: Date) {
+  return {
+    exchange: {
+      id,
+      channel,
+      direction: 'outbound',
+      occurredAt: occurredAt.toISOString(),
+      status: 'planned',
+      durationInMinutes: 60,
+      textFlagged: false,
+      textToRedact: false,
+      toRedact: false,
+      organizationIds: [],
+      attachmentCount: 0,
+      contactToAttach: false,
+      bookedByLink: false,
+      createdByAnAI: false,
+      _links: self(`/api/exchanges/${id}`),
+    },
+    interlocutor: { kind: 'person', id: `contact-${id}`, name: 'Ada Lovelace', presence: 'present' },
+  }
+}
+
+const myAnswers: Record<string, unknown> = {
+  '/api/me/sign-in': { loginEmail: 'ada@babbage.test' },
+  '/api/me': {
+    name: { firstName: 'Ada', lastName: 'Lovelace' },
+    contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+    organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+    _links: self('/api/me'),
+  },
+  '/api/dashboard': {
+    organizationName: 'Babbage & Co',
+    markers: [],
+    stats: {
+      activeOrganizations: 66,
+      locatedOrganizations: 49,
+      contacts: 97,
+      exchanges: 34,
+      exchangesThisMonth: 26,
+    },
+  },
+  '/api/organizations': { items: [], _links: {} },
+  '/api/me/day': {
+    today: [
+      planned('meeting-at-11', 'meeting', new Date(2026, 10, 13, 11, 0)),
+      planned('visio-at-15', 'videoCall', new Date(2026, 10, 13, 15, 0)),
+    ],
+    next: [],
+    _links: self('/api/me/day'),
+  },
+  '/api/me/exchanges-to-process': {
+    items: [],
+    toDos: [],
+    contactsToAttach: [],
+    _links: self('/api/me/exchanges-to-process'),
+  },
+}
+
+/** The API serves my account, my dashboard, my day and nothing to process. It serves nothing else. */
+function theApiAnswersMyDay() {
+  theApi.mockImplementation(async (input) => {
+    const { pathname } = new URL(input instanceof Request ? input.url : String(input))
+    return pathname in myAnswers ? json(myAnswers[pathname]) : notFound()
+  })
+}
+
+beforeEach(() => {
+  vi.setSystemTime(NOW)
+})
+
+describe('« Aujourd’hui »', () => {
+  it('shows the figures, with the appointments to come my day holds, and today’s agenda', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+
+    expect(
+      await screen.findByRole('link', { name: `2 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
+    ).toHaveTextContent('prochain ven. 13 nov.')
+    expect(screen.getByText('49 placées sur la carte')).toBeInTheDocument()
+    const agenda = screen
+      .getByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })
+      .closest('[data-slot="card"]') as HTMLElement
+    expect(
+      within(agenda).getByRole('button', { name: /^11h00, Rendez-vous avec Ada Lovelace/ }),
+    ).toBeInTheDocument()
+    expect(
+      within(agenda).getByRole('button', { name: /^15h00, Visio avec Ada Lovelace/ }),
+    ).toBeInTheDocument()
+    expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
+  })
+})
