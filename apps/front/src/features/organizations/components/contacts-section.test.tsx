@@ -71,8 +71,25 @@ function givenTheApiCollectsAdaAndAttachesHerAfter(readings: number) {
     if (path === `/api/organizations/${QA_CONTACTS}`) {
       return Response.json(qaContacts)
     }
+    if (path === '/api/contacts') {
+      return Response.json(theContactsListOffering(true))
+    }
     return Response.json({ items: [] })
   })
+}
+
+/** The account's contacts list, which offers to collect one to a member with the right. */
+const theContactsListOffering = (collect: boolean) => ({
+  items: [],
+  _links: {
+    self: { href: '/api/contacts', method: 'GET' },
+    ...(collect && { collect: { href: '/api/contacts', method: 'POST' } }),
+  },
+})
+
+/** The API serves the contacts list, offering or not to collect one. */
+function givenTheContactsList(collect: boolean) {
+  theApi.mockImplementation(async () => Response.json(theContactsListOffering(collect)))
 }
 
 async function collectAda(user: ReturnType<typeof userEvent.setup>) {
@@ -131,5 +148,29 @@ describe('ContactsSection', () => {
     expect(queryClient.getQueryState(organizationQuery(QA_CONTACTS).queryKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(contactQuery(ADA).queryKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(organizationsOfContactQuery(ADA).queryKey)?.isInvalidated).toBe(true)
+  })
+
+  it('offers no new contact when the contacts list does not offer to collect one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(false)
+    const { user } = await renderTheContactsOf(qaContacts)
+
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+
+    expect(
+      await screen.findByRole('searchbox', { name: 'Rechercher un de mes contacts…' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nouveau contact' })).not.toBeInTheDocument()
+  })
+
+  it('offers only a new contact when the organization does not offer to attach an existing one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(true)
+    const { user } = await renderTheContactsOf({ ...qaContacts, _links: { self: qaContacts._links.self } })
+
+    await user.click(await screen.findByRole('button', { name: /Modifier.*Contacts/ }))
+
+    expect(await screen.findByLabelText('Prénom')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Contact existant' })).not.toBeInTheDocument()
   })
 })
