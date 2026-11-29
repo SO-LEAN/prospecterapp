@@ -41,6 +41,16 @@ final readonly class TaggableHolders
     /**
      * @param list<OrganizationId> $organizations
      *
+     * @return list<OrganizationId> those the account prospects, in the given order
+     */
+    public function prospectedAmong(AccountId $accountId, array $organizations): array
+    {
+        return $this->organizations->prospectedAmong($organizations, $accountId);
+    }
+
+    /**
+     * @param list<OrganizationId> $organizations
+     *
      * @throws UnknownOrganization for the first organization the account does not prospect
      */
     public function ensureProspectedBy(AccountId $accountId, array $organizations): void

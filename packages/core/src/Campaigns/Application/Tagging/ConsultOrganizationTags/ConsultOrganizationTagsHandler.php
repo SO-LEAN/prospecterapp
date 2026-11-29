@@ -15,7 +15,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * The tags of organizations that the member's account prospects: the tags put by hand, and the automatic tags for
- * where each one is (ADR 0142). `ConsultContactTags` gives the contacts' tags.
+ * where each one is (ADR 0142). It leaves out an organization the account does not prospect. For a moment, the
+ * organizations' search may still list an organization that a member just stopped prospecting. `ConsultContactTags`
+ * gives the contacts' tags.
  */
 final readonly class ConsultOrganizationTagsHandler implements QueryHandler
 {
@@ -30,8 +32,8 @@ final readonly class ConsultOrganizationTagsHandler implements QueryHandler
     {
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
         $organizations = array_map(static fn (string $organization): OrganizationId => new OrganizationId($organization), $query->organizationIds);
-        $this->holders->ensureProspectedBy($accountId, $organizations);
-        $output->present(array_map(self::responseOf(...), $this->tagsRetriever->sourcesOfOrganizations($accountId, $organizations)));
+        $prospected = $this->holders->prospectedAmong($accountId, $organizations);
+        $output->present(array_map(self::responseOf(...), $this->tagsRetriever->sourcesOfOrganizations($accountId, $prospected)));
     }
 
     private static function responseOf(OrganizationTagSources $sources): OrganizationTagsResponse

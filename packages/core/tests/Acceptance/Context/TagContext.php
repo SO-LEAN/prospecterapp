@@ -104,12 +104,6 @@ final class TagContext implements Context
         Expect::same($table->getColumnsHash(), $read);
     }
 
-    #[Then('/^le refus nomme l\'organisation "(?<name>[^"]+)"$/')]
-    public function theRefusalNamesTheOrganization(string $name): void
-    {
-        Expect::same(sprintf('Organization %s not found', $this->scenario->idOf($name)), $this->application->refusal()?->getMessage());
-    }
-
     #[Then('les tags automatiques proposés de mon compte sont :tags')]
     public function theProposedAutomaticTagsAre(string $tags): void
     {

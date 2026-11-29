@@ -9,7 +9,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\OutputPort;
 interface ConsultOrganizationTagsOutput extends OutputPort
 {
     /**
-     * @param list<OrganizationTagsResponse> $organizations in the order requested
+     * @param list<OrganizationTagsResponse> $organizations those the account prospects, in the order requested
      */
     public function present(array $organizations): void;
 }
