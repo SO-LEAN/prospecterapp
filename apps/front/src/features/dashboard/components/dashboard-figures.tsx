@@ -1,8 +1,8 @@
 import { linkOptions } from '@tanstack/react-router'
 import { Building2, CalendarDays, MapPinned, MessagesSquare, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { StatCard } from '@/shared/ui/stat-card'
 import type { DashboardStats } from '../queries'
-import { StatCard } from './stat-card'
 
 type Props = { stats: DashboardStats }
 
