@@ -1,10 +1,11 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CardPage } from '@/app/layout/card-page'
 import { SignInForm } from '@/features/sign-in/components/sign-in-form'
 import { useSignIn } from '@/features/sign-in/mutations'
 import type { SignInValues } from '@/features/sign-in/schema'
 import { safeReturnTo } from '@/shared/auth/sign-in-page'
+import { Button } from '@/shared/ui/button'
 
 /**
  * The SPA's sign-in screen (ADR 0037, 0052). An anonymous visitor lands here with the page they requested.
@@ -29,6 +30,11 @@ function SignInPage() {
   return (
     <CardPage title={t('signIn.title')} description={t('signIn.subtitle')}>
       <SignInForm onSubmit={signInThenGoOn} />
+      <Button asChild variant="link" className="mt-2 w-full">
+        <Link to="/auth/forgotten-password" search={{ returnTo }}>
+          {t('signIn.forgottenPassword')}
+        </Link>
+      </Button>
     </CardPage>
   )
 }

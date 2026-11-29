@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { newPassword } from '@/shared/auth/password-rule'
 import { i18n } from '@/shared/i18n'
 
 export const signInSchema = z.object({
@@ -7,3 +8,19 @@ export const signInSchema = z.object({
 })
 
 export type SignInValues = z.infer<typeof signInSchema>
+
+export const codeRequestSchema = z.object({
+  email: z.email({ error: () => i18n.t('validation.email') }),
+})
+
+export type CodeRequestValues = z.infer<typeof codeRequestSchema>
+
+export const newPasswordSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('validation.required') }),
+  password: newPassword(),
+})
+
+export type NewPasswordValues = z.infer<typeof newPasswordSchema>
