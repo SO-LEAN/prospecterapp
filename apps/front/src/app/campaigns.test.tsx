@@ -314,6 +314,16 @@ describe('the campaigns of the team', () => {
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
   })
 
+  it('say I may not prepare one when its form is reached by its address while their list does not carry the link that prepares it', async () => {
+    theApiAnswers({ campaigns: withoutPreparing })
+    await renderTheSpaAt('/campaigns/new')
+
+    expect(await screen.findByRole('heading', { name: 'Nouvelle campagne', level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('Vous ne pouvez pas préparer de campagne.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Nom')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Préparer la campagne' })).not.toBeInTheDocument()
+  })
+
   it('are listed with their status, their channel, their author and how far they went', async () => {
     theApiAnswers()
     await renderTheSpaAt('/campaigns')

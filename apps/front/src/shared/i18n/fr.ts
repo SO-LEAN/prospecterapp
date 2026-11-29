@@ -1122,7 +1122,11 @@ export const fr = {
     },
     by: 'par {{name}}',
     promise: 'par {{name}} · vous contactez vous-même chaque personne, rien n’est envoyé par Prospecter',
-    new: { title: 'Nouvelle campagne', submit: 'Préparer la campagne' },
+    new: {
+      title: 'Nouvelle campagne',
+      submit: 'Préparer la campagne',
+      mayNot: 'Vous ne pouvez pas préparer de campagne.',
+    },
     prepared: 'Campagne préparée',
     discarded: 'Campagne supprimée',
     menu: 'Actions sur « {{name}} »',

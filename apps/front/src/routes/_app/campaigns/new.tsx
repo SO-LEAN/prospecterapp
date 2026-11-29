@@ -14,7 +14,10 @@ import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
-/** The form opens only for members whom the API lets read the campaigns. The others learn that their role does not allow it. */
+/**
+ * The form opens only for members whom the API lets read the campaigns. The others learn that their role does not allow
+ * it. It opens while the campaigns list carries `prepare`. Otherwise the page says that the member may not prepare one.
+ */
 export const Route = createFileRoute('/_app/campaigns/new')({
   loader: ({ context }) => ensureSharedQueryData(context.queryClient, campaignsQuery()),
   pendingComponent: () => <PageSkeleton rows={4} />,
@@ -22,12 +25,28 @@ export const Route = createFileRoute('/_app/campaigns/new')({
   component: NewCampaign,
 })
 
+function NewCampaign() {
+  const { t } = useTranslation()
+  const { data: list } = useSuspenseQuery(campaignsQuery())
+
+  if (!list._links.prepare) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t('campaigns.new.title')} />
+        <p className="text-muted-foreground text-sm">{t('campaigns.new.mayNot')}</p>
+      </div>
+    )
+  }
+
+  return <CampaignPreparation />
+}
+
 /**
  * A campaign prepared as a draft. Its form is on the left. On the right, the page shows the contacts it targets as the
  * member types. The message's preview comes once the campaign is prepared, on its own page: the core renders the
  * saved message, never the screen.
  */
-function NewCampaign() {
+function CampaignPreparation() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const cancel = useGoBack(() => navigate({ to: '/campaigns', replace: true }))
