@@ -33,6 +33,13 @@ type Props = {
 const organizationKeptFor = (exchange: Exchange, organizations: OrganizationOfContact[]) =>
   organizations.find((organization) => exchange.organizationIds.includes(organization.id))?.name
 
+/** The contact's timeline offers to note an exchange with them. It is read only while the contact links it. */
+export function useMayNoteWithTheContact(contactId: string, linked: boolean): boolean {
+  const timeline = useInfiniteQuery({ ...timelineQuery(contactId), enabled: linked })
+
+  return Boolean(timeline.data?.pages[0]?._links.noteExchange)
+}
+
 type ProposedProps = { contactId: string; contactName: string; open: boolean; onClose: () => void }
 
 /** The exchange with the contact that a gesture led to. It is logged now when the member accepts. */
