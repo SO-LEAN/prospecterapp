@@ -44,7 +44,10 @@ const acme: Organization = {
   createdByAnAI: false,
   createdAt: '2026-11-17T09:00:00+00:00',
   modifiedAt: '2026-11-17T09:00:00+00:00',
-  _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
+  _links: {
+    self: { href: `/api/organizations/${ACME}`, method: 'GET' },
+    tag: { href: `/api/organizations/${ACME}/tags`, method: 'POST' },
+  },
 }
 
 const suggested: SuggestedTags = {
@@ -59,7 +62,8 @@ const suggested: SuggestedTags = {
 
 type Call = { method: string; pathname: string; body: unknown }
 
-function theApiAnswers() {
+/** The API creates the organization given, which offers to tag it unless the test says otherwise. */
+function theApiAnswers(created: Organization = acme) {
   const calls: Call[] = []
   theApi.mockImplementation(async (input) => {
     const request = input as Request
@@ -81,8 +85,8 @@ function theApiAnswers() {
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/identifications': { persons: [], organizations: [{ status: 'new', candidates: [] }] },
       '/api/tags': suggested,
-      '/api/organizations': acme,
-      [`/api/organizations/${ACME}`]: acme,
+      '/api/organizations': created,
+      [`/api/organizations/${ACME}`]: created,
       [`/api/organizations/${ACME}/tags`]: { tags: [], _links: {} },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
@@ -144,6 +148,19 @@ describe('starting to prospect an organization', () => {
     await renderTheSpaAt('/organizations/new')
 
     await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
+    await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
+    expect(calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/tags'))).toEqual([])
+  })
+
+  it('puts no tag when the organization created does not offer to tag it', async () => {
+    const calls = theApiAnswers({ ...acme, _links: { self: acme._links.self } })
+    await renderTheSpaAt('/organizations/new')
+
+    await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
     await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
 
     await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
