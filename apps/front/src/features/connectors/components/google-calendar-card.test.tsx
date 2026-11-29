@@ -194,7 +194,7 @@ describe('GoogleCalendarCard, the import of my e-mails of Gmail', () => {
     expect(sent()).toEqual({ path: GMAIL_IMPORT, method: 'DELETE' })
   })
 
-  it('keeps an active import by its switch while the connection does not carry the link that stops it', () => {
+  it("locks an active import's switch on while the connection does not carry the link that stops it", () => {
     renderTheCard(withoutTheLink({ ...importing('toReconnect'), gmailImport: 'active' }, 'stopGmailImport'))
 
     expect(screen.getByRole('switch', { name: 'Importer mes e-mails Gmail' })).toBeChecked()
