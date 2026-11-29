@@ -11,6 +11,14 @@ describe('regionOf', () => {
     ['35000', 'bretagne'],
     ['20000', 'corse'],
     ['97400', 'overseas'],
+    ['21000', 'bourgogneFrancheComte'],
+    ['45000', 'centreValDeLoire'],
+    ['59000', 'hautsDeFrance'],
+    ['76000', 'normandie'],
+    ['33000', 'nouvelleAquitaine'],
+    ['31000', 'occitanie'],
+    ['44000', 'paysDeLaLoire'],
+    ['13001', 'provenceAlpesCoteDAzur'],
   ])('reads the region of %s from its department', (postalCode, region) => {
     expect(regionOf(inFrance(postalCode))).toBe(region)
   })
