@@ -60,6 +60,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
+use Prospecter\Core\Prospecting\Domain\Event\ExchangeCampaignErased;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -667,7 +668,7 @@ final class CampaignContext implements Context
     {
         $exchange = $this->notedExchange();
 
-        Expect::same([$contact, null], [$this->notedWith, $exchange->campaignName]);
+        Expect::same([$contact, null, null], [$this->notedWith, $exchange->campaignId, $exchange->campaignName]);
     }
 
     #[Then('le fait publié de cet échange, absent, nomme la campagne :name et le contact :contact')]
@@ -678,6 +679,16 @@ final class CampaignContext implements Context
 
         $last = Expect::present($last, 'No facts of the exchange were published');
         Expect::same([false, $this->campaignIds[$name], $this->scenario->personIdOf($contact)], [$last->present, $last->campaignId, $last->contactId]);
+    }
+
+    #[Then('le fait publié de cet échange, présent, ne nomme plus de campagne')]
+    public function theFactsOfTheExchangeNameNoCampaign(): void
+    {
+        $exchangeId = $this->notedId();
+        $last = array_last(array_filter($this->application->events->published(ExchangeFactsChanged::class), static fn (ExchangeFactsChanged $facts): bool => $facts->exchangeId === $exchangeId));
+
+        $last = Expect::present($last, 'No facts of the exchange were published');
+        Expect::same([true, null], [$last->present, $last->campaignId]);
     }
 
     public function campaignIdOf(string $name): string
@@ -787,6 +798,18 @@ final class CampaignContext implements Context
     public function campaignsPublishedItsErasureOnce(): void
     {
         Expect::same(1, count($this->application->events->published(Published\CampaignErased::class)));
+    }
+
+    #[When('l\'effacement de la campagne parvient de nouveau à cet échange')]
+    public function theErasureReachesTheExchangeAgain(): void
+    {
+        $this->application->publishAgain(Expect::present(array_last($this->application->events->published(ExchangeCampaignErased::class)), 'No exchange was told of the erasure'));
+    }
+
+    #[Then('cette réaction n\'échoue pas')]
+    public function theReactionToTheErasureDoesNotFail(): void
+    {
+        Expect::same([], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $this->application->events->failuresOf(ExchangeCampaignErased::class)));
     }
 
     #[Then('le refus dit que la campagne :name est inconnue')]
