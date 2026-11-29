@@ -66,7 +66,7 @@ final readonly class NoteCampaignExchangeHandler implements CommandHandler
         $exchange = Exchange::noted(
             new Gesture($prospector->accountId, $prospector->id, $command->executedAt, Origin::byAnAI($command->byAnAI)),
             new ExchangeId($command->id),
-            new RecipientCorrespondent($recipient, $this->contactOrganizations->of($contact, $prospector->accountId)),
+            new RecipientCorrespondent($recipient, $this->contactOrganizations->keepersOf($contact, $prospector)),
             Noting::of($facts, ExchangeStatus::outcome($command->missed), $reference),
         );
 
