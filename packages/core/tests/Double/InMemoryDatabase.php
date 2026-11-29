@@ -258,7 +258,7 @@ final class InMemoryDatabase
 
     public function storeCalendarEntry(CalendarEntry $entry): void
     {
-        $this->calendarEntries[$entry->exchange()->value] = clone $entry;
+        $this->calendarEntries[$entry->exchange()->value] = self::withoutItsEvents($entry);
     }
 
     public function forgetCalendarEntry(CalendarEntry $entry): void
@@ -520,7 +520,7 @@ final class InMemoryDatabase
 
     public function storeMember(Member $member): void
     {
-        $this->members[(string) $member->id()] = clone $member;
+        $this->members[(string) $member->id()] = self::withoutItsEvents($member);
     }
 
     public function storePerson(Person $person): void
