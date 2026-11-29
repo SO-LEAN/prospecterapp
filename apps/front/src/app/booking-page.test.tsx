@@ -79,6 +79,12 @@ async function iTypeThePhone(number: string) {
   return phone
 }
 
+/** jsdom loads no image: the avatar would keep its initials. */
+const theBrowserLoadsEveryImage = () => {
+  vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+  vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1)
+}
+
 const anOpenPage = (channels: string[] = ['call', 'videoCall']) => ({
   open: true,
   host: {
@@ -100,6 +106,7 @@ const anOpenPage = (channels: string[] = ['call', 'videoCall']) => ({
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   theApi.mockReset()
   theVisitor.timeZone = 'Europe/Paris'
 })
@@ -113,6 +120,16 @@ describe('the public page of a booking', () => {
     expect(await screen.findByRole('heading', { name: 'Camille Martin' })).toBeInTheDocument()
     expect(screen.getByText('SOLEAN IT')).toBeInTheDocument()
     expect(screen.getByText('Rendez-vous de 15 minutes')).toBeInTheDocument()
+  })
+
+  it('shows the photo of its host', async () => {
+    theBrowserLoadsEveryImage()
+    theApiAnswers(200, anOpenPage())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    await screen.findByRole('heading', { name: 'Camille Martin' })
+    expect(document.querySelector('img')).toHaveAttribute('src', 'https://static.test/medium/camille.jpg')
   })
 
   it('shows the petrol tile of the brand, followed by its name', async () => {
