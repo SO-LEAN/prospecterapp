@@ -540,7 +540,7 @@ describe('DateField warning of a non-working day', () => {
     expect(screen.getByLabelText('Quand').textContent).toBe('lun. 28 déc. · 10h00vacances scolaires')
   })
 
-  it('keeps the day chosen, and the warning goes', async () => {
+  it('keeps the chosen day and hides the warning', async () => {
     const user = renderTheMoment('2026-12-25', '10:00')
 
     await user.click(screen.getByRole('button', { name: 'Garder' }))

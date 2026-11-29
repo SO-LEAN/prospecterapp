@@ -12,10 +12,10 @@ export type WarningReason =
   | { about: 'schoolHolidays'; holidays: SchoolHolidays }
 
 /** A warning that never refuses the day: its reason, and the two days it proposes instead. */
-export type NonWorkingDayWarning = { reason: WarningReason; before: Date; after: Date }
+export type DayWarning = { reason: WarningReason; before: Date; after: Date }
 
 /** The warning a day chosen to sell on deserves, or none for a working day. */
-export function warningOn(day: Date, calendar: HolidayCalendar): NonWorkingDayWarning | null {
+export function warningOn(day: Date, calendar: HolidayCalendar): DayWarning | null {
   const reason = reasonOf(salesDayOf(day, calendar), day)
   if (!reason) return null
 
