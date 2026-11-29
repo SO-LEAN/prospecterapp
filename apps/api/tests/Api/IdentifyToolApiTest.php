@@ -11,7 +11,7 @@ use Tests\App\Base\CallsTheMcpServer;
 /**
  * An AI asks which persons and organizations Prospecter knows before creating any (ADR 0173). The tool adapts
  * `POST /api/identifications` (ADR 0211): its arguments become the endpoint's input, and its schema refuses more than
- * a hundred of a kind before the tool runs.
+ * a hundred of a kind before the tool runs. The input then refuses what the endpoint refuses.
  */
 #[Group('api')]
 class IdentifyToolApiTest extends ApiTestCase
@@ -33,6 +33,15 @@ class IdentifyToolApiTest extends ApiTestCase
 
         $this->assertSame([['known', ['Babbage & Co SAS']], ['new', []]], self::described(self::recordsAt($identified, 'organizations')));
         $this->assertSame([['known', ['Ada Lovelace']], ['new', []], ['toConfirm', ['Ada Lovelace']]], self::described(self::recordsAt($identified, 'persons')));
+    }
+
+    public function testAClueRefusedByTheEndpointIsRefusedAlike(): void
+    {
+        $this->login();
+
+        $refused = $this->answerOf($this->callWithoutHandshake('identify', ['organizations' => [['name' => str_repeat('a', 256)]]]));
+
+        $this->assertSame([422, ['organizations[0].name']], [$refused['status'], $this->violatedFields($refused)]);
     }
 
     public function testMoreThanAHundredOfAKindAreRefused(): void

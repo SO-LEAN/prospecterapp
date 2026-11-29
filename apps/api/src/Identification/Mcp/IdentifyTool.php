@@ -10,6 +10,7 @@ use App\Identification\Input\OrganizationCluesInput;
 use App\Identification\Input\PersonCluesInput;
 use App\Security\ToolAccess;
 use App\Shared\Mcp\Adapts;
+use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
@@ -54,7 +55,7 @@ final readonly class IdentifyTool
         'additionalProperties' => false,
     ];
 
-    public function __construct(private ToolAccess $access, private QueryHandler $identifyPersonsAndOrganizations, private ToolResults $results)
+    public function __construct(private ToolAccess $access, private ToolInputs $inputs, private QueryHandler $identifyPersonsAndOrganizations, private ToolResults $results)
     {
     }
 
@@ -73,10 +74,10 @@ final readonly class IdentifyTool
     ): array {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
 
-        $input = new IdentificationInput(
+        $input = $this->inputs->valid(new IdentificationInput(
             array_map(static fn (array $person): PersonCluesInput => new PersonCluesInput(...$person), $persons),
             array_map(static fn (array $organization): OrganizationCluesInput => new OrganizationCluesInput(...$organization), $organizations),
-        );
+        ));
         $presenter = new IdentificationsPresenter();
         $this->identifyPersonsAndOrganizations->__invoke($input->queryOf($this->access->member()->memberId()), $presenter);
 
