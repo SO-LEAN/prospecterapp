@@ -483,6 +483,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "slug": "published:CampaignErased",
+            "type": "event",
+            "label": "Campaign erased",
+            "feature": null,
+            "name": "CampaignErased",
+            "class": "Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "context": "Campaigns",
+            "module": null,
+            "detail": "Published to the other contexts",
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignDiscarded",
             "slug": "event:CampaignDiscarded",
             "type": "event",
@@ -507,23 +524,6 @@
             "feature": null,
             "name": "CampaignEnded",
             "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
-            "context": "Campaigns",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
-            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
-            "slug": "event:CampaignErased",
-            "type": "event",
-            "label": "Campaign erased",
-            "feature": null,
-            "name": "CampaignErased",
-            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
             "context": "Campaigns",
             "module": null,
             "detail": null,
@@ -1311,6 +1311,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
+            "slug": "Prospecting/policy:ForgetErasedCampaignPolicy",
+            "type": "policy",
+            "label": "Forget erased campaign",
+            "feature": null,
+            "name": "ForgetErasedCampaignPolicy",
+            "class": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
+            "context": "Prospecting",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Campaign\\ConsultCampaign\\ConsultCampaign",
             "slug": "readModel:ConsultCampaign",
             "type": "readModel",
@@ -2062,6 +2079,15 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "via": "erase",
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignDiscarded",
             "via": "discard",
             "certain": true,
@@ -2092,15 +2118,6 @@
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
             "via": "process",
             "certain": false,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
-            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
-            "via": "erase",
-            "certain": true,
             "when": null,
             "arm": null,
             "heard": []
@@ -2358,15 +2375,6 @@
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\EraseCampaign\\EraseCampaign",
             "to": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "via": "erase",
-            "certain": true,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
-            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Campaign\\EraseCampaign\\EraseCampaign",
-            "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggedAccounts",
-            "via": null,
             "certain": true,
             "when": null,
             "arm": null,
@@ -2834,6 +2842,15 @@
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\TakeOffTag\\TakeOffTag",
             "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\Taggers",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "event:Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
             "via": null,
             "certain": true,
             "when": null,

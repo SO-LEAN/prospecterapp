@@ -237,5 +237,6 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0232](0232-the-spa-changes-a-members-password-on-the-user-pool.md) | The SPA changes a member's password on the user pool, which checks the current one; the API offers no password change | architecture | Accepted | 2026-11-29 |
 | [0233](0233-the-spas-mutation-runs-the-spa-project-and-the-lint-tests-are-tools.md) | The SPA's mutation runs the `spa` project, and the lint rules' tests are tools | architecture | Accepted | 2026-11-29 |
 | [0234](0234-a-campaign-records-its-end-and-its-resumption-after-its-recipients-event.md) | A campaign records its end and its resumption, after its recipient's event | architecture | Accepted | 2026-11-29 |
+| [0235](0235-an-erased-campaign-is-published-and-prospecting-forgets-it-on-its-exchanges.md) | An erased campaign is published, and Prospecting forgets it on its exchanges | architecture | Accepted | 2026-11-29 |
 | [0236](0236-the-spas-mutation-leaves-the-class-names-out.md) | The SPA's mutation leaves the class names out | architecture | Accepted | 2026-11-29 |
 | [0237](0237-the-spas-mutation-takes-a-shard-per-50-added-lines.md) | The SPA's mutation takes a shard per 50 added lines | architecture | Accepted | 2026-11-29 |

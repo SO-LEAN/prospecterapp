@@ -149,6 +149,8 @@ Every event, domain or integration, travels as an EventBridge event:
 | `prospecting-keep-created-video-call-link` | `VideoCallLinkCreated` (Connectors) | yes | the link Google created is kept on the video call still asking for one, which is pushed again (ADR 0137) |
 | `prospecting-stop-keeping-exchanges` | `ProspectingStopped` (.internal) | yes | one `ExchangeLeftWithoutOrganization` per exchange |
 | `prospecting-erase-exchange` | `ExchangeLeftWithoutOrganization` (.internal) | yes | the exchange is erased |
+| `prospecting-forget-erased-campaign` | `CampaignErased` (Campaigns) | yes | one `ExchangeCampaignErased` per exchange logged for the campaign (ADR 0235) |
+| `prospecting-forget-campaign-of-exchange` | `ExchangeCampaignErased` (.internal) | yes | the exchange forgets the campaign and stays in its timelines (ADR 0235) |
 | `prospecting-discard-removed-logo` | `LogoRemoved` (.internal) | no | the file leaves the storage |
 | `prospecting-keep-imported-attachment` | `AttachmentImported` (.internal) | no | the upload of an imported e-mail's file is kept once its exchange is written. An upload already kept needs nothing (ADR 0182) |
 | `prospecting-discard-removed-attachment` | `AttachmentRemoved` (.internal) | no | the file leaves the storage |
@@ -222,7 +224,7 @@ Every command runs locally with `make console CMD="…"`. On an instance, it run
 | `app:reporting:rebuild` | Counts every account again in a new version, then activates it: about five minutes of waiting for the recordings in flight (ADR 0103, 0104, 0106, 0182). The demonstration's load counts its own figures without this wait (ADR 0209). |
 | `app:keys:rebuild` | Writes again the keys the tables derive from the aggregates, among them those listing the accounts and the exchanges that the rebuild reads. Run it before `app:reporting:rebuild` on an instance holding older items. |
 | `app:organizations:locate-again` | Geocodes again the address of the organizations located before their municipality was kept, each through its own command, so that their facts carry it (ADR 0142). Run it once on an instance, after `OrganizationFactsChanged.v3` is deployed, before `app:tags:rebuild`. Run again, it finds only the organizations whose address the geocoder no longer finds. |
-| `app:campaign:erase <id>` | Erases a campaign whatever its status, found by its identity across the accounts: cleaning up a test, or a person's request. The application never deletes a started campaign. |
+| `app:campaign:erase <account> <id>` | Erases an account's campaign whatever its status: cleaning up a test, or a person's request. The application never deletes a started campaign. Campaigns publishes the erasure, and the exchanges logged for the campaign forget it (ADR 0235). |
 | `app:tags:rebuild [--account=<id>]` | Records again the facts the contacts' tags derive from, as Prospecting and PersonalData provide them. Follows the worker's sequence, except that it also replaces a fact kept at the same revision. Uses no version and no wait (ADR 0141, 0184). Run it once Campaigns derives them on an instance, then whenever the check finds them out of date. |
 
 | Symptom | Fix |
