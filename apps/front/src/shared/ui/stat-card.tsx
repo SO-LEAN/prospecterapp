@@ -63,7 +63,7 @@ function Figure({ label, figure, detail, children }: FigureProps) {
   return (
     <CardContent className="flex gap-2 px-4">
       <div className="min-w-0 space-y-1">
-        <p className="truncate font-medium text-muted-foreground text-xs uppercase tracking-wide">{label}</p>
+        <p className="font-medium text-muted-foreground text-xs uppercase">{label}</p>
         <p className="flex items-baseline gap-2">
           <span className="font-semibold text-2xl tabular-nums tracking-tight">{figure}</span>
           <span className="truncate text-muted-foreground text-xs">{detail}</span>
