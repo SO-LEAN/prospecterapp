@@ -14,6 +14,7 @@ use Prospecter\Core\Connectors\Domain\Event\MailImportLost;
 use Prospecter\Core\Connectors\Domain\Event\MailImportStarted;
 use Prospecter\Core\Connectors\Domain\Event\MailImportStopped;
 use Prospecter\Core\Connectors\Domain\Event\MailWatchRenewed;
+use Prospecter\Core\Connectors\Domain\Event\Reconnected;
 use Prospecter\Core\Connectors\Domain\Model\AuthorizationRequest;
 use Prospecter\Core\Connectors\Domain\Model\CalendarEvent;
 use Prospecter\Core\Connectors\Domain\Model\Channel;
@@ -56,14 +57,14 @@ final class ConnectionTest extends TestCase
         $this->assertEquals([new Connected(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT))], $connection->releaseEvents());
     }
 
-    public function testAConnectionRenewedRecordsIt(): void
+    public function testAConnectionRenewedRecordsItsReconnection(): void
     {
         $connection = $this->establish();
         $connection->releaseEvents();
 
         $connection->renew(self::grant(), self::client(), new InMemoryProviderAccess(), new \DateTimeImmutable(self::AT));
 
-        $this->assertEquals([new Connected(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT))], $connection->releaseEvents());
+        $this->assertEquals([new Reconnected(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT))], $connection->releaseEvents());
     }
 
     public function testAConnectionStillGrantedRecordsNothing(): void
