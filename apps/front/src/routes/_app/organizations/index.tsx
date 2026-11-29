@@ -1,21 +1,15 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Building2, List, Map as MapIcon, Plus, Search, SearchX, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { ExchangeWith } from '@/features/exchanges/components/exchange-with-someone'
+import { GestureOnTheResult, type Started } from '@/app/gestures/gesture-on-the-result'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { OrganizationsMap } from '@/features/organizations/components/organizations-map'
-import { OrganizationsTable, type RowGesture } from '@/features/organizations/components/organizations-table'
-import {
-  contactsToNoteAToDoFor,
-  type OrganizationSummary,
-  organizationContactsQuery,
-  organizationSlicesQuery,
-} from '@/features/organizations/queries'
-import { ToDoForTheOrganization } from '@/features/to-dos/components/to-do-for-the-organization'
+import { OrganizationsTable } from '@/features/organizations/components/organizations-table'
+import { type OrganizationSummary, organizationSlicesQuery } from '@/features/organizations/queries'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -59,7 +53,7 @@ function Organizations() {
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
-  const [opened, setOpened] = useState<Opened | null>(null)
+  const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
 
@@ -146,7 +140,7 @@ function Organizations() {
                 onGesture={(gesture, organization) => {
                   startedFrom.current =
                     document.activeElement instanceof HTMLElement ? document.activeElement : null
-                  setOpened({ gesture, organization })
+                  setStarted({ gesture, chosen: chosenOf(organization) })
                 }}
               />
             </TabsContent>
@@ -163,50 +157,15 @@ function Organizations() {
         </div>
       </Tabs>
 
-      <GestureOnTheRow
-        opened={opened}
-        onClose={() => setOpened(null)}
+      <GestureOnTheResult
+        started={started}
+        onClose={() => setStarted(null)}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           startedFrom.current?.focus()
         }}
       />
     </div>
-  )
-}
-
-/** A gesture started on a row, with the row's organization. */
-type Opened = { gesture: RowGesture; organization: OrganizationSummary }
-
-type GestureProps = { opened: Opened | null; onClose: () => void; onCloseAutoFocus: (event: Event) => void }
-
-/** The dialog for a gesture started on a row: an exchange to note or to plan, or a to-do to note. */
-function GestureOnTheRow({ opened, onClose, onCloseAutoFocus }: GestureProps) {
-  const toDoFor = opened?.gesture === 'toDo' ? opened.organization : null
-  const contacts = useQuery({ ...organizationContactsQuery(toDoFor?.id ?? ''), enabled: toDoFor !== null })
-
-  return (
-    <>
-      <ExchangeWith
-        opened={
-          opened && opened.gesture !== 'toDo'
-            ? { gesture: opened.gesture, chosen: chosenOf(opened.organization) }
-            : null
-        }
-        onClose={onClose}
-        onCloseAutoFocus={onCloseAutoFocus}
-      />
-      <ToDoForTheOrganization
-        organization={toDoFor}
-        recipients={
-          toDoFor
-            ? { organization: toDoFor.name, contacts: contactsToNoteAToDoFor(contacts.data?.items ?? []) }
-            : undefined
-        }
-        onClose={onClose}
-        onCloseAutoFocus={onCloseAutoFocus}
-      />
-    </>
   )
 }
 

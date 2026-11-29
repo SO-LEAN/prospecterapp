@@ -3,6 +3,14 @@ import { useNavigate } from '@tanstack/react-router'
 import { Building2, type LucideIcon, SlidersHorizontal, UserPlus, UserRound } from 'lucide-react'
 import { type KeyboardEvent as KeyPressed, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  GestureOnTheResult,
+  NOTHING_OFFERED,
+  type Offered,
+  type ResultGesture,
+  type Started,
+  useGesturesOffered,
+} from '@/app/gestures/gesture-on-the-result'
 import type { Account } from '@/features/account/mutations'
 import { accountQuery } from '@/features/account/queries'
 import { type ContactInList, callerQuery, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
@@ -12,14 +20,6 @@ import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/shared/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog'
 import { Kbd } from '@/shared/ui/kbd'
-import {
-  GestureOnTheResult,
-  NOTHING_OFFERED,
-  type Offered,
-  type ResultGesture,
-  type Started,
-  useGesturesOffered,
-} from './gesture-on-the-result'
 import { MAIN_ENTRIES, reaches } from './navigation'
 
 type Entry = (typeof MAIN_ENTRIES)[number]
