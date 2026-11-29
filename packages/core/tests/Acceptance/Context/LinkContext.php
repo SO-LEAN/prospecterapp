@@ -12,6 +12,7 @@ use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\C
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetails;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Website;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -70,7 +71,7 @@ final class LinkContext implements Context
 
     private function anOrganizationOfMine(string $name): Organization
     {
-        $organization = Organization::prospectedBy($this->scenario->myGesture(), new OrganizationId($this->application->newIdentity()), new LegalIdentity($name), new ContactDetails());
+        $organization = Organization::prospectedBy($this->scenario->myGesture(), new OrganizationId($this->application->newIdentity()), new StartingPoint(new LegalIdentity($name), new ContactDetails()));
 
         return $this->scenario->save($name, $organization);
     }

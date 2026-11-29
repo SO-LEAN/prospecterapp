@@ -21,6 +21,7 @@ use Prospecter\Core\Prospecting\Application\Organization\Relocate\Relocate;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
@@ -82,8 +83,7 @@ final class GeographicTagsContext implements Context
         $this->scenario->save($name, Organization::prospectedBy(
             $this->scenario->aGestureIn($this->scenario->accountIdOf($owner)),
             new OrganizationId($this->application->newIdentity()),
-            new LegalIdentity($name),
-            new ContactDetails(),
+            new StartingPoint(new LegalIdentity($name), new ContactDetails()),
         ));
         $this->isLocatedIn($name, $place);
     }

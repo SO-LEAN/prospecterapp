@@ -10,6 +10,7 @@ use Behat\Step\Then;
 use Prospecter\Core\Accounts\Contract\Event\AccountOpened;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
@@ -45,7 +46,7 @@ final class AllOrNothingContext implements Context
         $this->prospectedByTheReaction = $id = new OrganizationId($this->application->newIdentity());
         $this->application->alsoReactWith(new FailingReaction(), new FailingReactionHandler(new \RuntimeException('The reaction failed'), function (ReactToTheOpening $command) use ($id, $name): void {
             $founder = new Gesture(new AccountId($command->accountId), new MemberId($command->founderId), $command->executedAt);
-            $this->application->organizations->save(Organization::prospectedBy($founder, $id, new LegalIdentity($name), new ContactDetails()));
+            $this->application->organizations->save(Organization::prospectedBy($founder, $id, new StartingPoint(new LegalIdentity($name), new ContactDetails())));
         }));
     }
 

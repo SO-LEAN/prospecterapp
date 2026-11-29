@@ -12,6 +12,7 @@ use Prospecter\Core\Accounts\Domain\Repository\AccountRepository;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
@@ -538,7 +539,7 @@ class OrganizationApiTest extends ApiTestCase
         $competitor = Account::open(new AccountId(self::newIdentity()), new LegalIdentity('Competitor'), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
         $accounts->save($competitor);
         $theirProspector = new Prospector(new MemberId(self::newIdentity()), $competitor->id());
-        $prospect = Organization::prospectedBy(new Gesture($theirProspector->accountId, $theirProspector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new LegalIdentity('Their prospect'), new ContactDetails());
+        $prospect = Organization::prospectedBy(new Gesture($theirProspector->accountId, $theirProspector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('Their prospect'), new ContactDetails()));
         $organizations->save($prospect);
 
         return $prospect->id()->value;

@@ -95,17 +95,46 @@ final class Organization implements ReleasesEvents
     }
 
     /**
-     * The prospector starts prospecting it by hand, or an AI does it for them.
+     * The prospector starts prospecting it by hand, or an AI does it for them. It starts with what they know about it and
+     * records one fact: a new organization has neither moved nor changed its details.
+     *
+     * @throws UnknownOrganization
      */
-    public static function prospectedBy(Gesture $gesture, OrganizationId $id, LegalIdentity $legalIdentity, ContactDetails $contactDetails): self
+    public static function prospectedBy(Gesture $gesture, OrganizationId $id, StartingPoint $start): self
     {
-        self::ensureItCanBeNamed($legalIdentity, $contactDetails);
+        self::ensureItCanBeNamed($start->legalIdentity, $start->contactDetails);
 
-        $organization = new self($id, $gesture->accountId, $gesture->by, $legalIdentity, $contactDetails, $gesture->at);
+        $organization = new self($id, $gesture->accountId, $gesture->by, $start->legalIdentity, $start->contactDetails, $gesture->at);
         $organization->origin = $gesture->origin;
-        $organization->recordThat(new ProspectingStarted($gesture->accountId, $gesture->by, $id, $gesture->at));
+        $organization->startWith($start);
+        $organization->recordThat(new ProspectingStarted($gesture->accountId, $gesture->by, $id, $organization->holdingId, $gesture->at));
 
         return $organization;
+    }
+
+    /**
+     * @throws UnknownOrganization
+     */
+    private function startWith(StartingPoint $start): void
+    {
+        $this->references = $start->web->references ?? ExternalReferences::none();
+        $this->website = $start->web?->website;
+        $this->address = self::known($start->address);
+        $this->locateAt($start->location);
+        $this->observations = $start->observations;
+        $this->startWithin($start->holding);
+    }
+
+    /**
+     * @throws UnknownOrganization
+     */
+    private function startWithin(?self $holding): void
+    {
+        if (null !== $holding) {
+            $this->ensureOfTheSameAccount($holding);
+        }
+
+        $this->holdingId = $holding?->id();
     }
 
     public function id(): OrganizationId
@@ -339,10 +368,18 @@ final class Organization implements ReleasesEvents
     public function relocateTo(?Address $address, ?Location $location, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OrganizationIntent::Relocate);
-        $this->address = null === $address || $address->isEmpty() ? null : $address;
+        $this->address = self::known($address);
         $this->locateAt($location);
         $this->modifiedAt = $at;
         $this->recordThat(new Relocated($this->accountId, $by, $this->id, $at));
+    }
+
+    /**
+     * An empty address is no address.
+     */
+    private static function known(?Address $address): ?Address
+    {
+        return null === $address || $address->isEmpty() ? null : $address;
     }
 
     /**
