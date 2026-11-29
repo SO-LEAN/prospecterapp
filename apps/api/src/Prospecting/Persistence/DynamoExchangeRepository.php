@@ -202,8 +202,30 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     {
         return array_values(array_filter($contacts, fn (ContactId $contact): bool => array_any(
             $this->prospectingTable->query(ExchangeKeys::timeline($accountId->value, $contact->value), Table::BY_GSI1),
-            static fn (array $item): bool => is_array($item['exchange']) && $campaign->value === ($item['exchange']['campaignId'] ?? null),
+            static fn (array $item): bool => self::namesTheCampaign($item, $campaign),
         )));
+    }
+
+    /**
+     * Reads the account's exchanges (GSI2), then restores those whose documents name the campaign. Only the operations
+     * need it, once per erased campaign.
+     */
+    public function ofCampaign(AccountId $accountId, CampaignId $campaign): array
+    {
+        return $this->exchangesOf(array_values(array_filter(
+            $this->prospectingTable->query(ExchangeKeys::ofAccount($accountId->value), Table::BY_GSI2),
+            static fn (array $item): bool => self::namesTheCampaign($item, $campaign),
+        )));
+    }
+
+    /**
+     * Whether an exchange's item, read without restoring the exchange, names the campaign.
+     *
+     * @param array<string, mixed> $item
+     */
+    private static function namesTheCampaign(array $item, CampaignId $campaign): bool
+    {
+        return is_array($item['exchange']) && $campaign->value === ($item['exchange']['campaignId'] ?? null);
     }
 
     /**
