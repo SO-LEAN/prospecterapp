@@ -24,9 +24,9 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\Prospecting\Contract\Event as Published;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
-use Prospecter\Core\Prospecting\Domain\Event\ContactLeftUnattached;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeErased;
 use Prospecter\Core\Prospecting\Domain\Event\ProspectingStarted;
+use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
@@ -249,7 +249,7 @@ class EventCodecTest extends TestCase
             'accountId' => self::ACCOUNT, 'memberId' => self::MEMBER, 'personId' => self::PERSON, 'occurredAt' => self::MOMENT_OF_THE_BUS,
         ]);
 
-        $this->assertEquals(new Published\ContactLeftUnattached(self::ACCOUNT, self::MEMBER, self::PERSON, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+        $this->assertEquals(new Published\UnattachedContactErased(self::ACCOUNT, self::MEMBER, self::PERSON, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
     public function testTheErasureOfAContactLeftUnattachedRecordedUnderItsFormerNameIsStillRead(): void
@@ -258,7 +258,7 @@ class EventCodecTest extends TestCase
             'accountId' => self::ACCOUNT, 'by' => self::MEMBER, 'contact' => self::PERSON, 'occurredAt' => self::MOMENT_OF_THE_BUS,
         ]);
 
-        $this->assertEquals(new ContactLeftUnattached(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ContactId(self::PERSON), new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+        $this->assertEquals(new UnattachedContactErased(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ContactId(self::PERSON), new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
     public function testADomainEventAndAnIntegrationEventOfTheSameNameAreToldApartByTheirSource(): void

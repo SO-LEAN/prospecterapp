@@ -7,7 +7,7 @@ namespace Tests\Core\Application\PersonalData;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
 use Prospecter\Core\PersonalData\Application\Policy\ForgetContactLeftUnattachedPolicy;
-use Prospecter\Core\Prospecting\Contract\Event\ContactLeftUnattached;
+use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
 
 class ForgetContactLeftUnattachedPolicyTest extends TestCase
 {
@@ -18,7 +18,7 @@ class ForgetContactLeftUnattachedPolicyTest extends TestCase
 
     public function testAContactNobodyAttachedIsForgottenByTheirHolder(): void
     {
-        $left = new ContactLeftUnattached(self::ACCOUNT, self::HOLDER, self::CONTACT, new \DateTimeImmutable(self::AT));
+        $left = new UnattachedContactErased(self::ACCOUNT, self::HOLDER, self::CONTACT, new \DateTimeImmutable(self::AT));
 
         $this->assertEquals(new ForgetContactLeftUnattached(self::HOLDER, self::CONTACT, new \DateTimeImmutable(self::AT)), new ForgetContactLeftUnattachedPolicy()($left));
     }

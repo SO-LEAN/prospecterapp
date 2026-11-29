@@ -108,7 +108,7 @@ final readonly class DomainEventTypes extends EventTypes
             'AttachmentImported.v1' => Prospecting\AttachmentImported::class,
             'AttachmentRemoved.v1' => Prospecting\AttachmentRemoved::class,
             'ContactAdded.v1' => Prospecting\ContactAdded::class,
-            'ContactLeftUnattached.v1' => Prospecting\ContactLeftUnattached::class,
+            'UnattachedContactErased.v1' => Prospecting\UnattachedContactErased::class,
             'ContactToAttachAttached.v1' => Prospecting\ContactToAttachAttached::class,
             'ContactToAttachHandedOver.v1' => Prospecting\ContactToAttachHandedOver::class,
             'ContactToAttachMet.v1' => Prospecting\ContactToAttachMet::class,
@@ -168,6 +168,7 @@ final readonly class DomainEventTypes extends EventTypes
             'ExchangeErased.v1' => Prospecting\ExchangeErased::class,
             'ExchangeErased.v2' => Prospecting\ExchangeErased::class,
             'ProspectingStarted.v1' => Prospecting\ProspectingStarted::class,
+            'ContactLeftUnattached.v1' => Prospecting\UnattachedContactErased::class,
         ],
     ];
 }

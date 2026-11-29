@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\PersonalData\Application\Policy;
 
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
-use Prospecter\Core\Prospecting\Contract\Event\ContactLeftUnattached;
+use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\Policy;
  */
 final readonly class ForgetContactLeftUnattachedPolicy implements Policy
 {
-    public function __invoke(ContactLeftUnattached $event): ForgetContactLeftUnattached
+    public function __invoke(UnattachedContactErased $event): ForgetContactLeftUnattached
     {
         return new ForgetContactLeftUnattached($event->memberId, $event->personId, $event->occurredAt);
     }

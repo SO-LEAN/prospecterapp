@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
-use Prospecter\Core\Prospecting\Domain\Event\ContactLeftUnattached;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
+use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\Prospecting\Domain\Rule\UnattachedErasure;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
@@ -114,6 +114,6 @@ final class ContactToAttach implements ReleasesEvents
         }
 
         $this->modifiedAt = $at;
-        $this->recordThat(new ContactLeftUnattached($this->accountId, $this->holder, $this->id, $at));
+        $this->recordThat(new UnattachedContactErased($this->accountId, $this->holder, $this->id, $at));
     }
 }

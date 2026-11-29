@@ -1366,23 +1366,6 @@
             "identifiesTheActor": false
         },
         {
-            "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
-            "slug": "published:ContactLeftUnattached",
-            "type": "event",
-            "label": "Contact left unattached",
-            "feature": null,
-            "name": "ContactLeftUnattached",
-            "class": "Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
-            "context": "Prospecting",
-            "module": null,
-            "detail": "Published to the other contexts",
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
             "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
             "slug": "published:ContactsLeftWithoutOrganization",
             "type": "event",
@@ -1424,6 +1407,23 @@
             "feature": null,
             "name": "OrganizationFactsChanged",
             "class": "Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
+            "context": "Prospecting",
+            "module": null,
+            "detail": "Published to the other contexts",
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\UnattachedContactErased",
+            "slug": "published:UnattachedContactErased",
+            "type": "event",
+            "label": "Unattached contact erased",
+            "feature": null,
+            "name": "UnattachedContactErased",
+            "class": "Prospecter\\Core\\Prospecting\\Contract\\Event\\UnattachedContactErased",
             "context": "Prospecting",
             "module": null,
             "detail": "Published to the other contexts",
@@ -5127,7 +5127,7 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
-            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
+            "to": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\UnattachedContactErased",
             "via": "eraseLeftUnattached",
             "certain": true,
             "when": null,
@@ -6458,24 +6458,6 @@
             "heard": []
         },
         {
-            "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
-            "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftUnattachedPolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
-            "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
-            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
-            "via": null,
-            "certain": true,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
             "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactsLeftWithoutOrganizationPolicy",
             "via": null,
@@ -6550,6 +6532,24 @@
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
             "to": "policy:Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\UnattachedContactErased",
+            "to": "policy:Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftUnattachedPolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\UnattachedContactErased",
+            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
             "via": null,
             "certain": true,
             "when": null,
@@ -6823,7 +6823,7 @@
             "when": null,
             "arm": null,
             "heard": [
-                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached"
+                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\UnattachedContactErased"
             ]
         },
         {

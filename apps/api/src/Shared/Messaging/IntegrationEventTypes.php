@@ -39,7 +39,7 @@ final readonly class IntegrationEventTypes extends EventTypes
         ],
         'prospecter.prospecting' => [
             'ContactsLeftWithoutOrganization.v1' => Prospecting\ContactsLeftWithoutOrganization::class,
-            'ContactLeftUnattached.v1' => Prospecting\ContactLeftUnattached::class,
+            'UnattachedContactErased.v1' => Prospecting\UnattachedContactErased::class,
             'OrganizationFactsChanged.v3' => Prospecting\OrganizationFactsChanged::class,
             'ExchangeFactsChanged.v4' => Prospecting\ExchangeFactsChanged::class,
         ],
@@ -59,6 +59,7 @@ final readonly class IntegrationEventTypes extends EventTypes
             'ExchangeFactsChanged.v1' => Prospecting\ExchangeFactsChanged::class,
             'ExchangeFactsChanged.v2' => Prospecting\ExchangeFactsChanged::class,
             'ExchangeFactsChanged.v3' => Prospecting\ExchangeFactsChanged::class,
+            'ContactLeftUnattached.v1' => Prospecting\UnattachedContactErased::class,
         ],
     ];
 }

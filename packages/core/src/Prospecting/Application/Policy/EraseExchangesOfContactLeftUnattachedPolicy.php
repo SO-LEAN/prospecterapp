@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Policy;
 
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattached;
-use Prospecter\Core\Prospecting\Domain\Event\ContactLeftUnattached;
+use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\Policy;
  */
 final readonly class EraseExchangesOfContactLeftUnattachedPolicy implements Policy
 {
-    public function __invoke(ContactLeftUnattached $event): EraseExchangesOfContactLeftUnattached
+    public function __invoke(UnattachedContactErased $event): EraseExchangesOfContactLeftUnattached
     {
         return new EraseExchangesOfContactLeftUnattached(
             accountId: $event->accountId->value,
