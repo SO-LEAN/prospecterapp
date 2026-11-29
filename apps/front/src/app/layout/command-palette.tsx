@@ -393,17 +393,18 @@ function keyShortcutsOf(offered: Offered) {
   return shortcuts.length > 0 ? shortcuts.join(' ') : undefined
 }
 
-/** What was found: its name, then each detail it has, after a middle dot. */
+/** What was found: its name, then each detail it has, after a middle dot. Its tooltip shows what the line cuts off. */
 function Found({ name, details }: { name: string; details: (string | null | undefined)[] }) {
+  const dotted = details
+    .filter(Boolean)
+    .map((detail) => ` · ${detail}`)
+    .join('')
+  const whole = name + dotted
+
   return (
-    <span className="min-w-0 truncate">
+    <span className="min-w-0 truncate" title={whole}>
       <span className="font-semibold">{name}</span>
-      <span className="text-muted-foreground">
-        {details
-          .filter(Boolean)
-          .map((detail) => ` · ${detail}`)
-          .join('')}
-      </span>
+      <span className="text-muted-foreground">{dotted}</span>
     </span>
   )
 }
