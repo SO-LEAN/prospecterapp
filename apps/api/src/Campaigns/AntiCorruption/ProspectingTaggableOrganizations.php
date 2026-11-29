@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Anticorruption layer (ADR 0045, 0089). Campaigns tags the organizations that Prospecting says an account prospects.
- * It asks about a set of one.
+ * It asks about the whole set in one call.
  */
 final readonly class ProspectingTaggableOrganizations implements TaggableOrganizations
 {
@@ -21,11 +21,14 @@ final readonly class ProspectingTaggableOrganizations implements TaggableOrganiz
     {
     }
 
-    public function isProspectedBy(OrganizationId $organization, AccountId $accountId): bool
+    /**
+     * @param list<OrganizationId> $organizations
+     */
+    public function prospectedAmong(array $organizations, AccountId $accountId): array
     {
         $kept = new KeptProspected();
-        ($this->whichAreProspectedService)(new WhichAreProspected([$organization->value], $accountId->value), $kept);
+        ($this->whichAreProspectedService)(new WhichAreProspected(array_map(static fn (OrganizationId $organization): string => $organization->value, $organizations), $accountId->value), $kept);
 
-        return in_array($organization->value, $kept->organizationIds, true);
+        return array_values(array_filter($organizations, static fn (OrganizationId $organization): bool => in_array($organization->value, $kept->organizationIds, true)));
     }
 }
