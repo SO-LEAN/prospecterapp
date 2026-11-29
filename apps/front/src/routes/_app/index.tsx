@@ -72,8 +72,8 @@ function Today() {
         </Suspense>
       </DashboardFigures>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3">
           <Suspense>
             <ExchangesToProcessCard
               toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
@@ -83,9 +83,11 @@ function Today() {
             />
           </Suspense>
         </div>
-        <Suspense fallback={<DayAgendaSkeleton />}>
-          <DayAgenda />
-        </Suspense>
+        <div className="lg:col-span-2">
+          <Suspense fallback={<DayAgendaSkeleton />}>
+            <DayAgenda />
+          </Suspense>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
