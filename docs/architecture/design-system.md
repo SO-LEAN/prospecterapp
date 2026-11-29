@@ -95,7 +95,7 @@ The shadows have three levels, tinted with the ink and never black (`--shadow-in
 - `shared/ui/map/geo-map.tsx`: a lazy MapLibre map with avatar markers, fitted to show all of them.
 - `shared/ui/unlocated-badge.tsx`: "Non géolocalisée" next to an address that the geocoder could not place. It uses the `warning` token on the stroke and the icon, and `foreground` on the text for contrast. `ExplainedUnlocatedBadge` explains why on hover, focus or press. `UnlocatedBadge` stands alone inside a link (a list card).
 - `shared/ui/page-header.tsx`, `page-skeleton.tsx`.
-- `shared/ui/kbd.tsx`: `Kbd`, a shortcut's key shown in a button (« Noter un échange L »). Screen readers skip it, and the button names its shortcut with `aria-keyshortcuts`.
+- `shared/ui/kbd.tsx`: `Kbd`, a shortcut's key shown in a button (« Noter un échange L »). Screen readers skip it, and the button names its shortcut with `aria-keyshortcuts`. `KbdOf` shows a gesture's key only where the gesture has one, and nothing otherwise.
 - `shared/ui/undo-toast.ts`: `useUndoToast`, the message at the bottom of the screen that tells a gesture's outcome, with « Annuler » for 6 seconds when the gesture can be undone. Escape and the cross close a toast without undoing anything (`Toaster`).
 - `shared/ui/icons-provider.tsx`: `IconsProvider`, at the app's root, draws every lucide icon with a 1.75 px stroke.
 - `app/layout/`: the app shell, as the audit draws it:
