@@ -316,6 +316,9 @@ export const fr = {
       observations: 'Ajouter une observation',
       address: 'Ajouter une adresse',
       jobTitle: 'Ajouter une fonction',
+      civility: 'Choisir la civilité',
+      firstName: 'Ajouter le prénom',
+      lastName: 'Ajouter le nom',
     },
   },
   organizations: {

@@ -52,6 +52,27 @@ describe('the name of a contact', () => {
     expect(screen.getByText('Civilité').nextSibling).toHaveTextContent('Monsieur')
   })
 
+  it('invites the member to choose a civility not noted yet, and the invitation opens the name', async () => {
+    const user = renderTheSection(camille(theRightToChangeIt))
+
+    await user.click(screen.getByRole('button', { name: 'Choisir la civilité' }))
+
+    expect(screen.getByRole('combobox', { name: /^Civilité/ })).toBeInTheDocument()
+  })
+
+  it('shows only a dash for a civility it cannot note, even while the name can change', () => {
+    renderTheSection(camille({ rename: theRightToChangeIt.rename }))
+
+    expect(screen.queryByRole('button', { name: 'Choisir la civilité' })).not.toBeInTheDocument()
+    expect(screen.getByText('Civilité').nextSibling).toHaveTextContent('—')
+  })
+
+  it('invites the member to add a first name not given yet', () => {
+    renderTheSection({ ...camille(theRightToChangeIt), name: { firstName: null, lastName: 'Martin' } })
+
+    expect(screen.getByRole('button', { name: 'Ajouter le prénom' })).toBeInTheDocument()
+  })
+
   it('notes the civility with the name, never required', async () => {
     const sent: Array<{ url: string; body: unknown }> = []
     theApi.mockImplementation(async (input) => {
