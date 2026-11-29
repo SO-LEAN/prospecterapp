@@ -54,6 +54,7 @@ final class Vocabulary
         'StopProspecting' => 'arrêter de prospecter',
         'SearchByText' => 'chercher par texte',
         'Collect' => 'enregistrer un contact',
+        'RecognizeCaller' => 'reconnaître un appelant',
         'ConsultTimeline' => 'consulter la timeline',
         'NoteExchange' => 'noter un échange',
         'PlanExchange' => 'planifier un échange',
