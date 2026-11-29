@@ -36,14 +36,26 @@ export function shortcutOf(event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey
 
 /** Listens once and calls the latest `onShortcut`. */
 export function useCalendarShortcuts(onShortcut: (shortcut: Shortcut) => void) {
-  const onShortcutNow = useEffectEvent(onShortcut)
+  useKeysReadBy(shortcutOf, onShortcut)
+}
+
+/**
+ * Listens once on the window and reads each key pressed with `read`. It takes each key that `read` reads, and calls the
+ * latest `onKey` with it. It ignores a key that `read` does not read, and a key that another listener already handled.
+ */
+export function useKeysReadBy<Key>(
+  read: (event: KeyboardEvent) => Key | undefined,
+  onKey: (key: Key) => void,
+) {
+  const readNow = useEffectEvent(read)
+  const onKeyNow = useEffectEvent(onKey)
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
-      const shortcut = shortcutOf(event)
-      if (!shortcut || event.defaultPrevented) return
+      const key = readNow(event)
+      if (key === undefined || event.defaultPrevented) return
       event.preventDefault()
-      onShortcutNow(shortcut)
+      onKeyNow(key)
     }
     window.addEventListener('keydown', listener)
     return () => window.removeEventListener('keydown', listener)
