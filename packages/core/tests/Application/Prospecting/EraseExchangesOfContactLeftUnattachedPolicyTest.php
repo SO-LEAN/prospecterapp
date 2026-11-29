@@ -7,7 +7,7 @@ namespace Tests\Core\Application\Prospecting;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Policy\EraseExchangesOfContactLeftUnattachedPolicy;
-use Prospecter\Core\Prospecting\Domain\Event\ContactLeftUnattached;
+use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -21,7 +21,7 @@ class EraseExchangesOfContactLeftUnattachedPolicyTest extends TestCase
 
     public function testTheExchangesOfAContactLeftUnattachedAreErased(): void
     {
-        $event = new ContactLeftUnattached(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ContactId(self::CONTACT), new \DateTimeImmutable(self::AT));
+        $event = new UnattachedContactErased(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ContactId(self::CONTACT), new \DateTimeImmutable(self::AT));
 
         $this->assertEquals(new EraseExchangesOfContactLeftUnattached(
             accountId: self::ACCOUNT,

@@ -18,7 +18,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
-use Prospecter\Core\Prospecting\Contract\Event\ContactLeftUnattached;
+use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
@@ -147,7 +147,7 @@ final class ContactToAttachContext implements Context
     #[Then('l\'effacement de :name est publié aux autres contextes')]
     public function itsErasureIsPublished(string $name): void
     {
-        $published = array_map(self::factsOf(...), $this->application->events->published(ContactLeftUnattached::class));
+        $published = array_map(self::factsOf(...), $this->application->events->published(UnattachedContactErased::class));
 
         Expect::same([[$this->accountOfMine()->value, $this->application->signedIn(), $this->scenario->personIdOf($name), self::instant($this->application->now())]], $published);
     }
@@ -179,7 +179,7 @@ final class ContactToAttachContext implements Context
     /**
      * @return list<string>
      */
-    private static function factsOf(ContactLeftUnattached $erased): array
+    private static function factsOf(UnattachedContactErased $erased): array
     {
         return [$erased->accountId, $erased->memberId, $erased->personId, self::instant($erased->occurredAt)];
     }

@@ -287,14 +287,14 @@
   "personal-data-forget-contact-left-unattached": {
     "context": "personal-data",
     "sources": ["prospecter.prospecting"],
-    "events": ["ContactLeftUnattached.v1"],
+    "events": ["UnattachedContactErased.v1", "ContactLeftUnattached.v1"],
     "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftUnattachedPolicy",
     "inbox": true
   },
   "prospecting-erase-exchanges-of-contact-left-unattached": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
-    "events": ["ContactLeftUnattached.v1"],
+    "events": ["UnattachedContactErased.v1", "ContactLeftUnattached.v1"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
     "inbox": true
   },

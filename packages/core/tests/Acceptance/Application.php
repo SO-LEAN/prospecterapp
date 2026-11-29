@@ -306,8 +306,8 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposedOrganization;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttachHandler;
-use Prospecter\Core\Prospecting\Application\Contact\PublishContactLeftUnattached\PublishContactLeftUnattachedHandler;
 use Prospecter\Core\Prospecting\Application\Contact\PublishContactsLeftWithoutOrganization\PublishContactsLeftWithoutOrganizationHandler;
+use Prospecter\Core\Prospecting\Application\Contact\PublishUnattachedContactErased\PublishUnattachedContactErasedHandler;
 use Prospecter\Core\Prospecting\Application\Contact\PushBackErasureOfContactToAttach\PushBackErasureOfContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsHandler;
@@ -1918,7 +1918,7 @@ final class Application
             new PublishContactCollectedHandler($this->events),
             new PublishContactForgottenHandler($this->events),
             new PublishContactsLeftWithoutOrganizationHandler($this->events),
-            new PublishContactLeftUnattachedHandler($this->events),
+            new PublishUnattachedContactErasedHandler($this->events),
             new PublishVideoCallLinkCreatedHandler($this->events),
             new PublishSlotBookedHandler($this->events),
             new PublishBookerIdentifiedHandler($this->events),

@@ -6,11 +6,11 @@ namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Prospecting\Domain\Event\ContactLeftUnattached;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachAttached;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachHandedOver;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMet;
 use Prospecter\Core\Prospecting\Domain\Event\ContactToAttachMetAgain;
+use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -96,7 +96,7 @@ final class ContactToAttachTest extends TestCase
 
         $toAttach->eraseLeftUnattached($at);
 
-        $this->assertEquals([new ContactLeftUnattached(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ContactId(self::ADA), $at)], $toAttach->releaseEvents());
+        $this->assertEquals([new UnattachedContactErased(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ContactId(self::ADA), $at)], $toAttach->releaseEvents());
     }
 
     public function testItIsNotErasedBeforeItsDay(): void
