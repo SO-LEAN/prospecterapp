@@ -14,6 +14,7 @@ import {
   formatTimeLeft,
   formatUpcoming,
   formatWeekday,
+  formatWeekdayName,
   formatWeekTitle,
   initials,
   telUrl,
@@ -73,6 +74,12 @@ describe('formatMonthTitle', () => {
 describe('formatWeekday', () => {
   it('writes the short weekday heading a column of days', () => {
     expect(formatWeekday(new Date('2026-11-17T00:00'))).toBe('mar.')
+  })
+})
+
+describe('formatWeekdayName', () => {
+  it('writes the whole weekday, as a sentence says it', () => {
+    expect(formatWeekdayName(new Date('2026-11-29T09:00'))).toBe('dimanche')
   })
 })
 
