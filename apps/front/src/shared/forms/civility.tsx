@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { Controller, type FieldValues } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -14,6 +15,7 @@ export const UNKNOWN_CIVILITY: Civility = 'x'
 export const civilitySchema = z.enum(CIVILITIES)
 
 type SelectProps = {
+  ref?: Ref<HTMLButtonElement>
   id?: string
   value: Civility
   onChange: (civility: Civility) => void
@@ -21,12 +23,12 @@ type SelectProps = {
   'aria-describedby'?: string
 }
 
-function CivilitySelect({ value, onChange, ...trigger }: SelectProps) {
+function CivilitySelect({ ref, value, onChange, ...trigger }: SelectProps) {
   const { t } = useTranslation()
 
   return (
     <Select value={value} onValueChange={(next) => onChange(civilitySchema.parse(next))}>
-      <SelectTrigger className="w-full" {...trigger}>
+      <SelectTrigger ref={ref} className="w-full" {...trigger}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -55,7 +57,7 @@ export function CivilityField<Values extends FieldValues>({
     <Controller
       control={form.control}
       name={name}
-      render={({ field: { value, onChange } }) => (
+      render={({ field: { value, onChange, ref } }) => (
         <FormField
           form={form}
           name={name}
@@ -63,7 +65,7 @@ export function CivilityField<Values extends FieldValues>({
           optional={t('common.optional')}
           {...field}
         >
-          <CivilitySelect value={value} onChange={onChange} />
+          <CivilitySelect ref={ref} value={value} onChange={onChange} />
         </FormField>
       )}
     />
