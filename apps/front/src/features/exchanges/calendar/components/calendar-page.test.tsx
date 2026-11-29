@@ -89,6 +89,8 @@ function theScrolls() {
 
 /** What a pill of the week too narrow to read hides, so that its hour and its name can be read. */
 const HIDDEN_WHEN_NARROW = '@max-[7rem]:hidden'
+/** Its padding and its gaps tighten too, so that « 13h58 Ada… » fits in a readable lane. */
+const TIGHT_WHEN_NARROW = ['@max-[7rem]:px-1', '@max-[7rem]:gap-0.5']
 
 /** A pill of the month too narrow to read goes onto two lines, its name on the second. */
 const WRAPPED_WHEN_NARROW = '@max-[7rem]:flex-wrap'
@@ -779,6 +781,7 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 15, 13, 58), {}, 'Ada QA')])
 
     const pill = thePillOf(screen.getByRole('button', { name: /13h58, Visio avec Ada QA/ }))
+    expect(pill).toHaveClass(...TIGHT_WHEN_NARROW)
     expect(pill?.querySelector('svg.lucide-video')).toHaveClass(HIDDEN_WHEN_NARROW)
     expect(within(pill as HTMLElement).getByRole('img', { name: 'À venir' })).toHaveClass(HIDDEN_WHEN_NARROW)
     expect(within(pill as HTMLElement).getByText('13h58')).not.toHaveClass(HIDDEN_WHEN_NARROW)
@@ -793,6 +796,14 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(within(pill).getByText('Ada QA')).toHaveClass(ON_ITS_OWN_LINE_WHEN_NARROW)
     expect(pill.querySelector('svg.lucide-video')).not.toHaveClass(HIDDEN_WHEN_NARROW)
     expect(within(pill).getByRole('img', { name: 'À venir' })).not.toHaveClass(HIDDEN_WHEN_NARROW)
+  })
+
+  it('gives a weekend day alone in the day view the whole width', async () => {
+    await showTheCalendar('day', parseDay('2026-11-15'))
+
+    const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
+    expect(sunday).toHaveClass('bg-day-weekend', WORKING_DAY_COLUMN)
+    expect(sunday).not.toHaveClass(NARROW_WEEKEND_COLUMN)
   })
 
   it('lists a crowded moment of the day without leading to the day it already shows', async () => {

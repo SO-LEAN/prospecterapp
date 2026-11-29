@@ -23,8 +23,8 @@ const MINUTES_IN_AN_HOUR = 60
 /** The grid opens on the working day. The other hours are a scroll away. */
 const FIRST_HOUR_SHOWN = 8
 
-/** A weekend day's column is narrower than a working day's. Alone in the day view, it still takes the whole width. */
-const columnOf = ({ weekend }: DayContext) => (weekend ? 'flex-[0.6]' : 'flex-1')
+/** A weekend day's column is narrower than a working day's. Alone in the day view, it takes the whole width. */
+const columnOf = ({ weekend }: DayContext, days: number) => (weekend && days > 1 ? 'flex-[0.6]' : 'flex-1')
 
 /**
  * Where something is in the grid is data, not a style. It goes to the grid's classes as custom properties, in hours
@@ -72,7 +72,10 @@ export function TimeGridView({
 }: Props) {
   const { t } = useTranslation()
   const describe = useDescribeDay()
-  const days = daysOf(period).map((day) => ({ day, context: contextOf(day, holidays) }))
+  const days = daysOf(period).map((day, _, all) => {
+    const context = contextOf(day, holidays)
+    return { day, context, column: columnOf(context, all.length) }
+  })
   const gestures = useGestures({ items, onMove, onChooseSlot })
   const exchangesOf = byDay(gestures.shown)
   const toDosOf = toDosByDay(toDos)
@@ -87,12 +90,12 @@ export function TimeGridView({
     <div className="overflow-hidden rounded-xl border bg-card [--hour:3rem]">
       <div className="flex border-b bg-muted/40">
         <div className="w-12 shrink-0" aria-hidden />
-        {days.map(({ day, context }) => (
+        {days.map(({ day, context, column }) => (
           <div
             key={dayOf(day)}
             className={cn(
               'flex min-w-0 flex-col items-center border-l px-1 py-1.5',
-              columnOf(context),
+              column,
               backgroundOf(context),
             )}
           >
@@ -117,12 +120,12 @@ export function TimeGridView({
         <div className="w-12 shrink-0 py-1 pr-1 text-right text-[11px] text-muted-foreground">
           {t('calendar.allDay')}
         </div>
-        {days.map(({ day, context }) => (
+        {days.map(({ day, column }) => (
           <ul
             key={dayOf(day)}
             aria-label={t('calendar.allDayOf', { day: formatFullDay(day) })}
             {...dropOn(dayOf(day))}
-            className={cn('min-h-7 min-w-0 space-y-0.5 border-l p-0.5', columnOf(context))}
+            className={cn('min-h-7 min-w-0 space-y-0.5 border-l p-0.5', column)}
           >
             {(toDosOf.get(dayOf(day)) ?? [])
               .filter((toDo) => !toDo.dueAt)
@@ -146,11 +149,12 @@ export function TimeGridView({
               </li>
             ))}
           </ol>
-          {days.map(({ day, context }) => (
+          {days.map(({ day, context, column }) => (
             <DayHours
               key={dayOf(day)}
               day={day}
               context={context}
+              column={column}
               items={exchangesOf.get(dayOf(day)) ?? []}
               toDos={toDosOf.get(dayOf(day)) ?? []}
               late={late}
@@ -171,6 +175,8 @@ export function TimeGridView({
 type DayHoursProps = Pick<Props, 'late' | 'dropOn' | 'now' | 'onOpenDay' | 'onOpen'> & {
   day: Date
   context: DayContext
+  /** Its column's share of the width. */
+  column: string
   items: CalendarExchange[]
   toDos: CalendarToDo[]
   gestures: ReturnType<typeof useGestures>
@@ -186,6 +192,7 @@ type DayHoursProps = Pick<Props, 'late' | 'dropOn' | 'now' | 'onOpenDay' | 'onOp
 function DayHours({
   day,
   context,
+  column,
   items,
   toDos,
   late,
@@ -211,7 +218,7 @@ function DayHours({
       {...dropOn(dayOf(day))}
       className={cn(
         'relative min-w-0 border-l bg-[repeating-linear-gradient(to_bottom,transparent_0_calc(var(--hour)-1px),var(--color-border)_calc(var(--hour)-1px)_var(--hour))]',
-        columnOf(context),
+        column,
         backgroundOf(context),
         planning && 'cursor-cell',
       )}

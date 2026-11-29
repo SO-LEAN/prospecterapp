@@ -28,7 +28,7 @@ type Props = Omit<ComponentProps<'button'>, 'children'> & {
 type WhenNarrow = 'dropTheMarks' | 'wrapTheName'
 
 const WHEN_NARROW: Record<WhenNarrow, { pill?: string; marks?: string; name?: string }> = {
-  dropTheMarks: { marks: '@max-[7rem]:hidden' },
+  dropTheMarks: { pill: '@max-[7rem]:gap-0.5 @max-[7rem]:px-1', marks: '@max-[7rem]:hidden' },
   wrapTheName: { pill: '@max-[7rem]:flex-wrap', name: '@max-[7rem]:basis-full' },
 }
 
