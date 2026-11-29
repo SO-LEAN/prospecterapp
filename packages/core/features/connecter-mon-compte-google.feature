@@ -77,6 +77,16 @@ Fonctionnalité: Connecter mon compte Google
     Et mes connexions sont vérifiées
     Alors ma connexion Google est "connectée", au compte "michel@exemple.fr"
 
+  Scénario: Une reconnexion publie son propre événement
+    Soit nous sommes le 14/11/2026 à 10h00
+    Et mon compte Google "michel@exemple.fr" est connecté
+    Et Google refuse mon jeton
+    Quand je connecte mon compte Google "michel@exemple.fr" et que Google accorde l'accès
+    Alors les événements publiés comprennent :
+      | événement   | compte    | membre | moment             |
+      | Reconnected | SOLEAN IT | moi    | 14/11/2026 à 10h00 |
+    Et l'événement « Connected » n'est publié qu'une fois
+
   Scénario: Je déconnecte mon compte Google
     Soit mon compte Google est connecté
     Quand je le déconnecte
