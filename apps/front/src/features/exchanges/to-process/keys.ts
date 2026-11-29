@@ -1,5 +1,4 @@
-import { useEffect, useEffectEvent } from 'react'
-import { inADialog, isTyping } from '../calendar/shortcuts'
+import { inADialog, isTyping, useKeysReadBy } from '../calendar/shortcuts'
 
 export type QueueKey = { kind: 'move'; step: 1 | -1 } | { kind: 'gesture'; key: GestureKey }
 
@@ -17,9 +16,9 @@ export type GestureKey = (typeof GESTURE_KEYS)[number]
 const isAGestureKey = (key: string): key is GestureKey => (GESTURE_KEYS as readonly string[]).includes(key)
 
 /**
- * Reads the key pressed as a move or a gesture on « À traiter », whatever its case. No key while the member types, with
- * a modifier, or in a dialog or a panel open over the page, because those keys belong to the field, the browser or the
- * dialog.
+ * Reads the key pressed as a move or a gesture on « À traiter », whatever its case. It reads no key while the member
+ * types or holds a modifier, or in a dialog or a panel open over the page. Those keys belong to the field, the browser
+ * or the dialog.
  */
 export function queueKeyOf(
   event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey' | 'ctrlKey' | 'metaKey'>,
@@ -35,16 +34,5 @@ export function queueKeyOf(
 
 /** Listens once and calls the latest `onKey`, on a key that no one else handled. */
 export function useQueueKeys(onKey: (key: QueueKey) => void) {
-  const onKeyNow = useEffectEvent(onKey)
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      const key = queueKeyOf(event)
-      if (!key || event.defaultPrevented) return
-      event.preventDefault()
-      onKeyNow(key)
-    }
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
+  useKeysReadBy(queueKeyOf, onKey)
 }
