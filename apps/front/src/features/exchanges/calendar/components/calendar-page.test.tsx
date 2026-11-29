@@ -647,6 +647,7 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
 
     const saturday = screen.getByRole('listitem', { name: 'samedi 21 novembre 2026, week-end' })
     expect(saturday.parentElement).toHaveClass(NARROW_WEEKEND_COLUMNS)
+    expect(saturday.parentElement?.previousElementSibling).toHaveClass(NARROW_WEEKEND_COLUMNS)
     expect(within(saturday).getByRole('button', { name: /10h00, Visio avec Ada Lovelace/ })).toBeVisible()
   })
 
@@ -692,7 +693,9 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
 
     const name = 'mercredi 11 novembre 2026, férié, Armistice 1918'
     expect(screen.getByRole('list', { name })).toHaveClass('bg-day-holiday-soft')
-    expect(screen.getByRole('button', { name }).parentElement).toHaveTextContent('Armistice 1918')
+    const header = screen.getByRole('button', { name }).parentElement
+    expect(header).toHaveTextContent('Armistice 1918')
+    expect(header).toHaveClass('bg-day-holiday-soft')
   })
 
   it('narrows and greys the weekend columns of the week, an exchange planned there still shown', async () => {
@@ -700,6 +703,9 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
 
     const saturday = screen.getByRole('list', { name: 'samedi 14 novembre 2026, week-end' })
     expect(saturday).toHaveClass('bg-day-weekend', NARROW_WEEKEND_COLUMN)
+    expect(
+      screen.getByRole('button', { name: 'samedi 14 novembre 2026, week-end' }).parentElement,
+    ).toHaveClass('bg-day-weekend', NARROW_WEEKEND_COLUMN)
     expect(screen.getByRole('list', { name: 'Toute la journée du samedi 14 novembre 2026' })).toHaveClass(
       NARROW_WEEKEND_COLUMN,
     )
