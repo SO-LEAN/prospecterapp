@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
 import type { ToDo, ToDoInput, ToDoList } from '../queries'
 import type { Recipients } from './to-do-form'
@@ -157,9 +158,8 @@ describe('ToDosCard', () => {
     expect(text).toHaveFocus()
     expect(within(dialog).getByLabelText('Pour le')).toHaveTextContent(formatCalendarDay(dayOf(inDays(1))))
     await userEvent.type(text, 'Relancer pour le devis')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
-    expect(text).toHaveFocus()
-    await userEvent.keyboard('{Enter}')
+    await chooseTheShortcut(userEvent, 'Aujourd’hui', 'Pour le')
+    await userEvent.type(text, '{Enter}')
 
     expect(onNote).toHaveBeenCalledWith(
       { text: 'Relancer pour le devis', dueOn: dayOf(inDays(0)), dueAt: null },
@@ -236,7 +236,7 @@ describe('ToDosCard', () => {
     expect(text()).toHaveFocus()
 
     await userEvent.type(text(), 'Relancer par e-mail')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Dans 1 semaine' }))
+    await chooseTheShortcut(userEvent, '+1 semaine', 'Pour le')
     await userEvent.click(addAnother())
     expect(onNote).toHaveBeenLastCalledWith(
       expect.objectContaining({ text: 'Relancer par e-mail', dueOn: dayOf(inDays(7)) }),

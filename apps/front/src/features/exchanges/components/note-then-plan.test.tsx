@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import {
   type OrganizationTimeline,
   organizationTimelineQuery,
@@ -61,7 +62,7 @@ async function renderWith(card: ReactNode, queryClient: QueryClient) {
 /** Logs the meeting, then plans what follows for tomorrow at 9. */
 async function noteThenPlan(user: ReturnType<typeof userEvent.setup>) {
   await noteThenChooseToPlan(user)
-  await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+  await chooseTheShortcut(user, 'Demain', 'Quand')
   await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 }
 
@@ -221,7 +222,7 @@ describe('noting an exchange, then planning what follows', () => {
 
     await user.click(screen.getByRole('button', { name: 'Planifier' }))
     await user.click(screen.getByLabelText('Rendez-vous'))
-    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await expect.poll(planningSent).toMatchObject({

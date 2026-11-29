@@ -11,6 +11,8 @@ type Props<Values extends FieldValues> = Omit<FormFieldProps<Values>, 'children'
   durationInMinutes?: number
   /** Whether the day may go without a time. */
   timeOptional?: boolean
+  /** Whether « Aujourd'hui » comes first among the picker's shortcuts. */
+  offersToday?: boolean
 }
 
 /**
@@ -23,6 +25,7 @@ export function DateTimeField<Values extends FieldValues>({
   timeName,
   durationInMinutes,
   timeOptional,
+  offersToday,
   ...field
 }: Props<Values>) {
   return (
@@ -38,6 +41,7 @@ export function DateTimeField<Values extends FieldValues>({
               <DateField
                 day={day.value}
                 onDayChange={day.onChange}
+                offersToday={offersToday}
                 time={{
                   value: time.value,
                   onChange: time.onChange,

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { type Connections, myConnectionsQuery, overlappingQuery, type PlannedExchanges } from '../queries'
 import { PlanForm } from './plan-form'
 
@@ -107,21 +108,21 @@ const theApiAnswersMyPlannedExchanges = (
 const duration = () => screen.getByLabelText('Durée')
 
 describe('PlanForm', () => {
-  it('plans for tomorrow at 9 with a contact, for an hour, in a few clicks', async () => {
+  it('plans for the next working day at 9 with a contact, for an hour, in a few clicks', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-11-13T10:05'))
     const { onSubmit, user } = renderForm()
 
     await user.click(screen.getByLabelText('Robert Noyce'))
     await user.click(screen.getByLabelText('Visio'))
-    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
     await user.click(screen.getByRole('button', { name: '1 h' }))
     await user.click(save())
 
     expect(onSubmit).toHaveBeenCalledWith(
       {
         channel: 'videoCall',
-        occurredAt: new Date('2026-11-14T09:00').toISOString(),
+        occurredAt: new Date('2026-11-16T09:00').toISOString(),
         durationInMinutes: 60,
         text: null,
         place: null,
@@ -198,7 +199,7 @@ describe('PlanForm', () => {
     const { user } = renderForm()
     await waitFor(() => expect(unanswered.length).toBeGreaterThanOrEqual(3))
 
-    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
     for (const answer of unanswered) answer()
 
     await new Promise((settled) => setTimeout(settled, 50))

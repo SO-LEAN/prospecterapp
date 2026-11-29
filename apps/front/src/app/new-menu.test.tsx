@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 
 /** « Nouveau », at the top of every page of the shell, on the SPA's routes: it opens the creation forms that exist. */
 
@@ -253,7 +254,7 @@ describe('« Nouveau »', () => {
     await userEvent.click(await within(search).findByRole('button', { name: 'QA nouveau' }))
     const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
     await userEvent.type(await within(dialog).findByLabelText('Ce qu’il y a à faire'), 'Envoyer le devis')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+    await chooseTheShortcut(userEvent, 'Aujourd’hui', 'Pour le')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

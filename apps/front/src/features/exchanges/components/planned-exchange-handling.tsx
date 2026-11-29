@@ -21,7 +21,7 @@ import {
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { useCancelExchange, useMarkExchangeMissed, useUndoable } from '../mutations'
-import { dateAndTimeOf, type MoveValues, moveFields, moveSchema, SHORTCUTS, toMoment } from '../planning'
+import { dateAndTimeOf, type MoveValues, moveFields, moveSchema, toMoment } from '../planning'
 import type { Canceller, ExchangeDetail, Moment, Report } from '../queries'
 import { localMoment, type ReportValues, reportFields, reportOf, reportSchema, toReport } from '../schema'
 import { type ChosenFile, FilesField } from './exchange-form'
@@ -199,11 +199,6 @@ export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
   })
   const { isSubmitting } = useFormState({ control: form.control })
   const duration = useWatch({ control: form.control, name: 'duration' })
-  const setMoment = (moment: Date) => {
-    const { date, time } = dateAndTimeOf(moment)
-    form.setValue('date', date, { shouldValidate: true })
-    form.setValue('time', time, { shouldValidate: true })
-  }
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
@@ -218,19 +213,6 @@ export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
     <form onSubmit={submit} noValidate className="space-y-4">
       <h3 className="font-medium">{t('exchanges.handling.moveTitle')}</h3>
       <Errors errors={globalErrors} />
-      <div className="flex flex-wrap gap-2">
-        {(Object.keys(SHORTCUTS) as (keyof typeof SHORTCUTS)[]).map((shortcut) => (
-          <Button
-            key={shortcut}
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setMoment(SHORTCUTS[shortcut](new Date()))}
-          >
-            {t(`exchanges.${shortcut}`)}
-          </Button>
-        ))}
-      </div>
       <DateTimeField
         form={form}
         dayName="date"

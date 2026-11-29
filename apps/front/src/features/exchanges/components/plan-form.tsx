@@ -19,14 +19,12 @@ import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import {
-  dateAndTimeOf,
   endOf,
   isAMeetLinkOffered,
   newPlan,
   type PlanValues,
   planFields,
   planSchema,
-  SHORTCUTS,
   type Slot,
   slotOf,
   toPlannedExchange,
@@ -77,11 +75,6 @@ export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedP
   useTheFreeSlotOnceKnown(form, now, slot === undefined ? firstWorkingSlot : null)
   const { errors, isSubmitting } = useFormState({ control: form.control })
   const googleConnected = isGoogleConnected(useQuery(myConnectionsQuery()).data)
-  const setMoment = (moment: Date) => {
-    const { date, time } = dateAndTimeOf(moment)
-    form.setValue('date', date, { shouldValidate: true })
-    form.setValue('time', time, { shouldValidate: true })
-  }
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
@@ -137,23 +130,6 @@ export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedP
 
       <Venue form={form} />
       <MeetLink form={form} googleConnected={googleConnected} />
-
-      <fieldset className="space-y-2">
-        <legend className="font-medium text-sm">{t('exchanges.shortcuts')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(SHORTCUTS) as (keyof typeof SHORTCUTS)[]).map((shortcut) => (
-            <Button
-              key={shortcut}
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setMoment(SHORTCUTS[shortcut](new Date()))}
-            >
-              {t(`exchanges.${shortcut}`)}
-            </Button>
-          ))}
-        </div>
-      </fieldset>
 
       <PlanMoment form={form} />
 

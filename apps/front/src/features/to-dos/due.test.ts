@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DUE_SHORTCUTS, dayOf, formatDue, isOverdue, split } from './due'
+import { dayOf, formatDue, isOverdue, split, tomorrowOf } from './due'
 import type { ToDo } from './queries'
 
 /** Friday 13 November 2026, 10:00 in the browser's time zone. */
@@ -17,22 +17,13 @@ const aToDo = (toDo: Partial<ToDo>): ToDo => ({
   ...toDo,
 })
 
-describe('the due shortcuts', () => {
-  it('set today, tomorrow, next Monday and a week from today', () => {
-    expect(Object.values(DUE_SHORTCUTS).map((shortcut) => shortcut(FRIDAY))).toEqual([
-      '2026-11-13',
-      '2026-11-14',
-      '2026-11-16',
-      '2026-11-20',
-    ])
+describe('the day a new to-do is due', () => {
+  it('is tomorrow', () => {
+    expect(tomorrowOf(FRIDAY)).toBe('2026-11-14')
   })
 
-  it('set the Monday after, on a Monday', () => {
-    expect(DUE_SHORTCUTS.monday(new Date(2026, 10, 16, 9))).toBe('2026-11-23')
-  })
-
-  it('cross the end of a month', () => {
-    expect(DUE_SHORTCUTS.tomorrow(new Date(2026, 10, 30, 9))).toBe('2026-12-01')
+  it('crosses the end of a month', () => {
+    expect(tomorrowOf(new Date(2026, 10, 30, 9))).toBe('2026-12-01')
     expect(dayOf(new Date(2026, 0, 5))).toBe('2026-01-05')
   })
 })

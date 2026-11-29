@@ -5,6 +5,7 @@ import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import type { ToDo } from '../queries'
 import { ToDoLine } from './to-do-line'
 
@@ -211,19 +212,25 @@ describe('a to-do in « À traiter »', () => {
     expect(within(await theToast()).queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
   })
 
-  it('is postponed to tomorrow by « Reporter », its revision the one request sent', async () => {
-    theApi.mockResolvedValue(Response.json(aToDo({ dueOn: '2026-11-19' })))
+  it('is postponed to tomorrow by « Reporter », its revision the one gesture sent', async () => {
+    theApi.mockImplementation(async (request) =>
+      (request as Request).method === 'GET'
+        ? Response.json({ items: [] })
+        : Response.json(aToDo({ dueOn: '2026-11-19' })),
+    )
     await showTheLine(aToDo())
 
     await userEvent.click(screen.getByRole('button', { name: 'Reporter' }))
     const revision = await screen.findByRole('dialog')
-    await userEvent.click(within(revision).getByRole('button', { name: 'Demain' }))
+    await chooseTheShortcut(userEvent, 'Demain', 'Pour le')
     await userEvent.click(within(revision).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(sent()).toEqual([['PATCH', `/api/to-dos/${ID}`]])
-    const [[revised]] = theApi.mock.calls as [[Request]]
-    expect(await revised.json()).toEqual({
+    expect(sent().filter(([method]) => method !== 'GET')).toEqual([['PATCH', `/api/to-dos/${ID}`]])
+    const revised = theApi.mock.calls
+      .map(([request]) => request as Request)
+      .find(({ method }) => method === 'PATCH')
+    expect(await revised?.json()).toEqual({
       text: 'Envoyer le CV à Nicolas Bonnet',
       dueOn: '2026-11-19',
       dueAt: '11:00',

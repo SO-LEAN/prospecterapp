@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { ToDo } from '@/features/to-dos/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 
 /**
  * A to-do ticked off or postponed at hand, on the SPA's routes: in « À traiter » on the dashboard, where it then
@@ -187,9 +188,7 @@ describe('a to-do in « À traiter »', () => {
 
     await userEvent.keyboard('jr')
 
-    expect(
-      await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Demain' }),
-    ).toBeInTheDocument()
+    expect(await within(await screen.findByRole('dialog')).findByLabelText('Pour le')).toBeInTheDocument()
   })
 
   it('leaves once postponed to tomorrow', async () => {
@@ -198,7 +197,7 @@ describe('a to-do in « À traiter »', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Reporter' }))
     const revision = await screen.findByRole('dialog')
-    await userEvent.click(within(revision).getByRole('button', { name: 'Demain' }))
+    await chooseTheShortcut(userEvent, 'Demain', 'Pour le')
     await userEvent.click(within(revision).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(theToDoToProcess()).not.toBeInTheDocument())

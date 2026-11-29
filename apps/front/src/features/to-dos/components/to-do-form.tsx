@@ -10,7 +10,6 @@ import { FormField } from '@/shared/forms/form-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
-import { DUE_SHORTCUTS, type DueShortcut } from '../due'
 import type { ToDoInput } from '../queries'
 import { contactIdOf, ITSELF, newToDo, type ToDoValues, toDoFields, toDoSchema, toToDoInput } from '../schema'
 
@@ -32,7 +31,7 @@ type Props = {
   recipients?: Recipients
 }
 
-/** What there is to do, then its day by a shortcut or in the date picker, and an hour when it matters. The text has the focus once the form opens. */
+/** What there is to do, then its day in the date picker, « Aujourd’hui » among its shortcuts, and an hour when it matters. The text has the focus once the form opens. */
 export function ToDoForm({
   onSubmit,
   submitLabel,
@@ -52,12 +51,6 @@ export function ToDoForm({
   useEffect(() => {
     form.setFocus('text')
   }, [form])
-
-  /** Once the day is chosen, the text takes the focus back. So Enter adds the to-do rather than presses the shortcut again. */
-  const dueOnTheDayOf = (shortcut: DueShortcut) => {
-    form.setValue('dueOn', DUE_SHORTCUTS[shortcut](new Date()), { shouldValidate: true })
-    form.setFocus('text')
-  }
 
   const submitBy = (send: Submit) =>
     form.handleSubmit(async (values) => {
@@ -99,22 +92,15 @@ export function ToDoForm({
         <FormField form={form} name="text" label={t('toDos.text')}>
           <Input placeholder={t('toDos.textPlaceholder')} {...form.register('text')} />
         </FormField>
-        <DateTimeField form={form} dayName="dueOn" timeName="dueAt" label={t('toDos.dueOn')} timeOptional />
+        <DateTimeField
+          form={form}
+          dayName="dueOn"
+          timeName="dueAt"
+          label={t('toDos.dueOn')}
+          timeOptional
+          offersToday
+        />
       </div>
-      <fieldset className="flex flex-wrap gap-1">
-        <legend className="sr-only">{t('toDos.shortcuts')}</legend>
-        {(Object.keys(DUE_SHORTCUTS) as DueShortcut[]).map((shortcut) => (
-          <Button
-            key={shortcut}
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => dueOnTheDayOf(shortcut)}
-          >
-            {t(`toDos.shortcut.${shortcut}`)}
-          </Button>
-        ))}
-      </fieldset>
       <div className="flex flex-wrap items-center gap-2">
         {onSubmitThenAnother && (
           <Button
