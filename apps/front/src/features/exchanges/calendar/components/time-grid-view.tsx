@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef } from 'react'
+import { type CSSProperties, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDay, formatFullDay } from '@/shared/lib/format'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
@@ -22,6 +22,8 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const MINUTES_IN_AN_HOUR = 60
 /** The grid opens on the working day. The other hours are a scroll away. */
 const FIRST_HOUR_SHOWN = 8
+/** When it scrolls to now, the grid shows the hour before it, so that the line of now is not at its top edge. */
+const HOURS_SHOWN_BEFORE_NOW = 1
 
 /** A weekend day's column is narrower than a working day's. Alone in the day view, it takes the whole width. */
 const columnOf = ({ weekend }: DayContext, days: number) => (weekend && days > 1 ? 'flex-[0.6]' : 'flex-1')
@@ -48,12 +50,15 @@ type Props = {
   onMove: (move: CalendarMove) => void
   /** Absent when the member may not plan. No free slot can then be chosen. */
   onChooseSlot?: (slot: Slot) => void
+  /** How many times the member asked for today. Each new ask scrolls the hours to now, once the grid shows today. */
+  todayAsked: number
 }
 
 /**
  * A week's or a day's hours. Each exchange is at its moment for its duration, and overlapping ones are side by side.
  * A day's to-dos without an hour are in a band above them, and those with an hour are at that hour, without a duration
- * (ADR 0134). Today shows the line of now. The view opens on the working hours, and the others are a scroll away. An
+ * (ADR 0134). Today shows the line of now. The view opens on the working hours, and the others are a scroll away.
+ * Each time the member asks for today, the hours scroll to an hour before now. Another period keeps their position. An
  * exchange that the API lets move can be dragged to another moment or stretched by its end. A to-do can be dragged
  * to another day. When the member may plan, a click on a free slot, or a drag over its duration, plans there. Only the
  * hours scroll, but every row keeps room for their scrollbar. A day's box in the header or in the whole-day band has
@@ -72,6 +77,7 @@ export function TimeGridView({
   onOpen,
   onMove,
   onChooseSlot,
+  todayAsked,
 }: Props) {
   const { t } = useTranslation()
   const describe = useDescribeDay()
@@ -85,9 +91,20 @@ export function TimeGridView({
   const scrolled = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const grid = scrolled.current
-    if (grid) grid.scrollTop = (grid.scrollHeight * FIRST_HOUR_SHOWN) / HOURS.length
+    scrollToHour(scrolled.current, FIRST_HOUR_SHOWN)
   }, [])
+
+  const arriveOnNow = useEffectEvent(() =>
+    scrollToHour(scrolled.current, hoursFromMidnight(now) - HOURS_SHOWN_BEFORE_NOW),
+  )
+
+  const askAnswered = useRef(todayAsked)
+  const showsNow = days.some(({ day }) => isSameDay(day, now))
+  useEffect(() => {
+    if (todayAsked === askAnswered.current || !showsNow) return
+    askAnswered.current = todayAsked
+    arriveOnNow()
+  }, [todayAsked, showsNow])
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card [--hour:3rem]">
@@ -177,6 +194,11 @@ export function TimeGridView({
       </div>
     </div>
   )
+}
+
+/** Scrolls the hours so that this hour is at the top. */
+function scrollToHour(grid: HTMLElement | null, hour: number) {
+  if (grid) grid.scrollTop = (grid.scrollHeight * hour) / HOURS.length
 }
 
 type DayHoursProps = Pick<Props, 'late' | 'dropOn' | 'now' | 'onOpenDay' | 'onOpen'> & {
