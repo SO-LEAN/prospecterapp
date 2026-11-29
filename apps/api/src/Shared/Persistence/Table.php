@@ -278,13 +278,7 @@ final readonly class Table
      */
     private function storedItemsOf(string $partition, ?string $index, SortKeyRange $range, ?int $limit): array
     {
-        [$pkName, $skName] = self::keyNamesOf($index);
-        $condition = $range->condition('#sk');
-        $request = [
-            'TableName' => $this->name,
-            'KeyConditionExpression' => null === $condition ? '#pk = :pk' : '#pk = :pk AND '.$condition,
-            'ExpressionAttributeNames' => ['#pk' => $pkName] + (null === $condition ? [] : ['#sk' => $skName]),
-            'ExpressionAttributeValues' => self::strings([':pk' => $partition] + $range->values()),
+        $request = $this->keyConditionOn($range, $partition, $index) + [
             'ScanIndexForward' => $range->ascending,
         ] + (null === $index ? ['ConsistentRead' => true] : ['IndexName' => $index]);
         $found = [];
@@ -300,6 +294,22 @@ final readonly class Table
     }
 
     /**
+     * @return array{TableName: string, KeyConditionExpression: string, ExpressionAttributeNames: array<string, string>, ExpressionAttributeValues: array<string, array{S: string}>} the part of a query that reads the range of a partition
+     */
+    private function keyConditionOn(SortKeyRange $range, string $partition, ?string $index): array
+    {
+        [$pkName, $skName] = self::keyNamesOf($index);
+        $condition = $range->condition('#sk');
+
+        return [
+            'TableName' => $this->name,
+            'KeyConditionExpression' => null === $condition ? '#pk = :pk' : '#pk = :pk AND '.$condition,
+            'ExpressionAttributeNames' => ['#pk' => $pkName] + (null === $condition ? [] : ['#sk' => $skName]),
+            'ExpressionAttributeValues' => self::strings([':pk' => $partition] + $range->values()),
+        ];
+    }
+
+    /**
      * @return array{string, string} the names of the table's or the index's partition key and sort key
      */
     private static function keyNamesOf(?string $index): array
@@ -312,12 +322,21 @@ final readonly class Table
      */
     public function count(string $partition, string $index): int
     {
-        $request = [
-            'TableName' => $this->name,
+        return $this->countIn(SortKeyRange::below(null), $partition, $index);
+    }
+
+    /**
+     * How many items an index lists in a partition above `after`. DynamoDB counts them without reading them.
+     */
+    public function countAfter(string $partition, string $index, string $after): int
+    {
+        return $this->countIn(SortKeyRange::above($after), $partition, $index);
+    }
+
+    private function countIn(SortKeyRange $range, string $partition, string $index): int
+    {
+        $request = $this->keyConditionOn($range, $partition, $index) + [
             'IndexName' => $index,
-            'KeyConditionExpression' => '#pk = :pk',
-            'ExpressionAttributeNames' => ['#pk' => $index.'PK'],
-            'ExpressionAttributeValues' => self::strings([':pk' => $partition]),
             'Select' => 'COUNT',
         ];
         $count = 0;

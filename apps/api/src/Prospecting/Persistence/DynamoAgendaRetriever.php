@@ -37,6 +37,11 @@ final readonly class DynamoAgendaRetriever implements AgendaRetriever
         return $this->plannedAt($this->prospectingTable->queryAfter(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionBefore($from), $count), $holder);
     }
 
+    public function countPlannedAfter(Prospector $holder, \DateTimeImmutable $from): int
+    {
+        return $this->prospectingTable->countAfter(ExchangeKeys::agenda($holder->id->value), Table::BY_GSI1, ExchangeKeys::positionAfter($from));
+    }
+
     /**
      * Reads the exchanges below the position of `until`, the latest first, then returns them oldest first.
      */
