@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { dayOf, parseDay, periodOf, type View } from '../dates'
 import type { LegendEntry } from '../legend'
@@ -89,6 +90,9 @@ function theScrolls() {
 /** What the legend asks the URL to hide. */
 const filtered = vi.fn()
 
+/** Five working days, then a Saturday and a Sunday narrower than them. */
+const NARROW_WEEKEND_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
+
 const CALENDAR_LINKS = { self: { href: '/api/me/calendar', method: 'GET' } }
 
 async function showTheCalendar(
@@ -106,6 +110,7 @@ async function showTheCalendar(
     late: [],
     _links: CALENDAR_LINKS,
   })
+  myAccountIs(queryClient)
   const onShow = vi.fn()
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
@@ -542,9 +547,9 @@ describe('CalendarPage', () => {
       [1, 2, 3].map((hour) => anExchange(new Date(2026, 10, 17, hour))),
     )
 
-    expect(screen.getByRole('listitem', { name: 'lundi 26 octobre 2026' })).toHaveClass(
-      'text-muted-foreground',
-    )
+    expect(
+      screen.getByRole('listitem', { name: 'lundi 26 octobre 2026, vacances de la Toussaint' }),
+    ).toHaveClass('text-muted-foreground')
     expect(screen.getByRole('listitem', { name: 'lundi 2 novembre 2026' })).not.toHaveClass(
       'text-muted-foreground',
     )
@@ -608,5 +613,74 @@ describe('CalendarPage', () => {
     act(() => vi.advanceTimersByTime(60_000))
 
     expect(screen.getByRole('button', { name: /À traiter/ })).toBeInTheDocument()
+  })
+})
+
+describe('the time in the calendar, for an account in Strasbourg', () => {
+  it('marks a public holiday of the month with its flag and its name on its soft orange', async () => {
+    await showTheCalendar('month', TODAY)
+
+    const armistice = screen.getByRole('listitem', {
+      name: 'mercredi 11 novembre 2026, férié, Armistice 1918',
+    })
+    expect(armistice).toHaveClass('bg-day-holiday-soft')
+    expect(within(armistice).getByText('Armistice 1918')).toHaveClass('text-day-holiday')
+    expect(armistice.querySelector('svg.lucide-flag')).toBeInTheDocument()
+  })
+
+  it('greys a weekend day of the month in its warm grey', async () => {
+    await showTheCalendar('month', TODAY)
+
+    expect(screen.getByRole('listitem', { name: 'samedi 21 novembre 2026, week-end' })).toHaveClass(
+      'bg-day-weekend',
+    )
+    expect(screen.getByRole('listitem', { name: 'vendredi 20 novembre 2026' })).not.toHaveClass(
+      'bg-day-weekend',
+    )
+  })
+
+  it('narrows the weekend columns of the month, an exchange planned there still shown', async () => {
+    await showTheCalendar('month', TODAY, [anExchange(new Date(2026, 10, 21, 10, 0))])
+
+    const saturday = screen.getByRole('listitem', { name: 'samedi 21 novembre 2026, week-end' })
+    expect(saturday.parentElement).toHaveClass(NARROW_WEEKEND_COLUMNS)
+    expect(within(saturday).getByRole('button', { name: /10h00, Visio avec Ada Lovelace/ })).toBeVisible()
+  })
+
+  it('marks a public holiday that only Alsace-Moselle keeps', async () => {
+    await showTheCalendar('month', parseDay('2027-03-10'))
+
+    const goodFriday = screen.getByRole('listitem', {
+      name: 'vendredi 26 mars 2027, férié, Vendredi saint, Alsace-Moselle',
+    })
+    expect(within(goodFriday).getByText('Vendredi saint · Alsace-Moselle')).toHaveClass('text-day-holiday')
+  })
+
+  it('runs a sand band at the foot of each day of the school holidays, weekends included', async () => {
+    await showTheCalendar('month', parseDay('2026-12-10'))
+
+    const theBandOf = (name: string) =>
+      screen.getByRole('listitem', { name }).querySelector('[data-slot="school-holidays"]')
+    expect(theBandOf('vendredi 18 décembre 2026')).not.toBeInTheDocument()
+    expect(theBandOf('samedi 19 décembre 2026, week-end, vacances de Noël')).toHaveClass(
+      'bg-day-vacation-soft',
+    )
+    expect(theBandOf('dimanche 3 janvier 2027, week-end, vacances de Noël')).toHaveClass(
+      'bg-day-vacation-soft',
+    )
+  })
+
+  it('keeps a public holiday on a Saturday orange, Christmas and Saint Stephen’s Day side by side', async () => {
+    await showTheCalendar('month', parseDay('2026-12-10'))
+
+    expect(
+      screen.getByRole('listitem', { name: 'vendredi 25 décembre 2026, férié, Noël, vacances de Noël' }),
+    ).toHaveClass('bg-day-holiday-soft')
+    const saintStephen = screen.getByRole('listitem', {
+      name: 'samedi 26 décembre 2026, week-end, férié, Saint-Étienne, Alsace-Moselle, vacances de Noël',
+    })
+    expect(saintStephen).toHaveClass('bg-day-holiday-soft')
+    expect(saintStephen).not.toHaveClass('bg-day-weekend')
+    expect(within(saintStephen).getByText('Saint-Étienne · Alsace-Moselle')).toBeInTheDocument()
   })
 })

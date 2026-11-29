@@ -254,7 +254,9 @@ describe('the to-dos of my calendar', () => {
     const drag = aDrag()
 
     fireEvent.dragStart(screen.getByText('Appeler la RH'), { dataTransfer: drag })
-    fireEvent.drop(screen.getByRole('listitem', { name: 'samedi 14 novembre 2026' }), { dataTransfer: drag })
+    fireEvent.drop(screen.getByRole('listitem', { name: 'samedi 14 novembre 2026, week-end' }), {
+      dataTransfer: drag,
+    })
 
     expect(reviseToDo).not.toHaveBeenCalled()
   })

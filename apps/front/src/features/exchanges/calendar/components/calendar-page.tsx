@@ -2,6 +2,7 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { CalendarSearch, ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { formatDayTitle, formatMonthTitle, formatWeekTitle } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -77,6 +78,7 @@ export function CalendarPage({
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const now = useNow()
+  const holidays = useHolidayCalendar()
   const period = periodOf(view, day)
   const { data } = useSuspenseQuery(calendarQuery(period))
   const [jumping, setJumping] = useState(false)
@@ -173,6 +175,7 @@ export function CalendarPage({
             late={late}
             dropOn={dropOn}
             now={now}
+            holidays={holidays}
             onOpenDay={openDay}
             {...gestures}
           />
