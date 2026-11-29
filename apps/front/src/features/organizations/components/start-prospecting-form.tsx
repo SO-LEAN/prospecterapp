@@ -115,7 +115,7 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
         </FormField>
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t bg-background/80 px-4 py-4 backdrop-blur md:mx-0 md:rounded-xl md:border">
+      <div className="sticky bottom-[var(--tab-bar,0px)] -mx-4 flex justify-end gap-2 border-t bg-background/80 px-4 py-4 backdrop-blur md:mx-0 md:rounded-xl md:border">
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
