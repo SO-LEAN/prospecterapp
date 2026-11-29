@@ -16,7 +16,7 @@ export type Marked = Pick<
 > &
   Partial<Pick<Exchange, 'contactToAttach'>>
 
-const MARKER = 'shrink-0 px-1 py-0 font-normal text-[0.65rem]'
+export const MARKER = 'shrink-0 px-1 py-0 font-normal text-[0.65rem]'
 
 /**
  * An exchange's discreet markers. Each one shows only when the API gives its field, and never by its colour

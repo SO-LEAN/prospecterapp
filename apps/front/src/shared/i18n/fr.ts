@@ -759,6 +759,7 @@ export const fr = {
       campaign: 'Campagne : {{name}}',
       campaignErased: 'Campagne effacée',
       late: 'En retard',
+      nonWorkingDay: '{{weekday}}, jour non ouvré',
       sync: {
         synced: 'Synchronisé avec Google le {{at}}.',
         pending: 'En attente de synchronisation avec Google.',
