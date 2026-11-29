@@ -27,7 +27,7 @@ final class TagsResourcePresenter implements ConsultOrganizationTagsOutput
     }
 
     /**
-     * @param list<OrganizationTagsResponse> $organizations the requested organization
+     * @param list<OrganizationTagsResponse> $organizations the requested organization, which the voter found prospected
      */
     public function present(array $organizations): void
     {

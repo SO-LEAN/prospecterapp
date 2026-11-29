@@ -125,18 +125,14 @@ Fonctionnalité: Taguer mes organisations et mes contacts
       | ACME         | #ESN            |
       | Globex       | #INDUSTRIE #PME |
 
-  Scénario: Une organisation d'un autre compte parmi plusieurs organisations rend leurs tags introuvables
+  Scénario: Parmi plusieurs organisations, celle que mon compte ne prospecte pas est laissée de côté
     Soit l'organisation "Concurrent" qui utilise Prospecter
-    Et l'organisation "Initech" appartient à "Concurrent"
-    Quand je consulte les tags de "ACME" et "Initech"
-    Alors c'est introuvable
-    Et le refus nomme l'organisation "Initech"
-
-  Scénario: Les tags d'une organisation d'un autre compte sont introuvables
-    Soit l'organisation "Concurrent" qui utilise Prospecter
-    Et l'organisation "Initech" appartient à "Concurrent"
-    Quand je consulte les tags de "Initech"
-    Alors c'est introuvable
+    Et l'organisation "Initech" appartient à "Concurrent", taguée "#SECRET"
+    Et "ACME" est tagué "#ESN"
+    Quand je consulte les tags de "Initech" et "ACME"
+    Alors les tags lus sont :
+      | organisation | tags |
+      | ACME         | #ESN |
 
   Scénario: Un contact d'un autre compte ne se tague pas
     Soit l'organisation "Concurrent" qui utilise Prospecter
