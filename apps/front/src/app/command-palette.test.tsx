@@ -725,7 +725,7 @@ describe('the ⌘K palette', () => {
       expect(await theOptionsOf('Appelant')).toEqual(['Nicolas Bonnet · Directeur des achats'])
     })
 
-    it('leaves the gestures’ keys out on a phone, to keep the caller’s organization in sight', async () => {
+    it('hides the active result’s gestures on a phone, to keep the caller’s organization in sight', async () => {
       theApiAnswers({
         ...iMayRecognizeANumber,
         '/api/phone-numbers/0612345678': { organizations: [], contacts: nicolasCalls.contacts },
