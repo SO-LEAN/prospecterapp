@@ -17,6 +17,7 @@ Three changes have already made the SPA's mutation cheaper. Its run uses the `sp
 - The SPA takes a shard per 50 added lines, at most 6, and never more shards than its files. The core and the event storming's generator keep 0222's 300 lines and 3 shards.
 - Each part's shards target sets its own values (`MUTATION_LINES_PER_SHARD`, `MUTATION_MAX_SHARDS`). `make/mutation.mk` keeps 300 and 3 as the defaults.
 - The files are still dealt by the lines the branch adds to them, and the summary still scores all the shards' mutants (ADR 0222).
+- The SPA reaches 6 shards at 300 added lines. Beyond that, its shards grow: about 100 lines each at 600 lines.
 
 ## Consequences
 
@@ -28,7 +29,7 @@ Three changes have already made the SPA's mutation cheaper. Its run uses the `sp
   | A shard per 50 lines | 5 | 6 min 50 s (the others 6 min 18 s to 6 min 48 s) | 7 min 22 s | 92.13 % |
 
   The counts did not change: 82 killed, 7 survived, 39 ignored.
-- Each shard of the SPA runs its first test run only on the tests related to its files: 358 tests for a shard of small files, all 2,364 for a shard holding the shell. A shard of the SPA lasts at least about 6 minutes.
+- Each shard of the SPA runs its first test run only on the tests related to its files: 358 tests for a shard of small files, all 2,364 for a shard holding the shell. An SPA shard takes about 6 minutes at the very least.
 - The SPA's mutation uses more runners: 5 jobs and a summary for 233 lines, instead of one job. The repository is public, so its standard runners cost nothing. With 6 SPA shards, 3 core shards and the checks, a pull request that touches every part uses about 20 jobs at once.
 - A file is still the smallest share. One busy file sets the length of its shard. Stryker mutates only the nodes that lie wholly inside a range, so splitting a hunk would drop the mutants that cross the cut.
 
