@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Detail } from '@/shared/ui/detail'
@@ -75,7 +75,23 @@ describe('an editable section', () => {
 
     await user.click(screen.getByRole('button', { name: /^Modifier.*Coordonnées$/ }))
 
-    expect(screen.getByLabelText('E-mail')).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText('E-mail')).toHaveFocus())
+  })
+
+  it('puts the cursor in its first field outside an editable section too', async () => {
+    render(
+      <SectionForm
+        schema={contactDetailsSchema}
+        defaultValues={{ email: '', phoneNumber: '', language: null }}
+        fields={contactDetailsFields}
+        save={vi.fn()}
+        onDone={vi.fn()}
+      >
+        {(form) => <ContactDetailsFields form={form} />}
+      </SectionForm>,
+    )
+
+    await waitFor(() => expect(screen.getByLabelText('E-mail')).toHaveFocus())
   })
 
   it('puts the cursor in the field an invitation names', async () => {
@@ -83,7 +99,7 @@ describe('an editable section', () => {
 
     await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
 
-    expect(screen.getByLabelText(/^Téléphone/)).toHaveFocus()
+    await waitFor(() => expect(screen.getByLabelText(/^Téléphone/)).toHaveFocus())
   })
 
   it('can be left without saving', async () => {
