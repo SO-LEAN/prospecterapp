@@ -169,6 +169,29 @@ describe('a to-do in « À traiter »', () => {
     ])
   })
 
+  it('is ticked off by E once J made it active, by that request alone, and its toast offers « Annuler »', async () => {
+    theApiKeeps(theToDo())
+    await renderTheSpaAt('/')
+    await screen.findByText('Envoyer le CV à Nicolas Bonnet')
+
+    await userEvent.keyboard('je')
+
+    expect(within(await theToast()).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
+    expect(sent('POST', 'PATCH', 'DELETE')).toEqual([['POST', `/api/to-dos/${TO_DO}/done`]])
+  })
+
+  it('opens its revision on R once J made it active', async () => {
+    theApiKeeps(theToDo())
+    await renderTheSpaAt('/')
+    await screen.findByText('Envoyer le CV à Nicolas Bonnet')
+
+    await userEvent.keyboard('jr')
+
+    expect(
+      await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Demain' }),
+    ).toBeInTheDocument()
+  })
+
   it('leaves once postponed to tomorrow', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
