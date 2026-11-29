@@ -37,6 +37,8 @@ export const fr = {
     organizations: 'Organisations',
     contacts: 'Contacts',
     pages: 'Pages',
+    caller: 'Appelant',
+    nobodyHasTheNumber: 'Aucun contact ni aucune organisation n’a ce numéro.',
     unnamedContact: 'Contact sans nom',
   },
   calendar: {

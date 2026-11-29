@@ -669,4 +669,145 @@ describe('the ⌘K palette', () => {
       expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
     })
   })
+
+  describe('recognizing who calls', () => {
+    const NICOLAS = '0190a1c0-0000-7000-8000-00000000b002'
+
+    /** The contacts list offers to collect a contact: I may manage personal data, and so recognize a number. */
+    const iMayRecognizeANumber = {
+      '/api/contacts?q=': {
+        items: [],
+        _links: { self: { href: '/api/contacts?q=', method: 'GET' }, collect: POST('/api/contacts') },
+      },
+    }
+
+    /** Nicolas Bonnet, of Safran SA, has the mobile 06 12 34 56 78, and so has Safran SA's switchboard. */
+    const nicolasCalls = {
+      organizations: [{ ...safran, address: { postalCode: '75015', city: 'Paris' } }],
+      contacts: [
+        {
+          ...sophieFound.items[0],
+          id: NICOLAS,
+          name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+          jobTitle: 'Directeur des achats',
+          contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+        },
+      ],
+    }
+
+    it('shows in « Appelant » the organization and the contact that have the number I type', async () => {
+      theApiAnswers({ ...iMayRecognizeANumber, '/api/phone-numbers/0612345678': nicolasCalls })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      expect(await theOptionsOf('Appelant')).toEqual([
+        'Safran SA · 75015 Paris',
+        'Nicolas Bonnet · Directeur des achats · Safran SA',
+      ])
+    })
+
+    it('notes a to-do for the caller I reach with the arrows on Alt A', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0612345678': nicolasCalls,
+        [`/api/contacts/${NICOLAS}/exchanges`]: aTimelineOfferingBoth(`/api/contacts/${NICOLAS}/exchanges`),
+        [`/api/contacts/${NICOLAS}/to-dos`]: toDosOfferingANewOne(`/api/contacts/${NICOLAS}/to-dos`),
+      })
+      await openThePaletteAt('/contacts')
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+      await theOptionsOf('Appelant')
+
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() =>
+        expect(within(thePalette()).getAllByRole('option')[1]).toHaveAttribute(
+          'aria-keyshortcuts',
+          'Alt+L Alt+P Alt+A',
+        ),
+      )
+      await userEvent.keyboard('{Alt>}a{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+      await userEvent.type(await within(dialog).findByLabelText('Ce qu’il y a à faire'), 'Rappeler Nicolas')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(sent).toEqual([
+        {
+          path: `/api/contacts/${NICOLAS}/to-dos`,
+          body: { text: 'Rappeler Nicolas', dueOn: '2026-11-18', dueAt: null },
+        },
+      ])
+    })
+
+    it('says that nobody has a number I do not know, and offers « Nouveau contact »', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0699999999': { organizations: [], contacts: [] },
+      })
+      const router = await openThePaletteAt('/contacts')
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0699999999')
+
+      const caller = await within(thePalette()).findByRole('group', { name: 'Appelant' })
+      expect(caller).toHaveTextContent('Aucun contact ni aucune organisation n’a ce numéro.')
+      expect(await theOptionsOf('Appelant')).toEqual(['Nouveau contact'])
+
+      await userEvent.keyboard('{Enter}')
+
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/contacts/new'))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('does not look for who has the number without the right to manage personal data', async () => {
+      theApiAnswers({ '/api/phone-numbers/0612345678': nicolasCalls })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      await vi.waitFor(() => expect(reads).toContain('/api/contacts?q=0612345678'))
+      await new Promise((resolve) => setTimeout(resolve, PAST_THE_TYPING_PAUSE_MS))
+      expect(reads.filter((read) => read.startsWith('/api/phone-numbers/'))).toEqual([])
+      expect(within(thePalette()).queryByRole('group', { name: 'Appelant' })).not.toBeInTheDocument()
+    })
+
+    it.each(['saf', 'saf 06123'])(
+      'does not look for who has « %s », which holds fewer than six digits',
+      async (typed) => {
+        theApiAnswers(iMayRecognizeANumber)
+        await openThePaletteAt('/contacts')
+
+        await userEvent.type(within(thePalette()).getByRole('combobox'), typed)
+
+        await vi.waitFor(() => expect(reads).toContain(`/api/contacts?q=${encodeURIComponent(typed)}`))
+        await new Promise((resolve) => setTimeout(resolve, PAST_THE_TYPING_PAUSE_MS))
+        expect(reads.filter((read) => read.startsWith('/api/phone-numbers/'))).toEqual([])
+      },
+    )
+
+    it('looks for who has a text of six digits', async () => {
+      theApiAnswers(iMayRecognizeANumber)
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '061234')
+
+      await vi.waitFor(() => expect(reads).toContain('/api/phone-numbers/061234'))
+    })
+
+    it.each(['06 12 34 56 78', '+33 6 12 34 56 78'])(
+      'sends « %s » as I typed it, for the API reads every way of writing a number',
+      async (typed) => {
+        const path = `/api/phone-numbers/${encodeURIComponent(typed)}`
+        theApiAnswers({ ...iMayRecognizeANumber, [path]: nicolasCalls })
+        await openThePaletteAt('/contacts')
+
+        await userEvent.type(within(thePalette()).getByRole('combobox'), typed)
+
+        expect(await theOptionsOf('Appelant')).toEqual([
+          'Safran SA · 75015 Paris',
+          'Nicolas Bonnet · Directeur des achats · Safran SA',
+        ])
+        expect(reads).toContain(path)
+      },
+    )
+  })
 })
