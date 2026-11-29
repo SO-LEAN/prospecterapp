@@ -13,9 +13,9 @@ type Attachment = { contactId: string } & (
 )
 
 /**
- * Attaches a contact to one of my organizations that offers it, or first creates one for them and attaches them to it
- * only when it offers it too. The gesture's reactions move their
- * exchanges and to-dos with them (ADR 0146). What shows them is read again once the reactions have run.
+ * Attaches a contact to one of my organizations that offers it. It may first create the organization for them, then
+ * attaches the contact only when the new organization links `addContact`. The gesture's reactions move their exchanges
+ * and to-dos with them (ADR 0146). What shows them is read again once the reactions have run.
  */
 export function useAttach(onAttached: () => void) {
   const { t } = useTranslation()
