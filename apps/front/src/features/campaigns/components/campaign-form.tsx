@@ -18,7 +18,7 @@ import {
   MESSAGE_MODES,
   toCampaignInput,
 } from '../schema'
-import { OfferedVariables } from './message-variables'
+import { MessageWithVariables, OfferedVariables } from './message-variables'
 
 type Props = {
   values: CampaignValues
@@ -46,7 +46,8 @@ type Props = {
 
 /**
  * A campaign as the member leaves it: its name, its channel, the tags of the contacts it targets, and its
- * message with its variables explained. Only an e-mail has a subject.
+ * message. Under the message, the variables the api names, then the message as typed, its variables as pills and an
+ * unknown brace underlined. Only an e-mail has a subject.
  */
 export function CampaignForm({
   values,
@@ -66,6 +67,7 @@ export function CampaignForm({
   const { isSubmitting, isDirty } = form.formState
   const channel = useWatch({ control: form.control, name: 'channel' })
   const tags = useWatch({ control: form.control, name: 'tags' })
+  const message = useWatch({ control: form.control, name: 'message' })
 
   useEffect(() => onChanged?.(isDirty), [isDirty, onChanged])
   useEffect(() => onTargetingChange?.(tags, channel), [tags, channel, onTargetingChange])
@@ -137,6 +139,7 @@ export function CampaignForm({
         <Textarea rows={8} {...form.register('message')} />
       </FormField>
       <OfferedVariables variables={messageVariables} />
+      <MessageWithVariables message={message} variables={messageVariables} />
       <Controller
         control={form.control}
         name="messageMode"

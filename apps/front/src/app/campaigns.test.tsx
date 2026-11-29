@@ -441,6 +441,43 @@ describe('the campaigns of the team', () => {
     ).toEqual(['Prénom {firstName}', 'Fonction {jobTitle}'])
   })
 
+  it('shows each variable the message holds as a pill with its French label, as the member types', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/campaigns/new')
+
+    await userEvent.type(
+      await screen.findByLabelText('Message type'),
+      'Bonjour {{firstName} de {{organization}',
+    )
+
+    const shown = screen.getByRole('figure', { name: 'Le message et ses variables' })
+    expect(shown).toHaveTextContent('Bonjour Prénom de Organisation')
+    expect(within(shown).getByText('Prénom')).toHaveAttribute('data-slot', 'badge')
+    expect(within(shown).getByText('Organisation')).toHaveAttribute('data-slot', 'badge')
+  })
+
+  it('shows the message again only once it holds a brace', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/campaigns/new')
+
+    await userEvent.type(await screen.findByLabelText('Message type'), 'Bonjour')
+
+    expect(screen.queryByRole('figure', { name: 'Le message et ses variables' })).not.toBeInTheDocument()
+  })
+
+  it('underlines a brace the api names no variable for, as unknown', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/campaigns/new')
+
+    await userEvent.type(await screen.findByLabelText('Message type'), 'Bonjour {{surnom}, {{firstName}')
+
+    const shown = screen.getByRole('figure', { name: 'Le message et ses variables' })
+    expect(shown).toHaveTextContent('Bonjour {surnom}, Prénom')
+    const unknown = within(shown).getByText('{surnom}')
+    expect(unknown.tagName).toBe('U')
+    expect(unknown).toHaveAttribute('title', 'Variable inconnue')
+  })
+
   it('offers the variables the api names on a draft’s page too', async () => {
     theApiAnswers({ campaigns: { ...list, messageVariables: ['title'] } })
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
