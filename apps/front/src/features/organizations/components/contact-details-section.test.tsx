@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useSuspenseQuery } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -103,6 +103,20 @@ describe('the contact details of an organization', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
 
     expect(screen.getByLabelText(/^Téléphone/)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Ajouter un e-mail', /^E-mail/],
+    ['Ajouter un téléphone', /^Téléphone/],
+    ['Choisir le pays de la langue', /^Pays de la langue/],
+    ['Ajouter un lien', /^Ajouter un lien/],
+    ['Ajouter un site web', /^Site web/],
+  ])('opens the contact details from « %s » with the cursor in its field', async (invitation, field) => {
+    const user = renderTheSection(anOrganization())
+
+    await user.click(screen.getByRole('button', { name: invitation }))
+
+    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 
   it('shows only dashes for the values it lacks when the organization offers no change', () => {
