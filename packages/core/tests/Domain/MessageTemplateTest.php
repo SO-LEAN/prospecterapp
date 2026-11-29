@@ -39,6 +39,13 @@ final class MessageTemplateTest extends TestCase
         yield 'nothing' => ['', ''];
     }
 
+    public function testItNamesAContactsJobTitle(): void
+    {
+        $addressee = new Addressee('Ada', null, 'x', null, 'CTO');
+
+        $this->assertSame('Ada, CTO', MessageTemplate::of('{firstName}, {jobTitle}', null, Channel::Sms)->renderedFor($addressee)->text);
+    }
+
     #[DataProvider('civilities')]
     public function testItAddressesAContactByTheirCivility(string $civility, string $rendered): void
     {
@@ -62,6 +69,13 @@ final class MessageTemplateTest extends TestCase
         $message = MessageTemplate::of('Bonjour', ' {firstName}, une question ', Channel::Email)->renderedFor(new Addressee('Ada', null, 'x', null, null));
 
         $this->assertSame('Ada, une question', $message->subject);
+    }
+
+    public function testAMessageWithoutSubjectIsRenderedWithoutOne(): void
+    {
+        $message = MessageTemplate::of('Bonjour', null, Channel::Email)->renderedFor(new Addressee('Ada', null, 'x', null, null));
+
+        $this->assertNull($message->subject);
     }
 
     public function testABlankSubjectIsNoSubject(): void
