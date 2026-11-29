@@ -24,8 +24,9 @@ Fonctionnalité: Rechercher mes contacts
       | Grace  | Hopper   | non     |
       | Ada    | Lovelace | non     |
     Et je peux sur mes contacts :
-      | chercher par texte     |
-      | enregistrer un contact |
+      | chercher par texte      |
+      | enregistrer un contact  |
+      | reconnaître un appelant |
 
   Scénario: Je cherche par le début du nom
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"

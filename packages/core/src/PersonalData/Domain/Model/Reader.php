@@ -24,7 +24,7 @@ final readonly class Reader
 
     /**
      * Every member searches the contacts, at least by their name (ADR 0129). Only a manager of personal data collects
-     * a contact.
+     * a contact and recognizes a caller.
      *
      * @return list<ContactsIntent>
      */
@@ -52,13 +52,14 @@ final readonly class Reader
     }
 
     /**
-     * Recognizing a person by their phone number reads that number. A reader of masked data may not do it.
+     * Recognizing a person by their phone number reads that number. A reader of masked data may not do it, so their
+     * contacts do not offer it.
      *
      * @throws PersonalDataManagersOnly
      */
     public function ensureMayRecognizeByPhoneNumber(): void
     {
-        if (!$this->readsPersonalData) {
+        if (!in_array(ContactsIntent::RecognizeCaller, $this->contactsIntents(), true)) {
             throw PersonalDataManagersOnly::because('Only a member allowed to manage personal data can recognize a person by their phone number', 'phoneNumber');
         }
     }
