@@ -7,7 +7,7 @@ import {
   useTakeOffOrganizationTag,
 } from '../mutations'
 import { contactTagsQuery, organizationTagsQuery, type Tags } from '../queries'
-import { type TagOnTheLine, TagsLine } from './tags-line'
+import { type TagOnTheLine, TagsLine, TagsLineSkeleton } from './tags-line'
 
 const MARK = '#'
 
@@ -20,7 +20,7 @@ const onTheLine = (tags: Tags, takeOff: (tag: string) => void): TagOnTheLine[] =
 
 /**
  * An organization's tags, on its card: the tags put by hand, then the tags for where it is, deduced from its
- * address.
+ * address. Until they are read, a skeleton holds the line's place.
  */
 export function OrganizationTags({ organizationId }: { organizationId: string }) {
   const { t } = useTranslation()
@@ -28,20 +28,19 @@ export function OrganizationTags({ organizationId }: { organizationId: string })
   const tag = useTagOrganization()
   const takeOff = useTakeOffOrganizationTag()
 
+  if (!data) return <TagsLineSkeleton />
   return (
-    data && (
-      <TagsLine
-        tags={onTheLine(data, (name) =>
-          takeOff.mutate({ params: { path: { id: organizationId, tag: name } } }),
-        )}
-        automatic={data.automatic}
-        automaticFrom={t('tags.fromTheAddress')}
-        onTag={
-          data._links.tag &&
-          ((typed) => tag.mutate({ params: { path: { id: organizationId } }, body: { tags: [typed] } }))
-        }
-      />
-    )
+    <TagsLine
+      tags={onTheLine(data, (name) =>
+        takeOff.mutate({ params: { path: { id: organizationId, tag: name } } }),
+      )}
+      automatic={data.automatic}
+      automaticFrom={t('tags.fromTheAddress')}
+      onTag={
+        data._links.tag &&
+        ((typed) => tag.mutate({ params: { path: { id: organizationId } }, body: { tags: [typed] } }))
+      }
+    />
   )
 }
 
