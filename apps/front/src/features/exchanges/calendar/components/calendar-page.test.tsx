@@ -96,7 +96,7 @@ const TIGHT_WHEN_NARROW = ['@max-[7rem]:px-1', '@max-[7rem]:gap-0.5']
 const WRAPPED_WHEN_NARROW = '@max-[7rem]:flex-wrap'
 const ON_ITS_OWN_LINE_WHEN_NARROW = '@max-[7rem]:basis-full'
 
-/** The « +n » under a moment may sit over the next one's first line: it stands out from it. */
+/** The « +n » under a moment may sit over the next one's first line, so it stands out from that line. */
 const A_BADGE_OVER_THE_NEXT_MOMENT = ['bg-card', 'shadow-sm']
 
 /** The width of each day's hours in the week, in pixels. The test's document lays nothing out, so it gives them. */
@@ -104,6 +104,32 @@ function theColumnsOfTheWeekAre(width: number) {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
     return this.hasAttribute('data-hours') ? width : 0
   })
+}
+
+/** The columns the page observes, laid out later than they show. The test gives them their new width. */
+function theObservedColumns() {
+  let width = 0
+  const resizes: (() => void)[] = []
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-hours') ? width : 0
+  })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(private readonly resized: () => void) {}
+      observe() {
+        resizes.push(this.resized)
+      }
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  return {
+    resizeTo(newWidth: number) {
+      width = newWidth
+      for (const resized of resizes) resized()
+    },
+  }
 }
 
 /** What the legend asks the URL to hide. */
@@ -166,6 +192,7 @@ afterEach(() => {
   theApi.mockReset()
   filtered.mockReset()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('CalendarPage', () => {
@@ -808,6 +835,23 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
     expect(sunday).toHaveClass('bg-day-weekend', WORKING_DAY_COLUMN)
     expect(sunday).not.toHaveClass(NARROW_WEEKEND_COLUMN)
+  })
+
+  it('fits the lanes again once a column is laid out', async () => {
+    const columns = theObservedColumns()
+    await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 15, 13, 58), {}, 'Ada QA'),
+      anExchange(new Date(2026, 10, 15, 14, 0), {}, 'Grace Hopper'),
+    ])
+    const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
+    expect(within(sunday).getByRole('button', { name: /Grace Hopper/ })).toBeInTheDocument()
+
+    act(() => columns.resizeTo(100))
+
+    expect(within(sunday).queryByRole('button', { name: /Grace Hopper/ })).not.toBeInTheDocument()
+    expect(
+      within(sunday).getByRole('button', { name: /1 de plus le dimanche 15 novembre 2026/ }),
+    ).toBeVisible()
   })
 
   it('lists a crowded moment of the day without leading to the day it already shows', async () => {
