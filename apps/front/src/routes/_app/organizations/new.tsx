@@ -35,7 +35,7 @@ function NewOrganization() {
         alreadyKnown={(clues) => <AlreadyKnownOrganization clues={clues} />}
         onSubmit={async (body) => {
           const organization = await start.mutateAsync({ body })
-          await tagTheNewOrganization(organization.id, tags).catch(keepingTheOrganization)
+          await tagTheNewOrganization(organization, tags).catch(keepingTheOrganization)
           await showInsteadOfTheForm(organization.id)
         }}
       />

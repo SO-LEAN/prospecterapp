@@ -1,6 +1,7 @@
 import { type QueryKey, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import { queryKeys } from '@/shared/api/keys'
+import type { components } from '@/shared/api/schema'
 import { contactTagsQuery, organizationTagsQuery, tagKeys } from './queries'
 
 /**
@@ -68,12 +69,18 @@ export function useTakeOffContactTag() {
   })
 }
 
-/** The tags chosen in a form before the organization existed. They are put once it is created. */
+/**
+ * The tags chosen in a form before the organization existed. They are put once it is created, through the link that
+ * the created organization carries. None is put without it.
+ */
 export function useTagTheNewOrganization() {
   const tag = useTagOrganization()
 
-  return (organizationId: string, tags: string[]) =>
-    tags.length === 0
+  return (
+    organization: Pick<components['schemas']['OrganizationResource'], 'id' | '_links'>,
+    tags: string[],
+  ) =>
+    tags.length === 0 || !organization._links.tag
       ? Promise.resolve()
-      : tag.mutateAsync({ params: { path: { id: organizationId } }, body: { tags } })
+      : tag.mutateAsync({ params: { path: { id: organization.id } }, body: { tags } })
 }
