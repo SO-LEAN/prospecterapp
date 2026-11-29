@@ -85,4 +85,17 @@ describe('SignInForm', () => {
       'Trop de tentatives échouées : réessayez dans une minute.',
     )
   })
+
+  it.each(['TooManyRequestsException', 'LimitExceededException'])(
+    'asks to wait when the user pool refuses with %s',
+    async (code) => {
+      const { user } = renderForm(vi.fn().mockRejectedValue(refusal(code)))
+
+      await signIn(user)
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Trop de tentatives échouées : réessayez dans une minute.',
+      )
+    },
+  )
 })
