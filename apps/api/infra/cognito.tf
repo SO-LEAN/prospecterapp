@@ -2,7 +2,8 @@
 # MiniStack: a member is a user named by its member id, signing in with the email of its alias; only the api creates
 # them (without a message); two clients, the SPA signing in by SRP, and the AIs signing their member in on the sign-in
 # page of the pool through the facade of the api (ADR 0157). The api finds them by their name. The tier Lite holds
-# all of it (free up to 10 000 monthly users); the members are never deleted with it.
+# all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who forgot their
+# password gets a code at their login email, which the api verified when it wrote it.
 resource "aws_cognito_user_pool" "members" {
   name                = "${local.name}-members"
   alias_attributes    = ["email"]
@@ -19,6 +20,27 @@ resource "aws_cognito_user_pool" "members" {
 
   admin_create_user_config {
     allow_admin_create_user_only = true
+  }
+
+  account_recovery_setting {
+    recovery_mechanism {
+      name     = "verified_email"
+      priority = 1
+    }
+  }
+
+  verification_message_template {
+    default_email_option = "CONFIRM_WITH_CODE"
+    email_subject        = "Votre code Prospecter"
+    email_message        = "Votre code Prospecter : {####}"
+  }
+
+  # Cognito's own sender (a few tens of messages a day), unless the instance names an SES identity of its account:
+  # a custom sender needs that identity
+  email_configuration {
+    email_sending_account = var.cognito_email_source_arn == "" ? "COGNITO_DEFAULT" : "DEVELOPER"
+    source_arn            = var.cognito_email_source_arn == "" ? null : var.cognito_email_source_arn
+    from_email_address    = var.cognito_email_source_arn == "" || var.cognito_email_from == "" ? null : var.cognito_email_from
   }
 }
 

@@ -88,6 +88,20 @@ variable "cognito_domain_prefix" {
   default     = ""
 }
 
+variable "cognito_email_source_arn" {
+  description = "The SES identity that the user pool sends its codes from (a member who forgot their password), verified in the instance's account and allowed to send for Cognito. Empty by default: Cognito's own sender. Sensitive: a pull request's plan is a public log"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "cognito_email_from" {
+  description = "The sender that the user pool's codes show, an address of the SES identity (\"Prospecter <no-reply@example.com>\"), used only with cognito_email_source_arn. Empty by default: the identity's address. Sensitive: a pull request's plan is a public log"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "oauth_rate_limit" {
   description = "How many requests a second the HTTP API lets through to each route of the facade signing the AIs in and to the MCP server, whatever the address (ADR 0156, 0157): a cap of the route, the limit by address the edge's"
   type        = number

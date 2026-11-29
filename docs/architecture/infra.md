@@ -38,7 +38,7 @@ They stay out of this repository, in a configuration directory, `INFRA_CONFIG`. 
 
 | File | What | Example |
 |---|---|---|
-| `envs/<instance>.tfvars` | the instance, its AWS account, its region, the permissions boundary for the apps' roles if the account requires one, the addresses the alarms e-mail (`alert_emails`, sensitive), whether the front serves the documents generated from the code (`serves_the_documents`, dev only, `docs/architecture/event-storming.md`) | `apps/api/infra/instance.tfvars.example`, `apps/front/infra/instance.tfvars.example` |
+| `envs/<instance>.tfvars` | the instance, its AWS account, its region, the permissions boundary for the apps' roles if the account requires one, the addresses the alarms e-mail (`alert_emails`, sensitive), the SES identity and the sender of the user pool's codes (`cognito_email_source_arn`, `cognito_email_from`, sensitive), whether the front serves the documents generated from the code (`serves_the_documents`, dev only, `docs/architecture/event-storming.md`) | `apps/api/infra/instance.tfvars.example`, `apps/front/infra/instance.tfvars.example` |
 | `envs/<instance>.tfbackend` | its state bucket (S3, versioned, locked by `use_lockfile`) | `apps/api/infra/instance.tfbackend.example` |
 | `envs/<instance>.env` | the AWS SDK environment, such as `AWS_PROFILE` (`~/.aws` is mounted) | `apps/api/infra/instance.env.example` |
 
@@ -148,6 +148,7 @@ An installation's values: account ids, ARNs, state bucket names, account emails,
   2. `make console INSTANCE=<instance> CMD="app:reporting:rebuild"`, which counts the figures.
 
   Until then the figures read zero. A rebuild before the keys counts none of the accounts written before them.
+- A member who forgot their password (`cognito.tf`, `auth.md`): the pool emails a code, in French, to their login email, which the api verified when it wrote it (`account_recovery_setting`, `verification_message_template`). Cognito's own sender sends a few tens of messages a day. An instance that needs more names an SES identity of its account that lets Cognito send (`cognito_email_source_arn`), and the sender its messages name (`cognito_email_from`). Both are instance values, never in the repository.
 - The MCP server and the AIs' sign-in (ADR 0156, 0157, `mcp.md`):
   - `/mcp`, `/oauth/*` and `/.well-known/oauth-*` have their own routes on the HTTP API (`local.oauth_routes` in `http-api.tf`). The stage's `route_settings` throttle each one (`oauth_rate_limit`, `oauth_burst_limit`), since throttling `$default` would cap the whole API.
   - `cognito.tf` holds the domain of the pool's sign-in page (`cognito_domain_prefix`, by default the api's name). It uses the classic hosted UI, since the Lite tier has no managed login editor. It also holds the confidential client `prospecter-mcp` (its callback `<api>/oauth/callback`). The api reads the client's secret through `DescribeUserPoolClient`; the secret is never written anywhere.
