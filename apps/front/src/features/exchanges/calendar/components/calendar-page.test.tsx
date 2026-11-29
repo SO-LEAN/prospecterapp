@@ -762,6 +762,19 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     ).toEqual(['13h58, Visio avec Ada QA, À venir', '14h00, Visio avec Grace Hopper, À venir'])
   })
 
+  it('leads from a crowded moment of the week to its whole day', async () => {
+    theColumnsOfTheWeekAre(100)
+    const onShow = await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 15, 13, 58)),
+      anExchange(new Date(2026, 10, 15, 14, 0)),
+    ])
+
+    await userEvent.click(screen.getByRole('button', { name: /1 de plus le dimanche 15 novembre 2026/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Voir la journée' }))
+
+    expect(onShow).toHaveBeenCalledWith('day', new Date(2026, 10, 15))
+  })
+
   it('drops the channel’s icon and the status’s mark of a pill too narrow in the week, never its hour or its name', async () => {
     await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 15, 13, 58), {}, 'Ada QA')])
 
