@@ -21,19 +21,21 @@ const LOOKS: Record<ExchangeStatus, (family: ExchangeFamily) => string> = {
 
 /**
  * A calendar event: its channel's icon, its status's mark and its content, in its family's tint and its status's
- * material. A late one has a red edge.
+ * material. A late one has a red edge. Its marks' classes can hide the icon and the mark, leaving room to its content.
  */
 export function EventPill({
   channel,
   status,
   late = false,
   className,
+  marksClassName,
   children,
 }: {
   channel: Channel
   status: ExchangeStatus
   late?: boolean
   className?: string
+  marksClassName?: string
   children?: ReactNode
 }) {
   const ChannelIcon = CHANNEL_ICONS[channel]
@@ -48,8 +50,8 @@ export function EventPill({
         className,
       )}
     >
-      <ChannelIcon aria-hidden className="size-3 shrink-0" />
-      <StatusMark status={status} late={late} />
+      <ChannelIcon aria-hidden className={cn('size-3 shrink-0', marksClassName)} />
+      <StatusMark status={status} late={late} className={marksClassName} />
       {children}
     </span>
   )

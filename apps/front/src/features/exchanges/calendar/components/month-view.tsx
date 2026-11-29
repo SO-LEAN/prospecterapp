@@ -115,6 +115,7 @@ export function MonthView({
                   late={late.has(item.exchange.id)}
                   movable
                   dragged={gestures.draggedId === item.exchange.id}
+                  whenNarrow="wrapTheName"
                   onClick={() => gestures.unlessDraggedJustNow(() => onOpen(item))}
                   onPointerDown={gestures.grab(item, 'move')}
                 />
