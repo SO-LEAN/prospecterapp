@@ -6,15 +6,11 @@ namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags;
 
 final class KeptOrganizationTags implements ConsultOrganizationTagsOutput
 {
-    /** @var list<string> */
-    public private(set) array $tags = [];
+    /** @var list<OrganizationTagsResponse> */
+    public private(set) array $organizations = [];
 
-    /** @var list<string> */
-    public private(set) array $automatic = [];
-
-    public function present(array $tags, array $automatic): void
+    public function present(array $organizations): void
     {
-        $this->tags = $tags;
-        $this->automatic = $automatic;
+        $this->organizations = $organizations;
     }
 }
