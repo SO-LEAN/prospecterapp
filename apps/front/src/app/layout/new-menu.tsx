@@ -8,6 +8,7 @@ import { campaignsQuery } from '@/features/campaigns/queries'
 import { contactSlicesQuery } from '@/features/contacts/queries'
 import { ExchangeWithSomeone, type Gesture } from '@/features/exchanges/components/exchange-with-someone'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
+import { organizationSlicesQuery } from '@/features/organizations/queries'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -43,16 +44,18 @@ type Props = {
 /**
  * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange, or to note
  * a to-do, the member first chooses the contact or the organization with the search. Each entry follows its list's
- * link: the contacts list's `collect`, the campaigns list's `prepare`. The menu opens once those lists are read, so that
- * no entry comes in after it opened.
+ * link: the contacts list's `collect`, the organizations list's `startProspecting`, the campaigns list's `prepare`. The
+ * menu opens once those lists are read, so that no entry comes in after it opened.
  */
 export function CreationMenu({ trigger, align }: Props) {
   const { t } = useTranslation()
   const account = useQuery(accountQuery())
   const contacts = useInfiniteQuery(contactSlicesQuery(''))
+  const organizations = useInfiniteQuery(organizationSlicesQuery(''))
   const campaigns = useQuery({ ...campaignsQuery(), enabled: account.data?._links.campaigns !== undefined })
   const mayPrepareACampaign = campaigns.data?._links.prepare !== undefined
   const mayCollectAContact = contacts.data?.pages[0]?._links.collect !== undefined
+  const mayStartProspecting = organizations.data?.pages[0]?._links.startProspecting !== undefined
   const [gesture, setGesture] = useState<Gesture | null>(null)
   const [notingAToDo, setNotingAToDo] = useState(false)
 
@@ -60,7 +63,7 @@ export function CreationMenu({ trigger, align }: Props) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          {trigger(contacts.isPending || campaigns.isLoading)}
+          {trigger(contacts.isPending || organizations.isPending || campaigns.isLoading)}
         </DropdownMenuTrigger>
         <DropdownMenuContent align={align} className="w-56">
           <DropdownMenuItem onSelect={() => setGesture('note')}>
@@ -83,12 +86,14 @@ export function CreationMenu({ trigger, align }: Props) {
               </Link>
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem asChild>
-            <Link to="/organizations/new">
-              <Building2 aria-hidden />
-              {t('organizations.start.title')}
-            </Link>
-          </DropdownMenuItem>
+          {mayStartProspecting && (
+            <DropdownMenuItem asChild>
+              <Link to="/organizations/new">
+                <Building2 aria-hidden />
+                {t('organizations.start.title')}
+              </Link>
+            </DropdownMenuItem>
+          )}
           {mayPrepareACampaign && (
             <DropdownMenuItem asChild>
               <Link to="/campaigns/new">
