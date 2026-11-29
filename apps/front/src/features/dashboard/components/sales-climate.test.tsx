@@ -75,6 +75,17 @@ describe('the sales climate', () => {
     ])
   })
 
+  it('shows each weekday by its initial', () => {
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+
+    const current = screen.getByRole('listitem', { current: 'date' })
+    expect(
+      within(current)
+        .getAllByTitle(/2026/)
+        .map((day) => day.textContent),
+    ).toEqual(['L', 'M', 'M', 'J', 'V'])
+  })
+
   it('names an ordinary working day by its date alone', () => {
     render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
 
