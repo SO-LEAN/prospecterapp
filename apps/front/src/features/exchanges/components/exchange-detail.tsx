@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -33,7 +33,7 @@ import {
   usePlanExchange,
   usePlanOrganizationExchange,
 } from '../mutations'
-import { type ExchangeDetail, exchangeQuery } from '../queries'
+import { type ExchangeDetail, exchangeQuery, organizationUpcomingQuery, upcomingQuery } from '../queries'
 import { correctionOf } from '../schema'
 import { CampaignOfTheExchange } from './campaign-of-the-exchange'
 import { ExchangeAttachments } from './exchange-attachments'
@@ -156,6 +156,7 @@ function Exchange({
   const move = useMoveExchange()
   const attach = useAttachFiles()
   const correctVenue = useCorrectExchangeVenue()
+  const queryClient = useQueryClient()
   const params = { path: { id: exchange.id } }
   const onTheRevisionRead = {
     ...params,
@@ -204,7 +205,7 @@ function Exchange({
           onSubmit={async (body, files) => {
             await markDone.mutateAsync({ params, body })
             attachTheFiles(attach, exchange.id, files)
-            setCorrecting(exchange.interlocutor.presence === 'forgotten' ? null : 'followUp')
+            setCorrecting((await mayPlanWithTheInterlocutor(queryClient, exchange)) ? 'followUp' : null)
           }}
         />
       </div>
@@ -346,8 +347,28 @@ function originOf(exchange: ExchangeDetail, t: TFunction): string {
 }
 
 /**
+ * The interlocutor's upcoming exchanges offer to plan one with them. A forgotten contact, or an organization no longer
+ * known, has no card to read them from.
+ */
+async function mayPlanWithTheInterlocutor(
+  queryClient: QueryClient,
+  exchange: ExchangeDetail,
+): Promise<boolean> {
+  const { interlocutor } = exchange
+  if (!exchange._links.interlocutor) {
+    return false
+  }
+  const upcoming =
+    interlocutor.kind === 'person'
+      ? await queryClient.ensureInfiniteQueryData(upcomingQuery(interlocutor.id))
+      : await queryClient.ensureInfiniteQueryData(organizationUpcomingQuery(interlocutor.id))
+
+  return Boolean(upcoming.pages[0]?._links.planExchange)
+}
+
+/**
  * Once the exchange is done, plans what follows with the same interlocutor, on the same channel. The interlocutor is
- * the contact or the organization itself. A forgotten contact leaves nobody to plan with.
+ * the contact or the organization itself.
  */
 function PlanTheFollowUp({ exchange, onDone }: { exchange: ExchangeDetail; onDone: () => void }) {
   const planWithTheContact = usePlanExchange()
