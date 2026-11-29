@@ -18,7 +18,7 @@ type Options<Item> = {
  */
 export function useToggle<Item extends Toggled>(toDo: Item, { onTickedOff, undoable }: Options<Item> = {}) {
   const { t } = useTranslation()
-  const tickOff = useTickOffToDo({ undoable })
+  const tickOff = useTickOffToDo({ undoable, onTickedOff: onTickedOff && (() => onTickedOff(toDo)) })
   const untick = useUntickToDo()
   const [clicked, setClicked] = useState<boolean | null>(null)
   const done = Boolean(toDo.doneAt)
@@ -32,7 +32,7 @@ export function useToggle<Item extends Toggled>(toDo: Item, { onTickedOff, undoa
       untick.mutate(params, shownAsItIs)
       return
     }
-    tickOff.mutate(params, { ...shownAsItIs, onSuccess: () => onTickedOff?.(toDo) })
+    tickOff.mutate(params, shownAsItIs)
   }
 
   return {

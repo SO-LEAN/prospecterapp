@@ -73,17 +73,24 @@ function useTickedOffToast() {
     )
 }
 
+type TickOffOptions = {
+  undoable?: boolean
+  onTickedOff?: () => void
+}
+
 /**
- * Ticks a to-do off. Where the tick takes the to-do away, it is `undoable`: its toast can take the tick back. The
- * toast lives in the mutation's options, so it outlives the line that the lists, read again, take away.
+ * Ticks a to-do off. Where the tick takes the to-do away, it is `undoable`: its toast can take the tick back. The toast
+ * and `onTickedOff` live in the mutation's options, so they outlive the line that the lists, read again, take away.
+ * TanStack Query skips the callbacks given to `mutate()` once their component is gone.
  */
-export function useTickOffToDo({ undoable = false } = {}) {
+export function useTickOffToDo({ undoable = false, onTickedOff }: TickOffOptions = {}) {
   const queryClient = useQueryClient()
   const showTheToast = useTickedOffToast()
 
   return api.useMutation('post', '/api/to-dos/{id}/done', {
     onSuccess: async (toDo) => {
       if (undoable) showTheToast(toDo)
+      onTickedOff?.()
       await readTheListsAgain(queryClient)
     },
   })

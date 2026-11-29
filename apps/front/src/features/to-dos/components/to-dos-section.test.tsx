@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ToProcessCount } from '@/features/exchanges/to-process/components/to-process-count'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -10,7 +11,7 @@ import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
 import type { ToDo, ToDoInput, ToDoList } from '../queries'
 import type { Recipients } from './to-do-form'
-import { OrganizationToDosSection, ToDosCard } from './to-dos-section'
+import { ContactToDosSection, OrganizationToDosSection, ToDosCard } from './to-dos-section'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -406,6 +407,51 @@ describe('ToDosCard', () => {
 
     const request = theApi.mock.calls[0]?.[0] as Request
     expect([request.method, new URL(request.url).pathname]).toEqual(['DELETE', `/api/to-dos/${ID}`])
+  })
+})
+
+describe('ContactToDosSection', () => {
+  const CONTACT = '0190a1c0-0000-7000-8000-0000000000cc'
+
+  const NOTHING_TO_PROCESS = { items: [], toDos: [], contactsToAttach: [] }
+  const answerLater = () => new Promise((answered) => setTimeout(answered, 50))
+
+  /**
+   * The API, before the tick and once its lists are read again. The ticked to-do leaves « À faire » for the done ones,
+   * and « À traiter », which the app's menu counts, answers after the contact's list.
+   */
+  const theApiBeforeAndAfterTheTick = (toDo: ToDo) => {
+    let ticked = false
+    const done = { ...toDo, doneAt: '2026-11-13T10:00:00+00:00' }
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      if (request.method === 'POST') {
+        ticked = true
+        return Response.json(done)
+      }
+      if (new URL(request.url).pathname !== '/api/me/exchanges-to-process') {
+        return Response.json(listOf([ticked ? done : toDo]))
+      }
+      if (ticked) await answerLater()
+      return Response.json(NOTHING_TO_PROCESS)
+    })
+  }
+
+  it('tells the page the to-do is ticked off, though the list read again has taken its line away', async () => {
+    const toDo = aToDo({})
+    theApiBeforeAndAfterTheTick(toDo)
+    const onTickedOff = vi.fn()
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <ToProcessCount />
+        <ContactToDosSection contactId={CONTACT} onTickedOff={onTickedOff} />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Cocher « Envoyer mon CV »' }))
+
+    await waitFor(() => expect(screen.getByText('1 faite')).toBeInTheDocument())
+    await waitFor(() => expect(onTickedOff).toHaveBeenCalledWith(toDo))
   })
 })
 
