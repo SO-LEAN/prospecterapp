@@ -20,14 +20,14 @@ final class ContactTagsTest extends TestCase
 
     public function testAnInheritedTagNamesEveryOrganizationItComesFromInTheOrderOfTheirIdentities(): void
     {
-        $tags = ContactTags::of([], [self::GLOBEX => self::tags('#ESN'), self::ACME => self::tags('#ESN', '#PHP')], Reach::none());
+        $tags = ContactTags::of([], [self::GLOBEX => self::tags('#ESN'), self::ACME => self::tags('#ESN', '#PHP')], Reach::none(), []);
 
         $this->assertSame([['#ESN', [self::ACME, self::GLOBEX]], ['#PHP', [self::ACME]]], self::described($tags->inherited));
     }
 
     public function testATagCarriedByHandIsItsOwnShownOnce(): void
     {
-        $tags = ContactTags::of(self::tags('#PHP'), [self::ACME => self::tags('#PHP', '#ESN')], Reach::none());
+        $tags = ContactTags::of(self::tags('#PHP'), [self::ACME => self::tags('#PHP', '#ESN')], Reach::none(), []);
 
         $this->assertSame(['#PHP'], self::written($tags->own));
         $this->assertSame([['#ESN', [self::ACME]]], self::described($tags->inherited));
@@ -35,7 +35,7 @@ final class ContactTagsTest extends TestCase
 
     public function testEachListIsInTheOrderOfTheNamesOfTheTags(): void
     {
-        $tags = ContactTags::of(self::tags('#TECH', '#CLIENT'), [self::ACME => self::tags('#PHP', '#ESN')], new Reach(true, true, true, true));
+        $tags = ContactTags::of(self::tags('#TECH', '#CLIENT'), [self::ACME => self::tags('#PHP', '#ESN')], new Reach(true, true, true, true), []);
 
         $this->assertSame(['#CLIENT', '#TECH'], self::written($tags->own));
         $this->assertSame(['#ESN', '#PHP'], array_column(self::described($tags->inherited), 0));
@@ -60,13 +60,13 @@ final class ContactTagsTest extends TestCase
 
     public function testAnOrganizationWithoutTagsGivesNone(): void
     {
-        $this->assertSame([], ContactTags::of([], [self::ACME => []], Reach::none())->inherited);
+        $this->assertSame([], ContactTags::of([], [self::ACME => []], Reach::none(), [])->inherited);
     }
 
     #[DataProvider('selections')]
     public function testItsOwnInheritedAndAutomaticTagsCountAlikeForASelection(string $chosen, bool $carried): void
     {
-        $tags = ContactTags::of(self::tags('#DECIDEUR'), [self::ACME => self::tags('#ESN')], new Reach(true, false, false, false));
+        $tags = ContactTags::of(self::tags('#DECIDEUR'), [self::ACME => self::tags('#ESN')], new Reach(true, false, false, false), []);
 
         $this->assertSame($carried, $tags->carriesAll(TagSelection::of(explode(' ', $chosen))));
     }

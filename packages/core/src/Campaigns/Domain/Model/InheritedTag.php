@@ -6,7 +6,7 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 
 /**
  * A tag that a contact carries because organizations that name it carry it: put on them by hand, or set by where they
- * are. It is geographic when where they are sets it.
+ * are. It is geographic when it comes from where they are.
  */
 final readonly class InheritedTag
 {

@@ -243,7 +243,7 @@ class DynamoCampaignRepositoryTest extends ApiTestCase
     private function aFrozenCampaign(string ...$contacts): Campaign
     {
         $campaign = $this->aCampaign('Relance figée');
-        $reached = ContactTags::of([Tag::written('#ESN')], [], new Reach(true, false, false, false));
+        $reached = ContactTags::of([Tag::written('#ESN')], [], new Reach(true, false, false, false), []);
         $campaign->freeze(array_fill_keys(array_values($contacts), $reached), new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-11-17 11:00:00'));
 
         return $campaign;
