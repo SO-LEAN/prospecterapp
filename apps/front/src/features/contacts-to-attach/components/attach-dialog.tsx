@@ -24,13 +24,16 @@ type Props = {
 
 /**
  * Attaches a contact to an organization: the one that their email's domain proposes, one of mine found by a search,
- * or one created for that domain. The created one's name comes from the domain and its email is at the domain. The
- * member can change both (ADR 0146).
+ * or one created for that domain. Each organization is offered only when it links attaching a contact, and the
+ * creation only when the organizations list links starting to prospect. The created one's name comes from the domain
+ * and its email is at the domain. The member can change both (ADR 0146).
  */
 export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
   const { t } = useTranslation()
   const attach = useAttach(onClose)
   const [creating, setCreating] = useState(false)
+  const organizations = useQuery({ ...organizationsFoundQuery(''), enabled: open })
+  const mayStartProspecting = organizations.data?._links.startProspecting !== undefined
 
   return (
     <Dialog open={open} onOpenChange={(opened) => !opened && onClose()}>
@@ -58,11 +61,13 @@ export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
               />
             )}
             <Search onAttach={(organizationId) => attach.mutate({ contactId, organizationId })} />
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setCreating(true)}>
-                <Plus aria-hidden /> {t('toAttach.newOrganization')}
-              </Button>
-            </DialogFooter>
+            {mayStartProspecting && (
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setCreating(true)}>
+                  <Plus aria-hidden /> {t('toAttach.newOrganization')}
+                </Button>
+              </DialogFooter>
+            )}
           </>
         )}
       </DialogContent>
@@ -81,7 +86,7 @@ function Proposed({
   const { data } = useQuery(proposedOrganizationQuery(contactId))
   const organization = data?.organization
 
-  if (!organization) return null
+  if (!organization?._links.addContact) return null
   return (
     <Button onClick={() => onAttach(organization.id)}>
       <Building2 aria-hidden /> {t('toAttach.attachTo', { name: organization.name })}
@@ -94,6 +99,7 @@ function Search({ onAttach }: { onAttach: (organizationId: string) => void }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const { data } = useQuery({ ...organizationsFoundQuery(q), enabled: q.trim() !== '' })
+  const offeringToAttach = (data?.items ?? []).filter((organization) => organization._links?.addContact)
 
   return (
     <div className="space-y-2">
@@ -105,7 +111,7 @@ function Search({ onAttach }: { onAttach: (organizationId: string) => void }) {
         onChange={(event) => setQ(event.target.value)}
       />
       <ul className="space-y-1">
-        {(q.trim() === '' ? [] : (data?.items ?? [])).map((organization) => (
+        {(q.trim() === '' ? [] : offeringToAttach).map((organization) => (
           <li key={organization.id}>
             <Button
               variant="ghost"
