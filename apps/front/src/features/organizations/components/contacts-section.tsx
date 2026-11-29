@@ -80,7 +80,7 @@ type Adding = 'new' | 'existing'
 
 /**
  * Adds a new contact to the organization, when the contacts list offers to collect one, or one of my contacts who
- * already works elsewhere.
+ * already works elsewhere. Until the member chooses, the editor offers a new contact once the contacts list offers it.
  */
 function ContactAdder({
   organization,
@@ -92,7 +92,8 @@ function ContactAdder({
   onDone: () => void
 }) {
   const { t } = useTranslation()
-  const [adding, setAdding] = useState<Adding>(mayCollect ? 'new' : 'existing')
+  const [chosen, setChosen] = useState<Adding | null>(null)
+  const adding = chosen ?? (mayCollect ? 'new' : 'existing')
   const collect = useCollectContact()
 
   return (
@@ -105,7 +106,7 @@ function ContactAdder({
             size="sm"
             variant={adding === 'new' ? 'secondary' : 'ghost'}
             aria-pressed={adding === 'new'}
-            onClick={() => setAdding('new')}
+            onClick={() => setChosen('new')}
           >
             {t('organizations.contacts.addNew')}
           </Button>
@@ -116,7 +117,7 @@ function ContactAdder({
             size="sm"
             variant={adding === 'existing' ? 'secondary' : 'ghost'}
             aria-pressed={adding === 'existing'}
-            onClick={() => setAdding('existing')}
+            onClick={() => setChosen('existing')}
           >
             {t('organizations.contacts.addExisting')}
           </Button>
