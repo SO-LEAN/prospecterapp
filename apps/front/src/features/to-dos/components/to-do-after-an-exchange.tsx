@@ -9,7 +9,7 @@ import { AddToDoForm, useNoteForTheOrganization } from './to-dos-section'
 type ToDoForm = (onDone: () => void) => ReactNode
 
 /**
- * The form of a to-do for the contact an exchange was just noted with, while their to-dos offer to note one. They are
+ * The form of a to-do for the contact an exchange was just logged with, while their to-dos offer to note one. They are
  * read only while the contact links them.
  */
 export function useToDoAfterAnExchangeWithTheContact(
@@ -29,7 +29,7 @@ export function useToDoAfterAnExchangeWithTheContact(
 }
 
 /**
- * The form of a to-do for whoever an exchange was just noted with on the organization's card: the contact, among those
+ * The form of a to-do for whoever an exchange was just logged with on the organization's card: the contact, among those
  * a to-do can be noted for, or the organization itself (null) while its to-dos offer to note one.
  */
 export function useToDoAfterAnExchangeWithTheOrganization(

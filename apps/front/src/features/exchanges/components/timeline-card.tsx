@@ -215,7 +215,7 @@ export function PlanExchangeDialog({ name, children }: ExchangeDialogProps) {
 /** A window's title and description. Its title also labels the button that opens it. */
 type Heading = { title: string; description: string }
 
-/** What the member goes on to once the exchange is noted. */
+/** What the member goes on to once the exchange is logged. */
 type NextStep = 'planning' | 'addingAToDo'
 
 type DialogProps = {

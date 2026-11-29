@@ -23,7 +23,7 @@ type Props = {
   contactName: string
   /** The contact gives the link to catch up the e-mails exchanged with them. */
   mayCatchUpGmail?: boolean
-  /** The form of a to-do for the contact, which « Et ensuite ? » offers once an exchange is noted. */
+  /** The form of a to-do for the contact, which « Et ensuite ? » offers once an exchange is logged. */
   toDo?: ToDoForm
   className?: string
 }
