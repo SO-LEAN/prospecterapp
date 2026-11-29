@@ -23,7 +23,7 @@ beforeEach(() => {
   vi.setSystemTime(THE_MOMENT_OF_THE_TESTS)
 })
 
-// what a test leaves in the browser's storage (the last exchange noted, the reminders shown) is not the next one's
+// what a test leaves in the browser's storage (the last exchange logged, the reminders shown) is not the next one's
 afterEach(() => {
   cleanup()
   localStorage.clear()
