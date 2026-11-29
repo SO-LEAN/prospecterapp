@@ -65,6 +65,12 @@ describe('the organizations’ map', () => {
     expect(map).not.toHaveTextContent('ACME')
   })
 
+  it('places no marker for an organization without a location', async () => {
+    await renderTheMapOf([safran, acme])
+
+    expect(within(screen.getByRole('list', { name: 'Carte' })).getAllByRole('listitem')).toHaveLength(1)
+  })
+
   it('opens the organization’s quick look from its marker, with the link to its card', async () => {
     await renderTheMapOf([safran])
 
