@@ -191,6 +191,16 @@ export const fr = {
       slotsOf: 'Créneaux du {{day}}',
       taken: '{{hour}}, déjà pris',
       noTime: 'Sans heure',
+      shortcuts: 'Raccourcis',
+      shortcut: {
+        tomorrow: 'Demain',
+        monday: 'Lundi',
+        inAWeek: '+1 semaine',
+        inAMonth: '+1 mois',
+        inThreeWorkingDays: '+3 jours ouvrés',
+      },
+      shifted: '{{reached}} → {{proposed}}',
+      shiftedBecause: '{{day}} : {{note}}',
     },
   },
   errors: {

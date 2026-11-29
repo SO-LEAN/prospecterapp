@@ -7,6 +7,7 @@ import { salesDayOf } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import { DateShortcutList } from './date-shortcut-list'
 import { MonthGrid, THE_DAY_IN_THE_TAB_ORDER } from './month-grid'
 import { noteOf } from './sales-day-note'
 import { TimeSlotsList } from './time-slots-list'
@@ -55,6 +56,12 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
     if (opening) setMonth(chosen ?? new Date())
     setOpen(opening)
   }
+  /** A day chosen closes the picker, unless its time remains to choose. */
+  const choose = (picked: Date) => {
+    onDayChange(isoDayOf(picked))
+    setMonth(picked)
+    if (!time) setOpen(false)
+  }
 
   return (
     <Popover open={open} onOpenChange={openOrClose}>
@@ -74,20 +81,20 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-auto gap-4" onOpenAutoFocus={focusTheChosenDay}>
-        <MonthGrid
-          month={month}
-          chosen={chosen}
-          calendar={calendar}
-          onBrowse={setMonth}
-          onChoose={(picked) => {
-            onDayChange(isoDayOf(picked))
-            if (!time) setOpen(false)
-          }}
-          onMove={(reached) => {
-            onDayChange(isoDayOf(reached))
-            setMonth(reached)
-          }}
-        />
+        <div className="flex max-w-72 flex-col gap-3">
+          <DateShortcutList calendar={calendar} onChoose={choose} />
+          <MonthGrid
+            month={month}
+            chosen={chosen}
+            calendar={calendar}
+            onBrowse={setMonth}
+            onChoose={choose}
+            onMove={(reached) => {
+              onDayChange(isoDayOf(reached))
+              setMonth(reached)
+            }}
+          />
+        </div>
         {time && day && (
           <TimeSlotsList
             day={day}
