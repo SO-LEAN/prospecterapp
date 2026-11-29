@@ -88,6 +88,10 @@ function theApiAnswers() {
   return calls
 }
 
+/** A request that changes something: the identification of what is typed reads on a POST. */
+const isAWrite = (call: { method: string; pathname: string }) =>
+  call.method !== 'GET' && call.pathname !== '/api/identifications'
+
 describe('starting to prospect a subsidiary', () => {
   afterEach(() => theApi.mockReset())
 
@@ -101,7 +105,7 @@ describe('starting to prospect a subsidiary', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
 
     await screen.findByRole('heading', { name: 'ACME Est' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
-    expect(calls.filter((call) => call.method !== 'GET')).toEqual([
+    expect(calls.filter(isAWrite)).toEqual([
       {
         method: 'POST',
         pathname: '/api/organizations',
