@@ -6,6 +6,7 @@ namespace Prospecter\Core\Prospecting\Application\Organization\StartProspecting;
 
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Website;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
@@ -51,8 +52,10 @@ final readonly class StartProspectingHandler implements CommandHandler
         $organization = Organization::prospectedBy(
             new Gesture($prospector->accountId, $prospector->id, $command->executedAt, Origin::byAnAI($command->byAnAI)),
             new OrganizationId($command->id),
-            new LegalIdentity($command->corporateName, $command->form, $command->type),
-            new ContactDetails(Email::orNone($command->email), PhoneNumber::orNone($command->phoneNumber), $command->language),
+            new StartingPoint(
+                new LegalIdentity($command->corporateName, $command->form, $command->type),
+                new ContactDetails(Email::orNone($command->email), PhoneNumber::orNone($command->phoneNumber), $command->language),
+            ),
         );
         $this->placeOnTheWeb($organization, $command, $prospector->id);
         $this->locate($organization, $command, $prospector->id);

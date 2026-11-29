@@ -12,6 +12,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationIntent;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationSupplement;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Rule\OrganizationPossibilities;
 use Prospecter\Core\Prospecting\Domain\Service\OrphanContacts;
@@ -105,7 +106,7 @@ class OrganizationIntentsTest extends TestCase
 
     private function prospect(string $state): Organization
     {
-        $prospect = Organization::prospectedBy($this->gesture(), new OrganizationId(self::PROSPECT), new LegalIdentity('ACME'), new ContactDetails());
+        $prospect = Organization::prospectedBy($this->gesture(), new OrganizationId(self::PROSPECT), new StartingPoint(new LegalIdentity('ACME'), new ContactDetails()));
 
         if (self::FULL === $state) {
             $prospect->changeLogo($this->logo(), $this->prospector()->id, new \DateTimeImmutable(self::AT));
@@ -127,7 +128,7 @@ class OrganizationIntentsTest extends TestCase
 
     private function holding(): Organization
     {
-        return Organization::prospectedBy($this->gesture(), new OrganizationId(self::HOLDING), new LegalIdentity('Groupe ACME'), new ContactDetails());
+        return Organization::prospectedBy($this->gesture(), new OrganizationId(self::HOLDING), new StartingPoint(new LegalIdentity('Groupe ACME'), new ContactDetails()));
     }
 
     private function logo(): File

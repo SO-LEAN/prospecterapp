@@ -22,6 +22,7 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\Tagging;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -67,7 +68,7 @@ final class TagContext implements Context
     public function aProspectorOfCreatedTheTag(string $account, string $tag): void
     {
         $accountId = $this->scenario->accountIdOf($account);
-        $organization = Organization::prospectedBy($this->scenario->aGestureIn($accountId), new OrganizationId($this->application->newIdentity()), new LegalIdentity('Organisation de '.$account), new ContactDetails());
+        $organization = Organization::prospectedBy($this->scenario->aGestureIn($accountId), new OrganizationId($this->application->newIdentity()), new StartingPoint(new LegalIdentity('Organisation de '.$account), new ContactDetails()));
         $this->application->organizations->save($organization);
         $this->tag($accountId, Holder::organization(new CampaignsOrganizationId($organization->id()->value)), $tag);
     }
@@ -76,7 +77,7 @@ final class TagContext implements Context
     public function aTaggedOrganizationProspectedBy(string $name, string $owner, string $tags): void
     {
         $accountId = $this->scenario->accountIdOf($owner);
-        $organization = Organization::prospectedBy($this->scenario->aGestureIn($accountId), new OrganizationId($this->application->newIdentity()), new LegalIdentity($name), new ContactDetails());
+        $organization = Organization::prospectedBy($this->scenario->aGestureIn($accountId), new OrganizationId($this->application->newIdentity()), new StartingPoint(new LegalIdentity($name), new ContactDetails()));
         $this->scenario->save($name, $organization);
 
         foreach (explode(' ', $tags) as $tag) {

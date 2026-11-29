@@ -16,6 +16,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\ResemblanceKey;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Website;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
@@ -196,7 +197,7 @@ class DynamoOrganizationRepositoryTest extends ApiTestCase
     public function testAnOrganizationAnAiStartedIsReadBackCreatedByAnAi(): void
     {
         $organizations = self::service(OrganizationRepository::class);
-        $acme = Organization::prospectedBy(new Gesture(new AccountId(self::newIdentity()), new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-10-18 19:00 UTC'), Origin::Ai), new OrganizationId(self::newIdentity()), new LegalIdentity('ACME'), new ContactDetails());
+        $acme = Organization::prospectedBy(new Gesture(new AccountId(self::newIdentity()), new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-10-18 19:00 UTC'), Origin::Ai), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('ACME'), new ContactDetails()));
         $acme->releaseEvents();
         $organizations->save($acme);
 
@@ -526,7 +527,7 @@ class DynamoOrganizationRepositoryTest extends ApiTestCase
 
     private function organizationOnTheWeb(Prospector $prospector, ?string $page, ?string $site): Organization
     {
-        $organization = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new LegalIdentity('ACME'), new ContactDetails());
+        $organization = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('ACME'), new ContactDetails()));
         $organization->changeContactDetails(new ContactDetails(), new WebPresence(ExternalReferences::designating(array_filter([$page]), Designated::Organization), Website::orNone($site)), $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
 
         return $organization;
@@ -584,7 +585,7 @@ class DynamoOrganizationRepositoryTest extends ApiTestCase
 
     private function organizationIn(Prospector $prospector, string $corporateName, string $city): Organization
     {
-        $organization = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new LegalIdentity($corporateName), new ContactDetails());
+        $organization = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity($corporateName), new ContactDetails()));
         $organization->relocateTo(new Address(city: $city), null, by: $prospector->id, at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
 
         return $organization;
@@ -592,11 +593,11 @@ class DynamoOrganizationRepositoryTest extends ApiTestCase
 
     private function organizationWithTheSiret(Prospector $prospector, string $siret): Organization
     {
-        return Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new LegalIdentity('ACME', siret: new Siret($siret)), new ContactDetails());
+        return Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity('ACME', siret: new Siret($siret)), new ContactDetails()));
     }
 
     private function organizationWithTheEmail(Prospector $prospector, string $email): Organization
     {
-        return Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new LegalIdentity(), new ContactDetails(new Email($email)));
+        return Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)), new OrganizationId(self::newIdentity()), new StartingPoint(new LegalIdentity(), new ContactDetails(new Email($email))));
     }
 }

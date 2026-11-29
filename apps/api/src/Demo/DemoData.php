@@ -39,6 +39,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
@@ -150,8 +151,7 @@ final readonly class DemoData
     {
         $openedAt = new \DateTimeImmutable(self::OPENED_AT);
         $prospector = new Prospector(new MemberId(self::PROSPECTOR), $account->id(), managesPersonalData: true);
-        $babbage = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, $openedAt), new OrganizationId($this->identities->next()), new LegalIdentity('Babbage & Co', 'SAS'), new ContactDetails(new Email('contact@babbage.test')));
-        $babbage->relocateTo(new Address('2 rue des Clefs', '68000', 'Colmar', 'FR'), new Location(new GeoPoint(7.3585, 48.0794), self::COLMAR), $prospector->id, $openedAt);
+        $babbage = Organization::prospectedBy(new Gesture($prospector->accountId, $prospector->id, $openedAt), new OrganizationId($this->identities->next()), new StartingPoint(new LegalIdentity('Babbage & Co', 'SAS'), new ContactDetails(new Email('contact@babbage.test')), address: new Address('2 rue des Clefs', '68000', 'Colmar', 'FR'), location: new Location(new GeoPoint(7.3585, 48.0794), self::COLMAR)));
         $manager = new Reader($prospector->id, $account->id(), new PersonId($this->identities->next()), true);
         $ada = Person::collectAsContact($manager, new NewContact(new PersonId($this->identities->next()), new ContactCard(new PersonName('Ada', 'Lovelace'), new ContactDetails(new Email('ada@babbage.test'), PhoneNumber::of('03 88 00 00 42'), 'FR'), Civility::Ms, 'Directrice commerciale', ExternalReferences::designating(['https://www.linkedin.com/in/ada-lovelace'], Designated::Person)), [new PersonalDataOrganizationId($babbage->id()->value)]), $openedAt);
         $this->organizations->save($babbage);

@@ -33,6 +33,7 @@ use Prospecter\Core\Prospecting\Domain\Event\DuplicateSuspicionLifted;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Website;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -71,14 +72,14 @@ final class OrganizationContext implements Context
     #[Given('l\'organisation sans raison sociale :email fait partie de mes organisations')]
     public function anOrganizationOfMineWithoutCorporateName(string $email): void
     {
-        $organization = Organization::prospectedBy($this->scenario->myGesture(), new OrganizationId($this->application->newIdentity()), new LegalIdentity(), new ContactDetails(new Email($email)));
+        $organization = Organization::prospectedBy($this->scenario->myGesture(), new OrganizationId($this->application->newIdentity()), new StartingPoint(new LegalIdentity(), new ContactDetails(new Email($email))));
         $this->scenario->save($email, $organization);
     }
 
     #[Given('l\'organisation :name appartient à :owner')]
     public function anOrganizationProspectedBy(string $name, string $owner): Organization
     {
-        $organization = Organization::prospectedBy($this->scenario->aGestureIn($this->scenario->accountIdOf($owner)), new OrganizationId($this->application->newIdentity()), new LegalIdentity($name), new ContactDetails());
+        $organization = Organization::prospectedBy($this->scenario->aGestureIn($this->scenario->accountIdOf($owner)), new OrganizationId($this->application->newIdentity()), new StartingPoint(new LegalIdentity($name), new ContactDetails()));
 
         return $this->scenario->save($name, $organization);
     }
@@ -86,7 +87,7 @@ final class OrganizationContext implements Context
     #[Given('l\'organisation :name d\'e-mail :email appartient à :owner')]
     public function anOrganizationWithAnEmailProspectedBy(string $name, string $email, string $owner): void
     {
-        $organization = Organization::prospectedBy($this->scenario->aGestureIn($this->scenario->accountIdOf($owner)), new OrganizationId($this->application->newIdentity()), new LegalIdentity($name), new ContactDetails(new Email($email)));
+        $organization = Organization::prospectedBy($this->scenario->aGestureIn($this->scenario->accountIdOf($owner)), new OrganizationId($this->application->newIdentity()), new StartingPoint(new LegalIdentity($name), new ContactDetails(new Email($email))));
         $this->scenario->save($name, $organization);
     }
 
