@@ -288,6 +288,13 @@ describe('ExchangesSection', () => {
     expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
   })
 
+  it('keeps no room for gestures in its header when it offers none', async () => {
+    await renderTheSection({ items: [], _links: { self: timelineLink } })
+
+    expect(await screen.findByText('Aucun échange noté.')).toBeInTheDocument()
+    expect(document.querySelector('[data-slot="card-action"]')).toBeNull()
+  })
+
   it('offers to catch up Gmail in its header when the contact links it', async () => {
     await renderTheSection({ items: [], _links: { self: timelineLink } }, undefined, nothingToCome, true)
 

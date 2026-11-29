@@ -239,4 +239,15 @@ describe('an organization’s activity feed', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
     expect(screen.getByRole('region', { name: 'Fil d’activité' })).toBeInTheDocument()
   })
+
+  it('opens the exchange’s panel from a line’s « Fait »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+    const toCome = await screen.findByRole('region', { name: 'À venir' })
+
+    await userEvent.click(within(toCome).getByRole('button', { name: 'Fait' }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(sheet).findByText('Périmètre de la mission')).toBeInTheDocument()
+  })
 })

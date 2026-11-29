@@ -222,6 +222,7 @@ describe('ExchangeLine', () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call' })} />)
 
     expect(screen.getByText('Appel, Émis').closest('.missed-hatching')).toBeNull()
+    expect(screen.getByText('Appel, Émis').closest('.rounded-row')).toBeInTheDocument()
   })
 
   it('says the campaign of the exchange was erased', async () => {
