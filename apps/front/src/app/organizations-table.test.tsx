@@ -310,6 +310,31 @@ describe('the organizations’ table', () => {
 
     expect(read.filter((path) => path.endsWith('/contacts'))).toEqual([])
   })
+
+  it('lists its keys in the help on « ? »', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
+    await renderTheSpaAt('/organizations')
+    await screen.findByRole('link', { name: 'Safran SA' })
+
+    await userEvent.keyboard('?')
+
+    const help = screen.getByRole('dialog', { name: 'Raccourcis clavier' })
+    const ofThePage = within(help).getByRole('list', { name: 'Sur cette page' })
+    expect(
+      within(ofThePage)
+        .getAllByRole('listitem')
+        .map((line) => line.textContent),
+    ).toEqual([
+      'Ligne suivante ↓',
+      'Ligne suivante J',
+      'Ligne précédente ↑',
+      'Ligne précédente K',
+      'Ouvrir la fiche ↵',
+      'Noter un échange L',
+      'Planifier un échange P',
+      'Noter une action à faire A',
+    ])
+  })
 })
 
 async function focusTheRowOf(name: string) {
