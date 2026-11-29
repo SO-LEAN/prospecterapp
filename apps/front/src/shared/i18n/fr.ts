@@ -303,6 +303,13 @@ export const fr = {
     lastName: 'Nom',
     loginEmail: 'E-mail de connexion',
     password: 'Nouveau mot de passe',
+    invitations: {
+      email: 'Ajouter un e-mail',
+      phoneNumber: 'Ajouter un téléphone',
+      language: 'Choisir le pays de la langue',
+      links: 'Ajouter un lien',
+      website: 'Ajouter un site web',
+    },
   },
   organizations: {
     title: 'Organisations',
