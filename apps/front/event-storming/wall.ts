@@ -72,6 +72,8 @@ export interface Edge {
   when: string | null
   /** The arm of an exclusive choice that records the event it leads to. */
   arm: Arm | null
+  /** From a policy to the command it sends, the events it hears that lead to that command. */
+  heard: string[]
 }
 
 /** The marker line from an actor or a view that branches to the commands it leads to. */
@@ -400,13 +402,21 @@ class WallUnderConstruction {
     when: string | null = null,
     arm: Arm | null = null,
   ): void {
-    const known =
-      from.sticky !== null && to.sticky !== null ? this.whenOf(from.sticky.id, to.sticky.id) : null
-    this.edges.push({ from, to, certain, drawn, when: certain ? null : (when ?? known), arm })
+    const read =
+      from.sticky !== null && to.sticky !== null ? this.linkOf(from.sticky.id, to.sticky.id) : undefined
+    this.edges.push({
+      from,
+      to,
+      certain,
+      drawn,
+      when: certain ? null : (when ?? read?.when ?? null),
+      arm,
+      heard: read?.heard ?? [],
+    })
   }
 
-  private whenOf(from: string, to: string): string | null {
-    return this.model.links.find((link) => link.from === from && link.to === to)?.when ?? null
+  private linkOf(from: string, to: string): Link | undefined {
+    return this.model.links.find((link) => link.from === from && link.to === to)
   }
 
   /** The member's AI calls a use case without a screen: a badge on its corner. */

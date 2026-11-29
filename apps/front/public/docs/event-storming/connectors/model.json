@@ -1460,7 +1460,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_ADMIN",
@@ -1468,7 +1469,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_ADMIN",
@@ -1476,7 +1478,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_ADMIN",
@@ -1484,7 +1487,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_ADMIN",
@@ -1492,7 +1496,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_GMAIL_PUSHER",
@@ -1500,7 +1505,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_GMAIL_PUSHER",
@@ -1508,7 +1514,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -1516,7 +1523,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -1524,7 +1532,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -1532,7 +1541,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -1540,7 +1550,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -1548,7 +1559,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -1556,7 +1568,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -1564,7 +1577,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1572,7 +1586,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1580,7 +1595,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1588,7 +1604,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1596,7 +1613,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1604,7 +1622,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1612,7 +1631,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1620,7 +1640,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -1628,7 +1649,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1636,7 +1658,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1644,7 +1667,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1652,7 +1676,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1660,7 +1685,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1668,7 +1694,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1676,7 +1703,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1684,7 +1712,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -1692,7 +1721,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -1700,7 +1730,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:schedule",
@@ -1708,7 +1739,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
@@ -1716,7 +1748,8 @@
             "via": "of",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
@@ -1724,7 +1757,8 @@
             "via": "forget",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
@@ -1732,7 +1766,8 @@
             "via": "pushed",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
@@ -1740,7 +1775,8 @@
             "via": "awaits",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\CalendarEntry",
@@ -1748,7 +1784,8 @@
             "via": "refused",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1756,7 +1793,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1764,7 +1802,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1772,7 +1811,8 @@
             "via": "establish",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1780,7 +1820,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1788,7 +1829,8 @@
             "via": "check",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1796,7 +1838,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1804,7 +1847,8 @@
             "via": "withdraw",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1812,7 +1856,8 @@
             "via": "disconnect",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1820,7 +1865,8 @@
             "via": "catchUpMailWith",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1828,7 +1874,8 @@
             "via": "readMailboxHistory",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1836,7 +1883,8 @@
             "via": "renewMailWatch",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1844,7 +1892,8 @@
             "via": "importMail",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1852,7 +1901,8 @@
             "via": "readMailboxHistory",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1860,7 +1910,8 @@
             "via": "renew",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1868,7 +1919,8 @@
             "via": "stopMailImport",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1876,7 +1928,8 @@
             "via": "renewMailWatch",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1884,7 +1937,8 @@
             "via": "noteMailboxChange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1892,7 +1946,8 @@
             "via": "catchUpMailWith",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1900,7 +1955,8 @@
             "via": "readMailboxHistory",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
@@ -1908,7 +1964,8 @@
             "via": "renew",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
@@ -1916,7 +1973,8 @@
             "via": "configure",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
@@ -1924,7 +1982,8 @@
             "via": "removeBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
@@ -1932,7 +1991,8 @@
             "via": "replaceBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
@@ -1940,7 +2000,8 @@
             "via": "notifyMailboxesThrough",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
@@ -1948,7 +2009,8 @@
             "via": "stopMailboxNotificationsBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -1956,7 +2018,8 @@
             "via": "awaits",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -1964,7 +2027,8 @@
             "via": "forget",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -1972,7 +2036,8 @@
             "via": "of",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -1980,7 +2045,8 @@
             "via": "pushed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -1988,7 +2054,8 @@
             "via": "refused",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -1996,7 +2063,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2004,7 +2072,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2012,7 +2081,8 @@
             "via": "withdraw",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2020,7 +2090,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2028,7 +2099,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2036,7 +2108,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2044,7 +2117,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushExchange\\PushExchange",
@@ -2052,7 +2126,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2060,7 +2135,8 @@
             "via": "awaits",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2068,7 +2144,8 @@
             "via": "of",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2076,7 +2153,8 @@
             "via": "pushed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2084,7 +2162,8 @@
             "via": "refused",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2092,7 +2171,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2100,7 +2180,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2108,7 +2189,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2116,7 +2198,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2124,7 +2207,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\PushUpcomingExchanges\\PushUpcomingExchanges",
@@ -2132,7 +2216,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2140,7 +2225,8 @@
             "via": "awaits",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2148,7 +2234,8 @@
             "via": "forget",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2156,7 +2243,8 @@
             "via": "of",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2164,7 +2252,8 @@
             "via": "pushed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2172,7 +2261,8 @@
             "via": "refused",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2180,7 +2270,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2188,7 +2279,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2196,7 +2288,8 @@
             "via": "withdraw",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2204,7 +2297,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2212,7 +2306,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2220,7 +2315,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2228,7 +2324,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryFailedPushes\\RetryFailedPushes",
@@ -2236,7 +2333,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2244,7 +2342,8 @@
             "via": "awaits",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2252,7 +2351,8 @@
             "via": "forget",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2260,7 +2360,8 @@
             "via": "of",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2268,7 +2369,8 @@
             "via": "pushed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2276,7 +2378,8 @@
             "via": "refused",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2284,7 +2387,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2292,7 +2396,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2300,7 +2405,8 @@
             "via": "withdraw",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2308,7 +2414,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2316,7 +2423,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2324,7 +2432,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2332,7 +2441,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\RetryPush\\RetryPush",
@@ -2340,7 +2450,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2348,7 +2459,8 @@
             "via": "awaits",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2356,7 +2468,8 @@
             "via": "of",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2364,7 +2477,8 @@
             "via": "pushed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2372,7 +2486,8 @@
             "via": "refused",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2380,7 +2495,8 @@
             "via": "push",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2388,7 +2504,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2396,7 +2513,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2404,7 +2522,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2412,7 +2531,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Calendar\\UnnameForgottenContact\\UnnameForgottenContact",
@@ -2420,7 +2540,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureClient\\ConfigureClient",
@@ -2428,7 +2549,8 @@
             "via": "configure",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureClient\\ConfigureClient",
@@ -2436,7 +2558,8 @@
             "via": "replaceBy",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureClient\\ConfigureClient",
@@ -2444,7 +2567,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureClient\\ConfigureClient",
@@ -2452,7 +2576,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureMailboxNotifications\\ConfigureMailboxNotifications",
@@ -2460,7 +2585,8 @@
             "via": "notifyMailboxesThrough",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureMailboxNotifications\\ConfigureMailboxNotifications",
@@ -2468,7 +2594,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\ConfigureMailboxNotifications\\ConfigureMailboxNotifications",
@@ -2476,7 +2603,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveClient\\RemoveClient",
@@ -2484,7 +2612,8 @@
             "via": "removeBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveClient\\RemoveClient",
@@ -2492,7 +2621,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveClient\\RemoveClient",
@@ -2500,7 +2630,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveMailboxNotifications\\RemoveMailboxNotifications",
@@ -2508,7 +2639,8 @@
             "via": "stopMailboxNotificationsBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveMailboxNotifications\\RemoveMailboxNotifications",
@@ -2516,7 +2648,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Client\\RemoveMailboxNotifications\\RemoveMailboxNotifications",
@@ -2524,7 +2657,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\AskForAuthorization\\AskForAuthorization",
@@ -2532,7 +2666,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\AskForAuthorization\\AskForAuthorization",
@@ -2540,7 +2675,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\CheckMyConnections\\CheckMyConnections",
@@ -2548,7 +2684,8 @@
             "via": "check",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\CheckMyConnections\\CheckMyConnections",
@@ -2556,7 +2693,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\CheckMyConnections\\CheckMyConnections",
@@ -2564,7 +2702,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\CheckMyConnections\\CheckMyConnections",
@@ -2572,7 +2711,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2580,7 +2720,8 @@
             "via": "establish",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2588,7 +2729,8 @@
             "via": "importMail",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2596,7 +2738,8 @@
             "via": "renew",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2604,7 +2747,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2612,7 +2756,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2620,7 +2765,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Connect\\Connect",
@@ -2628,7 +2774,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -2636,7 +2783,8 @@
             "via": "disconnect",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -2644,7 +2792,8 @@
             "via": "stopMailImport",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -2652,7 +2801,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -2660,7 +2810,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -2668,7 +2819,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\Connection\\Disconnect\\Disconnect",
@@ -2676,7 +2828,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\AskToImportMail\\AskToImportMail",
@@ -2684,7 +2837,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\AskToImportMail\\AskToImportMail",
@@ -2692,7 +2846,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -2700,7 +2855,8 @@
             "via": "catchUpMailWith",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -2708,7 +2864,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -2716,7 +2873,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -2724,7 +2882,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -2732,7 +2891,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\CatchUpMailHistory\\CatchUpMailHistory",
@@ -2740,7 +2900,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ImportMail\\ImportMail",
@@ -2748,7 +2909,8 @@
             "via": null,
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ImportMail\\ImportMail",
@@ -2756,7 +2918,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ImportMail\\ImportMail",
@@ -2764,7 +2927,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ImportMail\\ImportMail",
@@ -2772,7 +2936,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\NoteMailboxNotification\\NoteMailboxNotification",
@@ -2780,7 +2945,8 @@
             "via": "noteMailboxChange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ReadMailboxHistory\\ReadMailboxHistory",
@@ -2788,7 +2954,8 @@
             "via": "readMailboxHistory",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ReadMailboxHistory\\ReadMailboxHistory",
@@ -2796,7 +2963,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ReadMailboxHistory\\ReadMailboxHistory",
@@ -2804,7 +2972,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\ReadMailboxHistory\\ReadMailboxHistory",
@@ -2812,7 +2981,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\RenewMailWatch\\RenewMailWatch",
@@ -2820,7 +2990,8 @@
             "via": "renewMailWatch",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\RenewMailWatch\\RenewMailWatch",
@@ -2828,7 +2999,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\RenewMailWatch\\RenewMailWatch",
@@ -2836,7 +3008,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\RenewMailWatch\\RenewMailWatch",
@@ -2844,7 +3017,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\StopMailImport\\StopMailImport",
@@ -2852,7 +3026,8 @@
             "via": "stopMailImport",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\StopMailImport\\StopMailImport",
@@ -2860,7 +3035,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\StopMailImport\\StopMailImport",
@@ -2868,7 +3044,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Connectors\\Application\\MailImport\\StopMailImport\\StopMailImport",
@@ -2876,7 +3053,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged",
@@ -2884,7 +3062,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
@@ -2892,7 +3071,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarRecreated",
@@ -2900,7 +3080,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Connected",
@@ -2908,7 +3089,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailWatchRenewed",
@@ -2916,7 +3098,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxChanged",
@@ -2924,7 +3107,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxMessageAdded",
@@ -2932,7 +3116,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Reconnected",
@@ -2940,7 +3125,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -2948,7 +3134,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -2956,7 +3143,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\ImportMailPolicy",
@@ -2964,7 +3152,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxMessageAdded"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushExchangePolicy",
@@ -2972,7 +3163,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushUpcomingExchangesPolicy",
@@ -2980,7 +3174,12 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Connected",
+                "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Reconnected",
+                "event:Prospecter\\Core\\Connectors\\Domain\\Event\\CalendarRecreated"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\ReadMailboxHistoryPolicy",
@@ -2988,7 +3187,11 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxChanged",
+                "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailWatchRenewed"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\UnnameForgottenContactPolicy",
@@ -2996,7 +3199,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten"
+            ]
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Calendar\\ConsultExchangeSync\\ConsultExchangeSync",
@@ -3004,7 +3210,8 @@
             "via": "retry",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Calendar\\ConsultExchangeSync\\ConsultExchangeSync",
@@ -3012,7 +3219,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Calendar\\ConsultExchangeSync\\ConsultExchangeSync",
@@ -3020,7 +3228,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Calendar\\ConsultExchangeSync\\ConsultExchangeSync",
@@ -3028,7 +3237,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -3036,7 +3246,8 @@
             "via": "configure",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -3044,7 +3255,8 @@
             "via": "configureGmailNotifications",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -3052,7 +3264,8 @@
             "via": "remove",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -3060,7 +3273,8 @@
             "via": "removeGmailNotifications",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -3068,7 +3282,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Client\\ConsultMyAccountClients\\ConsultMyAccountClients",
@@ -3076,7 +3291,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3084,7 +3300,8 @@
             "via": "retryFailed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3092,7 +3309,8 @@
             "via": "connectGoogle",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3100,7 +3318,8 @@
             "via": "reconnect",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3108,7 +3327,8 @@
             "via": "check",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3116,7 +3336,8 @@
             "via": "disconnect",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3124,7 +3345,8 @@
             "via": "importGmail",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3132,7 +3354,8 @@
             "via": "stopGmailImport",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3140,7 +3363,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\Connection\\ConsultMyConnections\\ConsultMyConnections",
@@ -3148,7 +3372,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\MailImport\\ConsultMailCatchUpIntents\\ConsultMailCatchUpIntents",
@@ -3156,7 +3381,8 @@
             "via": "reimportGmail",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\MailImport\\ConsultMailCatchUpIntents\\ConsultMailCatchUpIntents",
@@ -3164,7 +3390,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\MailImport\\ConsultMailCatchUpIntents\\ConsultMailCatchUpIntents",
@@ -3172,7 +3399,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\MailImport\\ConsultMailCatchUpIntents\\ConsultMailCatchUpIntents",
@@ -3180,7 +3408,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Connectors\\Application\\MailImport\\ConsultMailCatchUpIntents\\ConsultMailCatchUpIntents",
@@ -3188,7 +3417,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         }
     ]
 }

@@ -270,6 +270,7 @@ describe('the wall of a context', () => {
           certain: true,
           when: null,
           arm: null,
+          heard: [],
         })),
       ],
     })
@@ -358,7 +359,7 @@ describe('the wall of a context', () => {
       ...BOOKING,
       links: [
         ...BOOKING.links.filter((link) => link.to !== windows),
-        { from: 'actor:public', to: windows, via: null, certain: true, when: null, arm: null },
+        { from: 'actor:public', to: windows, via: null, certain: true, when: null, arm: null, heard: [] },
       ],
     })
     const command = unoffered.notes.find((note) => note.slug === 'command:SetWeeklyWindows')
@@ -475,6 +476,7 @@ describe('the wall of a context', () => {
         certain: true,
         when: null,
         arm: null,
+        heard: [],
       }
       const mixed = wallOf({
         ...BOOKING,
@@ -502,6 +504,7 @@ describe('the wall of a context', () => {
       certain: true,
       when: null,
       arm: null,
+      heard: [],
     }))
     const stacked = wallOf({ ...BOOKING, links: [...changes, ...BOOKING.links] })
     const step = stacked.notes.find((note) => note.slug === 'command:RemoveInactivePeriod')?.step
@@ -538,7 +541,7 @@ describe('the wall of a context', () => {
       ...BOOKING,
       links: [
         ...BOOKING.links.filter((link) => !(link.from === forget && link.to.startsWith('aggregate:'))),
-        { from: forget, to: page, via: null, certain: true, when: null, arm: null },
+        { from: forget, to: page, via: null, certain: true, when: null, arm: null, heard: [] },
       ],
     })
     const command = projected.notes.find((note) => note.slug === 'command:ForgetAppointmentOfErasedExchange')
@@ -599,6 +602,7 @@ describe('the wall of a context', () => {
           certain: true,
           when: null,
           arm: null,
+          heard: [],
         })),
       ],
     })
@@ -637,8 +641,8 @@ describe('the wall of a context', () => {
       ],
       links: [
         ...BOOKING.links.filter((link) => link.to !== windows),
-        { from: actor, to: windows, via: null, certain: true, when: null, arm: null },
-        { from: actor, to: page, via: null, certain: true, when: null, arm: null },
+        { from: actor, to: windows, via: null, certain: true, when: null, arm: null, heard: [] },
+        { from: actor, to: page, via: null, certain: true, when: null, arm: null, heard: [] },
       ],
     })
     const command = unoffered.notes.find((note) => note.slug === 'command:SetWeeklyWindows')

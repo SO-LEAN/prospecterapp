@@ -635,7 +635,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -643,7 +644,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -651,7 +653,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -659,7 +662,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -667,7 +671,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -675,7 +680,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -683,7 +689,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -691,7 +698,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -699,7 +707,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -707,7 +716,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -715,7 +725,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -723,7 +734,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -731,7 +743,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -739,7 +752,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -747,7 +761,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -755,7 +770,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:public",
@@ -763,7 +779,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:public",
@@ -771,7 +788,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\Appointment",
@@ -779,7 +797,8 @@
             "via": "forget",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -787,7 +806,8 @@
             "via": "book",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -795,7 +815,8 @@
             "via": "close",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -803,7 +824,8 @@
             "via": "changeLink",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -811,7 +833,8 @@
             "via": "open",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -819,7 +842,8 @@
             "via": "setUpFor",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -827,7 +851,8 @@
             "via": "offer",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -835,7 +860,8 @@
             "via": "addInactivePeriod",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -843,7 +869,8 @@
             "via": "removeInactivePeriod",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Booking\\Domain\\Model\\BookingPage",
@@ -851,7 +878,8 @@
             "via": "setWindows",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\Appointment\\ForgetAppointmentOfErasedExchange\\ForgetAppointmentOfErasedExchange",
@@ -859,7 +887,8 @@
             "via": "forget",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\AddInactivePeriod\\AddInactivePeriod",
@@ -867,7 +896,8 @@
             "via": "addInactivePeriod",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\AddInactivePeriod\\AddInactivePeriod",
@@ -875,7 +905,8 @@
             "via": "setUpFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\AddInactivePeriod\\AddInactivePeriod",
@@ -883,7 +914,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\ChangeBookingLink\\ChangeBookingLink",
@@ -891,7 +923,8 @@
             "via": "changeLink",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\ChangeBookingLink\\ChangeBookingLink",
@@ -899,7 +932,8 @@
             "via": "setUpFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\ChangeBookingLink\\ChangeBookingLink",
@@ -907,7 +941,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\CloseBooking\\CloseBooking",
@@ -915,7 +950,8 @@
             "via": "close",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\CloseBooking\\CloseBooking",
@@ -923,7 +959,8 @@
             "via": "setUpFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\CloseBooking\\CloseBooking",
@@ -931,7 +968,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OfferChannels\\OfferChannels",
@@ -939,7 +977,8 @@
             "via": "offer",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OfferChannels\\OfferChannels",
@@ -947,7 +986,8 @@
             "via": "setUpFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OfferChannels\\OfferChannels",
@@ -955,7 +995,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking",
@@ -963,7 +1004,8 @@
             "via": "open",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking",
@@ -971,7 +1013,8 @@
             "via": "setUpFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking",
@@ -979,7 +1022,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking",
@@ -987,7 +1031,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\RemoveInactivePeriod\\RemoveInactivePeriod",
@@ -995,7 +1040,8 @@
             "via": "removeInactivePeriod",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\SetWeeklyWindows\\SetWeeklyWindows",
@@ -1003,7 +1049,8 @@
             "via": "setUpFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\SetWeeklyWindows\\SetWeeklyWindows",
@@ -1011,7 +1058,8 @@
             "via": "setWindows",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\BookingPage\\SetWeeklyWindows\\SetWeeklyWindows",
@@ -1019,7 +1067,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\PublicLink\\BookSlot\\BookSlot",
@@ -1027,7 +1076,8 @@
             "via": "book",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\PublicLink\\BookSlot\\BookSlot",
@@ -1035,7 +1085,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\PublicLink\\BookSlot\\BookSlot",
@@ -1043,7 +1094,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Booking\\Application\\PublicLink\\BookSlot\\BookSlot",
@@ -1051,7 +1103,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Booking\\Contract\\Event\\SlotBooked",
@@ -1059,7 +1112,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -1067,7 +1121,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "policy:Prospecter\\Core\\Booking\\Application\\Policy\\ForgetAppointmentOfErasedExchangePolicy",
@@ -1075,7 +1130,10 @@
             "via": null,
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged"
+            ]
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1083,7 +1141,8 @@
             "via": "addInactivePeriod",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1091,7 +1150,8 @@
             "via": "changeLink",
             "certain": false,
             "when": "once the page has a link",
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1099,7 +1159,8 @@
             "via": "close",
             "certain": false,
             "when": "while the page is open",
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1107,7 +1168,8 @@
             "via": "offerChannels",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1115,7 +1177,8 @@
             "via": "open",
             "certain": false,
             "when": "while the page is closed",
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1123,7 +1186,8 @@
             "via": "remove",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1131,7 +1195,8 @@
             "via": "setWindows",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\BookingPage\\ConsultMyBookingPage\\ConsultMyBookingPage",
@@ -1139,7 +1204,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage",
@@ -1147,7 +1213,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage",
@@ -1155,7 +1222,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage",
@@ -1163,7 +1231,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage",
@@ -1171,7 +1240,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         }
     ]
 }

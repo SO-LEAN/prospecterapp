@@ -3653,7 +3653,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3661,7 +3662,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3669,7 +3671,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3677,7 +3680,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3685,7 +3689,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3693,7 +3698,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3701,7 +3707,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3709,7 +3716,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3717,7 +3725,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3725,7 +3734,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3733,7 +3743,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3741,7 +3752,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3749,7 +3761,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3757,7 +3770,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3765,7 +3779,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3773,7 +3788,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3781,7 +3797,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3789,7 +3806,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3797,7 +3815,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3805,7 +3824,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3813,7 +3833,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3821,7 +3842,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3829,7 +3851,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3837,7 +3860,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3845,7 +3869,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
@@ -3853,7 +3878,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3861,7 +3887,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3869,7 +3896,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3877,7 +3905,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3885,7 +3914,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3893,7 +3923,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3901,7 +3932,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3909,7 +3941,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3917,7 +3950,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3925,7 +3959,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3933,7 +3968,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3941,7 +3977,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3949,7 +3986,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3957,7 +3995,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3965,7 +4004,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3973,7 +4013,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3981,7 +4022,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3989,7 +4031,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -3997,7 +4040,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4005,7 +4049,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4013,7 +4058,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4021,7 +4067,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4029,7 +4076,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4037,7 +4085,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4045,7 +4094,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4053,7 +4103,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4061,7 +4112,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4069,7 +4121,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4077,7 +4130,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4085,7 +4139,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4093,7 +4148,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4101,7 +4157,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4109,7 +4166,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4117,7 +4175,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4125,7 +4184,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4133,7 +4193,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4141,7 +4202,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4149,7 +4211,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4157,7 +4220,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4165,7 +4229,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4173,7 +4238,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4181,7 +4247,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4189,7 +4256,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4197,7 +4265,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4205,7 +4274,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4213,7 +4283,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4221,7 +4292,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4229,7 +4301,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4237,7 +4310,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4245,7 +4319,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4253,7 +4328,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4261,7 +4337,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4269,7 +4346,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4277,7 +4355,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4285,7 +4364,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4293,7 +4373,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4301,7 +4382,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4309,7 +4391,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4317,7 +4400,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -4325,7 +4409,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4333,7 +4418,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4341,7 +4427,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4349,7 +4436,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4357,7 +4445,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4365,7 +4454,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4373,7 +4463,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4381,7 +4472,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4389,7 +4481,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4397,7 +4490,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4405,7 +4499,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4413,7 +4508,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4421,7 +4517,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4429,7 +4526,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4437,7 +4535,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4445,7 +4544,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4453,7 +4553,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4461,7 +4562,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4469,7 +4571,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4477,7 +4580,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4485,7 +4589,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4493,7 +4598,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4501,7 +4607,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4509,7 +4616,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4517,7 +4625,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4525,7 +4634,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4533,7 +4643,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4541,7 +4652,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4549,7 +4661,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4557,7 +4670,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4565,7 +4679,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4573,7 +4688,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4581,7 +4697,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4589,7 +4706,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4597,7 +4715,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4605,7 +4724,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4613,7 +4733,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4621,7 +4742,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4629,7 +4751,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4637,7 +4760,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4645,7 +4769,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4653,7 +4778,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4661,7 +4787,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4669,7 +4796,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4677,7 +4805,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4685,7 +4814,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4693,7 +4823,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4701,7 +4832,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4709,7 +4841,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4717,7 +4850,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4725,7 +4859,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4733,7 +4868,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4741,7 +4877,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4749,7 +4886,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4757,7 +4895,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4765,7 +4904,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4773,7 +4913,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4781,7 +4922,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4789,7 +4931,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4797,7 +4940,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4805,7 +4949,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4813,7 +4958,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4821,7 +4967,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -4829,7 +4976,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -4837,7 +4985,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -4845,7 +4994,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:schedule",
@@ -4853,7 +5003,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
@@ -4861,7 +5012,8 @@
             "via": "eraseLeftUnattached",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
@@ -4869,7 +5021,8 @@
             "via": "attachTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
@@ -4877,7 +5030,8 @@
             "via": "handOverTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
@@ -4885,7 +5039,8 @@
             "via": "metBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ContactToAttach",
@@ -4893,7 +5048,8 @@
             "via": "meetAgainAt",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4901,7 +5057,8 @@
             "via": "importAttachment",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4909,7 +5066,8 @@
             "via": "removeAttachment",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4917,7 +5075,8 @@
             "via": "cancel",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4925,7 +5084,8 @@
             "via": "forgetItsContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4933,7 +5093,8 @@
             "via": "forgetItsContact",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4941,7 +5102,8 @@
             "via": "correct",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4949,7 +5111,8 @@
             "via": "erase",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4957,7 +5120,8 @@
             "via": "eraseWithItsOrganization",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4965,7 +5129,8 @@
             "via": "joinCampaign",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4973,7 +5138,8 @@
             "via": "keepFor",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4981,7 +5147,8 @@
             "via": "stopKeepingFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4989,7 +5156,8 @@
             "via": "markDone",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -4997,7 +5165,8 @@
             "via": "markMissed",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5005,7 +5174,8 @@
             "via": "moveTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5013,7 +5183,8 @@
             "via": "stopKeepingFor",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5021,7 +5192,8 @@
             "via": "noted",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5029,7 +5201,8 @@
             "via": "bookedByAContact",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5037,7 +5210,8 @@
             "via": "planned",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5045,7 +5219,8 @@
             "via": "declareConform",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5053,7 +5228,8 @@
             "via": "correctText",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5061,7 +5237,8 @@
             "via": "correctVenue",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5069,7 +5246,8 @@
             "via": "attach",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
@@ -5077,7 +5255,8 @@
             "via": "receiveLink",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5085,7 +5264,8 @@
             "via": "removeContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5093,7 +5273,8 @@
             "via": "stopBeingProspected",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5101,7 +5282,8 @@
             "via": "attachToHolding",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5109,7 +5291,8 @@
             "via": "addContact",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5117,7 +5300,8 @@
             "via": "changeContactDetails",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5125,7 +5309,8 @@
             "via": "removeContact",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5133,7 +5318,8 @@
             "via": "detachFromHolding",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5141,7 +5327,8 @@
             "via": "reconsiderDuplicates",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5149,7 +5336,8 @@
             "via": "suspectDuplicateOf",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5157,7 +5345,8 @@
             "via": "dismissSuspicionOf",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5165,7 +5354,8 @@
             "via": "knowItIsNoDuplicateOf",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5173,7 +5363,8 @@
             "via": "liftSuspicionOf",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5181,7 +5372,8 @@
             "via": "reconsiderDuplicates",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5189,7 +5381,8 @@
             "via": "stopBeingProspected",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5197,7 +5390,8 @@
             "via": "reviseLegalIdentity",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5205,7 +5399,8 @@
             "via": "locateAgain",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5213,7 +5408,8 @@
             "via": "changeLogo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5221,7 +5417,8 @@
             "via": "removeLogo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5229,7 +5426,8 @@
             "via": "writeObservations",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5237,7 +5435,8 @@
             "via": "completeWith",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5245,7 +5444,8 @@
             "via": "prospectedBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5253,7 +5453,8 @@
             "via": "stopBeingProspected",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
@@ -5261,7 +5462,8 @@
             "via": "relocateTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5269,7 +5471,8 @@
             "via": "erase",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5277,7 +5480,8 @@
             "via": "keepFor",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5285,7 +5489,8 @@
             "via": "stopKeepingFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5293,7 +5498,8 @@
             "via": "stopKeepingFor",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5301,7 +5507,8 @@
             "via": "noted",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5309,7 +5516,8 @@
             "via": "revise",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5317,7 +5525,8 @@
             "via": "tickOff",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\ToDo",
@@ -5325,7 +5534,8 @@
             "via": "untick",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\AttachFile\\AttachFile",
@@ -5333,7 +5543,8 @@
             "via": "attach",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Attachment\\RemoveAttachment\\RemoveAttachment",
@@ -5341,7 +5552,8 @@
             "via": "removeAttachment",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AddContact\\AddContact",
@@ -5349,7 +5561,8 @@
             "via": "addContact",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AddContact\\AddContact",
@@ -5357,7 +5570,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AttachCollectedContact\\AttachCollectedContact",
@@ -5365,7 +5579,8 @@
             "via": "addContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AttachContactToAttach\\AttachContactToAttach",
@@ -5373,7 +5588,8 @@
             "via": "attachTo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\DetachForgottenContact\\DetachForgottenContact",
@@ -5381,7 +5597,8 @@
             "via": "removeContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\EraseContactLeftUnattached\\EraseContactLeftUnattached",
@@ -5389,7 +5606,8 @@
             "via": "eraseLeftUnattached",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\PushBackErasureOfContactToAttach\\PushBackErasureOfContactToAttach",
@@ -5397,7 +5615,8 @@
             "via": "meetAgainAt",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\RemoveContact\\RemoveContact",
@@ -5405,7 +5624,8 @@
             "via": "removeContact",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\DismissPossibleDuplicate\\DismissPossibleDuplicate",
@@ -5413,7 +5633,8 @@
             "via": "dismissSuspicionOf",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\DismissSuspicionInReturn\\DismissSuspicionInReturn",
@@ -5421,7 +5642,8 @@
             "via": "knowItIsNoDuplicateOf",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\LiftSuspicionInReturn\\LiftSuspicionInReturn",
@@ -5429,7 +5651,8 @@
             "via": "liftSuspicionOf",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\SuspectDuplicateInReturn\\SuspectDuplicateInReturn",
@@ -5437,7 +5660,8 @@
             "via": "suspectDuplicateOf",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CancelExchange\\CancelExchange",
@@ -5445,7 +5669,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchangeText\\CorrectExchangeText",
@@ -5453,7 +5678,8 @@
             "via": "correctText",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchangeText\\CorrectExchangeText",
@@ -5461,7 +5687,8 @@
             "via": "declareConform",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchangeVenue\\CorrectExchangeVenue",
@@ -5469,7 +5696,8 @@
             "via": "correctVenue",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchange\\CorrectExchange",
@@ -5477,7 +5705,8 @@
             "via": "correct",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\CorrectExchange\\CorrectExchange",
@@ -5485,7 +5714,8 @@
             "via": "declareConform",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\EraseExchangeLeftWithoutOrganization\\EraseExchangeLeftWithoutOrganization",
@@ -5493,7 +5723,8 @@
             "via": "eraseWithItsOrganization",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\EraseExchange\\EraseExchange",
@@ -5501,7 +5732,8 @@
             "via": "erase",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\EraseExchangesOfContactLeftUnattached\\EraseExchangesOfContactLeftUnattached",
@@ -5509,7 +5741,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepCreatedVideoCallLink\\KeepCreatedVideoCallLink",
@@ -5517,7 +5750,8 @@
             "via": "receiveLink",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepExchangesOfAttachedContact\\KeepExchangesOfAttachedContact",
@@ -5525,7 +5759,8 @@
             "via": "keepFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepExchangesOfForgottenContact\\KeepExchangesOfForgottenContact",
@@ -5533,7 +5768,8 @@
             "via": "forgetItsContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\MarkExchangeDone\\MarkExchangeDone",
@@ -5541,7 +5777,8 @@
             "via": "markDone",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\MarkExchangeMissed\\MarkExchangeMissed",
@@ -5549,7 +5786,8 @@
             "via": "markMissed",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\MoveExchange\\MoveExchange",
@@ -5557,7 +5795,8 @@
             "via": "moveTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteCampaignExchange\\NoteCampaignExchange",
@@ -5565,7 +5804,8 @@
             "via": "joinCampaign",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteCampaignExchange\\NoteCampaignExchange",
@@ -5573,7 +5813,8 @@
             "via": "noted",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteCampaignExchange\\NoteCampaignExchange",
@@ -5581,7 +5822,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteCampaignExchange\\NoteCampaignExchange",
@@ -5589,7 +5831,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteExchange\\NoteExchange",
@@ -5597,7 +5840,8 @@
             "via": "noted",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteExchange\\NoteExchange",
@@ -5605,7 +5849,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteImportedEmail\\NoteImportedEmail",
@@ -5613,7 +5858,8 @@
             "via": "importAttachment",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteImportedEmail\\NoteImportedEmail",
@@ -5621,7 +5867,8 @@
             "via": "noted",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteImportedEmail\\NoteImportedEmail",
@@ -5629,7 +5876,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\NoteOrganizationExchange\\NoteOrganizationExchange",
@@ -5637,7 +5885,8 @@
             "via": "noted",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanBookedAppointment\\PlanBookedAppointment",
@@ -5645,7 +5894,8 @@
             "via": "handOverTo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanBookedAppointment\\PlanBookedAppointment",
@@ -5653,7 +5903,8 @@
             "via": "metBy",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanBookedAppointment\\PlanBookedAppointment",
@@ -5661,7 +5912,8 @@
             "via": "bookedByAContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanBookedAppointment\\PlanBookedAppointment",
@@ -5669,7 +5921,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanBookedAppointment\\PlanBookedAppointment",
@@ -5677,7 +5930,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanExchange\\PlanExchange",
@@ -5685,7 +5939,8 @@
             "via": "planned",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanExchange\\PlanExchange",
@@ -5693,7 +5948,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\PlanOrganizationExchange\\PlanOrganizationExchange",
@@ -5701,7 +5957,8 @@
             "via": "planned",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\StopKeepingExchanges\\StopKeepingExchanges",
@@ -5709,7 +5966,8 @@
             "via": "stopKeepingFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\AttachToHolding\\AttachToHolding",
@@ -5717,7 +5975,8 @@
             "via": "attachToHolding",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ChangeContactDetails\\ChangeContactDetails",
@@ -5725,7 +5984,8 @@
             "via": "changeContactDetails",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ChangeLogo\\ChangeLogo",
@@ -5733,7 +5993,8 @@
             "via": "changeLogo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\CompleteOrganization\\CompleteOrganization",
@@ -5741,7 +6002,8 @@
             "via": "completeWith",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\DetachFromHolding\\DetachFromHolding",
@@ -5749,7 +6011,8 @@
             "via": "detachFromHolding",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\LocateAgain\\LocateAgain",
@@ -5757,7 +6020,8 @@
             "via": "locateAgain",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\Relocate\\Relocate",
@@ -5765,7 +6029,8 @@
             "via": "reconsiderDuplicates",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\Relocate\\Relocate",
@@ -5773,7 +6038,8 @@
             "via": "relocateTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\RemoveLogo\\RemoveLogo",
@@ -5781,7 +6047,8 @@
             "via": "removeLogo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ReviseLegalIdentity\\ReviseLegalIdentity",
@@ -5789,7 +6056,8 @@
             "via": "reconsiderDuplicates",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\ReviseLegalIdentity\\ReviseLegalIdentity",
@@ -5797,7 +6065,8 @@
             "via": "reviseLegalIdentity",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
@@ -5805,7 +6074,8 @@
             "via": "prospectedBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
@@ -5813,7 +6083,8 @@
             "via": "reconsiderDuplicates",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
@@ -5821,7 +6092,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StopProspecting\\StopProspecting",
@@ -5829,7 +6101,8 @@
             "via": "detachFromHolding",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StopProspecting\\StopProspecting",
@@ -5837,7 +6110,8 @@
             "via": "stopBeingProspected",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\WriteObservations\\WriteObservations",
@@ -5845,7 +6119,8 @@
             "via": "writeObservations",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\EraseToDoLeftWithoutOrganization\\EraseToDoLeftWithoutOrganization",
@@ -5853,7 +6128,8 @@
             "via": "erase",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\EraseToDo\\EraseToDo",
@@ -5861,7 +6137,8 @@
             "via": "erase",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\EraseToDosOfForgottenContact\\EraseToDosOfForgottenContact",
@@ -5869,7 +6146,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\KeepToDosOfAttachedContact\\KeepToDosOfAttachedContact",
@@ -5877,7 +6155,8 @@
             "via": "keepFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\NoteOrganizationToDo\\NoteOrganizationToDo",
@@ -5885,7 +6164,8 @@
             "via": "noted",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\NoteToDo\\NoteToDo",
@@ -5893,7 +6173,8 @@
             "via": "noted",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\NoteToDo\\NoteToDo",
@@ -5901,7 +6182,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ReviseToDo\\ReviseToDo",
@@ -5909,7 +6191,8 @@
             "via": "revise",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\StopKeepingToDos\\StopKeepingToDos",
@@ -5917,7 +6200,8 @@
             "via": "stopKeepingFor",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\TickOffToDo\\TickOffToDo",
@@ -5925,7 +6209,8 @@
             "via": "tickOff",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\ToDo\\UntickToDo\\UntickToDo",
@@ -5933,7 +6218,8 @@
             "via": "untick",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged",
@@ -5941,7 +6227,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated",
@@ -5949,7 +6236,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\BookerIdentified",
@@ -5957,7 +6245,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactCollected",
@@ -5965,7 +6254,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -5973,7 +6263,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -5981,7 +6272,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -5989,7 +6281,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten",
@@ -5997,7 +6290,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
@@ -6005,7 +6299,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached",
@@ -6013,7 +6308,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactsLeftWithoutOrganization",
@@ -6021,7 +6317,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -6029,7 +6326,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -6037,7 +6335,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -6045,7 +6344,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -6053,7 +6353,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -6061,7 +6362,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
@@ -6069,7 +6371,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
@@ -6077,7 +6380,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
@@ -6085,7 +6389,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachmentImported",
@@ -6093,7 +6398,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachmentRemoved",
@@ -6101,7 +6407,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded",
@@ -6109,7 +6416,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded",
@@ -6117,7 +6425,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded",
@@ -6125,7 +6434,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspected",
@@ -6133,7 +6443,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionDismissed",
@@ -6141,7 +6452,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionLifted",
@@ -6149,7 +6461,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCorrected",
@@ -6157,7 +6470,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeErased",
@@ -6165,7 +6479,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeLeftWithoutOrganization",
@@ -6173,7 +6488,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeMoved",
@@ -6181,7 +6497,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeNoted",
@@ -6189,7 +6506,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangePlanned",
@@ -6197,7 +6515,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\LogoRemoved",
@@ -6205,7 +6524,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStopped",
@@ -6213,7 +6533,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStopped",
@@ -6221,7 +6542,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoLeftWithoutOrganization",
@@ -6229,7 +6551,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachCollectedContactPolicy",
@@ -6237,7 +6560,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactCollected"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\AttachContactToAttachPolicy",
@@ -6245,7 +6571,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DetachForgottenContactPolicy",
@@ -6253,7 +6582,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardAttachmentsOfErasedExchangePolicy",
@@ -6261,7 +6593,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeErased"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardRemovedAttachmentPolicy",
@@ -6269,7 +6604,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachmentRemoved"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardRemovedLogoPolicy",
@@ -6277,7 +6615,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\LogoRemoved"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\DismissSuspicionInReturnPolicy",
@@ -6285,7 +6626,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionDismissed"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangeLeftWithoutOrganizationPolicy",
@@ -6293,7 +6637,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeLeftWithoutOrganization"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
@@ -6301,7 +6648,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ContactLeftUnattached"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoLeftWithoutOrganizationPolicy",
@@ -6309,7 +6659,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ToDoLeftWithoutOrganization"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDosOfForgottenContactPolicy",
@@ -6317,7 +6670,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetFingerprintsOfForgottenContactPolicy",
@@ -6325,7 +6681,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepCreatedVideoCallLinkPolicy",
@@ -6333,7 +6692,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Connectors\\Contract\\Event\\VideoCallLinkCreated"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfAttachedContactPolicy",
@@ -6341,7 +6703,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfForgottenContactPolicy",
@@ -6349,7 +6714,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepImportedAttachmentPolicy",
@@ -6357,7 +6725,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\AttachmentImported"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepToDosOfAttachedContactPolicy",
@@ -6365,7 +6736,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ContactAdded"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\LiftSuspicionInReturnPolicy",
@@ -6373,7 +6747,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionLifted"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\NoteImportedEmailPolicy",
@@ -6381,7 +6758,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\PlanBookedAppointmentPolicy",
@@ -6389,7 +6769,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\BookerIdentified"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\PushBackErasureOfContactToAttachPolicy",
@@ -6397,7 +6780,13 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangePlanned",
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeNoted",
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeMoved",
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCorrected"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangesPolicy",
@@ -6405,7 +6794,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStopped"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingToDosPolicy",
@@ -6413,7 +6805,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ProspectingStopped"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\SuspectDuplicateInReturnPolicy",
@@ -6421,7 +6816,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspected"
+            ]
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6429,7 +6827,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6437,7 +6836,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6445,7 +6845,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6453,7 +6854,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6461,7 +6863,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6469,7 +6872,8 @@
             "via": "revise",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6477,7 +6881,8 @@
             "via": "tickOff",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6485,7 +6890,8 @@
             "via": "untick",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultCalendar\\ConsultCalendar",
@@ -6493,7 +6899,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultMyDay\\ConsultMyDay",
@@ -6501,7 +6908,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultMyDay\\ConsultMyDay",
@@ -6509,7 +6917,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultMyDay\\ConsultMyDay",
@@ -6517,7 +6926,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultMyDay\\ConsultMyDay",
@@ -6525,7 +6935,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultMyDay\\ConsultMyDay",
@@ -6533,7 +6944,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultOverlappingExchanges\\ConsultOverlappingExchanges",
@@ -6541,7 +6953,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultOverlappingExchanges\\ConsultOverlappingExchanges",
@@ -6549,7 +6962,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultOverlappingExchanges\\ConsultOverlappingExchanges",
@@ -6557,7 +6971,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultOverlappingExchanges\\ConsultOverlappingExchanges",
@@ -6565,7 +6980,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultOverlappingExchanges\\ConsultOverlappingExchanges",
@@ -6573,7 +6989,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6581,7 +6998,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6589,7 +7007,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6597,7 +7016,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6605,7 +7025,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6613,7 +7034,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6621,7 +7043,8 @@
             "via": "revise",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6629,7 +7052,8 @@
             "via": "tickOff",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6637,7 +7061,8 @@
             "via": "untick",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6645,7 +7070,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Agenda\\ConsultWhatIsToProcess\\ConsultWhatIsToProcess",
@@ -6653,7 +7079,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Attachment\\DownloadAttachment\\DownloadAttachment",
@@ -6661,7 +7088,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ConsultOrganizationsOfContacts\\ConsultOrganizationsOfContacts",
@@ -6669,7 +7097,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ListOrganizationContacts\\ListOrganizationContacts",
@@ -6677,7 +7106,8 @@
             "via": "removeFromOrganization",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ListOrganizationContacts\\ListOrganizationContacts",
@@ -6685,7 +7115,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ListOrganizationContacts\\ListOrganizationContacts",
@@ -6693,7 +7124,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ProposeOrganizationToAttach\\ProposeOrganizationToAttach",
@@ -6701,7 +7133,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6709,7 +7142,8 @@
             "via": "attachFile",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6717,7 +7151,8 @@
             "via": "removeAttachment",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6725,7 +7160,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6733,7 +7169,8 @@
             "via": "correctText",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6741,7 +7178,8 @@
             "via": "redact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6749,7 +7187,8 @@
             "via": "correctVenue",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6757,7 +7196,8 @@
             "via": "correctExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6765,7 +7205,8 @@
             "via": "eraseExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6773,7 +7214,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6781,7 +7223,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6789,7 +7232,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6797,7 +7241,8 @@
             "via": "moveBack",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6805,7 +7250,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ConsultExchange\\ConsultExchange",
@@ -6813,7 +7259,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ProposeMeetingPlace\\ProposeMeetingPlace",
@@ -6821,7 +7268,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\SendingNoted\\SendingNoted",
@@ -6829,7 +7277,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Exchange\\SendingNoted\\SendingNoted",
@@ -6837,7 +7286,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Identification\\RecognizeCallingOrganization\\RecognizeCallingOrganization",
@@ -6845,7 +7295,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6853,7 +7304,8 @@
             "via": "addContact",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6861,7 +7313,8 @@
             "via": "dismiss",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6869,7 +7322,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6877,7 +7331,8 @@
             "via": "attachToHolding",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6885,7 +7340,8 @@
             "via": "changeContactDetails",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6893,7 +7349,8 @@
             "via": "changeLogo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6901,7 +7358,8 @@
             "via": "detachFromHolding",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6909,7 +7367,8 @@
             "via": "relocate",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6917,7 +7376,8 @@
             "via": "removeLogo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6925,7 +7385,8 @@
             "via": "reviseLegalIdentity",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6933,7 +7394,8 @@
             "via": "stopProspecting",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
@@ -6941,7 +7403,8 @@
             "via": "writeObservations",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchEstablishments\\SearchEstablishments",
@@ -6949,7 +7412,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchProspectedOrganizations\\SearchProspectedOrganizations",
@@ -6957,7 +7421,8 @@
             "via": "dismiss",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchProspectedOrganizations\\SearchProspectedOrganizations",
@@ -6965,7 +7430,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -6973,7 +7439,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -6981,7 +7448,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -6989,7 +7457,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -6997,7 +7466,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -7005,7 +7475,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -7013,7 +7484,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -7021,7 +7493,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -7029,7 +7502,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultExchangesToMakeConform\\ConsultExchangesToMakeConform",
@@ -7037,7 +7511,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7045,7 +7520,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7053,7 +7529,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7061,7 +7538,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7069,7 +7547,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7077,7 +7556,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7085,7 +7565,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7093,7 +7574,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7101,7 +7583,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7109,7 +7592,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationTimeline\\ConsultOrganizationTimeline",
@@ -7117,7 +7601,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7125,7 +7610,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7133,7 +7619,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7141,7 +7628,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7149,7 +7637,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7157,7 +7646,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7165,7 +7655,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7173,7 +7664,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7181,7 +7673,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultOrganizationUpcomingExchanges\\ConsultOrganizationUpcomingExchanges",
@@ -7189,7 +7682,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimelineIntents\\ConsultTimelineIntents",
@@ -7197,7 +7691,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7205,7 +7700,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7213,7 +7709,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7221,7 +7718,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7229,7 +7727,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7237,7 +7736,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7245,7 +7745,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7253,7 +7754,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7261,7 +7763,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7269,7 +7772,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultTimeline\\ConsultTimeline",
@@ -7277,7 +7781,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7285,7 +7790,8 @@
             "via": "cancel",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7293,7 +7799,8 @@
             "via": "markDone",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7301,7 +7808,8 @@
             "via": "markMissed",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7309,7 +7817,8 @@
             "via": "move",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7317,7 +7826,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7325,7 +7835,8 @@
             "via": "noteExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7333,7 +7844,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7341,7 +7853,8 @@
             "via": "planExchange",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Timeline\\ConsultUpcomingExchanges\\ConsultUpcomingExchanges",
@@ -7349,7 +7862,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -7357,7 +7871,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -7365,7 +7880,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -7373,7 +7889,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -7381,7 +7898,8 @@
             "via": "revise",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -7389,7 +7907,8 @@
             "via": "tickOff",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultMyToDos\\ConsultMyToDos",
@@ -7397,7 +7916,8 @@
             "via": "untick",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -7405,7 +7925,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -7413,7 +7934,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -7421,7 +7943,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -7429,7 +7952,8 @@
             "via": "revise",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -7437,7 +7961,8 @@
             "via": "tickOff",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultOrganizationToDos\\ConsultOrganizationToDos",
@@ -7445,7 +7970,8 @@
             "via": "untick",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDo\\ConsultToDo",
@@ -7453,7 +7979,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDo\\ConsultToDo",
@@ -7461,7 +7988,8 @@
             "via": "revise",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDo\\ConsultToDo",
@@ -7469,7 +7997,8 @@
             "via": "tickOff",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDo\\ConsultToDo",
@@ -7477,7 +8006,8 @@
             "via": "untick",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7485,7 +8015,8 @@
             "via": "erase",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7493,7 +8024,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7501,7 +8033,8 @@
             "via": "noteToDo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7509,7 +8042,8 @@
             "via": "revise",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7517,7 +8051,8 @@
             "via": "tickOff",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7525,7 +8060,8 @@
             "via": "untick",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\ToDo\\ConsultToDos\\ConsultToDos",
@@ -7533,7 +8069,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Contract\\Service\\IdentifyOrganizations\\IdentifyOrganizations",
@@ -7541,7 +8078,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         }
     ]
 }
