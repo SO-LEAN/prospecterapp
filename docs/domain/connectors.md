@@ -52,7 +52,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
 
 ## Rules
 
-- An administrator of the account configures its client at a provider, or replaces it with another one (`ConfigureClient`). The administrator also removes it (`RemoveClient`). The removal is refused when there is no client (`NoClient`).
+- An administrator of the account configures its client at a provider, or replaces it with another one (`ConfigureClient`). The administrator also removes it (`RemoveClient`). The removal is refused when there is no client (`NoClient`). The first client records `ClientConfigured`, a replacement `ClientReplaced`, and a removal `ClientRemoved`.
   - Only administrators see the client, and only its id. Its secret is never returned (`ConsultMyAccountClients`).
   - Any other member is refused (`NotTheAdministrator`). Accounts tells whether a member is an administrator (`Members`).
   - An account's client serves only that account. There is no instance-wide client.
@@ -65,7 +65,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - A code that the provider refuses is refused too (`AccessNotGranted`). So is a grant without the calendar (`IncompleteGrant`).
   - An access refused at the provider connects nothing.
   - A provider may not answer the code exchange. Then nothing is written, and the authorization waits until it expires. The member goes through the provider again, because a code serves only once.
-- Connecting again replaces the connection's account and token, and the connection is connected again. The former access is revoked at the provider when it was to another account. It is not revoked when it was to the same account, because Google revokes the account's whole grant with one token (`Connection::renew()`).
+- Connecting again replaces the connection's account and token, and the connection is connected again. The former access is revoked at the provider when it was to another account. It is not revoked when it was to the same account, because Google revokes the account's whole grant with one token (`Connection::renew()`). A first connection records `Connected`, and a reconnection records `Reconnected`.
 - A connection is checked with its provider through the account's client (`CheckMyConnections`). The check runs when the connectors page opens.
   - A token that the provider refuses makes the connection **to reconnect**, once (`Connection::check()`). So does a token granted to another client than the account's. That happens when the administrator changed the client.
   - A new secret for the same client keeps the connection connected.
@@ -103,8 +103,8 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - There is no state for another member's exchange, nor for a past exchange never pushed.
   - The holder's connections count their upcoming exchanges that are synced and failed (`ConsultMyConnections`).
 - The holder pushes their exchange again (`RetryPush`). Anyone else is refused (`NotTheHolder`). The holder can also push all their failed exchanges again (`RetryFailedPushes`). Each exchange is read again from Prospecting, as the reaction does.
-- Some facts push the member's upcoming exchanges (`PushUpcomingExchanges`): the member connected, for the first time or again (`Connected`), or their calendar was created again (`CalendarRecreated`). The push covers the exchanges they still have planned from that moment on. It takes the 40 soonest, read from Prospecting (`ConsultPlannedExchangesService`).
-- An administrator of the account names its client's topic and the service account that pushes its notifications (`ConfigureMailboxNotifications`). The administrator also removes them (`RemoveMailboxNotifications`).
+- Some facts push the member's upcoming exchanges (`PushUpcomingExchanges`): the member connected for the first time (`Connected`) or again (`Reconnected`), or their calendar was created again (`CalendarRecreated`). The push covers the exchanges they still have planned from that moment on. It takes the 40 soonest, read from Prospecting (`ConsultPlannedExchangesService`).
+- An administrator of the account names its client's topic and the service account that pushes its notifications (`ConfigureMailboxNotifications`). The administrator also removes them (`RemoveMailboxNotifications`). They record `MailboxNotificationsConfigured` and `MailboxNotificationsStopped`.
   - Both are refused without a client (`NoClient`). Both are refused to any other member (`NotTheAdministrator`).
   - An account's service account is given without a member, to trust a notification (`ConsultMailboxPusher`, ADR 0154).
 - The e-mail import is offered while the account's client has a topic. `ConsultMyConnections` presents it with the providers offered. Through the API, it is offered only to a member allowed to manage personal data (ADR 0081).
@@ -164,7 +164,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - the id that the provider gives the message in the mailbox (ADR 0174);
   - the uploads of its files and the files left out (ADR 0182).
 
-Its other domain events (`Connected`, `ConnectionLost`, `Disconnected`, `ClientConfigured`, `ClientRemoved`, `CalendarRecreated`, `MailImportStarted`, `MailImportStopped`, `MailImportLost`, `MailWatchRenewed`, `MailboxChanged`, `MailboxMessageAdded`) stay in the context.
+Its other domain events (`Connected`, `Reconnected`, `ConnectionLost`, `Disconnected`, `ClientConfigured`, `ClientReplaced`, `ClientRemoved`, `MailboxNotificationsConfigured`, `MailboxNotificationsStopped`, `CalendarRecreated`, `MailImportStarted`, `MailImportStopped`, `MailImportLost`, `MailWatchRenewed`, `MailboxChanged`, `MailboxMessageAdded`) stay in the context.
 
 It reads:
 
@@ -184,7 +184,7 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`) and to forgotten cont
 
 - `src/Connectors/Domain`:
   - `Connection` (its `push()`, `withdraw()` and `cancel()`, its `importMail()`, `renewMailWatch()`, `noteMailboxChange()`, `readMailboxHistory()`, `catchUpMailWith()`, `mailOf()` and `stopMailImport()`), `MailboxMail`, `MailboxChanges`, `Correspondent`, `ProviderClient`, `ClientCredentials`, `MailboxNotifications`, `MailImport`, `MailboxWatch`, `Scope`, `Member`, `PendingAuthorization`, `Grant`, `RefreshToken`, `Provider`, `ConnectionState`, `HeldExchange`, `CalendarEvent`, `Guest`, `CalendarEntry`, `ExchangeId`, `ContactId`, `OrganizationId`, `MessageId`, `ExchangeStatus`, `Channel`, `SyncState`;
-  - the events `Connected`, `CalendarRecreated`, `VideoCallLinkCreated`;
+  - the events `Connected`, `Reconnected`, `CalendarRecreated`, `VideoCallLinkCreated`;
   - the repositories `ConnectionRepository`, `AuthorizationRepository`, `ProviderClientRepository`, `CalendarEntryRepository`;
   - the ports, which the API implements:
     - `ProviderAccess`: exchange a code through a client's credentials, and tell whether a token still grants access through them. Revoke a token;
@@ -197,7 +197,7 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`) and to forgotten cont
   - `Calendar`, the exchanges pushed into the holders' calendars, through `CalendarPusher`:
     - `PushExchange`, which its policy sends for `ExchangeFactsChanged` (the subscription `connectors-push-exchange`);
     - `UnnameForgottenContact`, which its policy sends for `ContactForgotten` (`connectors-unname-forgotten-contact`);
-    - `PushUpcomingExchanges`, which its policy sends for `Connected` and `CalendarRecreated` (`connectors-push-upcoming-exchanges`);
+    - `PushUpcomingExchanges`, which its policy sends for `Connected`, `Reconnected` and `CalendarRecreated` (`connectors-push-upcoming-exchanges`);
     - `RetryPush`, `RetryFailedPushes`;
     - `ConsultExchangeSync` (`ExchangeSync`, the port `ExchangeSyncRetriever`);
     - `PublishVideoCallLinkCreated` (the created link's translator, ADR 0137);
