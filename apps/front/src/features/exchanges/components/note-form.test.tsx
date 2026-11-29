@@ -195,14 +195,40 @@ describe('NoteForm', () => {
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it('attaches the files chosen', async () => {
+  it('attaches the files chosen, one removed before saving', async () => {
     const { onSubmit, user } = renderTheSentence()
-    const offer = new File(['offre'], 'offre.pdf', { type: 'application/pdf' })
+    const devis = new File(['devis'], 'devis.pdf', { type: 'application/pdf' })
+    const photo = new File(['photo'], 'photo.png', { type: 'image/png' })
 
-    await user.upload(screen.getByLabelText(/choisissez-les/), offer)
+    await user.upload(screen.getByLabelText(/choisissez-les/), [devis, photo])
+    await user.click(screen.getByRole('button', { name: 'Retirer photo.png' }))
+    expect(screen.queryByText('photo.png')).not.toBeInTheDocument()
     await user.click(save())
 
-    expect(onSubmit).toHaveBeenCalledWith(expect.anything(), null, [offer])
+    expect(onSubmit).toHaveBeenCalledWith(expect.anything(), null, [devis])
+  })
+
+  it('lists no file before one is chosen', () => {
+    renderTheSentence()
+
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+  })
+
+  it('notes the exchange with the contact chosen in the sentence', async () => {
+    const { onSubmit, user } = renderTheSentence(undefined, {
+      interlocutors: {
+        organization: 'Atelier Neuf',
+        contacts: [
+          { id: JULIE, name: 'Julie Martin' },
+          { id: ROBERT, name: 'Robert Petit' },
+        ],
+      },
+    })
+
+    await chooseInTheSentence(user, 'Avec', 'Robert Petit')
+    await user.click(save())
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.anything(), ROBERT, [])
   })
 
   it('shows what the API refuses', async () => {
