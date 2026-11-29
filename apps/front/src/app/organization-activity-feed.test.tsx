@@ -324,17 +324,21 @@ const nicolasAmongTheContacts: OrganizationContact = {
 }
 
 /**
- * Safran SA's only contact is Nicolas Bonnet, for whom a to-do can be noted. Its own to-dos offer to note one as
- * given. The API takes the exchange and the to-do.
+ * Safran SA's only contact is Nicolas Bonnet, for whom a to-do can be noted unless told otherwise. Its own to-dos offer
+ * to note one as given. The API takes the exchange and the to-do.
  */
-function theApiTakesTheNoting({ forTheOrganizationToo = false } = {}) {
+function theApiTakesTheNoting({ forTheOrganizationToo = false, forNicolas = true } = {}) {
   theApiAnswers(offersNoting)
   const theCard = theApi.getMockImplementation()
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const { pathname } = new URL(request.url)
     if (pathname === `/api/organizations/${SAFRAN}/contacts`) {
-      return Response.json({ items: [nicolasAmongTheContacts] })
+      const { noteToDo, ...withoutToDos } = nicolasAmongTheContacts._links
+      const nicolas = forNicolas
+        ? nicolasAmongTheContacts
+        : { ...nicolasAmongTheContacts, _links: withoutToDos }
+      return Response.json({ items: [nicolas] })
     }
     if (request.method === 'GET' && pathname === `/api/organizations/${SAFRAN}/to-dos`) {
       const offered = forTheOrganizationToo ? { noteToDo: link(pathname, 'POST') } : {}
@@ -368,7 +372,7 @@ async function toDoSent() {
   return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
 }
 
-describe('noting an exchange on an organization’s card', () => {
+describe('logging an exchange on an organization’s card', () => {
   afterEach(() => theApi.mockReset())
 
   it('notes it with the only contact, then adds a to-do for them', async () => {
@@ -409,6 +413,20 @@ describe('noting an exchange on an organization’s card', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
     await chooseInTheSentence(userEvent, 'Avec', 'Safran SA')
+    await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByRole('button', { name: 'Ajouter une action' })).not.toBeInTheDocument()
+  })
+
+  it('offers no to-do for a contact the organization’s card may not give one to', async () => {
+    theApiTakesTheNoting({ forTheOrganizationToo: true, forNicolas: false })
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await screen.findByRole('button', { name: /^Avec.+Nicolas Bonnet$/ })
     await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
 
     await waitFor(() =>
