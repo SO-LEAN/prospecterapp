@@ -359,7 +359,7 @@ describe('a started campaign', () => {
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
     await screen.findByRole('heading', { name: 'Ada Lovelace' })
 
-    await userEvent.keyboard('n')
+    await userEvent.keyboard('s')
 
     expect(await screen.findByRole('heading', { name: 'Alan Turing' })).toBeInTheDocument()
     expect(calls.filter((call) => call.method === 'POST')).toEqual([])
@@ -420,7 +420,7 @@ describe('a started campaign', () => {
     theApiAnswers()
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
 
-    expect(await screen.findByText('La touche N passe au destinataire suivant.')).toBeInTheDocument()
+    expect(await screen.findByText('La touche S passe au destinataire suivant.')).toBeInTheDocument()
   })
 
   it('opens a recipient chosen in the list', async () => {
