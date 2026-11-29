@@ -161,6 +161,14 @@ describe('my contacts by their tags', () => {
     expect(tagsAsked).toContain('ESN,EMAIL')
   })
 
+  it('says when no contact carries every chosen tag', async () => {
+    theApiAnswers()
+
+    await renderTheSpaAt('/contacts?tags=ESN,MALT')
+
+    expect(await screen.findByText('Aucun contact ne porte tous les tags choisis.')).toBeInTheDocument()
+  })
+
   it('widens the list as a tag is taken off, to the whole list once none is left', async () => {
     theApiAnswers()
     const router = await renderTheSpaAt('/contacts?tags=ESN')

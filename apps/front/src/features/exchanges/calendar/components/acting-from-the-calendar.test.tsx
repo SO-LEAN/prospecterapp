@@ -667,6 +667,19 @@ describe('an empty agenda', () => {
     expect(within(dialog).getByRole('button', { name: 'Ada Lovelace' })).toBeInTheDocument()
   })
 
+  it('closes the note dialog with Escape, back to the empty agenda', async () => {
+    await showTheCalendar('agenda', aCalendarOf([]))
+    await userEvent.click(screen.getByRole('button', { name: 'Noter un échange' }))
+    await screen.findByRole('dialog', { name: 'Noter un échange' })
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('heading', { name: 'Aucun échange' })).toBeInTheDocument()
+  })
+
   it('offers nothing to a member who may not note: the API offers no contact search', async () => {
     await showTheCalendar('agenda', aCalendarOf([], {}))
 
