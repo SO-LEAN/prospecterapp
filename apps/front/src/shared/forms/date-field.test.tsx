@@ -160,6 +160,18 @@ describe('DateField', () => {
     expect(monday).toHaveFocus()
   })
 
+  it('reaches every day, weekend and public holidays too, with Shift and the arrows', async () => {
+    const user = renderTheField('2026-12-24')
+
+    await user.click(screen.getByLabelText('Date'))
+    await user.keyboard('{Shift>}{ArrowRight}{/Shift}')
+
+    expect(screen.getByRole('button', { name: 'vendredi 25 décembre 2026, Noël' })).toHaveFocus()
+    expect(screen.getByLabelText('Date').textContent).toBe('ven. 25 déc.Noël')
+    await user.keyboard('{Shift>}{ArrowLeft}{/Shift}')
+    expect(screen.getByLabelText('Date').textContent).toBe('jeu. 24 déc.vacances scolaires')
+  })
+
   it('goes back over them with the left arrow', async () => {
     const user = renderTheField('2026-12-28')
 
