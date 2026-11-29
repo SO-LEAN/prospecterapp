@@ -6,6 +6,8 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 
 use Prospecter\Core\Prospecting\Domain\Event\AttachmentImported;
 use Prospecter\Core\Prospecting\Domain\Event\AttachmentRemoved;
+use Prospecter\Core\Prospecting\Domain\Event\ExchangeCampaignErased;
+use Prospecter\Core\Prospecting\Domain\Event\ExchangeCampaignForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeCancelled;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeContactForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeCorrected;
@@ -311,6 +313,28 @@ final class Exchange implements ReleasesEvents
         $this->campaign = $recipient->campaign;
         $this->correctedBy($by, $at);
         $this->recordThat(new ExchangeJoinedCampaign($this->accountId, $by, $this->id, $at));
+    }
+
+    /**
+     * The operations erased the exchange's campaign. The exchange is told so, to forget the campaign in its own
+     * transaction next. Nothing changes yet, so the repository need not save it.
+     */
+    public function campaignErased(\DateTimeImmutable $at): void
+    {
+        $this->recordThat(new ExchangeCampaignErased($this->accountId, $this->id, $at));
+    }
+
+    /**
+     * The operations erased the exchange's campaign. The exchange stays in its timelines, logged for no campaign.
+     */
+    public function forgetCampaign(\DateTimeImmutable $at): void
+    {
+        if (null === $this->campaign) {
+            return;
+        }
+
+        $this->campaign = null;
+        $this->recordThat(new ExchangeCampaignForgotten($this->accountId, null, $this->id, $at));
     }
 
     private function isTheSendingTo(RecipientInCampaign $recipient): bool
