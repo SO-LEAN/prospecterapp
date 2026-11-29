@@ -1,6 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type ReactNode, useState } from 'react'
-import { type DefaultValues, type FieldValues, type Path, type UseFormReturn, useForm } from 'react-hook-form'
+import {
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+  type UseFormSetError,
+  useForm,
+} from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import type { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
@@ -15,6 +22,11 @@ type Props<Values extends FieldValues> = {
   revision?: number
   save: (values: Values, revision: number | undefined) => Promise<unknown>
   onDone: () => void
+  /**
+   * Tells a refusal that does not come from the API, such as the user pool's: sets its fields' errors and returns
+   * the messages that belong to no field.
+   */
+  refusalOf?: (error: unknown, setError: UseFormSetError<Values>) => string[]
   children: (form: UseFormReturn<Values>) => ReactNode
 }
 
@@ -30,6 +42,7 @@ export function SectionForm<Values extends FieldValues>({
   revision,
   save,
   onDone,
+  refusalOf = (error, setError) => applyViolations(error, setError, fields),
   children,
 }: Props<Values>) {
   const { t } = useTranslation()
@@ -44,7 +57,7 @@ export function SectionForm<Values extends FieldValues>({
       await save(values, readRevision)
       onDone()
     } catch (error) {
-      setGlobalErrors(applyViolations(error, form.setError, fields))
+      setGlobalErrors(refusalOf(error, form.setError))
     }
   })
 

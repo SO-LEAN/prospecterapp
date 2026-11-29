@@ -314,6 +314,7 @@ export const fr = {
     firstName: 'Prénom',
     lastName: 'Nom',
     loginEmail: 'E-mail de connexion',
+    currentPassword: 'Mot de passe actuel',
     password: 'Nouveau mot de passe',
     invitations: {
       corporateName: 'Ajouter la raison sociale',
@@ -794,6 +795,8 @@ export const fr = {
       'Le point de départ des itinéraires vers les organisations que vous prospectez, à défaut la position de votre appareil.',
     changePicture: 'Changer la photo',
     changeLogo: 'Changer le logo',
+    wrongCurrentPassword: 'Ce n’est pas votre mot de passe actuel.',
+    passwordChangeFailed: 'Le changement du mot de passe a échoué, réessayez.',
   },
   catalogue: {
     title: 'Catalogue des événements',
