@@ -25,6 +25,7 @@ SPA (prospecter.localhost)                                   API (api.prospecter
   - `prospecter-mcp`, for the AIs (ADR 0157): confidential, authorization code with PKCE on the pool's sign-in page, callback `<api>/oauth/callback`, refresh.
 
   Password policy: 8 characters, nothing else.
+- A member who forgot their password recovers it by their verified login email (`AccountRecoverySetting`, `account_recovery_setting` in `cognito.tf`). Cognito emails them a code, in French (`VerificationMessageTemplate`), then sets the new password they choose with it. The client hides who is a member (`PreventUserExistenceErrors`): an unknown email gets the same answer as a member's. On AWS, the sender is an instance value (`infra.md`).
 - A member is a Cognito user named by their member id. They sign in with their email alias (`AliasAttributes: email`). The access token's `username` is therefore the member id. The login email is an access identifier, distinct from the profile's contact email, which PersonalData keeps (ADR 0032).
 - `App\SignIn\UserPool` finds the pool and its clients by name, and recreates them (`bin/console app:user-pool:recreate [--demo]`, which `make db` runs). Cognito generates their ids and the `prospecter-mcp` secret, which are then cached. `--demo` registers `prospector@solean-it.io`, `assistant@solean-it.io` and `newcomer@solean-it.io` with the password `password`, under the member ids of `Demo\DemoData` (`Demo\DemoCredentials`). `bin/console app:user:set-password <login email>` sets a password by hand.
 - Configuration (`apps/api/.env`):
@@ -74,6 +75,9 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
 
 - `src/shared/auth/session.ts` (`aws-amplify` v6, its `auth` category, ADR 0130):
   - `signIn`: signs in with SRP, after ending the tab's previous session. A Cognito refusal is returned as its code, and a required new password as `NewPasswordRequired`. Any other step that Cognito asks for (a password to reset, a code) is refused by that step's name, and the form says the sign-in failed.
+  - `requestPasswordReset`: asks Cognito to email a code (`ForgotPassword`).
+  - `resetPassword`: sets the new password with the code (`ConfirmForgotPassword`), then signs in with it.
+  - A refusal is returned as its code (`shared/auth/user-pool-refusal.ts`). The password policy's rule lives in `shared/auth/password-rule.ts`.
   - `signOut`: revokes its own refresh token (`RevokeToken`), then forgets the tab's tokens.
   - `signOutEverywhere`: global sign-out, which also revokes the refresh tokens of the member's AIs (ADR 0157).
   - `accessToken`: the access token, renewed with the refresh token once it expires.
@@ -81,7 +85,7 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
 
   The pool comes from `GET /api/user-pool`. Amplify is configured once with it, using its `endpoint` as `userPoolEndpoint` when the API names one (MiniStack). `cognitoUserPoolsTokenProvider` keeps the tokens in Amplify's `sessionStorage`.
 - The tokens live in `sessionStorage`. So they are kept per tab, gone when the tab closes, and readable by the page's scripts. Keep the Content Security Policy strict in production.
-- `routes/_app.tsx` guards every page: without an access token, it redirects to `/auth/sign-in?returnTo=<the page>`. `routes/auth/sign-in.tsx` (`features/sign-in`) signs in, then goes back to `returnTo` (only a path of the SPA, `shared/auth/sign-in-page.ts`). The form tells a wrong email or password (`NotAuthorizedException`, `UserNotFoundException`) apart from too many attempts.
+- `routes/_app.tsx` guards every page: without an access token, it redirects to `/auth/sign-in?returnTo=<the page>`. `routes/auth/sign-in.tsx` (`features/sign-in`) signs in, then goes back to `returnTo` (only a path of the SPA, `shared/auth/sign-in-page.ts`). The form tells a wrong email or password (`NotAuthorizedException`, `UserNotFoundException`) apart from too many attempts. Its « Mot de passe oublié ? » link opens `routes/auth/forgotten-password.tsx`, with the same `returnTo`. There the member gets a code, then chooses a new password and goes to `returnTo`, signed in. The screen reports a wrong or expired code (`CodeMismatchException`, `ExpiredCodeException`) and offers another one. A password the pool refuses (`InvalidPasswordException`) recalls the rule on its field, and the code entered stays.
 - `shared/api/client.ts`: `api` adds the access token. On a 401, it renews the token once and sends the request again, or sends the member to the sign-in screen.
 - Locally, the SPA is served over HTTPS and reaches MiniStack through nginx: `https://api.prospecter.localhost/cognito/` passes only Cognito calls (`X-Amz-Target: AWSCognitoIdentityProviderService.*` and the preflights), never DynamoDB or S3 (`docker/nginx/templates/api.conf.template`).
 
@@ -90,16 +94,17 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
 - API:
   - `ApiTestCase` starts each test from the test pool with the demo members. They are recreated once per test process and restored after each test (`Base/MembersOfTheDemonstration`, ADR 0180). `login()` really signs in (`ADMIN_USER_PASSWORD_AUTH`).
   - `tests/Api/AccessTokenTest`: no token, a token expired by moving the `app.token_clock` clock, another client, an id token, a forged signature, a user who names no member.
-  - `tests/Api/SignInTest`: the pool for the SPA, the links, a login email changed then used to sign in, its uniqueness, a password changed then used to sign in, a password too short.
+  - `tests/Api/SignInTest`: the pool for the SPA, the links, a login email changed then used to sign in, its uniqueness, a password changed then used to sign in, a password too short, the recovery by the verified email and its French code email.
   - `tests/SignIn/RsaPublicKeyTest`.
   - `tests/Api/SignInOfTheAIsApiTest`: an AI signed in through the facade on MiniStack's sign-in page (`mcp.md`).
 - Front:
   - `features/sign-in/components/sign-in-form.test.tsx`: a refusal shows under the form, in the danger color, with an icon beside its text;
   - `app/sign-in-screen.test.tsx`: the screen's title and its subtitle, and a wrong password told under the form alone, without a toast;
-  - `shared/auth/session.test.ts`: signing out of the app alone, signing out everywhere;
+  - `app/forgotten-password-screen.test.tsx`: the link from the sign-in screen, the code asked for, the email and code checks, an unknown email answered as a member's, a wrong or expired code, a password too short, too many requests;
+  - `shared/auth/session.test.ts`: signing in by SRP, asking for a code and setting a new password with it, signing out of the app alone, signing out everywhere;
   - `app/signed-in.test.tsx`: « Se déconnecter partout » from the account menu;
   - `e2e/journey.spec.ts` signs in through the real screen and SRP, then signs out;
-  - `e2e/sign-in-screen.spec.ts` checks a wrong password, and the Filon's colors in both themes: the logo's petrol tile, the paper, the petrol button.
+  - `e2e/sign-in-screen.spec.ts` checks a wrong password, a forgotten password recovered on MiniStack's pool (as `newcomer@solean-it.io`, whose password it then puts back), and the Filon's colors in both themes: the logo's petrol tile, the paper, the petrol button.
 
 ## In the API code
 
