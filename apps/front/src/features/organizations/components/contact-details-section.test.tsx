@@ -89,6 +89,32 @@ const aRefusal = (propertyPath: string, reason: string, context: Record<string, 
   )
 
 describe('the contact details of an organization', () => {
+  it('invites the member to add each missing value, and the invitation opens the contact details', async () => {
+    const user = renderTheSection(anOrganization())
+
+    for (const invitation of [
+      'Ajouter un e-mail',
+      'Ajouter un téléphone',
+      'Choisir le pays de la langue',
+      'Ajouter un lien',
+      'Ajouter un site web',
+    ]) {
+      expect(screen.getByRole('button', { name: invitation })).toBeInTheDocument()
+    }
+    await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
+
+    expect(screen.getByLabelText(/^Téléphone/)).toBeInTheDocument()
+  })
+
+  it('shows only dashes for the values it lacks when the organization offers no change', () => {
+    renderTheSection(
+      anOrganization({ _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } } }),
+    )
+
+    expect(screen.queryByRole('button', { name: /^Ajouter|^Choisir/ })).not.toBeInTheDocument()
+    expect(screen.getAllByText('—')).toHaveLength(5)
+  })
+
   it('shows its links and its website, each opened in a new tab', () => {
     renderTheSection(anOrganization({ contactDetails: { links: [ITS_PAGE], website: ITS_SITE } }))
 

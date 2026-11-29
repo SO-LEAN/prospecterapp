@@ -43,25 +43,29 @@ export function ContactDetailsSection({ organization }: { organization: Organiza
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')}>
+      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')}>
         {contact.email && (
           <a href={`mailto:${contact.email}`} className="text-primary hover:underline">
             {contact.email}
           </a>
         )}
       </Detail>
-      <Detail label={t('fields.phoneNumber')}>
+      <Detail label={t('fields.phoneNumber')} invitation={t('fields.invitations.phoneNumber')}>
         {contact.phoneNumber && (
           <a href={telUrl(contact.phoneNumber)} className="hover:underline">
             {contact.phoneNumber}
           </a>
         )}
       </Detail>
-      <Detail label={t('fields.language')}>{countryName(contact.language)}</Detail>
-      <Detail label={t('fields.links')}>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')}>
+        {countryName(contact.language)}
+      </Detail>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')}>
         {contact.links.length > 0 && <ExternalLinks links={contact.links} masked={false} />}
       </Detail>
-      <Detail label={t('fields.website')}>{contact.website && <Website site={contact.website} />}</Detail>
+      <Detail label={t('fields.website')} invitation={t('fields.invitations.website')}>
+        {contact.website && <Website site={contact.website} />}
+      </Detail>
     </EditableSection>
   )
 }
