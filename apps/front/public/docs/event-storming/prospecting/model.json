@@ -576,6 +576,40 @@
             "identifiesTheActor": false
         },
         {
+            "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetCampaignOfExchange\\ForgetCampaignOfExchange",
+            "slug": "command:ForgetCampaignOfExchange",
+            "type": "command",
+            "label": "Forget campaign of exchange",
+            "feature": "Effacer une campagne",
+            "name": "ForgetCampaignOfExchange",
+            "class": "Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetCampaignOfExchange\\ForgetCampaignOfExchange",
+            "context": "Prospecting",
+            "module": "Exchange",
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetErasedCampaign\\ForgetErasedCampaign",
+            "slug": "command:ForgetErasedCampaign",
+            "type": "command",
+            "label": "Forget erased campaign",
+            "feature": "Effacer une campagne",
+            "name": "ForgetErasedCampaign",
+            "class": "Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetErasedCampaign\\ForgetErasedCampaign",
+            "context": "Prospecting",
+            "module": "Exchange",
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetFingerprintsOfForgottenContact\\ForgetFingerprintsOfForgottenContact",
             "slug": "command:ForgetFingerprintsOfForgottenContact",
             "type": "command",
@@ -1230,6 +1264,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "slug": "Campaigns/published:CampaignErased",
+            "type": "event",
+            "label": "Campaign erased",
+            "feature": null,
+            "name": "CampaignErased",
+            "class": "Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "context": "Campaigns",
+            "module": null,
+            "detail": "Published to the other contexts",
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged",
             "slug": "Connectors/published:EmailExchanged",
             "type": "event",
@@ -1611,6 +1662,40 @@
             "feature": null,
             "name": "DuplicateSuspicionLifted",
             "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\DuplicateSuspicionLifted",
+            "context": "Prospecting",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignErased",
+            "slug": "event:ExchangeCampaignErased",
+            "type": "event",
+            "label": "Exchange campaign erased",
+            "feature": null,
+            "name": "ExchangeCampaignErased",
+            "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignErased",
+            "context": "Prospecting",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignForgotten",
+            "slug": "event:ExchangeCampaignForgotten",
+            "type": "event",
+            "label": "Exchange campaign forgotten",
+            "feature": null,
+            "name": "ExchangeCampaignForgotten",
+            "class": "Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignForgotten",
             "context": "Prospecting",
             "module": null,
             "detail": null,
@@ -2671,6 +2756,40 @@
             "feature": null,
             "name": "EraseToDosOfForgottenContactPolicy",
             "class": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDosOfForgottenContactPolicy",
+            "context": "Prospecting",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetCampaignOfExchangePolicy",
+            "slug": "policy:ForgetCampaignOfExchangePolicy",
+            "type": "policy",
+            "label": "Forget campaign of exchange",
+            "feature": null,
+            "name": "ForgetCampaignOfExchangePolicy",
+            "class": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetCampaignOfExchangePolicy",
+            "context": "Prospecting",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
+            "slug": "policy:ForgetErasedCampaignPolicy",
+            "type": "policy",
+            "label": "Forget erased campaign",
+            "feature": null,
+            "name": "ForgetErasedCampaignPolicy",
+            "class": "Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
             "context": "Prospecting",
             "module": null,
             "detail": null,
@@ -5071,6 +5190,24 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
+            "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignErased",
+            "via": "campaignErased",
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
+            "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignForgotten",
+            "via": "forgetCampaign",
+            "certain": false,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
             "to": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCancelled",
             "via": "cancel",
             "certain": true,
@@ -5745,6 +5882,24 @@
             "heard": []
         },
         {
+            "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetCampaignOfExchange\\ForgetCampaignOfExchange",
+            "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
+            "via": "forgetCampaign",
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetErasedCampaign\\ForgetErasedCampaign",
+            "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
+            "via": "campaignErased",
+            "certain": false,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\KeepCreatedVideoCallLink\\KeepCreatedVideoCallLink",
             "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Exchange",
             "via": "receiveLink",
@@ -6222,6 +6377,15 @@
             "heard": []
         },
         {
+            "from": "event:Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased",
+            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
             "from": "event:Prospecter\\Core\\Connectors\\Contract\\Event\\EmailExchanged",
             "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\NoteImportedEmailPolicy",
             "via": null,
@@ -6465,6 +6629,15 @@
             "heard": []
         },
         {
+            "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignErased",
+            "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetCampaignOfExchangePolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
             "from": "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCorrected",
             "to": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\PushBackErasureOfContactToAttachPolicy",
             "via": null,
@@ -6673,6 +6846,28 @@
             "arm": null,
             "heard": [
                 "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactForgotten"
+            ]
+        },
+        {
+            "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetCampaignOfExchangePolicy",
+            "to": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetCampaignOfExchange\\ForgetCampaignOfExchange",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Domain\\Event\\ExchangeCampaignErased"
+            ]
+        },
+        {
+            "from": "policy:Prospecter\\Core\\Prospecting\\Application\\Policy\\ForgetErasedCampaignPolicy",
+            "to": "command:Prospecter\\Core\\Prospecting\\Application\\Exchange\\ForgetErasedCampaign\\ForgetErasedCampaign",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Campaigns\\Contract\\Event\\CampaignErased"
             ]
         },
         {
