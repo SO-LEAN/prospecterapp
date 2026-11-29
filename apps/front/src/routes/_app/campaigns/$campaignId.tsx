@@ -36,9 +36,10 @@ import { PageSkeleton } from '@/shared/ui/page-skeleton'
 /**
  * A campaign. Its form is on the left, and the member revises it as a whole. The campaign list gives the variables its
  * message can hold. On the right, a draft shows the contacts it targets as the member types, until the draft is
- * frozen. A frozen campaign's recipients change by hand, but its channel and its tags no longer change. Nothing changes in a started campaign: the member runs it recipient after
- * recipient (ADR 0145), and reads its progress beside its daily cap. A stopped or ended campaign is read-only,
- * and an ended one says so. The API renders the saved message for the hovered contact (ADR 0144).
+ * frozen. A frozen campaign's recipients change by hand, but its channel and its tags no longer change. Nothing
+ * changes in a started campaign: the member runs it recipient after recipient (ADR 0145), and reads its progress
+ * beside its daily cap. A stopped or ended campaign is read-only, and an ended one says so. The API renders the saved
+ * message for the hovered contact (ADR 0144).
  */
 export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   params: uuidParams('campaignId'),

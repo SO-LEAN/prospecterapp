@@ -456,7 +456,7 @@ describe('the campaigns of the team', () => {
     expect(within(shown).getByText('Organisation')).toHaveAttribute('data-slot', 'badge')
   })
 
-  it('shows the message again only once it holds a brace', async () => {
+  it('shows the message again only once it holds a name between braces', async () => {
     theApiAnswers()
     await renderTheSpaAt('/campaigns/new')
 
