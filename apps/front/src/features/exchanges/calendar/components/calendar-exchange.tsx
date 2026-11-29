@@ -16,7 +16,20 @@ type Props = Omit<ComponentProps<'button'>, 'children'> & {
   dragged?: boolean
   /** Its slot has ended and it is not processed, as the API says (ADR 0134). */
   late?: boolean
+  /** How a pill too narrow to read keeps its hour and its name readable. */
+  whenNarrow?: WhenNarrow
   children?: ReactNode
+}
+
+/**
+ * A pill of the week or the day has a single line: it drops its channel's icon and its status's mark, which its tint and
+ * its material still give. A pill of the month has room below: its name goes onto a second line.
+ */
+type WhenNarrow = 'dropTheMarks' | 'wrapTheName'
+
+const WHEN_NARROW: Record<WhenNarrow, { pill?: string; marks?: string; name?: string }> = {
+  dropTheMarks: { marks: '@max-[7rem]:hidden' },
+  wrapTheName: { pill: '@max-[7rem]:flex-wrap', name: '@max-[7rem]:basis-full' },
 }
 
 /**
@@ -31,6 +44,7 @@ export function CalendarExchangeChip({
   movable = false,
   dragged = false,
   late = false,
+  whenNarrow,
   className,
   children,
   ...button
@@ -44,6 +58,7 @@ export function CalendarExchangeChip({
     : toHandle
       ? t('calendar.toHandle')
       : t(`exchanges.statuses.${exchange.status}`)
+  const narrow = whenNarrow ? WHEN_NARROW[whenNarrow] : {}
   const label = t('calendar.described', {
     hour: formatHour(exchange.occurredAt),
     channel: t(`exchanges.channels.${exchange.channel}`),
@@ -58,7 +73,7 @@ export function CalendarExchangeChip({
       data-movable={movable && exchange._links.move ? '' : undefined}
       data-late={late ? '' : undefined}
       className={cn(
-        'relative block w-full min-w-0 select-none rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-movable:cursor-grab data-movable:touch-none',
+        '@container relative block w-full min-w-0 select-none rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-movable:cursor-grab data-movable:touch-none',
         late && 'motion-safe:animate-late-once',
         dragged && 'z-20 cursor-grabbing opacity-90 shadow-lg ring-2 ring-ring',
       )}
@@ -68,12 +83,13 @@ export function CalendarExchangeChip({
         channel={exchange.channel}
         status={exchange.status}
         late={late || toHandle}
-        className={cn('@container h-full overflow-hidden', className)}
+        className={cn('h-full overflow-hidden', narrow.pill, className)}
+        marksClassName={narrow.marks}
       >
         <span className={cn('shrink-0 tabular-nums', exchange.contactToAttach && '@max-[9rem]:hidden')}>
           {formatHour(exchange.occurredAt)}
         </span>
-        <span title={name} className="truncate font-medium">
+        <span title={name} className={cn('truncate font-medium', narrow.name)}>
           {name}
         </span>
         <ToAttachMarker exchange={exchange} className="text-current" />

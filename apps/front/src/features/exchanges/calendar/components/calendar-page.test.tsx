@@ -87,6 +87,13 @@ function theScrolls() {
   return scrolls
 }
 
+/** What a pill of the week too narrow to read hides, so that its hour and its name can be read. */
+const HIDDEN_WHEN_NARROW = '@max-[7rem]:hidden'
+
+/** A pill of the month too narrow to read goes onto two lines, its name on the second. */
+const WRAPPED_WHEN_NARROW = '@max-[7rem]:flex-wrap'
+const ON_ITS_OWN_LINE_WHEN_NARROW = '@max-[7rem]:basis-full'
+
 /** The room an exchange leaves at its end for the « +n » of its crowded moment. */
 const ROOM_FOR_THE_MORE = 'pr-8'
 
@@ -224,9 +231,10 @@ describe('CalendarPage', () => {
     await showTheCalendar('week', TODAY, [
       anExchange(new Date(2026, 10, 13, 9, 0), { contactToAttach: true }),
     ])
-    const pill = thePillOf(screen.getByRole('button', { name: /9h00, Visio/ }))
+    const exchange = screen.getByRole('button', { name: /9h00, Visio/ })
+    const pill = thePillOf(exchange)
 
-    expect(pill).toHaveClass('@container')
+    expect(exchange).toHaveClass('@container')
     expect(within(pill as HTMLElement).getByText('9h00')).toHaveClass('@max-[9rem]:hidden')
     expect(within(pill as HTMLElement).getByText('À rattacher')).toHaveClass('shrink-0')
   })
@@ -754,6 +762,26 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
         .getAllByRole('button', { name: /Visio avec/ })
         .map((exchange) => exchange.getAttribute('aria-label')),
     ).toEqual(['13h58, Visio avec Ada QA, À venir', '14h00, Visio avec Grace Hopper, À venir'])
+  })
+
+  it('drops the channel’s icon and the status’s mark of a pill too narrow in the week, never its hour or its name', async () => {
+    await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 15, 13, 58), {}, 'Ada QA')])
+
+    const pill = thePillOf(screen.getByRole('button', { name: /13h58, Visio avec Ada QA/ }))
+    expect(pill?.querySelector('svg.lucide-video')).toHaveClass(HIDDEN_WHEN_NARROW)
+    expect(within(pill as HTMLElement).getByRole('img', { name: 'À venir' })).toHaveClass(HIDDEN_WHEN_NARROW)
+    expect(within(pill as HTMLElement).getByText('13h58')).not.toHaveClass(HIDDEN_WHEN_NARROW)
+    expect(within(pill as HTMLElement).getByText('Ada QA')).not.toHaveClass(HIDDEN_WHEN_NARROW)
+  })
+
+  it('wraps the name of a pill too narrow in the month under its hour, its marks kept', async () => {
+    await showTheCalendar('month', TODAY, [anExchange(new Date(2026, 10, 22, 13, 58), {}, 'Ada QA')])
+
+    const pill = thePillOf(screen.getByRole('button', { name: /13h58, Visio avec Ada QA/ })) as HTMLElement
+    expect(pill).toHaveClass(WRAPPED_WHEN_NARROW)
+    expect(within(pill).getByText('Ada QA')).toHaveClass(ON_ITS_OWN_LINE_WHEN_NARROW)
+    expect(pill.querySelector('svg.lucide-video')).not.toHaveClass(HIDDEN_WHEN_NARROW)
+    expect(within(pill).getByRole('img', { name: 'À venir' })).not.toHaveClass(HIDDEN_WHEN_NARROW)
   })
 
   it('lists a crowded moment of the day without leading to the day it already shows', async () => {
