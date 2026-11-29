@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
 import { FeedSection } from '@/shared/ui/feed-section'
+import { Skeleton } from '@/shared/ui/skeleton'
 import {
   attachTheFiles,
   useAttachFiles,
@@ -40,6 +41,8 @@ type Props = {
   toDos?: ReactNode
   /** The form of a to-do for whoever an exchange was just logged with, which « Et ensuite ? » offers. */
   toDoFor?: ToDoFor
+  /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
+  stillReading?: boolean
   className?: string
 }
 
@@ -94,7 +97,7 @@ export function NoteTheExchangeWithTheOrganization({
  * past exchanges, the most recent first (ADR 0076). Each exchange is with the organization or one of its contacts,
  * and says who communicated. An exchange planned on a day off says so. The past loads on demand, by « Voir plus ».
  * The badge that counts the exchanges to redact, because their contact was forgotten, narrows the feed to them
- * (ADR 0079).
+ * (ADR 0079). Until all of it has loaded, a skeleton holds its place, so that nothing below it moves when it arrives.
  */
 export function OrganizationActivityFeed({
   organizationId,
@@ -103,6 +106,7 @@ export function OrganizationActivityFeed({
   holidayCalendar,
   toDos,
   toDoFor,
+  stillReading,
   className,
 }: Props) {
   const { t } = useTranslation()
@@ -118,12 +122,12 @@ export function OrganizationActivityFeed({
   const timeline = onlyToMakeConform && narrowedTimeline.data ? narrowedTimeline : all
   const upcoming = useInfiniteQuery(organizationUpcomingQuery(organizationId))
 
-  if (!timeline.data) {
-    return null
+  if (stillReading || !timeline.data || !upcoming.data) {
+    return <FeedSkeleton className={className} />
   }
   const first = timeline.data.pages[0]
   const past = timeline.data.pages.flatMap((slice) => slice.items)
-  const toCome = onlyToMakeConform ? [] : (upcoming.data?.pages.flatMap((slice) => slice.items) ?? [])
+  const toCome = onlyToMakeConform ? [] : upcoming.data.pages.flatMap((slice) => slice.items)
 
   return (
     <Card role="region" aria-labelledby={titleId} className={className}>
@@ -170,6 +174,26 @@ export function OrganizationActivityFeed({
           <Lines label={t('exchanges.past')} items={past} />
           <SeeMore slices={timeline} />
         </FeedSection>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** Holds the feed's place while its content loads, so that the card below it does not move when the feed arrives. */
+function FeedSkeleton({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  const titleId = useId()
+
+  return (
+    <Card role="region" aria-labelledby={titleId} aria-busy="true" className={className}>
+      <CardHeader>
+        <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
       </CardContent>
     </Card>
   )

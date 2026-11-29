@@ -220,7 +220,7 @@ describe('an organization’s activity feed', () => {
     theApiAnswers()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    const feed = await screen.findByRole('region', { name: 'Fil d’activité' })
+    const feed = await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
     const parts = await Promise.all(
       ['À venir', 'À faire', 'Passés'].map((name) => within(feed).findByRole('region', { name })),
     )
