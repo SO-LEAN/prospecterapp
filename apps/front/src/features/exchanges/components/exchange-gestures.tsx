@@ -1,7 +1,7 @@
 import { Ban, CalendarClock, CircleCheck, PhoneMissed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
-import { Kbd } from '@/shared/ui/kbd'
+import { KbdOf } from '@/shared/ui/kbd'
 import { useCancelExchange, useMarkExchangeMissed, useUndoable } from '../mutations'
 import type { Exchange } from '../queries'
 import type { StartWith } from './exchange-detail'
@@ -29,23 +29,18 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace, w
     <div className="flex flex-wrap gap-2 empty:hidden">
       {_links.markDone && (
         <Button size="sm" aria-keyshortcuts={keyOf('F')} onClick={() => onOpen('report')}>
-          <CircleCheck aria-hidden /> {t('exchanges.handling.done')} <ItsKey name={keyOf('F')} />
+          <CircleCheck aria-hidden /> {t('exchanges.handling.done')} <KbdOf shortcut={keyOf('F')} />
         </Button>
       )}
       {_links.markMissed && <MarkMissed exchangeId={exchange.id} onLeave={onLeave} shortcut={keyOf('M')} />}
       {_links.cancel && <Cancel exchangeId={exchange.id} onLeave={onLeave} />}
       {_links.move && (
         <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('D')} onClick={() => onOpen('move')}>
-          <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <ItsKey name={keyOf('D')} />
+          <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <KbdOf shortcut={keyOf('D')} />
         </Button>
       )}
     </div>
   )
-}
-
-/** The gesture's key, when the line answers keys. */
-function ItsKey({ name }: { name?: string }) {
-  return name && <Kbd>{name}</Kbd>
 }
 
 type GestureProps = { exchangeId: string; onLeave: NonNullable<Props['onLeave']> }
@@ -70,7 +65,7 @@ function MarkMissed({ exchangeId, onLeave, shortcut }: GestureProps & { shortcut
         )
       }}
     >
-      <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')} <ItsKey name={shortcut} />
+      <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')} <KbdOf shortcut={shortcut} />
     </Button>
   )
 }
