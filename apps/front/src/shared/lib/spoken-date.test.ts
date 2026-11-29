@@ -39,6 +39,31 @@ describe('a date as it is said', () => {
   })
 
   it.each([
+    ['dimanche', '2026-11-29'],
+    ['mar', '2026-12-01'],
+    ['sam', '2026-11-28'],
+  ])('reads every day of a week: %s', (text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
+    ['1 janv', '2027-01-01'],
+    ['1 fev', '2027-02-01'],
+    ['1 mars', '2027-03-01'],
+    ['1 avr', '2027-04-01'],
+    ['1 mai', '2027-05-01'],
+    ['1 juin', '2027-06-01'],
+    ['1 juil', '2027-07-01'],
+    ['1 aout', '2027-08-01'],
+    ['1 sept', '2027-09-01'],
+    ['1 oct', '2027-10-01'],
+    ['1 nov', '2027-11-01'],
+    ['1 dec', '2026-12-01'],
+  ])('reads every month by its name: %s', (text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
     ['jeu 10h', '2026-11-26'],
     ['ven. 10h', '2026-11-27'],
   ])('reads the next day of a week at a time: %s', (text, day) => {
@@ -52,6 +77,8 @@ describe('a date as it is said', () => {
     ['dans 2 sem', '2026-12-09'],
     ['dans 2 semaines', '2026-12-09'],
     ['dans 1 mois', '2026-12-25'],
+    ['dans 12 j', '2026-12-07'],
+    ['dans 2 semaine', '2026-12-09'],
   ])('reads a delay from today: %s', (text, day) => {
     expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
   })
@@ -81,6 +108,11 @@ describe('a date as it is said', () => {
     ['a day past the end of its month', '31/11'],
     ['a month past the year', '1/13'],
     ['a month unknown', '1 truc'],
+    ['words before a date in digits', 'vers 21/12'],
+    ['words before a date in words', 'vers 21 dec'],
+    ['words after a date in words', '21 dec ou plus'],
+    ['words before a delay', 'peut-etre dans 3 j'],
+    ['words after a delay', 'dans 3 j ou plus'],
   ])('reads no date with %s', (_what, text) => {
     expect(readSpokenDate(text, WEDNESDAY)).toBeNull()
   })

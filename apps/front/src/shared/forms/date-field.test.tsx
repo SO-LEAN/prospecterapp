@@ -285,6 +285,17 @@ describe('DateField shortcuts', () => {
     expect(first).toHaveTextContent('Aujourd’huimer. 25 nov.')
   })
 
+  it('moves no shortcut off a working day in the school holidays', async () => {
+    vi.setSystemTime(new Date('2026-12-20T15:00'))
+    const user = renderTheField('2026-12-20')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const tomorrow = screen.getByRole('button', { name: (name) => name.startsWith('Demain') })
+    expect(tomorrow).toHaveTextContent(/^Demainlun\. 21 déc\.$/)
+    expect(tomorrow).not.toHaveAttribute('title')
+  })
+
   it('offers « Demain » first otherwise', async () => {
     const user = renderTheField('2026-11-25')
 
@@ -376,6 +387,17 @@ describe('DateField typed as it is said', () => {
     expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription('jeu. 26 nov.')
     await user.keyboard('{Enter}')
     expect(screen.getByLabelText('Date').textContent).toBe('jeu. 26 nov.')
+  })
+
+  it('gives examples of what it reads', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAttribute(
+      'placeholder',
+      'jeu 10h, dans 2 sem, 21/12…',
+    )
   })
 
   it('reads nothing while nothing is typed', async () => {
