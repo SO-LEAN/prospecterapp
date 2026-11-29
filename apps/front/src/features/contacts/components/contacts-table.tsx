@@ -25,7 +25,10 @@ export type Preview = {
 
 type Props = { contacts: ContactInList[]; preview?: Preview }
 
-const CELL = 'px-3 py-2 align-middle'
+const CELL = 'md:px-3 md:py-2 md:align-middle'
+
+/** On a phone, the organizations and the tags go under the contact, past their avatar, once there are some. */
+const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:hidden md:w-auto'
 
 const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
 
@@ -65,8 +68,8 @@ export function ContactsTable({ contacts, preview }: Props) {
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
-      <table className="w-full text-sm">
-        <thead className="text-muted-foreground text-xs uppercase">
+      <table className="block w-full text-sm md:table">
+        <thead className="text-muted-foreground text-xs uppercase max-md:sr-only">
           <tr className="border-b">
             {COLUMNS.map((column) => (
               <th key={column} scope="col" className={cn(CELL, 'text-left font-medium')}>
@@ -75,7 +78,7 @@ export function ContactsTable({ contacts, preview }: Props) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="block md:table-row-group">
           {contacts.map((contact, index) => (
             <ContactRow
               key={contact.id}
@@ -119,11 +122,11 @@ function ContactRow({ contact, previewing }: RowProps) {
   return (
     <tr
       data-previewed={previewing?.previewed || undefined}
-      className="border-b last:border-b-0 hover:bg-muted/50 data-previewed:bg-accent"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 last:border-b-0 hover:bg-muted/50 data-previewed:bg-accent md:table-row md:p-0"
       onClick={(event) => !isOnAControl(event) && previewing?.onPreview()}
     >
-      <td className={CELL}>
-        <div className="flex min-w-48 items-center gap-3">
+      <td className={cn(CELL, 'min-w-0 flex-1')}>
+        <div className="flex items-center gap-3 md:min-w-48">
           <Avatar>
             <AvatarFallback className="bg-primary/10 font-medium text-primary text-xs">
               {initials(name)}
@@ -158,7 +161,7 @@ function ContactRow({ contact, previewing }: RowProps) {
           </div>
         </div>
       </td>
-      <td className={CELL}>
+      <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <ul className="space-y-0.5" aria-label={t('contacts.organizationsOf', { name })}>
           {contact.organizations.map((organization) => (
             <li key={organization.id}>
@@ -173,10 +176,10 @@ function ContactRow({ contact, previewing }: RowProps) {
           ))}
         </ul>
       </td>
-      <td className={CELL}>
+      <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <ContactTags name={name} tags={contact.tags} organizations={contact.organizations} />
       </td>
-      <td className={CELL}>
+      <td className={cn(CELL, 'shrink-0')}>
         {contact.masked ? (
           <Badge variant="outline">{t('contacts.masked')}</Badge>
         ) : (

@@ -17,6 +17,7 @@ const PINCH_START = 40
 const PINCH_STEPS = 10
 const PAGE_SCROLL_ONLY = 'pan-x pan-y'
 const NO_PAGE_ZOOM = /maximum-scale=1\b.*user-scalable=no/
+const A_NARROW_PHONE = { width: 390, height: 844 }
 const A_LONG_NAME = 'Compagnie Générale des Établissements Michelin et de leurs Filiales Européennes'
 
 /*
@@ -144,4 +145,65 @@ test('on a phone, the list of the organizations fits the width of the screen, wh
 
   await expect(page.getByText(A_LONG_NAME).first()).toBeVisible()
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
+})
+
+/**
+ * The contacts listed work for an organization whose name is too long for a phone, and can be called, whatever the
+ * local data say of them.
+ */
+async function reachableContactsOfALongNamedOrganization(page: Page) {
+  await page.route(
+    (url) => url.pathname === '/api/contacts',
+    async (route) => {
+      const response = await route.fetch()
+      const slice = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...slice,
+          items: slice.items.map((contact: { contactDetails: object; organizations: object[] }) => ({
+            ...contact,
+            masked: false,
+            contactDetails: { ...contact.contactDetails, phoneNumber: '+33 6 12 00 00 00' },
+            organizations: contact.organizations.map((organization) => ({
+              ...organization,
+              name: A_LONG_NAME,
+            })),
+          })),
+        },
+      })
+    },
+  )
+}
+
+/** Whether the middle of one element's height falls within the other's: the two are on the same line. */
+async function onTheSameLine(one: Locator, other: Locator) {
+  const [box, otherBox] = [await one.boundingBox(), await other.boundingBox()]
+  if (!box || !otherBox) throw new Error(`${one} or ${other} is not on the screen`)
+  const middle = box.y + box.height / 2
+  return otherBox.y <= middle && middle <= otherBox.y + otherBox.height
+}
+
+function widthBeyondItsFrame(table: Locator) {
+  return table.locator('..').evaluate((frame) => frame.scrollWidth - frame.clientWidth)
+}
+
+test('on a phone, each contact fits the width of the screen, with its call button on its line', async ({
+  page,
+}) => {
+  await page.setViewportSize(A_NARROW_PHONE)
+  await reachableContactsOfALongNamedOrganization(page)
+  await openSignedIn(page, '/contacts')
+  const contacts = page.getByRole('main').getByRole('table')
+  const aContact = contacts.getByRole('row').filter({ hasText: A_LONG_NAME }).first()
+
+  await expect(aContact).toBeVisible()
+  expect(await widthBeyondItsFrame(contacts), 'the list does not scroll sideways').toBeLessThanOrEqual(0)
+  expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
+  const callButton = aContact.getByRole('link', { name: /^Appeler/ })
+  await expect(callButton).toBeInViewport()
+  expect(
+    await onTheSameLine(aContact.getByRole('link').first(), callButton),
+    'the call button beside the name',
+  ).toBe(true)
 })
