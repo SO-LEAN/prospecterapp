@@ -154,7 +154,7 @@ final readonly class CalendarPusher
      * Withdraws an erased exchange from the calendar it was pushed into. Prospecting may no longer know its holder, so
      * the entry names the holder. The entry is forgotten, unless the provider refused the withdrawal.
      */
-    public function withdraw(ExchangeId $id, AccountId $accountId, ?MemberId $holder, ?MemberId $by, \DateTimeImmutable $at): void
+    private function withdraw(ExchangeId $id, AccountId $accountId, ?MemberId $holder, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $entry = $this->entries->find($id);
         $member = $holder ?? $entry?->member();
