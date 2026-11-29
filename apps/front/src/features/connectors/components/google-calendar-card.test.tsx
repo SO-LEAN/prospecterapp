@@ -266,6 +266,14 @@ describe('GoogleCalendarCard', () => {
     expect(screen.getByRole('button', { name: 'Déconnecter' })).toBeInTheDocument()
   })
 
+  it('offers no disconnection of a connection that does not carry the link that disconnects it', () => {
+    renderTheCard(withoutTheLink(connection('connected'), 'disconnect'))
+
+    expect(screen.getByText(/Connecté au compte michel@exemple\.fr/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reconnecter' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Déconnecter' })).not.toBeInTheDocument()
+  })
+
   it('keeps disconnecting, but no longer reconnecting, a connection while Google is not offered', () => {
     renderTheCard(withoutTheLink(connection('connected'), 'reconnect'), false)
 
