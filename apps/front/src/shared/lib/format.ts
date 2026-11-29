@@ -137,9 +137,19 @@ export function formatFullDay(day: Date): string {
 
 /** "mardi 24 novembre 2026 à 9h00": a moment written whole in an accessible name, on the clock of the time zone given */
 export function formatFullMoment(moment: string, timeZone?: string): string {
-  const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone }).format(new Date(moment))
+  const day = fullDayFormatOf(timeZone).format(new Date(moment))
 
   return i18n.t('dates.fullMoment', { day, hour: formatHour(moment, timeZone) })
+}
+
+const fullDayFormats = new Map<string | undefined, Intl.DateTimeFormat>()
+
+function fullDayFormatOf(timeZone: string | undefined): Intl.DateTimeFormat {
+  const known = fullDayFormats.get(timeZone)
+  if (known) return known
+  const format = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone })
+  fullDayFormats.set(timeZone, format)
+  return format
 }
 
 const dayOfMonthFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
