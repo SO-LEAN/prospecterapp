@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
-import type { UseFormRegisterReturn } from 'react-hook-form'
+import type { ComponentProps, ReactNode } from 'react'
 
 /** A group of choices under its legend, with the error of the field they fill. */
 export function Choices({
@@ -21,7 +20,8 @@ export function Choices({
   )
 }
 
-type ChoiceProps = UseFormRegisterReturn & { icon: LucideIcon; label: string; value: string }
+/** A field's registration, or a controlled radio button's `checked` and `onChange`. */
+type ChoiceProps = Omit<ComponentProps<'input'>, 'type'> & { icon: LucideIcon; label: string; value: string }
 
 /** A radio button that looks like a button. The input lies transparent over its label, and it receives the click and the reading. */
 export function Choice({ icon: Icon, label, ...radio }: ChoiceProps) {
