@@ -133,3 +133,17 @@ Fonctionnalité: Configurer le client Google de mon compte
     Et je renseigne le topic Pub/Sub "projects/solean/topics/gmail" poussé par "push@solean.iam.gserviceaccount.com"
     Quand je retire le topic Pub/Sub de mon compte
     Alors le client Google de mon compte n'a pas de topic Pub/Sub
+
+  Scénario: Chaque geste sur le client publie son propre événement
+    Soit nous sommes le 15/11/2026 à 10h00
+    Quand je configure le client Google "client-solean" de secret "secret-solean"
+    Et je configure le client Google "client-nouveau" de secret "secret-nouveau"
+    Et je renseigne le topic Pub/Sub "projects/solean/topics/gmail" poussé par "push@solean.iam.gserviceaccount.com"
+    Et je retire le topic Pub/Sub de mon compte
+    Alors les événements publiés comprennent :
+      | événement                      | compte    | membre | moment             |
+      | ClientConfigured               | SOLEAN IT | Michel | 15/11/2026 à 10h00 |
+      | ClientReplaced                 | SOLEAN IT | Michel | 15/11/2026 à 10h00 |
+      | MailboxNotificationsConfigured | SOLEAN IT | Michel | 15/11/2026 à 10h00 |
+      | MailboxNotificationsStopped    | SOLEAN IT | Michel | 15/11/2026 à 10h00 |
+    Et l'événement « ClientConfigured » n'est publié qu'une fois
