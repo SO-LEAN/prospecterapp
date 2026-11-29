@@ -5,7 +5,7 @@ export function cityOf(timeZone: string): string {
 
 const SLOT_MS = 15 * 60_000
 
-/** When a 15-minute slot that starts at a moment ends */
+/** The end of a 15-minute slot that starts at the given moment */
 export function endOf(slot: string): string {
   return new Date(new Date(slot).getTime() + SLOT_MS).toISOString()
 }
