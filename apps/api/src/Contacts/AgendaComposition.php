@@ -90,6 +90,7 @@ final readonly class AgendaComposition
         return new MyDayResource(
             $this->ofTheDay($myDay->today, $presenter->exchanges, $myDay->interlocutors, $persons),
             $this->ofTheDay($myDay->next, $presenter->exchanges, $myDay->interlocutors, $persons),
+            $myDay->upcoming,
             $presenter->links,
         );
     }

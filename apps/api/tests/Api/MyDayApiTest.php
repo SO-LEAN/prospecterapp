@@ -56,6 +56,18 @@ class MyDayApiTest extends ApiTestCase
         $this->assertSame(array_map(static fn (int $day): array => ['ACME', 'call', sprintf('2026-10-%dT08:00:00+00:00', $day)], range(16, 20)), array_map(self::described(...), self::recordsAt($myDay, 'next')));
     }
 
+    public function testTheDayCountsEveryExchangeToComeBeyondTheNextFive(): void
+    {
+        $organization = $this->anOrganization('ACME');
+        foreach (range(16, 22) as $day) {
+            $this->requestJson('POST', '/api/organizations/'.$organization.'/upcoming-exchanges', ['exchange' => ['channel' => 'call', 'occurredAt' => sprintf('2026-10-%dT08:00:00+00:00', $day)]]);
+        }
+
+        $myDay = $this->requestJson('GET', self::TODAY);
+
+        $this->assertSame(7, self::intAt($myDay, 'upcoming'));
+    }
+
     /**
      * The organization is erased at once, its exchanges by a reaction after it: in between, the day is read all the
      * same, without them.

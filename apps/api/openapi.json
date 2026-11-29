@@ -11530,6 +11530,7 @@
                 "required": [
                     "today",
                     "next",
+                    "upcoming",
                     "_links"
                 ],
                 "properties": {
@@ -11544,6 +11545,9 @@
                         "items": {
                             "$ref": "#/components/schemas/DayExchangeResource"
                         }
+                    },
+                    "upcoming": {
+                        "type": "integer"
                     },
                     "_links": {
                         "$ref": "#/components/schemas/MyDayLinksResource"

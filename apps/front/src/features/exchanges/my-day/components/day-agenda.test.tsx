@@ -66,6 +66,7 @@ function planned(
 const aDayOf = (today: DayExchange[], next: DayExchange[] = []): MyDay => ({
   today,
   next,
+  upcoming: next.length,
   _links: { self: DAY_SELF },
 })
 
