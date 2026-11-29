@@ -79,6 +79,7 @@ function theApiAnswers() {
       },
       '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      '/api/identifications': { persons: [], organizations: [{ status: 'new', candidates: [] }] },
       '/api/tags': suggested,
       '/api/organizations': acme,
       [`/api/organizations/${ACME}`]: acme,

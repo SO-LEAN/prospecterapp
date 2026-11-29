@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations, isProblem, messageOf, type Problem } from '@/shared/api/problem'
 import { AddressFields } from '@/shared/forms/address'
@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Textarea } from '@/shared/ui/textarea'
+import { type OrganizationClues, organizationCluesOf } from '../identification'
 import { OrganizationContactDetailsFields } from '../organization-contact-details'
 import type { StartProspectingInput } from '../queries'
 import {
@@ -27,9 +28,11 @@ type Props = {
   onCancel: () => void
   /** The tags to put on the organization once it is created. The member chooses them in the field that the page gives. */
   tags?: React.ReactNode
+  /** What the page shows of the organizations that the one being typed may be. */
+  alreadyKnown?: (clues: OrganizationClues) => React.ReactNode
 }
 
-export function StartProspectingForm({ onSubmit, onCancel, tags }: Props) {
+export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const form = useForm<StartProspectingValues>({
@@ -37,6 +40,16 @@ export function StartProspectingForm({ onSubmit, onCancel, tags }: Props) {
     defaultValues: emptyStartProspecting(),
   })
   const { isSubmitting, isDirty } = form.formState
+  const [name, email, links, website, city] = useWatch({
+    control: form.control,
+    name: [
+      'legalIdentity.corporateName',
+      'contactDetails.email',
+      'contactDetails.links',
+      'contactDetails.website',
+      'address.city',
+    ],
+  })
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
@@ -68,6 +81,7 @@ export function StartProspectingForm({ onSubmit, onCancel, tags }: Props) {
           path={under<StartProspectingValues>('contactDetails')}
         />
       </Section>
+      {alreadyKnown?.(organizationCluesOf({ name, email, links, website, city }))}
       <Section title={t('organizations.sections.address')}>
         <AddressFields form={form} path={under<StartProspectingValues>('address')} />
       </Section>

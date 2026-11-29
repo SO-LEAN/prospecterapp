@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AlreadyKnownOrganization } from '@/features/organizations/components/already-known'
 import { StartProspectingForm } from '@/features/organizations/components/start-prospecting-form'
 import { useStartProspecting } from '@/features/organizations/mutations'
 import { TagsField } from '@/features/tags/components/tags-field'
@@ -31,6 +32,7 @@ function NewOrganization() {
       <StartProspectingForm
         onCancel={cancel}
         tags={<TagsField value={tags} onChange={setTags} />}
+        alreadyKnown={(clues) => <AlreadyKnownOrganization clues={clues} />}
         onSubmit={async (body) => {
           const organization = await start.mutateAsync({ body })
           await tagTheNewOrganization(organization.id, tags).catch(keepingTheOrganization)
