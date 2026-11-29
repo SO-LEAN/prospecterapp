@@ -30,15 +30,13 @@ type Props<Item> = {
   noteExchange?: ReactNode
   /** The planning of an upcoming exchange, when the timeline offers it. */
   planExchange?: ReactNode
-  /** What narrows the timeline, beside its title. */
-  filter?: ReactNode
   /** The catch-up of the e-mails exchanged with the interlocutor, when the timeline offers it. */
   catchUp?: ReactNode
   className?: string
 }
 
 /**
- * A contact's or an organization's timeline. The upcoming exchanges come first, the soonest first, then the past
+ * A contact's timeline. The upcoming exchanges come first, the soonest first, then the past
  * ones, the most recent first. Scrolling loads more. An exchange opens its detail beside the card.
  */
 export function TimelineCard<Item>({
@@ -50,7 +48,6 @@ export function TimelineCard<Item>({
   renderItem,
   noteExchange,
   planExchange,
-  filter,
   catchUp,
   className,
 }: Props<Item>) {
@@ -68,9 +65,8 @@ export function TimelineCard<Item>({
     <Card className={className}>
       <CardHeader>
         <CardTitle>{t('exchanges.title')}</CardTitle>
-        {(filter || catchUp || noteExchange || planExchange) && (
+        {(catchUp || noteExchange || planExchange) && (
           <CardAction className="flex flex-wrap justify-end gap-2">
-            {filter}
             {catchUp}
             {planExchange}
             {noteExchange}

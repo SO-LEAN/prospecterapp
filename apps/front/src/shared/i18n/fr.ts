@@ -812,6 +812,7 @@ export const fr = {
     madeConform: 'Rendu conforme',
     upcoming: 'À venir',
     past: 'Passés',
+    feed: { title: 'Fil d’activité', seeMore: 'Voir plus' },
     statuses: { planned: 'À venir', done: 'Fait', missed: 'Manqué', cancelled: 'Annulé' },
     cancelledBy: { prospector: 'Annulé par moi', contact: 'Annulé par le contact' },
     plan: 'Planifier',

@@ -13,7 +13,7 @@ import {
   upcomingQuery,
 } from '../queries'
 import { ExchangesSection } from './exchanges-section'
-import { OrganizationExchangesSection } from './organization-exchanges-section'
+import { OrganizationActivityFeed } from './organization-activity-feed'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -105,9 +105,10 @@ async function renderTheOrganizationCard() {
     pageParams: [undefined],
   })
   return renderWith(
-    <OrganizationExchangesSection
+    <OrganizationActivityFeed
       organizationId={ACME}
       interlocutors={{ organization: 'ACME', contacts: [] }}
+      holidayCalendar="national"
     />,
     queryClient,
   )

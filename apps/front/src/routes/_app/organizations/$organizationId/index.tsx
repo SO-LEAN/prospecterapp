@@ -3,8 +3,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { accountQuery } from '@/features/account/queries'
 import {
   NoteTheExchangeWithTheOrganization,
-  OrganizationExchangesSection,
-} from '@/features/exchanges/components/organization-exchanges-section'
+  OrganizationActivityFeed,
+} from '@/features/exchanges/components/organization-activity-feed'
 import { organizationTimelineQuery } from '@/features/exchanges/queries'
 import { AddressSection } from '@/features/organizations/components/address-section'
 import { ContactDetailsSection } from '@/features/organizations/components/contact-details-section'
@@ -29,7 +29,9 @@ import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { organizationToDosQuery } from '@/features/to-dos/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { placeOf } from '@/shared/lib/address'
+import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
+import { holidayCalendarOf } from '@/shared/lib/sales-calendar'
 import { BackButton } from '@/shared/ui/back-button'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -85,17 +87,23 @@ function OrganizationPage() {
       {organization._links.tags && <OrganizationTags organizationId={organization.id} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <div className="space-y-6 lg:col-span-3">
+          {organization._links.exchanges && (
+            <ActivityFeed
+              organization={organization}
+              name={name}
+              holidayCalendar={holidayCalendarOf(account.organization.address)}
+            />
+          )}
+          <LogoSection organization={organization} />
+          <AddressSection organization={organization} start={account.organization.location} />
+        </div>
         <div className="space-y-6 lg:col-span-2">
           <LegalIdentitySection organization={organization} />
           <ContactDetailsSection organization={organization} />
           <ContactsSection organization={organization} />
           <HoldingSection organization={organization} />
           <ObservationsSection organization={organization} />
-        </div>
-        <div className="space-y-6 lg:col-span-3">
-          <LogoSection organization={organization} />
-          <AddressSection organization={organization} start={account.organization.location} />
-          {organization._links.exchanges && <ToDosAndExchanges organization={organization} name={name} />}
         </div>
       </div>
     </div>
@@ -104,11 +112,14 @@ function OrganizationPage() {
 
 const nameOf = (organization: Organization) => organization.name || organization.contactDetails.email || ''
 
+type FeedProps = { organization: Organization; name: string; holidayCalendar: HolidayCalendar }
+
 /**
- * The organization's to-dos, then its timeline: the exchanges logged with the organization or with one of its
- * contacts. A completed to-do offers to log the exchange it led to.
+ * The organization's activity, at the heart of its card: the exchanges to come, its to-dos, then the past exchanges,
+ * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
+ * to.
  */
-function ToDosAndExchanges({ organization, name }: { organization: Organization; name: string }) {
+function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
   const contacts = useQuery(organizationContactsQuery(organization.id))
   const proposal = useNoteTheExchangeProposal()
   const interlocutors = {
@@ -122,17 +133,20 @@ function ToDosAndExchanges({ organization, name }: { organization: Organization;
 
   return (
     <>
-      {organization._links.toDos && (
-        <OrganizationToDosSection
-          organizationId={organization.id}
-          recipients={recipients}
-          onTickedOff={proposal.propose}
-        />
-      )}
-      <OrganizationExchangesSection
+      <OrganizationActivityFeed
         organizationId={organization.id}
         meetingPlace={placeOf(organization.address)}
         interlocutors={interlocutors}
+        holidayCalendar={holidayCalendar}
+        toDos={
+          organization._links.toDos && (
+            <OrganizationToDosSection
+              organizationId={organization.id}
+              recipients={recipients}
+              onTickedOff={proposal.propose}
+            />
+          )
+        }
       />
       <NoteTheExchangeWithTheOrganization
         organizationId={organization.id}
