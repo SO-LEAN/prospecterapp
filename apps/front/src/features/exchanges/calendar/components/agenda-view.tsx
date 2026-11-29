@@ -2,6 +2,7 @@ import { CalendarDays } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDayTitle } from '@/shared/lib/format'
+import { isWeekend } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { byDay, dayOf, isSameDay, parseDay } from '../dates'
@@ -20,8 +21,9 @@ type Props = {
 }
 
 /**
- * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, and today is
- * marked. It opens on today, or on the next day that holds something. A phone shows this view first.
+ * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, today is marked,
+ * and a weekend day says it is not a working day. It opens on today, or on the next day that holds something. A
+ * phone shows this view first.
  */
 export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
   const { t } = useTranslation()
@@ -41,6 +43,7 @@ export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
       {days.map((written) => {
         const day = parseDay(written)
         const today = isSameDay(day, now)
+        const notWorked = isWeekend(day)
 
         return (
           <li
@@ -48,9 +51,18 @@ export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
             ref={written === opening ? openedOn : undefined}
             className="scroll-mt-4 overflow-hidden rounded-xl border bg-card"
           >
-            <h2 className={cn('border-b bg-muted/40 px-4 py-2 font-medium text-sm', today && 'text-primary')}>
+            <h2
+              className={cn(
+                'border-b bg-muted/40 px-4 py-2 font-medium text-sm',
+                today && 'text-primary',
+                notWorked && 'bg-day-weekend',
+              )}
+            >
               {formatDayTitle(day)}
               {today && <span className="ml-2 font-normal text-muted-foreground">{t('calendar.today')}</span>}
+              {notWorked && (
+                <span className="ml-2 font-normal text-day-holiday">{t('calendar.notWorked')}</span>
+              )}
             </h2>
             <ul className="space-y-1.5 p-2">
               {(toDosOf.get(written) ?? []).map((toDo) => (

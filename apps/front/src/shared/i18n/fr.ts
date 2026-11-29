@@ -48,6 +48,7 @@ export const fr = {
     title: 'Calendrier',
     subtitle: 'Mes échanges, passés et à venir, et mes actions à faire.',
     today: 'Aujourd’hui',
+    notWorked: 'non ouvré',
     previous: 'Précédent',
     next: 'Suivant',
     views: { month: 'Mois', week: 'Semaine', day: 'Jour', agenda: 'Agenda' },
