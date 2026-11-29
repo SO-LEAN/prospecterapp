@@ -5,31 +5,26 @@ declare(strict_types=1);
 namespace App\Identification\Mcp;
 
 use App\Identification\IdentificationsPresenter;
+use App\Identification\Input\IdentificationInput;
+use App\Identification\Input\OrganizationCluesInput;
+use App\Identification\Input\PersonCluesInput;
 use App\Security\ToolAccess;
+use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Mcp\Server\Capability\Attribute\Schema;
-use Prospecter\Core\PersonalData\Application\Identification\IdentifyPersonsAndOrganizations\IdentifyPersonsAndOrganizations;
-use Prospecter\Core\PersonalData\Application\Identification\IdentifyPersonsAndOrganizations\PersonAtOrganization;
-use Prospecter\Core\PersonalData\Application\Identification\OrganizationClues;
-use Prospecter\Core\PersonalData\Application\Identification\PersonClues;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 
 /**
- * Tells which persons and organizations Prospecter knows, before an AI creates any (ADR 0173). Like `get-me`, it has
- * no endpoint, because no screen needs it yet.
+ * Tells which persons and organizations Prospecter knows, before an AI creates any (ADR 0173).
  *
  * @phpstan-type OrganizationCluesArray array{name?: string, siret?: string, links?: list<string>, website?: string, emails?: list<string>, city?: string}
  * @phpstan-type PersonCluesArray array{firstName?: string, lastName?: string, links?: list<string>, emails?: list<string>, phoneNumbers?: list<string>, organization?: int}
  */
+#[Adapts('api_identifications_identify')]
 final readonly class IdentifyTool
 {
-    /**
-     * The most persons, and the most organizations, that one call identifies.
-     */
-    private const int AT_MOST = 100;
-
     private const array TEXT = ['type' => 'string'];
     private const array TEXTS = ['type' => 'array', 'items' => self::TEXT];
 
@@ -71,45 +66,20 @@ final readonly class IdentifyTool
      */
     #[McpTool(name: 'identify', description: 'Find which persons and organizations Prospecter already knows, before you create any. The answer follows the order given. Each one is known (with its id), new, or to confirm among candidates (ask your member). Nothing is written. A person is identified by a link, an email or a mobile number, then by their first and last names. Without the right to manage personal data, a person is identified by their names only. An organization is identified by its SIRET, a link, its website, its email or an email domain, then by its name.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(
-        #[Schema(definition: ['type' => 'array', 'items' => self::PERSON, 'maxItems' => self::AT_MOST])]
+        #[Schema(definition: ['type' => 'array', 'items' => self::PERSON, 'maxItems' => IdentificationInput::AT_MOST])]
         array $persons = [],
-        #[Schema(definition: ['type' => 'array', 'items' => self::ORGANIZATION, 'maxItems' => self::AT_MOST])]
+        #[Schema(definition: ['type' => 'array', 'items' => self::ORGANIZATION, 'maxItems' => IdentificationInput::AT_MOST])]
         array $organizations = [],
     ): array {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
 
+        $input = new IdentificationInput(
+            array_map(static fn (array $person): PersonCluesInput => new PersonCluesInput(...$person), $persons),
+            array_map(static fn (array $organization): OrganizationCluesInput => new OrganizationCluesInput(...$organization), $organizations),
+        );
         $presenter = new IdentificationsPresenter();
-        $this->identifyPersonsAndOrganizations->__invoke(new IdentifyPersonsAndOrganizations($this->access->member()->memberId(), array_map(self::person(...), $persons), array_map(self::organization(...), $organizations)), $presenter);
+        $this->identifyPersonsAndOrganizations->__invoke($input->queryOf($this->access->member()->memberId()), $presenter);
 
         return $this->results->of($presenter->resource);
-    }
-
-    /**
-     * @param PersonCluesArray $person
-     */
-    private static function person(array $person): PersonAtOrganization
-    {
-        return new PersonAtOrganization(new PersonClues(
-            firstName: $person['firstName'] ?? null,
-            lastName: $person['lastName'] ?? null,
-            links: $person['links'] ?? [],
-            emails: $person['emails'] ?? [],
-            phoneNumbers: $person['phoneNumbers'] ?? [],
-        ), $person['organization'] ?? null);
-    }
-
-    /**
-     * @param OrganizationCluesArray $organization
-     */
-    private static function organization(array $organization): OrganizationClues
-    {
-        return new OrganizationClues(
-            name: $organization['name'] ?? null,
-            siret: $organization['siret'] ?? null,
-            links: $organization['links'] ?? [],
-            website: $organization['website'] ?? null,
-            emails: $organization['emails'] ?? [],
-            city: $organization['city'] ?? null,
-        );
     }
 }

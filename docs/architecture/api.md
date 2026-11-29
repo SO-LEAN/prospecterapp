@@ -112,9 +112,9 @@ This document states the rules in force. The decision records (`docs/adr`) expla
   - A change dispatches its command on `Shared\CommandBus`. The bus is synchronous, and it throws the core's refusals back as they are.
   - Then the change returns the fresh resource, read by a query (`Prospecting\OrganizationReader`) or by a composition (`Me\MyAccountComposition`, which composes Accounts and PersonalData). Commands return nothing (ADR 0029).
   - A command is flat (ADR 0035). The controller passes the input's fields, the new resource's id from `Shared\Identities` (UUID v7), and `executedAt` from the Symfony clock (ADR 0036).
-- `src/Identification` serves two MCP tools without an endpoint.
-  - The tool `identify` finds which persons and organizations some clues point to. It calls PersonalData's query `IdentifyPersonsAndOrganizations`, which asks Prospecting through a port (ADR 0173, 0217).
-  - It records a contact and their organization in one call, for the MCP tool `record-contact` (`ContactRecorder`, ADR 0177).
+- `src/Identification` finds which persons and organizations the account already knows, and records a contact with their organization.
+  - `POST /api/identifications` finds which persons and organizations some clues point to, and writes nothing. It calls PersonalData's query `IdentifyPersonsAndOrganizations`, which asks Prospecting through a port (ADR 0173, 0217). It is a reading on `POST`: the clues travel in the body, so that no e-mail address reaches a logged URL. It takes a hundred persons and a hundred organizations at most (422). The creation forms call it while the member types, and the MCP tool `identify` adapts it.
+  - It records a contact and their organization in one call, for the MCP tool `record-contact`, which has no endpoint (`ContactRecorder`, ADR 0177).
 - URLs are resource-oriented. `POST` creates a resource or adds an entity to an aggregate (`POST /api/organizations`, `POST .../logo`). `PATCH` changes one part of a resource, exposed as a sub-resource (`PATCH /api/organizations/{id}/address`). `DELETE` removes one. No endpoint uses `PUT`. Ids are UUIDs: routes declare `requirements: ['id' => Requirement::UUID]`.
 - Input: `#[MapRequestPayload]` / `#[MapQueryString]` with a `final readonly` DTO in `src/<Context>/Input`.
   - The DTO declares its constraints as attributes, with `#[Assert\Valid]` on nested DTOs. It is shaped like the matching part of the resource (`AddressInput` like `AddressResource`).
@@ -232,7 +232,7 @@ It corrects nothing. It counts with direct requests on the tables, never through
 
 ## Hosts
 
-- `APP_API_HOST` (`api.prospecter.localhost`) serves the routes in `src/{Me,Prospecting,PersonalData,SignIn,Dashboard,Contacts,Exchanges,ToDos,Connectors,Tags,Campaigning,Booking}/Controller` (`config/routes.yaml`). It also serves `src/Doc` (`/favicon.ico`, `config/routes/nelmio_api_doc.yaml`). `VersionedNelmioAssets` requests the Swagger UI files from the CDN at the installed NelmioApiDocBundle version. Locally, nginx passes `/cognito/` on the same host to MiniStack's Cognito, for the SPA.
+- `APP_API_HOST` (`api.prospecter.localhost`) serves the routes in `src/{Me,Prospecting,PersonalData,SignIn,Dashboard,Contacts,Exchanges,ToDos,Connectors,Tags,Campaigning,Booking,Identification}/Controller` (`config/routes.yaml`). It also serves `src/Doc` (`/favicon.ico`, `config/routes/nelmio_api_doc.yaml`). `VersionedNelmioAssets` requests the Swagger UI files from the CDN at the installed NelmioApiDocBundle version. Locally, nginx passes `/cognito/` on the same host to MiniStack's Cognito, for the SPA.
 - Outside `/api/` and its contract (ADR 0156, 0157, `mcp.md`):
   - the MCP server on `/mcp` (firewall `mcp`, `config/packages/mcp.yaml`, the route of type `mcp`). Its tools are in `src/<Context>/Mcp/<Intent>Tool.php`, one per intent. Each calls the core the way a controller does (`src/Me/Mcp/WhoAmITool`);
   - the protected resource metadata, `/.well-known/oauth-protected-resource/mcp` (`SignIn\Controller\ShowProtectedResourceController`, public);

@@ -1768,6 +1768,23 @@ export interface paths {
         patch: operations["patch_api_booking_page_set_windows"];
         trace?: never;
     };
+    "/api/identifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find which persons and organizations my organization already knows, before I create any. Nothing is written. A person is identified by a link, an email or a mobile number, then by their first and last names. Without the right to manage personal data, a person is identified by their names only. An organization is identified by its SIRET, a link, its website, its email or an email domain, then by its name */
+        post: operations["post_api_identifications_identify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2422,6 +2439,58 @@ export interface components {
             timeZone: string | null;
             /** @default null */
             windows: components["schemas"]["WindowResource"][] | null;
+        };
+        PersonCluesInput: {
+            /** @default null */
+            firstName: string | null;
+            /** @default null */
+            lastName: string | null;
+            /**
+             * @description The addresses of their pages on any tool: LinkedIn, Malt, Welcome to the Jungle or any other site.
+             * @default []
+             */
+            links: string[];
+            /** @default [] */
+            emails: string[];
+            /**
+             * @description Their numbers, in the international format (+33 6 12 34 56 78) or the French national format. Only a mobile number identifies them.
+             * @default []
+             */
+            phoneNumbers: string[];
+            /**
+             * @description The position in `organizations` of the organization they work for, starting at 0. Namesakes in that organization come first among the candidates.
+             * @default null
+             */
+            organization: number | null;
+        };
+        OrganizationCluesInput: {
+            /** @default null */
+            name: string | null;
+            /** @default null */
+            siret: string | null;
+            /**
+             * @description The addresses of its pages on any tool: LinkedIn, Welcome to the Jungle or any other site.
+             * @default []
+             */
+            links: string[];
+            /** @default null */
+            website: string | null;
+            /**
+             * @description Its addresses, or the addresses of people working there. The domain of an address designates the organization with that website, unless it is a public mailbox provider.
+             * @default []
+             */
+            emails: string[];
+            /**
+             * @description Its city. Organizations with a similar name in that city come first among the candidates.
+             * @default null
+             */
+            city: string | null;
+        };
+        IdentificationInput: {
+            /** @default [] */
+            persons: components["schemas"]["PersonCluesInput"][];
+            /** @default [] */
+            organizations: components["schemas"]["OrganizationCluesInput"][];
         };
         PersonNameResource: {
             firstName?: string | null;
@@ -3536,6 +3605,19 @@ export interface components {
                 day: string;
                 slots: string[];
             }[];
+        };
+        CandidateResource: {
+            id: string;
+            name: string;
+        };
+        IdentificationResource: {
+            /** @enum {string} */
+            status: "known" | "new" | "toConfirm";
+            candidates: components["schemas"]["CandidateResource"][];
+        };
+        IdentificationsResource: {
+            persons: components["schemas"]["IdentificationResource"][];
+            organizations: components["schemas"]["IdentificationResource"][];
         };
     };
     responses: never;
@@ -10483,6 +10565,55 @@ export interface operations {
                 content?: never;
             };
             /** @description A window too short or off the quarter hour, two windows on one day, or an unknown day or time zone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_identifications_identify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentificationInput"];
+            };
+        };
+        responses: {
+            /** @description Each person and each organization, in the order given: known (one candidate), new (none) or to confirm (several candidates) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentificationsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid clues, or more than a hundred persons or organizations */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -8280,6 +8280,60 @@
                     }
                 }
             }
+        },
+        "/api/identifications": {
+            "post": {
+                "tags": [
+                    "Identification"
+                ],
+                "summary": "Find which persons and organizations my organization already knows, before I create any. Nothing is written. A person is identified by a link, an email or a mobile number, then by their first and last names. Without the right to manage personal data, a person is identified by their names only. An organization is identified by its SIRET, a link, its website, its email or an email domain, then by its name",
+                "operationId": "post_api_identifications_identify",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IdentificationInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Each person and each organization, in the order given: known (one candidate), new (none) or to confirm (several candidates)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IdentificationsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid clues, or more than a hundred persons or organizations",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -9459,6 +9513,120 @@
                         },
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "PersonCluesInput": {
+                "properties": {
+                    "firstName": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "links": {
+                        "description": "The addresses of their pages on any tool: LinkedIn, Malt, Welcome to the Jungle or any other site.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": []
+                    },
+                    "emails": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": []
+                    },
+                    "phoneNumbers": {
+                        "description": "Their numbers, in the international format (+33 6 12 34 56 78) or the French national format. Only a mobile number identifies them.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": []
+                    },
+                    "organization": {
+                        "description": "The position in `organizations` of the organization they work for, starting at 0. Namesakes in that organization come first among the candidates.",
+                        "type": "integer",
+                        "nullable": true,
+                        "default": null,
+                        "minimum": 0
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationCluesInput": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "siret": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "links": {
+                        "description": "The addresses of its pages on any tool: LinkedIn, Welcome to the Jungle or any other site.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": []
+                    },
+                    "website": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "emails": {
+                        "description": "Its addresses, or the addresses of people working there. The domain of an address designates the organization with that website, unless it is a public mailbox provider.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "default": []
+                    },
+                    "city": {
+                        "description": "Its city. Organizations with a similar name in that city come first among the candidates.",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    }
+                },
+                "type": "object"
+            },
+            "IdentificationInput": {
+                "properties": {
+                    "persons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PersonCluesInput"
+                        },
+                        "default": [],
+                        "maxItems": 100
+                    },
+                    "organizations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrganizationCluesInput"
+                        },
+                        "default": [],
+                        "maxItems": 100
                     }
                 },
                 "type": "object"
@@ -12844,6 +13012,65 @@
                     }
                 },
                 "type": "object"
+            },
+            "CandidateResource": {
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "IdentificationResource": {
+                "required": [
+                    "status",
+                    "candidates"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "known",
+                            "new",
+                            "toConfirm"
+                        ]
+                    },
+                    "candidates": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CandidateResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "IdentificationsResource": {
+                "required": [
+                    "persons",
+                    "organizations"
+                ],
+                "properties": {
+                    "persons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdentificationResource"
+                        }
+                    },
+                    "organizations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IdentificationResource"
+                        }
+                    }
+                },
+                "type": "object"
             }
         },
         "securitySchemes": {
@@ -12890,6 +13117,9 @@
         },
         {
             "name": "Booking"
+        },
+        {
+            "name": "Identification"
         }
     ]
 }

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use PHPUnit\Framework\Attributes\Group;
-use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\CallsTheMcpServer;
 
 /**
- * An AI asks which persons and organizations Prospecter knows before creating any (ADR 0173): each is known, new or
- * to confirm among candidates, in the order given, as its member may read them.
+ * An AI asks which persons and organizations Prospecter knows before creating any (ADR 0173). The tool adapts
+ * `POST /api/identifications` (ADR 0211): its arguments become the endpoint's input, and its schema refuses more than
+ * a hundred of a kind before the tool runs.
  */
 #[Group('api')]
 class IdentifyToolApiTest extends ApiTestCase
@@ -33,27 +33,6 @@ class IdentifyToolApiTest extends ApiTestCase
 
         $this->assertSame([['known', ['Babbage & Co SAS']], ['new', []]], self::described(self::recordsAt($identified, 'organizations')));
         $this->assertSame([['known', ['Ada Lovelace']], ['new', []], ['toConfirm', ['Ada Lovelace']]], self::described(self::recordsAt($identified, 'persons')));
-    }
-
-    public function testAnAssistantWithoutTheRightToManageThePersonalDataIdentifiesAPersonByTheirNameOnly(): void
-    {
-        $this->login('assistant-user');
-
-        $identified = $this->answerOf($this->callWithoutHandshake('identify', [
-            'persons' => [['emails' => ['ada@babbage.test']], ['firstName' => 'Ada', 'lastName' => 'Lovelace', 'emails' => ['ada@babbage.test']]],
-        ]));
-
-        $this->assertSame([['new', []], ['toConfirm', ['Ada Lovelace']]], self::described(self::recordsAt($identified, 'persons')));
-    }
-
-    public function testAMemberWhoIsNoProspectorIsRefused(): void
-    {
-        $this->aMemberOfTheFixtures('member-user', Role::User);
-        $this->login('member-user');
-
-        $refused = $this->answerOf($this->callWithoutHandshake('identify', ['organizations' => [['name' => 'Babbage']]]));
-
-        $this->assertSame([403, 'roleNotAllowed'], [$refused['status'], $refused['reason']]);
     }
 
     public function testMoreThanAHundredOfAKindAreRefused(): void

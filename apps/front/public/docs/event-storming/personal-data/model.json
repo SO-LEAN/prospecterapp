@@ -1521,6 +1521,14 @@
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
+            "to": "readModel:Prospecter\\Core\\PersonalData\\Application\\Identification\\IdentifyPersonsAndOrganizations\\IdentifyPersonsAndOrganizations",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "actor:ROLE_PROSPECTOR",
             "to": "readModel:Prospecter\\Core\\PersonalData\\Application\\Identification\\RecognizeCallingContact\\RecognizeCallingContact",
             "via": null,
             "certain": true,

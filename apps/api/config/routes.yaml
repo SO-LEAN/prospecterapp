@@ -82,6 +82,13 @@ booking:
     host: '%app_api_host%'
     defaults: { _format: json }
 
+# which persons and organizations the account already knows, before a creation (ADR 0173)
+identification:
+    resource: ../src/Identification/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
 # the MCP server, its callers the members signed in on Cognito (ADR 0156)
 mcp:
     resource: .

@@ -59,6 +59,13 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_exchanges_cancel',
     ];
 
+    /**
+     * Readings sent on POST, so that their clues travel in the body and no e-mail address reaches a logged URL.
+     */
+    private const array READ_BY_POST = [
+        'api_identifications_identify',
+    ];
+
     public function testEveryEndpointOfAMemberHasItsTool(): void
     {
         $withoutTool = array_diff(array_keys($this->endpointsOfTheMembers()), array_keys($this->adaptedByATool()), self::NEVER);
@@ -69,7 +76,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
     public function testEveryToolOfAReadingSaysItChangesNothing(): void
     {
         $routes = self::routes();
-        $readings = array_filter($this->adaptedByATool(), static fn (string $tool, string $route): bool => ['GET'] === $routes->get($route)?->getMethods(), ARRAY_FILTER_USE_BOTH);
+        $readings = array_filter($this->adaptedByATool(), static fn (string $tool, string $route): bool => self::reads($routes, $route), ARRAY_FILTER_USE_BOTH);
 
         $this->assertSame([], array_values(array_filter($readings, static fn (string $tool): bool => true !== self::toolOf($tool)->annotations?->readOnlyHint)), 'Tools of a reading without the annotation readOnlyHint');
     }
@@ -77,7 +84,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
     public function testEveryToolOfAWriteSaysWhetherItsAiAsksItsMemberFirst(): void
     {
         $routes = self::routes();
-        $writes = array_filter($this->adaptedByATool(), static fn (string $tool, string $route): bool => ['GET'] !== $routes->get($route)?->getMethods(), ARRAY_FILTER_USE_BOTH);
+        $writes = array_filter($this->adaptedByATool(), static fn (string $tool, string $route): bool => !self::reads($routes, $route), ARRAY_FILTER_USE_BOTH);
         $removesOrErases = static fn (string $route): bool => ['DELETE'] === $routes->get($route)?->getMethods() || in_array($route, self::NEVER_TAKEN_BACK, true);
 
         $this->assertSame([], array_keys(array_filter($writes, static fn (string $tool, string $route): bool => [false, $removesOrErases($route)] !== [self::toolOf($tool)->annotations?->readOnlyHint, self::toolOf($tool)->annotations?->destructiveHint], ARRAY_FILTER_USE_BOTH)), 'Tools of a write not saying readOnlyHint false, or destructiveHint true for a DELETE or a write never taken back and false otherwise');
@@ -86,7 +93,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
     public function testEveryToolOfAWriteSaysWhetherItReachesOutsideProspecter(): void
     {
         $routes = self::routes();
-        $writes = array_filter($this->adaptedByATool(), static fn (string $tool, string $route): bool => ['GET'] !== $routes->get($route)?->getMethods(), ARRAY_FILTER_USE_BOTH);
+        $writes = array_filter($this->adaptedByATool(), static fn (string $tool, string $route): bool => !self::reads($routes, $route), ARRAY_FILTER_USE_BOTH);
 
         $this->assertSame([], array_keys(array_filter($writes, static fn (string $tool): bool => null === self::toolOf($tool)->annotations?->openWorldHint)), 'Tools of a write not saying openWorldHint');
     }
@@ -102,7 +109,12 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
     {
         $routes = self::routes();
 
-        $this->assertSame([], array_values(array_filter([...array_keys($this->adaptedByATool()), ...self::NEVER, ...self::NEVER_TAKEN_BACK], static fn (string $route): bool => null === $routes->get($route))), 'Routes named by #[Adapts], NEVER or NEVER_TAKEN_BACK that no longer exist');
+        $this->assertSame([], array_values(array_filter([...array_keys($this->adaptedByATool()), ...self::NEVER, ...self::NEVER_TAKEN_BACK, ...self::READ_BY_POST], static fn (string $route): bool => null === $routes->get($route))), 'Routes named by #[Adapts], NEVER, NEVER_TAKEN_BACK or READ_BY_POST that no longer exist');
+    }
+
+    private static function reads(RouteCollection $routes, string $route): bool
+    {
+        return ['GET'] === $routes->get($route)?->getMethods() || in_array($route, self::READ_BY_POST, true);
     }
 
     /**
