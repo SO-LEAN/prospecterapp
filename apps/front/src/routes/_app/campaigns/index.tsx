@@ -19,7 +19,7 @@ const searchSchema = z.object({
   status: z.enum(CAMPAIGN_FILTERS).catch('running').default('running'),
 })
 
-/** My team's campaigns, read as a whole (ADR 0144) and shown by status, the running ones by default. The page offers to prepare one. */
+/** My team's campaigns, read as a whole (ADR 0144) and shown by status, the running ones by default. The page offers to prepare one while the list carries `prepare`. */
 export const Route = createFileRoute('/_app/campaigns/')({
   validateSearch: zodValidator(searchSchema),
   loader: ({ context }) => ensureSharedQueryData(context.queryClient, campaignsQuery()),
@@ -41,12 +41,14 @@ function Campaigns() {
         title={t('campaigns.title')}
         description={t('campaigns.subtitle')}
         actions={
-          <Button asChild>
-            <Link to="/campaigns/new">
-              <Plus aria-hidden />
-              {t('campaigns.prepare')}
-            </Link>
-          </Button>
+          list._links.prepare && (
+            <Button asChild>
+              <Link to="/campaigns/new">
+                <Plus aria-hidden />
+                {t('campaigns.prepare')}
+              </Link>
+            </Button>
+          )
         }
       />
       {list.items.length === 0 ? (

@@ -99,6 +99,9 @@ const list: CampaignList = {
   },
 }
 
+/** The list of a member whom the API no longer lets prepare a campaign. */
+const withoutPreparing = { ...list, _links: { self: list._links.self } } as CampaignList
+
 const aContact = (id: string, firstName: string): TargetedContact => ({
   id,
   name: { firstName, lastName: 'de ACME' },
@@ -344,6 +347,24 @@ describe('the campaigns of the team', () => {
 
     expect(await screen.findByRole('link', { name: 'Relance ESN' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Salon 2026' })).toBeInTheDocument()
+  })
+
+  it('offer to prepare one while their list carries the link that prepares it', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/campaigns')
+
+    expect(await screen.findByRole('link', { name: 'Nouvelle campagne' })).toHaveAttribute(
+      'href',
+      '/campaigns/new',
+    )
+  })
+
+  it('offer not to prepare one while their list does not carry the link that prepares it', async () => {
+    theApiAnswers({ campaigns: withoutPreparing })
+    await renderTheSpaAt('/campaigns')
+
+    await screen.findByRole('link', { name: 'Relance ESN' })
+    expect(screen.queryByRole('link', { name: 'Nouvelle campagne' })).not.toBeInTheDocument()
   })
 
   it('says none is stopped nor ended while the filter finds none', async () => {
