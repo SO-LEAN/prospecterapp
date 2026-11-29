@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { cn } from '@/shared/lib/utils'
@@ -9,6 +9,7 @@ import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestures } from '../../components/exchange-gestures'
 import { ExchangeLine } from '../../components/exchange-line'
 import { useOpenTheExchange } from '../../components/opened-exchange'
+import { useQueueKeys } from '../keys'
 import {
   type ContactsToAttach,
   countOf,
@@ -35,7 +36,8 @@ type Props = {
  * has passed and that I have not handled yet, my to-dos due today and the late ones, then the contacts I hold to
  * attach. I mark each exchange done from its report, or missed or cancelled at once, which its toast can take back. I
  * can also move it. I tick each to-do off in place. An exchange's panel outlives the card, so I can plan what follows
- * its report once the last exchange is done.
+ * its report once the last exchange is done. J and K move from line to line, and each gesture's key acts on the
+ * active line.
  */
 export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props) {
   const { t } = useTranslation()
@@ -44,7 +46,10 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props)
   const leaving = useLeavingLines()
   const processed = useEverythingProcessedTold(countOf(toProcess) === 0)
   const queue = queueOf(toProcess)
-  const left = queue.filter((line) => !leaving.has(line.key)).length
+  const present = queue.filter((line) => !leaving.has(line.key))
+  const left = present.length
+  const list = useRef<HTMLUListElement>(null)
+  const active = useKeysOnTheQueue(present, list)
 
   const open = ({ exchange }: ExchangeToProcess, startWith?: StartWith) => {
     processed.started()
@@ -52,12 +57,24 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props)
   }
 
   const lineOf = (line: QueueLine) => {
-    if (line.kind === 'toDo') return <li key={line.key}>{toDoLine(line.toDo, processed.started)}</li>
-    if (line.kind === 'contactToAttach') return <li key={line.key}>{contactToAttachLine(line.contact)}</li>
+    const isActive = line.key === active
+    if (line.kind === 'toDo')
+      return (
+        <QueueItem key={line.key} active={isActive}>
+          {toDoLine(line.toDo, processed.started)}
+        </QueueItem>
+      )
+    if (line.kind === 'contactToAttach')
+      return (
+        <QueueItem key={line.key} active={isActive}>
+          {contactToAttachLine(line.contact)}
+        </QueueItem>
+      )
     return (
       <ExchangeToProcessLine
         key={line.key}
         item={line.item}
+        active={isActive}
         leaving={leaving.has(line.key)}
         onOpen={(startWith) => open(line.item, startWith)}
         onLeave={() => {
@@ -82,13 +99,47 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props)
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <ul aria-label={t('toProcess.title')} className="space-y-2">
+        <ul ref={list} aria-label={t('toProcess.title')} className="space-y-2">
           {queue.map(lineOf)}
         </ul>
       </CardContent>
     </Card>
   )
 }
+
+const NONE = -1
+
+/**
+ * The line the keys act on: none until J or K, then the one they moved to among the lines still there. A gesture's key
+ * presses the active line's button that names it, so it sends that button's one command, and nothing when the line's
+ * links do not offer the button.
+ */
+function useKeysOnTheQueue(present: QueueLine[], list: RefObject<HTMLUListElement | null>) {
+  const [activated, setActivated] = useState(NONE)
+  const last = present.length - 1
+  const current = Math.min(activated, last)
+
+  useQueueKeys((key) => {
+    if (key.kind === 'move') setActivated(Math.max(0, current + key.step))
+    else
+      list.current
+        ?.querySelector<HTMLButtonElement>(`[aria-current="true"] [aria-keyshortcuts="${key.key}"]`)
+        ?.click()
+  })
+
+  return present[current]?.key
+}
+
+/** One line of the queue, outlined while the keys act on it. */
+function QueueItem({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <li aria-current={active || undefined} className={cn('rounded-lg', active && activeOutline)}>
+      {children}
+    </li>
+  )
+}
+
+const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
 
 /** The handled lines, taken away at once while their gesture can still be taken back. */
 function useLeavingLines() {
@@ -125,6 +176,7 @@ function useEverythingProcessedTold(nothingLeft: boolean) {
 
 type LineProps = {
   item: ExchangeToProcess
+  active: boolean
   leaving: boolean
   onOpen: (startWith?: StartWith) => void
   /** Takes the line away, and returns the function that puts it back. */
@@ -132,15 +184,17 @@ type LineProps = {
 }
 
 /** The exchange's line, with the gestures it offers at hand. It leaves while its gesture can be taken back. */
-function ExchangeToProcessLine({ item, leaving, onOpen, onLeave }: LineProps) {
+function ExchangeToProcessLine({ item, active, leaving, onOpen, onLeave }: LineProps) {
   const { exchange, interlocutor, organization } = item
 
   return (
     <li
+      aria-current={active || undefined}
       aria-hidden={leaving || undefined}
       inert={leaving}
       className={cn(
         'rounded-lg border',
+        active && activeOutline,
         leaving && 'fade-out-0 slide-out-to-right-4 animate-out fill-mode-forwards duration-300',
       )}
     >
@@ -149,7 +203,7 @@ function ExchangeToProcessLine({ item, leaving, onOpen, onLeave }: LineProps) {
         interlocutor={interlocutor}
         organization={organization?.name}
         onOpen={() => onOpen()}
-        actions={<ExchangeGestures exchange={exchange} onOpen={onOpen} onLeave={onLeave} />}
+        actions={<ExchangeGestures exchange={exchange} onOpen={onOpen} onLeave={onLeave} withKeys />}
       />
     </li>
   )

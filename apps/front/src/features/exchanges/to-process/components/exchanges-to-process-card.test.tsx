@@ -186,9 +186,24 @@ async function showTheCard(
       <Suspense>
         <ExchangesToProcessCard
           toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
-            <button type="button" onClick={onTickedOff}>
-              {`${toDo.text}, en retard de ${daysOverdue}`}
-            </button>
+            <>
+              <button
+                type="button"
+                aria-keyshortcuts="E"
+                onClick={() => {
+                  pressed('Fait', toDo.id)
+                  onTickedOff()
+                }}
+              >
+                {`${toDo.text}, en retard de ${daysOverdue}`}
+              </button>
+              <button
+                type="button"
+                aria-keyshortcuts="R"
+                aria-label="Reporter"
+                onClick={() => pressed('Reporter', toDo.id)}
+              />
+            </>
           )}
           contactToAttachLine={(contact) => <p>{`${contact.name.firstName} à rattacher`}</p>}
         />
@@ -206,6 +221,9 @@ function letTimeRun() {
   return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
 }
 
+/** Each gesture pressed on a to-do's line, with the to-do's id. */
+const pressed = vi.fn<(gesture: 'Fait' | 'Reporter', id: string) => void>()
+
 const theCard = () => screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement
 
 beforeEach(() => {
@@ -218,6 +236,7 @@ afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
   theApi.mockReset()
+  pressed.mockReset()
 })
 
 describe('the exchanges to process on the dashboard', () => {
@@ -236,7 +255,7 @@ describe('the exchanges to process on the dashboard', () => {
       within(lines[0] as HTMLElement)
         .getAllByRole('button')
         .map((button) => button.textContent?.trim()),
-    ).toEqual(expect.arrayContaining(['Fait', 'Manqué', 'Annulé', 'Déplacer']))
+    ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé', 'Déplacer D']))
   })
 
   it('is not shown when nothing is to process', async () => {
@@ -408,6 +427,152 @@ describe('the queue of what is to process', () => {
     await waitFor(() => expect(within(theCard()).getAllByRole('listitem')).toHaveLength(1))
     expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
     expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/done`])
+  })
+})
+
+describe('the queue from the keyboard', () => {
+  const theLines = () => within(screen.getByRole('list', { name: 'À traiter' })).getAllByRole('listitem')
+  const theActiveLines = () => theLines().filter((line) => line.getAttribute('aria-current') === 'true')
+
+  /** An ended call, then a to-do due today. */
+  const aCallThenAToDo = () =>
+    showTheCard(
+      [ended('call', new Date(2026, 10, 12, 14, 30))],
+      [aToDoToProcess('Relancer', '2026-11-13', 0)],
+    )
+
+  it('makes the first line active on J, outlined', async () => {
+    await aCallThenAToDo()
+
+    await userEvent.keyboard('j')
+
+    expect(theActiveLines()).toEqual([theLines()[0]])
+    expect(theLines()[0]).toHaveClass('ring-2', 'ring-ring')
+  })
+
+  it('moves to the next line on J, and back on K', async () => {
+    await aCallThenAToDo()
+
+    await userEvent.keyboard('jj')
+    expect(theActiveLines()).toEqual([theLines()[1]])
+    expect(theLines()[1]).toHaveClass('ring-2', 'ring-ring')
+    expect(theLines()[0]).not.toHaveClass('ring-2')
+
+    await userEvent.keyboard('k')
+    expect(theActiveLines()).toEqual([theLines()[0]])
+  })
+
+  it('stays on the last line on J, and on the first on K', async () => {
+    await aCallThenAToDo()
+
+    await userEvent.keyboard('jjj')
+    expect(theActiveLines()).toEqual([theLines()[1]])
+
+    await userEvent.keyboard('kkk')
+    expect(theActiveLines()).toEqual([theLines()[0]])
+  })
+
+  it('opens the active call on its report on F', async () => {
+    const call = ended('call', new Date(2026, 10, 12, 14, 30))
+    theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
+    await showTheCard([call])
+
+    await userEvent.keyboard('jf')
+
+    expect(await within(await screen.findByRole('dialog')).findByText('Compte rendu')).toBeInTheDocument()
+    expect(sent('POST')).toEqual([])
+  })
+
+  it('marks the active call missed on M, by one command once its toast no longer takes it back', async () => {
+    const user = letTimeRun()
+    const call = ended('call', new Date(2026, 10, 12, 14, 30))
+    theApiAnswers({ [`/api/exchanges/${call.exchange.id}/missed`]: theDetail(call) })
+    await showTheCard([call])
+
+    await user.keyboard('jm')
+
+    expect(screen.queryByRole('button', { name: /Ada Lovelace/ })).not.toBeInTheDocument()
+    expect(sent('POST')).toEqual([])
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/missed`]))
+  })
+
+  it('opens the active call on its move on D', async () => {
+    const call = ended('call', new Date(2026, 10, 12, 14, 30))
+    theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
+    await showTheCard([call])
+
+    await userEvent.keyboard('jd')
+
+    expect(
+      await within(await screen.findByRole('dialog')).findByText('Déplacer l’échange'),
+    ).toBeInTheDocument()
+    expect(sent('PATCH')).toEqual([])
+  })
+
+  it('presses the active to-do’s « Fait » on E', async () => {
+    const toDo = aToDoToProcess('Relancer', '2026-11-13', 0)
+    await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [toDo])
+
+    await userEvent.keyboard('jje')
+
+    expect(pressed.mock.calls).toEqual([['Fait', toDo.toDo.id]])
+  })
+
+  it('presses the active to-do’s « Reporter » on R', async () => {
+    const toDo = aToDoToProcess('Relancer', '2026-11-13', 0)
+    await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [toDo])
+
+    await userEvent.keyboard('jjr')
+
+    expect(pressed.mock.calls).toEqual([['Reporter', toDo.toDo.id]])
+  })
+
+  it('does nothing on a gesture’s key that the active line does not offer', async () => {
+    const user = letTimeRun()
+    const call = ended('call', new Date(2026, 10, 12, 14, 30))
+    const { markMissed: _, ...links } = call.exchange._links
+    await showTheCard([{ ...call, exchange: { ...call.exchange, _links: links } }])
+
+    await user.keyboard('jm')
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+
+    expect(within(theCard()).queryByRole('button', { name: 'Manqué' })).not.toBeInTheDocument()
+    expect(theLines()[0]).not.toHaveAttribute('aria-hidden')
+    expect(sent('POST')).toEqual([])
+  })
+
+  it('does nothing on a gesture’s key while no line is active', async () => {
+    const user = letTimeRun()
+    await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))])
+
+    await user.keyboard('m')
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+
+    expect(sent('POST')).toEqual([])
+  })
+
+  it('makes the next line active once a gesture takes the active one away', async () => {
+    const user = letTimeRun()
+    await aCallThenAToDo()
+
+    await user.keyboard('jm')
+
+    expect(theActiveLines()).toEqual([theLines()[0]])
+    expect(theLines()[0]).toHaveTextContent('Relancer')
+  })
+
+  it('makes the line before active once a gesture takes the last one away', async () => {
+    const user = letTimeRun()
+    await showTheCard([
+      ended('call', new Date(2026, 10, 12, 14, 30)),
+      ended('videoCall', new Date(2026, 10, 13, 9, 0)),
+    ])
+
+    await user.keyboard('jjm')
+
+    expect(theActiveLines()).toEqual([theLines()[0]])
+    expect(theLines()[0]).toHaveTextContent('Appel')
   })
 })
 
