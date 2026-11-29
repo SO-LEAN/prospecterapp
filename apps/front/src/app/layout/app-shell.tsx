@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet
 import { BrandMark } from './brand'
 import { Breadcrumb } from './breadcrumb'
 import { CommandPalette } from './command-palette'
+import { useGlobalShortcuts } from './global-shortcuts'
 import { Navigation } from './navigation'
 import { NewMenu } from './new-menu'
 import { TabBar } from './tab-bar'
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const collapsed = usePreferences((state) => state.sidebarCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  useGlobalShortcuts()
 
   return (
     <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
