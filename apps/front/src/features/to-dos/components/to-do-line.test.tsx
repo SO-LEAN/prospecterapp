@@ -237,6 +237,19 @@ describe('a to-do in « À traiter »', () => {
     expect(screen.getByRole('checkbox', { name: /^Cocher/ })).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
+
+  it('names the keys of « Fait » and « Reporter », which « À traiter » answers', async () => {
+    await showTheLine(aToDo())
+
+    expect(
+      within(theLine())
+        .getAllByRole('button', { name: /^(Fait|Reporter)$/ })
+        .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
+    ).toEqual([
+      ['Fait E', 'E'],
+      ['Reporter R', 'R'],
+    ])
+  })
 })
 
 describe('a to-do’s line in a card', () => {

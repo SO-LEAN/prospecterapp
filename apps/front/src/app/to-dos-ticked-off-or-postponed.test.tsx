@@ -146,12 +146,12 @@ afterEach(async () => {
 })
 
 describe('a to-do in « À traiter »', () => {
-  it('shows on one row, which says it is for today and offers « Fait » and « Reporter »', async () => {
+  it('shows on one row, which says it is for today and offers « Fait » and « Reporter » with their keys', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
 
     const row = (await screen.findByText('Envoyer le CV à Nicolas Bonnet')).closest('[data-to-do]')
-    expect(row).toHaveTextContent(/Pour aujourd’hui FaitReporter$/)
+    expect(row).toHaveTextContent(/Pour aujourd’hui Fait EReporter R$/)
   })
 
   it('leaves once ticked off, and comes back when its toast takes the tick back', async () => {

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
 import { LateMarker } from '@/shared/ui/event/markers'
+import { KbdOf } from '@/shared/ui/kbd'
 import { formatDue, isOverdue } from '../due'
 import { useEraseToDo } from '../mutations'
 import type { ToDo } from '../queries'
@@ -41,7 +42,8 @@ const nameOf = ({ name }: NonNullable<ToDo['contact']>) =>
  * has waited in « À traiter ». A late one has a stripe, and says « En retard » on a card. Once the to-do is ticked off,
  * its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its toast offers
  * to take the tick back. In « À traiter », « Fait » ticks it off as its box does. « Reporter » opens its revision,
- * where a shortcut sets its new day. Its links decide which gestures it offers.
+ * where a shortcut sets its new day. In « À traiter », they show their keys, E and R, which the queue handles. Its links
+ * decide which gestures it offers.
  */
 export function ToDoLine({
   toDo,
@@ -58,6 +60,8 @@ export function ToDoLine({
   const forWhom = !withoutItsContact && toDo.contact && nameOf(toDo.contact)
   const heldBy = withItsHolder && t('toDos.heldBy', { name: memberName(toDo.heldBy) })
   const dueAndForWhom = [formatDue(toDo), forWhom, heldBy].filter(Boolean).join(' · ')
+  const inTheQueue = daysOverdue !== undefined
+  const keyOf = (key: string) => (inTheQueue ? key : undefined)
 
   return (
     <div
@@ -95,19 +99,25 @@ export function ToDoLine({
             <p className="text-muted-foreground text-xs">{dueAndForWhom}</p>
           </div>
           <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
-            {daysOverdue === undefined ? (
-              late && <LateMarker />
-            ) : (
-              <SinceWhenItWaits daysOverdue={daysOverdue} />
-            )}
-            {daysOverdue !== undefined && toDo._links.tickOff && (
-              <Button size="sm" disabled={toggle.disabled} onClick={toggle.onChange}>
-                <CircleCheck aria-hidden /> {t('toDos.markDone')}
+            {inTheQueue ? <SinceWhenItWaits daysOverdue={daysOverdue} /> : late && <LateMarker />}
+            {inTheQueue && toDo._links.tickOff && (
+              <Button
+                size="sm"
+                aria-keyshortcuts={keyOf('E')}
+                disabled={toggle.disabled}
+                onClick={toggle.onChange}
+              >
+                <CircleCheck aria-hidden /> {t('toDos.markDone')} <KbdOf shortcut={keyOf('E')} />
               </Button>
             )}
             {toDo._links.revise && (
-              <Button variant="outline" size="sm" onClick={() => setPostponing(true)}>
-                {t('toDos.postpone')}
+              <Button
+                variant="outline"
+                size="sm"
+                aria-keyshortcuts={keyOf('R')}
+                onClick={() => setPostponing(true)}
+              >
+                {t('toDos.postpone')} <KbdOf shortcut={keyOf('R')} />
               </Button>
             )}
             {toDo._links.erase && <EraseMenu toDo={toDo} />}
