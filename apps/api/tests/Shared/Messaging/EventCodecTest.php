@@ -14,6 +14,8 @@ use App\Shared\Messaging\TransportedEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Accounts\Contract\Event\AccountOpened;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
+use Prospecter\Core\Campaigns\Domain\Model\CampaignId as CampaignsCampaignId;
 use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
 use Prospecter\Core\PersonalData\Contract\Event\ContactFactsChanged;
 use Prospecter\Core\PersonalData\Domain\Event\ContactCollected;
@@ -48,6 +50,9 @@ class EventCodecTest extends TestCase
     private const string ID = '0199f1d2-6a3b-7c4d-8e5f-0123456789ab';
     private const int REVISION = 3;
     private const string MOMENT_OF_THE_BUS = '2026-10-15T09:00:00.123456Z';
+
+    /** The events no context records any longer, still read while an outbox or a failure queue may hold them. */
+    private const array NO_LONGER_WRITTEN = [CampaignRecipientsChanged::class];
 
     #[DataProvider('events')]
     public function testAnEventSurvivesARoundTrip(string $class): void
@@ -219,6 +224,20 @@ class EventCodecTest extends TestCase
         $this->assertEquals(new ProspectingStarted(new AccountId(self::ID), new MemberId(self::ID), new OrganizationId(self::ID), null, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
+    public function testAChangeOfACampaignsRecipientsIsNoLongerWritten(): void
+    {
+        $this->assertNull(new DomainEventTypes()->typeOf(CampaignRecipientsChanged::class));
+    }
+
+    public function testAChangeOfACampaignsRecipientsPublishedBeforeEachChangeHadItsOwnEventIsStillRead(): void
+    {
+        $former = new TransportedEvent('prospecter.campaigns.internal', 'CampaignRecipientsChanged.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ID, 'by' => self::ID, 'campaign' => self::ID, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals(new CampaignRecipientsChanged(new AccountId(self::ID), new MemberId(self::ID), new CampaignsCampaignId(self::ID), new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+    }
+
     public function testADomainEventAndAnIntegrationEventOfTheSameNameAreToldApartByTheirSource(): void
     {
         $published = new AccountOpened(self::ID, self::ID, self::ID, new \DateTimeImmutable(self::MOMENT));
@@ -243,7 +262,7 @@ class EventCodecTest extends TestCase
     }
 
     /**
-     * Every class of `<Context>/Contract/Event` and `<Context>/Domain/Event` of the core.
+     * Every class of `<Context>/Contract/Event` and `<Context>/Domain/Event` of the core that is still written.
      *
      * @return iterable<string, array{class-string}>
      */
@@ -254,7 +273,7 @@ class EventCodecTest extends TestCase
         foreach (glob($root.'*/{Contract,Domain}/Event/*.php', \GLOB_BRACE) ?: [] as $file) {
             $class = 'Prospecter\\Core\\'.str_replace(['/', '.php'], ['\\', ''], substr($file, strlen($root)));
 
-            if (class_exists($class) && !new \ReflectionClass($class)->isAbstract()) {
+            if (class_exists($class) && !new \ReflectionClass($class)->isAbstract() && !in_array($class, self::NO_LONGER_WRITTEN, true)) {
                 yield $class => [$class];
             }
         }
