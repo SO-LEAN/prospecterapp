@@ -176,6 +176,15 @@ describe('GoogleClientCard', () => {
     expect(theApi).not.toHaveBeenCalled()
   })
 
+  it('offers no form to save the client while it does not carry the link that configures it', () => {
+    const { configure: _configure, ...links } = configured('client-of-solean')._links
+    renderTheCard({ ...configured('client-of-solean'), _links: links } as GoogleClient)
+
+    expect(screen.getByText('Client client-of-solean, secret renseigné.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Identifiant du client')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enregistrer le client' })).not.toBeInTheDocument()
+  })
+
   it('removes the client once confirmed', async () => {
     theApi.mockResolvedValue(Response.json(none))
     const { user, queryClient } = renderTheCard(configured('client-of-solean'))
