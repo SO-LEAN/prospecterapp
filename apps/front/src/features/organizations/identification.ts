@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
+import { orNull } from '@/shared/forms/text'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 
 /** An organization as the member types it in a creation form. Each clue may be missing. */
@@ -31,6 +32,29 @@ export const noPersonClues = (): PersonClues => ({
   phoneNumbers: [],
   organization: null,
 })
+
+/** What an organization's creation form holds, as typed. */
+type TypedOrganization = { name: string; email: string; links: string[]; website: string; city: string }
+
+/** The clues that the organization's fields give, blank ones left out. */
+export const organizationCluesOf = ({
+  name,
+  email,
+  links,
+  website,
+  city,
+}: TypedOrganization): OrganizationClues => ({
+  ...noOrganizationClues(),
+  name: clueOf(name),
+  links,
+  website: clueOf(website),
+  emails: cluesOf(email),
+  city: clueOf(city),
+})
+
+const clueOf = (typed: string) => orNull(typed.trim())
+
+const cluesOf = (typed: string) => (typed.trim() === '' ? [] : [typed.trim()])
 
 /**
  * Which persons and organizations the account already knows, asked once the member has paused typing. The clues

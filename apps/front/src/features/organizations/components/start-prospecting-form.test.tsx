@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { renderInARouter } from '@/test/render-in-a-router'
+import { noOrganizationClues } from '../identification'
+import { AlreadyKnownOrganization } from './already-known'
 import { StartProspectingForm } from './start-prospecting-form'
 
 const theApi = vi.hoisted(() => {
@@ -274,5 +277,89 @@ describe('StartProspectingForm', () => {
     expect(await screen.findByText('Pas une page.')).toBeInTheDocument()
     expect(screen.getByLabelText(/^Ajouter un lien/)).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText(/^Site web/)).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  describe('« Déjà dans votre base ? »', () => {
+    const SAFRAN = '0190a1c0-0000-7000-8000-00000000a001'
+
+    const identificationsAsked = async () =>
+      Promise.all(
+        theApi.mock.calls
+          .map(([request]) => request as Request)
+          .filter((request) => new URL(request.url).pathname === '/api/identifications')
+          .map((request) => request.clone().json()),
+      )
+
+    async function renderTheFormThatWarns() {
+      theApi.mockImplementation(async () =>
+        Response.json({
+          persons: [],
+          organizations: [{ status: 'known', candidates: [{ id: SAFRAN, name: 'Safran SA' }] }],
+        }),
+      )
+      await renderInARouter(
+        <QueryClientProvider client={new QueryClient()}>
+          <StartProspectingForm
+            onSubmit={vi.fn()}
+            onCancel={vi.fn()}
+            alreadyKnown={(clues) => <AlreadyKnownOrganization clues={clues} />}
+          />
+        </QueryClientProvider>,
+      )
+      return userEvent.setup()
+    }
+
+    it('names the organization that the website typed designates, with a link to its card', async () => {
+      const user = await renderTheFormThatWarns()
+
+      await user.type(screen.getByLabelText(/^Site web/), 'safran-group.com')
+
+      expect(await screen.findByRole('note')).toHaveTextContent('Safran SA')
+      expect(screen.getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+        'href',
+        `/organizations/${SAFRAN}`,
+      )
+      expect((await identificationsAsked()).at(-1)).toEqual({
+        persons: [],
+        organizations: [{ ...noOrganizationClues(), website: 'safran-group.com' }],
+      })
+    })
+
+    it('asks once the member pauses, not at each letter, and still lets them create', async () => {
+      const user = await renderTheFormThatWarns()
+
+      await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+      await user.type(screen.getByLabelText('Ville'), 'Paris')
+      const LETTERS_TYPED = 'SafranParis'.length
+
+      expect(await screen.findByRole('note')).toBeInTheDocument()
+      const asked = await identificationsAsked()
+      expect(asked.at(-1)).toEqual({
+        persons: [],
+        organizations: [{ ...noOrganizationClues(), name: 'Safran', city: 'Paris' }],
+      })
+      expect(asked.length).toBeLessThan(LETTERS_TYPED / 2)
+      expect(screen.getByRole('button', { name: 'Commencer à prospecter' })).toBeEnabled()
+    })
+
+    it('also takes the e-mail and the links typed as clues', async () => {
+      const user = await renderTheFormThatWarns()
+
+      await user.type(screen.getByLabelText('E-mail'), 'contact@safran-group.com')
+      await user.type(screen.getByLabelText(/^Ajouter un lien/), 'linkedin.com/company/safran{Enter}')
+
+      await waitFor(async () =>
+        expect((await identificationsAsked()).at(-1)).toEqual({
+          persons: [],
+          organizations: [
+            {
+              ...noOrganizationClues(),
+              emails: ['contact@safran-group.com'],
+              links: ['linkedin.com/company/safran'],
+            },
+          ],
+        }),
+      )
+    })
   })
 })

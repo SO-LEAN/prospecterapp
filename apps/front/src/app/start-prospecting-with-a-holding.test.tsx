@@ -76,6 +76,7 @@ function theApiAnswers() {
       },
       '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      '/api/identifications': { persons: [], organizations: [{ status: 'new', candidates: [] }] },
       '/api/tags': { families: [], own: [], automatic: [] },
       '/api/organizations': { items: [groupeAcme], _links: {} },
       [`/api/organizations/${GROUPE_ACME}`]: groupeAcme,
