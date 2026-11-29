@@ -24,5 +24,9 @@ export const contactQuery = (id: string) =>
 export const organizationsOfContactQuery = (id: string) =>
   api.queryOptions('get', '/api/contacts/{id}/organizations', { params: { path: { id } } })
 
+/** Who has the phone number: the organizations I prospect and the contacts. The API reads the number however it is written. */
+export const callerQuery = (phoneNumber: string) =>
+  api.queryOptions('get', '/api/phone-numbers/{phoneNumber}', { params: { path: { phoneNumber } } })
+
 export const fullNameOf = (contact: Pick<Contact, 'name'>) =>
   [contact.name.firstName, contact.name.lastName].filter(Boolean).join(' ')

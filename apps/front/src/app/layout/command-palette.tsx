@@ -1,11 +1,11 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Building2, type LucideIcon, SlidersHorizontal, UserRound } from 'lucide-react'
+import { Building2, type LucideIcon, SlidersHorizontal, UserPlus, UserRound } from 'lucide-react'
 import { type KeyboardEvent as KeyPressed, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account } from '@/features/account/mutations'
 import { accountQuery } from '@/features/account/queries'
-import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
+import { type ContactInList, callerQuery, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { type OrganizationSummary, organizationSlicesQuery } from '@/features/organizations/queries'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
@@ -117,7 +117,11 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
   const [active, setActive] = useState('')
   const q = useDebouncedValue(text.trim())
   const found = useFound(q)
-  const activeResult = found.find((result) => cmdkValueOf(result) === active) ?? null
+  const caller = useCaller(q)
+  const activeResult =
+    found.find((result) => cmdkValueOf(result) === active) ??
+    caller?.find((result) => callerValueOf(result) === active) ??
+    null
   const offered = useGesturesOffered(activeResult)
   const gesturesOf = (result: Result) => (result === activeResult ? offered : NOTHING_OFFERED)
   /** A gesture's key does nothing else, even when the result does not offer the gesture. */
@@ -132,6 +136,7 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
     <Command shouldFilter={false} value={active} onValueChange={setActive} onKeyDown={onKeyDown}>
       <CommandInput value={text} onValueChange={setText} placeholder={t('palette.placeholder')} />
       <CommandList>
+        <CallerFound caller={caller} gesturesOf={gesturesOf} onChosen={onChosen} />
         <FoundIn
           heading={t('palette.organizations')}
           icon={Building2}
@@ -173,19 +178,99 @@ function useFound(q: string): Result[] {
         details: [placeOf(organization)],
       }),
     ),
-    ...(contacts.data?.pages[0]?.items ?? []).map(
-      (contact): Result => ({
-        kind: 'person',
-        id: contact.id,
-        name: fullNameOf(contact) || t('palette.unnamedContact'),
-        details: detailsOf(contact),
-      }),
+    ...(contacts.data?.pages[0]?.items ?? []).map((contact) =>
+      contactFound(contact, t('palette.unnamedContact')),
     ),
   ]
 }
 
+/** A contact as a result, named `unnamed` when they have no name. */
+function contactFound(contact: ContactInList, unnamed: string): Result {
+  return { kind: 'person', id: contact.id, name: fullNameOf(contact) || unnamed, details: detailsOf(contact) }
+}
+
+/**
+ * The organizations, then the contacts, that have the number the text looks like, once the API answered. Only a
+ * member who may manage personal data recognizes a number: the contacts list tells it by offering to collect a
+ * contact, a right that comes with the same one.
+ */
+function useCaller(q: string): Result[] | undefined {
+  const { t } = useTranslation()
+  const contacts = useInfiniteQuery(contactSlicesQuery(''))
+  const recognizes = contacts.data?.pages[0]?._links.collect !== undefined && looksLikeAPhoneNumber(q)
+  const caller = useQuery({ ...callerQuery(q), enabled: recognizes })
+  if (!recognizes || !caller.data) return undefined
+
+  return [
+    ...caller.data.organizations.map(
+      (organization): Result => ({
+        kind: 'organization',
+        id: organization.id,
+        name: organization.name,
+        details: [placeOf({ ...organization.address })],
+      }),
+    ),
+    ...caller.data.contacts.map((contact) => contactFound(contact, t('palette.unnamedContact'))),
+  ]
+}
+
+/** The fewest digits a text holds for the palette to look for who has it as a phone number. */
+const DIGITS_OF_A_PHONE_NUMBER = 6
+
+function looksLikeAPhoneNumber(text: string) {
+  return (text.match(/\d/g) ?? []).length >= DIGITS_OF_A_PHONE_NUMBER
+}
+
 /** The value cmdk knows a result by. */
 const cmdkValueOf = ({ kind, id }: Chosen) => `${kind} ${id}`
+
+/** The value cmdk knows a caller by, apart from the same result found by its name. */
+const callerValueOf = (result: Chosen) => `caller ${cmdkValueOf(result)}`
+
+/** The icon of each kind of result. */
+const ICONS = { organization: Building2, person: UserRound } as const satisfies Record<
+  Chosen['kind'],
+  LucideIcon
+>
+
+type CallerFoundProps = OnChosen & { caller: Result[] | undefined; gesturesOf: (result: Result) => Offered }
+
+/** « Appelant »: who has the number the text looks like. When nobody has it, it offers to note a new contact. */
+function CallerFound({ caller, gesturesOf, onChosen }: CallerFoundProps) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  if (caller === undefined) return null
+
+  return (
+    <CommandGroup heading={t('palette.caller')}>
+      {caller.length === 0 && (
+        <>
+          <p className="px-2 py-1.5 text-muted-foreground text-sm">{t('palette.nobodyHasTheNumber')}</p>
+          <CommandItem
+            value="caller new contact"
+            onSelect={() => {
+              onChosen()
+              void navigate({ to: '/contacts/new' })
+            }}
+          >
+            <UserPlus aria-hidden />
+            {t('contacts.new')}
+          </CommandItem>
+        </>
+      )}
+      {caller.map((result) => (
+        <ResultItem
+          key={callerValueOf(result)}
+          result={result}
+          value={callerValueOf(result)}
+          icon={ICONS[result.kind]}
+          offered={gesturesOf(result)}
+          onChosen={onChosen}
+        />
+      ))}
+    </CommandGroup>
+  )
+}
 
 /** Where the card of each kind of result is. */
 const CARDS = {
@@ -203,29 +288,45 @@ type FoundInProps = OnChosen & {
 }
 
 /** The section of the results of one kind, if any. Each one opens its card. */
-function FoundIn({ heading, icon: Icon, found, kind, gesturesOf, onChosen }: FoundInProps) {
-  const navigate = useNavigate()
+function FoundIn({ heading, icon, found, kind, gesturesOf, onChosen }: FoundInProps) {
   const ofItsKind = found.filter((result) => result.kind === kind)
   if (ofItsKind.length === 0) return null
 
   return (
     <CommandGroup heading={heading}>
       {ofItsKind.map((result) => (
-        <CommandItem
+        <ResultItem
           key={result.id}
+          result={result}
           value={cmdkValueOf(result)}
-          aria-keyshortcuts={keyShortcutsOf(gesturesOf(result))}
-          onSelect={() => {
-            onChosen()
-            void navigate(CARDS[kind](result.id))
-          }}
-        >
-          <Icon aria-hidden />
-          <Found name={result.name} details={result.details} />
-          <Gestures offered={gesturesOf(result)} />
-        </CommandItem>
+          icon={icon}
+          offered={gesturesOf(result)}
+          onChosen={onChosen}
+        />
       ))}
     </CommandGroup>
+  )
+}
+
+type ResultItemProps = OnChosen & { result: Result; value: string; icon: LucideIcon; offered: Offered }
+
+/** A result, with the gestures it offers. It opens its card. */
+function ResultItem({ result, value, icon: Icon, offered, onChosen }: ResultItemProps) {
+  const navigate = useNavigate()
+
+  return (
+    <CommandItem
+      value={value}
+      aria-keyshortcuts={keyShortcutsOf(offered)}
+      onSelect={() => {
+        onChosen()
+        void navigate(CARDS[result.kind](result.id))
+      }}
+    >
+      <Icon aria-hidden />
+      <Found name={result.name} details={result.details} />
+      <Gestures offered={offered} />
+    </CommandItem>
   )
 }
 
@@ -298,8 +399,9 @@ function Found({ name, details }: { name: string; details: (string | null | unde
   )
 }
 
-function placeOf(organization: OrganizationSummary) {
-  return [organization.postalCode, organization.city].filter(Boolean).join(' ')
+/** Its postal code, then its city, those it has. */
+function placeOf({ postalCode, city }: Partial<Pick<OrganizationSummary, 'postalCode' | 'city'>>) {
+  return [postalCode, city].filter(Boolean).join(' ')
 }
 
 /** A contact's job, then the first organization they work for. */
