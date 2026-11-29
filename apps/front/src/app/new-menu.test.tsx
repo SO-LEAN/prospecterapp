@@ -266,6 +266,19 @@ describe('« Nouveau »', () => {
     ])
   })
 
+  it('closes the search for a to-do on Escape, noting nothing', async () => {
+    const sent = theApiAnswers()
+    await renderTheSpaAt('/campaigns')
+
+    await openTheNewMenu()
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Nouvelle action à faire' }))
+    await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent).toEqual([])
+  })
+
   it('opens the planning of an exchange with someone chosen first by the search', async () => {
     theApiAnswers()
     await renderTheSpaAt('/campaigns')
