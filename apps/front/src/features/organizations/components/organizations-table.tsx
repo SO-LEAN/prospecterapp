@@ -2,7 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { CopyCheck } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type Ref, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type KeyShortcut, useShortcutsShown } from '@/shared/hooks/use-shortcuts'
+import {
+  type KeyShortcut,
+  keyNamed,
+  type ShortcutAction,
+  shortcutsIn,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
@@ -18,25 +24,29 @@ export type RowGesture = 'note' | 'plan' | 'toDo'
 export type OnGesture = (gesture: RowGesture, organization: OrganizationInList) => void
 
 /** The keys that move from row to row. */
-const MOVES: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }
+const MOVES: Record<string, { step: number; does: ShortcutAction }> = {
+  ArrowDown: { step: 1, does: 'nextLine' },
+  J: { step: 1, does: 'nextLine' },
+  ArrowUp: { step: -1, does: 'previousLine' },
+  K: { step: -1, does: 'previousLine' },
+}
+
+/** The key a row's link opens its card with, as any link does. */
+const OPEN = { Enter: { does: 'open' } } as const
 
 /** The keys of the gestures on the active row. */
-const GESTURES: Record<string, RowGesture> = { l: 'note', p: 'plan', a: 'toDo' }
+const GESTURES: Record<string, { gesture: RowGesture; does: ShortcutAction }> = {
+  L: { gesture: 'note', does: 'note' },
+  P: { gesture: 'plan', does: 'plan' },
+  A: { gesture: 'toDo', does: 'toDo' },
+}
 
 /** The same keys, as the help lists them. */
 export const ORGANIZATIONS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
-  { keys: ['↓'], does: 'nextLine' },
-  { keys: ['J'], does: 'nextLine' },
-  { keys: ['↑'], does: 'previousLine' },
-  { keys: ['K'], does: 'previousLine' },
-  { keys: ['↵'], does: 'open' },
-  { keys: ['L'], does: 'note' },
-  { keys: ['P'], does: 'plan' },
-  { keys: ['A'], does: 'toDo' },
+  ...shortcutsIn(MOVES),
+  ...shortcutsIn(OPEN),
+  ...shortcutsIn(GESTURES),
 ]
-
-/** Lowercases a letter typed with Shift or Caps Lock. Any other key keeps its name. */
-const keyOf = (event: KeyboardEvent) => (event.key.length === 1 ? event.key.toLowerCase() : event.key)
 
 type Props = { organizations: OrganizationInList[]; onGesture: OnGesture }
 
@@ -50,15 +60,15 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
   /** Handles a key pressed in the active row. The focus activates the row it enters. */
   const onKeyDown = (event: KeyboardEvent, index: number, organization: OrganizationInList) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
-    const key = keyOf(event)
+    const key = keyNamed(event.key)
     const move = MOVES[key]
     const gesture = GESTURES[key]
     if (move) {
       event.preventDefault()
-      links.current[index + move]?.focus()
+      links.current[index + move.step]?.focus()
     } else if (gesture) {
       event.preventDefault()
-      onGesture(gesture, organization)
+      onGesture(gesture.gesture, organization)
     }
   }
 

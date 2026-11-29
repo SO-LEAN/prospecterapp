@@ -2,7 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { PanelRightOpen } from 'lucide-react'
 import { type KeyboardEvent, type MouseEvent, type Ref, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type KeyShortcut, NO_SHORTCUTS, useShortcutsShown } from '@/shared/hooks/use-shortcuts'
+import {
+  type KeyShortcut,
+  NO_SHORTCUTS,
+  type ShortcutAction,
+  shortcutsIn,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
 import { initials } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
@@ -34,18 +40,22 @@ const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:
 const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
 
 /** The keys that preview the next or the previous contact. */
-const MOVES: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 }
+const MOVES: Record<string, { step: number; does: ShortcutAction }> = {
+  ArrowDown: { step: 1, does: 'nextLine' },
+  ArrowUp: { step: -1, does: 'previousLine' },
+}
 
-/** The keys a row's preview button answers to: the moves, opening the card, and closing the preview. */
-const PREVIEW_KEYS = 'ArrowDown ArrowUp Enter Escape'
+const OPEN = 'Enter'
+const CLOSE = 'Escape'
 
-/** The same keys, as the help lists them. */
+/** The keys a row's preview button answers to, as the help lists them: the moves, opening the card, closing the preview. */
 export const CONTACTS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
-  { keys: ['↓'], does: 'nextLine' },
-  { keys: ['↑'], does: 'previousLine' },
-  { keys: ['↵'], does: 'open' },
-  { keys: ['Échap'], does: 'closePreview' },
+  ...shortcutsIn(MOVES),
+  ...shortcutsIn({ [OPEN]: { does: 'open' }, [CLOSE]: { does: 'closePreview' } }),
 ]
+
+/** The same keys, as `aria-keyshortcuts` names them. */
+const PREVIEW_KEYS = CONTACTS_TABLE_SHORTCUTS.flatMap(({ keys }) => keys).join(' ')
 
 /**
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
@@ -67,11 +77,11 @@ export function ContactsTable({ contacts, preview }: Props) {
     const contact = contacts[index]
     if (move) {
       event.preventDefault()
-      previewAt(index + move)
-    } else if (event.key === 'Enter' && contact) {
+      previewAt(index + move.step)
+    } else if (event.key === OPEN && contact) {
       event.preventDefault()
       preview?.onOpen(contact)
-    } else if (event.key === 'Escape') {
+    } else if (event.key === CLOSE) {
       preview?.onClose()
     }
   }

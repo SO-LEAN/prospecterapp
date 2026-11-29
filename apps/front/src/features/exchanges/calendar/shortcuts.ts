@@ -2,6 +2,9 @@ import {
   inADialog,
   isTyping,
   type KeyShortcut,
+  keyNamed,
+  type ShortcutAction,
+  shortcutsIn,
   useKeysReadBy,
   useShortcutsShown,
 } from '@/shared/hooks/use-shortcuts'
@@ -10,26 +13,18 @@ import type { View } from './dates'
 export type Shortcut = { kind: 'today' } | { kind: 'step'; step: 1 | -1 } | { kind: 'view'; view: View }
 
 /** The calendar's keys: T for today, ← → for the previous and the next period, M S J A for the views, in French. */
-const SHORTCUTS: Record<string, Shortcut> = {
-  t: { kind: 'today' },
-  ArrowLeft: { kind: 'step', step: -1 },
-  ArrowRight: { kind: 'step', step: 1 },
-  m: { kind: 'view', view: 'month' },
-  s: { kind: 'view', view: 'week' },
-  j: { kind: 'view', view: 'day' },
-  a: { kind: 'view', view: 'agenda' },
+const SHORTCUTS: Record<string, { shortcut: Shortcut; does: ShortcutAction }> = {
+  T: { shortcut: { kind: 'today' }, does: 'calendarToday' },
+  ArrowLeft: { shortcut: { kind: 'step', step: -1 }, does: 'previousPeriod' },
+  ArrowRight: { shortcut: { kind: 'step', step: 1 }, does: 'nextPeriod' },
+  M: { shortcut: { kind: 'view', view: 'month' }, does: 'month' },
+  S: { shortcut: { kind: 'view', view: 'week' }, does: 'week' },
+  J: { shortcut: { kind: 'view', view: 'day' }, does: 'day' },
+  A: { shortcut: { kind: 'view', view: 'agenda' }, does: 'agenda' },
 }
 
 /** The same keys, as the help lists them. */
-export const CALENDAR_SHORTCUTS: readonly KeyShortcut[] = [
-  { keys: ['T'], does: 'calendarToday' },
-  { keys: ['←'], does: 'previousPeriod' },
-  { keys: ['→'], does: 'nextPeriod' },
-  { keys: ['M'], does: 'month' },
-  { keys: ['S'], does: 'week' },
-  { keys: ['J'], does: 'day' },
-  { keys: ['A'], does: 'agenda' },
-]
+export const CALENDAR_SHORTCUTS: readonly KeyShortcut[] = shortcutsIn(SHORTCUTS)
 
 /**
  * No shortcut while the member types, or with a modifier, because those keys belong to the field or to the browser.
@@ -39,7 +34,7 @@ export const CALENDAR_SHORTCUTS: readonly KeyShortcut[] = [
 export function shortcutOf(event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey' | 'ctrlKey' | 'metaKey'>) {
   if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
     return undefined
-  return SHORTCUTS[event.key.length === 1 ? event.key.toLowerCase() : event.key]
+  return SHORTCUTS[keyNamed(event.key)]?.shortcut
 }
 
 /** Listens once and calls the latest `onShortcut`. It shows its keys in the help. */

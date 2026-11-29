@@ -8,6 +8,14 @@ export type ShortcutAction = keyof (typeof fr)['shortcuts']['does']
 /** A shortcut as the help shows it: the keys pressed one after the other, and what it does. */
 export type KeyShortcut = { keys: readonly string[]; does: ShortcutAction }
 
+/** A key as a table reads it and the help lists it: a letter in upper case, whatever its case, a named key by its name. */
+export const keyNamed = (key: string) => (key.length === 1 ? key.toUpperCase() : key)
+
+/** The shortcuts of a table that maps each key it reads to what the key does. */
+export function shortcutsIn(table: Record<string, { does: ShortcutAction }>): KeyShortcut[] {
+  return Object.entries(table).map(([key, { does }]) => ({ keys: [keyNamed(key)], does }))
+}
+
 /** The keys that have two meanings among a screen's shortcuts. */
 export function conflictsIn(shortcuts: readonly KeyShortcut[]): string[] {
   const pressed = shortcuts.map(({ keys }) => keys.join(' '))
