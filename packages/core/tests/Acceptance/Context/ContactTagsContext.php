@@ -11,6 +11,7 @@ use Behat\Step\When;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Tests\Core\Acceptance\Expect;
@@ -35,6 +36,12 @@ final class ContactTagsContext implements Context
     #[When('je consulte les tags de :name')]
     public function iConsultTheTagsOf(string $name): void
     {
+        if ($this->scenario->isAnOrganization($name)) {
+            $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), $this->scenario->idOf($name)));
+
+            return;
+        }
+
         $this->consult($name);
     }
 
