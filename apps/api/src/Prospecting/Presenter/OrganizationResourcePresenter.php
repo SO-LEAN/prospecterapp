@@ -48,7 +48,7 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
     ];
 
     /**
-     * Every member who reaches the organization reads its timeline and its tags (ADR 0138). Logging an exchange in it
+     * Every member who reaches the organization reads its timeline and its tags, and tags it (ADR 0138). Logging an exchange in it
      * needs the right to manage personal data. So does reading its to-dos, because their text may hold some (ADR
      * 0113).
      *
@@ -59,6 +59,7 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
         'noteExchange' => ['route' => 'api_organizations_note_exchange', 'role' => User::PERSONAL_DATA],
         'toDos' => ['route' => 'api_organizations_to_dos', 'role' => User::PERSONAL_DATA],
         'tags' => ['route' => 'api_organizations_tags', 'role' => null],
+        'tag' => ['route' => 'api_organizations_tag', 'role' => null],
     ];
 
     public private(set) OrganizationResource $resource;

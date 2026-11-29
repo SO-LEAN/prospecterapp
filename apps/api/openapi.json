@@ -10111,6 +10111,9 @@
                     },
                     "tags": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "tag": {
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"
