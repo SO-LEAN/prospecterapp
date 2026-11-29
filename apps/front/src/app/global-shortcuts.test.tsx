@@ -138,8 +138,31 @@ async function theShellAt(path: string) {
   return router
 }
 
+/** The calendar reads the screen's width, which jsdom does not know. */
+beforeAll(() => {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }) as unknown as MediaQueryList
+})
+
+const anEmptyCalendar = { items: [], toDos: [], late: [], _links: self('/api/me/calendar') }
+
 describe('the global shortcuts', () => {
   afterEach(() => theApi.mockReset())
+
+  it('lead G then A to « Aujourd’hui » from the calendar, whose A would show its agenda', async () => {
+    theApiAnswers({ '/api/me/calendar': anEmptyCalendar })
+    const router = await theShellAt('/calendar')
+    await screen.findByRole('heading', { name: 'Calendrier', level: 1 })
+
+    await userEvent.keyboard('ga')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
 
   it.each([
     ['a', '/'],
@@ -213,15 +236,6 @@ function theLinesOf(section: string) {
 }
 
 describe('the help on « ? »', () => {
-  beforeAll(() => {
-    window.matchMedia = (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-      }) as unknown as MediaQueryList
-  })
   afterEach(() => theApi.mockReset())
 
   it('lists every global shortcut, then those of the page', async () => {
@@ -268,7 +282,7 @@ describe('the help on « ? »', () => {
     [
       'the calendar',
       '/calendar',
-      { '/api/me/calendar': { items: [], toDos: [], late: [], _links: self('/api/me/calendar') } },
+      { '/api/me/calendar': anEmptyCalendar },
       [
         'Revenir à aujourd’hui T',
         'Période précédente ←',

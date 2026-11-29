@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -126,6 +126,18 @@ describe('the shortcuts of a card', () => {
     expect(await screen.findByRole('dialog', { name: 'Noter un échange' })).toHaveAccessibleDescription(
       'Un appel, un message ou un rendez-vous avec Safran SA.',
     )
+  })
+
+  it('closes « Noter un échange » on Escape, and leaves the card', async () => {
+    theApiAnswers()
+    await theCardOf(`/organizations/${SAFRAN}`, 'Safran SA')
+    await userEvent.keyboard('l')
+    await screen.findByRole('dialog', { name: 'Noter un échange' })
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('heading', { name: 'Safran SA', level: 1 })).toBeInTheDocument()
   })
 
   it('opens « Planifier un échange » with Ada Lovelace on P, on her card', async () => {
