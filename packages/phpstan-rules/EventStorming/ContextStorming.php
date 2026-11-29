@@ -347,9 +347,23 @@ final readonly class ContextStorming
             foreach ($policy->returns as $command) {
                 $sent = $this->useCaseOf(StickyType::Command, $command, $context);
                 $board->stick($sent);
-                $board->link(new Link($sticky->id, $sent->id, certain: !$policy->mayReturnNothing));
+                $board->link(new Link($sticky->id, $sent->id, certain: !$policy->mayReturnNothing, heard: $this->eventsLeadingTo($command, $policy)));
             }
         }
+    }
+
+    /**
+     * A policy that picks its command by the event's type creates it where the event's type is narrowed: the events
+     * its calls to the command narrow their first parameter to lead to it. Otherwise, every event it hears does.
+     *
+     * @return list<string>
+     */
+    private function eventsLeadingTo(string $command, ClassFacts $policy): array
+    {
+        $calls = array_filter($this->facts->calls, static fn (Call $call): bool => $call->caller === $policy->name && $call->target === $command);
+        $narrowed = array_intersect($policy->firstParameter(), array_merge(...array_map(static fn (Call $call): array => $call->firstParameter, array_values($calls))));
+
+        return array_map(static fn (string $event): string => StickyType::Event->value.':'.$event, [] === $narrowed ? $policy->firstParameter() : array_values($narrowed));
     }
 
     private function reactionOf(Board $board, ClassFacts $reaction, string $context): Sticky

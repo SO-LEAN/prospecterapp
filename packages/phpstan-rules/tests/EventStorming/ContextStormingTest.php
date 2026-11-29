@@ -159,6 +159,8 @@ final class ContextStormingTest extends TestCase
 
     private const string SET_WEEKLY_WINDOWS = SetWeeklyWindows::class;
 
+    private const string REMIND_POLICY = 'Prospecter\Core\Booking\Application\Policy\RemindHostPolicy';
+
     private const string MY_BOOKING_PAGE_OUTPUT = ConsultMyBookingPageOutput::class;
 
     private const string MY_BOOKING_PAGE_PRESENTER = 'App\Booking\BookingPageResourcePresenter';
@@ -208,8 +210,8 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -265,7 +267,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -277,7 +279,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame(
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model)[0] ?? null,
         );
     }
@@ -290,7 +292,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame(
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => ['choice' => self::BOOKING_PAGE.'::open#0', 'index' => 1]],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => ['choice' => self::BOOKING_PAGE.'::open#0', 'index' => 1], 'heard' => []],
             self::linksOf($model)[0] ?? null,
         );
     }
@@ -329,8 +331,8 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::SLOT_BOOKED, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::SLOT_BOOKED, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -342,7 +344,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'create', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'create', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -354,7 +356,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'create', 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'create', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -425,7 +427,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -438,8 +440,8 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'erase', 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'erase', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::BOOKING_OPENED, 'via' => 'erase', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'erase', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -451,7 +453,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'close', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'close', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -463,7 +465,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -474,7 +476,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => null, 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -492,8 +494,8 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(new Facts([new ClassFacts(self::FORGET_POLICY, interfaces: [self::POLICY], parameters: [[self::EXCHANGE_FACTS_CHANGED]], returns: [self::FORGET_APPOINTMENT])], []));
 
         self::assertSame([
-            ['from' => 'event:'.self::EXCHANGE_FACTS_CHANGED, 'to' => 'policy:'.self::FORGET_POLICY, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'policy:'.self::FORGET_POLICY, 'to' => 'command:'.self::FORGET_APPOINTMENT, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'event:'.self::EXCHANGE_FACTS_CHANGED, 'to' => 'policy:'.self::FORGET_POLICY, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'policy:'.self::FORGET_POLICY, 'to' => 'command:'.self::FORGET_APPOINTMENT, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => ['event:'.self::EXCHANGE_FACTS_CHANGED]],
         ], self::linksOf($model));
     }
 
@@ -502,9 +504,55 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(new Facts([new ClassFacts(self::FORGET_POLICY, interfaces: [self::POLICY], parameters: [[self::EXCHANGE_FACTS_CHANGED]], returns: [self::FORGET_APPOINTMENT], mayReturnNothing: true)], []));
 
         self::assertSame(
-            ['from' => 'policy:'.self::FORGET_POLICY, 'to' => 'command:'.self::FORGET_APPOINTMENT, 'via' => null, 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'policy:'.self::FORGET_POLICY, 'to' => 'command:'.self::FORGET_APPOINTMENT, 'via' => null, 'certain' => false, 'when' => null, 'arm' => null, 'heard' => ['event:'.self::EXCHANGE_FACTS_CHANGED]],
             self::linksOf($model)[1] ?? null,
         );
+    }
+
+    public function testAPolicyLinksTheCommandItSendsToTheEventThatLeadsToIt(): void
+    {
+        $model = self::modelOf(self::remindingFacts([
+            new Call(self::REMIND_POLICY, '__invoke', self::FORGET_APPOINTMENT, Call::CREATION, firstParameter: [self::SLOT_BOOKED]),
+        ]));
+
+        self::assertSame(['event:'.self::SLOT_BOOKED], self::heardBefore($model, self::FORGET_APPOINTMENT));
+    }
+
+    public function testEachCommandOfAPolicyLeadsFromTheEventItsOwnCallsNarrowTo(): void
+    {
+        $model = self::modelOf(self::remindingFacts([
+            new Call(self::REMIND_POLICY, '__invoke', self::FORGET_APPOINTMENT, Call::CREATION, firstParameter: [self::SLOT_BOOKED]),
+            new Call(self::REMIND_POLICY, '__invoke', self::SET_WEEKLY_WINDOWS, Call::CREATION, firstParameter: [self::BOOKING_OPENED]),
+        ]));
+
+        self::assertSame(['event:'.self::SLOT_BOOKED], self::heardBefore($model, self::FORGET_APPOINTMENT));
+    }
+
+    public function testTheCallsOfAnotherClassTellNoEventThatLeadsToAPolicysCommand(): void
+    {
+        $model = self::modelOf(self::remindingFacts([
+            new Call(self::FORGET_POLICY, '__invoke', self::FORGET_APPOINTMENT, Call::CREATION, firstParameter: [self::SLOT_BOOKED]),
+        ]));
+
+        self::assertSame(['event:'.self::SLOT_BOOKED, 'event:'.self::BOOKING_OPENED], self::heardBefore($model, self::FORGET_APPOINTMENT));
+    }
+
+    public function testEveryEventAPolicyHearsLeadsToTheCommandItSendsWhateverTheEvent(): void
+    {
+        $model = self::modelOf(self::remindingFacts([
+            new Call(self::REMIND_POLICY, '__invoke', self::FORGET_APPOINTMENT, Call::CREATION, firstParameter: [self::SLOT_BOOKED, self::BOOKING_OPENED]),
+        ]));
+
+        self::assertSame(['event:'.self::SLOT_BOOKED, 'event:'.self::BOOKING_OPENED], self::heardBefore($model, self::FORGET_APPOINTMENT));
+    }
+
+    public function testEveryEventAPolicyHearsLeadsToACommandThatNoCallOfItsTellsTheEventOf(): void
+    {
+        $model = self::modelOf(self::remindingFacts([
+            new Call(self::REMIND_POLICY, 'reminderOf', self::FORGET_APPOINTMENT, Call::CREATION, firstParameter: [self::BOOKING_PAGE_ID]),
+        ]));
+
+        self::assertSame(['event:'.self::SLOT_BOOKED, 'event:'.self::BOOKING_OPENED], self::heardBefore($model, self::FORGET_APPOINTMENT));
     }
 
     public function testATranslatorIsNoPolicy(): void
@@ -519,8 +567,8 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::slotBookedTranslated());
 
         self::assertSame([
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'aggregate:'.self::BOOKING_PAGE, 'via' => 'book', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -529,7 +577,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::slotBookedTranslated(published: false));
 
         self::assertSame(
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model)[0] ?? null,
         );
     }
@@ -543,7 +591,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame(
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model)[0] ?? null,
         );
     }
@@ -557,7 +605,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame(
-            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => ['choice' => self::BOOKING_PAGE.'::book#0', 'index' => 1]],
+            ['from' => 'aggregate:'.self::BOOKING_PAGE, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => 'book', 'certain' => false, 'when' => null, 'arm' => ['choice' => self::BOOKING_PAGE.'::book#0', 'index' => 1], 'heard' => []],
             self::linksOf($model)[0] ?? null,
         );
     }
@@ -567,9 +615,16 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::slotBookedTranslated([new ClassFacts(self::FORGET_POLICY, interfaces: [self::POLICY], parameters: [[self::SLOT_BOOKED]], returns: [self::FORGET_APPOINTMENT])]));
 
         self::assertSame(
-            ['from' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'to' => 'policy:'.self::FORGET_POLICY, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'to' => 'policy:'.self::FORGET_POLICY, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model)[2] ?? null,
         );
+    }
+
+    public function testTheEventPublishedInPlaceOfTheOneAPolicyHearsLeadsToItsCommand(): void
+    {
+        $model = self::modelOf(self::slotBookedTranslated([new ClassFacts(self::FORGET_POLICY, interfaces: [self::POLICY], parameters: [[self::SLOT_BOOKED]], returns: [self::FORGET_APPOINTMENT])]));
+
+        self::assertSame(['event:'.self::PUBLISHED_SLOT_BOOKED], self::heardBefore($model, self::FORGET_APPOINTMENT));
     }
 
     public function testAUseCaseThatPublishesAnEventItselfLeadsToIt(): void
@@ -579,7 +634,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame([
-            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'command:'.self::BOOK_SLOT, 'to' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::linksOf($model));
     }
 
@@ -645,7 +700,7 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 ['id' => 'externalSystem:'.self::CONNECTED_CALENDARS, 'slug' => 'externalSystem:ConnectedCalendars', 'type' => 'externalSystem', 'label' => 'Connected calendars', 'feature' => null, 'name' => 'ConnectedCalendars', 'class' => self::CONNECTED_CALENDARS, 'context' => 'Booking', 'module' => null, 'detail' => 'ConnectorsConnectedCalendars', 'answeredBy' => ['Connectors'], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-                ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'externalSystem:'.self::CONNECTED_CALENDARS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'externalSystem:'.self::CONNECTED_CALENDARS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'externalSystem:'.self::CONNECTED_CALENDARS), self::linksOf($model)[0] ?? null],
         );
@@ -717,7 +772,7 @@ final class ContextStormingTest extends TestCase
         ], []));
 
         self::assertSame(
-            [['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'externalSystem:'.self::HOST_AGENDAS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]],
+            [['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'externalSystem:'.self::HOST_AGENDAS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]],
             self::linksOf($model),
         );
     }
@@ -732,7 +787,7 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 ['id' => 'actor:ROLE_USER', 'slug' => 'actor:ROLE_USER', 'type' => 'actor', 'label' => 'Member', 'feature' => null, 'name' => 'ROLE_USER', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-                ['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:ROLE_USER'), self::linksOf($model)[0] ?? null],
         );
@@ -748,7 +803,7 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 ['id' => 'actor:public', 'slug' => 'actor:public', 'type' => 'actor', 'label' => 'Anyone with the link', 'feature' => null, 'name' => 'public', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-                ['from' => 'actor:public', 'to' => 'command:'.self::BOOK_SLOT, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'actor:public', 'to' => 'command:'.self::BOOK_SLOT, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:public'), self::linksOf($model)[0] ?? null],
         );
@@ -764,7 +819,7 @@ final class ContextStormingTest extends TestCase
             new Call(self::MY_BOOKING_PAGE_READER, 'read', self::CONSULT_MY_BOOKING_PAGE, Call::CREATION),
         ]));
 
-        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]], self::linksOf($model));
+        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAToolOfTheMcpServerIsTheMembersAi(): void
@@ -777,7 +832,7 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 ['id' => 'actor:mcp', 'slug' => 'actor:mcp', 'type' => 'actor', 'label' => 'Member\'s AI', 'feature' => null, 'name' => 'mcp', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-                ['from' => 'actor:mcp', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'actor:mcp', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:mcp'), self::linksOf($model)[0] ?? null],
         );
@@ -793,7 +848,7 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 ['id' => 'actor:operator', 'slug' => 'actor:operator', 'type' => 'actor', 'label' => 'Platform operator', 'feature' => null, 'name' => 'operator', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-                ['from' => 'actor:operator', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'actor:operator', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:operator'), self::linksOf($model)[0] ?? null],
         );
@@ -813,8 +868,8 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 'Daily schedule',
-                ['from' => 'actor:operator', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
-                ['from' => 'actor:schedule', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'actor:operator', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+                ['from' => 'actor:schedule', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:schedule')['label'] ?? null, ...self::linksOf($model)],
         );
@@ -832,7 +887,7 @@ final class ContextStormingTest extends TestCase
         ]));
 
         self::assertSame(
-            ['Google', ['from' => 'actor:ROLE_GMAIL_PUSHER', 'to' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]],
+            ['Google', ['from' => 'actor:ROLE_GMAIL_PUSHER', 'to' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]],
             [self::stickyOf($model, 'actor:ROLE_GMAIL_PUSHER')['label'] ?? null, ...self::linksOf($model)],
         );
     }
@@ -861,7 +916,7 @@ final class ContextStormingTest extends TestCase
             new Call(self::OPEN_BOOKING, 'forTheHost', self::OPEN_BOOKING, Call::CREATION),
         ]));
 
-        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]], self::linksOf($model));
+        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAnEntranceSendsTheUseCasesItCreatesAndNothingElseItCreates(): void
@@ -874,7 +929,7 @@ final class ContextStormingTest extends TestCase
             new Call(self::OPEN_BOOKING_CONTROLLER, '__invoke', self::MY_BOOKING_PAGE_LINKS, Call::CREATION),
         ]));
 
-        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]], self::linksOf($model));
+        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAnEntranceFollowsNoClassOfTheCoreButAUseCasesMessageAndEachMethodOnce(): void
@@ -891,7 +946,7 @@ final class ContextStormingTest extends TestCase
             new Call(self::BOOKING_PAGE, 'open', self::BOOK_SLOT, Call::CREATION),
         ]));
 
-        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]], self::linksOf($model));
+        self::assertSame([['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAProjectionLeadsToTheViewItKeeps(): void
@@ -904,7 +959,7 @@ final class ContextStormingTest extends TestCase
             new Call(ReportingFactRecorder::class, 'record', ReportingFactRepository::class, 'record'),
         ]), context: 'Reporting');
 
-        self::assertSame([['from' => 'command:'.RecordExchangeFacts::class, 'to' => 'readModel:'.ConsultFigures::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]], self::linksOf($model));
+        self::assertSame([['from' => 'command:'.RecordExchangeFacts::class, 'to' => 'readModel:'.ConsultFigures::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testACommandThatKeepsNoFactsLeadsToNoView(): void
@@ -934,7 +989,7 @@ final class ContextStormingTest extends TestCase
             new Call(CampaignsFactRecorder::class, 'keep', CampaignsFactRepository::class, 'record'),
         ]), context: 'Campaigns');
 
-        self::assertSame([['from' => 'command:'.RecordContactFacts::class, 'to' => 'readModel:'.ConsultContactTags::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null]], self::linksOf($model));
+        self::assertSame([['from' => 'command:'.RecordContactFacts::class, 'to' => 'readModel:'.ConsultContactTags::class, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::linksOf($model));
     }
 
     public function testAViewOffersTheCommandsItsPresenterLinksTo(): void
@@ -942,7 +997,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['setWindows' => [self::SET_WINDOWS_ROUTE]]));
 
         self::assertContains(
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'setWindows', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'setWindows', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model),
         );
     }
@@ -952,7 +1007,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['open' => [self::OPEN_ROUTE]], ['open' => 'Open the page. Offered only while the page is closed']));
 
         self::assertContains(
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => 'while the page is closed', 'arm' => null],
+            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => 'while the page is closed', 'arm' => null, 'heard' => []],
             self::linksOf($model),
         );
     }
@@ -962,7 +1017,7 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['open' => [self::OPEN_ROUTE]], ['open' => 'Open the page, while it is closed']));
 
         self::assertContains(
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null],
+            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => false, 'when' => null, 'arm' => null, 'heard' => []],
             self::linksOf($model),
         );
     }
@@ -972,8 +1027,8 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(self::myBookingPageOffering(['change' => [self::OPEN_ROUTE, self::SET_WINDOWS_ROUTE]]));
 
         self::assertSame([
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null],
-            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null],
+            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
+            ['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::SET_WEEKLY_WINDOWS, 'via' => 'change', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
         ], self::offersOf($model));
     }
 
@@ -992,7 +1047,7 @@ final class ContextStormingTest extends TestCase
             self::INACTIVE_PERIOD_RESOURCE => [self::MY_BOOKING_PAGE_LINKS],
         ]));
 
-        self::assertSame([['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null]], self::offersOf($model));
+        self::assertSame([['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::offersOf($model));
     }
 
     public function testAViewOffersNothingALinksResourceItsPresenterDoesNotHoldDeclares(): void
@@ -1016,7 +1071,7 @@ final class ContextStormingTest extends TestCase
             self::MY_BOOKING_PAGE_RESOURCE => [self::MY_BOOKING_PAGE_RESOURCE, self::MY_BOOKING_PAGE_LINKS],
         ]));
 
-        self::assertSame([['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null]], self::offersOf($model));
+        self::assertSame([['from' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'to' => 'command:'.self::OPEN_BOOKING, 'via' => 'open', 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []]], self::offersOf($model));
     }
 
     public function testTheOtherContextsReactToAPublishedEventByTheirSubscriptions(): void
@@ -1034,7 +1089,7 @@ final class ContextStormingTest extends TestCase
         self::assertSame(
             [
                 ['id' => 'policy:'.self::IDENTIFY_BOOKER, 'slug' => 'PersonalData/policy:IdentifyBookerPolicy', 'type' => 'policy', 'label' => 'Identify booker', 'feature' => null, 'name' => 'IdentifyBookerPolicy', 'class' => self::IDENTIFY_BOOKER, 'context' => 'PersonalData', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
-                ['from' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'to' => 'policy:'.self::IDENTIFY_BOOKER, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null],
+                ['from' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'to' => 'policy:'.self::IDENTIFY_BOOKER, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'policy:'.self::IDENTIFY_BOOKER), self::linksOf($model)[0] ?? null],
         );
@@ -1113,6 +1168,24 @@ final class ContextStormingTest extends TestCase
     }
 
     /**
+     * @param list<Call> $calls
+     *
+     * @return Facts a policy that hears Slot booked and Booking opened, and sends Forget appointment or Set weekly windows
+     */
+    private static function remindingFacts(array $calls): Facts
+    {
+        return new Facts([new ClassFacts(self::REMIND_POLICY, interfaces: [self::POLICY], parameters: [[self::SLOT_BOOKED, self::BOOKING_OPENED]], returns: [self::FORGET_APPOINTMENT, self::SET_WEEKLY_WINDOWS])], $calls);
+    }
+
+    /**
+     * @return list<string>|null the events that lead the policy that sends the command to send it
+     */
+    private static function heardBefore(Model $model, string $command): ?array
+    {
+        return array_find($model->links, static fn (Link $link): bool => 'command:'.$command === $link->to && str_starts_with($link->from, 'policy:'))?->heard;
+    }
+
+    /**
      * @param list<string> $dependencies
      */
     private static function handlerOf(string $command, array $dependencies = []): ClassFacts
@@ -1153,7 +1226,7 @@ final class ContextStormingTest extends TestCase
     }
 
     /**
-     * @return list<array{from: string, to: string, via: string|null, certain: bool, when: string|null, arm: array{choice: string, index: int}|null}>
+     * @return list<array{from: string, to: string, via: string|null, certain: bool, when: string|null, arm: array{choice: string, index: int}|null, heard: list<string>}>
      */
     private static function linksOf(Model $model): array
     {
@@ -1161,7 +1234,7 @@ final class ContextStormingTest extends TestCase
     }
 
     /**
-     * @return list<array{from: string, to: string, via: string|null, certain: bool, when: string|null, arm: array{choice: string, index: int}|null}> the links from a view
+     * @return list<array{from: string, to: string, via: string|null, certain: bool, when: string|null, arm: array{choice: string, index: int}|null, heard: list<string>}> the links from a view
      */
     private static function offersOf(Model $model): array
     {
