@@ -686,12 +686,13 @@ export const fr = {
     public: {
       title: 'Prendre rendez-vous',
       noSlot: 'Aucun créneau n’est disponible pour le moment.',
-      duration: 'Rendez-vous de 15 minutes',
+      introduction: 'Choisissez un créneau de 15 minutes. Vous recevez une invitation à l’adresse indiquée.',
+      when: 'Quand ?',
       channel: 'Comment souhaitez-vous échanger ?',
-      hoursOf: 'Heures de {{city}}',
-      hoursConverted: 'Heures de {{city}}, converties depuis l’heure de {{hostCity}}',
+      hoursOf: 'Heures de {{city}} ({{timeZone}})',
+      hoursConverted: 'Heures de {{city}} ({{timeZone}}), converties depuis l’heure de {{hostCity}}',
       noSlotThatDay: 'Aucun créneau',
-      recap: '{{channel}}, {{moment}}, 15 min',
+      recap: '{{range}} · {{channel}}',
       form: {
         title: 'Vos coordonnées',
         firstName: 'Prénom',
@@ -704,8 +705,9 @@ export const fr = {
         trap: 'Ne remplissez pas ce champ',
         privacy:
           'Vos coordonnées servent à organiser ce rendez-vous : votre e-mail est confié à Google, dont l’agenda vous invite. Elles sont effacées sous 30 jours si nous ne poursuivons pas.',
-        submit: 'Réserver',
+        submit: 'Réserver ce créneau',
         failed: 'Votre réservation n’a pas abouti : réessayez dans un instant.',
+        personalLink: 'Lien personnel, sans compte à créer',
       },
       booked: {
         title: 'C’est réservé !',
