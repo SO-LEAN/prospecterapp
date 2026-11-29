@@ -219,6 +219,13 @@ describe('my day’s agenda', () => {
     expect(screen.queryByRole('list', { name: 'À venir' })).not.toBeInTheDocument()
   })
 
+  it('makes the agenda as tall as the hours it shows', async () => {
+    await showMyDay(aDayOf([planned('meeting', new Date(2026, 10, 13, 20, 0))]))
+
+    const hours = screen.getByRole('list', { name: 'Heures' }).parentElement as HTMLElement
+    expect(hours.style.getPropertyValue('--hours')).toBe('13')
+  })
+
   it('draws the line of now from the first hour shown', async () => {
     vi.setSystemTime(new Date(2026, 10, 13, 8, 0))
     await showMyDay(aDayOf([]))
