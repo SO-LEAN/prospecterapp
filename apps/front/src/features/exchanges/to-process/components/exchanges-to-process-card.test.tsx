@@ -110,8 +110,11 @@ const toProcess = (
   _links: { self: { href: TO_PROCESS, method: 'GET' } },
 })
 
-/** Each exchange's detail, by its path. The list read again, as `readAgain` gives it. An empty timeline for anything else. */
-function theApiAnswers(details: Record<string, ExchangeDetail> = {}, readAgain: ExchangeToProcess[] = []) {
+/** Ada Lovelace's upcoming exchanges, which offer to plan what follows with her. */
+const UPCOMING_WITH_ADA = `/api/contacts/${ADA}/upcoming-exchanges`
+
+/** Each exchange's detail, or another answer, by its path. The list read again, as `readAgain` gives it. An empty timeline for anything else. */
+function theApiAnswers(details: Record<string, object> = {}, readAgain: ExchangeToProcess[] = []) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL((input as Request).url)
     if (pathname === TO_PROCESS) return Response.json(toProcess(readAgain))
@@ -412,6 +415,13 @@ describe('the queue of what is to process', () => {
       {
         [`/api/exchanges/${call.exchange.id}`]: theDetail(call),
         [`/api/exchanges/${call.exchange.id}/done`]: theDetail(call),
+        [UPCOMING_WITH_ADA]: {
+          items: [],
+          _links: {
+            self: { href: UPCOMING_WITH_ADA, method: 'GET' },
+            planExchange: { href: UPCOMING_WITH_ADA, method: 'POST' },
+          },
+        },
       },
       [other],
     )
