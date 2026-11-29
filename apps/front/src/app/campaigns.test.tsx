@@ -447,11 +447,11 @@ describe('the campaigns of the team', () => {
 
     await userEvent.type(
       await screen.findByLabelText('Message type'),
-      'Bonjour {{firstName} de {{organization}',
+      'Bonjour {{firstName} de {{organization}, à bientôt',
     )
 
     const shown = screen.getByRole('figure', { name: 'Le message et ses variables' })
-    expect(shown).toHaveTextContent('Bonjour Prénom de Organisation')
+    expect(shown.textContent).toBe('Bonjour Prénom de Organisation, à bientôt')
     expect(within(shown).getByText('Prénom')).toHaveAttribute('data-slot', 'badge')
     expect(within(shown).getByText('Organisation')).toHaveAttribute('data-slot', 'badge')
   })
