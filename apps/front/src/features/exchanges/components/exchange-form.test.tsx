@@ -1,42 +1,29 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ExchangeValues } from '../schema'
 import { ExchangeForm } from './exchange-form'
 
-type Options = { defaultValues?: ExchangeValues }
+/** A LinkedIn message received, logged with a text: the exchange the form corrects unless told otherwise. */
+const aLinkedInMessage = (): ExchangeValues => ({
+  channel: 'linkedIn',
+  direction: 'inbound',
+  occurredAt: '2026-10-15T14:30',
+  text: 'Intéressée',
+  missed: false,
+  personId: '',
+  redacted: false,
+})
 
-function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined), options: Options = {}) {
-  render(<ExchangeForm onSubmit={onSubmit} onCancel={vi.fn()} {...options} />)
+function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined), defaultValues = aLinkedInMessage()) {
+  render(<ExchangeForm onSubmit={onSubmit} onCancel={vi.fn()} defaultValues={defaultValues} />)
   return { onSubmit, user: userEvent.setup() }
 }
 
 const save = () => screen.getByRole('button', { name: 'Enregistrer' })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
 describe('ExchangeForm', () => {
-  it('notes a received exchange, now, once its channel is chosen', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date('2026-10-15T14:35:59'))
-    const { onSubmit, user } = renderForm()
-
-    await user.click(screen.getByLabelText('SMS'))
-    await user.click(save())
-
-    expect(onSubmit).toHaveBeenCalledWith({
-      channel: 'sms',
-      direction: 'inbound',
-      occurredAt: new Date('2026-10-15T14:35').toISOString(),
-      text: null,
-      missed: false,
-    })
-    expect(screen.queryByText('Interlocuteur')).not.toBeInTheDocument()
-  })
-
-  it('notes a Malt message received or sent, as any message', async () => {
+  it('corrects a message into a Malt message received or sent, as any message', async () => {
     const { onSubmit, user } = renderForm()
 
     await user.click(screen.getByLabelText('Malt'))
@@ -44,15 +31,6 @@ describe('ExchangeForm', () => {
     await user.click(save())
 
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ channel: 'malt', direction: 'outbound' }))
-  })
-
-  it('asks for the channel before sending', async () => {
-    const { onSubmit, user } = renderForm()
-
-    await user.click(save())
-
-    expect(await screen.findByText('Choisissez le canal.')).toBeInTheDocument()
-    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('offers to say a call, a meeting or a video call was missed, and none of the messages', async () => {
@@ -70,6 +48,7 @@ describe('ExchangeForm', () => {
     await user.click(screen.getByLabelText('Appel'))
     await user.click(screen.getByLabelText('Émis'))
     await user.click(screen.getByLabelText(/Manqué/))
+    await user.clear(screen.getByLabelText(/Texte/))
     await user.type(screen.getByLabelText(/Texte/), 'Messagerie')
     await user.click(save())
 
@@ -143,17 +122,7 @@ describe('ExchangeForm', () => {
   })
 
   it('corrects an exchange from what it was', async () => {
-    const { onSubmit, user } = renderForm(undefined, {
-      defaultValues: {
-        channel: 'linkedIn',
-        direction: 'inbound',
-        occurredAt: '2026-10-15T14:30',
-        text: 'Intéressée',
-        missed: false,
-        personId: '',
-        redacted: false,
-      },
-    })
+    const { onSubmit, user } = renderForm()
 
     await user.click(screen.getByLabelText('E-mail'))
     await user.click(save())

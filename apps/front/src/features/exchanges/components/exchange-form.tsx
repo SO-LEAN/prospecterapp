@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDownLeft, ArrowUpRight, Paperclip, X } from 'lucide-react'
 import { useState } from 'react'
-import { type DefaultValues, useForm, useFormState, useWatch } from 'react-hook-form'
+import { useForm, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
@@ -14,21 +14,14 @@ import { FileDropZone } from '@/shared/ui/file-drop-zone'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { CHANNELS, DIRECTIONS, directionWordsOf, type ExchangeFacts, isAgreedUpon } from '../queries'
-import {
-  type ExchangeValues,
-  exchangeFields,
-  exchangeSchema,
-  localMoment,
-  newExchange,
-  toExchangeFacts,
-} from '../schema'
+import { type ExchangeValues, exchangeFields, exchangeSchema, localMoment, toExchangeFacts } from '../schema'
 import { MadeConformField } from './made-conform-field'
 
 type Props = {
   onSubmit: (facts: ExchangeFacts) => Promise<unknown>
   onCancel: () => void
-  /** The exchange to correct. By default, a new exchange is received, now. */
-  defaultValues?: DefaultValues<ExchangeValues>
+  /** The exchange to correct, as it was logged. */
+  defaultValues: ExchangeValues
   /** Once its contact is forgotten, the correction may declare the exchange redacted. */
   mayDeclareConform?: boolean
 }
@@ -47,7 +40,7 @@ export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConf
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const form = useForm<ExchangeValues>({
     resolver: zodResolver(exchangeSchema),
-    defaultValues: defaultValues ?? newExchange(new Date()),
+    defaultValues,
   })
   const { errors, isSubmitting } = useFormState({ control: form.control })
   const channel = useWatch({ control: form.control, name: 'channel' })
