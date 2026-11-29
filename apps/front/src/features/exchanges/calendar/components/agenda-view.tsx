@@ -1,9 +1,10 @@
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, MessageSquarePlus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDayTitle } from '@/shared/lib/format'
 import { isWeekend } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
+import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { byDay, dayOf, isSameDay, parseDay } from '../dates'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -18,14 +19,16 @@ type Props = {
   late: ReadonlySet<string>
   now: Date
   onOpen: (item: CalendarExchange) => void
+  /** Notes an exchange with whoever the member chooses. It is absent when the member may not. */
+  onNote?: () => void
 }
 
 /**
  * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, today is marked,
  * and a weekend day says it is not a working day. It opens on today, or on the next day that holds something. A
- * phone shows this view first.
+ * phone shows this view first. An empty period offers to note an exchange.
  */
-export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
+export function AgendaView({ items, toDos, late, now, onOpen, onNote }: Props) {
   const { t } = useTranslation()
   const exchangesOf = byDay(items)
   const toDosOf = toDosByDay(toDos)
@@ -37,7 +40,21 @@ export function AgendaView({ items, toDos, late, now, onOpen }: Props) {
     openedOn.current?.scrollIntoView({ block: 'start' })
   }, [])
 
-  if (days.length === 0) return <EmptyState icon={CalendarDays} title={t('calendar.empty')} />
+  if (days.length === 0)
+    return (
+      <EmptyState
+        icon={CalendarDays}
+        title={t('calendar.empty.title')}
+        description={t('calendar.empty.description')}
+        action={
+          onNote && (
+            <Button onClick={onNote}>
+              <MessageSquarePlus aria-hidden /> {t('exchanges.note')}
+            </Button>
+          )
+        }
+      />
+    )
   return (
     <ol className="space-y-4">
       {days.map((written) => {

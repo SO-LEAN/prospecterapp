@@ -7,6 +7,7 @@ import { formatDayTitle, formatMonthTitle, formatWeekTitle } from '@/shared/lib/
 import { Button } from '@/shared/ui/button'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import { ExchangeWithSomeone } from '../../components/exchange-with-someone'
 import { useOpenTheExchange } from '../../components/opened-exchange'
 import type { InterlocutorSearch } from '../../components/with-the-chosen'
 import type { Slot } from '../../planning'
@@ -63,7 +64,8 @@ type Props = {
  * read. The next and the previous ones are read when the member hovers their arrow, and the days around a day are
  * read ahead. It shows my exchanges and my to-dos, except those its legend hides, and flags what is late. An
  * exchange opens in the exchange's panel. An upcoming exchange can be dragged, and a to-do can be dragged to another day. A free
- * slot can be planned when the API offers the search for contacts to plan with.
+ * slot can be planned when the API offers the search for contacts to plan with. The same search lets an empty agenda
+ * note an exchange.
  */
 export function CalendarPage({
   view,
@@ -84,6 +86,7 @@ export function CalendarPage({
   const [jumping, setJumping] = useState(false)
   const openTheExchange = useOpenTheExchange()
   const [slot, setSlot] = useState<Slot | null>(null)
+  const [noting, setNoting] = useState(false)
   const { items, toDos } = shownOf(data, hidden)
   const late = new Set(data.late)
   const dropOn = toDoDrop(data.toDos, reviseToDo)
@@ -195,8 +198,22 @@ export function CalendarPage({
             {...gestures}
           />
         )}
-        {view === 'agenda' && <AgendaView items={items} toDos={toDos} late={late} now={now} onOpen={open} />}
+        {view === 'agenda' && (
+          <AgendaView
+            items={items}
+            toDos={toDos}
+            late={late}
+            now={now}
+            onOpen={open}
+            onNote={data._links.searchContacts ? () => setNoting(true) : undefined}
+          />
+        )}
         <PlanInASlot slot={slot} onClose={() => setSlot(null)} interlocutorSearch={interlocutorSearch} />
+        <ExchangeWithSomeone
+          gesture={noting ? 'note' : null}
+          onClose={() => setNoting(false)}
+          interlocutorSearch={interlocutorSearch}
+        />
 
         <p className="hidden text-muted-foreground text-xs md:block">{t('calendar.shortcuts')}</p>
       </div>

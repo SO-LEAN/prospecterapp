@@ -654,3 +654,23 @@ describe('a free slot', () => {
     expect(within(dialog).getByRole('button', { name: 'Ada Lovelace' })).toBeInTheDocument()
   })
 })
+
+describe('an empty agenda', () => {
+  it('offers to note an exchange with whoever the member chooses', async () => {
+    await showTheCalendar('agenda', aCalendarOf([]))
+
+    expect(screen.getByRole('heading', { name: 'Aucun échange' })).toBeInTheDocument()
+    expect(screen.getByText('Rien sur cette période.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Noter un échange' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(within(dialog).getByRole('button', { name: 'Ada Lovelace' })).toBeInTheDocument()
+  })
+
+  it('offers nothing to a member who may not note: the API offers no contact search', async () => {
+    await showTheCalendar('agenda', aCalendarOf([], {}))
+
+    expect(screen.getByRole('heading', { name: 'Aucun échange' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
+  })
+})
