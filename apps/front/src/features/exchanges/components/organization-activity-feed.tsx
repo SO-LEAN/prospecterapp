@@ -188,14 +188,32 @@ function FeedSkeleton({ className }: { className?: string }) {
     <Card role="region" aria-labelledby={titleId} aria-busy="true" className={className}>
       <CardHeader>
         <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
+        <CardAction>
+          <Skeleton className="h-9 w-64" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-10 w-full" />
+      <CardContent className="space-y-6">
+        <PartSkeleton>
+          <Skeleton className="h-5 w-48" />
+        </PartSkeleton>
+        <PartSkeleton>
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </PartSkeleton>
       </CardContent>
     </Card>
+  )
+}
+
+/** A part of the feed while it loads: its title, then its lines. */
+function PartSkeleton({ children }: { children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex min-h-8 items-center">
+        <Skeleton className="h-3 w-20" />
+      </div>
+      {children}
+    </div>
   )
 }
 
