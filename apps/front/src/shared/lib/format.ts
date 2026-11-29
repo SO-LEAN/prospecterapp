@@ -168,11 +168,6 @@ export function formatWeekTitle(first: Date, last: Date): string {
   })
 }
 
-/** "mar. 17 nov. · S47": a day with its ISO week number, which tells the member where they are in the year */
-export function formatDayAndWeek(day: Date, now = new Date()): string {
-  return i18n.t('dates.dayAndWeek', { day: formatDay(day, now), number: isoWeekOf(day) })
-}
-
 /** "S47": the ISO number of the week a day is in */
 export function formatWeekNumber(day: Date): string {
   return i18n.t('dates.weekNumber', { number: isoWeekOf(day) })
