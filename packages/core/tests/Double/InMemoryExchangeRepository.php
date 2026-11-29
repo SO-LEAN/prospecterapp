@@ -66,4 +66,9 @@ final readonly class InMemoryExchangeRepository implements ExchangeRepository
     {
         return array_values(array_filter($contacts, fn (ContactId $contact): bool => array_any($this->withContact($contact, $accountId), static fn (Exchange $exchange): bool => true === StateOf::the($exchange)->objectOrNull('campaign', CampaignId::class)?->equals($campaign))));
     }
+
+    public function ofCampaign(AccountId $accountId, CampaignId $campaign): array
+    {
+        return array_values(array_filter($this->database->exchanges(), static fn (Exchange $exchange): bool => $exchange->accountId()->equals($accountId) && true === StateOf::the($exchange)->objectOrNull('campaign', CampaignId::class)?->equals($campaign)));
+    }
 }

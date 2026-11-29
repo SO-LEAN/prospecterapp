@@ -57,4 +57,11 @@ interface ExchangeRepository
      * @return list<ContactId>
      */
     public function contactsWithAnExchangeOf(AccountId $accountId, CampaignId $campaign, array $contacts): array;
+
+    /**
+     * The account's exchanges logged for the campaign.
+     *
+     * @return list<Exchange>
+     */
+    public function ofCampaign(AccountId $accountId, CampaignId $campaign): array;
 }

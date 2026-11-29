@@ -97,6 +97,11 @@ final class ExchangeChangedMeanwhile implements ExchangeRepository
         return $this->exchanges->contactsWithAnExchangeOf($accountId, $campaign, $contacts);
     }
 
+    public function ofCampaign(AccountId $accountId, CampaignId $campaign): array
+    {
+        return $this->exchanges->ofCampaign($accountId, $campaign);
+    }
+
     private function anotherRequestCorrectsTheTextOf(ExchangeId $id): void
     {
         $text = array_shift($this->textsMeanwhile);

@@ -138,6 +138,18 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $this->assertEquals([$this->contact], $exchanges->contactsWithAnExchangeOf($this->prospector->accountId, $campaign, [$other, $this->contact]));
     }
 
+    public function testTheExchangesOfACampaignAreThoseOfTheAccountLoggedForIt(): void
+    {
+        $exchanges = $this->exchanges();
+        $campaign = new CampaignId(self::newIdentity());
+        $recipient = new RecipientInCampaign($campaign, $this->contact, Channel::Email, running: true, recipient: true, pending: true);
+        $exchanges->save($this->noted('2026-10-10 09:00 UTC'));
+        $ofTheCampaign = Exchange::noted(new Gesture($this->prospector->accountId, $this->prospector->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), new RecipientCorrespondent($recipient, [$this->acme]), Noting::of($recipient->exchangeFacts(new \DateTimeImmutable('2026-10-11 09:00 UTC'), 'Bonjour'), ExchangeStatus::Done));
+        $exchanges->save($ofTheCampaign);
+
+        $this->assertSame([$ofTheCampaign->id()->value], array_map(static fn (Exchange $exchange): string => $exchange->id()->value, $exchanges->ofCampaign($this->prospector->accountId, $campaign)));
+    }
+
     public function testARedactedExchangeIsReadWithWhoDeclaredIt(): void
     {
         $exchanges = $this->exchanges();
