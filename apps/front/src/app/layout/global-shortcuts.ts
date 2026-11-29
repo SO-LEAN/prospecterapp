@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
-import { inADialog, isTyping, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 
 /** The pages that G, then their letter, lead to. */
 const PAGES = [
@@ -17,14 +17,32 @@ type Page = (typeof PAGES)[number]
 /** The key that starts going to a page. */
 const GO = 'G'
 
-type GlobalKey = { kind: 'going' } | { kind: 'go'; to: Page['to'] }
+/** What a key does alone. */
+type Alone = 'new' | 'help'
+
+/** The keys that do what they do alone. */
+const ALONE: Record<string, Alone> = { N: 'new', '?': 'help' }
+
+/** The palette's shortcut, which the palette reads itself, even in a field. */
+const THE_PALETTE: KeyShortcut = { keys: ['⌘K'], does: 'palette' }
+
+/** The shortcuts of every page of the shell, as the help lists them. */
+export const GLOBAL_SHORTCUTS: readonly KeyShortcut[] = [
+  ...PAGES.map(({ letter, does }) => ({ keys: [GO, letter], does })),
+  ...Object.entries(ALONE).map(([key, does]) => ({ keys: [key], does })),
+  THE_PALETTE,
+]
+
+type GlobalKey = { kind: 'going' } | { kind: 'go'; to: Page['to'] } | { kind: Alone }
+
+type Handlers = Record<'onNew' | 'onHelp', () => void>
 
 /**
  * The shortcuts of every page of the shell. They read each key before the page does, so that a page's key never
  * answers a key the shell takes. They read no key while the member types or holds a modifier, or in a dialog or a
  * panel open over the page.
  */
-export function useGlobalShortcuts() {
+export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   const navigate = useNavigate()
   const read = useGlobalKeyReader()
 
@@ -32,6 +50,8 @@ export function useGlobalShortcuts() {
     read,
     (key) => {
       if (key.kind === 'go') void navigate({ to: key.to })
+      if (key.kind === 'new') onNew()
+      if (key.kind === 'help') onHelp()
     },
     { beforeThePage: true },
   )
@@ -46,15 +66,16 @@ function useGlobalKeyReader() {
     going.current = false
     if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
       return undefined
-    const letter = event.key.toUpperCase()
+    const key = event.key.toUpperCase()
     if (wasGoing) {
-      const page = PAGES.find((candidate) => candidate.letter === letter)
+      const page = PAGES.find(({ letter }) => letter === key)
       return page && { kind: 'go', to: page.to }
     }
-    if (letter === GO) {
+    if (key === GO) {
       going.current = true
       return { kind: 'going' }
     }
-    return undefined
+    const alone = ALONE[key]
+    return alone && { kind: alone }
   }
 }

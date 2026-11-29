@@ -12,6 +12,7 @@ import { CommandPalette } from './command-palette'
 import { useGlobalShortcuts } from './global-shortcuts'
 import { Navigation } from './navigation'
 import { NewMenu } from './new-menu'
+import { ShortcutsHelp } from './shortcuts-help'
 import { TabBar } from './tab-bar'
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -19,7 +20,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const collapsed = usePreferences((state) => state.sidebarCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  useGlobalShortcuts()
+  const [newOpen, setNewOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  useGlobalShortcuts({ onNew: () => setNewOpen(true), onHelp: () => setHelpOpen(true) })
 
   return (
     <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
@@ -59,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="ml-auto hidden items-center gap-3 md:flex">
-            <NewMenu />
+            <NewMenu open={newOpen} onOpenChange={setNewOpen} />
           </div>
         </header>
 
@@ -69,6 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <TabBar />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   )
 }
