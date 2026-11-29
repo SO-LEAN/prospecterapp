@@ -17,7 +17,7 @@ final readonly class MyDay
      *                                           missed. `ExchangePossibilities` offers both to the holder under the
      *                                           same condition: once the exchange's time has come
      */
-    public function __construct(public array $today, public array $next, public array $toHandle, public Interlocutors $interlocutors)
+    public function __construct(public array $today, public array $next, public array $toHandle, public Interlocutors $interlocutors, public int $upcoming)
     {
     }
 }

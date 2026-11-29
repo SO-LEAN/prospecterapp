@@ -33,7 +33,8 @@ final readonly class ConsultMyDayHandler implements QueryHandler
         $plannedNext = $this->agendaRetriever->firstPlannedFrom($holder, $day->until, self::NEXT_EXCHANGES);
         $interlocutors = $this->agendaInterlocutors->of($holder, [...$plannedToday, ...$plannedNext]);
         $today = $interlocutors->known($plannedToday);
+        $upcoming = $this->agendaRetriever->countPlannedAfter($holder, $query->at);
 
-        $output->present(new MyDay($today, $interlocutors->known($plannedNext), HolderIntents::offering(ExchangeIntent::MarkExchangeDone, $today, $query->at), $interlocutors));
+        $output->present(new MyDay($today, $interlocutors->known($plannedNext), HolderIntents::offering(ExchangeIntent::MarkExchangeDone, $today, $query->at), $interlocutors, $upcoming));
     }
 }
