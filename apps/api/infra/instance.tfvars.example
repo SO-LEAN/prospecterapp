@@ -15,6 +15,10 @@ permissions_boundary = "arn:aws:iam::123456789012:policy/my-boundary"
 # public_booking_burst_limit = 20
 # the prefix of the domain of the sign-in page of the AIs, unique in the region; prospecter-<instance>-api when absent
 # cognito_domain_prefix = "prospecter-dev-api"
+# the SES identity the user pool sends its codes from, and the sender they name; Cognito's own sender when absent, which
+# sends a few tens of messages a day
+# cognito_email_source_arn = "arn:aws:ses:eu-west-3:123456789012:identity/example.com"
+# cognito_email_from       = "Prospecter <no-reply@example.com>"
 # the requests a second and at once the HTTP API lets through to each route of the facade signing the AIs in and to the
 # MCP server; 10 and 20 when absent
 # oauth_rate_limit  = 10
