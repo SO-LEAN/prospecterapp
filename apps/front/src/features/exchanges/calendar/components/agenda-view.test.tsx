@@ -63,4 +63,15 @@ describe('the agenda', () => {
     expect(sunday).toHaveClass('bg-day-weekend')
     expect(screen.getByText('non ouvré')).toHaveClass('text-day-holiday')
   })
+
+  it('writes today’s heading in the primary colour, and no other day’s', async () => {
+    await showTheAgenda([
+      aPlannedCall(new Date(2026, 10, 27, 11, 0), 'Ada Lovelace'),
+      aPlannedCall(new Date(2026, 10, 30, 9, 0), 'Alan Turing'),
+    ])
+
+    const [today, monday] = screen.getAllByRole('heading', { level: 2 })
+    expect(today).toHaveClass('text-primary')
+    expect(monday).not.toHaveClass('text-primary')
+  })
 })
