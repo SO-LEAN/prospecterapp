@@ -33,14 +33,28 @@ export function backgroundOf({ weekend, holiday }: DayContext): string {
   return weekend ? 'bg-day-weekend' : ''
 }
 
-/** A public holiday's flag and name, and its region when only Alsace-Moselle keeps it. */
+/**
+ * A public holiday's flag and name, then its region on a line of its own when only Alsace-Moselle keeps it. A narrow
+ * column wraps them, and the tooltip holds them whole.
+ */
 export function HolidayName({ holiday }: { holiday: Holiday }) {
   const { t } = useTranslation()
+  const names = namesOf(holiday, t)
 
   return (
-    <span aria-hidden className="flex min-w-0 items-center gap-1 text-[11px]">
-      <Flag className="size-3 shrink-0 text-day-holiday" />
-      <span className="truncate text-day-holiday">{namesOf(holiday, t).join(' · ')}</span>
+    <span
+      aria-hidden
+      title={names.join(' · ')}
+      className="flex min-w-0 max-w-full items-start gap-1 text-[11px] text-day-holiday leading-tight"
+    >
+      <Flag className="mt-px size-3 shrink-0" />
+      <span className="flex min-w-0 flex-col">
+        {names.map((name) => (
+          <span key={name} className="line-clamp-2">
+            {name}
+          </span>
+        ))}
+      </span>
     </span>
   )
 }

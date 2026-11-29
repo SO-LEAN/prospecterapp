@@ -629,7 +629,7 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
       name: 'mercredi 11 novembre 2026, férié, Armistice 1918',
     })
     expect(armistice).toHaveClass('bg-day-holiday-soft')
-    expect(within(armistice).getByText('Armistice 1918')).toHaveClass('text-day-holiday')
+    expect(within(armistice).getByTitle('Armistice 1918')).toHaveClass('text-day-holiday')
     expect(armistice.querySelector('svg.lucide-flag')).toBeInTheDocument()
   })
 
@@ -659,7 +659,10 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     const goodFriday = screen.getByRole('listitem', {
       name: 'vendredi 26 mars 2027, férié, Vendredi saint, Alsace-Moselle',
     })
-    expect(within(goodFriday).getByText('Vendredi saint · Alsace-Moselle')).toHaveClass('text-day-holiday')
+    const holiday = within(goodFriday).getByTitle('Vendredi saint · Alsace-Moselle')
+    expect(holiday).toHaveClass('text-day-holiday')
+    expect(within(holiday).getByText('Vendredi saint')).toBeInTheDocument()
+    expect(within(holiday).getByText('Alsace-Moselle')).toBeInTheDocument()
   })
 
   it('runs a sand band at the foot of each day of the school holidays, weekends included', async () => {
@@ -687,7 +690,9 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     })
     expect(saintStephen).toHaveClass('bg-day-holiday-soft')
     expect(saintStephen).not.toHaveClass('bg-day-weekend')
-    expect(within(saintStephen).getByText('Saint-Étienne · Alsace-Moselle')).toBeInTheDocument()
+    expect(within(saintStephen).getByTitle('Saint-Étienne · Alsace-Moselle')).toHaveTextContent(
+      'Saint-ÉtienneAlsace-Moselle',
+    )
   })
 
   it('marks a public holiday of the week in its column, its name in its header', async () => {
