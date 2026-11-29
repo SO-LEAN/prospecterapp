@@ -11,15 +11,15 @@ export type Destination = { link: LinkOptions; name: string }
 type Props = {
   label: string
   value: number
-  /** The line under the figure that details it, whole, on as many lines as it needs. */
+  /** The line that details the figure. It sits under the figure and wraps onto as many lines as it needs. */
   detail: string
   destination?: Destination
 }
 
 /**
- * A compact figure: its label above it, then the figure, then the line that details it. A figure that has a destination
- * is a link to what it counts, and looks like one: a hover, a focus ring and a chevron. A figure without one shows none
- * of them.
+ * Shows a figure compactly: its label sits above it, and the line that details it sits under it. A figure that has a
+ * destination is a link to what it counts, and looks like one: a hover, a focus ring and a chevron. A figure without one
+ * shows none of them.
  */
 export function StatCard({ label, value, detail, destination }: Props) {
   const { t } = useTranslation()

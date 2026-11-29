@@ -4,7 +4,7 @@ import { renderInARouter } from '@/test/render-in-a-router'
 import { StatCard } from './stat-card'
 
 describe('a figure’s card', () => {
-  it('shows its label, then its figure with the line that details it', async () => {
+  it('shows its label, then its figure, then the line that details it', async () => {
     await renderInARouter(
       <StatCard label="Organisations actives" value={66} detail="49 placées sur la carte" />,
     )
