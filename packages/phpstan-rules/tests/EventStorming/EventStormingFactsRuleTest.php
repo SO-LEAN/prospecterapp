@@ -30,6 +30,7 @@ use Prospecter\Core\Shop\Application\Cart\ConsultCart\CartView;
 use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCart;
 use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCartOutput;
 use Prospecter\Core\Shop\Application\Policy\AddAgainPolicy;
+use Prospecter\Core\Shop\Application\Policy\RefillPolicy;
 use Prospecter\Core\Shop\Domain\Event\CartAbandoned;
 use Prospecter\Core\Shop\Domain\Event\CartClosed;
 use Prospecter\Core\Shop\Domain\Event\CartEmptied;
@@ -83,7 +84,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAMethodCallsTheMethodOfTheTypeItCallsItOn(): void
     {
         self::assertContains(
-            ['caller' => self::ADD_ITEM.'Handler', 'callerMethod' => '__invoke', 'target' => self::CART, 'targetMethod' => 'add', 'conditional' => false, 'arm' => null, 'returns' => [], 'arguments' => []],
+            ['caller' => self::ADD_ITEM.'Handler', 'callerMethod' => '__invoke', 'target' => self::CART, 'targetMethod' => 'add', 'conditional' => false, 'arm' => null, 'returns' => [], 'arguments' => [], 'firstParameter' => [self::ADD_ITEM]],
             $this->shopFacts()['calls'],
         );
     }
@@ -91,7 +92,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testANamedConstructorCreatesItsOwnClass(): void
     {
         self::assertContains(
-            ['caller' => self::ADD_ITEM, 'callerMethod' => 'ofABook', 'target' => self::ADD_ITEM, 'targetMethod' => '__construct', 'conditional' => false, 'arm' => null, 'returns' => [self::ADD_ITEM], 'arguments' => []],
+            ['caller' => self::ADD_ITEM, 'callerMethod' => 'ofABook', 'target' => self::ADD_ITEM, 'targetMethod' => '__construct', 'conditional' => false, 'arm' => null, 'returns' => [self::ADD_ITEM], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -99,7 +100,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testACallTellsTheClassesItsResultIsOf(): void
     {
         self::assertContains(
-            ['caller' => CartKeeper::class, 'callerMethod' => 'keepANewCart', 'target' => self::CART, 'targetMethod' => 'open', 'conditional' => false, 'arm' => null, 'returns' => [self::CART], 'arguments' => []],
+            ['caller' => CartKeeper::class, 'callerMethod' => 'keepANewCart', 'target' => self::CART, 'targetMethod' => 'open', 'conditional' => false, 'arm' => null, 'returns' => [self::CART], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -107,15 +108,20 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testACallTellsTheClassesItsArgumentsAreOf(): void
     {
         self::assertContains(
-            ['caller' => CartKeeper::class, 'callerMethod' => 'keepANewCart', 'target' => CartRepository::class, 'targetMethod' => 'save', 'conditional' => false, 'arm' => null, 'returns' => [], 'arguments' => [self::CART]],
+            ['caller' => CartKeeper::class, 'callerMethod' => 'keepANewCart', 'target' => CartRepository::class, 'targetMethod' => 'save', 'conditional' => false, 'arm' => null, 'returns' => [], 'arguments' => [self::CART], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
+    }
+
+    public function testACallTellsTheClassesItsMethodsFirstParameterIsOfAsTheConditionsItRunsUnderNarrowThem(): void
+    {
+        self::assertSame([CartPaid::class], $this->callOf(RefillPolicy::class, '__invoke', self::ADD_ITEM)['firstParameter'] ?? null);
     }
 
     public function testAnObjectCreatedInABranchIsCreatedUnderACondition(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'empty', 'target' => CartEmptied::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartEmptied::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'empty', 'target' => CartEmptied::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartEmptied::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -123,7 +129,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedAfterAnEarlyReturnIsCreatedUnderACondition(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'close', 'target' => CartClosed::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartClosed::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'close', 'target' => CartClosed::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartClosed::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -131,7 +137,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedInAnArmOfAMatchTellsTheChoiceAndTheArm(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'settle', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::settle#0', 'index' => 0], 'returns' => [CartPaid::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'settle', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::settle#0', 'index' => 0], 'returns' => [CartPaid::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -139,7 +145,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedInTheElseOfAnIfTellsItsSecondArm(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'abandon', 'target' => CartAbandoned::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::abandon#0', 'index' => 1], 'returns' => [CartAbandoned::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'abandon', 'target' => CartAbandoned::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::abandon#0', 'index' => 1], 'returns' => [CartAbandoned::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -147,7 +153,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testACallInTheFirstBranchOfAnIfThatHasAnElseTellsItsFirstArm(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'abandon', 'target' => self::CART, 'targetMethod' => 'forget', 'conditional' => true, 'arm' => ['choice' => self::CART.'::abandon#0', 'index' => 0], 'returns' => [], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'abandon', 'target' => self::CART, 'targetMethod' => 'forget', 'conditional' => true, 'arm' => ['choice' => self::CART.'::abandon#0', 'index' => 0], 'returns' => [], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -155,7 +161,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedInAnArmUnderALoneConditionTellsNoArm(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'settleAll', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartPaid::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'settleAll', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartPaid::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -163,7 +169,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedInAnArmOfAChoiceInAnArmOfAnotherTellsNoArm(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'decide', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartPaid::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'decide', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartPaid::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -171,7 +177,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedInATernarysElseTellsTheSecondArmOfItsMethodsSecondChoice(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'settleLater', 'target' => CartAbandoned::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::settleLater#1', 'index' => 1], 'returns' => [CartAbandoned::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'settleLater', 'target' => CartAbandoned::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::settleLater#1', 'index' => 1], 'returns' => [CartAbandoned::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -179,7 +185,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedOnTheRightOfAShortTernaryIsCreatedUnderALoneCondition(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'emptyUnless', 'target' => CartEmptied::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartEmptied::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'emptyUnless', 'target' => CartEmptied::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => null, 'returns' => [CartEmptied::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -187,7 +193,7 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAnObjectCreatedInAnElseifTellsItsArm(): void
     {
         self::assertContains(
-            ['caller' => self::CART, 'callerMethod' => 'settleBy', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::settleBy#0', 'index' => 1], 'returns' => [CartPaid::class], 'arguments' => []],
+            ['caller' => self::CART, 'callerMethod' => 'settleBy', 'target' => CartPaid::class, 'targetMethod' => '__construct', 'conditional' => true, 'arm' => ['choice' => self::CART.'::settleBy#0', 'index' => 1], 'returns' => [CartPaid::class], 'arguments' => [], 'firstParameter' => []],
             $this->shopFacts()['calls'],
         );
     }
@@ -272,6 +278,16 @@ final class EventStormingFactsRuleTest extends RuleTestCase
         $policy = $this->classFactsOf(AddAgainPolicy::class);
 
         self::assertSame([[self::ADD_ITEM], true], [$policy['returns'] ?? null, $policy['mayReturnNothing'] ?? null]);
+    }
+
+    /**
+     * @return array<mixed>|null the first call of the caller's method to the target
+     */
+    private function callOf(string $caller, string $method, string $target): ?array
+    {
+        $call = array_find($this->shopFacts()['calls'], static fn (mixed $call): bool => \is_array($call) && $caller === $call['caller'] && $method === $call['callerMethod'] && $target === $call['target']);
+
+        return \is_array($call) ? $call : null;
     }
 
     /**
