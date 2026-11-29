@@ -47,7 +47,12 @@ mutation-event-storming: ## Mutate the lines the branch adds in the event stormi
 	@ranges=$$($(call SHARD_RANGES,$(MUTATED_GENERATOR))); \
 	if [ -n "$$ranges" ]; then $(STRYKER) stryker.event-storming.json --mutate "$$ranges"; else $(call NO_ADDED_LINE,event-storming); fi
 
-mutation-spa-shards: ## Print how many shards the CI mutates the SPA in, from the lines the branch adds since BASE (origin/dev)
+# a line of the SPA costs the mutation far more than a line of the core: its mutants run the tests that render the SPA,
+# and a line of its shell is crossed by every one of them. The sidebar's 233 lines took 23 min in one job, of which
+# 5 min 30 s for the first run of the tests. So the SPA takes a shard per 50 added lines, at most 6
+mutation-spa-shards: MUTATION_LINES_PER_SHARD = 50
+mutation-spa-shards: MUTATION_MAX_SHARDS = 6
+mutation-spa-shards: ## Print how many shards the CI mutates the SPA in, from the lines the branch adds since BASE (origin/dev): one per 50 lines, at most 6
 	@$(call SHARDS_OF,$(call ADDED_LINES,$(MUTATED_CODE)))
 
 mutation-event-storming-shards: ## Print how many shards the CI mutates the event storming's generator in, from the lines the branch adds since BASE (origin/dev)
