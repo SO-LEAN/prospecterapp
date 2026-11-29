@@ -116,6 +116,7 @@ export function ExchangesSection({ contactId, contactName, mayCatchUpGmail = fal
           <NoteExchangeDialog name={contactName}>
             {(close, planTheFollowUp) => (
               <NoteThenFollowUp
+                name={contactName}
                 onPlanning={planTheFollowUp}
                 close={close}
                 note={async (body, _itself, files) => {

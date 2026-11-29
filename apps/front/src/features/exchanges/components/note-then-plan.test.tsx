@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
+import { chooseInTheSentence } from '@/test/sentence'
 import {
   type OrganizationTimeline,
   organizationTimelineQuery,
@@ -126,8 +127,8 @@ async function renderTheOrganizationCard() {
 /** Logs the meeting, then chooses to plan what follows. */
 async function noteThenChooseToPlan(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Noter un échange' }))
-  await user.click(screen.getByLabelText('Rendez-vous'))
-  await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+  await chooseInTheSentence(user, 'Canal', 'Rendez-vous')
+  await user.click(screen.getByRole('button', { name: /^Enregistrer/ }))
   await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
 }
 
