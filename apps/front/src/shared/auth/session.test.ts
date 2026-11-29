@@ -289,4 +289,12 @@ describe('session', () => {
       message: 'Incorrect username or password.',
     })
   })
+
+  it('configures the user pool before changing the password', async () => {
+    const session = await theSession()
+
+    await session.changePassword('the current password', 'a new password')
+
+    expect(Amplify.configure).toHaveBeenCalledBefore(vi.mocked(updatePassword))
+  })
 })
