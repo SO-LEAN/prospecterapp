@@ -111,7 +111,7 @@ function Search({ onAttach }: { onAttach: (organizationId: string) => void }) {
         onChange={(event) => setQ(event.target.value)}
       />
       <ul className="space-y-1">
-        {(q.trim() === '' ? [] : offeringToAttach).map((organization) => (
+        {offeringToAttach.map((organization) => (
           <li key={organization.id}>
             <Button
               variant="ghost"
