@@ -719,4 +719,14 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
       'bg-day-vacation-soft',
     )
   })
+
+  it('moves the line of now on as time goes by', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    vi.setSystemTime(NOW)
+    await showTheCalendar('day', TODAY)
+
+    act(() => vi.advanceTimersByTime(30 * 60_000))
+
+    expect(screen.getByLabelText('Maintenant')).toHaveStyle({ '--now': '10.5' })
+  })
 })
