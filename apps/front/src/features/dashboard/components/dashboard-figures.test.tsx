@@ -15,19 +15,48 @@ const myStats: DashboardStats = {
   exchangesThisMonth: 9,
 }
 
+/** The figure under a label, and the line that details it, as the screen writes them. */
 function figureOf(label: string) {
-  return screen.getByText(label).previousElementSibling?.textContent
+  const [figure, detail] = screen.getByText(label).nextElementSibling?.children ?? []
+  return [figure?.textContent, detail?.textContent]
 }
 
 describe('the figures of the dashboard', () => {
-  it('shows each figure of my organization under its label', async () => {
+  it('shows each figure of my organization under its label, with the line that details it', async () => {
     await renderInARouter(<DashboardFigures stats={myStats} />)
 
-    expect(figureOf('Organisations actives')).toBe(`1${NARROW_NO_BREAK_SPACE}200`)
-    expect(figureOf('Organisations géolocalisées')).toBe('340')
-    expect(figureOf('Contacts')).toBe('56')
-    expect(figureOf('Échanges notés')).toBe('78')
-    expect(figureOf('Échanges ce mois-ci')).toBe('9')
+    expect(figureOf('Organisations actives')).toEqual([
+      `1${NARROW_NO_BREAK_SPACE}200`,
+      '340 placées sur la carte',
+    ])
+    expect(figureOf('Contacts')).toEqual(['56', 'personnes suivies'])
+    expect(figureOf('Échanges tenus')).toEqual(['78', 'faits ou manqués'])
+    expect(figureOf('Échanges ce mois-ci')).toEqual(['9', 'Novembre 2026'])
+  })
+
+  it('says that none of the active organizations is on the map yet', async () => {
+    await renderInARouter(<DashboardFigures stats={{ ...myStats, locatedOrganizations: 0 }} />)
+
+    expect(figureOf('Organisations actives')).toEqual([
+      `1${NARROW_NO_BREAK_SPACE}200`,
+      'aucune placée sur la carte',
+    ])
+  })
+
+  it('shows the located organizations only in the line that details the active ones', async () => {
+    await renderInARouter(<DashboardFigures stats={myStats} />)
+
+    expect(screen.queryByText('Organisations géolocalisées')).not.toBeInTheDocument()
+  })
+
+  it('shows the figure it is given after its own', async () => {
+    await renderInARouter(
+      <DashboardFigures stats={myStats}>
+        <p>Rendez-vous à venir</p>
+      </DashboardFigures>,
+    )
+
+    expect(screen.getByText('Rendez-vous à venir')).toBeInTheDocument()
   })
 
   it('leads from the active organizations to their list, its name saying so', async () => {
@@ -38,16 +67,6 @@ describe('the figures of the dashboard', () => {
         name: `1${NARROW_NO_BREAK_SPACE}200 Organisations actives${NO_BREAK_SPACE}: voir la liste des organisations`,
       }),
     ).toHaveAttribute('href', '/organizations')
-  })
-
-  it('leads from the located organizations to their map', async () => {
-    await renderInARouter(<DashboardFigures stats={myStats} />)
-
-    expect(
-      screen.getByRole('link', {
-        name: `340 Organisations géolocalisées${NO_BREAK_SPACE}: voir la carte des organisations`,
-      }),
-    ).toHaveAttribute('href', '/organizations?view=map')
   })
 
   it('leads from the contacts to their list', async () => {
@@ -68,10 +87,10 @@ describe('the figures of the dashboard', () => {
     ).toHaveAttribute('href', '/calendar?view=month')
   })
 
-  it('keeps the logged exchanges a plain figure, since no list holds them', async () => {
+  it('keeps the held exchanges a plain figure, since no list holds them', async () => {
     await renderInARouter(<DashboardFigures stats={myStats} />)
 
-    expect(screen.getByText('Échanges notés').closest('a')).toBeNull()
-    expect(screen.getAllByRole('link')).toHaveLength(4)
+    expect(screen.getByText('Échanges tenus').closest('a')).toBeNull()
+    expect(screen.getAllByRole('link')).toHaveLength(3)
   })
 })
