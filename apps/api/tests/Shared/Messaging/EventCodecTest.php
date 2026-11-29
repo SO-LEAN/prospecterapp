@@ -262,7 +262,7 @@ class EventCodecTest extends TestCase
     }
 
     /**
-     * Every class of `<Context>/Contract/Event` and `<Context>/Domain/Event` of the core that is still written.
+     * Every event class that the core still writes, from each context's `Contract/Event` and `Domain/Event`.
      *
      * @return iterable<string, array{class-string}>
      */

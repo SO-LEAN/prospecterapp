@@ -10,7 +10,7 @@ use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
-/** A member added to a frozen campaign the contacts that carry some tags. */
+/** A member added the contacts that carry some tags to a frozen campaign. */
 final readonly class RecipientsAddedByTags extends DomainEvent
 {
     /**
