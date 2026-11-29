@@ -27,7 +27,7 @@ type Props = { contacts: ContactInList[]; preview?: Preview }
 
 const CELL = 'md:px-3 md:py-2 md:align-middle'
 
-/** On a phone, the organizations and the tags go under the contact, past their avatar, once there are some. */
+/** On a phone, the organizations and the tags go under the contact, in line with its name, when there are any. */
 const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:hidden md:w-auto'
 
 const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
@@ -137,7 +137,7 @@ function ContactRow({ contact, previewing }: RowProps) {
               <Link
                 to="/contacts/$contactId"
                 params={{ contactId: contact.id }}
-                className="truncate font-medium text-primary hover:underline"
+                className="font-medium text-primary hover:underline md:truncate"
               >
                 {name}
               </Link>
@@ -179,7 +179,7 @@ function ContactRow({ contact, previewing }: RowProps) {
       <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <ContactTags name={name} tags={contact.tags} organizations={contact.organizations} />
       </td>
-      <td className={cn(CELL, 'shrink-0')}>
+      <td className={CELL}>
         {contact.masked ? (
           <Badge variant="outline">{t('contacts.masked')}</Badge>
         ) : (
