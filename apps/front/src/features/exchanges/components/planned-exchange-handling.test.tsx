@@ -107,9 +107,12 @@ async function renderTheDetail(exchange: ExchangeDetail) {
  */
 type Sent = [method: string, path: string, body: Record<string, unknown> | null]
 
-/** A gesture changes something: the reads around it, its push into Google or my planned exchanges, are left out. */
+/**
+ * A gesture changes something: the reads around it, its push into Google or my planned exchanges, are left out. So is
+ * a file the browser sends to the storage, which is not the API.
+ */
 const isAGesture = ([request]: Parameters<typeof globalThis.fetch>) =>
-  !(request instanceof Request && request.method === 'GET')
+  request instanceof Request && request.method !== 'GET'
 
 async function requestsToTheApi(): Promise<Sent[]> {
   return Promise.all(
@@ -462,6 +465,52 @@ describe('handling a planned exchange', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await expect.poll(joinedToTheExchange).toEqual({ upload: 'an-upload', name: 'devis.pdf' })
+  })
+
+  it('joins the files chosen with its report, then plans what follows with the contact it was with', async () => {
+    const planned = aPlannedExchange({
+      occurredAt: ITS_TIME_HAS_COME,
+      _links: { self, ...handling, attachFile, interlocutor },
+    })
+    const done = aPlannedExchange({ status: 'done', _links: { self, attachFile } })
+    theApi.mockImplementation(async (input) => {
+      if (!(input instanceof Request)) {
+        return new Response(null, { status: 204 })
+      }
+      const path = new URL(input.url).pathname
+      if (path === '/api/uploads') {
+        return Response.json({
+          upload: 'an-upload',
+          url: 'https://storage.test/upload',
+          fields: {},
+          heaviest: 10_000_000,
+        })
+      }
+      if (input.method === 'GET' && path.endsWith('/upcoming-exchanges')) {
+        return Response.json(theUpcomingExchangesAt(path, true))
+      }
+      if (path.endsWith('/upcoming-exchanges')) {
+        return Response.json({ items: [], _links: { self } }, { status: 201 })
+      }
+      return Response.json(done)
+    })
+    const user = await renderTheDetail(planned)
+
+    await user.click(screen.getByRole('button', { name: 'Fait' }))
+    await user.upload(
+      screen.getByLabelText('choisissez-les'),
+      new File(['devis'], 'devis.pdf', { type: 'application/pdf' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await expect.poll(joinedToTheExchange).toEqual({ upload: 'an-upload', name: 'devis.pdf' })
+    await expect.poll(planningSent).toMatchObject({
+      path: `/api/contacts/${ADA}/upcoming-exchanges`,
+      body: { channel: 'videoCall' },
+    })
   })
 
   it('offers no files in the report of an exchange that offers to attach none', async () => {
