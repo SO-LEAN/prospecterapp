@@ -9,7 +9,6 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignEnded;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
-use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignResumed;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRevised;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
@@ -22,6 +21,7 @@ use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientProcessed;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientRemoved;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientReopened;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientsAddedByTags;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotFrozen;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignWithoutRecipient;
@@ -280,7 +280,9 @@ final class Campaign implements ReleasesEvents
     public function addRecipientsCarrying(array $typed, array $contacts, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(CampaignIntent::AddRecipients);
-        $this->changeRecipients($this->recipients->with(self::found($this->targeting->searching($typed), $contacts)), new CampaignRecipientsChanged($this->accountId, $by, $this->id, $at));
+        $searching = $this->targeting->searching($typed);
+        $added = array_values(array_filter(self::found($searching, $contacts), fn (ContactId $contact): bool => !$this->recipients->includes($contact)));
+        $this->changeRecipients($this->recipients->with($added), new RecipientsAddedByTags($this->accountId, $by, $this->id, array_map(strval(...), $searching->chosen->tags), $added, $at));
     }
 
     /**
