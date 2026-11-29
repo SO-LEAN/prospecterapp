@@ -209,6 +209,21 @@ describe('ExchangeLine', () => {
     expect(screen.queryByText(/Annulé par/)).not.toBeInTheDocument()
   })
 
+  it('hatches a missed exchange in red, with a red rule', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call', status: 'missed' })} />)
+
+    expect(screen.getByText('Appel, Manqué').closest('.missed-hatching')).toHaveClass(
+      'border-l-2',
+      'border-destructive',
+    )
+  })
+
+  it('hatches no exchange that was not missed', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call' })} />)
+
+    expect(screen.getByText('Appel, Émis').closest('.missed-hatching')).toBeNull()
+  })
+
   it('says the campaign of the exchange was erased', async () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: null } })} />)
 
