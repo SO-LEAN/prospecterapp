@@ -1,0 +1,38 @@
+import { daysAfter, monthsAfter, nextWeekday } from './days-after'
+import type { HolidayCalendar } from './public-holidays'
+import { isWorkingDay, workingDayAfter } from './sales-calendar'
+
+/** The shortcuts of the sales date picker, in the order it offers them. */
+export const DATE_SHORTCUTS = ['tomorrow', 'monday', 'inAWeek', 'inAMonth', 'inThreeWorkingDays'] as const
+
+export type DateShortcut = (typeof DATE_SHORTCUTS)[number]
+
+/** The day a shortcut reaches, and the working day it proposes: the same one, or the first working day after it. */
+export type ResolvedShortcut = { reached: Date; proposed: Date }
+
+const MONDAY = 1
+const WEEK = 7
+const WORKING_DAYS = 3
+
+const REACHED: Record<DateShortcut, (today: Date, calendar: HolidayCalendar) => Date> = {
+  tomorrow: (today) => daysAfter(today, 1),
+  monday: (today) => nextWeekday(today, MONDAY),
+  inAWeek: (today) => daysAfter(today, WEEK),
+  inAMonth: (today) => monthsAfter(today, 1),
+  inThreeWorkingDays: (today, calendar) =>
+    Array.from({ length: WORKING_DAYS }).reduce<Date>((day) => workingDayAfter(day, calendar, 1), today),
+}
+
+/** Where a shortcut leads from now, under the account's public holidays. */
+export function resolvedShortcut(
+  shortcut: DateShortcut,
+  now: Date,
+  calendar: HolidayCalendar,
+): ResolvedShortcut {
+  const reached = REACHED[shortcut](daysAfter(now, 0), calendar)
+
+  return {
+    reached,
+    proposed: isWorkingDay(reached, calendar) ? reached : workingDayAfter(reached, calendar, 1),
+  }
+}
