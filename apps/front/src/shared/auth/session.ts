@@ -26,7 +26,7 @@ export interface Session {
   requestPasswordReset(email: string): Promise<void>
   /** Sets a new password with the code the member received, then signs them in with it. */
   resetPassword(email: string, code: string, newPassword: string): Promise<void>
-  /** Changes the password of the member signed in, once the user pool checked the current one. */
+  /** Changes the signed-in member's password once the user pool has checked the current one. */
   changePassword(currentPassword: string, newPassword: string): Promise<void>
   /** Signs out of the app alone. It revokes the app's refresh token, and the member's AIs stay signed in. */
   signOut(): Promise<void>
