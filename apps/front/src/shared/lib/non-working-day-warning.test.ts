@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import { warningOn } from './non-working-day-warning'
+
+const day = (written: string) => new Date(`${written}T00:00`)
+
+describe('warningOn', () => {
+  it('warns of a public holiday, and proposes the working days around it', () => {
+    expect(warningOn(day('2026-12-25'), 'alsaceMoselle')).toEqual({
+      reason: { about: 'publicHoliday', holiday: 'christmas', regional: false },
+      before: day('2026-12-24'),
+      after: day('2026-12-28'),
+    })
+  })
+
+  it('says that a public holiday kept only in Alsace-Moselle is a regional one', () => {
+    expect(warningOn(day('2027-03-26'), 'alsaceMoselle')).toEqual({
+      reason: { about: 'publicHoliday', holiday: 'goodFriday', regional: true },
+      before: day('2027-03-25'),
+      after: day('2027-03-30'),
+    })
+  })
+
+  it('warns of a weekend day, and proposes the Friday before and the Monday after', () => {
+    expect(warningOn(day('2026-11-29'), 'national')).toEqual({
+      reason: { about: 'weekend' },
+      before: day('2026-11-27'),
+      after: day('2026-11-30'),
+    })
+  })
+
+  it('names the public holiday a weekend day is', () => {
+    expect(warningOn(day('2026-08-15'), 'national')).toEqual({
+      reason: { about: 'publicHoliday', holiday: 'assumption', regional: false },
+      before: day('2026-08-14'),
+      after: day('2026-08-17'),
+    })
+  })
+
+  it('warns of the school holidays, and proposes the last working day before them and the first one after', () => {
+    expect(warningOn(day('2026-12-21'), 'alsaceMoselle')).toEqual({
+      reason: { about: 'schoolHolidays', holidays: 'christmas' },
+      before: day('2026-12-18'),
+      after: day('2027-01-04'),
+    })
+  })
+
+  it.each([
+    ['a working day', '2026-11-26'],
+    ['a likely bridge, which stays a working day', '2026-07-13'],
+  ])('leaves %s without a warning', (_what, written) => {
+    expect(warningOn(day(written), 'national')).toBeNull()
+  })
+})
