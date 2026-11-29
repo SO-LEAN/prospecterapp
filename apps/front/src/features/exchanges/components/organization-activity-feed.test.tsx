@@ -52,12 +52,17 @@ const upcomingLink = { href: `/api/organizations/${ACME}/upcoming-exchanges`, me
 const itself = { kind: 'organization', id: ACME, name: 'ACME', presence: null } as const
 
 /** What the feed shows besides the past: what is to come, and the to-dos the page passes in. */
-type Besides = { upcoming?: OrganizationTimeline['items']; toDos?: ReactNode }
+type Besides = {
+  upcoming?: OrganizationTimeline['items']
+  /** The link to the next slice of what is to come, when there is one. */
+  upcomingNext?: string
+  toDos?: ReactNode
+}
 
 function renderTheSection(
   timeline: OrganizationTimeline,
   toMakeConform?: OrganizationTimeline,
-  { upcoming = [], toDos }: Besides = {},
+  { upcoming = [], upcomingNext, toDos }: Besides = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -71,7 +76,10 @@ function renderTheSection(
       {
         items: upcoming,
         toRedact: 0,
-        _links: { self: upcomingLink },
+        _links: {
+          self: upcomingLink,
+          ...(upcomingNext && { next: { href: upcomingNext, method: 'GET' } }),
+        },
       },
     ],
     pageParams: [undefined],
@@ -168,6 +176,33 @@ describe('OrganizationActivityFeed', () => {
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
     expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
+  })
+
+  it('loads the next exchanges to come only when « Voir plus » is pressed in « À venir »', async () => {
+    const later = anExchange({
+      id: '0190a1c0-0000-7000-8000-000000000031',
+      channel: 'videoCall',
+      status: 'planned',
+    })
+    theApi.mockResolvedValue(
+      Response.json({
+        items: [{ exchange: later, interlocutor: itself }],
+        toRedact: 0,
+        _links: { self: upcomingLink },
+      }),
+    )
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } }, undefined, {
+      upcoming: [{ exchange: anExchange({ status: 'planned' }), interlocutor: itself }],
+      upcomingNext: `/api/organizations/${ACME}/upcoming-exchanges?after=the-cursor`,
+    })
+    const toCome = screen.getByRole('region', { name: 'À venir' })
+
+    await userEvent.click(within(toCome).getByRole('button', { name: 'Voir plus' }))
+
+    expect(await within(toCome).findByText('Visio, À venir')).toBeInTheDocument()
+    const request = theApi.mock.calls[0]?.[0] as Request
+    expect(new URL(request.url).pathname).toBe(`/api/organizations/${ACME}/upcoming-exchanges`)
+    expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
   })
 
   it('leaves out what is to come and what is to do while it shows only the exchanges to make conform', async () => {
