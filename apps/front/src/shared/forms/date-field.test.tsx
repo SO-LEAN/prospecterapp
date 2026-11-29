@@ -378,6 +378,15 @@ describe('DateField typed as it is said', () => {
     expect(screen.getByLabelText('Date').textContent).toBe('jeu. 26 nov.')
   })
 
+  it('reads nothing while nothing is typed', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), '  ')
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription('')
+  })
+
   it('says it does not understand « bientôt », and chooses nothing on Enter', async () => {
     const user = renderTheMoment('2026-11-25', '16:00')
 
