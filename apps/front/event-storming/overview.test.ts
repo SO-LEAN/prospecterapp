@@ -53,7 +53,7 @@ function sticky(
 }
 
 function link(from: string, to: string): Link {
-  return { from, to, via: null, certain: true, when: null, arm: null }
+  return { from, to, via: null, certain: true, when: null, arm: null, heard: [] }
 }
 
 /** Alpha's wall, which holds each kind of post-it the overview must leave out beside those it lists. */

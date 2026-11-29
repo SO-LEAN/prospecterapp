@@ -15,6 +15,9 @@ const APPOINTMENT_REMOVED_WITHOUT_EVENT = removedWithoutItsIntention(
   'forget',
 )
 
+/** Reporting's policy, which picks the command it sends by the type of the event it hears. */
+const RECORD_FACTS = 'Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy'
+
 /** Built again in each test, so that the mutation knows which tests run each line of the generator. */
 let wall: Wall
 
@@ -219,6 +222,7 @@ describe('the story of a post-it', () => {
           certain: true,
           when: null,
           arm: null,
+          heard: [],
         },
       ],
     })
@@ -281,16 +285,29 @@ describe('the story of a post-it', () => {
     )
   })
 
-  it('names what a command that a policy sends among others reacts to', () => {
-    const campaigns = wallOf(
-      JSON.parse(readFileSync('public/docs/event-storming/campaigns/model.json', 'utf8')) as Model,
+  it('names only the event that leads to a command that a policy sends among others', () => {
+    expect(toldOf('reporting', 'Record contact facts')).toBe(
+      'Whenever Contact facts changed (Personal data), Record facts sends Record contact facts.',
     )
-    const record = campaigns.notes.find(
-      (note) => note.kind === 'command' && note.label === 'Record contact facts',
+  })
+
+  it('names only the event that leads to a command that a policy may send among others', () => {
+    expect(toldOf('campaigns', 'Record contact facts')).toBe(
+      'Whenever Contact facts changed (Personal data), Record facts may send (only in some states) Record contact facts.',
+    )
+  })
+
+  it('names every event a policy hears when each of them leads to the command it sends among others', () => {
+    const reporting = modelIn('reporting')
+    const heard = reporting.links
+      .filter((link) => link.to === `policy:${RECORD_FACTS}`)
+      .map((link) => link.from)
+    const links = reporting.links.map((link) =>
+      link.from === `policy:${RECORD_FACTS}` ? { ...link, heard } : link,
     )
 
-    expect(record === undefined ? '' : cardIn(sentenceAbout(campaigns, record.step)).textContent).toBe(
-      'Whenever Contact facts changed (Personal data) or Organization facts changed (Prospecting), Record facts may send (only in some states) Record contact facts.',
+    expect(toldIn({ ...reporting, links }, 'Record contact facts')).toBe(
+      'Whenever Contact facts changed (Personal data) or Exchange facts changed (Prospecting) or Organization facts changed (Prospecting), Record facts sends Record contact facts.',
     )
   })
 

@@ -180,10 +180,14 @@ function reactionSentence(wall: Wall, step: Step, policy: Note): string {
   return `Whenever ${heardBy(wall, step, policy)}, ${chipOf(wall, policy)} ${does}.`
 }
 
-/** The events a policy hears, each with the context or the lane it comes from when it is not its step's. */
-function heardBy(wall: Wall, step: Step, policy: Note): string {
+/**
+ * The events a policy hears, each with the context or the lane it comes from when it is not its step's. Told for the
+ * command it sends, only the events that lead to that command.
+ */
+function heardBy(wall: Wall, step: Step, policy: Note, sent?: Edge): string {
   const hears = wall.edges
     .filter((edge) => edge.to === policy && edge.drawn)
+    .filter((edge) => sent === undefined || sent.heard.includes(edge.from.sticky?.id ?? ''))
     .map(
       (edge) =>
         chipOf(wall, edge.from) +
@@ -209,7 +213,7 @@ function causeOf(wall: Wall, step: Step, main: Note): string {
     (edge) => edge.to === main && edge.from.kind === 'policy' && edge.from.step !== step,
   )
   if (sent === undefined) return 'Then '
-  return `Whenever ${heardBy(wall, sent.from.step, sent.from)}, ${chipOf(wall, sent.from)} ${sendingOf(sent)} `
+  return `Whenever ${heardBy(wall, sent.from.step, sent.from, sent)}, ${chipOf(wall, sent.from)} ${sendingOf(sent)} `
 }
 
 function sentenceOfTheUseCase(

@@ -51,6 +51,8 @@ export interface Link {
   when: string | null
   /** The arm of an exclusive choice that records an event: another arm of its choice never comes with it. */
   arm: Arm | null
+  /** On a link from a policy to the command it sends, the events it hears that lead to that command. */
+  heard: string[]
 }
 
 export interface Arm {

@@ -112,7 +112,7 @@ describe('the lettering of a post-it', () => {
       ...BOOKING,
       links: [
         ...BOOKING.links,
-        { from: opened, to: forget, via: null, certain: true, when: null, arm: null },
+        { from: opened, to: forget, via: null, certain: true, when: null, arm: null, heard: [] },
       ],
     })
 

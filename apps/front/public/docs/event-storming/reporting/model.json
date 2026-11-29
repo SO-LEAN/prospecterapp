@@ -299,7 +299,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -307,7 +308,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -315,7 +317,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RebuildFigures\\RebuildFigures",
@@ -323,7 +326,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RebuildFigures\\RebuildFigures",
@@ -331,7 +335,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RebuildFigures\\RebuildFigures",
@@ -339,7 +344,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RebuildFigures\\RebuildFigures",
@@ -347,7 +353,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RecordContactFacts\\RecordContactFacts",
@@ -355,7 +362,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RecordExchangeFacts\\RecordExchangeFacts",
@@ -363,7 +371,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Reporting\\Application\\RecordOrganizationFacts\\RecordOrganizationFacts",
@@ -371,7 +380,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactFactsChanged",
@@ -379,7 +389,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged",
@@ -387,7 +398,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged",
@@ -395,7 +407,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "policy:Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
@@ -403,7 +416,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\PersonalData\\Contract\\Event\\ContactFactsChanged"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
@@ -411,7 +427,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\ExchangeFactsChanged"
+            ]
         },
         {
             "from": "policy:Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
@@ -419,7 +438,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Prospecting\\Contract\\Event\\OrganizationFactsChanged"
+            ]
         },
         {
             "from": "readModel:Prospecter\\Core\\Reporting\\Application\\ConsultFigures\\ConsultFigures",
@@ -427,7 +449,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         }
     ]
 }

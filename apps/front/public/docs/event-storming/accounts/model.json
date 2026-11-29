@@ -544,7 +544,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -552,7 +553,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
@@ -560,7 +562,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -568,7 +571,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -576,7 +580,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -584,7 +589,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -592,7 +598,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -600,7 +607,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:ROLE_USER",
@@ -608,7 +616,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -616,7 +625,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -624,7 +634,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -632,7 +643,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:mcp",
@@ -640,7 +652,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -648,7 +661,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -656,7 +670,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "actor:operator",
@@ -664,7 +679,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
@@ -672,7 +688,8 @@
             "via": "openBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
@@ -680,7 +697,8 @@
             "via": "reviseLegalIdentity",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
@@ -688,7 +706,8 @@
             "via": "changeLogo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Account",
@@ -696,7 +715,8 @@
             "via": "relocateTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
@@ -704,7 +724,8 @@
             "via": "registerBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
@@ -712,7 +733,8 @@
             "via": "registerTheFounder",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "aggregate:Prospecter\\Core\\Accounts\\Domain\\Model\\Member",
@@ -720,7 +742,8 @@
             "via": "changeReminders",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Account\\ChangeMyOrganizationLogo\\ChangeMyOrganizationLogo",
@@ -728,7 +751,8 @@
             "via": "changeLogo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Account\\OpenAccount\\OpenAccount",
@@ -736,7 +760,8 @@
             "via": "openBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Account\\RelocateMyOrganization\\RelocateMyOrganization",
@@ -744,7 +769,8 @@
             "via": "relocateTo",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Account\\ReviseMyOrganizationIdentity\\ReviseMyOrganizationIdentity",
@@ -752,7 +778,8 @@
             "via": "reviseLegalIdentity",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Member\\RegisterAMember\\RegisterAMember",
@@ -760,7 +787,8 @@
             "via": "registerBy",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Member\\RegisterTheFounder\\RegisterTheFounder",
@@ -768,7 +796,8 @@
             "via": "registerTheFounder",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "command:Prospecter\\Core\\Accounts\\Application\\Reminders\\ChangeMyReminders\\ChangeMyReminders",
@@ -776,7 +805,8 @@
             "via": "changeReminders",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
@@ -784,7 +814,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened",
@@ -792,7 +823,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "event:Prospecter\\Core\\Accounts\\Contract\\Event\\MemberRegistered",
@@ -800,7 +832,8 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "policy:Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
@@ -808,7 +841,10 @@
             "via": null,
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": [
+                "event:Prospecter\\Core\\Accounts\\Contract\\Event\\AccountOpened"
+            ]
         },
         {
             "from": "readModel:Prospecter\\Core\\Accounts\\Application\\Account\\ConsultMyAccount\\ConsultMyAccount",
@@ -816,7 +852,8 @@
             "via": "changeMyOrganizationLogo",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Accounts\\Application\\Account\\ConsultMyAccount\\ConsultMyAccount",
@@ -824,7 +861,8 @@
             "via": "relocateMyOrganization",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Accounts\\Application\\Account\\ConsultMyAccount\\ConsultMyAccount",
@@ -832,7 +870,8 @@
             "via": "reviseMyOrganizationIdentity",
             "certain": false,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         },
         {
             "from": "readModel:Prospecter\\Core\\Accounts\\Application\\Reminders\\ConsultMyReminders\\ConsultMyReminders",
@@ -840,7 +879,8 @@
             "via": "changeMyReminders",
             "certain": true,
             "when": null,
-            "arm": null
+            "arm": null,
+            "heard": []
         }
     ]
 }
