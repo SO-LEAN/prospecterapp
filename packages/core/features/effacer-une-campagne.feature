@@ -17,6 +17,7 @@ Fonctionnalité: Effacer une campagne
   Scénario: L'exploitation efface une campagne, même démarrée
     Quand l'exploitation efface la campagne "Relance Q4"
     Alors je n'ai plus de campagne
+    Et Campaigns publie « CampaignErased », avec le compte "SOLEAN IT" et la campagne "Relance Q4", le 16/11/2026 à 17h00
 
   Scénario: La campagne est cherchée dans son compte
     Soit l'organisation "Globex" qui utilise Prospecter
@@ -28,4 +29,4 @@ Fonctionnalité: Effacer une campagne
     Soit l'exploitation a effacé la campagne "Relance Q4"
     Quand l'exploitation efface la campagne "Relance Q4"
     Alors le refus dit que la campagne "Relance Q4" est inconnue
-    Et l'événement « CampaignErased » n'est publié qu'une fois
+    Et Campaigns n'a publié « CampaignErased » qu'une fois

@@ -6,6 +6,7 @@ namespace App\Shared\Messaging;
 
 use Prospecter\Core\Accounts\Contract\Event as Accounts;
 use Prospecter\Core\Booking\Contract\Event as Booking;
+use Prospecter\Core\Campaigns\Contract\Event as Campaigns;
 use Prospecter\Core\Connectors\Contract\Event as Connectors;
 use Prospecter\Core\PersonalData\Contract\Event as PersonalData;
 use Prospecter\Core\Prospecting\Contract\Event as Prospecting;
@@ -22,6 +23,9 @@ final readonly class IntegrationEventTypes extends EventTypes
         ],
         'prospecter.booking' => [
             'SlotBooked.v1' => Booking\SlotBooked::class,
+        ],
+        'prospecter.campaigns' => [
+            'CampaignErased.v1' => Campaigns\CampaignErased::class,
         ],
         'prospecter.connectors' => [
             'VideoCallLinkCreated.v1' => Connectors\VideoCallLinkCreated::class,
