@@ -74,4 +74,22 @@ describe('the observations on an organization', () => {
     expect(new URL(sent?.url ?? 'http://none').searchParams.get('revision')).toBe('7')
     expect(await sent?.json()).toEqual({ observations: 'Rappeler lundi' })
   })
+
+  it('invite the member to write the first one, and the invitation opens them', async () => {
+    const user = renderTheSection(anOrganization())
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une observation' }))
+
+    expect(screen.getByLabelText('Observations')).toBeInTheDocument()
+    expect(screen.queryByText('Non renseigné')).not.toBeInTheDocument()
+  })
+
+  it('show only a dash while none is written and the organization offers no writing', () => {
+    renderTheSection(
+      anOrganization({ _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } } }),
+    )
+
+    expect(screen.getByText('—')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ajouter une observation' })).not.toBeInTheDocument()
+  })
 })
