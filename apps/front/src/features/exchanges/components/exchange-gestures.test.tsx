@@ -39,14 +39,24 @@ const LINKS = {
   cancel: { href: `/api/exchanges/${EXCHANGE}/cancellation`, method: 'POST' },
 } satisfies Exchange['_links']
 
-function showTheGestures(links: Exchange['_links'], onOpen = vi.fn(), onLeave?: () => () => void) {
+function showTheGestures(
+  links: Exchange['_links'],
+  onOpen = vi.fn(),
+  onLeave?: () => () => void,
+  withKeys?: boolean,
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
     mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
   })
   render(
     <QueryClientProvider client={queryClient}>
-      <ExchangeGestures exchange={{ id: EXCHANGE, _links: links }} onOpen={onOpen} onLeave={onLeave} />
+      <ExchangeGestures
+        exchange={{ id: EXCHANGE, _links: links }}
+        onOpen={onOpen}
+        onLeave={onLeave}
+        withKeys={withKeys}
+      />
       <Toaster />
     </QueryClientProvider>,
   )
@@ -156,5 +166,19 @@ describe('the gestures of an exchange’s line', () => {
 
     expect(back).toHaveBeenCalledOnce()
     expect(theCommandsSent()).toEqual([])
+  })
+  it('names the key of each gesture that has one, on a line that answers keys', () => {
+    showTheGestures(LINKS, vi.fn(), undefined, true)
+
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
+    ).toEqual([
+      ['Fait F', 'F'],
+      ['Manqué M', 'M'],
+      ['Annulé', null],
+      ['Déplacer D', 'D'],
+    ])
   })
 })
