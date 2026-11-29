@@ -5,6 +5,7 @@ import { api, fetchClient } from '@/shared/api/client'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
 import { fileBody } from '@/shared/api/upload'
+import { session } from '@/shared/auth/session'
 import { accountQuery, signInQuery } from './queries'
 
 export type Account = components['schemas']['AccountResource']
@@ -96,11 +97,17 @@ export function useRelocateMyOrganization() {
   })
 }
 
+/** The password a member signs in with now, and the one they choose instead. */
+export type PasswordChange = { currentPassword: string; password: string }
+
+/** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
 export function useChangeMyPassword() {
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/me/sign-in/password', {
-    ...formIntention,
+  return useMutation({
+    mutationFn: ({ currentPassword, password }: PasswordChange) =>
+      session.changePassword(currentPassword, password),
+    meta: { silentErrors: true },
     onSuccess: () => toast.success(t('common.saved')),
   })
 }

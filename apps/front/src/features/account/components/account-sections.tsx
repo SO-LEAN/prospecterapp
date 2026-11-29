@@ -1,6 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { newPassword, PASSWORD_MINIMUM_LENGTH } from '@/shared/auth/password-rule'
+import { isPasswordRefused, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import {
   AddressFields,
   addressFields,
@@ -58,12 +61,34 @@ import {
 import { signInQuery } from '../queries'
 
 const loginEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
-const passwordSchema = z.object({
-  password: z
-    .string()
-    .min(8, { error: () => i18n.t('validation.min', { min: 8 }) })
-    .max(4096),
+const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1, { error: () => i18n.t('validation.required') }),
+  password: newPassword(),
 })
+
+type PasswordChangeValues = z.infer<typeof passwordChangeSchema>
+
+const isWrongCurrentPassword = (error: unknown) =>
+  isUserPoolRefusal(error) && error.code === 'NotAuthorizedException'
+
+/**
+ * Tells why the user pool refused to change the password: on the field it is about, or else above the form. Too many
+ * wrong passwords are a `NotAuthorizedException` too, so they come first.
+ */
+function passwordChangeRefusal(error: unknown, setError: UseFormSetError<PasswordChangeValues>) {
+  if (isTooManyAttempts(error)) {
+    return [i18n.t('signIn.tooManyAttempts')]
+  }
+  if (isWrongCurrentPassword(error)) {
+    setError('currentPassword', { message: i18n.t('account.wrongCurrentPassword') })
+    return []
+  }
+  if (isPasswordRefused(error)) {
+    setError('password', { message: i18n.t('passwordRule', { min: PASSWORD_MINIMUM_LENGTH }) })
+    return []
+  }
+  return [i18n.t('account.passwordChangeFailed')]
+}
 
 export function PictureSection({ account }: { account: Account }) {
   const { t } = useTranslation()
@@ -188,27 +213,37 @@ export function ContactDetailsSection({ account }: { account: Account }) {
   )
 }
 
+/** Any member signed in changes their password on the user pool, which needs the current one. */
 export function PasswordSection() {
   const { t } = useTranslation()
-  const { data: signIn } = useSuspenseQuery(signInQuery())
   const change = useChangeMyPassword()
 
   return (
     <EditableSection
       title={t('account.sections.password')}
-      editable={Boolean(signIn._links.changeMyPassword)}
+      editable
       editor={(close) => (
         <SectionForm
-          schema={passwordSchema}
-          defaultValues={{ password: '' }}
-          fields={['password']}
-          save={(values) => change.mutateAsync({ body: values })}
+          schema={passwordChangeSchema}
+          defaultValues={{ currentPassword: '', password: '' }}
+          fields={['currentPassword', 'password']}
+          save={(values) => change.mutateAsync(values)}
           onDone={close}
+          refusalOf={passwordChangeRefusal}
         >
           {(form) => (
-            <FormField form={form} name={'password'} label={t('fields.password')}>
-              <Input type="password" autoComplete="new-password" {...form.register('password')} />
-            </FormField>
+            <>
+              <FormField form={form} name="currentPassword" label={t('fields.currentPassword')}>
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  {...form.register('currentPassword')}
+                />
+              </FormField>
+              <FormField form={form} name="password" label={t('fields.password')}>
+                <Input type="password" autoComplete="new-password" {...form.register('password')} />
+              </FormField>
+            </>
           )}
         </SectionForm>
       )}
