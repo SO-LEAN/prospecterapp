@@ -3099,6 +3099,7 @@ export interface components {
         OrganizationProposedResource: {
             id: string;
             name: string;
+            _links: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         ProposedOrganizationResource: {
             /** @description The account's organization whose email has the same domain as the contact's. There is none for a public mailbox, or for a domain no organization has */

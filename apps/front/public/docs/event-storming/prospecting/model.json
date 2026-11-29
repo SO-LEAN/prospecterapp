@@ -7129,6 +7129,15 @@
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ProposeOrganizationToAttach\\ProposeOrganizationToAttach",
+            "to": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AddContact\\AddContact",
+            "via": "addContact",
+            "certain": false,
+            "when": "with the right to manage personal data",
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Contact\\ProposeOrganizationToAttach\\ProposeOrganizationToAttach",
             "to": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\Prospectors",
             "via": null,
             "certain": true,
