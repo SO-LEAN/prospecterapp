@@ -80,8 +80,8 @@ const aTimelineOffering = (path: string, { note = true, plan = true }: Offered) 
   },
 })
 
-/** The API serves my account, Safran SA and Ada Lovelace, whose timelines offer what is given. */
-function theApiAnswers(offered: Offered = {}) {
+/** The API serves my account, Safran SA as given and Ada Lovelace, whose timelines offer what is given. */
+function theApiAnswers(offered: Offered = {}, organization: Organization = safran) {
   theApi.mockImplementation(async (input) => {
     const url = new URL((input as Request).url)
     const read: Record<string, unknown> = {
@@ -96,7 +96,7 @@ function theApiAnswers(offered: Offered = {}) {
         minutesBefore: 10,
         _links: { self: { href: '/api/me/reminders', method: 'GET' } },
       },
-      [`/api/organizations/${SAFRAN}`]: safran,
+      [`/api/organizations/${SAFRAN}`]: organization,
       [`/api/organizations/${SAFRAN}/exchanges`]: aTimelineOffering(
         `/api/organizations/${SAFRAN}/exchanges`,
         offered,
@@ -218,5 +218,23 @@ describe('the shortcuts of a card', () => {
         .getAllByRole('listitem')
         .map((line) => line.textContent),
     ).toEqual(['Noter un échange L', 'Planifier un échange P'])
+  })
+})
+
+describe('the card of an organization that does not link its exchanges', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('reads no timeline for the keys, and lists none of its own in the help', async () => {
+    theApiAnswers({}, { ...safran, _links: { self: safran._links.self } })
+    await theCardOf(`/organizations/${SAFRAN}`, 'Safran SA')
+
+    await userEvent.keyboard('?')
+
+    const help = screen.getByRole('dialog', { name: 'Raccourcis clavier' })
+    expect(within(help).queryByRole('list', { name: 'Sur cette page' })).not.toBeInTheDocument()
+    const read = theApi.mock.calls.map(([request]) =>
+      request instanceof Request ? request.url : String(request),
+    )
+    expect(read.filter((url) => url.includes(`/api/organizations/${SAFRAN}/exchanges`))).toEqual([])
   })
 })

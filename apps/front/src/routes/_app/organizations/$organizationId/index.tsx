@@ -73,7 +73,9 @@ function OrganizationPage() {
   return (
     <div className="space-y-8">
       <BackButton fallback="/organizations" />
-      <CardShortcuts chosen={{ kind: 'organization', id: organization.id, name }} />
+      {organization._links.exchanges && (
+        <CardShortcuts chosen={{ kind: 'organization', id: organization.id, name }} />
+      )}
 
       <PageHeader
         title={name}

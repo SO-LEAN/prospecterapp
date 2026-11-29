@@ -67,7 +67,7 @@ function ContactPage() {
   return (
     <div className="space-y-8">
       <BackButton fallback="/contacts" />
-      <CardShortcuts chosen={{ kind: 'person', id: contact.id, name }} />
+      {contact._links.exchanges && <CardShortcuts chosen={{ kind: 'person', id: contact.id, name }} />}
 
       <PageHeader
         title={
