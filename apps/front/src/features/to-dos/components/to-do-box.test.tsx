@@ -160,6 +160,23 @@ describe('the box of a to-do', () => {
     expect(within(await theToast()).queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
   })
 
+  it('ticks it off by default without a toast, the lists read again', async () => {
+    theApiTicksItOff()
+    const queryClient = new QueryClient()
+    const invalidated = vi.spyOn(queryClient, 'invalidateQueries')
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ToDoBox toDo={aToDo()} />
+        <Toaster />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
+
+    await waitFor(() => expect(invalidated).toHaveBeenCalledWith({ queryKey: ['get', '/api/me/to-dos'] }))
+    expect(screen.queryByText('Action faite')).not.toBeInTheDocument()
+  })
+
   it('ticks it off without a toast, when it is not undoable', async () => {
     theApiTicksItOff()
     showTheBox(aToDo())
