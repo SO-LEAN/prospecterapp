@@ -116,6 +116,22 @@ Fonctionnalité: Taguer mes organisations et mes contacts
     Quand je tague "Initech" avec "#ESN"
     Alors c'est introuvable
 
+  Scénario: Je lis d'un coup les tags de plusieurs organisations
+    Soit l'organisation "Globex" appartient à "SOLEAN IT", taguée "#INDUSTRIE #PME"
+    Et "ACME" est tagué "#ESN"
+    Quand je consulte les tags de "ACME" et "Globex"
+    Alors les tags lus sont :
+      | organisation | tags            |
+      | ACME         | #ESN            |
+      | Globex       | #INDUSTRIE #PME |
+
+  Scénario: Une organisation d'un autre compte parmi plusieurs organisations rend leurs tags introuvables
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Initech" appartient à "Concurrent"
+    Quand je consulte les tags de "ACME" et "Initech"
+    Alors c'est introuvable
+    Et le refus nomme l'organisation "Initech"
+
   Scénario: Les tags d'une organisation d'un autre compte sont introuvables
     Soit l'organisation "Concurrent" qui utilise Prospecter
     Et l'organisation "Initech" appartient à "Concurrent"
