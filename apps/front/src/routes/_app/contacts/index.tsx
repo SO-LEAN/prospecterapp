@@ -135,13 +135,13 @@ function Contacts() {
 
 /**
  * A contact's preview beside the list. The list keeps its search. The preview reads the contact's exchanges once it
- * opens. On a narrow screen, it floats over the bottom of the list.
+ * opens. On a narrow screen, it floats over the bottom of the list, above the tab bar of a phone.
  */
 function PreviewBeside({ contact, onClose }: { contact: ContactInList; onClose: () => void }) {
   const { t } = useTranslation()
 
   return (
-    <div className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-card max-lg:shadow-lift lg:sticky lg:top-17">
+    <div className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-[calc(var(--tab-bar,0px)+--spacing(4))] max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-card max-lg:shadow-lift lg:sticky lg:top-17">
       <ContactPreview
         contact={contact}
         exchanges={
