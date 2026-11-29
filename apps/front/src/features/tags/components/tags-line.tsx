@@ -7,6 +7,7 @@ import { searchOfTags } from '@/shared/api/tagged-contacts'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { suggestedTagsQuery } from '../queries'
 import { ExplainedTag } from './explained-tag'
 import { TagPicker } from './tag-picker'
@@ -78,6 +79,19 @@ export function TagsLine({ tags, inherited = [], automatic = [], automaticFrom, 
           <AddATag carried={tags.map(({ name }) => name)} onPick={onTag} />
         </li>
       )}
+    </ul>
+  )
+}
+
+/** The line's place while its tags load, so that what sits below it does not move when they arrive. */
+export function TagsLineSkeleton() {
+  const { t } = useTranslation()
+
+  return (
+    <ul aria-label={t('tags.title')} aria-busy="true" className="flex items-center">
+      <li>
+        <Skeleton className="h-6 w-48" />
+      </li>
     </ul>
   )
 }

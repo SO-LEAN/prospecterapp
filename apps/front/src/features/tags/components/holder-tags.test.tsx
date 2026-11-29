@@ -105,13 +105,23 @@ describe('the tags of an organization or of a contact', () => {
     expect(screen.getByText('#ESN')).toBeInTheDocument()
   })
 
+  it('holds the line’s place while the organization’s tags are not read yet', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+
+    await renderWithACache(<OrganizationTags organizationId={ACME} />)
+
+    const line = screen.getByRole('list', { name: 'Tags' })
+    expect(line).toHaveAttribute('aria-busy', 'true')
+    expect(within(line).queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('shows the tags of where the organization is after its own, deduced from its address, none taken off', async () => {
     theApi.mockImplementation(async () =>
       Response.json(tagsOf(`/api/organizations/${ACME}`, ['#ESN'], ['#STRASBOURG', '#67', '#GRAND_EST'])),
     )
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
 
-    const tags = await screen.findByRole('list', { name: 'Tags' })
+    const tags = await screen.findByRole('list', { name: 'Tags', busy: false })
     await waitFor(() =>
       expect(
         within(tags)
