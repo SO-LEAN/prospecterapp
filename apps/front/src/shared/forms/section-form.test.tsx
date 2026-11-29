@@ -114,4 +114,34 @@ describe('an editable section', () => {
     expect(screen.queryByRole('button', { name: 'Modifier : Coordonnées' })).not.toBeInTheDocument()
     expect(screen.getByText('contact@acme.test')).toBeInTheDocument()
   })
+
+  it('closes its open form when the API no longer offers the change', async () => {
+    const theSection = (editable: boolean) => (
+      <EditableSection
+        title="Coordonnées"
+        editable={editable}
+        editor={(close) => (
+          <SectionForm
+            schema={contactDetailsSchema}
+            defaultValues={{ email: 'contact@acme.test', phoneNumber: '', language: null }}
+            fields={contactDetailsFields}
+            save={vi.fn()}
+            onDone={close}
+          >
+            {(form) => <ContactDetailsFields form={form} />}
+          </SectionForm>
+        )}
+      >
+        contact@acme.test
+      </EditableSection>
+    )
+    const { rerender } = render(theSection(true))
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: /^Modifier.*Coordonnées$/ }))
+    rerender(theSection(false))
+
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument()
+    expect(screen.getByText('contact@acme.test')).toBeInTheDocument()
+  })
 })
