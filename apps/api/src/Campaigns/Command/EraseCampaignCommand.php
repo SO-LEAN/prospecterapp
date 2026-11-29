@@ -14,8 +14,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Erases a campaign whatever its status, found by its id alone. The operations run it to clean up a test, or on a
- * person's request. Only the operations run it, because the application never deletes a started campaign.
+ * Erases an account's campaign whatever its status. The operations run it to clean up a test, or on a person's
+ * request. Only the operations run it, because the application never deletes a started campaign.
  */
 #[AsCommand(name: 'app:campaign:erase', description: 'Erase a campaign whatever its status, for the operations only')]
 final readonly class EraseCampaignCommand
@@ -26,10 +26,15 @@ final readonly class EraseCampaignCommand
     ) {
     }
 
-    public function __invoke(SymfonyStyle $io, #[Argument(description: 'The campaign\'s id')] string $id): int
-    {
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Argument(description: 'The id of the campaign\'s account')]
+        string $account,
+        #[Argument(description: 'The campaign\'s id')]
+        string $id,
+    ): int {
         try {
-            $this->commands->dispatch(new EraseCampaign($id, $this->clock->now()));
+            $this->commands->dispatch(new EraseCampaign($account, $id, $this->clock->now()));
         } catch (UseCaseRefused $refusal) {
             $io->error($refusal->getMessage());
 

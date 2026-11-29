@@ -175,6 +175,6 @@ class CampaignExchangesApiTest extends ApiTestCase
 
     private function eraseByTheOperations(string $campaign): void
     {
-        new CommandTester(new Application($this->client->getKernel())->find('app:campaign:erase'))->execute(['id' => $campaign]);
+        new CommandTester(new Application($this->client->getKernel())->find('app:campaign:erase'))->execute(['account' => $this->accountOfTheFixtures()->value, 'id' => $campaign]);
     }
 }

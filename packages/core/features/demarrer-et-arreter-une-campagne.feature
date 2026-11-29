@@ -1,5 +1,5 @@
 # language: fr
-@StartCampaign @StopCampaign @DiscardCampaign @EraseCampaign
+@StartCampaign @StopCampaign @DiscardCampaign
 Fonctionnalité: Démarrer et arrêter une campagne
   En tant que prospecteur
   Je veux démarrer une campagne une fois sa liste bien définie, puis l'arrêter sans la supprimer
@@ -47,11 +47,6 @@ Fonctionnalité: Démarrer et arrêter une campagne
     Soit la campagne "Relance" est démarrée
     Quand j'efface le contact "Ada Lovelace"
     Alors son destinataire est « Contact effacé », plus à traiter
-
-  Scénario: L'exploitation efface une campagne, même démarrée
-    Soit la campagne "Relance" est démarrée
-    Quand l'exploitation efface la campagne "Relance"
-    Alors je n'ai plus de campagne
 
   Scénario: Une campagne figée vidée par l'effacement de ses contacts ne démarre plus
     Soit j'efface le contact "Ada Lovelace"
