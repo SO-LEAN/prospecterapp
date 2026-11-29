@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -372,5 +372,74 @@ describe('the card of a contact', () => {
     expect(await screen.findByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
     expect(screen.getByText('ada@acme.test')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument()
+  })
+})
+
+/**
+ * The API serves the contact, whose timeline offers to note an exchange, and whose to-dos offer to note one unless
+ * told otherwise. It takes the exchange and the to-do.
+ */
+function theApiTakesTheNoting({ toDoOffered = true } = {}) {
+  theApiServesTheToDo(aTimeline(true))
+  const theCard = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const { pathname } = new URL(request.url)
+    if (request.method === 'POST' && pathname === `/api/contacts/${ADA}/exchanges`) {
+      return Response.json(aTimeline(true), { status: 201 })
+    }
+    if (request.method === 'POST' && pathname === `/api/contacts/${ADA}/to-dos`) {
+      return Response.json(theCV, { status: 201 })
+    }
+    if (pathname === `/api/contacts/${ADA}/to-dos`) {
+      return Response.json({
+        toDos: [],
+        _links: {
+          self: { href: pathname, method: 'GET' },
+          ...(toDoOffered && { noteToDo: { href: pathname, method: 'POST' } }),
+        },
+      })
+    }
+    return theCard ? theCard(input) : Response.error()
+  })
+}
+
+/** What the API received to note a to-do. */
+async function toDoSent() {
+  const noting = theApi.mock.calls
+    .map(([request]) => request as Request)
+    .find((request) => request.method === 'POST' && request.url.endsWith('/to-dos'))
+  return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
+}
+
+describe('an exchange noted on the card of a contact', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('is followed by a to-do for the contact, when the member adds one', async () => {
+    theApiTakesTheNoting()
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Enregistrer/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
+    const adding = await screen.findByRole('dialog', { name: 'Ajouter une action' })
+    await userEvent.type(within(adding).getByLabelText('Ce qu’il y a à faire'), 'Envoyer le CV{Enter}')
+
+    await expect
+      .poll(toDoSent)
+      .toMatchObject({ path: `/api/contacts/${ADA}/to-dos`, body: { text: 'Envoyer le CV' } })
+  })
+
+  it('offers no to-do while the contact’s to-dos offer none', async () => {
+    theApiTakesTheNoting({ toDoOffered: false })
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Enregistrer/ }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByRole('button', { name: 'Ajouter une action' })).not.toBeInTheDocument()
   })
 })

@@ -19,6 +19,7 @@ import {
 import { NextExchange } from '@/features/exchanges/components/next-exchange'
 import { timelineQuery, upcomingQuery } from '@/features/exchanges/queries'
 import { ContactTags } from '@/features/tags/components/holder-tags'
+import { useToDoAfterAnExchangeWithTheContact } from '@/features/to-dos/components/to-do-after-an-exchange'
 import { ContactToDosSection } from '@/features/to-dos/components/to-dos-section'
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { contactToDosQuery } from '@/features/to-dos/queries'
@@ -60,6 +61,7 @@ function ContactPage() {
   const name = fullNameOf(contact) || t('contacts.unnamed')
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheContact(contact.id, Boolean(contact._links.exchanges))
+  const toDoAfterAnExchange = useToDoAfterAnExchangeWithTheContact(contact.id, Boolean(contact._links.toDos))
 
   return (
     <div className="space-y-8">
@@ -122,6 +124,7 @@ function ContactPage() {
             contactId={contact.id}
             contactName={name}
             mayCatchUpGmail={Boolean(contact._links.reimportGmail)}
+            toDo={toDoAfterAnExchange}
             className="lg:col-span-2"
           />
         )}

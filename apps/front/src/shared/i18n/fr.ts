@@ -1018,6 +1018,7 @@ export const fr = {
       question: 'Et ensuite ?',
       hint: 'Un second geste, une seule commande.',
       addAToDo: 'Ajouter une action',
+      toDoDescription: 'Ce qu’il reste à faire après cet échange avec {{name}}.',
       nothing: 'Rien',
     },
     sentence: {

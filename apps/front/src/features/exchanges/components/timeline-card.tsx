@@ -147,13 +147,13 @@ type ExchangeDialogProps = {
 
 type NoteDialogProps = {
   name: string
-  /** Its second argument retitles the window once the member chooses to plan what follows. */
-  children: (close: () => void, planTheFollowUp: () => void) => ReactNode
+  /** Its second and third arguments retitle the window once the member chooses to plan what follows or to add a to-do. */
+  children: (close: () => void, planTheFollowUp: () => void, addAToDo: () => void) => ReactNode
 }
 
 /**
  * The button that opens the quick entry of an exchange with this name. The dialog closes once the exchange is logged,
- * or is retitled when the member then plans what follows.
+ * or is retitled when the member then plans what follows or adds a to-do.
  */
 export function NoteExchangeDialog({ name, children }: NoteDialogProps) {
   const { t } = useTranslation()
@@ -162,9 +162,15 @@ export function NoteExchangeDialog({ name, children }: NoteDialogProps) {
     <ExchangeDialog
       icon={Plus}
       heading={{ title: t('exchanges.note'), description: t('exchanges.noteDescription', { name }) }}
-      followUp={{
-        title: t('exchanges.followUp.plan'),
-        description: t('exchanges.planDescription', { name }),
+      nextSteps={{
+        planning: {
+          title: t('exchanges.followUp.plan'),
+          description: t('exchanges.planDescription', { name }),
+        },
+        addingAToDo: {
+          title: t('exchanges.andThen.addAToDo'),
+          description: t('exchanges.andThen.toDoDescription', { name }),
+        },
       }}
     >
       {children}
@@ -209,28 +215,25 @@ export function PlanExchangeDialog({ name, children }: ExchangeDialogProps) {
 /** A window's title and description. Its title also labels the button that opens it. */
 type Heading = { title: string; description: string }
 
+/** What the member goes on to once the exchange is noted. */
+type NextStep = 'planning' | 'addingAToDo'
+
 type DialogProps = {
   icon: LucideIcon
   variant?: 'default' | 'outline'
   heading: Heading
-  /** The heading once the member goes on to plan what follows. */
-  followUp?: Heading
-  children: (close: () => void, planTheFollowUp: () => void) => ReactNode
+  /** The heading once the member goes on to plan what follows, or to add a to-do. */
+  nextSteps?: Record<NextStep, Heading>
+  children: (close: () => void, planTheFollowUp: () => void, addAToDo: () => void) => ReactNode
 }
 
-function ExchangeDialog({
-  icon: Icon,
-  variant = 'default',
-  heading,
-  followUp = heading,
-  children,
-}: DialogProps) {
+function ExchangeDialog({ icon: Icon, variant = 'default', heading, nextSteps, children }: DialogProps) {
   const [open, setOpen] = useState(false)
-  const [followingUp, setFollowingUp] = useState(false)
-  const { title, description } = followingUp ? followUp : heading
+  const [step, setStep] = useState<NextStep | null>(null)
+  const { title, description } = (step && nextSteps?.[step]) ?? heading
   const openOrClose = (opened: boolean) => {
     setOpen(opened)
-    setFollowingUp(false)
+    setStep(null)
   }
 
   return (
@@ -247,7 +250,8 @@ function ExchangeDialog({
         </DialogHeader>
         {children(
           () => openOrClose(false),
-          () => setFollowingUp(true),
+          () => setStep('planning'),
+          () => setStep('addingAToDo'),
         )}
       </DialogContent>
     </Dialog>
