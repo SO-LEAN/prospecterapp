@@ -191,8 +191,9 @@ function contactFound(contact: ContactInList, unnamed: string): Result {
 
 /**
  * The organizations, then the contacts, that have the number the text looks like, once the API answered. Only a
- * member who may manage personal data recognizes a number: the contacts list tells it by offering to collect a
- * contact, a right that comes with the same one.
+ * member who may manage personal data may recognize a number. The contacts list offers to collect a contact only to
+ * such a member, so its `collect` link tells the palette whether to ask. The shell's « Nouveau » menu already reads
+ * that list on every page.
  */
 function useCaller(q: string): Result[] | undefined {
   const { t } = useTranslation()
@@ -224,7 +225,7 @@ function looksLikeAPhoneNumber(text: string) {
 /** The value cmdk knows a result by. */
 const cmdkValueOf = ({ kind, id }: Chosen) => `${kind} ${id}`
 
-/** The value cmdk knows a caller by, apart from the same result found by its name. */
+/** The value cmdk knows a caller by. It differs from the value of the same result found by its name. */
 const callerValueOf = (result: Chosen) => `caller ${cmdkValueOf(result)}`
 
 /** The icon of each kind of result. */
@@ -399,7 +400,7 @@ function Found({ name, details }: { name: string; details: (string | null | unde
   )
 }
 
-/** Its postal code, then its city, those it has. */
+/** The organization's postal code and city, leaving out whichever it lacks. */
 function placeOf({ postalCode, city }: Partial<Pick<OrganizationSummary, 'postalCode' | 'city'>>) {
   return [postalCode, city].filter(Boolean).join(' ')
 }
