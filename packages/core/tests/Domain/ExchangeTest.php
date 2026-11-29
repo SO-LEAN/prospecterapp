@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Event\AttachmentImported;
 use Prospecter\Core\Prospecting\Domain\Event\AttachmentRemoved;
+use Prospecter\Core\Prospecting\Domain\Event\ExchangeCampaignErased;
+use Prospecter\Core\Prospecting\Domain\Event\ExchangeCampaignForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeCancelled;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeContactForgotten;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeCorrected;
@@ -866,6 +868,37 @@ class ExchangeTest extends TestCase
         $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), new CampaignId(self::CAMPAIGN))], $exchange->releaseEvents());
     }
 
+    public function testAnExchangeForgetsItsErasedCampaignWithoutAMember(): void
+    {
+        $exchange = $this->ofACampaign();
+
+        $exchange->forgetCampaign(at: new \DateTimeImmutable(self::LATER));
+
+        $this->assertEquals([new ExchangeCampaignForgotten(new AccountId(self::MINE), null, new ExchangeId(self::EXCHANGE), new \DateTimeImmutable(self::LATER))], $exchange->releaseEvents());
+        $this->assertNull(StateOf::the($exchange)->objectOrNull('campaign', CampaignId::class));
+    }
+
+    public function testAnExchangeLearnsThatItsCampaignIsErasedWithoutForgettingItYet(): void
+    {
+        $exchange = $this->ofACampaign();
+
+        $exchange->campaignErased(at: new \DateTimeImmutable(self::LATER));
+
+        $this->assertEquals([new ExchangeCampaignErased(new AccountId(self::MINE), new ExchangeId(self::EXCHANGE), new \DateTimeImmutable(self::LATER))], $exchange->releaseEvents());
+        $this->assertEquals(new CampaignId(self::CAMPAIGN), StateOf::the($exchange)->object('campaign', CampaignId::class));
+    }
+
+    public function testAnExchangeThatForgotItsCampaignAlreadyRecordsNothing(): void
+    {
+        $exchange = $this->ofACampaign();
+        $exchange->forgetCampaign(at: new \DateTimeImmutable(self::LATER));
+        $exchange->releaseEvents();
+
+        $exchange->forgetCampaign(at: new \DateTimeImmutable(self::LATER));
+
+        $this->assertSame([], $exchange->releaseEvents());
+    }
+
     public function testAnEmailSentJoinsTheCampaignOfItsRecipient(): void
     {
         $exchange = $this->noted(new ExchangeFacts(Channel::Email, Direction::Outbound, new \DateTimeImmutable(self::NOW)));
@@ -953,6 +986,15 @@ class ExchangeTest extends TestCase
         $exchange->eraseWithItsOrganization(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
         $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), withItsOrganization: true)], $exchange->releaseEvents());
+    }
+
+    private function ofACampaign(): Exchange
+    {
+        $noting = Noting::of(new ExchangeFacts(Channel::Email, Direction::Outbound, new \DateTimeImmutable(self::NOW)), ExchangeStatus::Done);
+        $exchange = Exchange::noted(new Gesture(new AccountId(self::MINE), $this->me()->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::EXCHANGE), new RecipientCorrespondent($this->recipientInCampaign(), [new OrganizationId(self::ACME)]), $noting);
+        $exchange->releaseEvents();
+
+        return $exchange;
     }
 
     private function withAnAttachment(): Exchange

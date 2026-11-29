@@ -10,11 +10,19 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Something happened to an exchange with a contact.
+ * Something happened to an exchange with a contact. It names the member who did it, and nobody when the system did
+ * (ADR 0231).
+ *
+ * @template-covariant TBy of MemberId|null = MemberId
+ *
+ * @extends DomainEvent<TBy>
  */
 abstract readonly class ExchangeEvent extends DomainEvent
 {
-    public function __construct(AccountId $accountId, MemberId $by, public ExchangeId $exchange, \DateTimeImmutable $occurredAt)
+    /**
+     * @phpstan-param TBy $by
+     */
+    public function __construct(AccountId $accountId, ?MemberId $by, public ExchangeId $exchange, \DateTimeImmutable $occurredAt)
     {
         parent::__construct($accountId, $by, $occurredAt);
     }

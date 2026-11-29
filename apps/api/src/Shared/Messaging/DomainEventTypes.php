@@ -117,6 +117,8 @@ final readonly class DomainEventTypes extends EventTypes
             'ContactRemoved.v1' => Prospecting\ContactRemoved::class,
             'ContactsLeftWithoutOrganization.v1' => Prospecting\ContactsLeftWithoutOrganization::class,
             'DetachedFromHolding.v1' => Prospecting\DetachedFromHolding::class,
+            'ExchangeCampaignErased.v1' => Prospecting\ExchangeCampaignErased::class,
+            'ExchangeCampaignForgotten.v1' => Prospecting\ExchangeCampaignForgotten::class,
             'ExchangeCancelled.v1' => Prospecting\ExchangeCancelled::class,
             'ExchangeContactForgotten.v1' => Prospecting\ExchangeContactForgotten::class,
             'ExchangeCorrected.v1' => Prospecting\ExchangeCorrected::class,
