@@ -3,7 +3,7 @@ import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import type { SignInRefusal } from '@/shared/auth/session'
+import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -13,9 +13,6 @@ import { type SignInValues, signInSchema } from '../schema'
 const WRONG_CREDENTIALS = ['NotAuthorizedException', 'UserNotFoundException']
 const TOO_MANY_ATTEMPTS = ['TooManyRequestsException', 'LimitExceededException']
 const ATTEMPTS_EXCEEDED = /attempts exceeded/i
-
-const isRefusal = (error: unknown): error is SignInRefusal =>
-  typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
 
 type Props = {
   /** Signs in. The form shows the user pool's refusals here (wrong credentials, too many attempts). */
@@ -31,7 +28,7 @@ export function SignInForm({ onSubmit }: Props) {
   })
 
   const refusalOf = (error: unknown) => {
-    if (!isRefusal(error)) {
+    if (!isUserPoolRefusal(error)) {
       return t('signIn.failed')
     }
     if (TOO_MANY_ATTEMPTS.includes(error.code) || ATTEMPTS_EXCEEDED.test(error.message)) {
