@@ -7,7 +7,7 @@ const WINDOW_HOURS = 8
 const MINUTES_IN_AN_HOUR = 60
 const WINDOWS_A_DAY = 3
 
-/** The reads of the exchanges I planned on a day ("2026-11-26"), from midnight on the browser's clock. */
+/** The queries for my planned exchanges on a day ("2026-11-26"), from midnight on the browser's clock. */
 export const busyQueriesOn = (day: string) =>
   Array.from({ length: WINDOWS_A_DAY }, (_, window) =>
     api.queryOptions('get', '/api/me/planned-exchanges', {
