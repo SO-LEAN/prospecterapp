@@ -19,12 +19,12 @@ import {
   organizationTimelineQuery,
   organizationUpcomingQuery,
 } from '../queries'
-import { ITSELF, newExchange } from '../schema'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
-import { ExchangeForm, type Interlocutors } from './exchange-form'
+import type { Interlocutors } from './exchange-form'
 import { ExchangeLine } from './exchange-line'
 import { NoteThenFollowUp, type ToDoFor } from './follow-up'
+import { NoteForm } from './note-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
 import { NoteExchangeDialog, PlanExchangeDialog, ProposedExchangeDialog } from './timeline-card'
@@ -74,10 +74,10 @@ export function NoteTheExchangeWithTheOrganization({
 
   return (
     <ProposedExchangeDialog name={interlocutors.organization} open={open} onClose={onClose}>
-      <ExchangeForm
-        withFiles
+      <NoteForm
+        name={interlocutors.organization}
         interlocutors={interlocutors}
-        defaultValues={{ ...newExchange(new Date()), personId: personId ?? ITSELF }}
+        personId={personId}
         onCancel={onClose}
         onSubmit={async (exchange, chosen, files) => {
           const { noted } = await note.mutateAsync({ organizationId, body: { exchange, personId: chosen } })

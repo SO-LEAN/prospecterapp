@@ -249,7 +249,7 @@ describe('« Nouveau »', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
     await userEvent.type(within(dialog).getByRole('searchbox'), 'QA')
     await userEvent.click(await within(dialog).findByRole('button', { name: 'QA nouveau' }))
-    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await within(dialog).findByRole('button', { name: /^Canal/ })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

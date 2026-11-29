@@ -12,9 +12,9 @@ import {
 } from '../queries'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
-import { ExchangeForm } from './exchange-form'
 import { ExchangeLine } from './exchange-line'
 import { NoteThenFollowUp, type ToDoForm } from './follow-up'
+import { NoteForm } from './note-form'
 import { PlanForm } from './plan-form'
 import { NoteExchangeDialog, PlanExchangeDialog, ProposedExchangeDialog, TimelineCard } from './timeline-card'
 
@@ -51,8 +51,8 @@ export function NoteTheExchangeWithTheContact({ contactId, contactName, open, on
 
   return (
     <ProposedExchangeDialog name={contactName} open={open} onClose={onClose}>
-      <ExchangeForm
-        withFiles
+      <NoteForm
+        name={contactName}
         onCancel={onClose}
         onSubmit={async (body, _itself, files) => {
           const { noted } = await note.mutateAsync({ contactId, body })
