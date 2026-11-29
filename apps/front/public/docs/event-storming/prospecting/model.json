@@ -5802,22 +5802,6 @@
         {
             "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
             "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
-            "via": "attachToHolding",
-            "certain": false,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
-            "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
-            "via": "changeContactDetails",
-            "certain": false,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
-            "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
             "via": "prospectedBy",
             "certain": true,
             "when": null,
@@ -5828,22 +5812,6 @@
             "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
             "via": "reconsiderDuplicates",
             "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
-            "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
-            "via": "relocateTo",
-            "certain": false,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\StartProspecting\\StartProspecting",
-            "to": "aggregate:Prospecter\\Core\\Prospecting\\Domain\\Model\\Organization",
-            "via": "writeObservations",
-            "certain": false,
             "when": null,
             "arm": null
         },

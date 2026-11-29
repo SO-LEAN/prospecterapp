@@ -48,6 +48,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 ## Rules
 
 - An organization is named by its corporate name or by its email. Its email is unique among the account's organizations (`EmailUniqueness`, ADR 0039). A member finds it by the beginning of its name or its email (ADR 0071). Prospecter also recognizes it by its phone number (ADR 0072).
+- Starting to prospect an organization is one fact (`StartProspecting`). The organization starts with what the member knows about it: its identity, its contact details, its links and website, its address and the place the geocoder gives it, the observations and the holding (`StartingPoint`). It records `ProspectingStarted` alone, which names its holding. A new organization has neither moved nor changed its details. It also records `DuplicateSuspected` when it resembles another organization. Its facts are published once. A later change records its own event (`Relocated`, `ContactDetailsChanged`…).
 - SIRET:
   - A SIRET has fourteen digits, checked by Luhn. La Poste's SIRETs are checked by the sum of their digits (`Siret`).
   - A SIRET designates one organization of an account. Another account may prospect the same establishment (`SiretUniqueness`). `SiretAlreadyUsed` names the organization that has it.
@@ -215,7 +216,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 - Organizations and contacts:
   - the organizations an account prospects (`Organization`), and `StopProspecting`;
   - its contacts (`ContactId`s only, `AddContact` / `RemoveContact`). A contact is never left alone: `OrphanContacts`;
-  - the `Prospector` who acts or reads, with or without the right to manage personal data. Its `Gesture` starts prospecting an organization (`Organization::prospectedBy()`). The `Prospectors` port reads it (`prospectorFrom()`), implemented outside the core from Accounts' members;
+  - the `Prospector` who acts or reads, with or without the right to manage personal data. Its `Gesture` starts prospecting an organization with its `StartingPoint` (`Organization::prospectedBy()`, ADR 0191). The `Prospectors` port reads it (`prospectorFrom()`), implemented outside the core from Accounts' members;
   - the `KnownContacts` port says whether a person is one the account prospects, or which of several persons are. PersonalData answers it;
   - an organization's possible duplicates (ADR 0162):
     - `ResemblanceKey`, and `DuplicateSuspicion` before the organization is saved;
