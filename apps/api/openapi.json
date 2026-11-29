@@ -11579,7 +11579,8 @@
             "OrganizationProposedResource": {
                 "required": [
                     "id",
-                    "name"
+                    "name",
+                    "_links"
                 ],
                 "properties": {
                     "id": {
@@ -11587,6 +11588,9 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
                     }
                 },
                 "type": "object"

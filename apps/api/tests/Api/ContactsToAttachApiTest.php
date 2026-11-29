@@ -137,8 +137,19 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->login();
         $acme = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME'], 'contactDetails' => ['email' => 'contact@acme.test']]), 'id');
 
-        $this->assertSame(['organization' => ['id' => $acme, 'name' => 'ACME']], $this->requestJson('GET', '/api/contacts/'.$this->grace.'/proposed-organization'));
+        $this->assertSame(['id' => $acme, 'name' => 'ACME'], $this->organizationProposedTo($this->grace));
         $this->assertResponseStatusCodeSame(200);
+    }
+
+    public function testTheProposedOrganizationOffersToAttachTheContact(): void
+    {
+        $this->login();
+        $acme = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME'], 'contactDetails' => ['email' => 'contact@acme.test']]), 'id');
+
+        $this->assertSame([
+            'self' => ['href' => '/api/organizations/'.$acme, 'method' => 'GET'],
+            'addContact' => ['href' => '/api/organizations/'.$acme.'/contacts', 'method' => 'POST'],
+        ], self::valueAt($this->requestJson('GET', '/api/contacts/'.$this->grace.'/proposed-organization'), 'organization', '_links'));
     }
 
     public function testAnOrganizationWhoseEmailChangedIsProposedByItsNewDomainOnly(): void
@@ -158,7 +169,7 @@ class ContactsToAttachApiTest extends ApiTestCase
 
         $this->requestJson('PATCH', '/api/organizations/'.$acme.'/contact-details', ['email' => 'hello@acme.test', 'phoneNumber' => null, 'language' => null]);
 
-        $this->assertSame(['organization' => ['id' => $acme, 'name' => 'ACME']], $this->requestJson('GET', '/api/contacts/'.$this->grace.'/proposed-organization'));
+        $this->assertSame(['id' => $acme, 'name' => 'ACME'], $this->organizationProposedTo($this->grace));
     }
 
     public function testTheKeysRebuiltWriteTheDomainOfTheEmailOfAnOrganizationAgain(): void
@@ -169,7 +180,7 @@ class ContactsToAttachApiTest extends ApiTestCase
 
         new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:keys:rebuild'))->execute([]);
 
-        $this->assertSame(['organization' => ['id' => $acme, 'name' => 'ACME']], $this->requestJson('GET', '/api/contacts/'.$this->grace.'/proposed-organization'));
+        $this->assertSame(['id' => $acme, 'name' => 'ACME'], $this->organizationProposedTo($this->grace));
     }
 
     #[Group('core-rule')]
@@ -257,6 +268,16 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame([$this->bob], array_column($this->mine(self::recordsAt($this->requestJson('GET', self::TO_PROCESS), 'contactsToAttach')), 'id'));
         $upcoming = self::recordsAt($this->requestJson('GET', '/api/contacts/'.$this->grace.'/upcoming-exchanges'), 'items');
         $this->assertSame([[[$acme], false]], array_map(static fn (array $exchange): array => [$exchange['organizationIds'], $exchange['contactToAttach']], $upcoming));
+    }
+
+    /**
+     * The organization proposed to a contact, by its id and its name.
+     *
+     * @return array<string, mixed>
+     */
+    private function organizationProposedTo(string $contact): array
+    {
+        return array_intersect_key(self::recordAt($this->requestJson('GET', '/api/contacts/'.$contact.'/proposed-organization'), 'organization'), ['id' => true, 'name' => true]);
     }
 
     /**

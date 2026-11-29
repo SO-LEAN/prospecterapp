@@ -7,6 +7,7 @@ namespace App\Contacts\Mcp;
 use App\Contacts\ProposedOrganizationPresenter;
 use App\Security\ToolAccess;
 use App\Security\User;
+use App\Shared\Links;
 use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 #[Adapts('api_contacts_proposed_organization')]
 final readonly class ShowProposedOrganizationTool
 {
-    public function __construct(private ToolAccess $access, private QueryHandler $proposeOrganizationToAttach, private ToolResults $results)
+    public function __construct(private ToolAccess $access, private QueryHandler $proposeOrganizationToAttach, private Links $links, private ToolResults $results)
     {
     }
 
@@ -35,7 +36,7 @@ final readonly class ShowProposedOrganizationTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $this->access->denyUnlessGranted(User::PERSONAL_DATA);
 
-        $presenter = new ProposedOrganizationPresenter();
+        $presenter = new ProposedOrganizationPresenter($this->links);
         $this->proposeOrganizationToAttach->__invoke(new ProposeOrganizationToAttach($this->access->member()->memberId(), $id), $presenter);
 
         return $this->results->of($presenter->resource);
