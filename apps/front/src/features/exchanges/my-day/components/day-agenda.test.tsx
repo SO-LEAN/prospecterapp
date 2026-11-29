@@ -219,6 +219,20 @@ describe('my day’s agenda', () => {
     expect(screen.queryByRole('list', { name: 'À venir' })).not.toBeInTheDocument()
   })
 
+  it('draws the line of now from the first hour shown', async () => {
+    vi.setSystemTime(new Date(2026, 10, 13, 8, 0))
+    await showMyDay(aDayOf([]))
+
+    expect(placeOf(screen.getByLabelText('Maintenant'), '--now')).toBe(0)
+  })
+
+  it('draws no line of now once the last hour shown has ended', async () => {
+    vi.setSystemTime(new Date(2026, 10, 13, 19, 0))
+    await showMyDay(aDayOf([]))
+
+    expect(screen.queryByLabelText('Maintenant')).not.toBeInTheDocument()
+  })
+
   it('draws no line of now before the hours shown begin', async () => {
     vi.setSystemTime(new Date(2026, 10, 13, 7, 30))
     await showMyDay(aDayOf([]))
