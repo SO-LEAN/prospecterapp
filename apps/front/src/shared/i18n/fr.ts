@@ -799,8 +799,6 @@ export const fr = {
     withSomeone: 'Avec un contact ou une organisation, à choisir d’abord.',
     planDescription: 'Un appel, un rendez-vous ou une visio à venir avec {{name}}.',
     planned: 'Échange planifié',
-    date: 'Date',
-    time: 'Heure',
     when: 'Quand',
     duration: 'Durée',
     agenda: 'Ordre du jour',
@@ -1073,7 +1071,6 @@ export const fr = {
     text: 'Ce qu’il y a à faire',
     textPlaceholder: 'Envoyer mon CV',
     dueOn: 'Pour le',
-    dueAt: 'À',
     for: 'Pour',
     shortcuts: 'Échéances rapides',
     shortcut: {
