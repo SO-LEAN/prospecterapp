@@ -79,6 +79,14 @@ describe('the map view', () => {
     expect(theMap.easeTo).toHaveBeenCalledWith({ center: [2.3522, 48.8566], zoom: 13 })
   })
 
+  it('frames the map again once a marker moves', () => {
+    const { rerender } = render(<MapView markers={[safran]} />)
+
+    rerender(<MapView markers={[{ ...safran, longitude: 2.4, latitude: 48.9 }]} />)
+
+    expect(theMap.easeTo).toHaveBeenCalledWith({ center: [2.4, 48.9], zoom: 13 })
+  })
+
   it('frames the map again only once its markers change, so that the map stays where it was moved', () => {
     const { rerender } = render(<MapView markers={[filon]} />)
     rerender(<MapView markers={[safran, acme]} />)
