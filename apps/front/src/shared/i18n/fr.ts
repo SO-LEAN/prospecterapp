@@ -313,6 +313,7 @@ export const fr = {
       language: 'Choisir le pays de la langue',
       links: 'Ajouter un lien',
       website: 'Ajouter un site web',
+      observations: 'Ajouter une observation',
     },
   },
   organizations: {
