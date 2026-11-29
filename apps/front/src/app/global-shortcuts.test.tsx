@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
-/** The shortcuts of every page of the shell, on the SPA's routes. */
+/** The shell's shortcuts, on every page, on the SPA's routes. */
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -202,7 +202,7 @@ describe('the global shortcuts', () => {
   })
 })
 
-/** The lines of a section of the help. */
+/** A help section's lines. */
 function theLinesOf(section: string) {
   const list = within(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).getByRole('list', {
     name: section,
