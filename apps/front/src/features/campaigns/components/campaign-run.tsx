@@ -12,7 +12,13 @@ import { localMoment } from '@/features/exchanges/schema'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
 import { orNull, text } from '@/shared/forms/text'
-import { isTyping, type KeyShortcut, NO_SHORTCUTS, useShortcutsShown } from '@/shared/hooks/use-shortcuts'
+import {
+  isTyping,
+  type KeyShortcut,
+  NO_SHORTCUTS,
+  shortcutsIn,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
 import { i18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -41,9 +47,10 @@ type Handled = 'processed' | 'dismissed'
 const NEXT_KEY = 's'
 
 /** The key of a running campaign, as the help lists it. */
-export const CAMPAIGN_RUN_SHORTCUTS: readonly KeyShortcut[] = [
-  { keys: [NEXT_KEY.toUpperCase()], does: 'nextRecipient' },
-]
+export const CAMPAIGN_RUN_SHORTCUTS: readonly KeyShortcut[] = shortcutsIn({
+  [NEXT_KEY]: { does: 'nextRecipient' },
+})
+
 const MAX_TEXT = 5000
 const MAX_REASON = 500
 

@@ -50,6 +50,7 @@ export const fr = {
     everywhere: 'Partout',
     onThisPage: 'Sur cette page',
     followedBy: 'puis',
+    keys: { ArrowDown: '↓', ArrowUp: '↑', ArrowLeft: '←', ArrowRight: '→', Enter: '↵', Escape: 'Échap' },
     does: {
       goToday: 'Aller à Aujourd’hui',
       goOrganizations: 'Aller aux organisations',

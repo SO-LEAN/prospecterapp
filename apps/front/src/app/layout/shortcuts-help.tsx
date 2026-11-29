@@ -1,6 +1,7 @@
 import { Fragment, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type KeyShortcut, useShortcutsOnThePage } from '@/shared/hooks/use-shortcuts'
+import { fr } from '@/shared/i18n/fr'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { Kbd } from '@/shared/ui/kbd'
 import { GLOBAL_SHORTCUTS } from './global-shortcuts'
@@ -43,7 +44,7 @@ function Shortcuts({ heading, shortcuts }: { heading: string; shortcuts: readonl
               {keys.map((key, index) => (
                 <Fragment key={key}>
                   {index > 0 && <span> {t('shortcuts.followedBy')} </span>}
-                  <Kbd aria-hidden={false}>{key}</Kbd>
+                  <Kbd aria-hidden={false}>{isNamed(key) ? t(`shortcuts.keys.${key}`) : key}</Kbd>
                 </Fragment>
               ))}
             </span>
@@ -53,3 +54,7 @@ function Shortcuts({ heading, shortcuts }: { heading: string; shortcuts: readonl
     </section>
   )
 }
+
+/** A key the help shows by a symbol or a word rather than by its name, such as ↓ for ArrowDown. */
+const isNamed = (key: string): key is keyof (typeof fr)['shortcuts']['keys'] =>
+  Object.hasOwn(fr.shortcuts.keys, key)

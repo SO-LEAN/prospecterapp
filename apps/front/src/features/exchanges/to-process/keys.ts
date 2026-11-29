@@ -2,6 +2,9 @@ import {
   inADialog,
   isTyping,
   type KeyShortcut,
+  keyNamed,
+  type ShortcutAction,
+  shortcutsIn,
   useKeysReadBy,
   useShortcutsShown,
 } from '@/shared/hooks/use-shortcuts'
@@ -9,28 +12,29 @@ import {
 export type QueueKey = { kind: 'move'; step: 1 | -1 } | { kind: 'gesture'; key: GestureKey }
 
 /** The keys that move from line to line. */
-const MOVES: Record<string, 1 | -1> = { j: 1, k: -1 }
+const MOVES: Record<string, { step: 1 | -1; does: ShortcutAction }> = {
+  J: { step: 1, does: 'nextLine' },
+  K: { step: -1, does: 'previousLine' },
+}
 
 /**
  * The keys of the gestures on the active line: F done, M missed, D move for an exchange, E done and R postpone for a
  * to-do. Each line's button names its key with `aria-keyshortcuts`.
  */
-const GESTURE_KEYS = ['F', 'M', 'D', 'E', 'R'] as const
+const GESTURES = {
+  F: { does: 'exchangeDone' },
+  M: { does: 'missed' },
+  D: { does: 'move' },
+  E: { does: 'toDoDone' },
+  R: { does: 'postpone' },
+} as const satisfies Record<string, { does: ShortcutAction }>
 
-export type GestureKey = (typeof GESTURE_KEYS)[number]
+export type GestureKey = keyof typeof GESTURES
 
 /** The same keys, as the help lists them. */
-export const QUEUE_SHORTCUTS: readonly KeyShortcut[] = [
-  { keys: ['J'], does: 'nextLine' },
-  { keys: ['K'], does: 'previousLine' },
-  { keys: ['F'], does: 'exchangeDone' },
-  { keys: ['M'], does: 'missed' },
-  { keys: ['D'], does: 'move' },
-  { keys: ['E'], does: 'toDoDone' },
-  { keys: ['R'], does: 'postpone' },
-]
+export const QUEUE_SHORTCUTS: readonly KeyShortcut[] = [...shortcutsIn(MOVES), ...shortcutsIn(GESTURES)]
 
-const isAGestureKey = (key: string): key is GestureKey => (GESTURE_KEYS as readonly string[]).includes(key)
+const isAGestureKey = (key: string): key is GestureKey => Object.hasOwn(GESTURES, key)
 
 /**
  * Reads the key pressed as a move or a gesture on « À traiter », whatever its case. It reads no key while the member
@@ -42,9 +46,9 @@ export function queueKeyOf(
 ): QueueKey | undefined {
   if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
     return undefined
-  const step = MOVES[event.key.toLowerCase()]
-  if (step) return { kind: 'move', step }
-  const key = event.key.toUpperCase()
+  const key = keyNamed(event.key)
+  const move = MOVES[key]
+  if (move) return { kind: 'move', step: move.step }
   if (isAGestureKey(key)) return { kind: 'gesture', key }
   return undefined
 }
