@@ -1,9 +1,11 @@
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
 import type { Exchange } from '@/features/exchanges/queries'
+import type { ToDo } from '@/features/to-dos/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A contact's card header, on the SPA's routes: what its reader may see, and what comes next. */
@@ -82,6 +84,115 @@ function theApiAnswers(contact: Contact, upcoming: Exchange[]) {
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
 }
+
+const TO_DO = '0190a1c0-0000-7000-8000-000000000040'
+
+const theCV: ToDo = {
+  id: TO_DO,
+  text: 'Envoyer mon CV',
+  dueOn: '2026-11-30',
+  dueAt: null,
+  doneAt: null,
+  heldBy: { name: { firstName: 'Grace', lastName: 'Hopper' }, email: null },
+  contact: null,
+  _links: {
+    self: { href: `/api/to-dos/${TO_DO}`, method: 'GET' },
+    tickOff: { href: `/api/to-dos/${TO_DO}/done`, method: 'POST' },
+  },
+}
+
+/** The contact's timeline, which offers to note an exchange with them, or not. */
+const aTimeline = (offerNoting: boolean) => ({
+  items: [],
+  toRedact: 0,
+  _links: {
+    self: { href: `/api/contacts/${ADA}/exchanges`, method: 'GET' },
+    ...(offerNoting && { noteExchange: { href: `/api/contacts/${ADA}/exchanges`, method: 'POST' } }),
+  },
+})
+
+/** The contact links their to-dos, and their exchanges unless told otherwise. */
+const linksOfTheContact = (withTheirExchanges: boolean) => ({
+  self: { href: `/api/contacts/${ADA}`, method: 'GET' },
+  ...(withTheirExchanges && withItsExchanges),
+  toDos: { href: `/api/contacts/${ADA}/to-dos`, method: 'GET' },
+})
+
+/** The API serves the contact, their exchanges and their to-do, then ticks the to-do off. */
+function theApiServesTheToDo(timeline: ReturnType<typeof aTimeline>, withTheirExchanges = true) {
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const { pathname } = new URL(request.url)
+    if (request.method === 'POST') {
+      return Response.json({
+        ...theCV,
+        doneAt: '2026-11-18T09:00:00+00:00',
+        _links: { self: theCV._links.self },
+      })
+    }
+    const answers: Record<string, unknown> = {
+      '/api/me': me,
+      [`/api/contacts/${ADA}`]: theContact({ _links: linksOfTheContact(withTheirExchanges) }),
+      [`/api/contacts/${ADA}/exchanges`]: timeline,
+      [`/api/contacts/${ADA}/to-dos`]: {
+        toDos: [theCV],
+        _links: { self: { href: pathname, method: 'GET' } },
+      },
+      '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      '/api/me/connections': { connections: [], _links: { self: { href: pathname, method: 'GET' } } },
+      '/api/me/reminders': {
+        enabled: false,
+        minutesBefore: 10,
+        _links: { self: { href: pathname, method: 'GET' } },
+      },
+    }
+    return Response.json(answers[pathname] ?? { items: [], _links: {} })
+  })
+}
+
+/** Leaves the page the time to act on the answers it was given. */
+const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+describe('a to-do ticked off on the card of a contact', () => {
+  afterEach(async () => {
+    act(() => {
+      toast.dismiss()
+    })
+    await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).toBeNull())
+    theApi.mockReset()
+  })
+
+  it('proposes to note the exchange it led to while the timeline offers to note one', async () => {
+    theApiServesTheToDo(aTimeline(true))
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
+
+    expect(await screen.findByText('Noter l’échange ?')).toBeInTheDocument()
+  })
+
+  it('proposes nothing to note while the timeline does not offer it', async () => {
+    theApiServesTheToDo(aTimeline(false))
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
+
+    expect(await screen.findByText('Action faite')).toBeInTheDocument()
+    await theAnswersRead()
+    expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
+  })
+
+  it('proposes nothing to note while the contact does not link their exchanges', async () => {
+    theApiServesTheToDo(aTimeline(true), false)
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
+
+    expect(await screen.findByText('Action faite')).toBeInTheDocument()
+    await theAnswersRead()
+    expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
+  })
+})
 
 describe('the card of a contact', () => {
   afterEach(() => {

@@ -14,6 +14,7 @@ import { ToAttachBanner } from '@/features/contacts-to-attach/components/to-atta
 import {
   ExchangesSection,
   NoteTheExchangeWithTheContact,
+  useMayNoteWithTheContact,
 } from '@/features/exchanges/components/exchanges-section'
 import { NextExchange } from '@/features/exchanges/components/next-exchange'
 import { timelineQuery, upcomingQuery } from '@/features/exchanges/queries'
@@ -58,6 +59,7 @@ function ContactPage() {
   const organizations = useQuery(organizationsOfContactQuery(contactId))
   const name = fullNameOf(contact) || t('contacts.unnamed')
   const proposal = useNoteTheExchangeProposal()
+  const mayNote = useMayNoteWithTheContact(contact.id, Boolean(contact._links.exchanges))
 
   return (
     <div className="space-y-8">
@@ -111,7 +113,7 @@ function ContactPage() {
         {contact._links.toDos && (
           <ContactToDosSection
             contactId={contact.id}
-            onTickedOff={contact._links.exchanges ? proposal.propose : undefined}
+            onTickedOff={mayNote ? proposal.propose : undefined}
             className="lg:col-span-2"
           />
         )}
