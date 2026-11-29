@@ -10,7 +10,7 @@ import { type BookingPage, useAddInactivePeriod, useRemoveInactivePeriod } from 
 
 type Props = { page: BookingPage }
 
-/** My inactive periods that have not ended, each one removable alone, and the form that adds one. */
+/** My inactive periods that have not ended, each one removable alone while it carries `remove`, and the form that adds one. */
 export function InactivePeriodsCard({ page }: Props) {
   const { t } = useTranslation()
   const remove = useRemoveInactivePeriod()
@@ -34,15 +34,17 @@ export function InactivePeriodsCard({ page }: Props) {
               return (
                 <li key={period.id} className="flex items-center justify-between gap-2">
                   <span>{t('booking.periods.period', days)}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t('booking.periods.remove', days)}
-                    disabled={remove.isPending}
-                    onClick={() => remove.mutate({ params: { path: { id: period.id } } })}
-                  >
-                    <Trash2 aria-hidden />
-                  </Button>
+                  {period._links.remove && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t('booking.periods.remove', days)}
+                      disabled={remove.isPending}
+                      onClick={() => remove.mutate({ params: { path: { id: period.id } } })}
+                    >
+                      <Trash2 aria-hidden />
+                    </Button>
+                  )}
                 </li>
               )
             })}
