@@ -7,7 +7,8 @@ const openSignedIn = signInOncePerFile()
 
 type ThemeName = 'Clair' | 'Sombre'
 
-const THE_ORGANIZATIONS_MAP = '/organizations?view=map'
+/** The map places only what a search finds: the demonstration's Babbage & Co, in Colmar. */
+const THE_ORGANIZATIONS_MAP = '/organizations?view=map&q=Babbage'
 const AN_ORGANIZATION = /^\/api\/organizations\/[^/]+$/
 const EVERY_LINE = {
   address: { street: '1 place Kléber', postalCode: '67000', city: 'Strasbourg', country: 'FR' },

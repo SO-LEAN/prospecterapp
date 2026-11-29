@@ -74,8 +74,7 @@ test('sign in, start prospecting an organization, change it section by section, 
     await expect(page.getByRole('searchbox')).toHaveValue(name)
   })
 
-  await test.step('a map marker opens a quick look, then the organization', async () => {
-    await page.getByRole('link', { name: 'Organisations' }).first().click()
+  await test.step('the search’s marker on the map opens a quick look, then the organization', async () => {
     await page.getByRole('tab', { name: 'Carte' }).click()
     await page.getByRole('button', { name, exact: true }).dispatchEvent('click')
     await page.getByRole('link', { name: 'Voir la fiche' }).click()

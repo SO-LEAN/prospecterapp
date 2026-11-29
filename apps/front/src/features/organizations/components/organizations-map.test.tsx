@@ -49,10 +49,10 @@ const safran: OrganizationSummary = {
 }
 const acme: OrganizationSummary = { id: ACME, name: 'ACME', city: 'Lyon', possibleDuplicates: [] }
 
-const renderTheMapOf = (organizations: OrganizationSummary[]) =>
+const renderTheMapOf = (organizations: OrganizationSummary[], { searched = true } = {}) =>
   renderInARouter(
     <QueryClientProvider client={new QueryClient()}>
-      <OrganizationsMap organizations={organizations} />
+      <OrganizationsMap organizations={organizations} searched={searched} />
     </QueryClientProvider>,
   )
 
@@ -63,6 +63,7 @@ describe('the organizations’ map', () => {
     const map = screen.getByRole('list', { name: 'Carte' })
     expect(map).toHaveTextContent('Safran SA à 48.8566, 2.3522')
     expect(map).not.toHaveTextContent('ACME')
+    expect(screen.queryByText(/sur la carte\.$/)).not.toBeInTheDocument()
   })
 
   it('places no marker for an organization without a location', async () => {
@@ -95,6 +96,32 @@ describe('the organizations’ map', () => {
       `/organizations/${NOWHERE}#address`,
     )
     expect(within(unlocated).queryByRole('link', { name: /Safran/ })).not.toBeInTheDocument()
+  })
+
+  it('places no marker without a search, and invites the member to search for an organization to place', async () => {
+    await renderTheMapOf([safran], { searched: false })
+
+    expect(within(screen.getByRole('list', { name: 'Carte' })).queryAllByRole('listitem')).toHaveLength(0)
+    expect(screen.getByText('Cherchez une organisation pour la placer sur la carte.')).toBeInTheDocument()
+  })
+
+  it('keeps the unlocated organizations beside the map without a search', async () => {
+    await renderTheMapOf([safran, acme], { searched: false })
+
+    const unlocated = screen.getByRole('region', { name: '1 organisation non géolocalisée' })
+    expect(within(unlocated).getByRole('link', { name: 'ACME Lyon' })).toHaveAttribute(
+      'href',
+      `/organizations/${ACME}#address`,
+    )
+  })
+
+  it('says so when the search found no located organization', async () => {
+    await renderTheMapOf([acme])
+
+    expect(within(screen.getByRole('list', { name: 'Carte' })).queryAllByRole('listitem')).toHaveLength(0)
+    expect(
+      screen.getByText('Aucune des organisations trouvées n’est placée sur la carte.'),
+    ).toBeInTheDocument()
   })
 
   it('shows no panel when every organization found is located', async () => {

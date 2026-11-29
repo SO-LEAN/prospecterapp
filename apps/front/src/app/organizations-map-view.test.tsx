@@ -92,15 +92,26 @@ const theMap = () => screen.findByRole('list', { name: 'Carte' })
 afterEach(() => theApi.mockReset())
 
 describe('the organizations’ map view', () => {
-  it('places the search’s located organizations on the map once « Carte » is chosen, and keeps the view in the URL', async () => {
+  it('places no organization without a search once « Carte » is chosen, invites the member to search, and keeps the view in the URL', async () => {
     theApiFinds({ '': [safran, acme] })
     const router = await renderTheSpaAt('/organizations')
     await screen.findByRole('link', { name: 'Safran SA' })
 
     await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
 
-    expect(await theMap()).toHaveTextContent('Safran SAACME')
+    expect(await theMap()).toBeEmptyDOMElement()
+    expect(screen.getByText('Cherchez une organisation pour la placer sur la carte.')).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ q: '', view: 'map' })
+  })
+
+  it('places the search’s located organizations on the map', async () => {
+    theApiFinds({ '': [safran], a: [safran, acme] })
+    await renderTheSpaAt('/organizations?q=a&view=map')
+
+    expect(await theMap()).toHaveTextContent('Safran SAACME')
+    expect(
+      screen.queryByText('Cherchez une organisation pour la placer sur la carte.'),
+    ).not.toBeInTheDocument()
   })
 
   it('keeps the search in progress once « Carte » is chosen', async () => {
