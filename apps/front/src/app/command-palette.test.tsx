@@ -183,12 +183,15 @@ async function openThePaletteAt(path: string) {
   return router
 }
 
+/** A palette section's options. */
+async function theOptionsIn(section: string) {
+  const group = await within(thePalette()).findByRole('group', { name: section })
+  return within(group).getAllByRole('option')
+}
+
 /** A palette section's options, as their texts. */
 async function theOptionsOf(section: string) {
-  const group = await within(thePalette()).findByRole('group', { name: section })
-  return within(group)
-    .getAllByRole('option')
-    .map((option) => option.textContent)
+  return (await theOptionsIn(section)).map((option) => option.textContent)
 }
 
 describe('the ⌘K palette', () => {
@@ -740,6 +743,38 @@ describe('the ⌘K palette', () => {
       ])
     })
 
+    it('names a caller without a name « Contact sans nom »', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0612345678': {
+          organizations: [],
+          contacts: [{ ...nicolasCalls.contacts[0], name: {} }],
+        },
+      })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      expect(await theOptionsOf('Appelant')).toEqual(['Contact sans nom · Directeur des achats · Safran SA'])
+    })
+
+    it('keeps the caller apart from the same contact found by their name', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0612345678': { organizations: [], contacts: nicolasCalls.contacts },
+        '/api/contacts?q=0612345678': { ...sophieFound, items: nicolasCalls.contacts },
+      })
+      await openThePaletteAt('/contacts')
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+      await theOptionsOf('Contacts')
+      const [inTheCaller] = await theOptionsIn('Appelant')
+
+      await waitFor(() => expect(inTheCaller).toHaveAttribute('aria-selected', 'true'))
+
+      const [inTheContacts] = await theOptionsIn('Contacts')
+      expect(inTheContacts).toHaveAttribute('aria-selected', 'false')
+    })
+
     it('says that nobody has a number I do not know, and offers « Nouveau contact »', async () => {
       theApiAnswers({
         ...iMayRecognizeANumber,
@@ -794,7 +829,7 @@ describe('the ⌘K palette', () => {
     })
 
     it.each(['06 12 34 56 78', '+33 6 12 34 56 78'])(
-      'sends « %s » as I typed it, for the API reads every way of writing a number',
+      'sends « %s » as I typed it: the API reads every way of writing a number',
       async (typed) => {
         const path = `/api/phone-numbers/${encodeURIComponent(typed)}`
         theApiAnswers({ ...iMayRecognizeANumber, [path]: nicolasCalls })
