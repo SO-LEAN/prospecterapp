@@ -74,6 +74,19 @@ export const fr = {
     planIn: 'Le {{moment}}, avec un contact ou une organisation.',
     planWith: 'Avec {{name}}',
     mayNotPlan: 'Vous ne pouvez pas planifier d’échange avec {{name}}.',
+    dayContext: {
+      weekend: 'week-end',
+      holiday: 'férié',
+      regional: 'Alsace-Moselle',
+      schoolHolidays: {
+        allSaints: 'vacances de la Toussaint',
+        christmas: 'vacances de Noël',
+        winter: 'vacances d’hiver',
+        spring: 'vacances de printemps',
+        ascensionBridge: 'pont de l’Ascension',
+        summer: 'vacances d’été',
+      },
+    },
   },
   theme: { label: 'Thème', light: 'Clair', dark: 'Sombre', system: 'Système' },
   signIn: {

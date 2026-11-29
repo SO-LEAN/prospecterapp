@@ -1,6 +1,8 @@
-import { formatFullDay, formatWeekday } from '@/shared/lib/format'
+import { formatWeekday } from '@/shared/lib/format'
+import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { cn } from '@/shared/lib/utils'
 import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
+import { contextOf } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -8,10 +10,14 @@ import { toDosByDay } from '../to-dos'
 import { useGestures } from '../use-gestures'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
+import { backgroundOf, HolidayName, SchoolHolidaysBand, useDescribeDay } from './day-context'
 import { TheWholeDay } from './the-whole-day'
 
 /** Beyond this many, a day in the month says how many more it holds, and lists them all on demand. */
 export const SHOWN_IN_A_DAY_OF_THE_MONTH = 3
+
+/** A week from Monday: five working days, then a Saturday and a Sunday narrower than them. */
+const WEEK_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
 
 type Props = {
   period: Period
@@ -23,6 +29,8 @@ type Props = {
   /** Where a to-do is dropped to change its day. */
   dropOn: ReturnType<typeof toDoDrop>
   now: Date
+  /** The public holidays of the account's region. */
+  holidays: HolidayCalendar
   onOpenDay: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
@@ -41,10 +49,12 @@ export function MonthView({
   late,
   dropOn,
   now,
+  holidays,
   onOpenDay,
   onOpen,
   onMove,
 }: Props) {
+  const describe = useDescribeDay()
   const days = daysOf(period)
   const gestures = useGestures({ items, onMove })
   const exchangesOf = byDay(gestures.shown)
@@ -52,14 +62,14 @@ export function MonthView({
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="grid grid-cols-7 border-b bg-muted/40" aria-hidden>
+      <div className={cn('grid border-b bg-muted/40', WEEK_COLUMNS)} aria-hidden>
         {days.slice(0, 7).map((day) => (
           <div key={dayOf(day)} className="px-2 py-1.5 text-center font-medium text-muted-foreground text-xs">
             {formatWeekday(day)}
           </div>
         ))}
       </div>
-      <ol className="grid grid-cols-7">
+      <ol className={cn('grid', WEEK_COLUMNS)}>
         {days.map((day) => {
           const ofTheDay = exchangesOf.get(dayOf(day)) ?? []
           const toDosOfTheDay = (toDosOf.get(dayOf(day)) ?? []).slice(0, SHOWN_IN_A_DAY_OF_THE_MONTH)
@@ -67,28 +77,33 @@ export function MonthView({
           const hidden =
             (toDosOf.get(dayOf(day))?.length ?? 0) + ofTheDay.length - SHOWN_IN_A_DAY_OF_THE_MONTH
           const today = isSameDay(day, now)
+          const context = contextOf(day, holidays)
           return (
             <li
               key={dayOf(day)}
-              aria-label={formatFullDay(day)}
+              aria-label={describe(day, context)}
               {...{ [DAY_ATTRIBUTE]: dayOf(day) }}
               {...dropOn(dayOf(day))}
               className={cn(
                 'flex min-h-24 min-w-0 flex-col gap-0.5 border-r border-b p-1 [&:nth-child(7n)]:border-r-0',
+                backgroundOf(context),
                 day.getMonth() !== month && 'bg-muted/30 text-muted-foreground',
               )}
             >
-              <button
-                type="button"
-                onClick={() => onOpenDay(day)}
-                aria-label={formatFullDay(day)}
-                className={cn(
-                  'grid size-6 place-items-center self-end rounded-full text-xs tabular-nums hover:bg-accent',
-                  today && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
-                )}
-              >
-                {day.getDate()}
-              </button>
+              <div className="flex min-w-0 items-center justify-end gap-1">
+                {context.holiday && <HolidayName holiday={context.holiday} />}
+                <button
+                  type="button"
+                  onClick={() => onOpenDay(day)}
+                  aria-label={describe(day, context)}
+                  className={cn(
+                    'grid size-6 shrink-0 place-items-center rounded-full text-xs tabular-nums hover:bg-accent',
+                    today && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
+                  )}
+                >
+                  {day.getDate()}
+                </button>
+              </div>
               {toDosOfTheDay.map((toDo) => (
                 <CalendarToDoChip key={toDo.id} toDo={toDo} late={late.has(toDo.id)} />
               ))}
@@ -116,6 +131,7 @@ export function MonthView({
                   onOpenDay={onOpenDay}
                 />
               )}
+              <SchoolHolidaysBand context={context} />
             </li>
           )
         })}

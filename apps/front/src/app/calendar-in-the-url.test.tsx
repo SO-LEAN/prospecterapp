@@ -24,7 +24,10 @@ vi.mock('@/shared/auth/session', () => ({
 const me: Account = {
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
-  organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  organization: {
+    legalIdentity: { corporateName: 'Babbage & Co' },
+    address: { street: null, postalCode: '57000', city: 'Metz', country: 'FR' },
+  },
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
@@ -61,6 +64,16 @@ describe('the calendar in the URL', () => {
     await vi.waitFor(() => expect(router.state.location.search).toEqual({ view: 'month', date: A_DAY }))
     router.history.back()
     await vi.waitFor(() => expect(router.state.location.search).toEqual({ view: 'day', date: A_DAY }))
+  })
+
+  it('shows the public holidays of my account’s region, Alsace-Moselle for Metz', async () => {
+    await renderTheSpaAt('/calendar?view=month&date=2027-03-10')
+
+    expect(
+      await screen.findByRole('listitem', {
+        name: 'vendredi 26 mars 2027, férié, Vendredi saint, Alsace-Moselle',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('writes the families the legend hides in the URL', async () => {
