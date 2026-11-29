@@ -57,12 +57,15 @@ export function ExchangeLine({
   organization,
   onOpen,
   actions,
+  notice,
 }: {
   exchange: Exchange
   interlocutor?: Interlocutor
   /** The name of the interlocutor's organization, when the timeline knows it. */
   organization?: string | null
   onOpen?: () => void
+  /** What the line warns about in context, beside its markers: a day off. */
+  notice?: ReactNode
   /** What the line offers at hand: its gestures, joining its video call. */
   actions?: ReactNode
 }) {
@@ -99,6 +102,7 @@ export function ExchangeLine({
           <span className="relative z-10 inline-flex flex-wrap items-center gap-1.5">
             <ExchangeMarkers exchange={withoutItsCampaign(exchange)} />
             <CampaignOfTheLine exchange={exchange} />
+            {notice}
           </span>
         </p>
         {exchange.canceller && (

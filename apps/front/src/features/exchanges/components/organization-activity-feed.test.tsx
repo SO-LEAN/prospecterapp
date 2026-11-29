@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   type Exchange,
   exchangesToMakeConformQuery,
@@ -9,7 +10,17 @@ import {
   organizationTimelineQuery,
   organizationUpcomingQuery,
 } from '../queries'
-import { OrganizationExchangesSection } from './organization-exchanges-section'
+import { OrganizationActivityFeed } from './organization-activity-feed'
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: { accessToken: async () => null, renewedAccessToken: async () => null },
+}))
 
 const ACME = '0190a1c0-0000-7000-8000-000000000001'
 const ROBERT = '0190a1c0-0000-7000-8000-000000000002'
@@ -37,7 +48,17 @@ const anExchange = (exchange: Partial<Exchange>): Exchange => ({
   ...exchange,
 })
 
-function renderTheSection(timeline: OrganizationTimeline, toMakeConform?: OrganizationTimeline) {
+const upcomingLink = { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'GET' }
+const itself = { kind: 'organization', id: ACME, name: 'ACME', presence: null } as const
+
+/** What the feed shows besides the past: what is to come, and the to-dos the page passes in. */
+type Besides = { upcoming?: OrganizationTimeline['items']; toDos?: ReactNode }
+
+function renderTheSection(
+  timeline: OrganizationTimeline,
+  toMakeConform?: OrganizationTimeline,
+  { upcoming = [], toDos }: Besides = {},
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
@@ -48,9 +69,9 @@ function renderTheSection(timeline: OrganizationTimeline, toMakeConform?: Organi
   queryClient.setQueryData(organizationUpcomingQuery(ACME).queryKey, {
     pages: [
       {
-        items: [],
+        items: upcoming,
         toRedact: 0,
-        _links: { self: { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'GET' } },
+        _links: { self: upcomingLink },
       },
     ],
     pageParams: [undefined],
@@ -63,15 +84,116 @@ function renderTheSection(timeline: OrganizationTimeline, toMakeConform?: Organi
   }
   render(
     <QueryClientProvider client={queryClient}>
-      <OrganizationExchangesSection
+      <OrganizationActivityFeed
         organizationId={ACME}
         interlocutors={{ organization: 'ACME', contacts: [{ id: ROBERT, name: 'Robert Noyce' }] }}
+        holidayCalendar="national"
+        toDos={toDos}
       />
     </QueryClientProvider>,
   )
 }
 
-describe('OrganizationExchangesSection', () => {
+describe('OrganizationActivityFeed', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('tells the relation in one feed: what is to come, what is to do, then what is past', () => {
+    renderTheSection(
+      {
+        items: [{ exchange: anExchange({}), interlocutor: itself }],
+        toRedact: 0,
+        _links: { self: timelineLink },
+      },
+      undefined,
+      {
+        upcoming: [
+          {
+            exchange: anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' }),
+            interlocutor: itself,
+          },
+        ],
+        toDos: <p>Envoyer le CV</p>,
+      },
+    )
+
+    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+    const parts = [
+      within(feed).getByRole('region', { name: 'À venir' }),
+      within(feed).getByText('Envoyer le CV'),
+      within(feed).getByRole('region', { name: 'Passés' }),
+    ]
+    expect(parts[0]).toHaveTextContent('Appel, À venir')
+    expect(parts[2]).toHaveTextContent('Appel, Reçu')
+    for (const [index, part] of parts.slice(1).entries()) {
+      expect(parts[index]?.compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    }
+  })
+
+  it('warns in context about an exchange planned on a day off', () => {
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } }, undefined, {
+      upcoming: [
+        {
+          exchange: anExchange({ status: 'planned', occurredAt: new Date(2026, 10, 29, 9).toISOString() }),
+          interlocutor: itself,
+        },
+      ],
+    })
+
+    expect(screen.getByRole('region', { name: 'À venir' })).toHaveTextContent('dimanche, jour non ouvré')
+  })
+
+  it('shows the most recent past exchanges, and loads what follows only when « Voir plus » is pressed', async () => {
+    const older = anExchange({ id: '0190a1c0-0000-7000-8000-000000000030', channel: 'sms' })
+    theApi.mockResolvedValue(
+      Response.json({
+        items: [{ exchange: older, interlocutor: itself }],
+        toRedact: 0,
+        _links: { self: timelineLink },
+      }),
+    )
+    renderTheSection({
+      items: [{ exchange: anExchange({}), interlocutor: itself }],
+      toRedact: 0,
+      _links: {
+        self: timelineLink,
+        next: { href: `/api/organizations/${ACME}/exchanges?after=the-cursor`, method: 'GET' },
+      },
+    })
+    const past = screen.getByRole('region', { name: 'Passés' })
+    expect(theApi).not.toHaveBeenCalled()
+
+    await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
+
+    expect(await within(past).findByText('SMS, Reçu')).toBeInTheDocument()
+    const request = theApi.mock.calls[0]?.[0] as Request
+    expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
+    expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
+  })
+
+  it('leaves out what is to come and what is to do while it shows only the exchanges to make conform', async () => {
+    const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
+    const toMakeConform = anExchange({ toRedact: true })
+    const slice = {
+      items: [{ exchange: toMakeConform, interlocutor: forgotten }],
+      toRedact: 1,
+      _links: { self: timelineLink },
+    }
+    renderTheSection(slice, slice, {
+      upcoming: [
+        {
+          exchange: anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' }),
+          interlocutor: itself,
+        },
+      ],
+      toDos: <p>Envoyer le CV</p>,
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: '1 à rendre conforme' }))
+
+    expect(screen.queryByRole('region', { name: 'À venir' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Envoyer le CV')).not.toBeInTheDocument()
+  })
+
   it('says who communicated in each exchange: the organization itself or one of its contacts', () => {
     renderTheSection({
       items: [
