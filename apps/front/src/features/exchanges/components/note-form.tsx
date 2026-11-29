@@ -1,19 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowDownLeft, ArrowUpRight, Check, ChevronDown, X } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Check, X } from 'lucide-react'
 import { type KeyboardEvent, useState } from 'react'
 import { Controller, type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
+import { DateField } from '@/shared/forms/date-field'
 import { FormField } from '@/shared/forms/form-field'
 import { SentenceToken } from '@/shared/forms/sentence-token'
-import { formatMoment } from '@/shared/lib/format'
+import { formatCalendarDay } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
-import { Input } from '@/shared/ui/input'
 import { Kbd } from '@/shared/ui/kbd'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { Textarea } from '@/shared/ui/textarea'
 import { lastNoted, rememberNoted } from '../last-noted'
 import { CHANNELS, DIRECTIONS, directionWordsOf, type ExchangeFacts, isAgreedUpon } from '../queries'
@@ -22,7 +21,6 @@ import {
   exchangeFields,
   exchangeSchema,
   ITSELF,
-  localMoment,
   newExchange,
   personIdOf,
   toExchangeFacts,
@@ -229,7 +227,13 @@ function PersonToken({ form, interlocutors }: { form: Form; interlocutors: Inter
   )
 }
 
-/** When the exchange took place, written as every date of the application. It opens the browser's field. */
+/** "2026-11-17T16:00" -> its day "2026-11-17" and its time "16:00", as the sales date picker chooses them. */
+const dayAndTimeOf = (moment: string) => {
+  const [day = '', time = ''] = moment.split('T')
+  return { day, time }
+}
+
+/** When the exchange took place. The member chooses this past moment in the sales date picker, which proposes now. */
 function MomentToken({ form }: { form: Form }) {
   const { t } = useTranslation()
 
@@ -238,29 +242,19 @@ function MomentToken({ form }: { form: Form }) {
       control={form.control}
       name="occurredAt"
       render={({ field }) => {
-        const moment = formatMoment(new Date(field.value).toISOString())
+        const { day, time } = dayAndTimeOf(field.value)
         return (
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                aria-label={t('common.token', { name: t('exchanges.occurredAt'), value: moment })}
-              >
-                {moment}
-                <ChevronDown aria-hidden className="opacity-60" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start">
-              <Input
-                type="datetime-local"
-                aria-label={t('exchanges.occurredAt')}
-                max={localMoment(new Date())}
-                {...field}
-              />
-            </PopoverContent>
-          </Popover>
+          <DateField
+            look="token"
+            past
+            aria-label={t('common.token', {
+              name: t('exchanges.occurredAt'),
+              value: formatCalendarDay(day, new Date(), time),
+            })}
+            day={day}
+            onDayChange={(chosenDay) => field.onChange(`${chosenDay}T${time}`)}
+            time={{ value: time, onChange: (chosenTime) => field.onChange(`${day}T${chosenTime}`) }}
+          />
         )
       }}
     />

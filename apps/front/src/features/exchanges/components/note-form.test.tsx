@@ -1,6 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { myAccountIs } from '@/test/my-account'
 import { chooseInTheSentence } from '@/test/sentence'
 import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
@@ -11,8 +13,15 @@ const ROBERT = '0190a1c0-0000-7000-8000-000000000004'
 type Options = { interlocutors?: Interlocutors; personId?: string | null }
 
 function renderTheSentence(onSubmit = vi.fn().mockResolvedValue(undefined), options: Options = {}) {
-  render(<NoteForm onSubmit={onSubmit} onCancel={vi.fn()} name="Atelier Neuf" {...options} />)
-  return { onSubmit, user: userEvent.setup() }
+  const onCancel = vi.fn()
+  const queryClient = new QueryClient()
+  myAccountIs(queryClient)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <NoteForm onSubmit={onSubmit} onCancel={onCancel} name="Atelier Neuf" {...options} />
+    </QueryClientProvider>,
+  )
+  return { onSubmit, onCancel, user: userEvent.setup() }
 }
 
 const save = () => screen.getByRole('button', { name: /^Enregistrer/ })
@@ -173,7 +182,8 @@ describe('NoteForm', () => {
     const { onSubmit, user } = renderTheSentence()
 
     await user.click(screen.getByRole('button', { name: /^Moment :/ }))
-    fireEvent.change(screen.getByLabelText('Moment'), { target: { value: '2026-11-17T16:00' } })
+    await user.click(screen.getByRole('button', { name: 'mardi 17 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '16h00' }))
     await user.click(save())
 
     expect(onSubmit).toHaveBeenCalledWith(
@@ -183,12 +193,21 @@ describe('NoteForm', () => {
     )
   })
 
+  it('chooses a past moment in the sales date picker, with no shortcut to a future day', async () => {
+    const { user } = renderTheSentence()
+
+    await user.click(screen.getByRole('button', { name: /^Moment\s:/ }))
+
+    expect(screen.getByText('Novembre 2026')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+  })
+
   it('refuses a moment to come', async () => {
     const { onSubmit, user } = renderTheSentence()
 
     await user.click(screen.getByRole('button', { name: /^Moment :/ }))
-    fireEvent.change(screen.getByLabelText('Moment'), { target: { value: '2026-11-19T16:00' } })
-    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'jeudi 19 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '16h00' }))
     await user.click(save())
 
     expect(await screen.findByText('Un échange ne peut pas être dans le futur.')).toBeInTheDocument()
@@ -242,10 +261,9 @@ describe('NoteForm', () => {
   })
 
   it('cancels', async () => {
-    const onCancel = vi.fn()
-    render(<NoteForm onSubmit={vi.fn()} onCancel={onCancel} name="Atelier Neuf" />)
+    const { onCancel, user } = renderTheSentence()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }))
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
 
     expect(onCancel).toHaveBeenCalledOnce()
   })
