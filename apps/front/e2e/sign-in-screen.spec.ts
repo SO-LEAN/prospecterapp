@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { colorOf, contrastBetween, READABLE_TEXT_CONTRAST } from './colors'
 import { expect, test } from './fixtures'
-import { authorizationOf } from './sign-in'
+import { accessTokenOf } from './sign-in'
 import { API_URL } from './stack'
 
 const LOGO_SIDE = 80
@@ -161,9 +161,16 @@ test('a member who forgot their password gets a code, chooses a new password and
     page.getByRole('heading', { name: 'Complétez votre profil' }),
     'signed in, the newcomer asked for their name first',
   ).toBeVisible()
-  const passwordPutBack = await page.request.patch(`${API_URL}/api/me/sign-in/password`, {
-    headers: { Authorization: await authorizationOf(page) },
-    data: { password: 'password' },
+  const passwordPutBack = await page.request.post(`${API_URL}/cognito/`, {
+    headers: {
+      'Content-Type': 'application/x-amz-json-1.1',
+      'X-Amz-Target': 'AWSCognitoIdentityProviderService.ChangePassword',
+    },
+    data: JSON.stringify({
+      AccessToken: await accessTokenOf(page),
+      PreviousPassword: 'a forgotten password',
+      ProposedPassword: 'password',
+    }),
   })
-  expect(passwordPutBack.status(), 'the demonstration password is put back').toBe(204)
+  expect(passwordPutBack.status(), 'the demonstration password is put back').toBe(200)
 })
