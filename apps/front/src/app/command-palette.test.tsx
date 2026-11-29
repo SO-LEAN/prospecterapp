@@ -710,16 +710,19 @@ describe('the ⌘K palette', () => {
       ])
     })
 
-    it('names the caller’s organization right after their name, before the gestures can cut it off', async () => {
+    it('names a caller who works for no organization by their job alone', async () => {
       theApiAnswers({
         ...iMayRecognizeANumber,
-        '/api/phone-numbers/0612345678': { organizations: [], contacts: nicolasCalls.contacts },
+        '/api/phone-numbers/0612345678': {
+          organizations: [],
+          contacts: [{ ...nicolasCalls.contacts[0], organizations: [] }],
+        },
       })
       await openThePaletteAt('/contacts')
 
       await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
 
-      expect(await theOptionsOf('Appelant')).toEqual(['Nicolas Bonnet · Safran SA · Directeur des achats'])
+      expect(await theOptionsOf('Appelant')).toEqual(['Nicolas Bonnet · Directeur des achats'])
     })
 
     it('names the whole caller in a tooltip, for a line too long to show', async () => {
