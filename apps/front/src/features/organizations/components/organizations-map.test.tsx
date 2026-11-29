@@ -103,6 +103,9 @@ describe('the organizations’ map', () => {
 
     expect(within(screen.getByRole('list', { name: 'Carte' })).queryAllByRole('listitem')).toHaveLength(0)
     expect(screen.getByText('Cherchez une organisation pour la placer sur la carte.')).toBeInTheDocument()
+    expect(
+      screen.queryByText('Aucune des organisations trouvées n’est placée sur la carte.'),
+    ).not.toBeInTheDocument()
   })
 
   it('keeps the unlocated organizations beside the map without a search', async () => {
