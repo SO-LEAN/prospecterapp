@@ -72,7 +72,7 @@ describe('NoteForm', () => {
     expect(screen.getByRole('button', { name: 'Moment : mer. 18 nov. · 9h00' })).toBeInTheDocument()
   })
 
-  it('notes the exchange as proposed, with whom it proposes', async () => {
+  it('logs the exchange as proposed, with whom it proposes', async () => {
     const { onSubmit, user } = renderTheSentence(undefined, {
       interlocutors: { organization: 'Atelier Neuf', contacts: [{ id: JULIE, name: 'Julie Martin' }] },
     })
@@ -92,7 +92,7 @@ describe('NoteForm', () => {
     )
   })
 
-  it('proposes again the channel and the direction of the last exchange noted', async () => {
+  it('proposes again the channel and the direction of the last exchange logged', async () => {
     const { user } = renderTheSentence()
     await chooseInTheSentence(user, 'Canal', 'SMS')
     await chooseInTheSentence(user, 'Sens', 'Reçu')
@@ -105,7 +105,7 @@ describe('NoteForm', () => {
     expect(screen.getByRole('button', { name: 'Sens : Reçu' })).toBeInTheDocument()
   })
 
-  it('notes a call without an answer as missed', async () => {
+  it('logs a call without an answer as missed', async () => {
     const { onSubmit, user } = renderTheSentence()
 
     await user.click(screen.getByRole('radio', { name: 'Pas de réponse' }))
@@ -125,7 +125,7 @@ describe('NoteForm', () => {
     expect(screen.queryByLabelText(/Manqué/)).not.toBeInTheDocument()
   })
 
-  it('notes the exchange on ⌘ Entrée, from its text', async () => {
+  it('logs the exchange on ⌘ Entrée, from its text', async () => {
     const { onSubmit, user } = renderTheSentence()
 
     await user.type(screen.getByLabelText(/^Texte/), 'Disponible en janvier.')
@@ -138,7 +138,7 @@ describe('NoteForm', () => {
     )
   })
 
-  it('notes the exchange on Ctrl Entrée, away from a Mac', async () => {
+  it('logs the exchange on Ctrl Entrée, away from a Mac', async () => {
     const { onSubmit, user } = renderTheSentence()
 
     await user.click(screen.getByLabelText(/^Texte/))
@@ -169,7 +169,7 @@ describe('NoteForm', () => {
     expect(screen.getByText('avec Atelier Neuf')).toBeInTheDocument()
   })
 
-  it('notes the exchange at the moment chosen', async () => {
+  it('logs the exchange at the moment chosen', async () => {
     const { onSubmit, user } = renderTheSentence()
 
     await user.click(screen.getByRole('button', { name: /^Moment :/ }))
@@ -214,7 +214,7 @@ describe('NoteForm', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('notes the exchange with the contact chosen in the sentence', async () => {
+  it('logs the exchange with the contact chosen in the sentence', async () => {
     const { onSubmit, user } = renderTheSentence(undefined, {
       interlocutors: {
         organization: 'Atelier Neuf',
@@ -258,7 +258,7 @@ describe('NoteForm', () => {
     expect(screen.queryByRole('group', { name: 'Résultat' })).not.toBeInTheDocument()
   })
 
-  it('notes a meeting the contact missed', async () => {
+  it('logs a meeting the contact missed', async () => {
     const { onSubmit, user } = renderTheSentence()
 
     await chooseInTheSentence(user, 'Canal', 'Rendez-vous')

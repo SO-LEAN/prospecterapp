@@ -52,7 +52,7 @@ const aToDoForm = () =>
   ))
 
 describe('NoteThenFollowUp', () => {
-  it('asks what comes next once the exchange is noted', async () => {
+  it('asks what comes next once the exchange is logged', async () => {
     const { note, close } = await renderTheNoting({
       plan: vi.fn(async () => undefined),
       toDoFor: aToDoForm(),
@@ -66,7 +66,7 @@ describe('NoteThenFollowUp', () => {
     expect(close).not.toHaveBeenCalled()
   })
 
-  it('proposes the noted exchange’s channel again to plan what follows', async () => {
+  it('proposes the logged exchange’s channel again to plan what follows', async () => {
     const { user } = await renderTheNoting({ plan: vi.fn(async () => undefined) })
 
     await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
@@ -113,7 +113,7 @@ describe('NoteThenFollowUp', () => {
     expect(screen.queryByRole('button', { name: 'Planifier la suite' })).not.toBeInTheDocument()
   })
 
-  it('closes once the exchange is noted when nothing can come next', async () => {
+  it('closes once the exchange is logged when nothing can come next', async () => {
     const { close } = await renderTheNoting({ toDoFor: () => undefined })
 
     expect(close).toHaveBeenCalledOnce()
