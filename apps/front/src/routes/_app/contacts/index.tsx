@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
-import { Plus, Search, SearchX, UsersRound } from 'lucide-react'
+import { Plus, Search, SearchX, UsersRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -99,7 +99,7 @@ function Contacts() {
       </div>
 
       {list.loaded && list.items.length === 0 ? (
-        <NoContact query={search.q} tagged={chosen.length > 0} />
+        <NoContact query={search.q} tagged={chosen.length > 0} onClear={() => setQuery('')} />
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
@@ -186,7 +186,10 @@ function useContactList(q: string, tags: string) {
   }
 }
 
-function NoContact({ query, tagged }: { query: string; tagged: boolean }) {
+type NoContactProps = { query: string; tagged: boolean; onClear: () => void }
+
+/** Why the list is empty: no contact carries the chosen tags, none matches the text searched, or there is none yet. */
+function NoContact({ query, tagged, onClear }: NoContactProps) {
   const { t } = useTranslation()
 
   if (tagged) {
@@ -203,6 +206,11 @@ function NoContact({ query, tagged }: { query: string; tagged: boolean }) {
       icon={SearchX}
       title={t('contacts.noResult.title')}
       description={t('contacts.noResult.description', { query })}
+      action={
+        <Button variant="outline" onClick={onClear}>
+          <X /> {t('contacts.noResult.clear')}
+        </Button>
+      }
     />
   ) : (
     <EmptyState

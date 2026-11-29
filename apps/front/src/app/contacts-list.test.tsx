@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { ContactInList } from '@/features/contacts/queries'
@@ -46,9 +47,11 @@ const nicolas: ContactInList = {
   contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
 }
 
-function theApiAnswers() {
+/** The contacts the API finds for each text searched. Any other text finds Nicolas. */
+function theApiAnswers(found: Record<string, ContactInList[]> = {}) {
   theApi.mockImplementation(async (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
+    const searched = url.searchParams.get('q') ?? ''
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -63,9 +66,10 @@ function theApiAnswers() {
       '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/contacts': {
-        items: [nicolas],
+        items: found[searched] ?? [nicolas],
         _links: {
           self: { href: '/api/contacts', method: 'GET' },
+          search: { href: '/api/contacts', method: 'GET' },
           searchByTags: { href: '/api/tagged-contacts', method: 'GET' },
         },
       },
@@ -89,5 +93,16 @@ describe('my contacts as a table', () => {
       'href',
       'mailto:n.bonnet@safran.test',
     )
+  })
+
+  it('offers to clear a search that finds no contact, which lists them all again', async () => {
+    theApiAnswers({ zzz: [] })
+    await renderTheSpaAt('/contacts?q=zzz')
+
+    expect(await screen.findByText('Aucun contact ne correspond à « zzz ».')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer la recherche' }))
+
+    expect(await screen.findByRole('link', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('')
   })
 })
