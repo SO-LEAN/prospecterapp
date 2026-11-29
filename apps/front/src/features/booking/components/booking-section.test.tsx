@@ -285,6 +285,19 @@ describe('BookingSection', () => {
     })
   })
 
+  it('offers not to remove an inactive period that does not carry the link that removes it', async () => {
+    const [period] = open.inactivePeriods
+    await renderTheSection({
+      ...open,
+      inactivePeriods: [{ ...period, _links: {} } as BookingPage['inactivePeriods'][number]],
+    })
+
+    expect(screen.getByText('Du lun. 21 déc. au lun. 4 janv. 2027')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Supprimer la période du lun. 21 déc. au lun. 4 janv. 2027' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('offers the video call too, saved at once', async () => {
     theApi.mockResolvedValue(Response.json({ ...open, channels: ['call', 'videoCall'] }))
     const user = await renderTheSection(open)
