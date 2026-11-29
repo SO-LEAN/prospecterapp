@@ -3,6 +3,9 @@ export function daysAfter(day: Date, days: number) {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
 }
 
+/** The day of a moment, at midnight on the browser's clock. */
+export const startOfDay = (moment: Date) => daysAfter(moment, 0)
+
 const WEEK = 7
 
 /** The next day of a week, numbered as `Date.getDay()` numbers it: a week later when the day is already that one. */

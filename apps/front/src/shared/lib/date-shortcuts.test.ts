@@ -34,7 +34,7 @@ describe('a date shortcut', () => {
     })
   })
 
-  it('offers today first, only when asked to', () => {
+  it('offers today first when asked to', () => {
     expect(dateShortcuts({ offersToday: true })).toEqual([
       'today',
       'tomorrow',
@@ -43,7 +43,16 @@ describe('a date shortcut', () => {
       'inAMonth',
       'inThreeWorkingDays',
     ])
-    expect(dateShortcuts({ offersToday: false })[0]).toBe('tomorrow')
+  })
+
+  it('offers tomorrow first otherwise', () => {
+    expect(dateShortcuts({ offersToday: false })).toEqual([
+      'tomorrow',
+      'monday',
+      'inAWeek',
+      'inAMonth',
+      'inThreeWorkingDays',
+    ])
   })
 
   it('proposes the Monday after a Saturday', () => {
