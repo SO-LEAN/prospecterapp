@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Building2, CalendarPlus, Megaphone, MessageSquarePlus, Plus, UserPlus } from 'lucide-react'
+import { Building2, CalendarPlus, ListTodo, Megaphone, MessageSquarePlus, Plus, UserPlus } from 'lucide-react'
 import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
@@ -14,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
+import { ToDoWithSomeone } from './to-do-with-someone'
 
 /** « Nouveau », at the top of every page. */
 export function NewMenu() {
@@ -39,9 +40,9 @@ type Props = {
 }
 
 /**
- * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange from here,
- * the member first chooses its contact or organization with the search. It opens once the member's rights are read,
- * so that no entry comes in after it opened.
+ * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange, or to note
+ * a to-do, the member first chooses the contact or the organization with the search. The menu opens once the member's
+ * rights are read, so that no entry comes in after it opened.
  */
 export function CreationMenu({ trigger, align }: Props) {
   const { t } = useTranslation()
@@ -50,6 +51,7 @@ export function CreationMenu({ trigger, align }: Props) {
   const mayPrepareACampaign = account.data?._links.campaigns !== undefined
   const mayCollectAContact = contacts.data?.pages[0]?._links.collect !== undefined
   const [gesture, setGesture] = useState<Gesture | null>(null)
+  const [notingAToDo, setNotingAToDo] = useState(false)
 
   return (
     <>
@@ -63,6 +65,10 @@ export function CreationMenu({ trigger, align }: Props) {
           <DropdownMenuItem onSelect={() => setGesture('plan')}>
             <CalendarPlus aria-hidden />
             {t('exchanges.planAnExchange')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setNotingAToDo(true)}>
+            <ListTodo aria-hidden />
+            {t('toDos.new')}
           </DropdownMenuItem>
           {mayCollectAContact && (
             <DropdownMenuItem asChild>
@@ -93,6 +99,7 @@ export function CreationMenu({ trigger, align }: Props) {
         onClose={() => setGesture(null)}
         interlocutorSearch={(onChoose) => <InterlocutorSearch onChoose={onChoose} />}
       />
+      <ToDoWithSomeone open={notingAToDo} onClose={() => setNotingAToDo(false)} />
     </>
   )
 }
