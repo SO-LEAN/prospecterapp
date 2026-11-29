@@ -56,6 +56,8 @@ export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
   const contacts = useInfiniteQuery(contactSlicesQuery(''))
   const organizations = useInfiniteQuery(organizationSlicesQuery(''))
   const campaigns = useQuery({ ...campaignsQuery(), enabled: account.data?._links.campaigns !== undefined })
+  /** The menu waits for the lists whose links decide its entries. */
+  const waiting = contacts.isPending || organizations.isPending || campaigns.isLoading
   const mayPrepareACampaign = campaigns.data?._links.prepare !== undefined
   const mayCollectAContact = contacts.data?.pages[0]?._links.collect !== undefined
   const mayStartProspecting = organizations.data?.pages[0]?._links.startProspecting !== undefined
@@ -64,10 +66,8 @@ export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
 
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={onOpenChange}>
-        <DropdownMenuTrigger asChild>
-          {trigger(contacts.isPending || organizations.isPending || campaigns.isLoading)}
-        </DropdownMenuTrigger>
+      <DropdownMenu open={open && !waiting} onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger asChild>{trigger(waiting)}</DropdownMenuTrigger>
         <DropdownMenuContent align={align} className="w-56">
           <DropdownMenuItem onSelect={() => setGesture('note')}>
             <MessageSquarePlus aria-hidden />

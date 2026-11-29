@@ -46,6 +46,9 @@ const anEmptyDashboard = {
 
 const self = (href: string) => ({ self: { href, method: 'GET' } })
 
+/** Long enough for a member to press a key before the answer comes. */
+const A_NETWORK_DELAY_MS = 200
+
 const TO_DO = '0190a1c0-0000-7000-8000-0000000070d0'
 
 /** A to-do due today, which « À traiter » shows. */
@@ -101,9 +104,11 @@ const sophieFound = {
 }
 
 /** The API serves my account, the shell's reads and the given answers, by path and query or by path. */
-function theApiAnswers(answers: Record<string, unknown> = {}) {
+function theApiAnswers(answers: Record<string, unknown> = {}, { slowly }: { slowly?: string } = {}) {
   theApi.mockImplementation(async (input) => {
     const url = new URL((input as Request).url)
+    if (`${url.pathname}${url.search}` === slowly)
+      await new Promise((answer) => setTimeout(answer, A_NETWORK_DELAY_MS))
     const read: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -185,6 +190,15 @@ describe('the global shortcuts', () => {
     await userEvent.keyboard('n')
 
     expect(await screen.findByRole('menu')).toHaveTextContent('Noter un échange')
+  })
+
+  it('opens « Nouveau » on N only once it knows what I may create, as its button does', async () => {
+    theApiAnswers({}, { slowly: '/api/contacts?q=' })
+    await theShellAt('/campaigns')
+
+    await userEvent.keyboard('n')
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 })
 
