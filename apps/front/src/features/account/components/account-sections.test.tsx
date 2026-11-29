@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -76,5 +76,34 @@ describe('my account’s sections', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter une adresse' }))
 
     expect(screen.getByLabelText('Rue')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Ajouter un e-mail', /^E-mail/, <ContactDetailsSection key="details" account={myNewAccount} />],
+    ['Ajouter un téléphone', /^Téléphone/, <ContactDetailsSection key="details" account={myNewAccount} />],
+    [
+      'Choisir le pays de la langue',
+      /^Pays de la langue/,
+      <ContactDetailsSection key="details" account={myNewAccount} />,
+    ],
+    ['Ajouter un lien', /^Ajouter un lien/, <ContactDetailsSection key="details" account={myNewAccount} />],
+    ['Ajouter le prénom', /^Prénom/, <NameSection key="name" account={myNewAccount} />],
+    ['Ajouter le nom', /^Nom/, <NameSection key="name" account={myNewAccount} />],
+    [
+      'Ajouter la raison sociale',
+      /^Raison sociale/,
+      <MyOrganizationIdentitySection key="identity" account={myNewAccount} />,
+    ],
+    [
+      'Ajouter la forme juridique',
+      /^Forme juridique/,
+      <MyOrganizationIdentitySection key="identity" account={myNewAccount} />,
+    ],
+  ])('open from « %s » with the cursor in its field', async (invitation, field, section) => {
+    const user = renderTheSection(section)
+
+    await user.click(screen.getByRole('button', { name: invitation }))
+
+    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 })
