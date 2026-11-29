@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
@@ -14,6 +15,8 @@ const theApi = vi.hoisted(() => {
   globalThis.fetch = fetch
   return fetch
 })
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 vi.mock('@/shared/auth/session', () => ({
   session: { accessToken: async () => null, renewedAccessToken: async () => null },
@@ -65,8 +68,17 @@ const AN_UPLOAD = {
   heaviest: 10_000_000,
 }
 
-/** The timelines offer what is given, the API logs, plans and signs uploads, the storage takes the files. Any other reading returns nothing. */
-function theApiAnswers(offered: (path: string) => Omit<Links, 'self'> = OFFERS_ALL) {
+/** The exchange just logged offers to attach files to it. */
+const ATTACHES = { attachFile: { href: `/api/exchanges/${NOTED}/attachments`, method: 'POST' } }
+
+/**
+ * The timelines offer what is given, the API logs, plans and signs uploads, the storage takes the files. The exchange
+ * just logged offers what is given. Any other reading returns nothing.
+ */
+function theApiAnswers(
+  offered: (path: string) => Omit<Links, 'self'> = OFFERS_ALL,
+  noted: object = ATTACHES,
+) {
   const sent: Sent[] = []
   theApi.mockImplementation(async (input) => {
     if (!(input instanceof Request)) return new Response(null, { status: 204 })
@@ -81,6 +93,9 @@ function theApiAnswers(offered: (path: string) => Omit<Links, 'self'> = OFFERS_A
       })
     }
     if (path.endsWith('/exchanges')) return Response.json(aTimelineOffering(path, offered(path)))
+    if (path === `/api/exchanges/${NOTED}`) {
+      return Response.json({ id: NOTED, _links: { self: { href: path, method: 'GET' }, ...noted } })
+    }
     if (path.endsWith('/meeting-place')) return Response.json({ address: null })
     return Response.json({ items: [], _links: { self: { href: path, method: 'GET' } } })
   })
@@ -127,7 +142,17 @@ async function openAgain(gesture: Gesture) {
   return screen.findByRole('dialog')
 }
 
-afterEach(() => theApi.mockReset())
+/** The paths that the page asked the API and the storage for, in order. */
+const pathsAsked = () =>
+  theApi.mock.calls.map(([input]) => new URL(input instanceof Request ? input.url : String(input)).pathname)
+
+/** Leaves the page the time to act on the answers it was given. */
+const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+afterEach(() => {
+  theApi.mockReset()
+  vi.mocked(toast.success).mockClear()
+})
 
 describe('noting an exchange with someone chosen first', () => {
   it('logs it with the organization itself once it is chosen', async () => {
@@ -184,7 +209,29 @@ describe('noting an exchange with someone chosen first', () => {
         body: { upload: 'an-upload', name: 'devis.pdf' },
       }),
     )
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Fichier joint'))
   })
+
+  it.each([ada, acme])(
+    'sends no file when the exchange logged with $name offers to attach none',
+    async ({ name }) => {
+      theApiAnswers(OFFERS_ALL, {})
+      const dialog = await open('note')
+
+      await userEvent.click(within(dialog).getByRole('button', { name }))
+      await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+      await userEvent.upload(
+        within(dialog).getByLabelText('choisissez-les'),
+        new File(['devis'], 'devis.pdf', { type: 'application/pdf' }),
+      )
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await theAnswersRead()
+      expect(pathsAsked()).not.toContain('/api/uploads')
+      expect(toast.success).not.toHaveBeenCalledWith('Fichier joint')
+    },
+  )
 
   it.each([ada, acme])(
     'says when $name may not be noted with, and goes back to the search',

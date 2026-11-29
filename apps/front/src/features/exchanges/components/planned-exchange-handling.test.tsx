@@ -47,6 +47,8 @@ const handling = {
   cancel: { href: `${self.href}/cancellation`, method: 'POST' },
 }
 
+const attachFile = { href: `${self.href}/attachments`, method: 'POST' }
+
 const aPlannedExchange = (exchange: Partial<ExchangeDetail>): ExchangeDetail => ({
   revision: 1,
   id: EXCHANGE,
@@ -418,7 +420,7 @@ describe('handling a planned exchange', () => {
   })
 
   it('joins the files chosen with its report', async () => {
-    const done = aPlannedExchange({ status: 'done', _links: { self } })
+    const done = aPlannedExchange({ status: 'done', _links: { self, attachFile } })
     theApi.mockImplementation(async (request, init) => {
       if (!(request instanceof Request)) {
         return new Response(null, { status: 204 })

@@ -231,8 +231,9 @@ export function useEraseExchange() {
 }
 
 /**
- * Sends the files one after the other. The exchange, as the last answer shows it, goes straight into its detail. A
- * refused file stops the others.
+ * Sends the files one after the other, while the exchange offers to attach them. The exchange is the one its detail
+ * holds, or else the one read at its address: a logged exchange is read once its logging returned that address. The
+ * exchange, as the last answer shows it, goes straight into its detail. A refused file stops the others.
  */
 export function useAttachFiles() {
   const queryClient = useQueryClient()
@@ -240,13 +241,20 @@ export function useAttachFiles() {
 
   return useMutation({
     mutationFn: async ({ exchangeId, files }: { exchangeId: string; files: File[] }) => {
+      const exchange = await queryClient.ensureQueryData(exchangeQuery(exchangeId))
+      if (!exchange._links.attachFile) {
+        return false
+      }
       for (const file of files) {
         queryClient.setQueryData(exchangeQuery(exchangeId).queryKey, await attachFile(exchangeId, file))
       }
+      return true
     },
-    onSuccess: (_nothing, { files }) => {
-      readTheTimelinesAgain(queryClient)
-      toast.success(t('exchanges.attachments.attached', { count: files.length }))
+    onSuccess: (attached, { files }) => {
+      if (attached) {
+        readTheTimelinesAgain(queryClient)
+        toast.success(t('exchanges.attachments.attached', { count: files.length }))
+      }
     },
   })
 }
