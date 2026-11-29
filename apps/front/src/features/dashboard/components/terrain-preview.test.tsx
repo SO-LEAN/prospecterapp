@@ -146,4 +146,18 @@ describe('the terrain preview', () => {
     expect(strasbourg?.y).toBeCloseTo(25.2, 1)
     expect(marseille?.y).toBeCloseTo(78, 1)
   })
+
+  it('frames metropolitan France and draws its outline from Dunkirk', async () => {
+    const { container } = await renderInARouter(
+      <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,
+    )
+
+    const [, , width, height] = (container.querySelector('svg:has(polygon)')?.getAttribute('viewBox') ?? '')
+      .split(' ')
+      .map(Number)
+    const outline = (container.querySelector('svg polygon')?.getAttribute('points') ?? '').split(' ')
+    const [dunkirkX, dunkirkY] = (outline[0] ?? '').split(',').map(Number)
+    expect([width, height, outline.length]).toEqual([expect.closeTo(102.4, 1), expect.closeTo(98, 1), 38])
+    expect([dunkirkX, dunkirkY]).toEqual([expect.closeTo(53.6, 1), expect.closeTo(0.1, 1)])
+  })
 })
