@@ -57,12 +57,14 @@ type Besides = {
   /** The link to the next slice of what is to come, when there is one. */
   upcomingNext?: string
   toDos?: ReactNode
+  /** The page is still reading what it passes in. */
+  stillReading?: boolean
 }
 
 function renderTheSection(
   timeline: OrganizationTimeline,
   toMakeConform?: OrganizationTimeline,
-  { upcoming = [], upcomingNext, toDos }: Besides = {},
+  { upcoming = [], upcomingNext, toDos, stillReading }: Besides = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -97,10 +99,18 @@ function renderTheSection(
         interlocutors={{ organization: 'ACME', contacts: [{ id: ROBERT, name: 'Robert Noyce' }] }}
         holidayCalendar="national"
         toDos={toDos}
+        stillReading={stillReading}
       />
     </QueryClientProvider>,
   )
   return queryClient
+}
+
+/** The feed holds its place, titled, while its content is still loading. None of its parts shows yet. */
+function expectTheFeedUnderItsSkeleton() {
+  const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+  expect(feed).toHaveAttribute('aria-busy', 'true')
+  expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
 }
 
 const PLAN_LINK = { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'POST' }
@@ -407,9 +417,9 @@ describe('OrganizationActivityFeed', () => {
     expect(await screen.findByRole('region', { name: 'À venir' })).toBeInTheDocument()
   })
 
-  it('shows nothing while its past is not read yet', () => {
+  it('keeps its place under a skeleton while its past is not read yet', () => {
     theApi.mockReturnValue(new Promise(() => {}))
-    const { container } = render(
+    render(
       <QueryClientProvider client={new QueryClient()}>
         <OrganizationActivityFeed
           organizationId={ACME}
@@ -419,7 +429,38 @@ describe('OrganizationActivityFeed', () => {
       </QueryClientProvider>,
     )
 
-    expect(container).toBeEmptyDOMElement()
+    expectTheFeedUnderItsSkeleton()
+  })
+
+  it('keeps its place under a skeleton while the page is still reading what it passes in', () => {
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } }, undefined, {
+      toDos: <section aria-label="À faire" />,
+      stillReading: true,
+    })
+
+    expectTheFeedUnderItsSkeleton()
+  })
+
+  it('keeps its place under a skeleton while what is to come is not read yet', () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    })
+    queryClient.setQueryData(organizationTimelineQuery(ACME).queryKey, {
+      pages: [{ items: [], toRedact: 0, _links: { self: timelineLink } }],
+      pageParams: [undefined],
+    })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <OrganizationActivityFeed
+          organizationId={ACME}
+          interlocutors={{ organization: 'ACME', contacts: [] }}
+          holidayCalendar="national"
+        />
+      </QueryClientProvider>,
+    )
+
+    expectTheFeedUnderItsSkeleton()
   })
 
   it('offers to catch up Gmail in its header when the timeline links it', () => {
