@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
@@ -61,6 +62,50 @@ class IdentificationApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame(['persons', 'organizations'], $this->violatedFields($problem));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}> each clue too long, and the field the violation names
+     */
+    public static function cluesTooLong(): iterable
+    {
+        $tooLong = str_repeat('a', 256);
+        foreach (['firstName', 'lastName'] as $clue) {
+            yield "a person's {$clue}" => [['persons' => [[$clue => $tooLong]]], "persons[0].{$clue}"];
+        }
+        foreach (['links', 'emails', 'phoneNumbers'] as $clues) {
+            yield "one of a person's {$clues}" => [['persons' => [[$clues => [$tooLong]]]], "persons[0].{$clues}[0]"];
+        }
+        foreach (['name', 'siret', 'website', 'city'] as $clue) {
+            yield "an organization's {$clue}" => [['organizations' => [[$clue => $tooLong]]], "organizations[0].{$clue}"];
+        }
+        foreach (['links', 'emails'] as $clues) {
+            yield "one of an organization's {$clues}" => [['organizations' => [[$clues => [$tooLong]]]], "organizations[0].{$clues}[0]"];
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $clues
+     */
+    #[DataProvider('cluesTooLong')]
+    public function testAClueOfMoreThan255CharactersIsRefused(array $clues, string $field): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('POST', '/api/identifications', $clues);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame([$field], $this->violatedFields($problem));
+    }
+
+    public function testANegativePositionOfTheOrganizationIsRefused(): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('POST', '/api/identifications', ['persons' => [['lastName' => 'Bonnet', 'organization' => -1]]]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['persons[0].organization'], $this->violatedFields($problem));
     }
 
     private function aContactNamedNicolasBonnetAt(string $organization): string
