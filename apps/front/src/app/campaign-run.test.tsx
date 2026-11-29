@@ -325,6 +325,19 @@ describe('a started campaign', () => {
     expect(await screen.findByRole('heading', { name: 'Alan Turing' })).toBeInTheDocument()
   })
 
+  it('offers not to dismiss a recipient who does not carry the link that dismisses them', async () => {
+    const ada = pending(ADA, 'Ada', 'Lovelace', '+33 6 12 34 56 78')
+    theApiAnswers({
+      toLead: { ...recipients, items: [{ ...ada, _links: { noteExchange: ada._links.noteExchange } }] },
+    })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByText('Pitch pour Ada')
+
+    expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Écarter' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^Motif de l’écart/)).not.toBeInTheDocument()
+  })
+
   it('moves to the next recipient by its key, without noting anything', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
