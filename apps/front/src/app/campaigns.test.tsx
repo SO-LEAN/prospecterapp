@@ -92,6 +92,7 @@ const ended: Campaign = {
 
 const list: CampaignList = {
   items: [relance],
+  messageVariables: ['title', 'firstName', 'lastName', 'organization', 'jobTitle'],
   _links: {
     self: { href: '/api/campaigns', method: 'GET' },
     prepare: { href: '/api/campaigns', method: 'POST' },

@@ -71,6 +71,15 @@ class CampaignsApiTest extends ApiTestCase
         $this->assertSame(['self' => ['href' => '/api/campaigns', 'method' => 'GET'], 'prepare' => ['href' => '/api/campaigns', 'method' => 'POST']], self::recordAt($listed, '_links'));
     }
 
+    public function testTheListNamesTheVariablesOfAMessageBeforeAnyCampaign(): void
+    {
+        $this->login($this->aMemberOfAnotherAccount('newcomer'));
+
+        $listed = $this->requestJson('GET', '/api/campaigns');
+
+        $this->assertSame([[], ['title', 'firstName', 'lastName', 'organization', 'jobTitle']], [$listed['items'], $listed['messageVariables'] ?? null]);
+    }
+
     public function testADraftIsRevisedThenDiscarded(): void
     {
         $id = self::stringAt($this->requestJson('POST', '/api/campaigns', $this->aCampaign()), 'id');
