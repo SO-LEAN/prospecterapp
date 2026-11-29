@@ -568,23 +568,6 @@
             "identifiesTheActor": false
         },
         {
-            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
-            "slug": "event:CampaignRecipientsChanged",
-            "type": "event",
-            "label": "Campaign recipients changed",
-            "feature": null,
-            "name": "CampaignRecipientsChanged",
-            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
-            "context": "Campaigns",
-            "module": null,
-            "detail": null,
-            "answeredBy": [],
-            "answers": [],
-            "readBy": [],
-            "rights": [],
-            "identifiesTheActor": false
-        },
-        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignResumed",
             "slug": "event:CampaignResumed",
             "type": "event",
@@ -772,6 +755,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientAdded",
+            "slug": "event:RecipientAdded",
+            "type": "event",
+            "label": "Recipient added",
+            "feature": null,
+            "name": "RecipientAdded",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientAdded",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientDismissed",
             "slug": "event:RecipientDismissed",
             "type": "event",
@@ -840,6 +840,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientRemoved",
+            "slug": "event:RecipientRemoved",
+            "type": "event",
+            "label": "Recipient removed",
+            "feature": null,
+            "name": "RecipientRemoved",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientRemoved",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientReopened",
             "slug": "event:RecipientReopened",
             "type": "event",
@@ -847,6 +864,23 @@
             "feature": null,
             "name": "RecipientReopened",
             "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientReopened",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientsAddedByTags",
+            "slug": "event:RecipientsAddedByTags",
+            "type": "event",
+            "label": "Recipients added by tags",
+            "feature": null,
+            "name": "RecipientsAddedByTags",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientsAddedByTags",
             "context": "Campaigns",
             "module": null,
             "detail": null,
@@ -2091,33 +2125,6 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
-            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
-            "via": "addRecipient",
-            "certain": true,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
-            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
-            "via": "addRecipientsCarrying",
-            "certain": true,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
-            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
-            "via": "removeRecipient",
-            "certain": true,
-            "when": null,
-            "arm": null,
-            "heard": []
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignResumed",
             "via": "reopenAfterErasureOf",
             "certain": false,
@@ -2163,6 +2170,15 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientAdded",
+            "via": "addRecipient",
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientDismissed",
             "via": "dismiss",
             "certain": true,
@@ -2199,9 +2215,27 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientRemoved",
+            "via": "removeRecipient",
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientReopened",
             "via": "reopenAfterErasureOf",
             "certain": false,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\RecipientsAddedByTags",
+            "via": "addRecipientsCarrying",
+            "certain": true,
             "when": null,
             "arm": null,
             "heard": []
