@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   type DefaultValues,
   type FieldValues,
@@ -13,11 +13,13 @@ import type { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
+import { useOpening } from '@/shared/ui/editable-section'
 
 type Props<Values extends FieldValues> = {
   schema: z.ZodType<Values, Values>
   defaultValues: DefaultValues<Values>
-  fields: readonly Path<Values>[]
+  /** Its fields, in the order it shows them. */
+  fields: readonly [Path<Values>, ...Path<Values>[]]
   /** The read record's revision, sent back with the change (ADR 0187). */
   revision?: number
   save: (values: Values, revision: number | undefined) => Promise<unknown>
@@ -50,6 +52,13 @@ export function SectionForm<Values extends FieldValues>({
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues })
   const { isSubmitting } = form.formState
+
+  const opening = useOpening()
+  const fieldToFocus = fields.find((field) => field === opening?.field) ?? fields[0]
+
+  useEffect(() => {
+    form.setFocus(fieldToFocus)
+  }, [form, fieldToFocus])
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
