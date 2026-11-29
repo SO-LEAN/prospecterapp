@@ -6,6 +6,7 @@ import {
   resetPassword,
   signIn,
   signOut,
+  updatePassword,
 } from 'aws-amplify/auth'
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
 import { sessionStorage } from 'aws-amplify/utils'
@@ -19,6 +20,7 @@ vi.mock('aws-amplify/auth', async (original) => ({
   resetPassword: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
+  updatePassword: vi.fn(),
 }))
 vi.mock('aws-amplify/auth/cognito', () => ({
   cognitoUserPoolsTokenProvider: { setKeyValueStorage: vi.fn() },
@@ -52,6 +54,7 @@ beforeEach(() => {
     nextStep: { resetPasswordStep: 'CONFIRM_RESET_PASSWORD_WITH_CODE', codeDeliveryDetails: {} },
   })
   vi.mocked(confirmResetPassword).mockResolvedValue()
+  vi.mocked(updatePassword).mockResolvedValue()
 })
 
 afterEach(() => {
@@ -262,5 +265,28 @@ describe('session', () => {
       message: 'Invalid verification code provided',
     })
     expect(signIn).not.toHaveBeenCalled()
+  })
+
+  it('changes the password of the member signed in, proving the current one', async () => {
+    const session = await theSession()
+
+    await session.changePassword('the current password', 'a new password')
+
+    expect(updatePassword).toHaveBeenCalledWith({
+      oldPassword: 'the current password',
+      newPassword: 'a new password',
+    })
+  })
+
+  it('tells why the user pool refuses to change the password, by its code', async () => {
+    vi.mocked(updatePassword).mockRejectedValue(
+      new AuthError({ name: 'NotAuthorizedException', message: 'Incorrect username or password.' }),
+    )
+    const session = await theSession()
+
+    await expect(session.changePassword('a wrong password', 'a new password')).rejects.toEqual({
+      code: 'NotAuthorizedException',
+      message: 'Incorrect username or password.',
+    })
   })
 })
