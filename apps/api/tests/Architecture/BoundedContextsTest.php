@@ -52,6 +52,7 @@ class BoundedContextsTest extends TestCase
         'Identification' => 'composes Prospecting and PersonalData',
         'Keys' => 'rebuilds the keys of every context\'s tables',
         'Me' => 'composes the member\'s Accounts and PersonalData',
+        'Organizations' => 'composes Prospecting\'s organizations with the tags Campaigns keeps',
         'Security' => 'authenticates the member and checks the access to the resources',
         'SignIn' => 'signs the members and the AIs in on Cognito',
         'Tags' => 'composes Campaigns\' tags with Prospecting',

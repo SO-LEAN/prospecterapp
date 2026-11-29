@@ -2791,6 +2791,36 @@ export interface components {
         EstablishmentsResource: {
             establishments: components["schemas"]["EstablishmentResource"][];
         };
+        TagsOfOrganizationResource: {
+            own: string[];
+            automatic: string[];
+        };
+        OrganizationInListResource: {
+            id: string;
+            name: string;
+            postalCode?: string | null;
+            city?: string | null;
+            country?: string | null;
+            location?: components["schemas"]["LocationResource"] | null;
+            logo?: components["schemas"]["ImageResource"] | null;
+            possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            tags: components["schemas"]["TagsOfOrganizationResource"];
+        };
+        OrganizationPageLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        OrganizationListResource: {
+            items: components["schemas"]["OrganizationInListResource"][];
+            _links: components["schemas"]["OrganizationPageLinksResource"];
+        };
+        DashboardStatsResource: {
+            activeOrganizations: number;
+            locatedOrganizations: number;
+            contacts: number;
+            exchanges: number;
+            exchangesThisMonth: number;
+        };
         OrganizationSummaryResource: {
             id: string;
             name: string;
@@ -2800,21 +2830,6 @@ export interface components {
             location?: components["schemas"]["LocationResource"] | null;
             logo?: components["schemas"]["ImageResource"] | null;
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
-        };
-        OrganizationPageLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            next?: components["schemas"]["LinkResource"];
-        };
-        OrganizationPageResource: {
-            items: components["schemas"]["OrganizationSummaryResource"][];
-            _links: components["schemas"]["OrganizationPageLinksResource"];
-        };
-        DashboardStatsResource: {
-            activeOrganizations: number;
-            locatedOrganizations: number;
-            contacts: number;
-            exchanges: number;
-            exchangesThisMonth: number;
         };
         DashboardResource: {
             organizationName: string;
@@ -5134,7 +5149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OrganizationPageResource"];
+                    "application/json": components["schemas"]["OrganizationListResource"];
                 };
             };
             /** @description Missing or invalid access token */

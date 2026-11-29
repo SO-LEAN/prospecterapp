@@ -1880,7 +1880,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/OrganizationPageResource"
+                                    "$ref": "#/components/schemas/OrganizationListResource"
                                 }
                             }
                         }
@@ -10532,6 +10532,140 @@
                 },
                 "type": "object"
             },
+            "TagsOfOrganizationResource": {
+                "required": [
+                    "own",
+                    "automatic"
+                ],
+                "properties": {
+                    "own": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "automatic": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationInListResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "possibleDuplicates",
+                    "tags"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "postalCode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "country": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "location": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/LocationResource"
+                            }
+                        ]
+                    },
+                    "logo": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
+                    },
+                    "possibleDuplicates": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PossibleDuplicateResource"
+                        }
+                    },
+                    "tags": {
+                        "$ref": "#/components/schemas/TagsOfOrganizationResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationPageLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "next": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationListResource": {
+                "required": [
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrganizationInListResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationPageLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "DashboardStatsResource": {
+                "required": [
+                    "activeOrganizations",
+                    "locatedOrganizations",
+                    "contacts",
+                    "exchanges",
+                    "exchangesThisMonth"
+                ],
+                "properties": {
+                    "activeOrganizations": {
+                        "type": "integer"
+                    },
+                    "locatedOrganizations": {
+                        "type": "integer"
+                    },
+                    "contacts": {
+                        "type": "integer"
+                    },
+                    "exchanges": {
+                        "type": "integer"
+                    },
+                    "exchangesThisMonth": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationSummaryResource": {
                 "required": [
                     "id",
@@ -10578,65 +10712,6 @@
                         "items": {
                             "$ref": "#/components/schemas/PossibleDuplicateResource"
                         }
-                    }
-                },
-                "type": "object"
-            },
-            "OrganizationPageLinksResource": {
-                "required": [
-                    "self"
-                ],
-                "properties": {
-                    "self": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "next": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    }
-                },
-                "type": "object"
-            },
-            "OrganizationPageResource": {
-                "required": [
-                    "items",
-                    "_links"
-                ],
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/OrganizationSummaryResource"
-                        }
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/OrganizationPageLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "DashboardStatsResource": {
-                "required": [
-                    "activeOrganizations",
-                    "locatedOrganizations",
-                    "contacts",
-                    "exchanges",
-                    "exchangesThisMonth"
-                ],
-                "properties": {
-                    "activeOrganizations": {
-                        "type": "integer"
-                    },
-                    "locatedOrganizations": {
-                        "type": "integer"
-                    },
-                    "contacts": {
-                        "type": "integer"
-                    },
-                    "exchanges": {
-                        "type": "integer"
-                    },
-                    "exchangesThisMonth": {
-                        "type": "integer"
                     }
                 },
                 "type": "object"

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Controller;
 
+use App\Organizations\OrganizationSearchComposition;
+use App\Organizations\Resource\OrganizationListResource;
 use App\Prospecting\Input\OrganizationListQuery;
-use App\Prospecting\OrganizationSearchReader;
-use App\Prospecting\Resource\OrganizationPageResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemResource;
@@ -22,13 +22,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class SearchOrganizationsController
 {
-    public function __construct(private OrganizationSearchReader $organizations, private JsonResponses $jsonResponses)
+    public function __construct(private OrganizationSearchComposition $organizations, private JsonResponses $jsonResponses)
     {
     }
 
     #[Route('/api/organizations', name: 'api_organizations_search', methods: ['GET'])]
     #[OA\Get(summary: 'Search the organizations that my account prospects, by corporate name or email')]
-    #[OA\Response(response: 200, description: 'A slice of organizations, most recent first. The link next leads to the next slice', content: new Model(type: OrganizationPageResource::class))]
+    #[OA\Response(response: 200, description: 'A slice of organizations, most recent first. The link next leads to the next slice', content: new Model(type: OrganizationListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString] OrganizationListQuery $query = new OrganizationListQuery()): JsonResponse
