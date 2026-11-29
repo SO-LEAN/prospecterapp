@@ -98,16 +98,16 @@ Each lane alone: [Campaign](../event-storming/campaigns/campaign.svg), [Recipien
   - a processed recipient (missed or not) or a dismissed one stays so, and counts in the progress;
   - a recipient still to handle no longer is (`erased`);
   - the exchange it links to is not kept, and neither is its dismissal reason. Both may say something about the person;
-  - a running campaign then ends once nobody is left to handle (ADR 0145).
+  - a running campaign then ends once nobody is left to handle (ADR 0145). It records `CampaignEnded` after `RecipientForgotten`, without a member.
 - A member starts a frozen campaign (`StartCampaign`), and the moment is kept. Its recipients, message and channel no longer change (`StartedCampaign`, « A started campaign can no longer change »). It can no longer be discarded (`StartedCampaignNotDiscarded`, « A started campaign can be stopped, not deleted »). Only a frozen campaign starts (`CampaignNotFrozen`, « Only a frozen campaign can start »). Neither a draft nor a stopped one starts. A member stops a started campaign (`StopCampaign`), and the moment is kept. The campaign stays listed and allows nothing more.
 - A member runs a started campaign one recipient after another (ADR 0145). They log an exchange in the campaign for a recipient to handle (Prospecting's `NoteCampaignExchange`). That exchange's facts process the recipient, done or missed (`ProcessRecipientOfCampaignExchange`, which its policy sends for an `ExchangeFactsChanged` of a campaign, done or missed). Or the member dismisses the recipient without an exchange (`DismissRecipient`, for a reason when one is given).
   - Only a started campaign can be run (`CampaignNotRunning`, « Only a started campaign can be run »).
   - A recipient is handled once (`RecipientAlreadyProcessed`, « This recipient has already been processed »).
   - A contact who is not a recipient is unknown (`UnknownRecipient`).
 
-  Once nobody is left to handle, the campaign is **ended**, and the moment is kept. It allows nothing more. Processing is a system reaction: the campaign records `RecipientProcessed`, which names no member (ADR 0231). A recipient already handled, a campaign no longer running, or an exchange of no campaign changes nothing. Nothing is recorded then.
+  Once nobody is left to handle, the campaign is **ended**, and the moment is kept. It allows nothing more. It records `CampaignEnded` after the recipient's event (ADR 0234). The end names the member whose dismissal ended it, and nobody when a reaction ended it. Processing is a system reaction: the campaign records `RecipientProcessed`, which names no member (ADR 0231). A recipient already handled, a campaign no longer running, or an exchange of no campaign changes nothing. Nothing is recorded then.
 - A processed recipient links to the exchange logged for them, and the exchange links to its campaign (ADR 0152). A member may erase that exchange. The recipient then goes back to handle (`ReopenRecipientOfErasedExchange`). Its policy sends it for the exchange's last `ExchangeFactsChanged`, absent, which names its campaign and its contact:
-  - an ended campaign is started again. A stopped one stays stopped;
+  - an ended campaign is started again, and records `CampaignResumed` after `RecipientReopened` (ADR 0234). A stopped one stays stopped;
   - an exchange may be erased with its organization, when the account stopped prospecting the last organization that kept it. Such an erasure never reopens the recipient: the recipient stays processed without the exchange (ADR 0155);
   - another exchange of the recipient changes nothing. Neither does a recipient erased since, or an erased campaign.
 
@@ -133,7 +133,7 @@ Each lane alone: [Campaign](../event-storming/campaigns/campaign.svg), [Recipien
 - The service `WhichRecipientsArePendingService`: whether an account's campaign has started, and its channel. It also tells which of the asked contacts the campaign keeps as recipients and still has to handle. An unknown campaign is absent. Prospecting asks it before logging a recipient's exchange (ADR 0145).
 - The service `NameCampaignsService`: the names of an account's campaigns. An unknown campaign is absent. Prospecting asks it to name the campaign of the exchanges in a timeline (ADR 0145).
 
-Its domain events stay in the context: `OrganizationTagsChanged`, `ContactTagsChanged`, `CampaignPrepared`, `CampaignRevised`, `CampaignDiscarded`, `CampaignFrozen`, `CampaignRecipientsChanged`, `CampaignStarted`, `CampaignStopped`, `DailyCapSet` and `RecipientDismissed`.
+Its domain events stay in the context: `OrganizationTaggingStarted`, `OrganizationTagsChanged`, `OrganizationTagsForgotten`, `ContactTaggingStarted`, `ContactTagsChanged`, `ContactTagsForgotten`, `CampaignPrepared`, `CampaignRevised`, `CampaignDiscarded`, `CampaignErased`, `CampaignFrozen`, `CampaignRecipientsChanged`, `CampaignStarted`, `CampaignStopped`, `CampaignEnded`, `CampaignResumed`, `DailyCapSet`, `RecipientDismissed`, `RecipientProcessed`, `RecipientReopened`, `RecipientExchangeForgotten` and `RecipientForgotten`.
 
 ## Features
 
