@@ -158,6 +158,7 @@ function theApiAnswers({
       [`/api/campaigns/${CAMPAIGN}/recipients`]: toLead,
       [`/api/campaigns/${CAMPAIGN}/messages/${ADA}`]: { subject: null, text: 'Pitch pour Ada' },
       [`/api/campaigns/${CAMPAIGN}/messages/${ALAN}`]: { subject: null, text: 'Pitch pour Alan' },
+      '/api/campaigns': { items: [], messageVariables: ['firstName'], _links: {} },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
@@ -448,4 +449,42 @@ describe('a started campaign', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Ce destinataire est déjà traité.')
     expect(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
   })
+})
+
+/** The lines of the help's section for the page, or none when it has no such section. */
+async function theHelpOfThePage() {
+  await userEvent.keyboard('?')
+  const help = screen.getByRole('dialog', { name: 'Raccourcis clavier' })
+  const ofThePage = within(help).queryByRole('list', { name: 'Sur cette page' })
+  return ofThePage
+    ? within(ofThePage)
+        .getAllByRole('listitem')
+        .map((line) => line.textContent)
+    : []
+}
+
+describe('the help of a campaign', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('lists S while the campaign runs', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+
+    expect(await theHelpOfThePage()).toEqual(['Destinataire suivant S'])
+  })
+
+  it.each([
+    ['a draft', { ...started, status: 'draft', startedAt: null, _links: { self: started._links.self } }],
+    ['an ended campaign', { ...started, status: 'ended', endedAt: '2026-11-17T09:00:00+00:00' }],
+  ] as [string, Campaign][])(
+    'lists no key of its own on %s, where S moves to nobody',
+    async (_, campaign) => {
+      theApiAnswers({ campaign })
+      await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+      await screen.findByRole('heading', { name: 'Appels ESN', level: 1 })
+
+      expect(await theHelpOfThePage()).toEqual([])
+    },
+  )
 })

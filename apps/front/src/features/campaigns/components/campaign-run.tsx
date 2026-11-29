@@ -12,7 +12,7 @@ import { localMoment } from '@/features/exchanges/schema'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
 import { orNull, text } from '@/shared/forms/text'
-import { isTyping, type KeyShortcut } from '@/shared/hooks/use-shortcuts'
+import { isTyping, type KeyShortcut, NO_SHORTCUTS, useShortcutsShown } from '@/shared/hooks/use-shortcuts'
 import { i18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -72,6 +72,7 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
   const current = toHandle.find((contact) => contact.id === chosen) ?? toHandle[0] ?? null
   const mayDismiss = (contactId: string) =>
     recipients.items.find(({ contact }) => contact?.id === contactId)?._links.dismiss !== undefined
+  useShortcutsShown(current ? CAMPAIGN_RUN_SHORTCUTS : NO_SHORTCUTS)
 
   const nextAfter = (contactId: string) => {
     const following = toHandle[toHandle.findIndex((contact) => contact.id === contactId) + 1]

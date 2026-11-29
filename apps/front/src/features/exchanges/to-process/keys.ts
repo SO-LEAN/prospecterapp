@@ -1,4 +1,10 @@
-import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import {
+  inADialog,
+  isTyping,
+  type KeyShortcut,
+  useKeysReadBy,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
 
 export type QueueKey = { kind: 'move'; step: 1 | -1 } | { kind: 'gesture'; key: GestureKey }
 
@@ -43,7 +49,8 @@ export function queueKeyOf(
   return undefined
 }
 
-/** Listens once and calls the latest `onKey`, on a key that no one else handled. */
+/** Listens once and calls the latest `onKey`, on a key that no one else handled. It shows its keys in the help. */
 export function useQueueKeys(onKey: (key: QueueKey) => void) {
   useKeysReadBy(queueKeyOf, onKey)
+  useShortcutsShown(QUEUE_SHORTCUTS)
 }

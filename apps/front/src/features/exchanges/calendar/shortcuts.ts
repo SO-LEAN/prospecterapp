@@ -1,4 +1,10 @@
-import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import {
+  inADialog,
+  isTyping,
+  type KeyShortcut,
+  useKeysReadBy,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
 import type { View } from './dates'
 
 export type Shortcut = { kind: 'today' } | { kind: 'step'; step: 1 | -1 } | { kind: 'view'; view: View }
@@ -36,7 +42,8 @@ export function shortcutOf(event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey
   return SHORTCUTS[event.key.length === 1 ? event.key.toLowerCase() : event.key]
 }
 
-/** Listens once and calls the latest `onShortcut`. */
+/** Listens once and calls the latest `onShortcut`. It shows its keys in the help. */
 export function useCalendarShortcuts(onShortcut: (shortcut: Shortcut) => void) {
   useKeysReadBy(shortcutOf, onShortcut)
+  useShortcutsShown(CALENDAR_SHORTCUTS)
 }

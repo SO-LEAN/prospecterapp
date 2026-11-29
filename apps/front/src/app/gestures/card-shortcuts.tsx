@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
-import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import {
+  inADialog,
+  isTyping,
+  type KeyShortcut,
+  useKeysReadBy,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
 import { GestureOnTheResult, type Started, useGesturesOffered } from './gesture-on-the-result'
 
 type CardGesture = 'note' | 'plan'
@@ -34,6 +40,7 @@ export function CardShortcuts({ chosen }: { chosen: Chosen }) {
   useKeysReadBy(gestureOf, (gesture) => {
     if (offered[gesture]) setStarted({ gesture, chosen })
   })
+  useShortcutsShown(CARD_SHORTCUTS)
 
   return <GestureOnTheResult started={started} onClose={() => setStarted(null)} />
 }

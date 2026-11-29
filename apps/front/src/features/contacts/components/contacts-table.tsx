@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { PanelRightOpen } from 'lucide-react'
 import { type KeyboardEvent, type MouseEvent, type Ref, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { KeyShortcut } from '@/shared/hooks/use-shortcuts'
+import { type KeyShortcut, NO_SHORTCUTS, useShortcutsShown } from '@/shared/hooks/use-shortcuts'
 import { initials } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
@@ -53,6 +53,7 @@ export const CONTACTS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
  */
 export function ContactsTable({ contacts, preview }: Props) {
   const { t } = useTranslation()
+  useShortcutsShown(preview ? CONTACTS_TABLE_SHORTCUTS : NO_SHORTCUTS)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   /** Previews the contact of a row, whose button takes the focus, so that the keys act from there. */
   const previewAt = (index: number) => {

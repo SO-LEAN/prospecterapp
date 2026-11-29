@@ -1,18 +1,16 @@
-import { useRouterState } from '@tanstack/react-router'
 import { Fragment, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { KeyShortcut } from '@/shared/hooks/use-shortcuts'
+import { type KeyShortcut, useShortcutsOnThePage } from '@/shared/hooks/use-shortcuts'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { Kbd } from '@/shared/ui/kbd'
-import { SHORTCUTS_OF_THE_PAGES } from '../shortcuts'
 import { GLOBAL_SHORTCUTS } from './global-shortcuts'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 
-/** The help on « ? »: the shell's shortcuts, then those of the page shown. */
+/** The help on « ? »: the shell's shortcuts, then those that what the page shows reads now. */
 export function ShortcutsHelp({ open, onOpenChange }: Props) {
   const { t } = useTranslation()
-  const ofThePage = useShortcutsOfThePage()
+  const ofThePage = useShortcutsOnThePage()
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -26,12 +24,6 @@ export function ShortcutsHelp({ open, onOpenChange }: Props) {
       </DialogContent>
     </Dialog>
   )
-}
-
-/** The shortcuts of the deepest route shown, if it has any. */
-function useShortcutsOfThePage(): readonly KeyShortcut[] {
-  const routeId = useRouterState({ select: (state) => state.matches.at(-1)?.routeId })
-  return (routeId && SHORTCUTS_OF_THE_PAGES[routeId]) || []
 }
 
 function Shortcuts({ heading, shortcuts }: { heading: string; shortcuts: readonly KeyShortcut[] }) {
