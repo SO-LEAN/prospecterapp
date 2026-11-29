@@ -18,6 +18,9 @@ export const fr = {
     breadcrumb: "Fil d'Ariane",
     userMenu: '{{name}}, menu du compte',
     new: 'Nouveau',
+    tabs: 'Onglets',
+    agenda: 'Agenda',
+    create: 'Créer',
     counts: {
       organizations_one: '{{count}} organisation prospectée',
       organizations_other: '{{count}} organisations prospectées',

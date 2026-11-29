@@ -11,6 +11,7 @@ import { Breadcrumb } from './breadcrumb'
 import { CommandPalette } from './command-palette'
 import { Navigation } from './navigation'
 import { NewMenu } from './new-menu'
+import { TabBar } from './tab-bar'
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -19,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false)
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <aside
         className={cn(
           'sticky top-0 hidden h-dvh shrink-0 border-sidebar-border border-r bg-sidebar transition-[width] duration-200 md:block',
@@ -55,13 +56,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               {formatDayAndWeek(new Date())}
             </span>
           </div>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto hidden items-center gap-3 md:flex">
             <NewMenu />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:px-8 md:pb-8">
+          {children}
+        </main>
       </div>
+      <TabBar />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   )
