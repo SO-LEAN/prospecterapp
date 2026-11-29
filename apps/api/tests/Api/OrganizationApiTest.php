@@ -78,6 +78,17 @@ class OrganizationApiTest extends ApiTestCase
         $this->assertArrayNotHasKey('next', self::recordAt($page, '_links'));
     }
 
+    /**
+     * @param list<Role> $roles
+     */
+    #[DataProvider('everyProspector')]
+    public function testTheListOffersEveryProspectorToStartProspecting(string $member, array $roles): void
+    {
+        $this->login($this->aMemberOfTheFixtures($member, ...$roles));
+
+        $this->assertSame(['href' => '/api/organizations', 'method' => 'POST'], self::valueAt($this->requestJson('GET', '/api/organizations'), '_links', 'startProspecting'));
+    }
+
     public function testTheNextSliceIsReachedByTheLinkNext(): void
     {
         $created = array_map(static fn (int $number): string => sprintf('Prospect %02d', $number), range(1, 21));

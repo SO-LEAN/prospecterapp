@@ -10609,10 +10609,14 @@
             },
             "OrganizationPageLinksResource": {
                 "required": [
-                    "self"
+                    "self",
+                    "startProspecting"
                 ],
                 "properties": {
                     "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "startProspecting": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "next": {

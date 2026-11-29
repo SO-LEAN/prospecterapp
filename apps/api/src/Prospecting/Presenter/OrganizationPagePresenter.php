@@ -38,6 +38,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
             items: array_map($this->summarize(...), $page->organizations),
             links: new OrganizationPageLinksResource(
                 $this->links->to('api_organizations_search', array_filter(['q' => $this->query])),
+                $this->links->to('api_organizations_start_prospecting'),
                 null === $page->next ? null : $this->links->to('api_organizations_search', array_filter(['q' => $this->query, 'after' => $page->next])),
             ),
         );
