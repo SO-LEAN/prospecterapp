@@ -82,7 +82,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - An organization located before Prospecter kept municipalities gets its municipality once. Its address is geocoded again (`LocateAgain`). The event `LocatedAgain` is by the member who started prospecting it. The organization keeps its modification moment. Nothing happens for an organization that already has a municipality.
 - A contact is a person the account prospects in PersonalData. A member adds it to an organization and removes it from one. When no organization names a contact any more, PersonalData erases it (`OrphanContacts`, ADR 0041, 0042). When the account stops prospecting an organization, the organization lets its contacts go.
 - A contact to attach waits without an organization (ADR 0146):
-  - Only its holder plans an exchange, logs an exchange or logs a to-do with it (`ContactToAttachOfAnother`). Each one is kept for no organization (`ContactOrganizations::keepersOf()`).
+  - Only its holder plans an exchange, logs an exchange, in a campaign or not, or logs a to-do with it (`ContactToAttachOfAnother`). Each one is kept for no organization (`ContactOrganizations::keepersOf()`).
   - Members read its page and its timeline like any contact's.
   - Each meeting later than its last one pushes its erasure back (`PushBackErasureOfContactToAttach`).
   - Once a member adds it to an organization (`AddContact`), its exchanges and to-dos are kept for that organization (`KeepExchangesOfAttachedContact`, `KeepToDosOfAttachedContact`). It is no longer to attach (`AttachContactToAttach`).
@@ -120,7 +120,8 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - an unknown campaign, including one of another account (`UnknownCampaign`);
   - a campaign not started (`CampaignNotRunning`);
   - a contact who is not a recipient (`UnknownRecipient`);
-  - a recipient already handled (`RecipientAlreadyProcessed`).
+  - a recipient already handled (`RecipientAlreadyProcessed`);
+  - a recipient still to attach whom another member holds (`ContactToAttachOfAnother`).
 
   Otherwise, Prospecting logs the exchange like any other, never in the future. Its facts name its campaign and its contact. Campaigns processes the recipient from them (ADR 0145). Prospecting fingerprints it like any logged exchange, from where it was sent.
 

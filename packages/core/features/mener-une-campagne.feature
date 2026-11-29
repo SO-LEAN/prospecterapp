@@ -21,6 +21,23 @@ Fonctionnalité: Mener une campagne
     Alors "Ada Lovelace" est traitée dans la campagne "Appels ESN"
     Et la timeline de "Ada Lovelace" montre l'appel, de la campagne "Appels ESN"
 
+  Scénario: Noter l'échange d'un destinataire que j'ai encore à rattacher le traite
+    Soit "Grace Hopper" (grace@acme.fr) a pris une visio avec moi le 18/11/2026 à 10h00
+    Et "Grace Hopper" est tagué "#ESN"
+    Et la campagne "Visios ESN" figée, canal "E-mail", avec "Grace Hopper"
+    Et la campagne "Visios ESN" est démarrée
+    Quand je note pour "Grace Hopper" dans la campagne "Visios ESN" un échange
+    Alors "Grace Hopper" est traitée dans la campagne "Visios ESN"
+
+  Scénario: Seul le prospecteur qui a le rendez-vous note l'échange d'un destinataire encore à rattacher
+    Soit "Grace Hopper" (grace@acme.fr) a pris une visio avec moi le 18/11/2026 à 10h00
+    Et "Grace Hopper" est tagué "#ESN"
+    Et la campagne "Visios ESN" figée, canal "E-mail", avec "Grace Hopper"
+    Et la campagne "Visios ESN" est démarrée
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je note pour "Grace Hopper" dans la campagne "Visios ESN" un échange
+    Alors c'est refusé : "Until a contact is attached, only the member who met them can deal with them"
+
   Scénario: L'échange prend le canal de la campagne
     Quand je note pour "Ada Lovelace" dans la campagne "Appels ESN" un échange
     Alors c'est un appel émis
