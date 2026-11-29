@@ -7,8 +7,8 @@ namespace Prospecter\PHPStan\EventStorming;
 /**
  * A method that calls another one, or creates an object (its target method is then __construct). A call is
  * conditional when it happens in a branch, a loop or after an early return. It tells its arm when its one condition
- * is an arm of an exclusive choice. It also lists its result's classes, its arguments' classes, and the classes its
- * method's first parameter is of where it happens.
+ * is an arm of an exclusive choice. It also lists its result's classes, its arguments' classes, and the type of its
+ * method's first parameter where it happens.
  */
 final readonly class Call
 {

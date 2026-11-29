@@ -353,8 +353,9 @@ final readonly class ContextStorming
     }
 
     /**
-     * A policy that picks its command by the event's type creates it where the event's type is narrowed: the events
-     * its calls to the command narrow their first parameter to lead to it. Otherwise, every event it hears does.
+     * A policy that picks its command by the event's type creates the command where that type is narrowed. The
+     * events those calls narrow the event to lead to the command. When no call narrows it, every event the policy
+     * hears leads to the command.
      *
      * @return list<string>
      */
