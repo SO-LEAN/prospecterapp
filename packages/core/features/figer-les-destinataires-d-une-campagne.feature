@@ -41,6 +41,14 @@ Fonctionnalité: Figer les destinataires d'une campagne
     Quand j'y ajoute les contacts tagués "#EMAIL"
     Alors ses destinataires sont "Ada Lovelace" et "Alan Turing"
 
+  Scénario: Ajouter les contacts de tags enregistre ces tags et les seuls contacts ajoutés
+    Soit nous sommes le 16/11/2026 à 17h00
+    Et la campagne "Relance" est figée
+    Quand j'y ajoute les contacts tagués "#EMAIL"
+    Alors les événements publiés comprennent :
+      | événement             | compte    | membre | tags   | personnes   | moment             |
+      | RecipientsAddedByTags | SOLEAN IT | moi    | #EMAIL | Alan Turing | 16/11/2026 à 17h00 |
+
   Scénario: J'ajoute un contact choisi
     Soit la campagne "Relance" est figée
     Quand j'y ajoute "Alan Turing"

@@ -100,6 +100,8 @@ final class PublishedEventsContext implements Context
             'compte' => $this->nameOf($event->accountId),
             'membre' => $this->memberNamed($event->by),
             'personne' => $this->personOf($event),
+            'tags' => $this->tagsOf($event),
+            'personnes' => $this->peopleOf($event),
             'moment' => Vocabulary::describeFrenchMoment($event->occurredAt),
         ];
     }
@@ -130,14 +132,37 @@ final class PublishedEventsContext implements Context
     }
 
     /**
+     * The tags an event names, in their order.
+     */
+    private function tagsOf(DomainEvent $event): string
+    {
+        $tags = property_exists($event, 'tags') && is_array($event->tags) ? $event->tags : [];
+
+        return implode(', ', array_filter($tags, is_string(...)));
+    }
+
+    /**
+     * The people an event names among its contacts, in their order.
+     */
+    private function peopleOf(DomainEvent $event): string
+    {
+        $contacts = property_exists($event, 'contacts') && is_array($event->contacts) ? $event->contacts : [];
+
+        return implode(', ', array_map($this->personNamed(...), array_filter($contacts, static fn (mixed $contact): bool => $contact instanceof Uuid)));
+    }
+
+    /**
      * The person an event is about: the contact it names, or else its subject.
      */
     private function personOf(DomainEvent $event): string
     {
-        $about = property_exists($event, 'contact') && $event->contact instanceof Uuid ? $event->contact : $event->subject();
+        return $this->personNamed(property_exists($event, 'contact') && $event->contact instanceof Uuid ? $event->contact : $event->subject());
+    }
 
+    private function personNamed(Uuid $person): string
+    {
         try {
-            return $this->scenario->nameOfPerson($about);
+            return $this->scenario->nameOfPerson($person);
         } catch (\LogicException) {
             return self::NOBODY;
         }
