@@ -281,7 +281,7 @@ final class Campaign implements ReleasesEvents
     {
         $this->ensurePossible(CampaignIntent::AddRecipients);
         $searching = $this->targeting->searching($typed);
-        $added = array_values(array_filter(self::found($searching, $contacts), fn (ContactId $contact): bool => !$this->recipients->includes($contact)));
+        $added = $this->notYetRecipients(self::found($searching, $contacts));
         $this->changeRecipients($this->recipients->with($added), new RecipientsAddedByTags($this->accountId, $by, $this->id, array_map(strval(...), $searching->chosen->tags), $added, $at));
     }
 
@@ -424,6 +424,16 @@ final class Campaign implements ReleasesEvents
         $this->recipients = $recipients;
         $this->modifiedAt = $change->occurredAt;
         $this->recordThat($change);
+    }
+
+    /**
+     * @param list<ContactId> $contacts
+     *
+     * @return list<ContactId>
+     */
+    private function notYetRecipients(array $contacts): array
+    {
+        return array_values(array_filter($contacts, fn (ContactId $contact): bool => !$this->recipients->includes($contact)));
     }
 
     /**
