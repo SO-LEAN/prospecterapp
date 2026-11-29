@@ -36,12 +36,18 @@ const ONE_DOM_PER_WORKER = 'vmThreads'
 const MEMORY_A_WORKER_HOLDS_BEFORE_ITS_RESTART = '50%'
 
 /**
- * The code beside the SPA: the CloudFront function, the mutation summary and the list of the checks a change needs, then
- * the event storming's generator, a project of its own that make check-event-storming runs alone. Their tests once held
- * hundreds of megabytes, which a VM worker beside the SPA's tests kept until it outgrew the container. So each of their
- * files runs in a process of its own, which gives its memory back when it ends (ADR 0210, 0227).
+ * The code beside the SPA: the CloudFront function, the mutation summary, the list of the checks a change needs and the
+ * lint rules, then the event storming's generator, a project of its own that make check-event-storming runs alone. Their
+ * tests once held hundreds of megabytes, which a VM worker beside the SPA's tests kept until it outgrew the container.
+ * So each of their files runs in a process of its own, which gives its memory back when it ends (ADR 0210, 0227). None
+ * covers a line of the SPA, so the SPA's mutation runs none of them.
  */
-const TOOLS_TESTED_APART = ['infra/**/*.test.ts', 'mutation/**/*.test.ts', 'checks/**/*.test.ts']
+const TOOLS_TESTED_APART = [
+  'infra/**/*.test.ts',
+  'mutation/**/*.test.ts',
+  'checks/**/*.test.ts',
+  'lint/**/*.test.ts',
+]
 const THE_GENERATOR_TESTS = ['event-storming/**/*.test.ts']
 const A_PROCESS_PER_FILE = 'forks'
 
@@ -53,7 +59,7 @@ export const THE_SPA_TESTS = {
   extends: true,
   test: {
     name: 'spa',
-    include: ['src/**/*.test.{ts,tsx}', 'lint/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     pool: ONE_DOM_PER_WORKER,
     vmMemoryLimit: MEMORY_A_WORKER_HOLDS_BEFORE_ITS_RESTART,
   },
