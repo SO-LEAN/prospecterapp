@@ -260,6 +260,7 @@ function NoteAnExchange({ organizationId, interlocutors, mayPlan }: GestureProps
     <NoteExchangeDialog name={interlocutors.organization}>
       {(close, planTheFollowUp) => (
         <NoteThenFollowUp
+          name={interlocutors.organization}
           onPlanning={planTheFollowUp}
           interlocutors={interlocutors}
           close={close}

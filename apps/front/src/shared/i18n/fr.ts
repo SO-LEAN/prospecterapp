@@ -1014,6 +1014,12 @@ export const fr = {
       plan: 'Planifier la suite',
       later: 'Plus tard',
     },
+    andThen: {
+      question: 'Et ensuite ?',
+      hint: 'Un second geste, une seule commande.',
+      addAToDo: 'Ajouter une action',
+      nothing: 'Rien',
+    },
     sentence: {
       with: 'Avec',
       withWhom: 'avec',

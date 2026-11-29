@@ -40,15 +40,18 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
 
   await test.step('an email received with a long text, a file joined while noting it', async () => {
     await page.getByRole('button', { name: 'Noter un échange' }).click()
-    await page.getByLabel('E-mail', { exact: true }).check()
+    await page.getByRole('button', { name: /^Canal/ }).click()
+    await page.getByRole('menuitemradio', { name: 'E-mail' }).click()
+    await page.getByRole('button', { name: /^Sens/ }).click()
+    await page.getByRole('menuitemradio', { name: 'Reçu' }).click()
     await page.getByLabel(/^Texte/).fill(A_LONG_TEXT)
     await page.getByLabel('choisissez-les').setInputFiles({
       name: 'cahier-des-charges.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from(contents),
     })
-    await page.getByRole('button', { name: 'Enregistrer' }).click()
-    await page.getByRole('button', { name: 'Plus tard' }).click()
+    await page.getByRole('button', { name: /^Enregistrer/ }).click()
+    await page.getByRole('button', { name: 'Rien' }).click()
     await expect(timeline.first()).toContainText('1 pièce jointe', { timeout: JOINED_WITHIN_MS })
   })
 
