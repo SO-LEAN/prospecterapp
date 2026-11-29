@@ -44,7 +44,6 @@ final readonly class DomainEventTypes extends EventTypes
             'CampaignErased.v1' => Campaigns\CampaignErased::class,
             'CampaignFrozen.v1' => Campaigns\CampaignFrozen::class,
             'CampaignPrepared.v1' => Campaigns\CampaignPrepared::class,
-            'CampaignRecipientsChanged.v1' => Campaigns\CampaignRecipientsChanged::class,
             'CampaignResumed.v1' => Campaigns\CampaignResumed::class,
             'CampaignRevised.v1' => Campaigns\CampaignRevised::class,
             'CampaignStarted.v1' => Campaigns\CampaignStarted::class,
@@ -160,6 +159,9 @@ final readonly class DomainEventTypes extends EventTypes
     ];
 
     protected const array FORMER_TYPES = [
+        'prospecter.campaigns.internal' => [
+            'CampaignRecipientsChanged.v1' => Campaigns\CampaignRecipientsChanged::class,
+        ],
         'prospecter.prospecting.internal' => [
             'ExchangeErased.v1' => Prospecting\ExchangeErased::class,
             'ExchangeErased.v2' => Prospecting\ExchangeErased::class,
