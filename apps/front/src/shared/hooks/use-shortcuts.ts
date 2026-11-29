@@ -1,4 +1,18 @@
 import { useEffect, useEffectEvent } from 'react'
+import type { fr } from '@/shared/i18n/fr'
+
+/** What a shortcut does, as the help names it. */
+export type ShortcutAction = keyof (typeof fr)['shortcuts']['does']
+
+/** A shortcut as the help shows it: the keys pressed one after the other, and what it does. */
+export type Shortcut = { keys: readonly string[]; does: ShortcutAction }
+
+/** The keys that have two meanings among a screen's shortcuts. */
+export function conflictsIn(shortcuts: readonly Shortcut[]): string[] {
+  const pressed = shortcuts.map(({ keys }) => keys.join(' '))
+  const startingASequence = shortcuts.filter(({ keys }) => keys.length > 1).map(({ keys }) => keys[0])
+  return pressed.filter((keys, index) => pressed.indexOf(keys) !== index || startingASequence.includes(keys))
+}
 
 const FIELDS = ['INPUT', 'TEXTAREA', 'SELECT']
 const EDITABLE = '[contenteditable=""], [contenteditable="true"]'
