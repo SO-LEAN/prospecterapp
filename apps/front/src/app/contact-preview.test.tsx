@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
-import type { ContactInList } from '@/features/contacts/queries'
-import type { Exchange } from '@/features/exchanges/queries'
+import type { Contact, ContactInList } from '@/features/contacts/queries'
+import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A contact's preview beside the contacts list, on the SPA's routes. */
@@ -68,6 +68,49 @@ const aCallWithNicolas: Exchange = {
   _links: { self: { href: '/api/exchanges/0190a1c0-0000-7000-8000-000000000030', method: 'GET' } },
 }
 
+const A_MEETING = '0190a1c0-0000-7000-8000-000000000031'
+
+const aMeetingWithNicolas: Exchange = {
+  ...aCallWithNicolas,
+  id: A_MEETING,
+  channel: 'meeting',
+  occurredAt: '2026-12-01T09:00:00+00:00',
+  status: 'planned',
+  durationInMinutes: 60,
+  _links: { self: { href: `/api/exchanges/${A_MEETING}`, method: 'GET' } },
+}
+
+/** Nicolas's card, which the exchange's panel sums up. */
+const nicolasCard: Contact = {
+  id: NICOLAS,
+  revision: 1,
+  name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+  possibleDuplicates: [],
+  createdByAnAI: false,
+  title: 'mr',
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  masked: false,
+  _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
+}
+
+/** An exchange with Nicolas in detail, as its panel reads it. */
+const inDetail = (exchange: Exchange, text: string): ExchangeDetail => ({
+  ...exchange,
+  revision: 1,
+  interlocutor: { kind: 'person', id: NICOLAS, name: 'Nicolas Bonnet', presence: 'present' },
+  text,
+  place: null,
+  link: null,
+  linkAwaited: false,
+  phoneNumber: null,
+  noted: { at: '2026-11-17T09:05:00+00:00', by: { name: { firstName: 'Grace', lastName: 'Hopper' } } },
+  corrected: null,
+  redacted: null,
+  attachments: [],
+  hiddenAttachments: 0,
+  campaign: null,
+})
+
 /** The paths the SPA asked the API for. */
 function theApiAnswers() {
   const asked: string[] = []
@@ -98,6 +141,13 @@ function theApiAnswers() {
         items: [aCallWithNicolas],
         _links: { self: { href: `/api/contacts/${NICOLAS}/exchanges`, method: 'GET' } },
       },
+      [`/api/contacts/${NICOLAS}/upcoming-exchanges`]: {
+        items: [aMeetingWithNicolas],
+        _links: { self: { href: `/api/contacts/${NICOLAS}/upcoming-exchanges`, method: 'GET' } },
+      },
+      [`/api/contacts/${NICOLAS}`]: nicolasCard,
+      [`/api/exchanges/${A_MEETING}`]: inDetail(aMeetingWithNicolas, 'Périmètre de la mission'),
+      [`/api/exchanges/${aCallWithNicolas.id}`]: inDetail(aCallWithNicolas, 'Premier appel'),
     }
     return Response.json(answers[url.pathname] ?? { items: [], _links: {} })
   })
@@ -158,5 +208,50 @@ describe("a contact's preview beside the contacts list", () => {
     await userEvent.click(within(preview).getByRole('button', { name: 'Fermer l’aperçu' }))
 
     expect(screen.queryByRole('complementary', { name: /^Aperçu/ })).not.toBeInTheDocument()
+  })
+
+  it('opens their next exchange in its panel, the list kept as searched', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts?q=bo')
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Nicolas Bonnet' }))
+    const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
+    const next = await within(preview).findByRole('region', { name: 'Prochain échange' })
+
+    await userEvent.click(within(next).getByRole('button', { name: /Rendez-vous, À venir/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(sheet).findByText('Périmètre de la mission')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: 'bo', tags: '', exchange: A_MEETING })
+    expect(screen.getByRole('searchbox', { hidden: true })).toHaveValue('bo')
+  })
+
+  it('opens one of their last exchanges in its panel', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts?q=bo')
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Nicolas Bonnet' }))
+    const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
+    const last = await within(preview).findByRole('region', { name: 'Derniers échanges' })
+
+    await userEvent.click(within(last).getByRole('button', { name: /Appel, Émis/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Échange' })
+    expect(await within(sheet).findByText('Premier appel')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: 'bo', tags: '', exchange: aCallWithNicolas.id })
+  })
+
+  it('stays open once the exchange opened from it is closed', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts?q=bo')
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Nicolas Bonnet' }))
+    const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
+    const next = await within(preview).findByRole('region', { name: 'Prochain échange' })
+    await userEvent.click(within(next).getByRole('button', { name: /Rendez-vous, À venir/ }))
+    await screen.findByRole('dialog', { name: 'Échange' })
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
+    expect(screen.getByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: 'bo', tags: '' })
   })
 })

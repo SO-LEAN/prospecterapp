@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/button'
 import { type Exchange, timelineQuery, upcomingQuery } from '../queries'
 import { ExchangeLine } from './exchange-line'
 import { ExchangeWith } from './exchange-with-someone'
+import { useOpenTheExchange } from './opened-exchange'
 
 /** How many of the contact's last exchanges show. */
 const LAST_EXCHANGES_SHOWN = 3
@@ -14,7 +15,8 @@ type Props = { contactId: string; name: string }
 
 /**
  * A contact's exchanges at a glance: the next one planned with them, then their last three. For a contact without
- * any exchange, it says that none is noted yet. It offers to note one when the timeline carries the link.
+ * any exchange, it says that none is noted yet. It offers to note one when the timeline carries the link. A click on
+ * an exchange opens it in its panel, over the page.
  */
 export function ExchangesAtAGlance({ contactId, name }: Props) {
   const { t } = useTranslation()
@@ -41,6 +43,7 @@ export function ExchangesAtAGlance({ contactId, name }: Props) {
 
 function Exchanges({ title, exchanges }: { title: string; exchanges: Exchange[] }) {
   const titleId = useId()
+  const open = useOpenTheExchange()
 
   if (exchanges.length === 0) return null
 
@@ -52,7 +55,7 @@ function Exchanges({ title, exchanges }: { title: string; exchanges: Exchange[] 
       <ul>
         {exchanges.map((exchange) => (
           <li key={exchange.id}>
-            <ExchangeLine exchange={exchange} />
+            <ExchangeLine exchange={exchange} onOpen={() => open(exchange.id)} />
           </li>
         ))}
       </ul>
