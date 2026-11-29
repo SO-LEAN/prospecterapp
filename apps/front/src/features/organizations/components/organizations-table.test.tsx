@@ -136,6 +136,7 @@ describe('OrganizationsTable', () => {
   it('shows on its row the tags put by hand on the organization, as chips', async () => {
     await renderTheTable(aSummary({ tags: { own: ['#INDUSTRIE', '#PME'], automatic: [] } }))
 
+    expect(screen.getByRole('columnheader', { name: 'Tags' })).toBeInTheDocument()
     const tags = within(rowOf('Safran SA')).getByRole('list', { name: 'Tags de Safran SA' })
     expect(
       within(tags)
