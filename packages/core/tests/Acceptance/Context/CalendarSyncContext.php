@@ -15,6 +15,7 @@ use Prospecter\Core\Connectors\Application\Connection\MyConnection;
 use Prospecter\Core\Connectors\Domain\Event\CalendarRecreated;
 use Prospecter\Core\Connectors\Domain\Event\Connected;
 use Prospecter\Core\Connectors\Domain\Event\ConnectionEvent;
+use Prospecter\Core\Connectors\Domain\Event\Reconnected;
 use Prospecter\Core\Connectors\Domain\Model\CalendarEvent;
 use Prospecter\Core\Connectors\Domain\Model\Connection;
 use Prospecter\Core\Connectors\Domain\Model\Provider;
@@ -41,7 +42,7 @@ final class CalendarSyncContext implements Context
     {
         $filled = array_values(array_filter(
             $this->application->events->published(ConnectionEvent::class),
-            static fn (ConnectionEvent $event): bool => $event instanceof Connected || $event instanceof CalendarRecreated,
+            static fn (ConnectionEvent $event): bool => $event instanceof Connected || $event instanceof Reconnected || $event instanceof CalendarRecreated,
         ));
         $connection = $this->application->connections->find(new MemberId($this->application->signedIn()), Provider::Google);
         $this->pushUnderWay = [Expect::present(array_last($filled), 'A calendar to fill was expected'), Expect::present($connection, 'A connection to Google was expected')];

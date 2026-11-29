@@ -14,6 +14,7 @@ use Prospecter\Core\Connectors\Domain\Event\MailImportLost;
 use Prospecter\Core\Connectors\Domain\Event\MailImportStarted;
 use Prospecter\Core\Connectors\Domain\Event\MailImportStopped;
 use Prospecter\Core\Connectors\Domain\Event\MailWatchRenewed;
+use Prospecter\Core\Connectors\Domain\Event\Reconnected;
 use Prospecter\Core\Connectors\Domain\Event\VideoCallLinkCreated;
 use Prospecter\Core\Connectors\Domain\Exception\AccessRevoked;
 use Prospecter\Core\Connectors\Domain\Exception\CalendarGone;
@@ -105,7 +106,7 @@ final class Connection implements ReleasesEvents
         $this->clientId = $client->id;
         $this->state = ConnectionState::Connected;
         $this->connectedAt = $this->modifiedAt = $at;
-        $this->recordThat(new Connected($this->accountId, $this->member, $at));
+        $this->recordThat(new Reconnected($this->accountId, $this->member, $at));
     }
 
     /**
