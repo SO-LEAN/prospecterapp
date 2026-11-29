@@ -46,7 +46,7 @@ export function salesDayOf(day: Date, calendar: HolidayCalendar): SalesDay {
   return workdayOrSchoolHolidays(day)
 }
 
-const isWeekend = (day: Date) => [SATURDAY, SUNDAY].includes(day.getDay())
+export const isWeekend = (day: Date) => [SATURDAY, SUNDAY].includes(day.getDay())
 
 /** The Monday before a public holiday on a Tuesday, or the Friday after a public holiday on a Thursday. */
 function isLikelyBridge(day: Date, calendar: HolidayCalendar): boolean {

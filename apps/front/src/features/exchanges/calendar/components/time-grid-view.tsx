@@ -21,13 +21,13 @@ const MINUTES_IN_AN_HOUR = 60
 /** The grid opens on the working day. The other hours are a scroll away. */
 const FIRST_HOUR_SHOWN = 8
 
+/** A weekend day's column is narrower than a working day's. Alone in the day view, it still takes the whole width. */
+const columnOf = ({ weekend }: DayContext) => (weekend ? 'flex-[0.6]' : 'flex-1')
+
 /**
  * Where something is in the grid is data, not a style. It goes to the grid's classes as custom properties, in hours
  * from midnight and in lanes.
  */
-/** A weekend day's column is narrower than a working day's. Alone in the day view, it still takes the whole width. */
-const columnOf = ({ weekend }: DayContext) => (weekend ? 'flex-[0.6]' : 'flex-1')
-
 const placed = (properties: Record<`--${string}`, number>) => properties as CSSProperties
 
 type Props = {

@@ -1,4 +1,5 @@
 import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from '@/shared/lib/public-holidays'
+import { isWeekend } from '@/shared/lib/sales-calendar'
 import { type SchoolHolidays, schoolHolidaysOn } from '@/shared/lib/school-holidays'
 
 /**
@@ -12,12 +13,9 @@ export type DayContext = {
   schoolHolidays: SchoolHolidays | null
 }
 
-const SUNDAY = 0
-const SATURDAY = 6
-
 export function contextOf(day: Date, calendar: HolidayCalendar): DayContext {
   return {
-    weekend: [SATURDAY, SUNDAY].includes(day.getDay()),
+    weekend: isWeekend(day),
     holiday: holidayOn(day, calendar),
     schoolHolidays: schoolHolidaysOn(day),
   }
