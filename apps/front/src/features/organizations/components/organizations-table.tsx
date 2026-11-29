@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { CopyCheck } from 'lucide-react'
 import { Fragment, type KeyboardEvent, type Ref, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { KeyShortcut } from '@/shared/hooks/use-shortcuts'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
@@ -21,6 +22,18 @@ const MOVES: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }
 
 /** The keys of the gestures on the active row. */
 const GESTURES: Record<string, RowGesture> = { l: 'note', p: 'plan', a: 'toDo' }
+
+/** The same keys, as the help lists them. */
+export const ORGANIZATIONS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
+  { keys: ['↓'], does: 'nextLine' },
+  { keys: ['J'], does: 'nextLine' },
+  { keys: ['↑'], does: 'previousLine' },
+  { keys: ['K'], does: 'previousLine' },
+  { keys: ['↵'], does: 'open' },
+  { keys: ['L'], does: 'note' },
+  { keys: ['P'], does: 'plan' },
+  { keys: ['A'], does: 'toDo' },
+]
 
 /** Lowercases a letter typed with Shift or Caps Lock. Any other key keeps its name. */
 const keyOf = (event: KeyboardEvent) => (event.key.length === 1 ? event.key.toLowerCase() : event.key)

@@ -1,4 +1,4 @@
-import { inADialog, isTyping, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 
 export type QueueKey = { kind: 'move'; step: 1 | -1 } | { kind: 'gesture'; key: GestureKey }
 
@@ -12,6 +12,17 @@ const MOVES: Record<string, 1 | -1> = { j: 1, k: -1 }
 const GESTURE_KEYS = ['F', 'M', 'D', 'E', 'R'] as const
 
 export type GestureKey = (typeof GESTURE_KEYS)[number]
+
+/** The same keys, as the help lists them. */
+export const QUEUE_SHORTCUTS: readonly KeyShortcut[] = [
+  { keys: ['J'], does: 'nextLine' },
+  { keys: ['K'], does: 'previousLine' },
+  { keys: ['F'], does: 'exchangeDone' },
+  { keys: ['M'], does: 'missed' },
+  { keys: ['D'], does: 'move' },
+  { keys: ['E'], does: 'toDoDone' },
+  { keys: ['R'], does: 'postpone' },
+]
 
 const isAGestureKey = (key: string): key is GestureKey => (GESTURE_KEYS as readonly string[]).includes(key)
 

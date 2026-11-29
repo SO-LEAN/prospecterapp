@@ -1,4 +1,4 @@
-import { inADialog, isTyping, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 import type { View } from './dates'
 
 export type Shortcut = { kind: 'today' } | { kind: 'step'; step: 1 | -1 } | { kind: 'view'; view: View }
@@ -13,6 +13,17 @@ const SHORTCUTS: Record<string, Shortcut> = {
   j: { kind: 'view', view: 'day' },
   a: { kind: 'view', view: 'agenda' },
 }
+
+/** The same keys, as the help lists them. */
+export const CALENDAR_SHORTCUTS: readonly KeyShortcut[] = [
+  { keys: ['T'], does: 'calendarToday' },
+  { keys: ['←'], does: 'previousPeriod' },
+  { keys: ['→'], does: 'nextPeriod' },
+  { keys: ['M'], does: 'month' },
+  { keys: ['S'], does: 'week' },
+  { keys: ['J'], does: 'day' },
+  { keys: ['A'], does: 'agenda' },
+]
 
 /**
  * No shortcut while the member types, or with a modifier, because those keys belong to the field or to the browser.
