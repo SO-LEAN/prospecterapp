@@ -30,8 +30,11 @@ describe('isTaken', () => {
     expect(isTaken({ day: '2026-11-25', time: '08:45', durationInMinutes: 15 }, [nineToTen])).toBe(false)
   })
 
-  it('leaves free a slot that starts when a planned exchange ends, on any other day', () => {
+  it('leaves free a slot that starts when a planned exchange ends', () => {
     expect(isTaken({ day: '2026-11-25', time: '10:00', durationInMinutes: 15 }, [nineToTen])).toBe(false)
+  })
+
+  it('leaves free the same time on another day', () => {
     expect(isTaken({ day: '2026-11-26', time: '09:00', durationInMinutes: 15 }, [nineToTen])).toBe(false)
   })
 })
