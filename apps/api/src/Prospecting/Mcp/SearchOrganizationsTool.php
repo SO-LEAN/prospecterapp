@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Mcp;
 
+use App\Organizations\OrganizationSearchComposition;
 use App\Prospecting\Input\OrganizationListQuery;
-use App\Prospecting\OrganizationSearchReader;
 use App\Security\ToolAccess;
 use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolInputs;
@@ -22,7 +22,7 @@ final readonly class SearchOrganizationsTool
     public function __construct(
         private ToolAccess $access,
         private ToolInputs $inputs,
-        private OrganizationSearchReader $organizations,
+        private OrganizationSearchComposition $organizations,
         private ToolResults $results,
     ) {
     }

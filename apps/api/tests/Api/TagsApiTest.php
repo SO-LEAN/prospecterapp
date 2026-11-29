@@ -150,6 +150,20 @@ class TagsApiTest extends ApiTestCase
         );
     }
 
+    public function testTheListOfTheOrganizationsShowsTheTagsEachCarries(): void
+    {
+        $organization = $this->anOrganizationTheGeocoderPlacesIn(self::ILLKIRCH, ['street' => '12 rue de la Haye', 'postalCode' => '67400', 'city' => 'Illkirch-Graffenstaden', 'country' => 'FR']);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/tags', ['tags' => ['#PME', '#INDUSTRIE']]);
+
+        $list = $this->requestJson('GET', '/api/organizations?q=ACME');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(
+            ['own' => ['#INDUSTRIE', '#PME'], 'automatic' => ['#STRASBOURG', '#67', '#GRAND_EST']],
+            array_find(self::recordsAt($list, 'items'), static fn (array $found): bool => $found['id'] === $organization)['tags'] ?? null,
+        );
+    }
+
     public function testTheCardsLeadToTheirTags(): void
     {
         $organization = $this->anOrganization('ACME');

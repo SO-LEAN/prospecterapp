@@ -75,7 +75,7 @@ Each lane alone: [Campaign](../event-storming/campaigns/campaign.svg), [Recipien
   - a municipality merged since 2020 keeps the tags of its last geography;
   - it carries nothing without a municipality (an address the geocoder did not find). It also carries nothing when its address's country is given and is not French (FR, GP, MQ, GF, RE, YT), whatever the geocoder found.
 
-  Its contacts inherit them. Every prospector reads them (`ConsultOrganizationTags`) and never puts them by hand.
+  Its contacts inherit them. Every prospector reads them (`ConsultOrganizationTags`) and never puts them by hand. The query reads a set of organizations: an organization's sheet asks for one, and the organizations' list asks for its page. It refuses the set when the account does not prospect one of them.
 - A contact's tags are derived when they are read, from the facts that Campaigns keeps (ADR 0141). A received fact replaces its aggregate's known fact when its revision is higher. The terminal fact replaces any other, and no fact replaces it. A fact received twice counts once (`FactSuccession`, `FactRecorder`). The first version of the facts did not carry the contacts and the reach. A fact published in that version is not recorded.
 - A member finds their account's contacts that carry every chosen tag (`SearchContactsByTags`). Own, inherited and automatic tags count alike. `ContactTags` derives them for each contact that its fact keeps. Results come newest first, as a slice after a cursor, with the total count (ADR 0143). A contact PersonalData no longer knows is left out before the count, even before the reaction to their erasure forgets their tags (`TaggableContacts`, ADR 0217). Every prospector searches by tags, with or without the right to manage personal data. PersonalData then reads the contacts as the prospector may read them.
 - A member prepares a campaign of their account (`PrepareCampaign`) as a draft. The draft has a name, a channel, at least one chosen tag and a message. It is refused:
@@ -169,7 +169,7 @@ Its domain events stay in the context: `OrganizationTaggingStarted`, `Organizati
   - at the application's root, what both `Campaign` and `Recipient` read: `CampaignSheet` and its `RecipientInSheet`, and `TagsOfEveryContact`;
   - the policies of `Policy/`, which turn the other contexts' events into the commands `ForgetTagsOfUnprospectedOrganization`, `ForgetTagsOfForgottenContact`, `ForgetRecipientOfForgottenContact`, `ProcessRecipientOfCampaignExchange`, `ReopenRecipientOfErasedExchange`, `RecordOrganizationFacts` and `RecordContactFacts` (ADR 0203). `RecordFactsPolicy` takes the facts of an organization or a contact;
   - the ports:
-    - `TagsRetriever`: the taggings, and where the organizations are (`localityOf()`, `localitiesIn()`);
+    - `TagsRetriever`: the taggings, and where the organizations are (`sourcesOfOrganizations()` reads a set of organizations in one batch, `localitiesIn()`);
     - `ContactTagsRetriever` and `TaggedContactsRetriever`;
     - `CampaignSheetRetriever`: a campaign found or not, and the names of some (`RecipientInSheet`);
     - `ContactTagSources`: it derives its contact's tags. Among the inherited ones, these include the tags for where its organizations are.
