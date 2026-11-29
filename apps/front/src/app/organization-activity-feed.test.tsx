@@ -213,6 +213,21 @@ function theApiAnswers(offered: (path: string) => object = () => ({})) {
   })
 }
 
+/** The API serves Safran SA as theApiAnswers does, its to-dos linked as given, but never answers them. */
+function theApiNeverAnswersTheToDos({ toDos = true } = {}) {
+  theApiAnswers()
+  const theCard = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) => {
+    const { pathname } = new URL((input as Request).url)
+    if (pathname === `/api/organizations/${SAFRAN}/to-dos`) return new Promise<Response>(() => {})
+    if (pathname === `/api/organizations/${SAFRAN}` && !toDos) {
+      const { toDos: _, ...withoutToDos } = safran._links
+      return Response.json({ ...safran, _links: withoutToDos })
+    }
+    return theCard ? theCard(input) : Response.error()
+  })
+}
+
 describe('an organization’s activity feed', () => {
   afterEach(() => theApi.mockReset())
 
@@ -232,6 +247,25 @@ describe('an organization’s activity feed', () => {
     }
     const identity = screen.getByText('Identité')
     expect(feed.compareDocumentPosition(identity)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('holds its place above the logo under a skeleton while the to-dos are still loading', async () => {
+    theApiNeverAnswersTheToDos()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    const logo = await screen.findByText('Logo')
+    await theAnswersRead()
+    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+    expect(feed).toHaveAttribute('aria-busy', 'true')
+    expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
+    expect(feed.compareDocumentPosition(logo)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('waits for no to-do on a card that links none', async () => {
+    theApiNeverAnswersTheToDos({ toDos: false })
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    expect(await screen.findByRole('region', { name: 'Passés' })).toBeInTheDocument()
   })
 
   it('keeps on each line the gestures its links offer', async () => {

@@ -123,7 +123,7 @@ type FeedProps = { organization: Organization; name: string; holidayCalendar: Ho
 /**
  * The organization's activity, at the heart of its card: the exchanges to come, its to-dos, then the past exchanges,
  * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
- * to, while the past exchanges offer to log one.
+ * to, while the past exchanges offer to log one. The feed keeps its skeleton until the to-dos it shows are read too.
  */
 function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
   const contacts = useQuery(organizationContactsQuery(organization.id))
@@ -138,6 +138,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
   }
   const recipients = { organization: name, contacts: contactsToNoteAToDoFor(contacts.data?.items ?? []) }
   const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
+  const toDos = useQuery(organizationToDosQuery(organization.id))
 
   return (
     <>
@@ -147,6 +148,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
         interlocutors={interlocutors}
         holidayCalendar={holidayCalendar}
         toDoFor={organization._links.toDos && toDoFor}
+        stillReading={Boolean(organization._links.toDos) && toDos.isPending}
         toDos={
           organization._links.toDos && (
             <OrganizationToDosSection
