@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignDiscarded;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignEnded;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
@@ -94,6 +95,48 @@ final class CampaignTest extends TestCase
         $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->later());
 
         $this->assertEquals([new RecipientProcessed(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->later())], $campaign->releaseEvents());
+    }
+
+    public function testProcessingTheLastRecipientRecordsTheEndWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->dismiss(new ContactId(self::ALAN), null, new MemberId(self::ME), $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->later());
+
+        $this->assertEquals([
+            new RecipientProcessed(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->later()),
+            new CampaignEnded(new AccountId(self::ACCOUNT), null, new CampaignId(self::CAMPAIGN), $this->later()),
+        ], $campaign->releaseEvents());
+    }
+
+    public function testForgettingTheLastRecipientToHandleRecordsTheEndWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->dismiss(new ContactId(self::ALAN), null, new MemberId(self::ME), $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->forget(new ContactId(self::ADA), $this->later());
+
+        $this->assertEquals([
+            new RecipientForgotten(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->later()),
+            new CampaignEnded(new AccountId(self::ACCOUNT), null, new CampaignId(self::CAMPAIGN), $this->later()),
+        ], $campaign->releaseEvents());
+    }
+
+    public function testDismissingTheLastRecipientRecordsTheEndByTheMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->dismiss(new ContactId(self::ALAN), null, new MemberId(self::ME), $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->dismiss(new ContactId(self::ADA), null, new MemberId(self::ME), $this->later());
+
+        $this->assertEquals([
+            new RecipientDismissed(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->later()),
+            new CampaignEnded(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), $this->later()),
+        ], $campaign->releaseEvents());
     }
 
     public function testProcessingARecipientHandledAlreadyRecordsNothing(): void

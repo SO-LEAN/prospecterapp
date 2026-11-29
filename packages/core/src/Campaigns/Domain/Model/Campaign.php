@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Domain\Model;
 
 use Prospecter\Core\Campaigns\Domain\Event\CampaignDiscarded;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignEnded;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
@@ -195,7 +196,7 @@ final class Campaign implements ReleasesEvents
 
         $this->recipients = $this->recipients->processing($contact, $exchangeId, $outcome, $at);
         $this->recordThat(new RecipientProcessed($this->accountId, $this->id, $contact, $at));
-        $this->endOnceNobodyIsPending($at);
+        $this->endOnceNobodyIsPending(null, $at);
     }
 
     /**
@@ -261,7 +262,7 @@ final class Campaign implements ReleasesEvents
         $this->recipients = $this->recipients->dismissing($contact, $reason);
         $this->modifiedAt = $at;
         $this->recordThat(new RecipientDismissed($this->accountId, $by, $this->id, $contact, $at));
-        $this->endOnceNobodyIsPending($at);
+        $this->endOnceNobodyIsPending($by, $at);
     }
 
     /**
@@ -319,7 +320,7 @@ final class Campaign implements ReleasesEvents
         $this->recordThat(new RecipientForgotten($this->accountId, $this->id, $contact, $at));
 
         if ($this->status->isRunning()) {
-            $this->endOnceNobodyIsPending($at);
+            $this->endOnceNobodyIsPending(null, $at);
         }
     }
 
@@ -394,12 +395,16 @@ final class Campaign implements ReleasesEvents
         return $this->message->renderedFor($addressee);
     }
 
-    private function endOnceNobodyIsPending(\DateTimeImmutable $at): void
+    /**
+     * The campaign's end names the member whose gesture ended it, and nobody when a reaction did (ADR 0231).
+     */
+    private function endOnceNobodyIsPending(?MemberId $by, \DateTimeImmutable $at): void
     {
         if ($this->recipients->nonePending()) {
             $this->status = CampaignStatus::Ended;
             $this->endedAt = $at;
             $this->modifiedAt = $at;
+            $this->recordThat(new CampaignEnded($this->accountId, $by, $this->id, $at));
         }
     }
 

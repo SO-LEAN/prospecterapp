@@ -1,5 +1,5 @@
 # language: fr
-@EraseCampaign @ForgetRecipientOfForgottenContact @ProcessRecipientOfCampaignExchange @ReopenRecipientOfErasedExchange @PutTags @ForgetTagsOfForgottenContact @ForgetTagsOfUnprospectedOrganization
+@EraseCampaign @ForgetRecipientOfForgottenContact @ProcessRecipientOfCampaignExchange @DismissRecipient @ReopenRecipientOfErasedExchange @PutTags @ForgetTagsOfForgottenContact @ForgetTagsOfUnprospectedOrganization
 Fonctionnalité: Chaque intention de Campaigns enregistre son événement
   En tant que mainteneur
   Je veux que chaque intention de Campaigns enregistre son événement, même quand aucun contexte ne le lit encore
@@ -26,6 +26,34 @@ Fonctionnalité: Chaque intention de Campaigns enregistre son événement
     Alors les événements publiés comprennent :
       | événement          | compte    | membre   | personne     | moment             |
       | RecipientProcessed | SOLEAN IT | personne | Ada Lovelace | 16/11/2026 à 17h00 |
+
+  Scénario: Le dernier destinataire traité termine la campagne
+    Soit "Alan Turing" est écarté de la campagne "Relance"
+    Quand j'ai noté pour "Ada Lovelace" dans la campagne "Relance" un e-mail émis
+    Alors les événements publiés comprennent :
+      | événement          | compte    | membre   | moment             |
+      | RecipientProcessed | SOLEAN IT | personne | 16/11/2026 à 17h00 |
+      | CampaignEnded      | SOLEAN IT | personne | 16/11/2026 à 17h00 |
+
+  Scénario: Un échange noté quand d'autres restent à traiter ne termine pas la campagne
+    Quand j'ai noté pour "Ada Lovelace" dans la campagne "Relance" un e-mail émis
+    Alors aucun événement « CampaignEnded » n'est publié
+
+  Scénario: Écarter le dernier destinataire termine la campagne
+    Soit "Alan Turing" est écarté de la campagne "Relance"
+    Quand j'écarte "Ada Lovelace" de la campagne "Relance"
+    Alors les événements publiés comprennent :
+      | événement          | compte    | membre | moment             |
+      | RecipientDismissed | SOLEAN IT | moi    | 16/11/2026 à 17h00 |
+      | CampaignEnded      | SOLEAN IT | moi    | 16/11/2026 à 17h00 |
+
+  Scénario: Effacer le dernier contact à traiter termine la campagne
+    Soit "Alan Turing" est écarté de la campagne "Relance"
+    Quand j'efface le contact "Ada Lovelace"
+    Alors les événements publiés comprennent :
+      | événement          | compte    | membre   | moment             |
+      | RecipientForgotten | SOLEAN IT | personne | 16/11/2026 à 17h00 |
+      | CampaignEnded      | SOLEAN IT | personne | 16/11/2026 à 17h00 |
 
   Scénario: Supprimer l'échange remet le destinataire à traiter
     Soit j'ai noté pour "Ada Lovelace" dans la campagne "Relance" un e-mail émis
