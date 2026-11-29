@@ -52,7 +52,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
 
 ## Rules
 
-- An administrator of the account configures its client at a provider, or replaces it with another one (`ConfigureClient`). The administrator also removes it (`RemoveClient`). The removal is refused when there is no client (`NoClient`). The first client records `ClientConfigured`, a replacement `ClientReplaced`, and a removal `ClientRemoved`.
+- An administrator of the account configures its client at a provider, or replaces it with another one (`ConfigureClient`). The administrator also removes it (`RemoveClient`). The removal is refused when there is no client (`NoClient`). Configuring the first client records `ClientConfigured`, replacing it records `ClientReplaced`, and removing it records `ClientRemoved`.
   - Only administrators see the client, and only its id. Its secret is never returned (`ConsultMyAccountClients`).
   - Any other member is refused (`NotTheAdministrator`). Accounts tells whether a member is an administrator (`Members`).
   - An account's client serves only that account. There is no instance-wide client.
@@ -104,7 +104,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - The holder's connections count their upcoming exchanges that are synced and failed (`ConsultMyConnections`).
 - The holder pushes their exchange again (`RetryPush`). Anyone else is refused (`NotTheHolder`). The holder can also push all their failed exchanges again (`RetryFailedPushes`). Each exchange is read again from Prospecting, as the reaction does.
 - Some facts push the member's upcoming exchanges (`PushUpcomingExchanges`): the member connected for the first time (`Connected`) or again (`Reconnected`), or their calendar was created again (`CalendarRecreated`). The push covers the exchanges they still have planned from that moment on. It takes the 40 soonest, read from Prospecting (`ConsultPlannedExchangesService`).
-- An administrator of the account names its client's topic and the service account that pushes its notifications (`ConfigureMailboxNotifications`). The administrator also removes them (`RemoveMailboxNotifications`). They record `MailboxNotificationsConfigured` and `MailboxNotificationsStopped`.
+- An administrator of the account names its client's topic and the service account that pushes its notifications (`ConfigureMailboxNotifications`). The administrator also removes them (`RemoveMailboxNotifications`). Naming them records `MailboxNotificationsConfigured`, and removing them records `MailboxNotificationsStopped`.
   - Both are refused without a client (`NoClient`). Both are refused to any other member (`NotTheAdministrator`).
   - An account's service account is given without a member, to trust a notification (`ConsultMailboxPusher`, ADR 0154).
 - The e-mail import is offered while the account's client has a topic. `ConsultMyConnections` presents it with the providers offered. Through the API, it is offered only to a member allowed to manage personal data (ADR 0081).
