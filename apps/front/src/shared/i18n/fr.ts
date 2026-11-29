@@ -1060,6 +1060,8 @@ export const fr = {
     },
     variables: {
       offered: 'Variables du message',
+      inMessage: 'Le message et ses variables',
+      unknown: 'Variable inconnue',
       names: {
         title: 'Civilité',
         firstName: 'Prénom',
