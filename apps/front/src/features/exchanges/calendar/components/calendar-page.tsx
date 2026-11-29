@@ -87,6 +87,7 @@ export function CalendarPage({
   const openTheExchange = useOpenTheExchange()
   const [slot, setSlot] = useState<Slot | null>(null)
   const [noting, setNoting] = useState(false)
+  const [todayAsked, setTodayAsked] = useState(0)
   const { items, toDos } = shownOf(data, hidden)
   const late = new Set(data.late)
   const dropOn = toDoDrop(data.toDos, reviseToDo)
@@ -101,8 +102,13 @@ export function CalendarPage({
     if (view === 'day') readTheDaysAroundAhead(queryClient, day)
   }, [view, day, queryClient])
 
+  const showToday = () => {
+    onShow(view, startOfDay(new Date()))
+    setTodayAsked((asked) => asked + 1)
+  }
+
   useCalendarShortcuts((shortcut: Shortcut) => {
-    if (shortcut.kind === 'today') onShow(view, startOfDay(new Date()))
+    if (shortcut.kind === 'today') showToday()
     if (shortcut.kind === 'step') onShow(view, neighbourOf(view, day, shortcut.step))
     if (shortcut.kind === 'view') onShow(shortcut.view, day)
   })
@@ -120,7 +126,7 @@ export function CalendarPage({
         <PageHeader title={t('calendar.title')} description={t('calendar.subtitle')} />
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => onShow(view, startOfDay(new Date()))}>
+          <Button variant="outline" size="sm" onClick={showToday}>
             {t('calendar.today')}
           </Button>
           <div className="flex">
@@ -195,6 +201,7 @@ export function CalendarPage({
             holidays={holidays}
             onOpenDay={view === 'week' ? openDay : undefined}
             onChooseSlot={data._links.searchContacts ? setSlot : undefined}
+            todayAsked={todayAsked}
             {...gestures}
           />
         )}

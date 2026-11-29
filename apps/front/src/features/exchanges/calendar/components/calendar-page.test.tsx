@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -915,5 +916,147 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     act(() => vi.advanceTimersByTime(30 * 60_000))
 
     expect(screen.getByLabelText('Maintenant')).toHaveStyle({ '--now': '10.5' })
+  })
+})
+
+/** An hour of the grid, in pixels. The test's document lays nothing out, so it gives the height of the 24 hours. */
+const AN_HOUR = 48
+const IN_THE_EVENING = 20 * AN_HOUR
+
+type Shown = { view: View; day: Date }
+
+/**
+ * The calendar as its route shows it: each view and day the page asks for is then shown. A route that reads the
+ * period later shows it only once the test says the period is read.
+ */
+async function browseTheCalendar(view: View, day: Date, { readsThePeriodLater = false } = {}) {
+  vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(24 * AN_HOUR)
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+  })
+  myAccountIs(queryClient)
+  let asked: Shown | undefined
+  let show: (shown: Shown) => void = () => undefined
+  function Browsed() {
+    const [shown, setShown] = useState({ view, day })
+    show = setShown
+    const showOrWait = (view: View, day: Date) => {
+      if (readsThePeriodLater) asked = { view, day }
+      else setShown({ view, day })
+    }
+    return (
+      <CalendarPage
+        view={shown.view}
+        day={shown.day}
+        onShow={showOrWait}
+        hidden={[]}
+        onFilter={filtered}
+        interlocutorSearch={() => null}
+        toDoBox={() => null}
+        reviseToDo={() => undefined}
+      />
+    )
+  }
+  await renderInARouter(
+    <QueryClientProvider client={queryClient}>
+      <Browsed />
+    </QueryClientProvider>,
+  )
+  await screen.findByRole('button', { name: 'Aujourd’hui' })
+  return {
+    thePeriodIsRead: () =>
+      act(() => {
+        if (asked) show(asked)
+      }),
+  }
+}
+
+/** The hours, the only part of the grid that scrolls. */
+async function theScrolledHours() {
+  const hours = (await screen.findByRole('list', { name: 'Heures' })).parentElement?.parentElement
+  if (!hours) throw new Error('The grid shows no hours.')
+  return hours
+}
+
+/** While the route reads a period, it hides the page, and the browser forgets how far its hours were scrolled. */
+async function theBrowserDropsTheScrollOfTheHiddenGrid() {
+  ;(await theScrolledHours()).scrollTop = 0
+}
+
+describe('scrolling to now', () => {
+  it('scrolls the week to an hour before now when the member asks for today', async () => {
+    await browseTheCalendar('week', parseDay('2026-10-20'))
+    ;(await theScrolledHours()).scrollTop = IN_THE_EVENING
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+
+    await screen.findByText('9 au 15 nov. 2026 · S46')
+    expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+  })
+
+  it('scrolls to now once today’s week is read, though its grid was hidden meanwhile', async () => {
+    const route = await browseTheCalendar('week', parseDay('2026-10-20'), { readsThePeriodLater: true })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+    await theBrowserDropsTheScrollOfTheHiddenGrid()
+    route.thePeriodIsRead()
+
+    await screen.findByText('9 au 15 nov. 2026 · S46')
+    expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+  })
+
+  it('scrolls the day to an hour before now when the member presses T', async () => {
+    await browseTheCalendar('day', parseDay('2026-10-20'))
+    ;(await theScrolledHours()).scrollTop = IN_THE_EVENING
+
+    await userEvent.keyboard('t')
+
+    await screen.findByText('Vendredi 13 novembre 2026')
+    expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+  })
+
+  it('scrolls back to an hour before now each time the member asks for today on the current week', async () => {
+    await browseTheCalendar('week', TODAY)
+    ;(await theScrolledHours()).scrollTop = IN_THE_EVENING
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+    expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+    ;(await theScrolledHours()).scrollTop = IN_THE_EVENING
+
+    await userEvent.keyboard('t')
+
+    expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+  })
+
+  it('opens the week on the working day once today was asked in another view', async () => {
+    await browseTheCalendar('month', parseDay('2026-10-20'))
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+    await screen.findByText('Novembre 2026')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Semaine' }))
+
+    expect((await theScrolledHours()).scrollTop).toBe(8 * AN_HOUR)
+  })
+
+  it('keeps the position of the hours on the next week', async () => {
+    await browseTheCalendar('week', TODAY)
+    ;(await theScrolledHours()).scrollTop = IN_THE_EVENING
+
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+
+    await screen.findByText('16 au 22 nov. 2026 · S47')
+    expect((await theScrolledHours()).scrollTop).toBe(IN_THE_EVENING)
+  })
+
+  it('keeps the position of the hours back on the current week, once today was shown', async () => {
+    await browseTheCalendar('week', TODAY)
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+    await screen.findByText('16 au 22 nov. 2026 · S47')
+    ;(await theScrolledHours()).scrollTop = IN_THE_EVENING
+
+    await userEvent.click(screen.getByRole('button', { name: 'Précédent' }))
+
+    await screen.findByText('9 au 15 nov. 2026 · S46')
+    expect((await theScrolledHours()).scrollTop).toBe(IN_THE_EVENING)
   })
 })
