@@ -618,6 +618,26 @@ describe('the wall of a context', () => {
     ])
   })
 
+  it('keeps "in some states" for a view whose offer has no condition, when another view offers the command under one', () => {
+    const open = 'command:Prospecter\\Core\\Booking\\Application\\BookingPage\\OpenBooking\\OpenBooking'
+    const publicPage =
+      'readModel:Prospecter\\Core\\Booking\\Application\\PublicLink\\ConsultPublicBookingPage\\ConsultPublicBookingPage'
+    const conditional = (link: Model['links'][number]): boolean => link.to === open && link.when !== null
+    const offered = wallOf({
+      ...BOOKING,
+      links: [
+        ...BOOKING.links.filter(conditional),
+        ...BOOKING.links.filter((link) => !conditional(link)),
+        { from: publicPage, to: open, via: 'open', certain: false, when: null, arm: null, heard: [] },
+      ],
+    })
+    const offer = offered.edges.find(
+      (edge) => edge.from.sticky?.id === publicPage && edge.to.sticky?.id === open,
+    )
+
+    expect([offer?.certain, offer?.when]).toEqual([false, null])
+  })
+
   it.each([
     ['operator', 'Platform operator'],
     ['schedule', 'Daily schedule'],
