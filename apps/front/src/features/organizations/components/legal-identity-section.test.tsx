@@ -89,6 +89,22 @@ async function openTheIdentity(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('the legal identity of an organization', () => {
+  it('invites the member to add each missing value, and the invitation opens the identity', async () => {
+    const user = renderTheSection(anOrganization({ legalIdentity: { corporateName: null, siret: null } }))
+
+    for (const invitation of [
+      'Ajouter la raison sociale',
+      'Ajouter la forme juridique',
+      'Ajouter le type',
+      'Ajouter le SIRET',
+    ]) {
+      expect(screen.getByRole('button', { name: invitation })).toBeInTheDocument()
+    }
+    await user.click(screen.getByRole('button', { name: 'Ajouter le SIRET' }))
+
+    expect(screen.getByLabelText(/^SIRET/)).toBeInTheDocument()
+  })
+
   it('shows its SIRET, leading to its establishment in the public directory', () => {
     renderTheSection(anOrganization({ legalIdentity: { corporateName: 'ACME', siret: A_SIRET } }))
 
