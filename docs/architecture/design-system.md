@@ -13,6 +13,7 @@ The art direction is « Le Filon »: warm paper, deep ink, petrol for the primar
 - Every async state is designed: skeletons shaped like the content they wait for (`PageSkeleton`, never a full-screen spinner), empty states (`EmptyState`), error states (`ErrorState`), toasts for outcomes. An empty list says what to do next: « Nouvelle organisation » when there is none yet, « Effacer la recherche » when a search finds none.
 - An empty value never says « Non renseigné ». When its section offers editing, it names the gesture that fills it (« Ajouter un téléphone »), and that invitation opens the section's editor. Otherwise it shows a discreet dash, with « Non renseigné » kept for screen readers (`EmptyValue`, through `Detail`'s `invitation`).
 - On a phone, the page is used at its own size. It never zooms. Only the maps zoom. The `viewport` in `index.html` and `touch-action: pan-x pan-y` on every element prevent the zoom, and `shared/lib/keep-the-page-from-zooming.ts` cancels Safari's gesture events. The page never scrolls sideways either. A responsive grid starts with `grid-cols-1` (`minmax(0, 1fr)`). Otherwise its implicit column takes the width of its longest truncated text.
+- On a phone, below 768 px, every button is at least 44 px high, the smallest target a thumb hits without aiming. An icon button is as wide. A rule in `app/styles.css`, outside any layer, raises them over the utilities that size a button.
 
 ## Tokens
 

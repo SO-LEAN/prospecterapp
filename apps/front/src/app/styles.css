@@ -321,3 +321,16 @@
     --tw-exit-blur: 0;
   }
 }
+
+/*
+ * On a phone, every button is at least 44 px high, the smallest target a thumb hits without aiming. An icon button is
+ * as wide, so that it stays square. Outside any layer, these declarations win over the utilities that size a button.
+ */
+@media (width < 48rem) {
+  [data-slot="button"] {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"][data-size^="icon"] {
+    min-width: 2.75rem;
+  }
+}

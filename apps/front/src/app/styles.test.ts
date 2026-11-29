@@ -291,6 +291,19 @@ describe('the « Le Filon » motion', () => {
   )
 })
 
+describe('the targets on a phone', () => {
+  const ON_A_PHONE = '@media (width < 48rem)'
+
+  it('raises every button to 44 px, outside any layer, where the utilities cannot win over it', () => {
+    expect(depthOf(ON_A_PHONE)).toBe(0)
+    expect(blockOf(`${ON_A_PHONE} {\n  [data-slot="button"]`)).toMatch(/min-height: 2\.75rem;/)
+  })
+
+  it('widens an icon button to 44 px too, so that it stays square', () => {
+    expect(blockOf('[data-slot="button"][data-size^="icon"]')).toMatch(/min-width: 2\.75rem;/)
+  })
+})
+
 /**
  * What the enter and exit animations of tw-animate-css move, opacity aside, with the value that keeps it still: the
  * initial value it declares.
