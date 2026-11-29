@@ -12,6 +12,7 @@ import { localMoment } from '@/features/exchanges/schema'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
 import { orNull, text } from '@/shared/forms/text'
+import { isTyping } from '@/shared/hooks/use-shortcuts'
 import { i18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -37,7 +38,7 @@ type Contact = NonNullable<Recipient['contact']>
 type Handled = 'processed' | 'dismissed'
 
 /** The key that moves to the next recipient to handle without logging anything. */
-const NEXT_KEY = 'n'
+const NEXT_KEY = 's'
 const MAX_TEXT = 5000
 const MAX_REASON = 500
 
@@ -136,13 +137,6 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
         </div>
       )}
     </div>
-  )
-}
-
-function isTyping(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
   )
 }
 
