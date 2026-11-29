@@ -295,6 +295,7 @@ export const fr = {
       website: 'Ajouter un site web',
       observations: 'Ajouter une observation',
       address: 'Ajouter une adresse',
+      jobTitle: 'Ajouter une fonction',
     },
   },
   organizations: {

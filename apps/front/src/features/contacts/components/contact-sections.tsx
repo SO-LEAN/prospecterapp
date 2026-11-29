@@ -118,7 +118,9 @@ export function JobTitleSection({ contact }: { contact: Contact }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.jobTitle')}>{contact.jobTitle}</Detail>
+      <Detail label={t('fields.jobTitle')} invitation={t('fields.invitations.jobTitle')}>
+        {contact.jobTitle}
+      </Detail>
     </EditableSection>
   )
 }
@@ -150,7 +152,7 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')}>
+      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')}>
         {details.email &&
           (contact.masked ? (
             details.email
@@ -160,9 +162,13 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
             </a>
           ))}
       </Detail>
-      <Detail label={t('fields.phoneNumber')}>{details.phoneNumber}</Detail>
-      <Detail label={t('fields.language')}>{countryName(details.language)}</Detail>
-      <Detail label={t('fields.links')}>
+      <Detail label={t('fields.phoneNumber')} invitation={t('fields.invitations.phoneNumber')}>
+        {details.phoneNumber}
+      </Detail>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')}>
+        {countryName(details.language)}
+      </Detail>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')}>
         {details.links.length > 0 && <ExternalLinks links={details.links} masked={contact.masked} />}
       </Detail>
     </EditableSection>

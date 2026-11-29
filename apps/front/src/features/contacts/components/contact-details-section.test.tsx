@@ -116,6 +116,27 @@ describe('the contact details of a contact', () => {
     await vi.waitFor(() => expect(revisions).toEqual(['7']))
   })
 
+  it('invite the member to add each missing one, and the invitation opens them', async () => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactDetailsSection contact={grace} />
+      </QueryClientProvider>,
+    )
+
+    for (const invitation of [
+      'Ajouter un e-mail',
+      'Ajouter un téléphone',
+      'Choisir le pays de la langue',
+      'Ajouter un lien',
+    ]) {
+      expect(screen.getByRole('button', { name: invitation })).toBeInTheDocument()
+    }
+    await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
+
+    expect(screen.getByLabelText(/^Téléphone/)).toBeInTheDocument()
+  })
+
   it('show each link with the mark of its source', () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -230,5 +251,22 @@ describe('the job title of a contact', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await vi.waitFor(() => expect(revisions).toEqual(['7']))
+  })
+
+  it('invites the member to add it while it is missing, and the invitation opens it', async () => {
+    const user = userEvent.setup()
+    const withItsJobTitle: Contact = {
+      ...ada,
+      _links: { ...ada._links, changeJobTitle: { href: `/api/contacts/${ADA}/job-title`, method: 'PATCH' } },
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <JobTitleSection contact={withItsJobTitle} />
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une fonction' }))
+
+    expect(screen.getByLabelText('Fonction')).toBeInTheDocument()
   })
 })
