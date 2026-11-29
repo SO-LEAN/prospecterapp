@@ -131,7 +131,7 @@ final readonly class DomainEventTypes extends EventTypes
             'LogoRemoved.v1' => Prospecting\LogoRemoved::class,
             'ObservationsWritten.v1' => Prospecting\ObservationsWritten::class,
             'OrganizationCompleted.v1' => Prospecting\OrganizationCompleted::class,
-            'ProspectingStarted.v1' => Prospecting\ProspectingStarted::class,
+            'ProspectingStarted.v2' => Prospecting\ProspectingStarted::class,
             'ProspectingStopped.v1' => Prospecting\ProspectingStopped::class,
             'Relocated.v1' => Prospecting\Relocated::class,
             'LocatedAgain.v1' => Prospecting\LocatedAgain::class,
@@ -154,6 +154,7 @@ final readonly class DomainEventTypes extends EventTypes
         'prospecter.prospecting.internal' => [
             'ExchangeErased.v1' => Prospecting\ExchangeErased::class,
             'ExchangeErased.v2' => Prospecting\ExchangeErased::class,
+            'ProspectingStarted.v1' => Prospecting\ProspectingStarted::class,
         ],
     ];
 }

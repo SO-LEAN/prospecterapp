@@ -22,9 +22,11 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeErased;
+use Prospecter\Core\Prospecting\Domain\Event\ProspectingStarted;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
@@ -199,6 +201,22 @@ class EventCodecTest extends TestCase
         ]);
 
         $this->assertEquals(new ExchangeErased(new AccountId(self::ID), new MemberId(self::ID), new ExchangeId(self::ID), [], new \DateTimeImmutable(self::MOMENT_OF_THE_BUS), new ContactId(self::ID), new CampaignId(self::ID)), $this->codec()->decode($former));
+    }
+
+    public function testTheStartOfProspectingIsWrittenWithItsHolding(): void
+    {
+        $started = new ProspectingStarted(new AccountId(self::ID), new MemberId(self::ID), new OrganizationId(self::ID), new OrganizationId(self::ID), new \DateTimeImmutable(self::MOMENT));
+
+        $this->assertSame('ProspectingStarted.v2', $this->codec()->encode($started, new Cause(self::ID, null, 0))->detailType);
+    }
+
+    public function testTheStartOfProspectingPublishedBeforeItNamedItsHoldingIsReadWithoutIt(): void
+    {
+        $former = new TransportedEvent('prospecter.prospecting.internal', 'ProspectingStarted.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ID, 'by' => self::ID, 'organization' => self::ID, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals(new ProspectingStarted(new AccountId(self::ID), new MemberId(self::ID), new OrganizationId(self::ID), null, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
     public function testADomainEventAndAnIntegrationEventOfTheSameNameAreToldApartByTheirSource(): void
