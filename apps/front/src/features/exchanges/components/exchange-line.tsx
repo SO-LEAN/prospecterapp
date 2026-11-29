@@ -37,6 +37,9 @@ const STATUS_ICONS: Partial<Record<Exchange['status'], LucideIcon>> = {
 const iconOf = (exchange: Summarized) =>
   STATUS_ICONS[exchange.status] ?? (exchange.direction === 'inbound' ? ArrowDownLeft : ArrowUpRight)
 
+/** A missed exchange is hatched in red, with a red rule, as in the calendar. */
+const MISSED = 'missed-hatching border-l-2 border-destructive'
+
 export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
   organization: Building2,
   person: UserRound,
@@ -69,7 +72,12 @@ export function ExchangeLine({
   const cancelled = exchange.status === 'cancelled'
 
   return (
-    <div className="relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50">
+    <div
+      className={cn(
+        'relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
+        exchange.status === 'missed' && MISSED,
+      )}
+    >
       <time
         id={parts.when}
         dateTime={exchange.occurredAt}
