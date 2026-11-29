@@ -137,6 +137,7 @@ describe('« Nouveau »', () => {
     expect(screen.getAllByRole('menuitem').map((entry) => entry.textContent)).toEqual([
       'Noter un échange',
       'Planifier un échange',
+      'Nouvelle action à faire',
       'Nouveau contact',
       'Commencer à prospecter',
       'Nouvelle campagne',
@@ -227,6 +228,41 @@ describe('« Nouveau »', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(sent).toEqual([
       expect.objectContaining({ method: 'POST', path: `/api/organizations/${ACME}/exchanges` }),
+    ])
+  })
+
+  it('notes a to-do for the organization chosen first by the search, which sends it once', async () => {
+    const toDos = {
+      items: [],
+      _links: {
+        self: { href: `/api/organizations/${ACME}/to-dos`, method: 'GET' },
+        noteToDo: { href: `/api/organizations/${ACME}/to-dos`, method: 'POST' },
+      },
+    }
+    const sent = theApiAnswers({
+      '/api/organizations': { items: [{ id: ACME, name: 'QA nouveau', possibleDuplicates: [] }], _links: {} },
+      [`/api/organizations/${ACME}/to-dos`]: toDos,
+    })
+    await renderTheSpaAt('/campaigns')
+
+    await openTheNewMenu()
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Nouvelle action à faire' }))
+    const search = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(search).toHaveAccessibleDescription('Avec un contact ou une organisation, à choisir d’abord.')
+    await userEvent.type(within(search).getByRole('searchbox'), 'QA')
+    await userEvent.click(await within(search).findByRole('button', { name: 'QA nouveau' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    await userEvent.type(await within(dialog).findByLabelText('Ce qu’il y a à faire'), 'Envoyer le devis')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent).toEqual([
+      {
+        method: 'POST',
+        path: `/api/organizations/${ACME}/to-dos`,
+        body: { text: 'Envoyer le devis', dueOn: '2026-11-18', dueAt: null },
+      },
     ])
   })
 

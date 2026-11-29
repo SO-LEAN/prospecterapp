@@ -131,6 +131,7 @@ describe('the tab bar of a phone', () => {
     expect((await screen.findAllByRole('menuitem')).map((entry) => entry.textContent)).toEqual([
       'Noter un échange',
       'Planifier un échange',
+      'Nouvelle action à faire',
       'Nouveau contact',
       'Commencer à prospecter',
     ])
