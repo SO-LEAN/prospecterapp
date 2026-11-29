@@ -15,6 +15,7 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignRevised;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStopped;
 use Prospecter\Core\Campaigns\Domain\Event\DailyCapSet;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientAdded;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientDismissed;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientExchangeForgotten;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
@@ -34,6 +35,7 @@ use Prospecter\Core\Campaigns\Domain\Exception\UnknownRecipient;
 use Prospecter\Core\Campaigns\Domain\Exception\UnreachableContact;
 use Prospecter\Core\Campaigns\Domain\Rule\CampaignPossibilities;
 use Prospecter\Core\Campaigns\Domain\Rule\CampaignProgress;
+use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
@@ -277,7 +279,7 @@ final class Campaign implements ReleasesEvents
     public function addRecipientsCarrying(array $typed, array $contacts, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(CampaignIntent::AddRecipients);
-        $this->changeRecipients($this->recipients->with(self::found($this->targeting->searching($typed), $contacts)), $by, $at);
+        $this->changeRecipients($this->recipients->with(self::found($this->targeting->searching($typed), $contacts)), new CampaignRecipientsChanged($this->accountId, $by, $this->id, $at));
     }
 
     /**
@@ -293,7 +295,7 @@ final class Campaign implements ReleasesEvents
             throw UnreachableContact::by($candidate->name(), $this->targeting->channel);
         }
 
-        $this->changeRecipients($this->recipients->with([$candidate->contact]), $by, $at);
+        $this->changeRecipients($this->recipients->with([$candidate->contact]), new RecipientAdded($this->accountId, $by, $this->id, $candidate->contact, $at));
     }
 
     /**
@@ -304,7 +306,7 @@ final class Campaign implements ReleasesEvents
     public function removeRecipient(ContactId $contact, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(CampaignIntent::RemoveRecipient);
-        $this->changeRecipients($this->recipients->without($contact), $by, $at);
+        $this->changeRecipients($this->recipients->without($contact), new CampaignRecipientsChanged($this->accountId, $by, $this->id, $at));
     }
 
     /**
@@ -414,11 +416,11 @@ final class Campaign implements ReleasesEvents
         }
     }
 
-    private function changeRecipients(Recipients $recipients, MemberId $by, \DateTimeImmutable $at): void
+    private function changeRecipients(Recipients $recipients, DomainEvent $change): void
     {
         $this->recipients = $recipients;
-        $this->modifiedAt = $at;
-        $this->recordThat(new CampaignRecipientsChanged($this->accountId, $by, $this->id, $at));
+        $this->modifiedAt = $change->occurredAt;
+        $this->recordThat($change);
     }
 
     /**

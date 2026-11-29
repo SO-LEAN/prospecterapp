@@ -17,6 +17,7 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignRevised;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStopped;
 use Prospecter\Core\Campaigns\Domain\Event\DailyCapSet;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientAdded;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientDismissed;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientExchangeForgotten;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
@@ -446,9 +447,11 @@ final class CampaignTest extends TestCase
 
         $this->exercise($campaign, $intent);
 
-        $expected = RecipientDismissed::class === $event
-            ? new RecipientDismissed(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->now())
-            : new $event(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), $this->now());
+        $expected = match ($event) {
+            RecipientDismissed::class => new RecipientDismissed(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), new ContactId(self::ADA), $this->now()),
+            RecipientAdded::class => new RecipientAdded(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), new ContactId(self::ALAN), $this->now()),
+            default => new $event(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), $this->now()),
+        };
 
         $this->assertEquals([$expected], $campaign->releaseEvents());
     }
@@ -462,7 +465,7 @@ final class CampaignTest extends TestCase
             CampaignIntent::ReviseCampaign->name => CampaignRevised::class,
             CampaignIntent::DiscardCampaign->name => CampaignDiscarded::class,
             CampaignIntent::FreezeCampaign->name => CampaignFrozen::class,
-            CampaignIntent::AddRecipients->name => CampaignRecipientsChanged::class,
+            CampaignIntent::AddRecipients->name => RecipientAdded::class,
             CampaignIntent::RemoveRecipient->name => CampaignRecipientsChanged::class,
             CampaignIntent::StartCampaign->name => CampaignStarted::class,
             CampaignIntent::StopCampaign->name => CampaignStopped::class,
