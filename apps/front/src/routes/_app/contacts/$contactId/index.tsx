@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { CardShortcuts } from '@/app/gestures/card-shortcuts'
 import {
   ContactDetailsSection,
   JobTitleSection,
@@ -66,6 +67,7 @@ function ContactPage() {
   return (
     <div className="space-y-8">
       <BackButton fallback="/contacts" />
+      <CardShortcuts chosen={{ kind: 'person', id: contact.id, name }} />
 
       <PageHeader
         title={

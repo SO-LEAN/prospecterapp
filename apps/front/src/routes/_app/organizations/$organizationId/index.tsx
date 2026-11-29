@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { CardShortcuts } from '@/app/gestures/card-shortcuts'
 import { accountQuery } from '@/features/account/queries'
 import {
   NoteTheExchangeWithTheOrganization,
@@ -72,6 +73,7 @@ function OrganizationPage() {
   return (
     <div className="space-y-8">
       <BackButton fallback="/organizations" />
+      <CardShortcuts chosen={{ kind: 'organization', id: organization.id, name }} />
 
       <PageHeader
         title={name}
