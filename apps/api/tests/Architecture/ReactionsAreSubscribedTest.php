@@ -45,7 +45,7 @@ class ReactionsAreSubscribedTest extends TestCase
     /**
      * Each detail-type a subscription listens to is read as a class that its policy's signature takes.
      */
-    public function testASubscriptionListensToTheEventsItsPolicyTakes(): void
+    public function testASubscriptionListensOnlyToTheEventsItsPolicyTakes(): void
     {
         foreach ($this->subscriptions() as $name => $subscription) {
             $taken = self::eventsTakenBy($subscription['policy']);
