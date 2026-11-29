@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contactQuery, organizationsOfContactQuery } from '@/features/contacts/queries'
@@ -161,6 +161,7 @@ describe('ContactsSection', () => {
       await screen.findByRole('searchbox', { name: 'Rechercher un de mes contacts…' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nouveau contact' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Contact existant' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('offers only a new contact when the organization does not offer to attach an existing one', async () => {
@@ -190,5 +191,44 @@ describe('ContactsSection', () => {
     answerTheContactsList()
 
     expect(await screen.findByLabelText('Prénom')).toBeInTheDocument()
+    expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).search)).toContain('?q=')
+  })
+
+  it('offers a new contact first, then an existing one on its button', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(true)
+    const { user } = await renderTheContactsOf(qaContacts)
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+    const aNewOne = await screen.findByRole('button', { name: 'Nouveau contact' })
+    const anExistingOne = screen.getByRole('button', { name: 'Contact existant' })
+    expect([aNewOne, anExistingOne].map(pressedAndShaped)).toEqual([
+      ['true', 'secondary'],
+      ['false', 'ghost'],
+    ])
+
+    await user.click(anExistingOne)
+
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un de mes contacts…' })).toBeInTheDocument()
+    expect([aNewOne, anExistingOne].map(pressedAndShaped)).toEqual([
+      ['false', 'ghost'],
+      ['true', 'secondary'],
+    ])
+  })
+
+  it('offers no change of the contacts without a link to collect or to attach one', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(false)
+    await renderTheContactsOf({ ...qaContacts, _links: { self: qaContacts._links.self } })
+
+    await waitFor(() => expect(theApi).toHaveBeenCalled())
+    await act(() => vi.advanceTimersByTimeAsync(0))
+
+    expect(screen.queryByRole('button', { name: /Modifier.*Contacts/ })).not.toBeInTheDocument()
   })
 })
+
+/** Whether a choice of the editor is pressed, and how it looks. */
+const pressedAndShaped = (button: HTMLElement) => [
+  button.getAttribute('aria-pressed'),
+  button.getAttribute('data-variant'),
+]
