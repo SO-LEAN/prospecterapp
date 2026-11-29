@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\OrganizationTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\PutTags\PutTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
@@ -43,6 +44,9 @@ final class TagContext implements Context
         'technos' => 'technology',
     ];
     private const string MINE = 'mes tags';
+
+    /** @var list<OrganizationTagsResponse> */
+    private array $read = [];
 
     #[When('/^je tague "(?<holder>[^"]+)" avec (?<tags>"[^"]*"(?: et "[^"]*")*)$/')]
     public function iTag(string $holder, string $tags): void
@@ -83,6 +87,27 @@ final class TagContext implements Context
         foreach (explode(' ', $tags) as $tag) {
             $this->tag($accountId, Holder::organization(new CampaignsOrganizationId($organization->id()->value)), $tag);
         }
+    }
+
+    #[When('/^je consulte les tags de (?<organizations>"[^"]+"(?: et "[^"]+")+)$/')]
+    public function iConsultTheTagsOfTheOrganizations(string $organizations): void
+    {
+        $ids = array_map($this->scenario->idOf(...), self::listed($organizations));
+        $this->read = $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), $ids))->organizations ?? [];
+    }
+
+    #[Then('les tags lus sont :')]
+    public function theTagsReadAre(TableNode $table): void
+    {
+        $read = array_map(fn (OrganizationTagsResponse $organization): array => ['organisation' => $this->scenario->nameOf(new OrganizationId($organization->organizationId)), 'tags' => implode(' ', $organization->tags)], $this->read);
+
+        Expect::same($table->getColumnsHash(), $read);
+    }
+
+    #[Then('/^le refus nomme l\'organisation "(?<name>[^"]+)"$/')]
+    public function theRefusalNamesTheOrganization(string $name): void
+    {
+        Expect::same(sprintf('Organization %s not found', $this->scenario->idOf($name)), $this->application->refusal()?->getMessage());
     }
 
     #[Then('les tags automatiques proposés de mon compte sont :tags')]

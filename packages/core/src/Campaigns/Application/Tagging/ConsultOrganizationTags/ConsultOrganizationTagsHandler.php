@@ -11,6 +11,7 @@ use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -29,10 +30,15 @@ final readonly class ConsultOrganizationTagsHandler implements QueryHandler
     public function __invoke(ConsultOrganizationTags $query, ConsultOrganizationTagsOutput $output): void
     {
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
-        $organizationId = new OrganizationId($query->organizationIds[0]);
+        $output->present(array_map(fn (string $organization): OrganizationTagsResponse => $this->tagsOf($accountId, new OrganizationId($organization)), $query->organizationIds));
+    }
+
+    private function tagsOf(AccountId $accountId, OrganizationId $organizationId): OrganizationTagsResponse
+    {
         $holder = Holder::organization($organizationId);
         $this->holders->ensureKnownBy($accountId, $holder);
         $automatic = Locality::read($this->tagsRetriever->localityOf($accountId, $organizationId))->geographicTags();
-        $output->present([new OrganizationTagsResponse($organizationId->value, $this->tagsRetriever->of($accountId, $holder), array_map(strval(...), $automatic))]);
+
+        return new OrganizationTagsResponse($organizationId->value, $this->tagsRetriever->of($accountId, $holder), array_map(strval(...), $automatic));
     }
 }
