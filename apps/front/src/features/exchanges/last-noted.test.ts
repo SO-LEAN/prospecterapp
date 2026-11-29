@@ -7,7 +7,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('the last exchange noted', () => {
+describe('the last exchange logged', () => {
   it('is a call made before any exchange is noted', () => {
     expect(lastNoted()).toEqual({ channel: 'call', direction: 'outbound' })
   })

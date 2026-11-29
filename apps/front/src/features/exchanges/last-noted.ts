@@ -6,7 +6,7 @@ const STORAGE_KEY = 'prospecter.lastNoted'
 /** The channel and the direction of the last exchange the member logged, which the next one proposes. */
 export type LastNoted = { channel: Channel; direction: Direction }
 
-/** What the first exchange proposes, the member having just hung up. */
+/** What the first exchange proposes: the member has just hung up. */
 const aCallMade = (): LastNoted => ({ channel: 'call', direction: 'outbound' })
 
 /** The last exchange logged in this browser, else a call made. A value the browser holds but that no longer exists is ignored. */
