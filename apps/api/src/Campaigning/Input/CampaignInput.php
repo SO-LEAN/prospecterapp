@@ -29,7 +29,7 @@ final readonly class CampaignInput
         #[OA\Property(description: 'The chosen tags. The channel\'s tag counts with them within the target\'s 5 tags', type: 'array', items: new OA\Items(type: 'string'))]
         public ?array $tags = null,
         #[Assert\NotNull]
-        #[OA\Property(description: 'The message shown for each contact, with the variables {title}, {firstName}, {lastName}, {organization} and {jobTitle}')]
+        #[OA\Property(description: 'The message shown for each contact. It holds the variables that the campaign list names (`messageVariables`), each between braces')]
         public ?string $message = null,
         #[OA\Property(description: 'An e-mail\'s subject')]
         public ?string $subject = null,

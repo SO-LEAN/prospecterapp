@@ -60,6 +60,7 @@ final readonly class CampaignComposition
 
         return new CampaignListResource(
             array_map(static fn (CampaignSheet $campaign): CampaignResource => self::resourceOf($campaign, $presenter->targeted[$campaign->id] ?? 0, $authors[$campaign->authorId] ?? null, $presenter->links[$campaign->id]), $presenter->campaigns),
+            $presenter->messageVariables,
             $presenter->listLinks,
         );
     }

@@ -9264,7 +9264,7 @@
                         "default": null
                     },
                     "message": {
-                        "description": "The message shown for each contact, with the variables {title}, {firstName}, {lastName}, {organization} and {jobTitle}",
+                        "description": "The message shown for each contact. It holds the variables that the campaign list names (`messageVariables`), each between braces",
                         "type": "string",
                         "nullable": true,
                         "default": null
@@ -12593,7 +12593,7 @@
                         }
                     },
                     "message": {
-                        "description": "The message, with its variables {title}, {firstName}, {lastName}, {organization} and {jobTitle} not rendered",
+                        "description": "The message, its variables (the campaign list's `messageVariables`) not rendered",
                         "type": "string"
                     },
                     "subject": {
@@ -12681,6 +12681,7 @@
             "CampaignListResource": {
                 "required": [
                     "items",
+                    "messageVariables",
                     "_links"
                 ],
                 "properties": {
@@ -12688,6 +12689,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/CampaignResource"
+                        }
+                    },
+                    "messageVariables": {
+                        "description": "The names of the variables a campaign's message can hold. The message writes each one between braces: `{firstName}`",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
                         }
                     },
                     "_links": {

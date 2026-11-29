@@ -26,7 +26,7 @@ final readonly class CampaignResource
         public array $tags,
         #[OA\Property(description: 'The tags a targeted contact carries: the chosen tags and the channel\'s tag', type: 'array', items: new OA\Items(type: 'string'))]
         public array $targetedTags,
-        #[OA\Property(description: 'The message, with its variables {title}, {firstName}, {lastName}, {organization} and {jobTitle} not rendered')]
+        #[OA\Property(description: 'The message, its variables (the campaign list\'s `messageVariables`) not rendered')]
         public string $message,
         #[OA\Property(description: 'An e-mail\'s subject')]
         public ?string $subject,
