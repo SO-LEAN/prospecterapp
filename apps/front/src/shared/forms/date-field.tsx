@@ -4,12 +4,14 @@ import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { dayOfIso, isoDayOf } from '@/shared/lib/iso-day'
 import { salesDayOf } from '@/shared/lib/sales-calendar'
+import type { SpokenDate } from '@/shared/lib/spoken-date'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { DateShortcutList } from './date-shortcut-list'
 import { MonthGrid, THE_DAY_IN_THE_TAB_ORDER } from './month-grid'
 import { noteOf } from './sales-day-note'
+import { SpokenDateInput } from './spoken-date-input'
 import { TimeSlotsList } from './time-slots-list'
 
 type Props = {
@@ -62,6 +64,14 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
     setMonth(picked)
     if (!time) setOpen(false)
   }
+  /** A typed date with its time is all chosen. */
+  const chooseWhatWasSaid = (said: SpokenDate) => {
+    choose(dayOfIso(said.day))
+    if (time && said.time) {
+      time.onChange(said.time)
+      setOpen(false)
+    }
+  }
 
   return (
     <Popover open={open} onOpenChange={openOrClose}>
@@ -82,6 +92,7 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-auto gap-4" onOpenAutoFocus={focusTheChosenDay}>
         <div className="flex max-w-72 flex-col gap-3">
+          <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
           <DateShortcutList calendar={calendar} onChoose={choose} />
           <MonthGrid
             month={month}

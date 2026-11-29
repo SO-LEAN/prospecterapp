@@ -191,6 +191,9 @@ export const fr = {
       slotsOf: 'Créneaux du {{day}}',
       taken: '{{hour}}, déjà pris',
       noTime: 'Sans heure',
+      type: 'Taper une date',
+      typeExamples: 'jeu 10h, dans 2 sem, 21/12…',
+      notUnderstood: 'Date non comprise',
       shortcuts: 'Raccourcis',
       shortcut: {
         tomorrow: 'Demain',
