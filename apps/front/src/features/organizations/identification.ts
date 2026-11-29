@@ -52,6 +52,31 @@ export const organizationCluesOf = ({
   city: clueOf(city),
 })
 
+/** What a contact's creation form holds, as typed. */
+type TypedPerson = {
+  firstName: string
+  lastName: string
+  email: string
+  phoneNumber: string
+  links: string[]
+}
+
+/** The clues that the person's fields give, blank ones left out. */
+export const personCluesOf = ({
+  firstName,
+  lastName,
+  email,
+  phoneNumber,
+  links,
+}: TypedPerson): PersonClues => ({
+  ...noPersonClues(),
+  firstName: clueOf(firstName),
+  lastName: clueOf(lastName),
+  links,
+  emails: cluesOf(email),
+  phoneNumbers: cluesOf(phoneNumber),
+})
+
 const clueOf = (typed: string) => orNull(typed.trim())
 
 const cluesOf = (typed: string) => (typed.trim() === '' ? [] : [typed.trim()])

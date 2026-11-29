@@ -47,12 +47,18 @@ const grace: Contact = {
 
 const COLLECT = { collect: { href: '/api/contacts', method: 'POST' } }
 
-/** The API serves my account, the contacts list with its links, the prospected organizations and Grace once collected. */
+/**
+ * The API serves my account, the contacts list with its links, the prospected organizations and Grace once collected.
+ * It knows nobody the form identifies.
+ */
 function theApiAnswers(listLinks: object) {
   const sent: { method: string; path: string; body: unknown }[] = []
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const url = new URL(request.url)
+    if (url.pathname === '/api/identifications') {
+      return Response.json({ persons: [{ status: 'new', candidates: [] }], organizations: [] })
+    }
     if (request.method !== 'GET') {
       sent.push({ method: request.method, path: url.pathname, body: await request.json() })
       return Response.json(grace, { status: 201, headers: { Location: `/api/contacts/${GRACE}` } })

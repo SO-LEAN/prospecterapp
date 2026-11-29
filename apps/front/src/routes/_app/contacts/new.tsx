@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { AlreadyKnownContact } from '@/features/organizations/components/already-known'
 import { CollectContactForm } from '@/features/organizations/components/collect-contact-form'
 import { useCollectContact } from '@/features/organizations/mutations'
 import { useGoBack } from '@/shared/hooks/use-go-back'
@@ -23,6 +24,7 @@ function NewContact() {
       <PageHeader title={t('contacts.new')} />
       <CollectContactForm
         onCancel={cancel}
+        alreadyKnown={(clues) => <AlreadyKnownContact clues={clues} />}
         onSubmit={async (body) => {
           const contact = await collect.mutateAsync({ body })
           await showInsteadOfTheForm(contact.id)
