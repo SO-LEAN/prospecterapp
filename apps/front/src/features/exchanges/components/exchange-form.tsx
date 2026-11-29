@@ -18,27 +18,17 @@ import {
   type ExchangeValues,
   exchangeFields,
   exchangeSchema,
-  ITSELF,
   localMoment,
   newExchange,
-  personIdOf,
   toExchangeFacts,
 } from '../schema'
-import { INTERLOCUTOR_ICONS } from './exchange-line'
 import { MadeConformField } from './made-conform-field'
 
-/** Who the member can choose on an organization's card: the organization itself, first and by default, or one of its contacts. */
-export type Interlocutors = { organization: string; contacts: { id: string; name: string }[] }
-
 type Props = {
-  /** Gets the chosen person, null for the organization itself or on a contact's card, and the files to attach. */
-  onSubmit: (facts: ExchangeFacts, personId: string | null, files: File[]) => Promise<unknown>
+  onSubmit: (facts: ExchangeFacts) => Promise<unknown>
   onCancel: () => void
-  interlocutors?: Interlocutors
   /** The exchange to correct. By default, a new exchange is received, now. */
   defaultValues?: DefaultValues<ExchangeValues>
-  /** A new exchange comes with the files received or sent with it. A logged exchange's files are in its detail. */
-  withFiles?: boolean
   /** Once its contact is forgotten, the correction may declare the exchange redacted. */
   mayDeclareConform?: boolean
 }
@@ -48,18 +38,13 @@ const DIRECTION_ICONS = { inbound: ArrowDownLeft, outbound: ArrowUpRight }
 /** A file chosen to attach. The same file may be chosen twice. */
 export type ChosenFile = { key: string; file: File }
 
-/** Logs an exchange in a few seconds, or corrects one. By default it is received, now: the member chooses the channel, then saves. */
-export function ExchangeForm({
-  onSubmit,
-  onCancel,
-  interlocutors,
-  defaultValues,
-  withFiles = false,
-  mayDeclareConform = false,
-}: Props) {
+/**
+ * Corrects a logged exchange: its channel, its direction, whether it was missed, its moment and its text. Its files are
+ * in its detail. A new exchange is logged in one sentence (`NoteForm`).
+ */
+export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConform = false }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const [files, setFiles] = useState<ChosenFile[]>([])
   const form = useForm<ExchangeValues>({
     resolver: zodResolver(exchangeSchema),
     defaultValues: defaultValues ?? newExchange(new Date()),
@@ -70,11 +55,7 @@ export function ExchangeForm({
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
     try {
-      await onSubmit(
-        toExchangeFacts(values),
-        personIdOf(values),
-        files.map(({ file }) => file),
-      )
+      await onSubmit(toExchangeFacts(values))
     } catch (error) {
       setGlobalErrors(applyViolations(error, form.setError, exchangeFields))
     }
@@ -86,26 +67,6 @@ export function ExchangeForm({
         <Alert variant="destructive">
           <AlertDescription>{globalErrors.join(' ')}</AlertDescription>
         </Alert>
-      )}
-
-      {interlocutors && (
-        <Choices legend={t('exchanges.interlocutor')} error={errors.personId?.message}>
-          <Choice
-            icon={INTERLOCUTOR_ICONS.organization}
-            label={interlocutors.organization}
-            value={ITSELF}
-            {...form.register('personId')}
-          />
-          {interlocutors.contacts.map((contact) => (
-            <Choice
-              key={contact.id}
-              icon={INTERLOCUTOR_ICONS.person}
-              label={contact.name}
-              value={contact.id}
-              {...form.register('personId')}
-            />
-          ))}
-        </Choices>
       )}
 
       <Choices legend={t('exchanges.channel')} error={errors.channel?.message}>
@@ -152,8 +113,6 @@ export function ExchangeForm({
         <Textarea rows={3} {...form.register('text')} />
       </FormField>
       {mayDeclareConform && <MadeConformField {...form.register('redacted')} />}
-
-      {withFiles && <FilesField files={files} onChange={setFiles} />}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCancel}>

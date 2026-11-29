@@ -21,9 +21,9 @@ import {
 } from '../queries'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
-import type { Interlocutors } from './exchange-form'
 import { ExchangeLine } from './exchange-line'
 import { NoteThenFollowUp, type ToDoFor } from './follow-up'
+import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
@@ -38,7 +38,7 @@ type Props = {
   holidayCalendar: HolidayCalendar
   /** The organization's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
-  /** The form of a to-do for whoever an exchange was just noted with, which « Et ensuite ? » offers. */
+  /** The form of a to-do for whoever an exchange was just logged with, which « Et ensuite ? » offers. */
   toDoFor?: ToDoFor
   className?: string
 }
