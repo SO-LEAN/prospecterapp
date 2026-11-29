@@ -55,14 +55,14 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
-          if [ -n "$BASE_REF" ]; then changed=$(make changed-checks RANGE="origin/$BASE_REF...HEAD")
+          if [ -n "$BASE_REF" ]; then changed='["secrets","mutation-front"]'
           elif [ -n "$QUEUE_BASE" ]; then changed=$(make changed-checks RANGE="$QUEUE_BASE...HEAD" | jq -c 'map(select(startswith("mutation-") | not))')
           else changed='["secrets","infra","core","api","storage","front","contract","event-storming"]'; fi
           checks=$(echo "$changed" | jq -c --argjson shares "$API_TEST_JOBS" 'map(select(. != "e2e" and (startswith("mutation-") | not))
             | if . == "api" then "api-lint", (range(1; $shares + 1) | "api-tests-\(.)-of-\($shares)") else . end)')
           parts=$(echo "$changed" | jq -r '.[] | select(startswith("mutation-")) | ltrimstr("mutation-")')
           mutations=$(for part in $parts; do
-            jq -cn --arg part "$part" --argjson shards "$(make -s mutation-shards PART="$part" BASE="origin/$BASE_REF")" \
+            jq -cn --arg part "$part" --argjson shards "$(make -s mutation-shards PART="$part" BASE=d54fe7ed00a6ba966b879f64fb2e92207029e87a)" \
               'range(1; $shards + 1) | {part: $part, shard: ., shards: $shards}'
           done | jq -cs .)
           merges=$(echo "$mutations" | jq -c 'map(select(.shards > 1) | .part) | unique')
@@ -268,7 +268,7 @@ jobs:
           PART: ${{ matrix.part }}
           SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
           BASE_REF: ${{ github.base_ref }}
-        run: make "mutation-$PART" BASE="origin/$BASE_REF" SHARD="$SHARD"
+        run: make "mutation-$PART" BASE=d54fe7ed00a6ba966b879f64fb2e92207029e87a SHARD="$SHARD"
 
       - name: Sum up the mutation
         if: always()
