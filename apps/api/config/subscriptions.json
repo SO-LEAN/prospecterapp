@@ -220,7 +220,7 @@
   "connectors-push-upcoming-exchanges": {
     "context": "connectors",
     "sources": ["prospecter.connectors.internal"],
-    "events": ["Connected.v1", "CalendarRecreated.v1"],
+    "events": ["Connected.v1", "Reconnected.v1", "CalendarRecreated.v1"],
     "policy": "Prospecter\\Core\\Connectors\\Application\\Policy\\PushUpcomingExchangesPolicy",
     "inbox": true
   },
