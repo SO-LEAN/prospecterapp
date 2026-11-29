@@ -161,7 +161,7 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')}>
+      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')} field="email">
         {details.email &&
           (contact.masked ? (
             details.email
@@ -171,13 +171,17 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
             </a>
           ))}
       </Detail>
-      <Detail label={t('fields.phoneNumber')} invitation={t('fields.invitations.phoneNumber')}>
+      <Detail
+        label={t('fields.phoneNumber')}
+        invitation={t('fields.invitations.phoneNumber')}
+        field="phoneNumber"
+      >
         {details.phoneNumber}
       </Detail>
-      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')}>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')} field="language">
         {countryName(details.language)}
       </Detail>
-      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')}>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')} field="links">
         {details.links.length > 0 && <ExternalLinks links={details.links} masked={contact.masked} />}
       </Detail>
     </EditableSection>

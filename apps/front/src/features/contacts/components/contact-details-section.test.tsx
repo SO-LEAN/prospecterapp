@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
@@ -134,6 +134,24 @@ describe('the contact details of a contact', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
 
     expect(screen.getByLabelText(/^Téléphone/)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Ajouter un e-mail', /^E-mail/],
+    ['Ajouter un téléphone', /^Téléphone/],
+    ['Choisir le pays de la langue', /^Pays de la langue/],
+    ['Ajouter un lien', /^Ajouter un lien/],
+  ])('open from « %s » with the cursor in its field', async (invitation, field) => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactDetailsSection contact={grace} />
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: invitation }))
+
+    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 
   it('show each link with the mark of its source', () => {
