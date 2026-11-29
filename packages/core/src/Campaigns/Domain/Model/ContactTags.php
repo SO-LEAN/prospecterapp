@@ -29,7 +29,7 @@ final readonly class ContactTags
      * @param array<string, list<Tag>> $byLocation     the tags for where each of those organizations is, by
      *                                                 organization id
      */
-    public static function of(array $own, array $byOrganization, Reach $reach, array $byLocation = []): self
+    public static function of(array $own, array $byOrganization, Reach $reach, array $byLocation): self
     {
         return new self(self::sorted($own), self::inheritedBesides($own, $byOrganization, $byLocation), self::sorted($reach->automaticTags()));
     }

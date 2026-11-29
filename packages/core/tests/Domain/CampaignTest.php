@@ -425,7 +425,7 @@ final class CampaignTest extends TestCase
 
     private function reachedByEmail(string ...$own): ContactTags
     {
-        return ContactTags::of(array_map(Tag::written(...), array_values($own)), [], new Reach(true, false, false, false));
+        return ContactTags::of(array_map(Tag::written(...), array_values($own)), [], new Reach(true, false, false, false), []);
     }
 
     private function prepared(): Campaign
