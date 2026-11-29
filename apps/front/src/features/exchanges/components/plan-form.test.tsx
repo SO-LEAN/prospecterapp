@@ -76,7 +76,6 @@ afterEach(() => {
   theApi.mockReset()
 })
 
-/** The durations of the overlap checks that the form asked the API for. */
 /** The durations of the overlap checks that the form asked the API for, apart from its reads of whole days. */
 const checkedDurations = () =>
   theApi.mock.calls
@@ -86,6 +85,13 @@ const checkedDurations = () =>
     .filter((minutes) => minutes !== A_DAYS_WINDOW)
 
 const A_DAYS_WINDOW = '480'
+const HOUR_MS = 3_600_000
+
+/** The windows of whole days the form read my planned exchanges in. */
+const readWindows = () =>
+  theApi.mock.calls
+    .map(([request]) => new URL((request as Request).url))
+    .filter((url) => url.searchParams.get('durationInMinutes') === A_DAYS_WINDOW)
 
 /** The API answers the exchanges I planned, those the planned function gives for a window, and nothing else. */
 const theApiAnswersMyPlannedExchanges = (
@@ -157,6 +163,23 @@ describe('PlanForm', () => {
     renderForm()
 
     await waitFor(() => expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov. · 9h00'))
+  })
+
+  it('gives up after ten full working days, keeping the first working slot', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-25T03:00'))
+    theApiAnswersMyPlannedExchanges((startsAt) => {
+      const windowStart = new Date(startsAt ?? '')
+      return windowStart.getHours() === 8
+        ? [anOverlap(new Date(windowStart.getTime() + HOUR_MS).toISOString(), 9 * 60)]
+        : []
+    })
+    renderForm()
+
+    await waitFor(() => expect(readWindows()).toHaveLength(30))
+    await new Promise((settled) => setTimeout(settled, 200))
+    expect(readWindows()).toHaveLength(30)
+    expect(screen.getByLabelText('Quand').textContent).toBe('mer. 25 nov. · 9h00')
   })
 
   it('keeps the moment I chose while my planned exchanges were read', async () => {
