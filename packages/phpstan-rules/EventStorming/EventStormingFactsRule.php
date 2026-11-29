@@ -45,7 +45,7 @@ final readonly class EventStormingFactsRule implements Rule
     }
 
     /**
-     * @return list<array{caller: string, callerMethod: string, target: string, targetMethod: string, conditional: bool, arm: array{choice: string, index: int}|null, returns: list<string>, arguments: list<string>}>
+     * @return list<array{caller: string, callerMethod: string, target: string, targetMethod: string, conditional: bool, arm: array{choice: string, index: int}|null, returns: list<string>, arguments: list<string>, firstParameter: list<string>}>
      */
     private static function callsIn(CollectedDataNode $node): array
     {
@@ -66,6 +66,7 @@ final readonly class EventStormingFactsRule implements Rule
                     'arm' => !$underALoneCondition && 1 === \count($arms) ? ['choice' => $method.'#'.$arms[0][2], 'index' => $arms[0][3]] : null,
                     'returns' => $call['returns'],
                     'arguments' => $call['arguments'],
+                    'firstParameter' => $call['firstParameter'],
                 ];
             }
         }

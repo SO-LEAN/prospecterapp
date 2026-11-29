@@ -11,16 +11,19 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Collectors\Collector;
+use PHPStan\Reflection\Php\PhpFunctionFromParserNodeReflection;
 
 /**
  * Reads, in each method, the methods it calls on the types it calls them on, and the objects it creates (Call), with
- * each call's result classes and argument classes.
+ * each call's result classes and argument classes, and the classes its method's first parameter is of where the call
+ * happens: the conditions the call runs under narrow them.
  *
- * @implements Collector<CallLike, list<array{caller: string, callerMethod: string, target: string, targetMethod: string, line: int, returns: list<string>, arguments: list<string>}>>
+ * @implements Collector<CallLike, list<array{caller: string, callerMethod: string, target: string, targetMethod: string, line: int, returns: list<string>, arguments: list<string>, firstParameter: list<string>}>>
  */
 final readonly class CallsCollector implements Collector
 {
@@ -38,7 +41,7 @@ final readonly class CallsCollector implements Collector
             return null;
         }
         $calls = array_map(
-            static fn (string $target): array => ['caller' => $caller->getName(), 'callerMethod' => $method->getName(), 'target' => $target, 'targetMethod' => $targetMethod, 'line' => $node->getStartLine(), 'returns' => $scope->getType($node)->getObjectClassNames(), 'arguments' => self::argumentsOf($node, $scope)],
+            static fn (string $target): array => ['caller' => $caller->getName(), 'callerMethod' => $method->getName(), 'target' => $target, 'targetMethod' => $targetMethod, 'line' => $node->getStartLine(), 'returns' => $scope->getType($node)->getObjectClassNames(), 'arguments' => self::argumentsOf($node, $scope), 'firstParameter' => self::firstParameterOf($method, $scope)],
             self::targetsOf($node, $scope),
         );
 
@@ -54,6 +57,16 @@ final readonly class CallsCollector implements Collector
     private static function argumentsOf(CallLike $call, Scope $scope): array
     {
         return array_merge(...array_map(static fn (Arg $argument): array => $scope->getType($argument->value)->getObjectClassNames(), $call->getArgs()));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function firstParameterOf(PhpFunctionFromParserNodeReflection $method, Scope $scope): array
+    {
+        $parameter = $method->getParameters()[0] ?? null;
+
+        return null === $parameter ? [] : $scope->getType(new Variable($parameter->getName()))->getObjectClassNames();
     }
 
     private static function targetMethodOf(CallLike $call): ?string
