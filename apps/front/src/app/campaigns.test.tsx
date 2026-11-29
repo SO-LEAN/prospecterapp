@@ -160,12 +160,14 @@ function theApiAnswers({
   me = meAllowedToRunCampaigns,
   refusal,
   campaigns = list,
+  campaign = relance,
   campaignsDenied = false,
   campaignsSlowly = false,
 }: {
   me?: Account
   refusal?: unknown
   campaigns?: CampaignList
+  campaign?: Campaign
   campaignsDenied?: boolean
   campaignsSlowly?: boolean
 } = {}) {
@@ -209,7 +211,7 @@ function theApiAnswers({
       '/api/tags': suggested,
       '/api/dashboard': anEmptyDashboard,
       '/api/campaigns': request.method === 'POST' ? relance : campaigns,
-      [`/api/campaigns/${CAMPAIGN}`]: relance,
+      [`/api/campaigns/${CAMPAIGN}`]: campaign,
       '/api/tagged-contacts': {
         items: [aContact(ADA, 'Ada'), aContact(GRACE, 'Grace')],
         found: 2,
@@ -603,6 +605,18 @@ describe('the campaigns of the team', () => {
         'Aperçu du message enregistré : enregistrez vos modifications pour le mettre à jour.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('shows a draft read-only, with the contacts it targets, while it does not carry the link that revises it', async () => {
+    const { revise: _revise, ...links } = relance._links
+    theApiAnswers({ campaign: { ...relance, _links: links } })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    expect(await screen.findByText('2 contacts ciblés')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Relance ESN', level: 2 })).toBeInTheDocument()
+    expect(screen.getByText('Bonjour {firstName}')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Message type')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument()
   })
 
   it('discards a draft from its menu and goes back to the list', async () => {

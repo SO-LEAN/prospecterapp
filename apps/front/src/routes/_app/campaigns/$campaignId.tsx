@@ -34,12 +34,12 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
- * A campaign. Its form is on the left, and the member revises it as a whole. The campaign list gives the variables its
- * message can hold. On the right, a draft shows the contacts it targets as the member types, until the draft is
- * frozen. A frozen campaign's recipients change by hand, but its channel and its tags no longer change. Nothing
- * changes in a started campaign: the member runs it recipient after recipient (ADR 0145), and reads its progress
- * beside its daily cap. A stopped or ended campaign is read-only, and an ended one says so. The API renders the saved
- * message for the hovered contact (ADR 0144).
+ * A campaign. Its form is on the left, and the member revises it as a whole while it carries `revise`. The campaign
+ * list gives the variables its message can hold. On the right, a draft shows the contacts it targets as the member
+ * types, until the draft is frozen. A frozen campaign's recipients change by hand, but its channel and its tags no
+ * longer change. Nothing changes in a started campaign: the member runs it recipient after recipient (ADR 0145), and
+ * reads its progress beside its daily cap. A stopped or ended campaign is read-only, and an ended one says so. The API
+ * renders the saved message for the hovered contact (ADR 0144).
  */
 export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   params: uuidParams('campaignId'),
@@ -97,6 +97,9 @@ function CampaignPage() {
 }
 
 function CampaignInItsState({ campaign }: { campaign: Campaign }) {
+  if (!campaign._links.recipients && !campaign._links.revise) {
+    return <DraftToRead key="draftToRead" campaign={campaign} />
+  }
   if (!campaign._links.recipients) {
     return <DraftCampaign key="draft" campaign={campaign} />
   }
@@ -125,6 +128,18 @@ function DraftCampaign({ campaign }: { campaign: Campaign }) {
         onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
       />
       <CampaignTarget target={target} campaignId={campaign.id} changed={changed} />
+    </div>
+  )
+}
+
+/** A draft that the member may not revise: its summary, beside the contacts it targets. */
+function DraftToRead({ campaign }: { campaign: Campaign }) {
+  const target = useLiveTarget(campaign.tags, campaign.channel)
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <CampaignSummary campaign={campaign} />
+      <CampaignTarget target={target} campaignId={campaign.id} changed={false} />
     </div>
   )
 }
