@@ -573,6 +573,19 @@ describe('the ⌘K palette', () => {
       expect(within(dialog).getByText('Pour Sophie Safra')).toBeVisible()
     })
 
+    it('closes the contact’s to-do dialog on Escape, and notes nothing', async () => {
+      await findSafranAndSophie()
+      await userEvent.keyboard('{ArrowDown}{Alt>}a{/Alt}')
+      await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+
+      await userEvent.keyboard('{Escape}')
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Nouvelle action à faire' })).not.toBeInTheDocument(),
+      )
+      expect(sent).toEqual([])
+    })
+
     it('names the contact on Alt A as the contacts list names them, when I may not read their personal data', async () => {
       theApiAnswers({
         ...everyGestureOffered,
