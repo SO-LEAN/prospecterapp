@@ -25,6 +25,9 @@ final class CampaignListPresenter implements ListCampaignsOutput
     /** @var array<string, CampaignLinksResource> by campaign id */
     public private(set) array $links = [];
 
+    /** @var list<string> */
+    public private(set) array $messageVariables = [];
+
     public private(set) CampaignListLinksResource $listLinks;
 
     public function __construct(
@@ -36,11 +39,13 @@ final class CampaignListPresenter implements ListCampaignsOutput
     /**
      * @param list<CampaignSheet> $campaigns
      * @param array<string, int>  $targeted
+     * @param list<string>        $messageVariables
      */
-    public function present(array $campaigns, array $targeted): void
+    public function present(array $campaigns, array $targeted, array $messageVariables): void
     {
         $this->campaigns = $campaigns;
         $this->targeted = $targeted;
+        $this->messageVariables = $messageVariables;
 
         foreach ($campaigns as $campaign) {
             $this->links[$campaign->id] = $this->campaignPresenter->linksOf($campaign);
