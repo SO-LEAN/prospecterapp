@@ -175,6 +175,25 @@ describe('GoogleCalendarCard, the import of my e-mails of Gmail', () => {
     expect(await screen.findByText('L’import de vos e-mails Gmail est coupé.')).toBeInTheDocument()
   })
 
+  it('only stops an import to reconnect while the connection only carries the link that stops it', async () => {
+    theApi.mockResolvedValue(Response.json({ ...noConnection, connections: [importing('off')] }))
+    const { user } = renderTheCard(withoutTheLink(importing('toReconnect'), 'importGmail'))
+
+    expect(screen.getByRole('switch', { name: 'Importer mes e-mails Gmail' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Couper l’import' }))
+
+    expect(sent()).toEqual({ path: GMAIL_IMPORT, method: 'DELETE' })
+  })
+
+  it('stops an active import by its switch while the connection only carries the link that stops it', async () => {
+    theApi.mockResolvedValue(Response.json({ ...noConnection, connections: [importing('off')] }))
+    const { user } = renderTheCard(importing('active'))
+
+    await user.click(screen.getByRole('switch', { name: 'Importer mes e-mails Gmail' }))
+
+    expect(sent()).toEqual({ path: GMAIL_IMPORT, method: 'DELETE' })
+  })
+
   it('says the import is to reconnect once Google refused to renew it', () => {
     renderTheCard(importing('toReconnect'))
 

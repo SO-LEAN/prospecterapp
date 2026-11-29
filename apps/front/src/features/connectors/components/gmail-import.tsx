@@ -16,7 +16,8 @@ type Props = {
 
 /**
  * My Gmail e-mail import (ADR 0154). It is offered while the account has a Gmail topic and I may manage personal data.
- * I activate it by asking Google for access to my mailbox. I stop it without touching my calendar.
+ * I activate it by asking Google for access to my mailbox. I stop it without touching my calendar. The switch turns
+ * only the way the connection's links allow: on while it carries `importGmail`, off while it carries `stopGmailImport`.
  */
 export function GmailImport({ connection, goTo }: Props) {
   const { t } = useTranslation()
@@ -29,6 +30,9 @@ export function GmailImport({ connection, goTo }: Props) {
   if (!importGmail && !stopGmailImport) {
     return null
   }
+
+  const active = connection.gmailImport === 'active'
+  const mayTurn = active ? stopGmailImport !== undefined : importGmail !== undefined
 
   const turn = (on: boolean) => {
     if (on) {
@@ -54,8 +58,8 @@ export function GmailImport({ connection, goTo }: Props) {
         <Switch
           id={switchId}
           aria-describedby={sentenceId}
-          checked={connection.gmailImport === 'active'}
-          disabled={activate.isPending || stop.isPending}
+          checked={active}
+          disabled={!mayTurn || activate.isPending || stop.isPending}
           onCheckedChange={turn}
         />
       </div>
