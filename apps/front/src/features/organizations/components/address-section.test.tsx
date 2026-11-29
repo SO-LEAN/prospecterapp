@@ -124,10 +124,30 @@ describe('AddressSection', () => {
     expect(screen.getByText(NO_LOCATION)).toBeInTheDocument()
   })
 
-  it('says only that nothing is provided without an address', () => {
+  it('only invites the member to add a missing address, and the invitation opens the address', async () => {
+    const user = renderTheSection(anOrganization({ address: null, location: null }))
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une adresse' }))
+
+    expect(screen.getByLabelText('Rue')).toBeInTheDocument()
+  })
+
+  it('shows only a dash without an address the organization offers to change', () => {
+    renderTheSection(
+      anOrganization({
+        address: null,
+        location: null,
+        _links: { self: { href: `/api/organizations/${BABBAGE}`, method: 'GET' } },
+      }),
+    )
+
+    expect(screen.getByText('—')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ajouter une adresse' })).not.toBeInTheDocument()
+  })
+
+  it('shows neither a mark nor a map without an address', () => {
     renderTheSection(anOrganization({ address: null, location: null }))
 
-    expect(screen.getByText('Non renseigné')).toBeInTheDocument()
     expect(screen.queryByText(UNLOCATED)).not.toBeInTheDocument()
     expect(screen.queryByText(NO_LOCATION)).not.toBeInTheDocument()
     expect(screen.queryByRole('figure')).not.toBeInTheDocument()

@@ -11,6 +11,7 @@ import { SectionForm } from '@/shared/forms/section-form'
 import { addressLines } from '@/shared/lib/address'
 import { DirectionsLink } from '@/shared/ui/directions-link'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { EmptyValue } from '@/shared/ui/empty-value'
 import { GeoMap } from '@/shared/ui/map/geo-map'
 import { ExplainedUnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { useRelocate } from '../mutations'
@@ -68,7 +69,9 @@ export function AddressSection({
           <TheMapOf organization={organization} start={start} />
         </div>
       ) : (
-        <p className="text-muted-foreground">{t('common.notProvided')}</p>
+        <p>
+          <EmptyValue invitation={t('fields.invitations.address')} />
+        </p>
       )}
     </EditableSection>
   )

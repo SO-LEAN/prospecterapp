@@ -314,6 +314,7 @@ export const fr = {
       links: 'Ajouter un lien',
       website: 'Ajouter un site web',
       observations: 'Ajouter une observation',
+      address: 'Ajouter une adresse',
     },
   },
   organizations: {
