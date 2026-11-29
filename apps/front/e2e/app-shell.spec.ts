@@ -17,12 +17,12 @@ const DAYS_IN_A_WEEK = 7
 const ONE_PIXEL = 1
 /**
  * A scrollbar that takes no room, as a phone's or a Mac's floats over the page. Without it, the journeys' browser hides
- * the scrollbar but keeps its room, as Chrome on Linux or Windows shows one.
+ * the scrollbar but keeps its room, like the classic scrollbar Chrome shows on Linux or Windows.
  */
 const AN_OVERLAY_SCROLLBAR = '::-webkit-scrollbar { width: 0 }'
 
 type Edges = { left: number; right: number }
-/** A column of hours, named after its day, with the edges of what stands above it and its own. */
+/** A day's column of hours, with its edges and the edges of its header and whole-day band. */
 type DayEdges = { day: string; header: Edges; wholeDay: Edges; column: Edges }
 
 const scrollbarWidthOf = (scrolled: Locator) =>
@@ -107,18 +107,6 @@ test('signed in, the shell keeps its logo, takes the screen’s width and keeps 
     )
   })
 
-  await test.step('on a large screen, the calendar’s header and whole-day band keep each day over its column of hours', async () => {
-    await page.setViewportSize({ width: 1920, height: 1080 })
-    const columns = page.locator('[data-hours]')
-    await page.goto(`/calendar?view=week&date=${CHRISTMAS_WEEK}`)
-    await expect(columns).toHaveCount(DAYS_IN_A_WEEK)
-    await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'week')
-
-    await page.getByRole('button', { name: /^samedi 26 décembre 2026/ }).click()
-    await expect(columns).toHaveCount(1)
-    await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'day')
-  })
-
   await test.step('« Nouvelle organisation » keeps its reading width', async () => {
     await page.goto('/organizations/new')
     const form = page.getByRole('main').locator('form').first()
@@ -156,4 +144,19 @@ test('signed in, the shell keeps its logo, takes the screen’s width and keeps 
       expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
     }
   })
+})
+
+test('on a large screen, the calendar’s header and whole-day band keep each day over its column of hours', async ({
+  page,
+}) => {
+  await signInOnTheSignInScreen(page)
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const columns = page.locator('[data-hours]')
+  await page.goto(`/calendar?view=week&date=${CHRISTMAS_WEEK}`)
+  await expect(columns).toHaveCount(DAYS_IN_A_WEEK)
+  await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'week')
+
+  await page.getByRole('button', { name: /^samedi 26 décembre 2026/ }).click()
+  await expect(columns).toHaveCount(1)
+  await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'day')
 })
