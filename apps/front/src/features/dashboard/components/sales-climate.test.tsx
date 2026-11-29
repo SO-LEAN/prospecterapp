@@ -75,6 +75,13 @@ describe('the sales climate', () => {
     ])
   })
 
+  it('names an ordinary working day by its date alone', () => {
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+
+    const current = screen.getByRole('listitem', { current: 'date' })
+    expect(within(current).getAllByTitle(/2026/)[0]).toHaveAttribute('title', 'lundi 16 novembre 2026')
+  })
+
   it('asks nothing of the network', () => {
     const theNetwork = vi.spyOn(globalThis, 'fetch')
 
