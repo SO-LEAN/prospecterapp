@@ -251,6 +251,26 @@ export const fr = {
       },
     },
     recent: { title: 'Dernières organisations', viewAll: 'Tout voir', empty: 'Aucune organisation.' },
+    climate: {
+      title: 'Climat de vente',
+      scope: {
+        national: '8 semaines · fériés nationaux et vacances scolaires de la zone B',
+        alsaceMoselle: '8 semaines · fériés d’Alsace-Moselle et vacances scolaires de la zone B',
+      },
+      weeks: 'Huit semaines',
+      week: '{{number}}, {{range}}, {{workingDays}}, {{verdict}}',
+      workingDays_one: '{{count}} jour ouvré',
+      workingDays_other: '{{count}} jours ouvrés',
+      verdicts: { full: 'Pleine', slow: 'Creuse', restart: 'Reprise' },
+      nextSlow: {
+        week: 'Prochaine semaine creuse : {{week}}, {{away}}',
+        followUps: 'Placez vos relances {{month, de}} avant le {{before}}',
+        restart: 'Reprise le {{restart}}',
+      },
+      noSlowWeek: 'Aucune semaine creuse à venir dans les huit semaines.',
+      weeksAway_one: 'dans {{count}} semaine',
+      weeksAway_other: 'dans {{count}} semaines',
+    },
   },
   reminders: {
     title: '{{channel}} avec {{interlocutor}} à {{hour}}',
