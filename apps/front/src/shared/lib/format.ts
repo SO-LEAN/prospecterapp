@@ -76,13 +76,20 @@ export function formatMoment(moment: string, now = new Date(), timeZone?: string
 }
 
 /** "ven. 20 nov. · 16h15 à 16h45", and both days when it ends on another one: "… à sam. 21 nov. · 9h00" */
-export function formatRange(start: string, end: string, now = new Date()): string {
-  const sameDay = startOfDay(new Date(start)) === startOfDay(new Date(end))
-
+export function formatRange(start: string, end: string, now = new Date(), timeZone?: string): string {
   return i18n.t('dates.range', {
-    start: formatMoment(start, now),
-    end: sameDay ? formatHour(end) : formatMoment(end, now),
+    start: formatMoment(start, now, timeZone),
+    end: isSameDay(start, end, timeZone) ? formatHour(end, timeZone) : formatMoment(end, now, timeZone),
   })
+}
+
+function isSameDay(start: string, end: string, timeZone?: string): boolean {
+  const dayOf = (moment: string) => {
+    const { day, month, year } = clockOf(new Date(moment), timeZone)
+    return `${year} ${month} ${day}`
+  }
+
+  return dayOf(start) === dayOf(end)
 }
 
 const LAST_DAY_SAID_FROM_NOW = 2
@@ -126,6 +133,13 @@ export function formatDayTitle(day: Date): string {
 /** "mardi 17 novembre 2026": a day written whole in a sentence, or in the accessible name of a day */
 export function formatFullDay(day: Date): string {
   return fullDayFormat.format(day)
+}
+
+/** "mardi 24 novembre 2026 à 9h00": a moment written whole in an accessible name, on the clock of the time zone given */
+export function formatFullMoment(moment: string, timeZone?: string): string {
+  const day = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeZone }).format(new Date(moment))
+
+  return i18n.t('dates.fullMoment', { day, hour: formatHour(moment, timeZone) })
 }
 
 const dayOfMonthFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })

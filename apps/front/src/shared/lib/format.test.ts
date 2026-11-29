@@ -6,6 +6,7 @@ import {
   formatDayTitle,
   formatDayTitleAndWeek,
   formatFullDay,
+  formatFullMoment,
   formatHour,
   formatMoment,
   formatMonthTitle,
@@ -50,6 +51,18 @@ describe('formatRange', () => {
       'ven. 20 nov. · 16h15 à sam. 21 nov. · 9h00',
     )
   })
+
+  it('reads the range on the clock of a given time zone', () => {
+    expect(
+      formatRange('2026-11-24T09:00:00+01:00', '2026-11-24T09:15:00+01:00', NOW, 'America/New_York'),
+    ).toBe('mar. 24 nov. · 3h00 à 3h15')
+  })
+
+  it('writes both days when the range ends on another day on the clock of a given time zone', () => {
+    expect(formatRange('2026-11-24T04:50:00Z', '2026-11-24T05:05:00Z', NOW, 'America/New_York')).toBe(
+      'lun. 23 nov. · 23h50 à mar. 24 nov. · 0h05',
+    )
+  })
 })
 
 describe('formatDayTitle', () => {
@@ -61,6 +74,12 @@ describe('formatDayTitle', () => {
 describe('formatFullDay', () => {
   it('writes the whole day in a sentence or an accessible name', () => {
     expect(formatFullDay(new Date('2026-11-17T00:00'))).toBe('mardi 17 novembre 2026')
+  })
+})
+
+describe('formatFullMoment', () => {
+  it('writes the whole day and the hour of a moment, on the clock of a given time zone, for an accessible name', () => {
+    expect(formatFullMoment('2026-11-24T20:00:00Z', 'Asia/Tokyo')).toBe('mercredi 25 novembre 2026 à 5h00')
   })
 })
 

@@ -133,6 +133,7 @@ export const fr = {
   },
   dates: {
     moment: '{{day}} · {{hour}}',
+    fullMoment: '{{day}} à {{hour}}',
     range: '{{start}} à {{end}}',
     upcoming: '{{moment}} ({{relative}})',
     week: '{{first}} au {{last}} · S{{number}}',
