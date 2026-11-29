@@ -1,0 +1,96 @@
+import type { HolidayCalendar } from './public-holidays'
+import { isWorkingDay, workingDayAfter } from './sales-calendar'
+import { schoolHolidaysOn } from './school-holidays'
+
+/** What a week is worth for selling. A restart is the week after a slow one. */
+export type Verdict = 'full' | 'slow' | 'restart'
+
+/** A week seen for selling: its weekdays, Monday to Friday, how many of them are working days, and its verdict. */
+export type SalesWeek = { monday: Date; weekdays: Date[]; workingDays: number; verdict: Verdict }
+
+const WEEKS_SHOWN = 8
+const DAYS_IN_A_WEEK = 7
+const WEEKDAYS = 5
+const FEWEST_WORKING_DAYS_OF_A_FULL_WEEK = 4
+
+/** The eight weeks from the current one, each read in the account's sales calendar. */
+export function salesWeeksFrom(today: Date, calendar: HolidayCalendar): SalesWeek[] {
+  const firstMonday = mondayOf(today)
+
+  return Array.from({ length: WEEKS_SHOWN }, (_, index) =>
+    salesWeekOf(dayAfter(firstMonday, index * DAYS_IN_A_WEEK), calendar),
+  )
+}
+
+function salesWeekOf(monday: Date, calendar: HolidayCalendar): SalesWeek {
+  const weekdays = weekdaysFrom(monday)
+
+  return {
+    monday,
+    weekdays,
+    workingDays: workingDaysAmong(weekdays, calendar),
+    verdict: verdictOf(monday, calendar),
+  }
+}
+
+function verdictOf(monday: Date, calendar: HolidayCalendar): Verdict {
+  if (isSlow(monday, calendar)) return 'slow'
+
+  return isSlow(dayAfter(monday, -DAYS_IN_A_WEEK), calendar) ? 'restart' : 'full'
+}
+
+/** Fewer than four working days, or every weekday in zone B's school holidays. */
+function isSlow(monday: Date, calendar: HolidayCalendar): boolean {
+  const weekdays = weekdaysFrom(monday)
+
+  return (
+    workingDaysAmong(weekdays, calendar) < FEWEST_WORKING_DAYS_OF_A_FULL_WEEK ||
+    weekdays.every(isInSchoolHolidays)
+  )
+}
+
+const weekdaysFrom = (monday: Date) => Array.from({ length: WEEKDAYS }, (_, index) => dayAfter(monday, index))
+
+const workingDaysAmong = (weekdays: Date[], calendar: HolidayCalendar) =>
+  weekdays.filter((day) => isWorkingDay(day, calendar)).length
+
+const isInSchoolHolidays = (day: Date) => schoolHolidaysOn(day) !== null
+
+/**
+ * The next slow weeks: the first slow week after the current one that does not follow a slow week, how many weeks away it is,
+ * the last working day before it, and the first working day once the slow weeks are over.
+ */
+export type SlowSpell = { week: SalesWeek; weeksAway: number; lastWorkingDayBefore: Date; restart: Date }
+
+export function nextSlowSpellIn(weeks: SalesWeek[], calendar: HolidayCalendar): SlowSpell | null {
+  const weeksAway = weeks.findIndex(
+    (week, index) => index > 0 && week.verdict === 'slow' && weeks[index - 1]?.verdict !== 'slow',
+  )
+  const week = weeks[weeksAway]
+  if (!week) return null
+
+  return {
+    week,
+    weeksAway,
+    lastWorkingDayBefore: workingDayAfter(week.monday, calendar, -1),
+    restart: firstWorkingDayFrom(firstMondayAfterTheSlowWeeks(week.monday, calendar), calendar),
+  }
+}
+
+function firstMondayAfterTheSlowWeeks(monday: Date, calendar: HolidayCalendar): Date {
+  let next = monday
+  while (isSlow(next, calendar)) next = dayAfter(next, DAYS_IN_A_WEEK)
+
+  return next
+}
+
+const firstWorkingDayFrom = (day: Date, calendar: HolidayCalendar) =>
+  workingDayAfter(dayAfter(day, -1), calendar, 1)
+
+const SUNDAY_AFTER_SATURDAY = 7
+
+/** The Monday of the ISO week a day is in. */
+const mondayOf = (day: Date) => dayAfter(day, 1 - (day.getDay() || SUNDAY_AFTER_SATURDAY))
+
+const dayAfter = (day: Date, days: number) =>
+  new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
