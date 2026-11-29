@@ -463,7 +463,11 @@ export const fr = {
       title: 'Aucun contact',
       description: 'Les contacts que vous enregistrez apparaissent ici.',
     },
-    noResult: { title: 'Aucun résultat', description: 'Aucun contact ne correspond à « {{query}} ».' },
+    noResult: {
+      title: 'Aucun résultat',
+      description: 'Aucun contact ne correspond à « {{query}} ».',
+      clear: 'Effacer la recherche',
+    },
     unnamed: 'Contact sans nom',
     masked: 'Données masquées',
     organizationsOf: 'Organisations {{name, de}}',
