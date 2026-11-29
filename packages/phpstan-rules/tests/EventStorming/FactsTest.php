@@ -54,6 +54,13 @@ final class FactsTest extends TestCase
         self::assertEquals([new Call('A', 'b', 'C', 'save', returns: ['D'], arguments: ['E'])], $facts->calls);
     }
 
+    public function testACallIsReadWithTheClassesItsMethodsFirstParameterIsOf(): void
+    {
+        $facts = Facts::read(['calls' => [['caller' => 'A', 'callerMethod' => '__invoke', 'target' => 'C', 'targetMethod' => '__construct', 'conditional' => true, 'firstParameter' => ['E', 1]]]]);
+
+        self::assertEquals([new Call('A', '__invoke', 'C', '__construct', true, firstParameter: ['E'])], $facts->calls);
+    }
+
     public function testTheContextsAreThoseWhoseApplicationHandlesAMessageSorted(): void
     {
         $facts = new Facts([
