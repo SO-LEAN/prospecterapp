@@ -120,6 +120,24 @@ describe('the tab bar of a phone', () => {
     expect(tabBar.getByRole('link', { name: 'Agenda' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it.each([
+    ['in the ink of the page', 'data-[status=active]:text-foreground'],
+    ['by a gold mark above it', 'data-[status=active]:before:opacity-100'],
+  ])('shows the tab of the page shown %s', async (_how, mark) => {
+    theApiAnswersAnEmptyDay()
+    await renderTheSpaAt('/calendar')
+
+    expect(within(await theTabBar()).getByRole('link', { name: 'Agenda' })).toHaveClass(mark)
+  })
+
+  it('keeps the actions of « Commencer à prospecter » above the tab bar', async () => {
+    theApiAnswersAnEmptyDay()
+    await renderTheSpaAt('/organizations/new')
+
+    const theActions = (await screen.findByRole('button', { name: 'Annuler' })).parentElement
+    expect(theActions).toHaveClass('sticky', 'bottom-[var(--tab-bar,0px)]')
+  })
+
   it('opens with « + » the creations that « Nouveau » offers, once it knows what the member may create', async () => {
     theApiAnswersAnEmptyDay(aMemberWhoMayCollectAContact, { slowly: '/api/contacts' })
     await renderTheSpaAt('/')
