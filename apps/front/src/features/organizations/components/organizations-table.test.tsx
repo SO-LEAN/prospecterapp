@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
-import type { OrganizationSummary } from '../queries'
+import type { OrganizationInList } from '../queries'
 import { type OnGesture, OrganizationsTable } from './organizations-table'
 
 const SAFRAN = '0190a1c0-0000-7000-8000-000000000001'
@@ -11,14 +11,15 @@ const LOVELACE = '0190a1c0-0000-7000-8000-000000000002'
 const ACME = '0190a1c0-0000-7000-8000-000000000003'
 const UNLOCATED = 'Non géolocalisée'
 
-const aSummary = (organization: Partial<OrganizationSummary>): OrganizationSummary => ({
+const aSummary = (organization: Partial<OrganizationInList>): OrganizationInList => ({
   id: SAFRAN,
   name: 'Safran SA',
   possibleDuplicates: [],
+  tags: { own: [], automatic: [] },
   ...organization,
 })
 
-async function renderTheTable(...organizations: OrganizationSummary[]) {
+async function renderTheTable(...organizations: OrganizationInList[]) {
   const onGesture = vi.fn<OnGesture>()
   await renderInARouter(<OrganizationsTable organizations={organizations} onGesture={onGesture} />)
   return onGesture
@@ -130,6 +131,39 @@ describe('OrganizationsTable', () => {
     )
 
     expect(rowOf('Safran SA')).toHaveTextContent('Doublon possible : Acme SAS, Lovelace SA')
+  })
+
+  it('shows on its row the tags put by hand on the organization, as chips', async () => {
+    await renderTheTable(aSummary({ tags: { own: ['#INDUSTRIE', '#PME'], automatic: [] } }))
+
+    const tags = within(rowOf('Safran SA')).getByRole('list', { name: 'Tags de Safran SA' })
+    expect(
+      within(tags)
+        .getAllByRole('listitem')
+        .map((tag) => tag.textContent),
+    ).toEqual(['#INDUSTRIE', '#PME'])
+  })
+
+  it('folds the automatic tags behind their count, then shows them dimmed after the others', async () => {
+    await renderTheTable(
+      aSummary({ tags: { own: ['#PME'], automatic: ['#STRASBOURG', '#67', '#GRAND_EST'] } }),
+    )
+    const tags = () => within(rowOf('Safran SA')).getByRole('list', { name: 'Tags de Safran SA' })
+    expect(
+      within(tags())
+        .getAllByRole('listitem')
+        .map((tag) => tag.textContent),
+    ).toEqual(['#PME', '+3'])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 3 tags automatiques' }))
+
+    expect(
+      within(tags())
+        .getAllByRole('listitem')
+        .map((tag) => tag.textContent),
+    ).toEqual(['#PME', '#STRASBOURG', '#67', '#GRAND_EST'])
+    expect(within(tags()).getByText('#67')).toHaveClass('text-muted-foreground')
+    expect(within(tags()).getByText('#PME')).not.toHaveClass('text-muted-foreground')
   })
 
   it('flags no possible duplicate when the organization resembles none', async () => {

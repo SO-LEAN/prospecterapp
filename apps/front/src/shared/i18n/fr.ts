@@ -372,9 +372,15 @@ export const fr = {
     table: {
       organization: 'Organisation',
       locality: 'Localité',
+      tags: 'Tags',
       flags: 'Signalements',
       gestures: { title: 'Gestes', note: 'Noter', plan: 'Planifier', toDo: 'Action' },
       keys: { move: 'naviguer', open: 'ouvrir', note: 'noter', plan: 'planifier', toDo: 'action' },
+    },
+    tagsOf: 'Tags {{name, de}}',
+    automaticTags: {
+      unfold_one: 'Voir le tag automatique',
+      unfold_other: 'Voir les {{count}} tags automatiques',
     },
     alreadyKnown: {
       known: 'Cette organisation est déjà dans votre base :',
