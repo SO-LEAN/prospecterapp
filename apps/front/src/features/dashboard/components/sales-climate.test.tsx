@@ -99,5 +99,6 @@ describe('the sales climate', () => {
     render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
 
     expect(theNetwork).not.toHaveBeenCalled()
+    theNetwork.mockRestore()
   })
 })
