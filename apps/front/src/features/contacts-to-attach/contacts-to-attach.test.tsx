@@ -293,9 +293,12 @@ describe('a contact to attach, as a line to process', () => {
 
     expect(await screen.findByRole('button', { name: 'Rattacher à ACME' })).toBeInTheDocument()
     await waitFor(() =>
-      expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).pathname)).toContain(
-        '/api/organizations',
-      ),
+      expect(
+        theApi.mock.calls.map(([request]) => {
+          const { pathname, search } = new URL((request as Request).url)
+          return `${pathname}${search}`
+        }),
+      ).toContain('/api/organizations?q='),
     )
     expect(screen.queryByRole('button', { name: 'Nouvelle organisation' })).not.toBeInTheDocument()
   })
