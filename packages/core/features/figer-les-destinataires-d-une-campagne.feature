@@ -64,6 +64,14 @@ Fonctionnalité: Figer les destinataires d'une campagne
     Quand j'en retire "Alan Turing"
     Alors ses destinataires sont "Ada Lovelace"
 
+  Scénario: Retirer un destinataire enregistre son retrait
+    Soit nous sommes le 16/11/2026 à 17h00
+    Et la campagne "Relance" est figée avec "Ada Lovelace" et "Alan Turing"
+    Quand j'en retire "Alan Turing"
+    Alors les événements publiés comprennent :
+      | événement        | compte    | membre | personne    | moment             |
+      | RecipientRemoved | SOLEAN IT | moi    | Alan Turing | 16/11/2026 à 17h00 |
+
   Scénario: On ne retire pas le dernier destinataire
     Soit la campagne "Relance" est figée
     Quand j'en retire "Ada Lovelace"
