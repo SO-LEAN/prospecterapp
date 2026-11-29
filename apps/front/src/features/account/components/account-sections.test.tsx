@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
+import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import type { Account } from '../mutations'
 import {
   ContactDetailsSection,
@@ -34,14 +35,12 @@ describe('my account’s sections', () => {
   it('invite me to add my contact details, and the invitation opens them', async () => {
     const user = renderTheSection(<ContactDetailsSection account={myNewAccount} />)
 
-    for (const invitation of [
-      'Ajouter un e-mail',
-      'Ajouter un téléphone',
-      'Choisir le pays de la langue',
-      'Ajouter un lien',
-    ]) {
-      expect(screen.getByRole('button', { name: invitation })).toBeInTheDocument()
-    }
+    expectEachLabelBesideItsInvitation([
+      ['E-mail', 'Ajouter un e-mail'],
+      ['Téléphone', 'Ajouter un téléphone'],
+      ['Pays de la langue', 'Choisir le pays de la langue'],
+      ['Liens', 'Ajouter un lien'],
+    ])
     await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
 
     expect(screen.getByLabelText(/^Téléphone/)).toBeInTheDocument()
@@ -50,7 +49,10 @@ describe('my account’s sections', () => {
   it('invite me to add my name, and the invitation opens it', async () => {
     const user = renderTheSection(<NameSection account={myNewAccount} />)
 
-    expect(screen.getByRole('button', { name: 'Ajouter le nom' })).toBeInTheDocument()
+    expectEachLabelBesideItsInvitation([
+      ['Prénom', 'Ajouter le prénom'],
+      ['Nom', 'Ajouter le nom'],
+    ])
     await user.click(screen.getByRole('button', { name: 'Ajouter le prénom' }))
 
     expect(screen.getByLabelText(/^Prénom/)).toBeInTheDocument()
@@ -59,7 +61,10 @@ describe('my account’s sections', () => {
   it('invite me to add my organization’s identity, and the invitation opens it', async () => {
     const user = renderTheSection(<MyOrganizationIdentitySection account={myNewAccount} />)
 
-    expect(screen.getByRole('button', { name: 'Ajouter la raison sociale' })).toBeInTheDocument()
+    expectEachLabelBesideItsInvitation([
+      ['Raison sociale', 'Ajouter la raison sociale'],
+      ['Forme juridique', 'Ajouter la forme juridique'],
+    ])
     await user.click(screen.getByRole('button', { name: 'Ajouter la forme juridique' }))
 
     expect(screen.getByLabelText(/^Forme juridique/)).toBeInTheDocument()

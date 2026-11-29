@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import type { Contact } from '../queries'
 import { NameSection } from './contact-sections'
 
@@ -67,10 +68,13 @@ describe('the name of a contact', () => {
     expect(screen.getByText('Civilité').nextSibling).toHaveTextContent('—')
   })
 
-  it('invites the member to add a first name not given yet', () => {
-    renderTheSection({ ...camille(theRightToChangeIt), name: { firstName: null, lastName: 'Martin' } })
+  it('invites the member to add a name not given yet, beside its label', () => {
+    renderTheSection({ ...camille(theRightToChangeIt), name: { firstName: null, lastName: null } })
 
-    expect(screen.getByRole('button', { name: 'Ajouter le prénom' })).toBeInTheDocument()
+    expectEachLabelBesideItsInvitation([
+      ['Prénom', 'Ajouter le prénom'],
+      ['Nom', 'Ajouter le nom'],
+    ])
   })
 
   it('notes the civility with the name, never required', async () => {
