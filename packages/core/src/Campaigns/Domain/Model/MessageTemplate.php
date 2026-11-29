@@ -10,17 +10,12 @@ use Prospecter\Core\Campaigns\Domain\Exception\SubjectOnlyForAnEmail;
 /**
  * The message that the member writes once for every contact in a campaign (ADR 0144). It is the text of an e-mail, an
  * SMS or a LinkedIn message, or a call's pitch, 5,000 characters at most. An e-mail also has a subject. Each variable
- * is replaced by what is known of each contact, or by nothing when nothing is known. An AI running the campaign sends
+ * (`MessageVariable`) is replaced by what is known of each contact, or by nothing when nothing is known. An AI running the campaign sends
  * the message as rendered, unless the message is to be adapted to each person.
  */
 final readonly class MessageTemplate
 {
     public const int MAX = 5000;
-    private const string TITLE = '{title}';
-    private const string FIRST_NAME = '{firstName}';
-    private const string LAST_NAME = '{lastName}';
-    private const string ORGANIZATION = '{organization}';
-    private const string JOB_TITLE = '{jobTitle}';
 
     private function __construct(
         public string $text,
@@ -47,14 +42,32 @@ final readonly class MessageTemplate
     #[\NoDiscard]
     public function renderedFor(Addressee $addressee): RenderedMessage
     {
-        $variables = [
-            self::TITLE => $addressee->civilityTitle(),
-            self::FIRST_NAME => $addressee->firstName ?? '',
-            self::LAST_NAME => $addressee->lastName ?? '',
-            self::ORGANIZATION => $addressee->organization ?? '',
-            self::JOB_TITLE => $addressee->jobTitle ?? '',
-        ];
+        $variables = self::variablesFor($addressee);
 
         return new RenderedMessage(null === $this->subject ? null : strtr($this->subject, $variables), strtr($this->text, $variables));
+    }
+
+    /**
+     * @return array<string, string> what each variable's placeholder becomes for the addressee
+     */
+    private static function variablesFor(Addressee $addressee): array
+    {
+        $variables = [];
+        foreach (MessageVariable::cases() as $variable) {
+            $variables[$variable->placeholder()] = self::valueOf($variable, $addressee);
+        }
+
+        return $variables;
+    }
+
+    private static function valueOf(MessageVariable $variable, Addressee $addressee): string
+    {
+        return match ($variable) {
+            MessageVariable::Title => $addressee->civilityTitle(),
+            MessageVariable::FirstName => $addressee->firstName ?? '',
+            MessageVariable::LastName => $addressee->lastName ?? '',
+            MessageVariable::Organization => $addressee->organization ?? '',
+            MessageVariable::JobTitle => $addressee->jobTitle ?? '',
+        };
     }
 }
