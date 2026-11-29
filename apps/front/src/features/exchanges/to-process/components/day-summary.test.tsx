@@ -16,7 +16,12 @@ const nothingToProcess: ExchangesToProcess = {
   _links: { self: { href: '/api/me/exchanges-to-process', method: 'GET' } },
 }
 
-const anEmptyDay: MyDay = { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } }
+const anEmptyDay: MyDay = {
+  today: [],
+  next: [],
+  upcoming: 0,
+  _links: { self: { href: '/api/me/day', method: 'GET' } },
+}
 
 /** Grace Hopper, waiting to be attached: one thing to process. */
 const aContactToAttach = (id: string): ExchangesToProcess['contactsToAttach'][number] => ({

@@ -86,6 +86,7 @@ const aVideoCallAt14 = () =>
 const aDayOf = (today: DayExchange[]): MyDay => ({
   today,
   next: [],
+  upcoming: 0,
   _links: { self: { href: '/api/me/day', method: 'GET' } },
 })
 

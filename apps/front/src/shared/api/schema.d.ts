@@ -3081,6 +3081,7 @@ export interface components {
         MyDayResource: {
             today: components["schemas"]["DayExchangeResource"][];
             next: components["schemas"]["DayExchangeResource"][];
+            upcoming: number;
             _links: components["schemas"]["MyDayLinksResource"];
         };
         OrganizationsOfContactResource: {
