@@ -86,7 +86,7 @@ const cluesOf = (typed: string) => (typed.trim() === '' ? [] : [typed.trim()])
  * travel in the body of a `POST`, so that no e-mail address reaches a logged URL. Nothing is written.
  */
 function useIdentifications(input: IdentificationInput) {
-  const typed: IdentificationInput = JSON.parse(useDebouncedValue(JSON.stringify(input)))
+  const typed = useInputAfterAPause(input)
 
   return useQuery({
     ...api.queryOptions('post', '/api/identifications', { body: typed }),
@@ -94,7 +94,17 @@ function useIdentifications(input: IdentificationInput) {
   })
 }
 
-/** A clue typed, blank text left aside. A person's organization, a position, is no clue of its own. */
+/**
+ * The input once the member has paused typing. Each render builds a new input, so its text is what waits for the
+ * pause: it changes only when a clue does.
+ */
+function useInputAfterAPause(input: IdentificationInput): IdentificationInput {
+  const typed: IdentificationInput = JSON.parse(useDebouncedValue(JSON.stringify(input)))
+
+  return typed
+}
+
+/** Whether the clues hold one typed clue. Blank text does not count, nor does a person's organization, a position. */
 const holdsAClue = (clues: OrganizationClues | PersonClues) =>
   Object.values(clues).some((clue) =>
     Array.isArray(clue) ? clue.length > 0 : typeof clue === 'string' && clue.trim() !== '',
