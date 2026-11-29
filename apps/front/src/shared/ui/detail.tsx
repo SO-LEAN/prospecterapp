@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { EmptyValue } from './empty-value'
 
-/** One labelled value of a section. It shows "not provided" when empty. */
-export function Detail({ label, children }: { label: string; children: ReactNode }) {
-  const { t } = useTranslation()
+type Props = {
+  label: string
+  children: ReactNode
+  /** What invites the member to give the value while it is empty, when its section offers to edit it. */
+  invitation?: string
+}
 
+/** One labelled value of a section. */
+export function Detail({ label, children, invitation }: Props) {
   return (
     <div className="grid grid-cols-[8rem_1fr] gap-3 py-1">
       <span className="text-muted-foreground">{label}</span>
-      <span className="min-w-0 break-words">
-        {children || <span className="text-muted-foreground">{t('common.notProvided')}</span>}
-      </span>
+      <span className="min-w-0 break-words">{children || <EmptyValue invitation={invitation} />}</span>
     </div>
   )
 }
