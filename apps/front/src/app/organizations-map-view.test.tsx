@@ -138,4 +138,40 @@ describe('the organizations’ map view', () => {
     expect(screen.queryByRole('list', { name: 'Carte' })).not.toBeInTheDocument()
     expect(router.state.location.search).toEqual({ q: '', view: 'list' })
   })
+
+  it('opens on the table and names its views', async () => {
+    theApiFinds({ '': [safran] })
+    const router = await renderTheSpaAt('/organizations')
+
+    expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+    expect(screen.getByRole('tablist', { name: 'Vue' })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: '', view: 'list' })
+  })
+
+  it('opens an unknown view on the table', async () => {
+    theApiFinds({ '': [safran] })
+    const router = await renderTheSpaAt('/organizations?view=globe')
+
+    expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ q: '', view: 'list' })
+  })
+
+  it('has the search’s organizations loaded once the page opens', async () => {
+    theApiFinds({ '': [safran, acme], saf: [safran] })
+    await renderTheSpaAt('/organizations?q=saf&view=map')
+
+    expect(screen.getByRole('list', { name: 'Carte' })).toHaveTextContent(/^Safran SA$/)
+  })
+
+  it('replaces the page in the history as the search is typed', async () => {
+    theApiFinds({ '': [safran, acme], saf: [safran] })
+    const router = await renderTheSpaAt('/organizations?view=map')
+    await theMap()
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher par nom ou e-mail…' }), 'saf')
+
+    await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', view: 'map' }))
+    expect(router.history.length).toBe(1)
+    expect(screen.getByPlaceholderText('Rechercher par nom ou e-mail…')).toHaveValue('saf')
+  })
 })
