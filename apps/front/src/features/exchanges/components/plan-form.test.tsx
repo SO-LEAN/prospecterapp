@@ -153,6 +153,26 @@ describe('PlanForm', () => {
     )
   })
 
+  it('plans on a Sunday kept despite its warning, in a single submission', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-25T03:00'))
+    theApiAnswersMyPlannedExchanges()
+    const { onSubmit, user } = renderForm()
+
+    await user.click(screen.getByLabelText('Appel'))
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'dimanche 29 novembre 2026, week-end' }))
+    await user.click(screen.getByRole('button', { name: '10h00' }))
+    expect(screen.getByRole('status')).toHaveTextContent('dimanche, jour non ouvré')
+    await user.click(screen.getByRole('button', { name: 'Garder' }))
+    await user.click(save())
+
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ occurredAt: new Date('2026-11-29T10:00').toISOString() }),
+      null,
+    )
+  })
+
   it('proposes the next working day when my day is full', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-11-25T03:00'))

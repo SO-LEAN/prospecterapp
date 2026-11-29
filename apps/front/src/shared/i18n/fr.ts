@@ -206,6 +206,20 @@ export const fr = {
       shifted: '{{reached}} → {{proposed}}',
       shiftedBecause: '{{day}} : {{note}}',
     },
+    warning: {
+      weekend: '{{weekday}}, jour non ouvré',
+      publicHoliday: '{{holiday}}, jour férié',
+      regionalHoliday: '{{holiday}}, férié en Alsace-Moselle : votre prospect ailleurs travaille peut-être',
+      schoolHolidays: {
+        allSaints: 'Vacances de la Toussaint, zone B',
+        christmas: 'Vacances de Noël, zone B',
+        winter: 'Vacances d’hiver, zone B',
+        spring: 'Vacances de printemps, zone B',
+        ascensionBridge: 'Pont de l’Ascension, zone B',
+        summer: 'Vacances d’été, zone B',
+      },
+      keep: 'Garder',
+    },
   },
   errors: {
     title: 'Une erreur est survenue',

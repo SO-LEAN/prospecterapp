@@ -63,7 +63,7 @@ function renderTheMoment(
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
   myAccountIs(queryClient)
-  plannedOn(queryClient, day, planned)
+  if (day) plannedOn(queryClient, day, planned)
   render(
     <QueryClientProvider client={queryClient}>
       <AMoment
@@ -490,5 +490,90 @@ describe('DateField with a time', () => {
     await user.click(screen.getByRole('button', { name: 'Sans heure' }))
 
     expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov.')
+  })
+})
+
+describe('DateField warning of a non-working day', () => {
+  it('says a public holiday is one, and proposes the working days around it or to keep it', () => {
+    renderTheMoment('2026-12-25', '10:00')
+
+    const warning = screen.getByRole('status')
+    expect(within(warning).getByText('Noël, jour férié')).toBeInTheDocument()
+    expect(
+      within(warning)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['jeu. 24 déc.', 'lun. 28 déc.', 'Garder'])
+  })
+
+  it('says a public holiday that only Alsace-Moselle keeps may be a working day for a prospect elsewhere', () => {
+    renderTheMoment('2027-03-26', '10:00')
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Vendredi saint, férié en Alsace-Moselle : votre prospect ailleurs travaille peut-être',
+    )
+  })
+
+  it('names the school holidays, and proposes the last working day before them and the first one after', () => {
+    renderTheMoment('2026-12-21', '10:00')
+
+    const warning = screen.getByRole('status')
+    expect(within(warning).getByText('Vacances de Noël, zone B')).toBeInTheDocument()
+    expect(
+      within(warning)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['ven. 18 déc.', 'lun. 4 janv. 2027', 'Garder'])
+  })
+
+  it('says a Sunday is not a working day', () => {
+    renderTheMoment('2026-11-29', '10:00')
+
+    expect(screen.getByRole('status')).toHaveTextContent('dimanche, jour non ouvré')
+  })
+
+  it('replaces the day with an alternative, at the same time', async () => {
+    const user = renderTheMoment('2026-12-25', '10:00')
+
+    await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'lun. 28 déc.' }))
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('lun. 28 déc. · 10h00vacances scolaires')
+  })
+
+  it('keeps the day chosen, and the warning goes', async () => {
+    const user = renderTheMoment('2026-12-25', '10:00')
+
+    await user.click(screen.getByRole('button', { name: 'Garder' }))
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Quand').textContent).toBe('ven. 25 déc. · 10h00Noël')
+  })
+
+  it('warns again of another day chosen after keeping one', async () => {
+    const user = renderTheMoment('2026-12-25', '10:00')
+
+    await user.click(screen.getByRole('button', { name: 'Garder' }))
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'dimanche 27 décembre 2026, week-end' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('dimanche, jour non ouvré')
+  })
+
+  it('says nothing of a working day', () => {
+    renderTheMoment('2026-11-26', '10:00')
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('says nothing while no day is chosen', () => {
+    renderTheMoment('', '')
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('says nothing in a field that chooses a day alone, such as an inactive period’s', () => {
+    renderTheField('2026-12-25')
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })

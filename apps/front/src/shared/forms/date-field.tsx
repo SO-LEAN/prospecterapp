@@ -11,6 +11,7 @@ import { Button } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { DateShortcutList } from './date-shortcut-list'
 import { MonthGrid, THE_DAY_IN_THE_TAB_ORDER } from './month-grid'
+import { NonWorkingDayWarning } from './non-working-day-warning'
 import { noteOf } from './sales-day-note'
 import { SpokenDateInput } from './spoken-date-input'
 import { TimeSlotsList } from './time-slots-list'
@@ -50,7 +51,10 @@ function focusTheChosenDay(event: Event) {
   }
 }
 
-/** A day to choose in the sales calendar: weekend days, public holidays and school holidays stand out. */
+/**
+ * A day to choose in the sales calendar: weekend days, public holidays and school holidays stand out. A moment chosen on
+ * one of them gets a warning, which never refuses it.
+ */
 export function DateField({ day, onDayChange, time, offersToday = false, className, ...control }: Props) {
   const { t } = useTranslation()
   const calendar = useHolidayCalendar()
@@ -83,59 +87,68 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
   }
 
   return (
-    <Popover open={open} onOpenChange={openOrClose}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          className={cn('h-auto min-h-9 flex-col items-start gap-0 py-1.5 text-left', className)}
-          {...control}
+    <div className="grid gap-2">
+      <Popover open={open} onOpenChange={openOrClose}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            className={cn('h-auto min-h-9 flex-col items-start gap-0 py-1.5 text-left', className)}
+            {...control}
+          >
+            {day ? (
+              <strong className="font-semibold">{formatCalendarDay(day, new Date(), time?.value)}</strong>
+            ) : (
+              t('dates.picker.choose')
+            )}
+            {note && <span className="font-normal text-muted-foreground text-xs">{note}</span>}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          className="flex max-h-(--radix-popover-content-available-height) w-auto gap-4 overflow-y-auto"
+          onOpenAutoFocus={focusTheChosenDay}
         >
-          {day ? (
-            <strong className="font-semibold">{formatCalendarDay(day, new Date(), time?.value)}</strong>
-          ) : (
-            t('dates.picker.choose')
+          <div className="flex max-w-72 flex-col gap-3">
+            <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
+            <DateShortcutList
+              shortcuts={dateShortcuts({ offersToday })}
+              calendar={calendar}
+              onChoose={chooseAShortcut}
+            />
+            <MonthGrid
+              month={month}
+              chosen={chosen}
+              calendar={calendar}
+              onBrowse={setMonth}
+              onChoose={choose}
+              onMove={(reached) => {
+                onDayChange(isoDayOf(reached))
+                setMonth(reached)
+              }}
+            />
+          </div>
+          {time && day && (
+            <TimeSlotsList
+              day={day}
+              chosen={time.value}
+              durationInMinutes={time.durationInMinutes ?? QUARTER_HOUR}
+              optional={time.optional ?? false}
+              onChoose={(chosenTime) => {
+                time.onChange(chosenTime)
+                setOpen(false)
+              }}
+            />
           )}
-          {note && <span className="font-normal text-muted-foreground text-xs">{note}</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="flex max-h-(--radix-popover-content-available-height) w-auto gap-4 overflow-y-auto"
-        onOpenAutoFocus={focusTheChosenDay}
-      >
-        <div className="flex max-w-72 flex-col gap-3">
-          <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
-          <DateShortcutList
-            shortcuts={dateShortcuts({ offersToday })}
-            calendar={calendar}
-            onChoose={chooseAShortcut}
-          />
-          <MonthGrid
-            month={month}
-            chosen={chosen}
-            calendar={calendar}
-            onBrowse={setMonth}
-            onChoose={choose}
-            onMove={(reached) => {
-              onDayChange(isoDayOf(reached))
-              setMonth(reached)
-            }}
-          />
-        </div>
-        {time && day && (
-          <TimeSlotsList
-            day={day}
-            chosen={time.value}
-            durationInMinutes={time.durationInMinutes ?? QUARTER_HOUR}
-            optional={time.optional ?? false}
-            onChoose={(chosenTime) => {
-              time.onChange(chosenTime)
-              setOpen(false)
-            }}
-          />
-        )}
-      </PopoverContent>
-    </Popover>
+        </PopoverContent>
+      </Popover>
+      {time && chosen && (
+        <NonWorkingDayWarning
+          day={chosen}
+          calendar={calendar}
+          onChoose={(instead) => onDayChange(isoDayOf(instead))}
+        />
+      )}
+    </div>
   )
 }
