@@ -429,6 +429,51 @@ describe('OrganizationToDosSection', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   }
 
+  it('shows its to-dos as the « À faire » section of the organization’s activity, with the gesture that adds one', async () => {
+    theApi.mockResolvedValue(Response.json(listOf([aToDo({ text: 'Envoyer le CV' })])))
+
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <OrganizationToDosSection organizationId={ORGANIZATION} recipients={SAFRAN} />
+      </QueryClientProvider>,
+    )
+
+    const section = await screen.findByRole('region', { name: 'À faire' })
+    expect(within(section).getByRole('heading', { name: 'À faire' })).toBeInTheDocument()
+    expect(within(section).getByRole('listitem')).toHaveTextContent('Envoyer le CV')
+    expect(within(section).getByRole('button', { name: 'Ajouter' })).toBeInTheDocument()
+    expect(section.closest('[data-slot="card"]')).toBeNull()
+  })
+
+  async function renderTheSection(list: ToDoList) {
+    theApi.mockResolvedValue(Response.json(list))
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <OrganizationToDosSection organizationId={ORGANIZATION} recipients={SAFRAN} />
+      </QueryClientProvider>,
+    )
+    return screen.findByRole('region', { name: 'À faire' })
+  }
+
+  it('says nothing is to do while the organization has no to-do', async () => {
+    const section = await renderTheSection(listOf([]))
+
+    expect(section).toHaveTextContent('Aucune action à faire')
+  })
+
+  it('says nothing is to do once every to-do is done, its done ones folded under their count', async () => {
+    const section = await renderTheSection(listOf([aToDo({ doneAt: '2026-11-20T09:00:00+00:00' })]))
+
+    expect(section).toHaveTextContent('Aucune action à faire')
+    expect(within(section).getByText('1 faite')).toBeInTheDocument()
+  })
+
+  it('offers no « Ajouter » when the list does not link the noting of a to-do', async () => {
+    const section = await renderTheSection(listOf([], false))
+
+    expect(within(section).queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument()
+  })
+
   it('notes the to-do of the organization by default, by one request', async () => {
     theListThenTheNewToDo()
 
