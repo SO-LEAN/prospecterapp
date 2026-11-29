@@ -28,7 +28,8 @@ FILES_OF_SHARD = $(1) | $(LINES_BY_FILE) | $(DEAL) | awk '$$1 == $(SHARE) { prin
 FILES_OF_OTHER_SHARDS = $(1) | $(LINES_BY_FILE) | $(DEAL) | awk '$$1 != $(SHARE) { print $$2 }'
 # how many shards the CI mutates a diff's hunks in: one per MUTATION_LINES_PER_SHARD added lines, at most
 # MUTATION_MAX_SHARDS, and never more shards than files. Each shard runs all the tests once first, under coverage: a
-# shard of few lines would cost more than it saves
+# shard of few lines would cost more than it saves. A part whose lines cost more sets its own values on its shards'
+# target (the SPA's, apps/front/Makefile)
 MUTATION_LINES_PER_SHARD ?= 300
 MUTATION_MAX_SHARDS ?= 3
 SHARDS_OF = $(1) | $(LINES_BY_FILE) | awk -v per=$(MUTATION_LINES_PER_SHARD) -v most=$(MUTATION_MAX_SHARDS) \
