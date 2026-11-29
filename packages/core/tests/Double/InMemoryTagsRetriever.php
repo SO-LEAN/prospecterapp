@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TagsRetriever;
 use Prospecter\Core\Campaigns\Domain\Model\Holder;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationFact;
@@ -19,11 +20,12 @@ final readonly class InMemoryTagsRetriever implements TagsRetriever
     {
     }
 
-    public function of(AccountId $accountId, Holder $holder): array
+    /**
+     * @param list<OrganizationId> $organizations
+     */
+    public function sourcesOfOrganizations(AccountId $accountId, array $organizations): array
     {
-        $tagging = $this->database->tagging($accountId->value, $holder);
-
-        return null === $tagging ? [] : self::tagsOf($tagging);
+        return array_map(fn (OrganizationId $organization): OrganizationTagSources => $this->sourcesOf($accountId, $organization), $organizations);
     }
 
     public function carriedIn(AccountId $accountId): array
@@ -31,18 +33,19 @@ final readonly class InMemoryTagsRetriever implements TagsRetriever
         return array_values(array_unique(array_merge([], ...array_map(self::tagsOf(...), $this->database->taggingsOf($accountId->value)))));
     }
 
-    public function localityOf(AccountId $accountId, OrganizationId $organizationId): ?array
-    {
-        $fact = array_find($this->database->campaignsFactsOf($accountId->value), static fn (object $fact): bool => $fact instanceof OrganizationFact && $fact->id->equals($organizationId));
-
-        return $fact instanceof OrganizationFact ? self::localityIn($fact) : null;
-    }
-
     public function localitiesIn(AccountId $accountId): array
     {
         $present = array_filter($this->database->campaignsFactsOf($accountId->value), static fn (object $fact): bool => $fact instanceof OrganizationFact && $fact->present);
 
         return array_values(array_map(self::localityIn(...), $present));
+    }
+
+    private function sourcesOf(AccountId $accountId, OrganizationId $organization): OrganizationTagSources
+    {
+        $tagging = $this->database->tagging($accountId->value, Holder::organization($organization));
+        $fact = array_find($this->database->campaignsFactsOf($accountId->value), static fn (object $fact): bool => $fact instanceof OrganizationFact && $fact->id->equals($organization));
+
+        return new OrganizationTagSources($organization->value, null === $tagging ? [] : self::tagsOf($tagging), $fact instanceof OrganizationFact ? self::localityIn($fact) : null);
     }
 
     /**
