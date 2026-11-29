@@ -83,12 +83,9 @@ export function cardOf(wall: Wall, note: Note): string {
     row('Identified by', identifiedBy(wall, twins)),
     row('Source', sourceOf(note)),
   ]
-  const conditions = wall.edges
-    .filter((edge) => !edge.certain && (edge.from === note || edge.to === note))
-    .map(
-      (edge) =>
-        `<p class="note">Dashed, from “${escaped(edge.from.label)}” to “${escaped(edge.to.label)}”: only ${escaped(edge.when ?? 'in some states')}.</p>`,
-    )
+  const conditions = new Set(
+    wall.edges.filter((edge) => !edge.certain && (edge.from === note || edge.to === note)).map(conditionOf),
+  )
   return [
     `<h2><span class="kind"><span class="dot" style="--c:var(--${note.kind})"></span>${KIND_NAMES[note.kind]}${note.published ? ' · published to other contexts' : ''}</span><button class="btn icon close" data-close="inspector" aria-label="Close">${CROSS}</button></h2>`,
     `<div class="name">${escaped(note.label)}</div>`,
@@ -99,6 +96,14 @@ export function cardOf(wall: Wall, note: Note): string {
     ...conditions,
     '<p class="note"><button class="go" data-copy>Copy the link to this post-it</button></p>',
   ].join('')
+}
+
+/**
+ * The note under a card for a dashed link. A step holds one post-it per method its command changes, so several links
+ * may read the same: the card keeps each text once.
+ */
+function conditionOf(edge: Edge): string {
+  return `<p class="note">Dashed, from “${escaped(edge.from.label)}” to “${escaped(edge.to.label)}”: only ${escaped(edge.when ?? 'in some states')}.</p>`
 }
 
 const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'

@@ -152,6 +152,42 @@ describe('the story of a post-it', () => {
     expect(termOf(card, 'Access refusals')).toBeUndefined()
   })
 
+  it('notes once in a card the dashed links between the same post-its that read the same', () => {
+    const connectors = wallOf(modelIn('connectors'))
+    const push = connectors.notes.find((note) => note.kind === 'command' && note.label === 'Push exchange')
+    const card = cardIn(push === undefined ? '' : cardOf(connectors, push))
+    const notes = [...card.querySelectorAll('p.note')].map((note) => note.textContent)
+
+    expect(
+      notes.filter(
+        (note) => note === 'Dashed, from “Push exchange” to “Calendar entry”: only in some states.',
+      ),
+    ).toHaveLength(1)
+  })
+
+  it('keeps in a card one note per condition of the dashed links between the same post-its', () => {
+    const connectors = wallOf(modelIn('connectors'))
+    const push = connectors.notes.find((note) => note.kind === 'command' && note.label === 'Push exchange')
+    const toTheEntry = connectors.edges.filter(
+      (edge) => edge.from === push && edge.to.label === 'Calendar entry' && !edge.certain,
+    )
+    const conditions = [null, 'when the exchange is pushed', 'when the push is refused']
+    const edges = connectors.edges.map((edge) => {
+      const index = toTheEntry.indexOf(edge)
+      return index === -1 ? edge : { ...edge, when: conditions[index % conditions.length] ?? null }
+    })
+    const card = cardIn(push === undefined ? '' : cardOf({ ...connectors, edges }, push))
+    const notes = [...card.querySelectorAll('p.note')].map((note) => note.textContent)
+
+    expect(
+      notes.filter((note) => note?.startsWith('Dashed, from “Push exchange” to “Calendar entry”')),
+    ).toEqual([
+      'Dashed, from “Push exchange” to “Calendar entry”: only in some states.',
+      'Dashed, from “Push exchange” to “Calendar entry”: only when the exchange is pushed.',
+      'Dashed, from “Push exchange” to “Calendar entry”: only when the push is refused.',
+    ])
+  })
+
   it('tells a step in one sentence', () => {
     const step = noteOf('command:BookSlot', 'command').step
 
