@@ -455,7 +455,7 @@ describe('the queue from the keyboard', () => {
 
     await userEvent.keyboard('jj')
     expect(theActiveLines()).toEqual([theLines()[1]])
-    expect(theLines()[1]).toHaveClass('ring-2', 'ring-ring')
+    expect(theLines()[1]).toHaveClass('rounded-lg', 'ring-2', 'ring-ring')
     expect(theLines()[0]).not.toHaveClass('ring-2')
 
     await userEvent.keyboard('k')
@@ -539,6 +539,14 @@ describe('the queue from the keyboard', () => {
 
     expect(within(theCard()).queryByRole('button', { name: 'Manqué' })).not.toBeInTheDocument()
     expect(theLines()[0]).not.toHaveAttribute('aria-hidden')
+    expect(sent('POST')).toEqual([])
+  })
+
+  it('does nothing on a gesture’s key once nothing is left to process', async () => {
+    await showTheCard([])
+
+    await userEvent.keyboard('jf')
+
     expect(sent('POST')).toEqual([])
   })
 
