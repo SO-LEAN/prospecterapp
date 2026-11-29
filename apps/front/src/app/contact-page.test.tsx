@@ -412,7 +412,7 @@ async function toDoSent() {
   return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
 }
 
-describe('an exchange noted on the card of a contact', () => {
+describe('an exchange logged on a contact’s card', () => {
   afterEach(() => theApi.mockReset())
 
   it('is followed by a to-do for the contact, when the member adds one', async () => {
