@@ -22,6 +22,9 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
+/** The toast a mutation's network failure shows, which this screen replaces with its own message under the form. */
+const SERVER_OUT_OF_REACH = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+
 async function chooseANewPassword(code = '654321', newPassword = 'a new password') {
   await userEvent.type(await screen.findByLabelText('Code reçu par e-mail'), code)
   await userEvent.type(screen.getByLabelText('Nouveau mot de passe'), newPassword)
@@ -77,19 +80,28 @@ describe('the forgotten password screen', () => {
     )
   })
 
-  it('asks the member to wait once they asked for too many codes', async () => {
-    theUserPool.requestPasswordReset.mockRejectedValue({
-      code: 'LimitExceededException',
-      message: 'Attempt limit exceeded, please try after some time.',
-    })
+  it.each(['LimitExceededException', 'TooManyRequestsException'])(
+    'asks the member to wait once the user pool refuses a code with %s',
+    async (code) => {
+      theUserPool.requestPasswordReset.mockRejectedValue({ code, message: 'Too many requests' })
+      await renderTheSpaAt('/auth/forgotten-password')
+
+      await askForACode()
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Trop de demandes : réessayez dans quelques minutes.',
+      )
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    },
+  )
+
+  it('checks the email before asking for a code', async () => {
     await renderTheSpaAt('/auth/forgotten-password')
 
-    await askForACode()
+    await askForACode('not an email')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Trop de demandes : réessayez dans quelques minutes.',
-    )
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(await screen.findByText('Adresse e-mail invalide.')).toBeInTheDocument()
+    expect(theUserPool.requestPasswordReset).not.toHaveBeenCalled()
   })
 
   it('says the code could not be sent when the user pool is out of reach', async () => {
@@ -99,6 +111,7 @@ describe('the forgotten password screen', () => {
     await askForACode()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('L’envoi du code a échoué, réessayez.')
+    expect(screen.queryByText(SERVER_OUT_OF_REACH)).not.toBeInTheDocument()
   })
 
   it('sets the new password with the code, then opens the page the member asked for, signed in', async () => {
@@ -150,6 +163,16 @@ describe('the forgotten password screen', () => {
     expect(screen.getByLabelText('Code reçu par e-mail')).toHaveValue('')
   })
 
+  it('asks for the code before changing the password', async () => {
+    await renderTheSpaAt('/auth/forgotten-password')
+    await askForACode()
+
+    await chooseANewPassword('   ')
+
+    expect(await screen.findByText('Ce champ est obligatoire.')).toBeInTheDocument()
+    expect(theUserPool.resetPassword).not.toHaveBeenCalled()
+  })
+
   it('recalls the password rule before sending a password too short, the code kept', async () => {
     await renderTheSpaAt('/auth/forgotten-password')
     await askForACode()
@@ -187,6 +210,7 @@ describe('the forgotten password screen', () => {
       'Le changement du mot de passe a échoué, réessayez.',
     )
     expect(screen.queryByRole('button', { name: 'Recevoir un autre code' })).not.toBeInTheDocument()
+    expect(screen.queryByText(SERVER_OUT_OF_REACH)).not.toBeInTheDocument()
   })
 
   it('asks the member to wait once they tried too many codes', async () => {
@@ -220,6 +244,7 @@ describe('the forgotten password screen', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Recevoir un autre code' }))
 
     expect(await screen.findByText('Trop de demandes : réessayez dans quelques minutes.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Recevoir un autre code' })).toBeInTheDocument()
   })
 
   it('leads back to the sign-in screen, the page the member asked for kept', async () => {
@@ -228,5 +253,14 @@ describe('the forgotten password screen', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Retour à la connexion' }))
 
     await waitFor(() => expect(router.state.location.href).toBe('/auth/sign-in?returnTo=%2Fcontacts'))
+  })
+
+  it('never leads outside the SPA', async () => {
+    await renderTheSpaAt('/auth/forgotten-password?returnTo=https%3A%2F%2Fanother-site.example')
+
+    expect(await screen.findByRole('link', { name: 'Retour à la connexion' })).toHaveAttribute(
+      'href',
+      '/auth/sign-in?returnTo=%2F',
+    )
   })
 })
