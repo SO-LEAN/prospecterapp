@@ -33,12 +33,13 @@ import { CollectContactForm } from './collect-contact-form'
 export function ContactsSection({ organization }: { organization: Organization }) {
   const { t } = useTranslation()
   const contacts = useQuery(organizationContactsQuery(organization.id))
+  const mayCollect = useQuery(contactCandidatesQuery('')).data?._links.collect !== undefined
 
   return (
     <EditableSection
       title={t('organizations.sections.contacts')}
-      editable={Boolean(organization._links.addContact)}
-      editor={(close) => <ContactAdder organization={organization} onDone={close} />}
+      editable={mayCollect || Boolean(organization._links.addContact)}
+      editor={(close) => <ContactAdder organization={organization} mayCollect={mayCollect} onDone={close} />}
     >
       {contacts.data && contacts.data.items.length === 0 && (
         <p className="text-muted-foreground">{t('organizations.contacts.none')}</p>
@@ -77,34 +78,49 @@ export function ContactsSection({ organization }: { organization: Organization }
 
 type Adding = 'new' | 'existing'
 
-/** Adds a new contact to the organization, or one of my contacts who already works elsewhere. */
-function ContactAdder({ organization, onDone }: { organization: Organization; onDone: () => void }) {
+/**
+ * Adds a new contact to the organization, when the contacts list offers to collect one, or one of my contacts who
+ * already works elsewhere.
+ */
+function ContactAdder({
+  organization,
+  mayCollect,
+  onDone,
+}: {
+  organization: Organization
+  mayCollect: boolean
+  onDone: () => void
+}) {
   const { t } = useTranslation()
-  const [adding, setAdding] = useState<Adding>('new')
+  const [adding, setAdding] = useState<Adding>(mayCollect ? 'new' : 'existing')
   const collect = useCollectContact()
 
   return (
     <div className="space-y-4">
       <fieldset className="flex gap-2">
         <legend className="sr-only">{t('organizations.contacts.add')}</legend>
-        <Button
-          type="button"
-          size="sm"
-          variant={adding === 'new' ? 'secondary' : 'ghost'}
-          aria-pressed={adding === 'new'}
-          onClick={() => setAdding('new')}
-        >
-          {t('organizations.contacts.addNew')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={adding === 'existing' ? 'secondary' : 'ghost'}
-          aria-pressed={adding === 'existing'}
-          onClick={() => setAdding('existing')}
-        >
-          {t('organizations.contacts.addExisting')}
-        </Button>
+        {mayCollect && (
+          <Button
+            type="button"
+            size="sm"
+            variant={adding === 'new' ? 'secondary' : 'ghost'}
+            aria-pressed={adding === 'new'}
+            onClick={() => setAdding('new')}
+          >
+            {t('organizations.contacts.addNew')}
+          </Button>
+        )}
+        {organization._links.addContact && (
+          <Button
+            type="button"
+            size="sm"
+            variant={adding === 'existing' ? 'secondary' : 'ghost'}
+            aria-pressed={adding === 'existing'}
+            onClick={() => setAdding('existing')}
+          >
+            {t('organizations.contacts.addExisting')}
+          </Button>
+        )}
       </fieldset>
       {adding === 'new' ? (
         <CollectContactForm
