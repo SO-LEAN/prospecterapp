@@ -36,6 +36,14 @@ final class ProspectingFactsContext implements Context
         );
     }
 
+    #[Then('les faits de :name ne sont publiés qu\'une fois')]
+    public function theFactsOfTheOrganizationArePublishedOnce(string $name): void
+    {
+        $organizationId = $this->scenario->idOf($name);
+
+        Expect::same(1, count(array_filter($this->application->events->published(OrganizationFactsChanged::class), static fn (OrganizationFactsChanged $facts): bool => $facts->organizationId === $organizationId)));
+    }
+
     #[Then('aucun fait d\'organisation n\'est publié')]
     public function noFactsOfOrganizationArePublished(): void
     {

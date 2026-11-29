@@ -18,6 +18,12 @@ Fonctionnalité: Soupçonner un doublon d'organisation
     Alors ce n'est pas refusé
     Et "ACME s.a.s" est signalée comme doublon possible de "Acme SAS"
 
+  Scénario: Le début d'une organisation qui en rappelle une autre enregistre aussi le soupçon
+    Quand je commence à prospecter l'organisation :
+      | raison sociale | ACME s.a.s |
+      | ville          | Lyon       |
+    Alors les événements de "ACME s.a.s" sont "ProspectingStarted, DuplicateSuspected"
+
   Scénario: La liste de mes organisations signale les doublons possibles
     Quand je commence à prospecter l'organisation :
       | raison sociale | ACME s.a.s |
