@@ -12,6 +12,7 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignResumed;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRevised;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStopped;
@@ -397,6 +398,33 @@ final class CampaignTest extends TestCase
         $campaign->reopenAfterErasureOf(self::OTHER_EXCHANGE, $this->later());
 
         $this->assertSame([], $campaign->releaseEvents());
+    }
+
+    public function testTheReopeningInAnEndedCampaignRecordsItsResumptionWithoutAMember(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->dismiss(new ContactId(self::ALAN), null, new MemberId(self::ME), $this->now());
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->reopenAfterErasureOf(self::EXCHANGE, $this->later());
+
+        $this->assertEquals([
+            new RecipientReopened(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), self::EXCHANGE, $this->later()),
+            new CampaignResumed(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), $this->later()),
+        ], $campaign->releaseEvents());
+    }
+
+    public function testTheReopeningInAStoppedCampaignRecordsNoResumption(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
+        $campaign->stop(new MemberId(self::ME), $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->reopenAfterErasureOf(self::EXCHANGE, $this->later());
+
+        $this->assertEquals([new RecipientReopened(new AccountId(self::ACCOUNT), new CampaignId(self::CAMPAIGN), self::EXCHANGE, $this->later())], $campaign->releaseEvents());
     }
 
     public function testTheReopeningRecordsItWithoutAMember(): void

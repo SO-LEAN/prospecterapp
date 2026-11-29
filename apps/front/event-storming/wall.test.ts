@@ -411,7 +411,12 @@ describe('the wall of a context', () => {
 
   it('shows the aggregate a command changes without an event, then says no event is recorded', () => {
     const campaigns = wallOf(
-      withoutTheEvents(modelOf('campaigns'), 'RecipientReopened', 'RecipientExchangeForgotten'),
+      withoutTheEvents(
+        modelOf('campaigns'),
+        'RecipientReopened',
+        'CampaignResumed',
+        'RecipientExchangeForgotten',
+      ),
     )
     const reopen = campaigns.notes.find(
       (note) => note.slug === 'command:ReopenRecipientOfErasedExchange' && note.kind === 'command',

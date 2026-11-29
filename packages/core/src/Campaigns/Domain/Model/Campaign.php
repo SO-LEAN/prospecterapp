@@ -10,6 +10,7 @@ use Prospecter\Core\Campaigns\Domain\Event\CampaignErased;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignFrozen;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignPrepared;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
+use Prospecter\Core\Campaigns\Domain\Event\CampaignResumed;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRevised;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStarted;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignStopped;
@@ -213,11 +214,7 @@ final class Campaign implements ReleasesEvents
         $this->recipients = $this->recipients->reopening($exchangeId);
         $this->modifiedAt = $at;
         $this->recordThat(new RecipientReopened($this->accountId, $this->id, $exchangeId, $at));
-
-        if (CampaignStatus::Ended === $this->status) {
-            $this->status = CampaignStatus::Started;
-            $this->endedAt = null;
-        }
+        $this->resumeOnceEnded($at);
     }
 
     /**
@@ -405,6 +402,15 @@ final class Campaign implements ReleasesEvents
             $this->endedAt = $at;
             $this->modifiedAt = $at;
             $this->recordThat(new CampaignEnded($this->accountId, $by, $this->id, $at));
+        }
+    }
+
+    private function resumeOnceEnded(\DateTimeImmutable $at): void
+    {
+        if (CampaignStatus::Ended === $this->status) {
+            $this->status = CampaignStatus::Started;
+            $this->endedAt = null;
+            $this->recordThat(new CampaignResumed($this->accountId, $this->id, $at));
         }
     }
 

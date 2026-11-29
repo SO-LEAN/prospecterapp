@@ -62,6 +62,21 @@ Fonctionnalité: Chaque intention de Campaigns enregistre son événement
       | événement         | compte    | membre   | moment             |
       | RecipientReopened | SOLEAN IT | personne | 16/11/2026 à 17h00 |
 
+  Scénario: Supprimer l'échange du dernier destinataire relance la campagne terminée
+    Soit "Alan Turing" est écarté de la campagne "Relance"
+    Et j'ai noté pour "Ada Lovelace" dans la campagne "Relance" un e-mail émis
+    Quand je supprime l'échange de "Ada Lovelace"
+    Alors les événements publiés comprennent :
+      | événement         | compte    | membre   | moment             |
+      | RecipientReopened | SOLEAN IT | personne | 16/11/2026 à 17h00 |
+      | CampaignResumed   | SOLEAN IT | personne | 16/11/2026 à 17h00 |
+
+  Scénario: Supprimer l'échange d'une campagne arrêtée ne la relance pas
+    Soit j'ai noté pour "Ada Lovelace" dans la campagne "Relance" un e-mail émis
+    Et j'arrête la campagne "Relance"
+    Quand je supprime l'échange de "Ada Lovelace"
+    Alors aucun événement « CampaignResumed » n'est publié
+
   Scénario: Un échange effacé avec son organisation laisse son destinataire traité, sans lien
     Soit j'ai noté pour "Ada Lovelace" dans la campagne "Relance" un e-mail émis
     Et l'organisation "Globex" appartient à "SOLEAN IT"
