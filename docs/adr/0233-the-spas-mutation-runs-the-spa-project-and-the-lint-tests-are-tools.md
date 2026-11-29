@@ -3,12 +3,12 @@
 - Date: 2026-11-29
 - Type: architecture
 - Status: Accepted
-- Supersedes: for how Stryker chooses the SPA's tests (`vitest.dir`) and for the `spa` project's `lint/` folder, [0210](0210-the-front-tools-tests-run-in-forks.md)
+- Supersedes: for how Stryker chooses the SPA's tests (`vitest.dir`), [0210](0210-the-front-tools-tests-run-in-forks.md); for the folders of the `spa` and `tools` projects, [0227](0227-the-event-storming-generator-is-checked-apart-from-the-spa.md)
 - Implemented by: `apps/front/vite.config.ts` (`test.projects`), `apps/front/mutation/vitest-spa.config.ts`, `apps/front/stryker.config.json` (`vitest.configFile`), `apps/front/mutation/vitest-spa.config.test.ts`
 
 ## Context
 
-ADR 0210 says that Stryker looks for the SPA's tests in `src/` only, through Vitest's `dir`, and runs no test of `lint/`. Vitest's `dir` does not reach its projects: Stryker ran every project's tests. The SPA's mutation was then given its own configuration, `mutation/vitest-spa.config.ts`, with the `spa` project only. That project still included `lint/**/*.test.ts`. So the five tests of the lint rules ran in Stryker's first run and against each static mutant, though they cover no line of the SPA. One of them type-checks a copy of the whole front.
+ADR 0210 says that Stryker looks for the SPA's tests in `src/` only, through Vitest's `dir`, and runs no test of `lint/`. Vitest's `dir` does not reach its projects: Stryker ran every project's tests. The SPA's mutation was then given its own configuration, `mutation/vitest-spa.config.ts`, with the `spa` project only. That project still included `lint/**/*.test.ts`. So the five lint rule tests ran in Stryker's first run and against each static mutant, though they cover no line of the SPA. One of them type-checks a copy of the whole front.
 
 ## Decision
 
@@ -19,7 +19,7 @@ ADR 0210 says that Stryker looks for the SPA's tests in `src/` only, through Vit
 ## Consequences
 
 - The SPA's mutation runs no test of `lint/`. `make test-front` and `make check-front` still run them, in the `tools` project.
-- Each lint test pays a process of its own. `lint/labels-headroom.test.ts` gives back the memory of its type check when it ends, instead of leaving it in a VM worker beside the SPA's tests.
+- Each lint test runs in its own process. `lint/labels-headroom.test.ts` gives back the memory of its type check when it ends, instead of leaving it in a VM worker beside the SPA's tests.
 
 ## Alternatives considered
 
