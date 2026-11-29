@@ -229,6 +229,18 @@ test('on a phone, each contact fits the width of the screen, its whole name besi
     await widthCutOff(aContact.getByRole('link', THE_LONG_NAME)),
     'the whole name shown',
   ).toBeLessThanOrEqual(0)
+
+  await test.step('its preview floats above the tab bar', async () => {
+    await aContact.dispatchEvent('click')
+    const preview = page.getByRole('complementary', { name: /^Aperçu/ })
+    await expect(preview).toBeVisible()
+    const [previewBox, tabBarBox] = [
+      await preview.boundingBox(),
+      await page.getByRole('navigation', { name: 'Onglets' }).boundingBox(),
+    ]
+    if (!previewBox || !tabBarBox) throw new Error('the preview or the tab bar is not on the screen')
+    expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(tabBarBox.y)
+  })
 })
 
 test('on a phone, a contact read masked shows « Données masquées » beside its whole name, and no empty line', async ({
