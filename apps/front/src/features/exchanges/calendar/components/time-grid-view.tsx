@@ -266,6 +266,7 @@ function DayHours({
             now={now}
             onOpen={onOpen}
             onOpenDay={onOpenDay}
+            className="bg-card shadow-sm"
           />
         </li>
       ))}

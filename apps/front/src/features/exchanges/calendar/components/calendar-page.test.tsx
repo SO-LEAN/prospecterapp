@@ -96,6 +96,9 @@ const TIGHT_WHEN_NARROW = ['@max-[7rem]:px-1', '@max-[7rem]:gap-0.5']
 const WRAPPED_WHEN_NARROW = '@max-[7rem]:flex-wrap'
 const ON_ITS_OWN_LINE_WHEN_NARROW = '@max-[7rem]:basis-full'
 
+/** The « +n » under a moment may sit over the next one's first line: it stands out from it. */
+const A_BADGE_OVER_THE_NEXT_MOMENT = ['bg-card', 'shadow-sm']
+
 /** The width of each day's hours in the week, in pixels. The test's document lays nothing out, so it gives them. */
 function theColumnsOfTheWeekAre(width: number) {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
@@ -754,6 +757,7 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
       name: '1 de plus le dimanche 15 novembre 2026, voir la liste',
     })
     expect(more.parentElement).toHaveStyle({ '--start': '14.5', '--lane': '0', '--lanes': '1' })
+    expect(more).toHaveClass(...A_BADGE_OVER_THE_NEXT_MOMENT)
 
     await userEvent.click(more)
 
