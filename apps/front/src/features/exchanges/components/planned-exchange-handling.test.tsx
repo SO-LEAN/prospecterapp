@@ -48,6 +48,8 @@ const handling = {
 }
 
 const attachFile = { href: `${self.href}/attachments`, method: 'POST' }
+/** The card of the interlocutor the exchange is with. */
+const interlocutor = { href: `/api/contacts/${ADA}`, method: 'GET' }
 
 const aPlannedExchange = (exchange: Partial<ExchangeDetail>): ExchangeDetail => ({
   revision: 1,
@@ -72,7 +74,7 @@ const aPlannedExchange = (exchange: Partial<ExchangeDetail>): ExchangeDetail => 
   hiddenAttachments: 0,
   bookedByLink: false,
   createdByAnAI: false,
-  _links: { self, ...handling },
+  _links: { self, ...handling, interlocutor },
   ...exchange,
 })
 
@@ -147,8 +149,9 @@ describe('handling a planned exchange', () => {
   })
 
   it('marks it done with its report written from its agenda, then offers to plan what follows on its channel', async () => {
-    theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'done', _links: { self } })))
-    const user = await renderTheDetail(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }))
+    const exchange = aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME })
+    theApiAnswersTheReport(exchange)
+    const user = await renderTheDetail(exchange)
 
     await user.click(screen.getByRole('button', { name: 'Fait' }))
     const report = screen.getByLabelText(/Ce qui s’est dit/)
@@ -170,8 +173,9 @@ describe('handling a planned exchange', () => {
   })
 
   it('lets what follows be left in a click', async () => {
-    theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'done', _links: { self } })))
-    const user = await renderTheDetail(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }))
+    const exchange = aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME })
+    theApiAnswersTheReport(exchange)
+    const user = await renderTheDetail(exchange)
 
     await user.click(screen.getByRole('button', { name: 'Fait' }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
@@ -412,8 +416,16 @@ describe('handling a planned exchange', () => {
       aPlannedExchange({
         occurredAt: ITS_TIME_HAS_COME,
         interlocutor: { kind: 'person', id: ADA, name: null, presence: 'forgotten' },
+        _links: { self, ...handling },
       }),
     )
+
+    expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
+    expect(screen.queryByText(/Planifier la suite/)).not.toBeInTheDocument()
+  })
+
+  it('proposes nothing to follow when the interlocutor’s upcoming exchanges offer no planning', async () => {
+    await renderTheReport(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }), false)
 
     expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
     expect(screen.queryByText(/Planifier la suite/)).not.toBeInTheDocument()
@@ -597,17 +609,42 @@ async function planningSent() {
   return planning && { path: planning[1], body: planning[2] }
 }
 
-/** Saves the exchange's report as it was planned. The API answers the gesture, then a planning. */
-async function renderTheReport(exchange: ExchangeDetail) {
-  theApi.mockImplementation(async (request) =>
-    new URL((request as Request).url).pathname.endsWith('/done')
-      ? Response.json({
-          ...exchange,
-          status: 'done',
-          _links: { self, eraseExchange: { href: self.href, method: 'DELETE' } },
-        })
-      : Response.json({ items: [], _links: { self } }, { status: 201 }),
-  )
+/** The interlocutor's upcoming exchanges, which offer to plan one with them, or not. */
+const theUpcomingExchangesAt = (path: string, offerPlanning: boolean) => ({
+  items: [],
+  _links: {
+    self: { href: path, method: 'GET' },
+    ...(offerPlanning && { planExchange: { href: path, method: 'POST' } }),
+  },
+})
+
+/** Where the API serves the upcoming exchanges with the contact or the organization itself. */
+const upcomingExchangesWith = ({ kind, id }: ExchangeDetail['interlocutor']) =>
+  kind === 'person' ? `/api/contacts/${id}/upcoming-exchanges` : `/api/organizations/${id}/upcoming-exchanges`
+
+/** The API answers the gesture, the interlocutor's upcoming exchanges, then a planning. */
+function theApiAnswersTheReport(exchange: ExchangeDetail, offerPlanning = true) {
+  const withTheInterlocutor = upcomingExchangesWith(exchange.interlocutor)
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const path = new URL(request.url).pathname
+    if (path.endsWith('/done')) {
+      return Response.json({
+        ...exchange,
+        status: 'done',
+        _links: { self, eraseExchange: { href: self.href, method: 'DELETE' } },
+      })
+    }
+    if (request.method === 'GET' && path.endsWith('/upcoming-exchanges')) {
+      return Response.json(theUpcomingExchangesAt(path, offerPlanning && path === withTheInterlocutor))
+    }
+    return Response.json({ items: [], _links: { self } }, { status: 201 })
+  })
+}
+
+/** Saves the exchange's report as it was planned. */
+async function renderTheReport(exchange: ExchangeDetail, offerPlanning = true) {
+  theApiAnswersTheReport(exchange, offerPlanning)
   const user = await renderTheDetail(exchange)
   await user.click(screen.getByRole('button', { name: 'Fait' }))
   await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
