@@ -13,8 +13,8 @@ import {
 } from '../mutations'
 import type { Slot } from '../planning'
 import { organizationTimelineQuery, timelineQuery } from '../queries'
-import { ExchangeForm } from './exchange-form'
 import { ContactPlanForm } from './exchanges-section'
+import { NoteForm } from './note-form'
 import { PlanForm } from './plan-form'
 
 /** Who the exchange is with: a contact or the organization itself. */
@@ -132,8 +132,8 @@ function NoteWithTheContact({ chosen, onCancel, onNoted }: NoteWithProps) {
 
   return (
     <May chosen={chosen} gesture="noteExchange" timeline={timeline.data?.pages[0]} onCancel={onCancel}>
-      <ExchangeForm
-        withFiles
+      <NoteForm
+        name={chosen.name}
         onCancel={onCancel}
         onSubmit={async (body, _itself, files) => {
           const { noted } = await note.mutateAsync({ contactId: chosen.id, body })
@@ -152,8 +152,8 @@ function NoteWithTheOrganization({ chosen, onCancel, onNoted }: NoteWithProps) {
 
   return (
     <May chosen={chosen} gesture="noteExchange" timeline={timeline.data?.pages[0]} onCancel={onCancel}>
-      <ExchangeForm
-        withFiles
+      <NoteForm
+        name={chosen.name}
         onCancel={onCancel}
         onSubmit={async (exchange, _itself, files) => {
           const { noted } = await note.mutateAsync({

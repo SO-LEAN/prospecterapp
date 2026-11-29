@@ -253,20 +253,20 @@ describe('the exchange a gesture on an organization’s card led to', () => {
   it('proposes the exchange with the contact the gesture was for', async () => {
     const { dialog } = await propose(ADA)
 
-    expect(within(dialog).getByRole('radio', { name: 'Ada Lovelace' })).toBeChecked()
+    expect(within(dialog).getByRole('button', { name: /^Avec.+Ada Lovelace$/ })).toBeInTheDocument()
   })
 
   it('proposes the exchange with the organization itself when the gesture was for no contact', async () => {
     const { dialog } = await propose(null)
 
-    expect(within(dialog).getByRole('radio', { name: 'ACME' })).toBeChecked()
+    expect(within(dialog).getByRole('button', { name: /^Avec.+ACME$/ })).toBeInTheDocument()
   })
 
   it('notes the exchange with the contact chosen, then closes', async () => {
     const onClose = vi.fn()
     const { user, dialog } = await propose(ADA, onClose)
 
-    await user.click(within(dialog).getByLabelText('Rendez-vous'))
+    await chooseInTheSentence(user, 'Canal', 'Rendez-vous')
     await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await expect.poll(notingSent).toMatchObject({

@@ -162,7 +162,7 @@ describe('the organizations’ table', () => {
     expect(
       within(dialog).getByText('Un appel, un message ou un rendez-vous avec Safran SA.'),
     ).toBeInTheDocument()
-    expect(await within(dialog).findByRole('radio', { name: 'Appel' })).toBeInTheDocument()
+    expect(await within(dialog).findByRole('button', { name: /^Canal/ })).toBeInTheDocument()
   })
 
   it('notes a to-do on A, for the row’s organization or one of its contacts', async () => {

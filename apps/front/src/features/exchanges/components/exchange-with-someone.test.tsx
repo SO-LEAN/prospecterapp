@@ -161,7 +161,7 @@ describe('noting an exchange with someone chosen first', () => {
     const dialog = await open('note', onClose)
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'ACME' }))
-    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await within(dialog).findByRole('button', { name: /^Canal/ })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
@@ -182,7 +182,7 @@ describe('noting an exchange with someone chosen first', () => {
     const dialog = await open('note', onClose)
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ada Lovelace' }))
-    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await within(dialog).findByRole('button', { name: /^Canal/ })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
@@ -196,7 +196,7 @@ describe('noting an exchange with someone chosen first', () => {
     const dialog = await open('note')
 
     await userEvent.click(within(dialog).getByRole('button', { name }))
-    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await within(dialog).findByRole('button', { name: /^Canal/ })
     await userEvent.upload(
       within(dialog).getByLabelText('choisissez-les'),
       new File(['devis'], 'devis.pdf', { type: 'application/pdf' }),
@@ -219,7 +219,7 @@ describe('noting an exchange with someone chosen first', () => {
       const dialog = await open('note')
 
       await userEvent.click(within(dialog).getByRole('button', { name }))
-      await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+      await within(dialog).findByRole('button', { name: /^Canal/ })
       await userEvent.upload(
         within(dialog).getByLabelText('choisissez-les'),
         new File(['devis'], 'devis.pdf', { type: 'application/pdf' }),
@@ -296,7 +296,7 @@ describe("an exchange's dialog with someone first chosen", () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ada Lovelace' }))
 
-    expect(await within(dialog).findByRole('radio', { name: 'Appel' })).toBeInTheDocument()
+    expect(await within(dialog).findByRole('button', { name: /^Canal/ })).toBeInTheDocument()
     expect(within(dialog).queryByRole('button', { name: 'ACME' })).not.toBeInTheDocument()
   })
 
@@ -390,7 +390,7 @@ describe('an exchange with someone already chosen, from a row', () => {
 
     expect(within(dialog).getByRole('heading', { name: 'Noter un échange' })).toBeInTheDocument()
     expect(within(dialog).getByText('Un appel, un message ou un rendez-vous avec ACME.')).toBeInTheDocument()
-    await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
+    await within(dialog).findByRole('button', { name: /^Canal/ })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
