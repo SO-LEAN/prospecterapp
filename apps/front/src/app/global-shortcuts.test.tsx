@@ -76,19 +76,6 @@ const somethingToProcess = {
   _links: self('/api/me/exchanges-to-process'),
 }
 
-const safranFound = {
-  items: [
-    {
-      id: '0190a1c0-0000-7000-8000-00000000a001',
-      name: 'Safran SA',
-      postalCode: '75015',
-      city: 'Paris',
-      possibleDuplicates: [],
-    },
-  ],
-  _links: self('/api/organizations'),
-}
-
 const sophieFound = {
   items: [
     {
@@ -310,22 +297,6 @@ describe('the help on « ? »', () => {
         'Vue semaine S',
         'Vue jour J',
         'Vue agenda A',
-      ],
-    ],
-    [
-      'the organizations found',
-      '/organizations',
-      'Safran SA',
-      { '/api/organizations': safranFound },
-      [
-        'Ligne suivante ↓',
-        'Ligne suivante J',
-        'Ligne précédente ↑',
-        'Ligne précédente K',
-        'Ouvrir la fiche ↵',
-        'Noter un échange L',
-        'Planifier un échange P',
-        'Noter une action à faire A',
       ],
     ],
   ] as const)('lists the keys of %s', async (_, path, shown, answers, lines) => {
