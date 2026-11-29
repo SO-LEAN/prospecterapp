@@ -16,10 +16,15 @@ final class KeptCampaigns implements ListCampaignsOutput
      * @var array<string, int>
      */
     public private(set) array $targeted = [];
+    /**
+     * @var list<string>
+     */
+    public private(set) array $messageVariables = [];
 
-    public function present(array $campaigns, array $targeted): void
+    public function present(array $campaigns, array $targeted, array $messageVariables): void
     {
         $this->campaigns = $campaigns;
         $this->targeted = $targeted;
+        $this->messageVariables = $messageVariables;
     }
 }

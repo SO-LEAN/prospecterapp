@@ -76,7 +76,6 @@ use Prospecter\Core\Campaigns\Application\Campaign\ReviseCampaign\ReviseCampaign
 use Prospecter\Core\Campaigns\Application\Campaign\SetDailyCap\SetDailyCapHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\StartCampaign\StartCampaignHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\StopCampaign\StopCampaignHandler;
-use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetRecipientOfForgottenContactPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfForgottenContactPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfUnprospectedOrganizationPolicy;
@@ -1116,14 +1115,11 @@ final class Application
         return $this->ask(new ConsultContactTagsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
     }
 
-    /**
-     * @return array{list<CampaignSheet>, array<string, int>}|null the campaigns, and how many contacts each one targets
-     */
-    public function listCampaigns(ListCampaigns $query): ?array
+    public function listCampaigns(ListCampaigns $query): ?KeptCampaigns
     {
         $kept = new KeptCampaigns();
 
-        return $this->ask(new ListCampaignsHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? [$kept->campaigns, $kept->targeted] : null;
+        return $this->ask(new ListCampaignsHandler($this->campaignSheetRetriever, $this->campaigners, $this->campaignTargets), $query, $kept) ? $kept : null;
     }
 
     public function consultCampaign(ConsultCampaign $query): ?KeptCampaign

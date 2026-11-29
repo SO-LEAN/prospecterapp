@@ -104,6 +104,8 @@ final class CampaignContext implements Context
     private array $listed = [];
     /** @var array<string, int> */
     private array $targeted = [];
+    /** @var list<string> */
+    private array $messageVariables = [];
 
     #[When('je prépare la campagne :name :')]
     public function iPrepareTheCampaign(string $name, TableNode $table): void
@@ -970,7 +972,16 @@ final class CampaignContext implements Context
     #[When('je liste les campagnes')]
     public function iListTheCampaigns(): void
     {
-        [$this->listed, $this->targeted] = $this->application->listCampaigns(new ListCampaigns($this->application->signedIn())) ?? [[], []];
+        $kept = $this->application->listCampaigns(new ListCampaigns($this->application->signedIn()));
+        $this->listed = $kept->campaigns ?? [];
+        $this->targeted = $kept->targeted ?? [];
+        $this->messageVariables = $kept->messageVariables ?? [];
+    }
+
+    #[Then('un message type peut porter les variables :placeholders')]
+    public function aMessageCanHoldTheVariables(string $placeholders): void
+    {
+        Expect::same($placeholders, implode(', ', array_map(static fn (string $name): string => sprintf('{%s}', $name), $this->messageVariables)));
     }
 
     #[When('je consulte la campagne :name')]

@@ -158,6 +158,10 @@ Fonctionnalité: Préparer une campagne
     Quand je liste les campagnes
     Alors j'y vois "Éditeurs", préparée par lui
 
+  Scénario: Sans campagne, la liste dit les variables d'un message type
+    Quand je liste les campagnes
+    Alors un message type peut porter les variables "{title}, {firstName}, {lastName}, {organization}, {jobTitle}"
+
   Scénario: Chaque campagne listée dit les contacts qu'elle cible et ceux déjà contactés, aucun en brouillon
     Soit la campagne "Relance ESN" en brouillon cible les tags "#ESN"
     Et la campagne "Appels ESN" en brouillon cible les tags "#ESN" par "Appel"
