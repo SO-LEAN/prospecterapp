@@ -216,14 +216,11 @@ function DayHours({
         planning && 'cursor-cell',
       )}
     >
-      {shown.map(({ item, start, length, lane, lanes, besideMore }) => (
+      {shown.map(({ item, start, length, lane, lanes }) => (
         <li
           key={item.exchange.id}
           style={placed({ '--start': start, '--length': length, '--lane': lane, '--lanes': lanes })}
-          className={cn(
-            'absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] grid h-[calc(var(--length)*var(--hour))] w-[calc(100%/var(--lanes))] p-px',
-            besideMore && 'pr-8',
-          )}
+          className="absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] grid h-[calc(var(--length)*var(--hour))] w-[calc(100%/var(--lanes))] p-px"
         >
           <CalendarExchangeChip
             item={item}

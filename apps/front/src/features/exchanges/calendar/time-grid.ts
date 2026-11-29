@@ -7,7 +7,7 @@ const MINUTES_IN_A_DAY = 24 * MINUTES_IN_AN_HOUR
 
 /**
  * Where an exchange is in its day, in hours from midnight, the lane it takes among the exchanges it overlaps, and the
- * moment they make together, numbered in the day.
+ * number of its moment: the exchanges that overlap one another, counted from the day's first.
  */
 export type Placed<Item> = {
   item: Item
@@ -76,20 +76,17 @@ function minutesOf({ exchange }: Timed): { from: number; until: number } {
   return { from, until: Math.min(from + shown, MINUTES_IN_A_DAY) }
 }
 
-/** An exchange shown in its column. One in the lane of a « +n » leaves it room. */
-export type Fitted<Item> = Placed<Item> & { besideMore: boolean }
-
-/** How many more a crowded moment holds than its column shows, where they start, and all its exchanges. */
+/** How many more a crowded moment holds than its column shows, where its « +n » goes, and all its exchanges. */
 export type Crowded<Item> = { start: number; lane: number; lanes: number; more: number; moment: Item[] }
 
 /**
  * Keeps the lanes that fit in a column. A moment that needs more shows the lanes that fit, sharing the width between
- * them, then a « +n » in its last lane, from the first exchange it hides, which lists the whole moment.
+ * them, then, in its last lane under the moment, a « +n » that lists all the moment's exchanges.
  */
 export function fitInTheColumn<Item>(
   placed: Placed<Item>[],
   lanesThatFit: number,
-): { shown: Fitted<Item>[]; crowded: Crowded<Item>[] } {
+): { shown: Placed<Item>[]; crowded: Crowded<Item>[] } {
   const moments = [...Map.groupBy(placed, ({ moment }) => moment).values()]
 
   return {
@@ -98,35 +95,25 @@ export function fitInTheColumn<Item>(
   }
 }
 
-function shownOf<Item>(members: Placed<Item>[], lanesThatFit: number): Fitted<Item>[] {
-  const crowded = hiddenOf(members, lanesThatFit).length > 0
-
+function shownOf<Item>(members: Placed<Item>[], lanesThatFit: number): Placed<Item>[] {
   return members
     .filter(({ lane }) => lane < lanesThatFit)
-    .map((one) => ({
-      ...one,
-      lanes: Math.min(one.lanes, lanesThatFit),
-      besideMore: crowded && one.lane === lanesThatFit - 1,
-    }))
+    .map((one) => ({ ...one, lanes: Math.min(one.lanes, lanesThatFit) }))
 }
 
 function crowdedOf<Item>(members: Placed<Item>[], lanesThatFit: number): Crowded<Item>[] {
-  const [first, ...others] = hiddenOf(members, lanesThatFit)
-  if (!first) return []
+  const hidden = members.filter(({ lane }) => lane >= lanesThatFit)
+  if (hidden.length === 0) return []
 
   return [
     {
-      start: first.start,
+      start: Math.max(...members.map(({ start, length }) => start + length)),
       lane: lanesThatFit - 1,
       lanes: lanesThatFit,
-      more: others.length + 1,
+      more: hidden.length,
       moment: members.map(({ item }) => item),
     },
   ]
-}
-
-function hiddenOf<Item>(members: Placed<Item>[], lanesThatFit: number): Placed<Item>[] {
-  return members.filter(({ lane }) => lane >= lanesThatFit)
 }
 
 /** How many lanes of a readable width a column of this width holds, at least one. Before its layout, it holds them all. */
