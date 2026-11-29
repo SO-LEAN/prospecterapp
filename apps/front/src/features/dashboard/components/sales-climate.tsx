@@ -83,7 +83,7 @@ function NextSlowSpell({ spell }: { spell: SlowSpell }) {
   )
 }
 
-/** Each part closed by a full stop, unless it ends with an abbreviation's: « ven. 18 déc. Reprise… » */
+/** Ends each part with a full stop, unless the part already ends with one, as « ven. 18 déc. » does. */
 const asSentences = (parts: string[]) =>
   parts.map((part) => (part.endsWith('.') ? part : `${part}.`)).join(' ')
 
