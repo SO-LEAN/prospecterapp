@@ -110,6 +110,7 @@ function theColumnsOfTheWeekAre(width: number) {
 function theObservedColumns() {
   let width = 0
   const resizes: (() => void)[] = []
+  let observed = 0
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
     return this.hasAttribute('data-hours') ? width : 0
   })
@@ -119,9 +120,12 @@ function theObservedColumns() {
       constructor(private readonly resized: () => void) {}
       observe() {
         resizes.push(this.resized)
+        observed += 1
       }
       unobserve() {}
-      disconnect() {}
+      disconnect() {
+        observed -= 1
+      }
     },
   )
   return {
@@ -129,6 +133,7 @@ function theObservedColumns() {
       width = newWidth
       for (const resized of resizes) resized()
     },
+    stillObserved: () => observed,
   }
 }
 
@@ -193,6 +198,7 @@ afterEach(() => {
   filtered.mockReset()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  document.documentElement.style.fontSize = ''
 })
 
 describe('CalendarPage', () => {
@@ -835,6 +841,28 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
     expect(sunday).toHaveClass('bg-day-weekend', WORKING_DAY_COLUMN)
     expect(sunday).not.toHaveClass(NARROW_WEEKEND_COLUMN)
+  })
+
+  it('keeps a lane readable in the member’s own font size', async () => {
+    document.documentElement.style.fontSize = '20px'
+    theColumnsOfTheWeekAre(200)
+    await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 15, 13, 58), {}, 'Ada QA'),
+      anExchange(new Date(2026, 10, 15, 14, 0), {}, 'Grace Hopper'),
+    ])
+
+    const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
+    expect(within(sunday).queryByRole('button', { name: /Grace Hopper/ })).not.toBeInTheDocument()
+  })
+
+  it('stops observing the columns once the calendar is gone', async () => {
+    const columns = theObservedColumns()
+    await showTheCalendar('week', TODAY)
+    expect(columns.stillObserved()).toBe(7)
+
+    cleanup()
+
+    expect(columns.stillObserved()).toBe(0)
   })
 
   it('fits the lanes again once a column is laid out', async () => {
