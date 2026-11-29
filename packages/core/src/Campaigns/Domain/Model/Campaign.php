@@ -20,6 +20,7 @@ use Prospecter\Core\Campaigns\Domain\Event\RecipientDismissed;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientExchangeForgotten;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientProcessed;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientRemoved;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientReopened;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotFrozen;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
@@ -306,7 +307,7 @@ final class Campaign implements ReleasesEvents
     public function removeRecipient(ContactId $contact, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(CampaignIntent::RemoveRecipient);
-        $this->changeRecipients($this->recipients->without($contact), new CampaignRecipientsChanged($this->accountId, $by, $this->id, $at));
+        $this->changeRecipients($this->recipients->without($contact), new RecipientRemoved($this->accountId, $by, $this->id, $contact, $at));
     }
 
     /**

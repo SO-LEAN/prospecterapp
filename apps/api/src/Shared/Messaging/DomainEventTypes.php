@@ -58,6 +58,7 @@ final readonly class DomainEventTypes extends EventTypes
             'RecipientExchangeForgotten.v1' => Campaigns\RecipientExchangeForgotten::class,
             'RecipientForgotten.v1' => Campaigns\RecipientForgotten::class,
             'RecipientProcessed.v1' => Campaigns\RecipientProcessed::class,
+            'RecipientRemoved.v1' => Campaigns\RecipientRemoved::class,
             'RecipientReopened.v1' => Campaigns\RecipientReopened::class,
             'OrganizationTaggingStarted.v1' => Campaigns\OrganizationTaggingStarted::class,
             'OrganizationTagsChanged.v1' => Campaigns\OrganizationTagsChanged::class,
