@@ -30,11 +30,23 @@ const me: Account = {
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
+/** The organizations list offers every prospector to start prospecting. */
+const theOrganizationsList = {
+  '/api/organizations?q=': {
+    items: [],
+    _links: {
+      self: { href: '/api/organizations', method: 'GET' },
+      startProspecting: { href: '/api/organizations', method: 'POST' },
+    },
+  },
+}
+
 /**
  * A member who manages the personal data: my account offers the campaigns, their list offers to prepare one, the
  * contacts list offers to collect one.
  */
 const aManagerOfThePersonalData = {
+  ...theOrganizationsList,
   '/api/me': { ...me, _links: { ...me._links, campaigns: { href: '/api/campaigns', method: 'GET' } } },
   '/api/campaigns': {
     items: [],
@@ -194,8 +206,25 @@ describe('« Nouveau »', () => {
     expect(screen.queryByRole('menuitem', { name: 'Nouveau contact' })).not.toBeInTheDocument()
   })
 
+  it('offers not to start prospecting when the organizations list does not offer it', async () => {
+    theApiAnswers({
+      ...aManagerOfThePersonalData,
+      '/api/organizations?q=': { items: [], _links: { self: { href: '/api/organizations', method: 'GET' } } },
+    })
+    await renderTheSpaAt('/')
+
+    await openTheNewMenu()
+
+    expect(await screen.findByRole('menuitem', { name: 'Nouveau contact' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Commencer à prospecter' })).not.toBeInTheDocument()
+  })
+
   it('opens the form to start prospecting, which sends one request, as from the organizations list', async () => {
-    const sent = theApiAnswers({ 'POST /api/organizations': acme, [`/api/organizations/${ACME}`]: acme })
+    const sent = theApiAnswers({
+      ...theOrganizationsList,
+      'POST /api/organizations': acme,
+      [`/api/organizations/${ACME}`]: acme,
+    })
     const router = await renderTheSpaAt('/calendar')
 
     await openTheNewMenu()

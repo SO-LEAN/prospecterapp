@@ -40,8 +40,15 @@ const anEmptyDashboard = {
   },
 }
 
-/** A member who may collect a contact: the contacts list offers it. */
+/** A member who may collect a contact: the contacts list offers it. The organizations list offers to start prospecting. */
 const aMemberWhoMayCollectAContact = {
+  '/api/organizations': {
+    items: [],
+    _links: {
+      self: { href: '/api/organizations', method: 'GET' },
+      startProspecting: { href: '/api/organizations', method: 'POST' },
+    },
+  },
   '/api/contacts': {
     items: [],
     _links: {
