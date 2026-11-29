@@ -49,7 +49,8 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
  * One exchange, the same in every timeline: its full moment on the left, its type tile, its title and its markers,
  * then who it is with and their organization. Then the start of its text and how many files are attached to it. Once
  * its contact is forgotten, it shows what is to redact. A click on the line opens its detail. Its actions, its
- * campaign and its markers stay outside the button that opens it.
+ * campaign and its markers stay outside the button that opens it. Its text keeps a legible width: when the line is too
+ * narrow for the text and the actions side by side, the actions go below, to the right.
  */
 export function ExchangeLine({
   exchange,
@@ -77,7 +78,7 @@ export function ExchangeLine({
   return (
     <div
       className={cn(
-        'relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
+        '@container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
         exchange.status === 'missed' && MISSED,
       )}
     >
@@ -89,7 +90,7 @@ export function ExchangeLine({
         {formatMoment(exchange.occurredAt)}
       </time>
       <TypeTile channel={exchange.channel} direction={exchange.direction} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 @md:basis-56">
         <p className="flex flex-wrap items-center gap-1.5">
           <LineTitle
             id={parts.title}
@@ -120,7 +121,11 @@ export function ExchangeLine({
         {exchange.toRedact && !exchange.textToRedact && <ToMakeConform />}
         {exchange.attachmentCount > 0 && <AttachmentCount count={exchange.attachmentCount} />}
       </div>
-      {actions && <div className="relative z-10 flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="relative z-10 flex basis-full flex-wrap items-center justify-end gap-2 @md:ml-auto @md:basis-auto">
+          {actions}
+        </div>
+      )}
     </div>
   )
 }
