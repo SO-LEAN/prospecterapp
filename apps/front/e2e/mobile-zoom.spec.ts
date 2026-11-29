@@ -18,6 +18,7 @@ const PINCH_STEPS = 10
 const PAGE_SCROLL_ONLY = 'pan-x pan-y'
 const NO_PAGE_ZOOM = /maximum-scale=1\b.*user-scalable=no/
 const A_NARROW_PHONE = { width: 390, height: 844 }
+const A_LONG_PERSON_NAME = { firstName: 'Marie-Christine', lastName: 'de La Rochefoucauld-Montbel' }
 const A_LONG_NAME = 'Compagnie Générale des Établissements Michelin et de leurs Filiales Européennes'
 
 /*
@@ -147,54 +148,72 @@ test('on a phone, the list of the organizations fits the width of the screen, wh
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
 })
 
+type ContactListed = { contactDetails: object; organizations: object[] }
+
 /**
- * The contacts listed work for an organization whose name is too long for a phone, and can be called, whatever the
- * local data say of them.
+ * Each contact listed has a name too long for a phone, whatever the local data say. The first one is read masked and
+ * works for no organization. Each of the others has a phone number, and works for organizations whose names are too
+ * long for a phone.
  */
-async function reachableContactsOfALongNamedOrganization(page: Page) {
+async function longNamedContacts(page: Page) {
   await page.route(
     (url) => url.pathname === '/api/contacts',
     async (route) => {
       const response = await route.fetch()
       const slice = await response.json()
+      const [first, ...others]: ContactListed[] = slice.items
       await route.fulfill({
         response,
         json: {
           ...slice,
-          items: slice.items.map((contact: { contactDetails: object; organizations: object[] }) => ({
-            ...contact,
-            masked: false,
-            contactDetails: { ...contact.contactDetails, phoneNumber: '+33 6 12 00 00 00' },
-            organizations: contact.organizations.map((organization) => ({
-              ...organization,
-              name: A_LONG_NAME,
+          items: [
+            { ...first, name: A_LONG_PERSON_NAME, masked: true, organizations: [] },
+            ...others.map((contact) => ({
+              ...contact,
+              name: A_LONG_PERSON_NAME,
+              masked: false,
+              contactDetails: { ...contact.contactDetails, phoneNumber: '+33 6 12 00 00 00' },
+              organizations: contact.organizations.map((organization) => ({
+                ...organization,
+                name: A_LONG_NAME,
+              })),
             })),
-          })),
+          ],
         },
       })
     },
   )
 }
 
-/** Whether the middle of one element's height falls within the other's: the two are on the same line. */
-async function onTheSameLine(one: Locator, other: Locator) {
-  const [box, otherBox] = [await one.boundingBox(), await other.boundingBox()]
-  if (!box || !otherBox) throw new Error(`${one} or ${other} is not on the screen`)
+/** Whether the middle of an element's height falls within the height of another, which it then stands beside. */
+async function beside(element: Locator, other: Locator) {
+  const [box, otherBox] = [await element.boundingBox(), await other.boundingBox()]
+  if (!box || !otherBox) throw new Error(`${element} or ${other} is not on the screen`)
   const middle = box.y + box.height / 2
   return otherBox.y <= middle && middle <= otherBox.y + otherBox.height
 }
 
-function widthBeyondItsFrame(table: Locator) {
-  return table.locator('..').evaluate((frame) => frame.scrollWidth - frame.clientWidth)
+function widthCutOff(element: Locator) {
+  return element.evaluate((cut) => cut.scrollWidth - cut.clientWidth)
 }
 
-test('on a phone, each contact fits the width of the screen, with its call button on its line', async ({
+function widthBeyondItsFrame(table: Locator) {
+  return widthCutOff(table.locator('..'))
+}
+
+async function theContactsOnAPhone(page: Page) {
+  await page.setViewportSize(A_NARROW_PHONE)
+  await longNamedContacts(page)
+  await openSignedIn(page, '/contacts')
+  return page.getByRole('main').getByRole('table')
+}
+
+const THE_LONG_NAME = { name: `${A_LONG_PERSON_NAME.firstName} ${A_LONG_PERSON_NAME.lastName}`, exact: true }
+
+test('on a phone, each contact fits the width of the screen, its whole name beside its call button', async ({
   page,
 }) => {
-  await page.setViewportSize(A_NARROW_PHONE)
-  await reachableContactsOfALongNamedOrganization(page)
-  await openSignedIn(page, '/contacts')
-  const contacts = page.getByRole('main').getByRole('table')
+  const contacts = await theContactsOnAPhone(page)
   const aContact = contacts.getByRole('row').filter({ hasText: A_LONG_NAME }).first()
 
   await expect(aContact).toBeVisible()
@@ -203,7 +222,33 @@ test('on a phone, each contact fits the width of the screen, with its call butto
   const callButton = aContact.getByRole('link', { name: /^Appeler/ })
   await expect(callButton).toBeInViewport()
   expect(
-    await onTheSameLine(aContact.getByRole('link').first(), callButton),
-    'the call button beside the name',
+    await beside(callButton, aContact.getByRole('cell').first()),
+    'the call button beside the contact',
   ).toBe(true)
+  expect(
+    await widthCutOff(aContact.getByRole('link', THE_LONG_NAME)),
+    'the whole name shown',
+  ).toBeLessThanOrEqual(0)
+})
+
+test('on a phone, a contact read masked shows « Données masquées » beside its whole name, and no empty line', async ({
+  page,
+}) => {
+  const contacts = await theContactsOnAPhone(page)
+  const aMaskedContact = contacts.getByRole('row').filter({ hasText: 'Données masquées' })
+  const masked = aMaskedContact.getByText('Données masquées')
+
+  await expect(masked).toBeInViewport()
+  expect(
+    await beside(masked, aMaskedContact.getByRole('cell').first()),
+    '« Données masquées » beside the contact',
+  ).toBe(true)
+  expect(
+    await widthCutOff(aMaskedContact.getByRole('link', THE_LONG_NAME)),
+    'the whole name shown',
+  ).toBeLessThanOrEqual(0)
+  await expect(
+    aMaskedContact.getByRole('cell', { includeHidden: true }).nth(1),
+    'no line for no organization',
+  ).toHaveCSS('display', 'none')
 })
