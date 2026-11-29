@@ -79,6 +79,7 @@ describe('EventCatalogue', () => {
     expect(markers.getByText('À rattacher')).toBeInTheDocument()
     expect(markers.getByText('À mettre en conformité')).toBeInTheDocument()
     expect(markers.getByText('En retard')).toBeInTheDocument()
+    expect(markers.getByText('dimanche, jour non ouvré')).toBeInTheDocument()
     expect(markers.getByRole('img', { name: /^Synchronisé avec Google/ })).toBeInTheDocument()
     const pending = markers.getByRole('img', { name: 'En attente de synchronisation avec Google.' })
     expect(pending.querySelector('.lucide-clock')).toBeInTheDocument()
