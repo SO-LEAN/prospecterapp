@@ -1,9 +1,11 @@
 import { type CSSProperties, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDay, formatFullDay } from '@/shared/lib/format'
+import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { cn } from '@/shared/lib/utils'
 import type { Slot } from '../../planning'
 import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
+import { contextOf, type DayContext } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -12,6 +14,7 @@ import { hoursOfDue, toDosByDay } from '../to-dos'
 import { useGestures } from '../use-gestures'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
+import { backgroundOf, HolidayName, SchoolHolidaysBand, useDescribeDay } from './day-context'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const MINUTES_IN_AN_HOUR = 60
@@ -22,6 +25,9 @@ const FIRST_HOUR_SHOWN = 8
  * Where something is in the grid is data, not a style. It goes to the grid's classes as custom properties, in hours
  * from midnight and in lanes.
  */
+/** A weekend day's column is narrower than a working day's. Alone in the day view, it still takes the whole width. */
+const columnOf = ({ weekend }: DayContext) => (weekend ? 'flex-[0.6]' : 'flex-1')
+
 const placed = (properties: Record<`--${string}`, number>) => properties as CSSProperties
 
 type Props = {
@@ -33,6 +39,8 @@ type Props = {
   /** Where a to-do is dropped to change its day. */
   dropOn: ReturnType<typeof toDoDrop>
   now: Date
+  /** The public holidays of the account's region. */
+  holidays: HolidayCalendar
   onOpenDay?: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
@@ -54,13 +62,15 @@ export function TimeGridView({
   late,
   dropOn,
   now,
+  holidays,
   onOpenDay,
   onOpen,
   onMove,
   onChooseSlot,
 }: Props) {
   const { t } = useTranslation()
-  const days = daysOf(period)
+  const describe = useDescribeDay()
+  const days = daysOf(period).map((day) => ({ day, context: contextOf(day, holidays) }))
   const gestures = useGestures({ items, onMove, onChooseSlot })
   const exchangesOf = byDay(gestures.shown)
   const toDosOf = toDosByDay(toDos)
@@ -75,13 +85,20 @@ export function TimeGridView({
     <div className="overflow-hidden rounded-xl border bg-card [--hour:3rem]">
       <div className="flex border-b bg-muted/40">
         <div className="w-12 shrink-0" aria-hidden />
-        {days.map((day) => (
-          <div key={dayOf(day)} className="min-w-0 flex-1 border-l px-1 py-1.5 text-center">
+        {days.map(({ day, context }) => (
+          <div
+            key={dayOf(day)}
+            className={cn(
+              'flex min-w-0 flex-col items-center border-l px-1 py-1.5',
+              columnOf(context),
+              backgroundOf(context),
+            )}
+          >
             <button
               type="button"
               disabled={!onOpenDay}
               onClick={() => onOpenDay?.(day)}
-              aria-label={formatFullDay(day)}
+              aria-label={describe(day, context)}
               className={cn(
                 'rounded-md px-1.5 font-medium text-muted-foreground text-xs enabled:hover:bg-accent',
                 isSameDay(day, now) && 'text-primary',
@@ -89,6 +106,8 @@ export function TimeGridView({
             >
               {formatDay(day, now)}
             </button>
+            {context.holiday && <HolidayName holiday={context.holiday} />}
+            <SchoolHolidaysBand context={context} className="-mx-1 -mb-1.5" />
           </div>
         ))}
       </div>
@@ -96,12 +115,12 @@ export function TimeGridView({
         <div className="w-12 shrink-0 py-1 pr-1 text-right text-[11px] text-muted-foreground">
           {t('calendar.allDay')}
         </div>
-        {days.map((day) => (
+        {days.map(({ day, context }) => (
           <ul
             key={dayOf(day)}
             aria-label={t('calendar.allDayOf', { day: formatFullDay(day) })}
             {...dropOn(dayOf(day))}
-            className="min-h-7 min-w-0 flex-1 space-y-0.5 border-l p-0.5"
+            className={cn('min-h-7 min-w-0 space-y-0.5 border-l p-0.5', columnOf(context))}
           >
             {(toDosOf.get(dayOf(day)) ?? [])
               .filter((toDo) => !toDo.dueAt)
@@ -125,16 +144,18 @@ export function TimeGridView({
               </li>
             ))}
           </ol>
-          {days.map((day) => (
+          {days.map(({ day, context }) => (
             <ol
               key={dayOf(day)}
-              aria-label={formatFullDay(day)}
+              aria-label={describe(day, context)}
               {...{ [DAY_ATTRIBUTE]: dayOf(day) }}
               data-hours=""
               {...gestures.slotHandlers(day)}
               {...dropOn(dayOf(day))}
               className={cn(
-                'relative min-w-0 flex-1 border-l bg-[repeating-linear-gradient(to_bottom,transparent_0_calc(var(--hour)-1px),var(--color-border)_calc(var(--hour)-1px)_var(--hour))]',
+                'relative min-w-0 border-l bg-[repeating-linear-gradient(to_bottom,transparent_0_calc(var(--hour)-1px),var(--color-border)_calc(var(--hour)-1px)_var(--hour))]',
+                columnOf(context),
+                backgroundOf(context),
                 onChooseSlot && 'cursor-cell',
               )}
             >

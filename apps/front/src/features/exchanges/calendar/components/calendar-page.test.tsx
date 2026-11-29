@@ -93,6 +93,9 @@ const filtered = vi.fn()
 /** Five working days, then a Saturday and a Sunday narrower than them. */
 const NARROW_WEEKEND_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
 
+/** A Saturday or a Sunday of the week, narrower than a working day. */
+const NARROW_WEEKEND_COLUMN = 'flex-[0.6]'
+
 const CALENDAR_LINKS = { self: { href: '/api/me/calendar', method: 'GET' } }
 
 async function showTheCalendar(
@@ -682,5 +685,38 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(saintStephen).toHaveClass('bg-day-holiday-soft')
     expect(saintStephen).not.toHaveClass('bg-day-weekend')
     expect(within(saintStephen).getByText('Saint-Étienne · Alsace-Moselle')).toBeInTheDocument()
+  })
+
+  it('marks a public holiday of the week in its column, its name in its header', async () => {
+    await showTheCalendar('week', TODAY)
+
+    const name = 'mercredi 11 novembre 2026, férié, Armistice 1918'
+    expect(screen.getByRole('list', { name })).toHaveClass('bg-day-holiday-soft')
+    expect(screen.getByRole('button', { name }).parentElement).toHaveTextContent('Armistice 1918')
+  })
+
+  it('narrows and greys the weekend columns of the week, an exchange planned there still shown', async () => {
+    await showTheCalendar('week', TODAY, [anExchange(new Date(2026, 10, 14, 10, 0))])
+
+    const saturday = screen.getByRole('list', { name: 'samedi 14 novembre 2026, week-end' })
+    expect(saturday).toHaveClass('bg-day-weekend', NARROW_WEEKEND_COLUMN)
+    expect(screen.getByRole('list', { name: 'Toute la journée du samedi 14 novembre 2026' })).toHaveClass(
+      NARROW_WEEKEND_COLUMN,
+    )
+    expect(screen.getByRole('list', { name: 'vendredi 13 novembre 2026' })).not.toHaveClass(
+      NARROW_WEEKEND_COLUMN,
+    )
+    expect(within(saturday).getByRole('button', { name: /10h00, Visio avec Ada Lovelace/ })).toBeVisible()
+  })
+
+  it('runs the sand band of the school holidays at the foot of each day’s header in the week', async () => {
+    await showTheCalendar('week', parseDay('2026-12-16'))
+
+    const theBandOf = (name: string) =>
+      screen.getByRole('button', { name }).parentElement?.querySelector('[data-slot="school-holidays"]')
+    expect(theBandOf('vendredi 18 décembre 2026')).not.toBeInTheDocument()
+    expect(theBandOf('samedi 19 décembre 2026, week-end, vacances de Noël')).toHaveClass(
+      'bg-day-vacation-soft',
+    )
   })
 })

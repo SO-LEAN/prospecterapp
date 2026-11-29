@@ -140,7 +140,7 @@ describe('the to-dos of my calendar', () => {
     const band = screen.getByRole('list', { name: 'Toute la journée du samedi 14 novembre 2026' })
     expect(within(band).getByText('Envoyer mon CV')).toBeInTheDocument()
     expect(within(band).queryByText('Appeler la RH')).not.toBeInTheDocument()
-    const hours = screen.getByRole('list', { name: 'samedi 14 novembre 2026' })
+    const hours = screen.getByRole('list', { name: 'samedi 14 novembre 2026, week-end' })
     expect(within(hours).getByText('Appeler la RH')).toBeInTheDocument()
     expect(within(hours).getByText('10h00')).toBeInTheDocument()
   })

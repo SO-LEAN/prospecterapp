@@ -189,6 +189,7 @@ export function CalendarPage({
             late={late}
             dropOn={dropOn}
             now={now}
+            holidays={holidays}
             onOpenDay={view === 'week' ? openDay : undefined}
             onChooseSlot={data._links.searchContacts ? setSlot : undefined}
             {...gestures}
