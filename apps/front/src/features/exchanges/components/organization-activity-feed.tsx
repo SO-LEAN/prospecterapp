@@ -24,7 +24,7 @@ import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import { ExchangeForm, type Interlocutors } from './exchange-form'
 import { ExchangeLine } from './exchange-line'
-import { NoteThenFollowUp } from './follow-up'
+import { NoteThenFollowUp, type ToDoFor } from './follow-up'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
 import { NoteExchangeDialog, PlanExchangeDialog, ProposedExchangeDialog } from './timeline-card'
@@ -38,6 +38,8 @@ type Props = {
   holidayCalendar: HolidayCalendar
   /** The organization's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
+  /** The form of a to-do for whoever an exchange was just noted with, which « Et ensuite ? » offers. */
+  toDoFor?: ToDoFor
   className?: string
 }
 
@@ -100,6 +102,7 @@ export function OrganizationActivityFeed({
   meetingPlace,
   holidayCalendar,
   toDos,
+  toDoFor,
   className,
 }: Props) {
   const { t } = useTranslation()
@@ -143,6 +146,7 @@ export function OrganizationActivityFeed({
               organizationId={organizationId}
               interlocutors={interlocutors}
               mayPlan={Boolean(first._links.planExchange)}
+              toDoFor={toDoFor}
             />
           )}
         </CardAction>
@@ -250,18 +254,22 @@ function PlanTheExchange({
   )
 }
 
-/** Logs an exchange with the organization or one of its contacts, then possibly plans what follows. */
-function NoteAnExchange({ organizationId, interlocutors, mayPlan }: GestureProps & { mayPlan: boolean }) {
+type NoteProps = GestureProps & { mayPlan: boolean; toDoFor?: ToDoFor }
+
+/** Logs an exchange with the organization or one of its contacts, then asks what comes next. */
+function NoteAnExchange({ organizationId, interlocutors, mayPlan, toDoFor }: NoteProps) {
   const note = useNoteOrganizationExchange()
   const plan = usePlanOrganizationExchange()
   const attach = useAttachFiles()
 
   return (
     <NoteExchangeDialog name={interlocutors.organization}>
-      {(close, planTheFollowUp) => (
+      {(close, planTheFollowUp, addAToDo) => (
         <NoteThenFollowUp
           name={interlocutors.organization}
           onPlanning={planTheFollowUp}
+          onAddingAToDo={addAToDo}
+          toDoFor={toDoFor}
           interlocutors={interlocutors}
           close={close}
           note={async (exchange, personId, files) => {

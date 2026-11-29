@@ -14,7 +14,7 @@ import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import { ExchangeForm } from './exchange-form'
 import { ExchangeLine } from './exchange-line'
-import { NoteThenFollowUp } from './follow-up'
+import { NoteThenFollowUp, type ToDoForm } from './follow-up'
 import { PlanForm } from './plan-form'
 import { NoteExchangeDialog, PlanExchangeDialog, ProposedExchangeDialog, TimelineCard } from './timeline-card'
 
@@ -23,6 +23,8 @@ type Props = {
   contactName: string
   /** The contact gives the link to catch up the e-mails exchanged with them. */
   mayCatchUpGmail?: boolean
+  /** The form of a to-do for the contact, which « Et ensuite ? » offers once an exchange is noted. */
+  toDo?: ToDoForm
   className?: string
 }
 
@@ -63,7 +65,13 @@ export function NoteTheExchangeWithTheContact({ contactId, contactName, open, on
 }
 
 /** The contact's timeline: the upcoming exchanges, the soonest first, then the past ones, the most recent first. Scrolling loads more. */
-export function ExchangesSection({ contactId, contactName, mayCatchUpGmail = false, className }: Props) {
+export function ExchangesSection({
+  contactId,
+  contactName,
+  mayCatchUpGmail = false,
+  toDo,
+  className,
+}: Props) {
   const timeline = useInfiniteQuery(timelineQuery(contactId))
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))
   const organizations = useQuery(organizationsOfContactQuery(contactId))
@@ -114,10 +122,12 @@ export function ExchangesSection({ contactId, contactName, mayCatchUpGmail = fal
       noteExchange={
         mayNote && (
           <NoteExchangeDialog name={contactName}>
-            {(close, planTheFollowUp) => (
+            {(close, planTheFollowUp, addAToDo) => (
               <NoteThenFollowUp
                 name={contactName}
                 onPlanning={planTheFollowUp}
+                onAddingAToDo={addAToDo}
+                toDoFor={() => toDo}
                 close={close}
                 note={async (body, _itself, files) => {
                   const { noted } = await note.mutateAsync({ contactId, body })

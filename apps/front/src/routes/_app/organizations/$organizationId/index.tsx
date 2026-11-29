@@ -25,6 +25,7 @@ import {
   organizationQuery,
 } from '@/features/organizations/queries'
 import { OrganizationTags } from '@/features/tags/components/holder-tags'
+import { useToDoAfterAnExchangeWithTheOrganization } from '@/features/to-dos/components/to-do-after-an-exchange'
 import { OrganizationToDosSection } from '@/features/to-dos/components/to-dos-section'
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { organizationToDosQuery } from '@/features/to-dos/queries'
@@ -132,6 +133,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
     })),
   }
   const recipients = { organization: name, contacts: contactsToNoteAToDoFor(contacts.data?.items ?? []) }
+  const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
 
   return (
     <>
@@ -140,6 +142,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
         meetingPlace={placeOf(organization.address)}
         interlocutors={interlocutors}
         holidayCalendar={holidayCalendar}
+        toDoFor={organization._links.toDos && toDoFor}
         toDos={
           organization._links.toDos && (
             <OrganizationToDosSection

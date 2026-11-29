@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
 import type { Exchange, ExchangeDetail, OrganizationTimeline } from '@/features/exchanges/queries'
-import type { Organization } from '@/features/organizations/queries'
+import type { Organization, OrganizationContact } from '@/features/organizations/queries'
 import type { ToDo } from '@/features/to-dos/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { chooseInTheSentence } from '@/test/sentence'
 
 /** An organization's card, on the SPA's routes: its activity told in one feed, at the heart of the card. */
 
@@ -307,5 +308,112 @@ describe('a to-do ticked off in an organization’s activity feed', () => {
     expect(await screen.findByText('Action faite')).toBeInTheDocument()
     await theAnswersRead()
     expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
+  })
+})
+
+const nicolasAmongTheContacts: OrganizationContact = {
+  id: NICOLAS,
+  name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+  title: 'mr',
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  masked: false,
+  _links: {
+    contact: link(`/api/contacts/${NICOLAS}`),
+    noteToDo: link(`/api/contacts/${NICOLAS}/to-dos`, 'POST'),
+  },
+}
+
+/**
+ * Safran SA's only contact is Nicolas Bonnet, for whom a to-do can be noted. Its own to-dos offer to note one as
+ * given. The API takes the exchange and the to-do.
+ */
+function theApiTakesTheNoting({ forTheOrganizationToo = false } = {}) {
+  theApiAnswers(offersNoting)
+  const theCard = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const { pathname } = new URL(request.url)
+    if (pathname === `/api/organizations/${SAFRAN}/contacts`) {
+      return Response.json({ items: [nicolasAmongTheContacts] })
+    }
+    if (request.method === 'GET' && pathname === `/api/organizations/${SAFRAN}/to-dos`) {
+      const offered = forTheOrganizationToo ? { noteToDo: link(pathname, 'POST') } : {}
+      return Response.json({ toDos: [], _links: { self: link(pathname), ...offered } })
+    }
+    if (request.method === 'POST' && pathname === `/api/organizations/${SAFRAN}/to-dos`) {
+      return Response.json(theToDo, { status: 201 })
+    }
+    if (request.method === 'POST' && pathname === `/api/organizations/${SAFRAN}/exchanges`) {
+      const theTimelineStillOffersNoting = {
+        ...aSlice([], pathname),
+        _links: { self: link(pathname), ...offersNoting(pathname) },
+      }
+      return Response.json(theTimelineStillOffersNoting, {
+        status: 201,
+        headers: { Location: `/api/exchanges/${MISSED}` },
+      })
+    }
+    if (request.method === 'POST' && pathname === `/api/contacts/${NICOLAS}/to-dos`) {
+      return Response.json(theToDo, { status: 201 })
+    }
+    return theCard ? theCard(input) : Response.error()
+  })
+}
+
+/** What the API received to note a to-do. */
+async function toDoSent() {
+  const noting = theApi.mock.calls
+    .map(([request]) => request as Request)
+    .find((request) => request.method === 'POST' && request.url.endsWith('/to-dos'))
+  return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
+}
+
+describe('noting an exchange on an organization’s card', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('notes it with the only contact, then adds a to-do for them', async () => {
+    theApiTakesTheNoting()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    const noting = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(await within(noting).findByRole('button', { name: /^Avec.+Nicolas Bonnet$/ })).toBeInTheDocument()
+    await userEvent.click(within(noting).getByRole('button', { name: /^Enregistrer/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
+    const adding = await screen.findByRole('dialog', { name: 'Ajouter une action' })
+    await userEvent.type(within(adding).getByLabelText('Ce qu’il y a à faire'), 'Envoyer le CV{Enter}')
+
+    await expect.poll(toDoSent).toMatchObject({
+      path: `/api/contacts/${NICOLAS}/to-dos`,
+      body: { text: 'Envoyer le CV' },
+    })
+  })
+
+  it('adds a to-do for the organization itself when the exchange was with it', async () => {
+    theApiTakesTheNoting({ forTheOrganizationToo: true })
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await chooseInTheSentence(userEvent, 'Avec', 'Safran SA')
+    await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
+    const adding = await screen.findByRole('dialog', { name: 'Ajouter une action' })
+    await userEvent.type(within(adding).getByLabelText('Ce qu’il y a à faire'), 'Envoyer le CV{Enter}')
+
+    await expect.poll(toDoSent).toMatchObject({ path: `/api/organizations/${SAFRAN}/to-dos` })
+  })
+
+  it('offers no to-do for the organization itself while its to-dos offer none', async () => {
+    theApiTakesTheNoting()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await chooseInTheSentence(userEvent, 'Avec', 'Safran SA')
+    await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByRole('button', { name: 'Ajouter une action' })).not.toBeInTheDocument()
   })
 })
