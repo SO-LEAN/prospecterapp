@@ -345,7 +345,7 @@ describe('the exchange’s panel', () => {
   })
 
   it('opens an exchange of my day on « Aujourd’hui », its address naming it', async () => {
-    theApiAnswers({ '/api/me/day': { today: [], next: [theVideoCallOfMyDay], _links: {} } })
+    theApiAnswers({ '/api/me/day': { today: [], next: [theVideoCallOfMyDay], upcoming: 1, _links: {} } })
     const router = await renderTheSpaAt('/')
 
     await userEvent.click(await screen.findByRole('button', { name: /Ada Lovelace/ }))
@@ -358,7 +358,7 @@ describe('the exchange’s panel', () => {
   it('opens an exchange to process on its report from its « Fait », its address saying so', async () => {
     theApiAnswers({
       '/api/me/exchanges-to-process': { ...nothingYet, items: [theVideoCallOfMyDay] },
-      '/api/me/day': { today: [], next: [], _links: {} },
+      '/api/me/day': { today: [], next: [], upcoming: 0, _links: {} },
     })
     const router = await renderTheSpaAt('/')
 

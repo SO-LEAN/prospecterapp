@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hoursShownOf, isInProgress, upcomingOf } from './moments'
+import { hoursShownOf, isInProgress, soonestToComeOf } from './moments'
 import type { DayExchange } from './queries'
 
 const at = (moment: string) => new Date(moment)
@@ -37,46 +37,28 @@ describe('the moments of my day', () => {
     ).toEqual({ first: 7, last: 21 })
   })
 
-  it('counts the exchanges to come, today’s that have not started yet and the next ones, and names the soonest', () => {
+  it('finds the soonest exchange to come among today’s that have not started yet, then the next ones', () => {
     const at11 = planned('2026-11-13T11:00:00')
-    const tomorrow = planned('2026-11-14T09:00:00')
 
     expect(
-      upcomingOf(
-        { today: [planned('2026-11-13T09:00:00'), planned('2026-11-13T10:00:00'), at11], next: [tomorrow] },
+      soonestToComeOf(
+        {
+          today: [planned('2026-11-13T09:00:00'), planned('2026-11-13T10:00:00'), at11],
+          next: [planned('2026-11-14T09:00:00')],
+        },
         at('2026-11-13T10:00:00'),
       ),
-    ).toEqual({ count: 2, soonest: at11, more: false })
+    ).toBe(at11)
   })
 
   it('leaves a cancelled exchange out of those to come', () => {
     const tomorrow = planned('2026-11-14T09:00:00')
 
     expect(
-      upcomingOf(
+      soonestToComeOf(
         { today: [planned('2026-11-13T11:00:00', 'cancelled')], next: [tomorrow] },
         at('2026-11-13T10:00:00'),
       ),
-    ).toEqual({ count: 1, soonest: tomorrow, more: false })
-  })
-
-  it('says more may come once my day holds as many next exchanges as it serves', () => {
-    const fiveNext = [14, 15, 16, 17, 18].map((day) => planned(`2026-11-${day}T09:00:00`))
-
-    expect(upcomingOf({ today: [], next: fiveNext }, at('2026-11-13T10:00:00'))).toEqual({
-      count: 5,
-      soonest: fiveNext[0],
-      more: true,
-    })
-  })
-
-  it('says nothing more comes while my day holds fewer next exchanges than it serves', () => {
-    const fourNext = [14, 15, 16, 17].map((day) => planned(`2026-11-${day}T09:00:00`))
-
-    expect(upcomingOf({ today: [], next: fourNext }, at('2026-11-13T10:00:00'))).toEqual({
-      count: 4,
-      soonest: fourNext[0],
-      more: false,
-    })
+    ).toBe(tomorrow)
   })
 })

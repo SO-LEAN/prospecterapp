@@ -16,10 +16,10 @@ const planned = (occurredAt: Date) =>
     exchange: { id: occurredAt.toISOString(), occurredAt: occurredAt.toISOString(), status: 'planned' },
   }) as DayExchange
 
-const aDayOf = (today: DayExchange[], next: DayExchange[]): MyDay => ({
+const aDayOf = (today: DayExchange[], next: DayExchange[], upcoming: number): MyDay => ({
   today,
   next,
-  upcoming: 0,
+  upcoming,
   _links: { self: { href: '/api/me/day', method: 'GET' } },
 })
 
@@ -40,11 +40,12 @@ beforeEach(() => {
 })
 
 describe('the figure of the appointments to come', () => {
-  it('counts the exchanges my day holds to come, names the soonest’s day, and leads to the agenda', async () => {
+  it('shows the count my day gives, names the soonest’s day, and leads to the agenda', async () => {
     await showTheFigureOf(
       aDayOf(
         [planned(new Date(2026, 10, 13, 9, 0))],
         [planned(new Date(2026, 10, 20, 16, 15)), planned(new Date(2026, 10, 29, 19, 45))],
+        2,
       ),
     )
 
@@ -55,17 +56,17 @@ describe('the figure of the appointments to come', () => {
     expect(figure).toHaveTextContent('prochain ven. 20 nov.')
   })
 
-  it('says more may come once my day holds as many next exchanges as it serves', async () => {
+  it('shows every exchange my day counts to come, beyond the next ones it lists', async () => {
     const fiveNext = [16, 17, 18, 19, 20].map((day) => planned(new Date(2026, 10, day, 9, 0)))
-    await showTheFigureOf(aDayOf([], fiveNext))
+    await showTheFigureOf(aDayOf([], fiveNext, 12))
 
     expect(
-      screen.getByRole('link', { name: `5+ Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
+      screen.getByRole('link', { name: `12 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
     ).toBeInTheDocument()
   })
 
   it('says nothing is planned when my day holds nothing to come', async () => {
-    await showTheFigureOf(aDayOf([planned(new Date(2026, 10, 13, 9, 0))], []))
+    await showTheFigureOf(aDayOf([planned(new Date(2026, 10, 13, 9, 0))], [], 0))
 
     expect(
       screen.getByRole('link', { name: `0 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),

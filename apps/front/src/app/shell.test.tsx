@@ -54,7 +54,12 @@ const nothingToProcess = {
   _links: { self: { href: '/api/me/exchanges-to-process', method: 'GET' } },
 }
 
-const anEmptyDay = { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } }
+const anEmptyDay = {
+  today: [],
+  next: [],
+  upcoming: 0,
+  _links: { self: { href: '/api/me/day', method: 'GET' } },
+}
 
 let answers: Record<string, unknown> = {}
 

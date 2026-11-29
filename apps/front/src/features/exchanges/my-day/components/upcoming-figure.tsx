@@ -5,24 +5,23 @@ import { formatDay } from '@/shared/lib/format'
 import { StatCard } from '@/shared/ui/stat-card'
 import { startOfDay } from '../../calendar/dates'
 import { useNow } from '../../use-now'
-import { upcomingOf } from '../moments'
+import { soonestToComeOf } from '../moments'
 import { myDayQuery } from '../queries'
 
 /**
- * The appointments-to-come figure, beside the figures the API counts: the only one read from my day rather than
- * counted by the API. It names the soonest one's day, and leads to the agenda.
+ * The appointments-to-come figure, beside the figures the API counts: the only one read from my day, which counts
+ * them. It names the soonest one's day, and leads to the agenda.
  */
 export function UpcomingFigure() {
   const { t } = useTranslation()
   const now = useNow()
   const { data: myDay } = useSuspenseQuery(myDayQuery(startOfDay(now)))
-  const { count, soonest, more } = upcomingOf(myDay, now)
+  const soonest = soonestToComeOf(myDay, now)
 
   return (
     <StatCard
       label={t('myDay.figure.label')}
-      value={count}
-      more={more}
+      value={myDay.upcoming}
       detail={
         soonest
           ? t('myDay.figure.soonest', { day: formatDay(new Date(soonest.exchange.occurredAt), now) })

@@ -14,18 +14,16 @@ describe('a figure’s card', () => {
     expect(screen.getByText('49 placées sur la carte')).toBeInTheDocument()
   })
 
-  it('says more may follow a figure that counts only the first ones, in its link’s name too', async () => {
+  it('names its link after its figure, its label and where it leads', async () => {
     await renderInARouter(
       <StatCard
         label="Rendez-vous à venir"
-        value={5}
-        more
+        value={12}
         detail="prochain ven. 20 nov."
         destination={{ link: { to: '/calendar' }, name: 'l’agenda' }}
       />,
     )
 
-    expect(screen.getByText('5+')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '5+ Rendez-vous à venir : voir l’agenda' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '12 Rendez-vous à venir : voir l’agenda' })).toBeInTheDocument()
   })
 })

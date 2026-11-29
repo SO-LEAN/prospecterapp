@@ -11,8 +11,6 @@ export type Destination = { link: LinkOptions; name: string }
 type Props = {
   label: string
   value: number
-  /** The figure counts only the first ones: more may follow. */
-  more?: boolean
   /** The line beside the figure that details it. */
   detail: string
   destination?: Destination
@@ -23,9 +21,9 @@ type Props = {
  * is a link to what it counts, and looks like one: a hover, a focus ring and a chevron. A figure without one shows none
  * of them.
  */
-export function StatCard({ label, value, more = false, detail, destination }: Props) {
+export function StatCard({ label, value, detail, destination }: Props) {
   const { t } = useTranslation()
-  const figure = more ? t('dashboard.stats.more', { figure: formatNumber(value) }) : formatNumber(value)
+  const figure = formatNumber(value)
 
   if (!destination) {
     return (

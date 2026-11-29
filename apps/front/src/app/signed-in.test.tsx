@@ -50,7 +50,7 @@ type Answer = () => Response
 
 const anEmptyDay = () =>
   Promise.resolve(
-    json({ today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } }, 200),
+    json({ today: [], next: [], upcoming: 0, _links: { self: { href: '/api/me/day', method: 'GET' } } }, 200),
   )
 const aDayNeverRead = () => new Promise<Response>(() => {})
 let myDay: () => Promise<Response> = anEmptyDay

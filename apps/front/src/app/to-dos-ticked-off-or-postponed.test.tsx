@@ -111,7 +111,7 @@ function theApiKeeps(toDo: ReturnType<typeof theToDo>) {
       '/api/me': me,
       '/api/dashboard': anEmptyDashboard,
       '/api/organizations': { items: [], _links: self(pathname) },
-      '/api/me/day': { today: [], next: [], _links: self(pathname) },
+      '/api/me/day': { today: [], next: [], upcoming: 0, _links: self(pathname) },
       '/api/me/exchanges-to-process': {
         items: [],
         toDos: toProcess,
