@@ -127,7 +127,7 @@ function Organizations() {
         ) : (
           <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
             <TabsContent value="map">
-              <OrganizationsMap organizations={items} />
+              <OrganizationsMap organizations={items} searched={search.q !== ''} />
             </TabsContent>
             <TabsContent value="list">
               <OrganizationsTable

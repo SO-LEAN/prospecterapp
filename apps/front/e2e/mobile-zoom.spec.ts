@@ -4,6 +4,9 @@ import { signInOncePerFile } from './sign-in'
 
 const openSignedIn = signInOncePerFile()
 
+/** The map places only what a search finds: the demonstration's Babbage & Co, in Colmar. */
+const THE_ORGANIZATIONS_MAP = '/organizations?view=map&q=Babbage'
+
 /*
  * Headless Chromium hands the synthesized touches to the page but never scrolls or zooms the page itself: the
  * journeys check what the browsers obey, the viewport and the touch-action of the page, and the gesture events of
@@ -80,7 +83,7 @@ function widthBeyondTheScreen(page: Page) {
 }
 
 async function theOrganizationsMap(page: Page) {
-  await openSignedIn(page, '/organizations?view=map')
+  await openSignedIn(page, THE_ORGANIZATIONS_MAP)
   await expect(page.locator('.maplibregl-marker').first()).toBeVisible()
   await page.waitForLoadState('networkidle')
 }

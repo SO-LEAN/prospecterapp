@@ -469,6 +469,8 @@ export const fr = {
       unlocated_one: '{{count}} organisation non géolocalisée',
       unlocated_other: '{{count}} organisations non géolocalisées',
       noAddress: 'Sans adresse',
+      searchToPlace: 'Cherchez une organisation pour la placer sur la carte.',
+      noneLocated: 'Aucune des organisations trouvées n’est placée sur la carte.',
     },
     table: {
       organization: 'Organisation',

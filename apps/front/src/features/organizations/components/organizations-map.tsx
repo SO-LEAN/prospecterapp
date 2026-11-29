@@ -8,26 +8,46 @@ import { ADDRESS_SECTION } from '../sections'
 import { OrganizationAvatar } from './organization-avatar'
 import { OrganizationPreview } from './organization-preview'
 
-type Props = { organizations: OrganizationSummary[] }
+type Props = {
+  organizations: OrganizationSummary[]
+  /** Whether the organizations are what a search found, or only the list's first ones. */
+  searched: boolean
+}
 
 /**
- * The organizations the search found: the located ones on the map, the others beside it. A marker opens the
- * organization's quick look. An unlocated organization leads to its address section, to complete its address.
+ * The organizations the search found: the located ones on the map, the others beside it. Without a search, the map
+ * places none and invites the member to search. A marker opens the organization's quick look. An unlocated
+ * organization leads to its address section, to complete its address.
  */
-export function OrganizationsMap({ organizations }: Props) {
+export function OrganizationsMap({ organizations, searched }: Props) {
+  const { t } = useTranslation()
   const unlocated = organizations.filter((organization) => !organization.location)
+  const markers = searched ? organizations.flatMap(markerOf) : []
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
-      <GeoMap
-        className="h-[60vh] min-h-96 lg:min-w-0 lg:flex-1"
-        markers={organizations.flatMap(markerOf)}
-        renderPopup={(marker) => (
-          <OrganizationPreview id={marker.id} name={marker.label} logoUrl={marker.imageUrl} />
-        )}
-      />
+      <div className="relative h-[60vh] min-h-96 lg:min-w-0 lg:flex-1">
+        <GeoMap
+          className="h-full"
+          markers={markers}
+          renderPopup={(marker) => (
+            <OrganizationPreview id={marker.id} name={marker.label} logoUrl={marker.imageUrl} />
+          )}
+        />
+        {!searched && <MapNotice>{t('organizations.map.searchToPlace')}</MapNotice>}
+        {searched && markers.length === 0 && <MapNotice>{t('organizations.map.noneLocated')}</MapNotice>}
+      </div>
       {unlocated.length > 0 && <UnlocatedOrganizations organizations={unlocated} />}
     </div>
+  )
+}
+
+/** A line laid over the map, which says why it places no marker. */
+function MapNotice({ children }: { children: string }) {
+  return (
+    <p className="-translate-x-1/2 pointer-events-none absolute top-4 left-1/2 z-10 w-max max-w-[calc(100%-2rem)] rounded-card border bg-card px-4 py-2 text-center text-sm shadow-card">
+      {children}
+    </p>
   )
 }
 
@@ -35,7 +55,7 @@ function markerOf({ id, name, logo, location }: OrganizationSummary): MapMarker[
   return location ? [{ id, label: name, imageUrl: logo?.smallUrl, ...location }] : []
 }
 
-function UnlocatedOrganizations({ organizations }: Props) {
+function UnlocatedOrganizations({ organizations }: { organizations: OrganizationSummary[] }) {
   const { t } = useTranslation()
   const title = useId()
 

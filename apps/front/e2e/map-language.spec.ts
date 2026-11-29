@@ -4,12 +4,15 @@ import { signInOncePerFile } from './sign-in'
 
 const openSignedIn = signInOncePerFile()
 
+/** The map places only what a search finds: the demonstration's Babbage & Co, in Colmar. */
+const THE_ORGANIZATIONS_MAP = '/organizations?view=map&q=Babbage'
+
 function mapOf(page: Page) {
   return page.locator('.maplibregl-map')
 }
 
 async function theOrganizationsMap(page: Page) {
-  await openSignedIn(page, '/organizations?view=map')
+  await openSignedIn(page, THE_ORGANIZATIONS_MAP)
   await expect(page.locator('.maplibregl-marker').first()).toBeVisible()
 }
 
