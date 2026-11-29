@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GestureOnTheResult } from '@/app/gestures/gesture-on-the-result'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
-import { GestureOnTheResult } from './gesture-on-the-result'
 
 type Props = { open: boolean; onClose: () => void }
 

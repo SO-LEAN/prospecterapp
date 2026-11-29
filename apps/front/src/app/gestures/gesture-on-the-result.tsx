@@ -44,10 +44,18 @@ export type Offered = Record<ResultGesture, boolean>
 /** What a result that is not active offers. */
 export const NOTHING_OFFERED: Offered = { note: false, plan: false, toDo: false }
 
-type Props = { started: Started | null; onClose: () => void }
+type Props = {
+  started: Started | null
+  onClose: () => void
+  /** Where the focus goes once the exchange dialog or the organization's to-do dialog closes, when nothing triggered it. */
+  onCloseAutoFocus?: (event: Event) => void
+}
 
-/** The dialog of a gesture started on a result, its contact or organization already chosen. */
-export function GestureOnTheResult({ started, onClose }: Props) {
+/**
+ * The dialog of a gesture started on a result, its contact or organization already chosen: from the command palette,
+ * the « Nouveau » menu or a row of the organizations' list.
+ */
+export function GestureOnTheResult({ started, onClose, onCloseAutoFocus }: Props) {
   const toDoFor = started?.gesture === 'toDo' ? started.chosen : null
 
   return (
@@ -57,20 +65,22 @@ export function GestureOnTheResult({ started, onClose }: Props) {
           started && started.gesture !== 'toDo' ? { gesture: started.gesture, chosen: started.chosen } : null
         }
         onClose={onClose}
+        onCloseAutoFocus={onCloseAutoFocus}
       />
       <ToDoForTheContact contactId={toDoFor?.kind === 'person' ? toDoFor.id : null} onClose={onClose} />
       <ToDoForAnOrganization
         organization={toDoFor?.kind === 'organization' ? toDoFor : null}
         onClose={onClose}
+        onCloseAutoFocus={onCloseAutoFocus}
       />
     </>
   )
 }
 
-type ForAnOrganizationProps = { organization: Chosen | null; onClose: () => void }
+type ForAnOrganizationProps = Pick<Props, 'onClose' | 'onCloseAutoFocus'> & { organization: Chosen | null }
 
 /** A to-do for the organization itself, or for one of its contacts, whom it reads once the dialog opens. */
-function ToDoForAnOrganization({ organization, onClose }: ForAnOrganizationProps) {
+function ToDoForAnOrganization({ organization, onClose, onCloseAutoFocus }: ForAnOrganizationProps) {
   const contacts = useQuery({
     ...organizationContactsQuery(organization?.id ?? ''),
     enabled: organization !== null,
@@ -85,6 +95,7 @@ function ToDoForAnOrganization({ organization, onClose }: ForAnOrganizationProps
           : undefined
       }
       onClose={onClose}
+      onCloseAutoFocus={onCloseAutoFocus}
     />
   )
 }
