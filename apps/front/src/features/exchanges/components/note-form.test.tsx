@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { chooseInTheSentence } from '@/test/sentence'
-import type { Interlocutors } from './exchange-form'
+import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
 
 const JULIE = '0190a1c0-0000-7000-8000-000000000003'

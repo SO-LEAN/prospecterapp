@@ -27,8 +27,11 @@ import {
   personIdOf,
   toExchangeFacts,
 } from '../schema'
-import { type ChosenFile, FilesField, type Interlocutors } from './exchange-form'
+import { type ChosenFile, FilesField } from './exchange-form'
 import { INTERLOCUTOR_ICONS } from './exchange-line'
+
+/** Who the member can choose on an organization's card: the organization itself, or one of its contacts. */
+export type Interlocutors = { organization: string; contacts: { id: string; name: string }[] }
 
 type Props = {
   /** Gets the chosen person, null for the organization itself or without a choice, and the files to attach. */
@@ -54,7 +57,7 @@ const proposedPersonOf = (interlocutors: Interlocutors | undefined) =>
   interlocutors?.contacts.length === 1 ? interlocutors.contacts[0]?.id : ITSELF
 
 /**
- * Notes an exchange in one sentence, everything proposed: the channel and the direction of the last exchange noted,
+ * Logs an exchange in one sentence, everything proposed: the channel and the direction of the last exchange logged,
  * the organization's only contact, and now. A call asks whether it was answered. ⌘ Entrée saves.
  */
 export function NoteForm({ onSubmit, onCancel, name, interlocutors, personId }: Props) {
@@ -264,7 +267,7 @@ function MomentToken({ form }: { form: Form }) {
   )
 }
 
-/** « Répondu » or « Pas de réponse », which notes the call missed. */
+/** « Répondu » or « Pas de réponse », which logs the call as missed. */
 function CallResult({ form }: { form: Form }) {
   const { t } = useTranslation()
 

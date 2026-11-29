@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import { type Channel, type ExchangeFacts, isAgreedUpon, type PlannedExchangeInput } from '../queries'
-import type { Interlocutors } from './exchange-form'
+import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
 import { PlanForm } from './plan-form'
 
@@ -145,7 +145,7 @@ type AndThenProps = {
   onDone: () => void
 }
 
-/** What follows the exchange noted: each choice is a second gesture, with its own command. */
+/** What follows the exchange logged: each choice is a second gesture, with its own command. */
 function AndThen({ channel, plan, toDo, onPlanning, onAddingAToDo, onDone }: AndThenProps) {
   const { t } = useTranslation()
   const [next, setNext] = useState<'planning' | 'addingAToDo' | null>(null)

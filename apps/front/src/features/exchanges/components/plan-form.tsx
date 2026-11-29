@@ -39,8 +39,8 @@ import {
   type PlannedExchangeInput,
 } from '../queries'
 import { ITSELF } from '../schema'
-import type { Interlocutors } from './exchange-form'
 import { INTERLOCUTOR_ICONS } from './exchange-line'
+import type { Interlocutors } from './note-form'
 import { QuickDurations } from './quick-durations'
 import { VideoCallLinkInput } from './video-call-link-input'
 
