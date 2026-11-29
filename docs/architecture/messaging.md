@@ -155,7 +155,7 @@ Every event, domain or integration, travels as an EventBridge event:
 | `prospecting-discard-attachments-of-erased-exchange` | `ExchangeErased` (.internal, .v1, .v2, .v3) | no | its files leave the storage |
 | `reporting-figures` | `OrganizationFactsChanged`, `ExchangeFactsChanged`, `ContactFactsChanged` | no | Reporting's facts and figures, one command per kind of fact (`RecordFactsPolicy`) |
 | `connectors-unname-forgotten-contact` | `ContactForgotten` | yes | the events of the exchanges done or missed with the contact are pushed again without their name (ADR 0127) |
-| `connectors-push-upcoming-exchanges` | `Connected`, `CalendarRecreated` (.internal) | yes | the exchanges the member still has planned are pushed into their « Prospecter » calendar at Google, the 40 soonest (ADR 0133) |
+| `connectors-push-upcoming-exchanges` | `Connected`, `Reconnected`, `CalendarRecreated` (.internal) | yes | the exchanges the member still has planned are pushed into their « Prospecter » calendar at Google, the 40 soonest (ADR 0133) |
 | `campaigns-forget-tags-of-unprospected-organization` | `OrganizationFactsChanged`, terminal ones only (`payload`) | no | the tags of an organization no longer prospected are forgotten (ADR 0138) |
 | `campaigns-forget-tags-of-forgotten-contact` | `ContactForgotten` | no | the forgotten contact's tags are forgotten (ADR 0138) |
 | `campaigns-forget-recipient-of-forgotten-contact` | `ContactForgotten` | no | the forgotten contact leaves the recipients of the frozen campaigns that keep it. A started campaign keeps it as an erased recipient, without its name |

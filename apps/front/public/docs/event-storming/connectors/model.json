@@ -664,6 +664,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientReplaced",
+            "slug": "event:ClientReplaced",
+            "type": "event",
+            "label": "Client replaced",
+            "feature": null,
+            "name": "ClientReplaced",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\ClientReplaced",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Connected",
             "slug": "event:Connected",
             "type": "event",
@@ -834,6 +851,40 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxNotificationsConfigured",
+            "slug": "event:MailboxNotificationsConfigured",
+            "type": "event",
+            "label": "Mailbox notifications configured",
+            "feature": null,
+            "name": "MailboxNotificationsConfigured",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxNotificationsConfigured",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxNotificationsStopped",
+            "slug": "event:MailboxNotificationsStopped",
+            "type": "event",
+            "label": "Mailbox notifications stopped",
+            "feature": null,
+            "name": "MailboxNotificationsStopped",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxNotificationsStopped",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\PushPostponed",
             "slug": "event:PushPostponed",
             "type": "event",
@@ -858,6 +909,23 @@
             "feature": null,
             "name": "PushRefused",
             "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\PushRefused",
+            "context": "Connectors",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Reconnected",
+            "slug": "event:Reconnected",
+            "type": "event",
+            "label": "Reconnected",
+            "feature": null,
+            "name": "Reconnected",
+            "class": "Prospecter\\Core\\Connectors\\Domain\\Event\\Reconnected",
             "context": "Connectors",
             "module": null,
             "detail": null,
@@ -1708,14 +1776,6 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
-            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Connected",
-            "via": "renew",
-            "certain": true,
-            "when": null,
-            "arm": null
-        },
-        {
-            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
             "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ConnectionLost",
             "via": "cancel",
             "certain": false,
@@ -1843,6 +1903,14 @@
             "arm": null
         },
         {
+            "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\Connection",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Reconnected",
+            "via": "renew",
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
             "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientConfigured",
             "via": "configure",
@@ -1852,15 +1920,15 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
-            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientConfigured",
-            "via": "notifyMailboxesThrough",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientRemoved",
+            "via": "removeBy",
             "certain": true,
             "when": null,
             "arm": null
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
-            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientConfigured",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientReplaced",
             "via": "replaceBy",
             "certain": true,
             "when": null,
@@ -1868,16 +1936,16 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
-            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientConfigured",
-            "via": "stopMailboxNotificationsBy",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxNotificationsConfigured",
+            "via": "notifyMailboxesThrough",
             "certain": true,
             "when": null,
             "arm": null
         },
         {
             "from": "aggregate:Prospecter\\Core\\Connectors\\Domain\\Model\\ProviderClient",
-            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\ClientRemoved",
-            "via": "removeBy",
+            "to": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxNotificationsStopped",
+            "via": "stopMailboxNotificationsBy",
             "certain": true,
             "when": null,
             "arm": null
@@ -2861,6 +2929,14 @@
         {
             "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\MailboxMessageAdded",
             "to": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\ImportMailPolicy",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "event:Prospecter\\Core\\Connectors\\Domain\\Event\\Reconnected",
+            "to": "policy:Prospecter\\Core\\Connectors\\Application\\Policy\\PushUpcomingExchangesPolicy",
             "via": null,
             "certain": true,
             "when": null,
