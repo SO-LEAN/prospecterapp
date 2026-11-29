@@ -14,8 +14,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The tags of an organization that the member's account prospects: the tags put by hand, and the automatic tags for
- * where it is (ADR 0142). `ConsultContactTags` gives the contacts' tags.
+ * The tags of organizations that the member's account prospects: the tags put by hand, and the automatic tags for
+ * where each one is (ADR 0142). `ConsultContactTags` gives the contacts' tags.
  */
 final readonly class ConsultOrganizationTagsHandler implements QueryHandler
 {
@@ -29,10 +29,10 @@ final readonly class ConsultOrganizationTagsHandler implements QueryHandler
     public function __invoke(ConsultOrganizationTags $query, ConsultOrganizationTagsOutput $output): void
     {
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
-        $organizationId = new OrganizationId($query->organizationId);
+        $organizationId = new OrganizationId($query->organizationIds[0]);
         $holder = Holder::organization($organizationId);
         $this->holders->ensureKnownBy($accountId, $holder);
         $automatic = Locality::read($this->tagsRetriever->localityOf($accountId, $organizationId))->geographicTags();
-        $output->present($this->tagsRetriever->of($accountId, $holder), array_map(strval(...), $automatic));
+        $output->present([new OrganizationTagsResponse($organizationId->value, $this->tagsRetriever->of($accountId, $holder), array_map(strval(...), $automatic))]);
     }
 }

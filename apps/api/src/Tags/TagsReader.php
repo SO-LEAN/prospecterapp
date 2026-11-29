@@ -23,8 +23,8 @@ final readonly class TagsReader
 
     public function read(string $me, string $organizationId): TagsResource
     {
-        $presenter = new TagsResourcePresenter($this->links, $organizationId);
-        $this->consultOrganizationTags->__invoke(new ConsultOrganizationTags($me, $organizationId), $presenter);
+        $presenter = new TagsResourcePresenter($this->links);
+        $this->consultOrganizationTags->__invoke(new ConsultOrganizationTags($me, [$organizationId]), $presenter);
 
         return $presenter->resource;
     }

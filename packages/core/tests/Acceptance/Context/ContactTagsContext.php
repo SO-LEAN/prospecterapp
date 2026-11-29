@@ -37,7 +37,7 @@ final class ContactTagsContext implements Context
     public function iConsultTheTagsOf(string $name): void
     {
         if ($this->scenario->isAnOrganization($name)) {
-            $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), $this->scenario->idOf($name)));
+            $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($name)]));
 
             return;
         }

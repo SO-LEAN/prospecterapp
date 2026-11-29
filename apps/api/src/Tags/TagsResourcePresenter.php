@@ -10,6 +10,7 @@ use App\Tags\Resource\TagResource;
 use App\Tags\Resource\TagsLinksResource;
 use App\Tags\Resource\TagsResource;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTagsOutput;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\OrganizationTagsResponse;
 
 /**
  * Presents an organization's tags as the API shows them. The presenter is an object of the call (ADR 0085). Each tag
@@ -21,21 +22,21 @@ final class TagsResourcePresenter implements ConsultOrganizationTagsOutput
 
     public private(set) TagsResource $resource;
 
-    public function __construct(private readonly Links $links, private readonly string $organizationId)
+    public function __construct(private readonly Links $links)
     {
     }
 
     /**
-     * @param list<string> $tags
-     * @param list<string> $automatic
+     * @param list<OrganizationTagsResponse> $organizations the requested organization
      */
-    public function present(array $tags, array $automatic): void
+    public function present(array $organizations): void
     {
-        $id = ['id' => $this->organizationId];
+        $organization = $organizations[0];
+        $id = ['id' => $organization->organizationId];
 
         $this->resource = new TagsResource(
-            array_map(fn (string $name): TagResource => new TagResource($name, new TagLinksResource($this->links->to('api_organizations_take_off_tag', [...$id, 'tag' => ltrim($name, self::MARK)]))), $tags),
-            $automatic,
+            array_map(fn (string $name): TagResource => new TagResource($name, new TagLinksResource($this->links->to('api_organizations_take_off_tag', [...$id, 'tag' => ltrim($name, self::MARK)]))), $organization->tags),
+            $organization->automatic,
             new TagsLinksResource($this->links->to('api_organizations_tags', $id), $this->links->to('api_organizations_tag', $id)),
         );
     }
