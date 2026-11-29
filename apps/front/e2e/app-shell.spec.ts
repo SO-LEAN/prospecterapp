@@ -1,3 +1,4 @@
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { signInOnTheSignInScreen } from './sign-in'
 
@@ -9,6 +10,67 @@ const WIDEST_CONTENT = 1600
 const READING_WIDTH = 768
 /** The margin a phone leaves on each side of the page. */
 const PHONE_MARGIN = 16
+/** A week whose weekend and public holiday make columns of every width. */
+const CHRISTMAS_WEEK = '2026-12-21'
+const DAYS_IN_A_WEEK = 7
+/** How far a day's header may stray from its column of hours. */
+const ONE_PIXEL = 1
+/**
+ * A scrollbar that takes no room, as a phone's or a Mac's floats over the page. Without it, the journeys' browser hides
+ * the scrollbar but keeps its room, as Chrome on Linux or Windows shows one.
+ */
+const AN_OVERLAY_SCROLLBAR = '::-webkit-scrollbar { width: 0 }'
+
+type Edges = { left: number; right: number }
+/** A column of hours, named after its day, with the edges of what stands above it and its own. */
+type DayEdges = { day: string; header: Edges; wholeDay: Edges; column: Edges }
+
+const scrollbarWidthOf = (scrolled: Locator) =>
+  scrolled.evaluate((element: HTMLElement) => element.offsetWidth - element.clientWidth)
+
+/** The day's header is its button's box. Its whole-day band is the box at the same place in the next row. */
+const edgesOfTheDays = (page: Page): Promise<DayEdges[]> =>
+  page.locator('[data-hours]').evaluateAll((columns) =>
+    columns.map((column) => {
+      const day = column.getAttribute('aria-label') ?? ''
+      const header = [...document.querySelectorAll('button')].find(
+        (button) => button.getAttribute('aria-label') === day,
+      )?.parentElement
+      const row = header?.parentElement
+      const wholeDay =
+        row?.nextElementSibling?.children[[...(row?.children ?? [])].indexOf(header as Element)]
+      const edgesOf = (element: Element | null | undefined) => {
+        const box = element?.getBoundingClientRect()
+        return { left: box?.left ?? Number.NaN, right: box?.right ?? Number.NaN }
+      }
+      return { day, header: edgesOf(header), wholeDay: edgesOf(wholeDay), column: edgesOf(column) }
+    }),
+  )
+
+/** With the room the journeys' browser keeps for the hours' scrollbar, then with an overlay scrollbar. */
+async function expectEachDayOverItsColumnWithAndWithoutRoom(page: Page, view: string) {
+  const hours = page.locator('[data-hours]').first().locator('xpath=../..')
+  expect(await scrollbarWidthOf(hours), `${view}: the hours keep room for a scrollbar`).toBeGreaterThan(0)
+  expectEachDayOverItsColumn(await edgesOfTheDays(page), `${view}, with a scrollbar`)
+
+  const overlay = await page.addStyleTag({ content: AN_OVERLAY_SCROLLBAR })
+  expect(await scrollbarWidthOf(hours), `${view}: the hours’ scrollbar takes no room`).toBe(0)
+  expectEachDayOverItsColumn(await edgesOfTheDays(page), `${view}, with a scrollbar taking no room`)
+  await overlay.evaluate((style: Element) => style.remove())
+}
+
+function expectEachDayOverItsColumn(days: DayEdges[], how: string) {
+  for (const { day, column, ...above } of days) {
+    for (const [what, edges] of Object.entries(above)) {
+      expect(Math.abs(edges.left - column.left), `${how}, ${day}, ${what}: left edge`).toBeLessThanOrEqual(
+        ONE_PIXEL,
+      )
+      expect(Math.abs(edges.right - column.right), `${how}, ${day}, ${what}: right edge`).toBeLessThanOrEqual(
+        ONE_PIXEL,
+      )
+    }
+  }
+}
 
 test('signed in, the shell keeps its logo, takes the screen’s width and keeps a phone’s margins', async ({
   page,
@@ -43,6 +105,18 @@ test('signed in, the shell keeps its logo, takes the screen’s width and keeps 
       main.x + main.width - (card.x + card.width),
       0,
     )
+  })
+
+  await test.step('on a large screen, the calendar’s header and whole-day band keep each day over its column of hours', async () => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    const columns = page.locator('[data-hours]')
+    await page.goto(`/calendar?view=week&date=${CHRISTMAS_WEEK}`)
+    await expect(columns).toHaveCount(DAYS_IN_A_WEEK)
+    await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'week')
+
+    await page.getByRole('button', { name: /^samedi 26 décembre 2026/ }).click()
+    await expect(columns).toHaveCount(1)
+    await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'day')
   })
 
   await test.step('« Nouvelle organisation » keeps its reading width', async () => {
