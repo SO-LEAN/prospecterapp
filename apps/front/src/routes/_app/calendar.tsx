@@ -26,6 +26,15 @@ const shownBy = ({ view, date }: z.infer<typeof searchSchema>): Shown => ({
   day: parseDay(date ?? ''),
 })
 
+/** The search that shows this view on this day and keeps what the legend hides. */
+const showing =
+  (view: View, day: Date) =>
+  (former: z.infer<typeof searchSchema>): z.infer<typeof searchSchema> => ({
+    ...former,
+    view,
+    date: dayOf(day),
+  })
+
 /** My calendar. The URL holds its view, its day and what its legend hides, so the back button and a reload keep them. */
 export const Route = createFileRoute('/_app/calendar')({
   validateSearch: zodValidator(searchSchema),
@@ -49,9 +58,8 @@ function Calendar() {
     <CalendarPage
       view={view}
       day={day}
-      onShow={(shownView, shownDay) =>
-        navigate({ search: (former) => ({ ...former, view: shownView, date: dayOf(shownDay) }) })
-      }
+      onShow={(shownView, shownDay) => navigate({ search: showing(shownView, shownDay) })}
+      onShowToday={(shownView, today) => navigate({ search: showing(shownView, today), resetScroll: false })}
       hidden={search.hide ?? []}
       onFilter={(hide) => navigate({ search: (former) => ({ ...former, hide }) })}
       interlocutorSearch={(onChoose) => <InterlocutorSearch onChoose={onChoose} />}

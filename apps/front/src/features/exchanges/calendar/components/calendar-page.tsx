@@ -48,6 +48,8 @@ type Props = {
   view: View
   day: Date
   onShow: (view: View, day: Date) => void
+  /** Shows today. The page scrolls the hours to now itself, so the route leaves the scroll as it is. */
+  onShowToday: (view: View, today: Date) => void
   /** What the member hides from the legend. The URL keeps it, as it keeps the view and the day. */
   hidden: readonly LegendEntry[]
   onFilter: (hidden: LegendEntry[]) => void
@@ -71,6 +73,7 @@ export function CalendarPage({
   view,
   day,
   onShow,
+  onShowToday,
   hidden,
   onFilter,
   interlocutorSearch,
@@ -103,7 +106,7 @@ export function CalendarPage({
   }, [view, day, queryClient])
 
   const showToday = () => {
-    onShow(view, startOfDay(new Date()))
+    onShowToday(view, startOfDay(new Date()))
     setTodayAsked((asked) => asked + 1)
   }
 

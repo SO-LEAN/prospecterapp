@@ -174,6 +174,7 @@ async function showTheCalendar(
         view={view}
         day={day}
         onShow={onShow}
+        onShowToday={onShow}
         hidden={hidden}
         onFilter={filtered}
         interlocutorSearch={() => null}
@@ -949,6 +950,7 @@ async function browseTheCalendar(view: View, day: Date, { readsThePeriodLater = 
         view={shown.view}
         day={shown.day}
         onShow={showOrWait}
+        onShowToday={showOrWait}
         hidden={[]}
         onFilter={filtered}
         interlocutorSearch={() => null}

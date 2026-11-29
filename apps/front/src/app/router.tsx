@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
-import { PRELOADING } from './preloading'
+import { PRELOADING, SCROLL_RESTORATION } from './preloading'
 import { queryClient } from './query-client'
 import { routeTree } from './routeTree.gen'
 
@@ -12,7 +12,7 @@ export const router = createRouter({
   routeTree,
   context: { queryClient },
   ...PRELOADING,
-  scrollRestoration: true,
+  ...SCROLL_RESTORATION,
 })
 
 declare module '@tanstack/react-router' {
