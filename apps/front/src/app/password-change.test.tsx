@@ -125,7 +125,7 @@ describe('changing my password', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('says the change failed when the user pool cannot be reached', async () => {
+  it('says the change failed when the user pool cannot be reached, in the form alone', async () => {
     theUserPool.changePassword.mockRejectedValue(new TypeError('Failed to fetch'))
 
     await changeMyPassword('my current password', 'my new password')
@@ -133,6 +133,9 @@ describe('changing my password', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Le changement du mot de passe a échoué, réessayez.',
     )
+    expect(
+      screen.queryByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
+    ).not.toBeInTheDocument()
   })
 
   it('asks for my current password before reaching the user pool', async () => {
