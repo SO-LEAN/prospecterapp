@@ -75,7 +75,7 @@ class CampaignExchangesApiTest extends ApiTestCase
         $this->assertArrayNotHasKey('campaign', self::recordAt($exchange, '_links'));
     }
 
-    public function testAnExchangeOfACampaignErasedByTheOperationsNamesNoCampaignNorLinksIt(): void
+    public function testAnExchangeOfACampaignErasedByTheOperationsForgetsItsCampaign(): void
     {
         $campaign = $this->aStartedCampaign();
         $path = $this->anExchangeNotedFor($campaign, $this->ada);
@@ -83,7 +83,7 @@ class CampaignExchangesApiTest extends ApiTestCase
 
         $exchange = $this->requestJson('GET', $path);
 
-        $this->assertSame(['id' => $campaign, 'name' => null], $exchange['campaign']);
+        $this->assertNull($exchange['campaign'] ?? null);
         $this->assertArrayNotHasKey('campaign', self::recordAt($exchange, '_links'));
     }
 

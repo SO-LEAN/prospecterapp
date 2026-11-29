@@ -327,6 +327,8 @@ use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeVenue\Correc
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeLeftWithoutOrganization\EraseExchangeLeftWithoutOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattachedHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\ForgetCampaignOfExchange\ForgetCampaignOfExchangeHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\ForgetErasedCampaign\ForgetErasedCampaignHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\ForgetFingerprintsOfForgottenContact\ForgetFingerprintsOfForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepCreatedVideoCallLink\KeepCreatedVideoCallLinkHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfAttachedContact\KeepExchangesOfAttachedContactHandler;
@@ -401,6 +403,8 @@ use Prospecter\Core\Prospecting\Application\Policy\EraseExchangeLeftWithoutOrgan
 use Prospecter\Core\Prospecting\Application\Policy\EraseExchangesOfContactLeftUnattachedPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\EraseToDoLeftWithoutOrganizationPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\EraseToDosOfForgottenContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\ForgetCampaignOfExchangePolicy;
+use Prospecter\Core\Prospecting\Application\Policy\ForgetErasedCampaignPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetFingerprintsOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepCreatedVideoCallLinkPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepExchangesOfAttachedContactPolicy;
@@ -1499,6 +1503,8 @@ final class Application
             new KeepExchangesOfAttachedContactHandler($this->exchanges, $this->events),
             new AttachContactToAttachHandler($this->contactsToAttach, $this->events),
             new EraseExchangesOfContactLeftUnattachedHandler($this->exchanges, $this->events),
+            new ForgetErasedCampaignHandler($this->exchanges, $this->events),
+            new ForgetCampaignOfExchangeHandler($this->exchanges, $this->events),
             new AttachCollectedContactHandler($this->organizations, $this->events),
             new EraseToDosOfForgottenContactHandler($this->toDos, $this->events),
             new ForgetFingerprintsOfForgottenContactHandler($this->exchanges),
@@ -1944,6 +1950,8 @@ final class Application
             new ForgetContactsLeftWithoutOrganizationPolicy(),
             new ForgetContactLeftUnattachedPolicy(),
             new EraseExchangesOfContactLeftUnattachedPolicy(),
+            new ForgetErasedCampaignPolicy(),
+            new ForgetCampaignOfExchangePolicy(),
             new AttachContactToAttachPolicy(),
             new KeepExchangesOfAttachedContactPolicy(),
             new KeepToDosOfAttachedContactPolicy(),
