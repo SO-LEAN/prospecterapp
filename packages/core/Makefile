@@ -37,5 +37,4 @@ mutation-shards: ## Print how many shards the CI mutates the core in, from the l
 
 lint: lint-phpstan lint-style lint-rector ## Check the code of the core: PHPStan, php-cs-fixer, Rector; FILTER= paths of the project, for php-cs-fixer and Rector
 
-fix: ## Fix the style of the code of the core: php-cs-fixer; FILTER= paths of the project
-	@$(PHP) vendor/bin/php-cs-fixer fix --show-progress=none $(if $(FILTER),--path-mode=intersection $(FILTER))
+fix: fix-style ## Fix the style of the code of the core: php-cs-fixer; FILTER= paths of the project
