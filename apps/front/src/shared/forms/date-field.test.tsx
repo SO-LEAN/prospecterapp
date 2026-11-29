@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { components } from '@/shared/api/schema'
 import { Field } from '@/shared/ui/form/field'
 import { myAccountIs } from '@/test/my-account'
@@ -232,6 +232,50 @@ describe('DateField', () => {
     renderTheField('')
 
     expect(screen.getByLabelText('Date')).toHaveTextContent('Choisir un jour')
+  })
+})
+
+describe('DateField shortcuts', () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+  })
+
+  it.each([
+    ['Demain', 'jeu. 26 nov.'],
+    ['Lundi', 'lun. 30 nov.'],
+    ['+1 semaine', 'mer. 2 déc.'],
+    ['+1 mois', 'ven. 25 déc. → lun. 28 déc.'],
+    ['+3 jours ouvrés', 'lun. 30 nov.'],
+  ])('shows where « %s » leads: %s', async (shortcut, day) => {
+    const user = renderTheField('2026-11-25')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const shortcuts = within(screen.getByRole('group', { name: 'Raccourcis' }))
+    expect(shortcuts.getByRole('button', { name: (name) => name.startsWith(shortcut) })).toHaveTextContent(
+      `${shortcut}${day}`,
+    )
+  })
+
+  it('chooses the working day a shortcut proposes, and closes', async () => {
+    const user = renderTheField('2026-11-25')
+
+    await user.click(screen.getByLabelText('Date'))
+    await user.click(screen.getByRole('button', { name: (name) => name.startsWith('+1 mois') }))
+
+    expect(screen.getByLabelText('Date').textContent).toBe('lun. 28 déc.vacances scolaires')
+    expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+  })
+
+  it('says why a shortcut proposes the Tuesday after a Monday that is a public holiday', async () => {
+    vi.setSystemTime(new Date('2027-03-24T15:00'))
+    const user = renderTheField('2027-03-24')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const monday = screen.getByRole('button', { name: (name) => name.startsWith('Lundi') })
+    expect(monday).toHaveTextContent('Lundilun. 29 mars → mar. 30 mars')
+    expect(monday).toHaveAttribute('title', 'lun. 29 mars : Lundi de Pâques')
   })
 })
 
