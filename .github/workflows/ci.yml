@@ -45,6 +45,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
 
       # A pull request runs the checks for its changes since its base, and mutates the lines it adds. The merge queue
       # runs the checks for its group's changes since the dev it starts from, the journeys among them. A push runs every
@@ -212,6 +213,7 @@ jobs:
         with:
           # the merge-base with dev, from which the added lines are read
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
 
       # the images, as the checks take them (ADR 0221): the summary runs in the Node image
       - name: Name the images
