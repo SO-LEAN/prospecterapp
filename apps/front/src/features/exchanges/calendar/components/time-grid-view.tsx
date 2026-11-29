@@ -56,9 +56,9 @@ type Props = {
  * (ADR 0134). Today shows the line of now. The view opens on the working hours, and the others are a scroll away. An
  * exchange that the API lets move can be dragged to another moment or stretched by its end. A to-do can be dragged
  * to another day. When the member may plan, a click on a free slot, or a drag over its duration, plans there. Only the
- * hours scroll, but every row keeps room for their scrollbar. A day's box in the header or the whole-day band has no
- * side padding, which would widen it beside its column. So each day stays over its column of hours, with or without a
- * scrollbar.
+ * hours scroll, but every row keeps room for their scrollbar. A day's box in the header or in the whole-day band has
+ * no side padding. Padding would make the box wider than its column. So each day stays over its column of hours, with
+ * or without a scrollbar.
  */
 export function TimeGridView({
   period,
