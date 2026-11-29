@@ -1,0 +1,62 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/shared/api/client'
+import type { components } from '@/shared/api/schema'
+import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
+
+/** An organization as the member types it in a creation form. Each clue may be missing. */
+export type OrganizationClues = components['schemas']['OrganizationCluesInput']
+
+/** What the account knows of the clues: `known` (one candidate), `new` (none) or `toConfirm` (several). */
+export type Identification = components['schemas']['IdentificationResource']
+
+/** A person as the member types them in a creation form. Each clue may be missing. */
+export type PersonClues = components['schemas']['PersonCluesInput']
+
+type IdentificationInput = components['schemas']['IdentificationInput']
+
+export const noOrganizationClues = (): OrganizationClues => ({
+  name: null,
+  siret: null,
+  links: [],
+  website: null,
+  emails: [],
+  city: null,
+})
+
+export const noPersonClues = (): PersonClues => ({
+  firstName: null,
+  lastName: null,
+  links: [],
+  emails: [],
+  phoneNumbers: [],
+  organization: null,
+})
+
+/**
+ * Which persons and organizations the account already knows, asked once the member has paused typing. The clues
+ * travel in the body of a `POST`, so that no e-mail address reaches a logged URL. Nothing is written.
+ */
+function useIdentifications(input: IdentificationInput) {
+  const typed: IdentificationInput = JSON.parse(useDebouncedValue(JSON.stringify(input)))
+
+  return useQuery({
+    ...api.queryOptions('post', '/api/identifications', { body: typed }),
+    enabled: [...typed.persons, ...typed.organizations].some(holdsAClue),
+  })
+}
+
+/** A clue typed, blank text left aside. A person's organization, a position, is no clue of its own. */
+const holdsAClue = (clues: OrganizationClues | PersonClues) =>
+  Object.values(clues).some((clue) =>
+    Array.isArray(clue) ? clue.length > 0 : typeof clue === 'string' && clue.trim() !== '',
+  )
+
+/** What the account knows of the organization being typed. */
+export function useOrganizationIdentification(clues: OrganizationClues): Identification | undefined {
+  return useIdentifications({ persons: [], organizations: [clues] }).data?.organizations[0]
+}
+
+/** What the account knows of the person being typed. */
+export function usePersonIdentification(clues: PersonClues): Identification | undefined {
+  return useIdentifications({ persons: [clues], organizations: [] }).data?.persons[0]
+}

@@ -88,6 +88,7 @@ export const fr = {
     failed: 'La connexion a échoué, réessayez.',
   },
   common: {
+    alreadyKnown: 'Déjà dans votre base ?',
     possibleDuplicates: {
       title: 'Doublon possible',
       dismiss: 'Ce n’est pas un doublon',
@@ -293,6 +294,10 @@ export const fr = {
       gestures: { title: 'Gestes', note: 'Noter', plan: 'Planifier', toDo: 'Action' },
       keys: { move: 'naviguer', open: 'ouvrir', note: 'noter', plan: 'planifier', toDo: 'action' },
     },
+    alreadyKnown: {
+      known: 'Cette organisation est déjà dans votre base :',
+      toConfirm: 'Elle ressemble à ces organisations de votre base :',
+    },
     possibleDuplicates: {
       of: 'Doublon possible de',
       flag: 'Doublon possible :',
@@ -379,6 +384,10 @@ export const fr = {
     subtitle: 'Les personnes que vous prospectez, les plus récentes d’abord.',
     new: 'Nouveau contact',
     searchPlaceholder: 'Rechercher par nom ou e-mail…',
+    alreadyKnown: {
+      known: 'Cette personne est déjà dans votre base :',
+      toConfirm: 'Elle ressemble à ces contacts de votre base :',
+    },
     possibleDuplicates: {
       explanation: 'Ce contact ressemble, par son nom, à un autre de son organisation :',
     },
