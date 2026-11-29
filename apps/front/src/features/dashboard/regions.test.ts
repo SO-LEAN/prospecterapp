@@ -32,7 +32,7 @@ describe('leadingRegionsOf', () => {
   const placesIn = (postalCode: string, count: number) =>
     Array.from({ length: count }, () => inFrance(postalCode))
 
-  it('counts the places of the three leading regions, the most first, and the others together', () => {
+  it('counts the places of the three leading regions, the most first, then those of the other regions, abroad left out', () => {
     const places = [
       ...placesIn('67000', 5),
       ...placesIn('75015', 9),
@@ -48,7 +48,7 @@ describe('leadingRegionsOf', () => {
         { region: 'grandEst', count: 5 },
         { region: 'auvergneRhoneAlpes', count: 2 },
       ],
-      others: 3,
+      others: 2,
     })
   })
 })

@@ -54,14 +54,17 @@ export type RegionCount = { region: Region; count: number }
 
 const LEADING_REGIONS = 3
 
-/** The three regions that hold the most places, with their counts, and how many places the others hold together. */
+/**
+ * The three regions that hold the most places, with their counts, and how many places the other regions hold
+ * together. A place without a region, abroad or without a postal code, is counted nowhere.
+ */
 export function leadingRegionsOf(places: Place[]): { leading: RegionCount[]; others: number } {
-  const leading = countsByRegion(places)
-    .sort((one, another) => another.count - one.count)
-    .slice(0, LEADING_REGIONS)
+  const counts = countsByRegion(places).sort((one, another) => another.count - one.count)
 
-  return { leading, others: places.length - leading.reduce((sum, { count }) => sum + count, 0) }
+  return { leading: counts.slice(0, LEADING_REGIONS), others: sumOf(counts.slice(LEADING_REGIONS)) }
 }
+
+const sumOf = (counts: RegionCount[]) => counts.reduce((sum, { count }) => sum + count, 0)
 
 function countsByRegion(places: Place[]): RegionCount[] {
   const counts = new Map<Region, number>()
