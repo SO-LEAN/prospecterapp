@@ -722,6 +722,21 @@ describe('the ⌘K palette', () => {
       expect(await theOptionsOf('Appelant')).toEqual(['Nicolas Bonnet · Safran SA · Directeur des achats'])
     })
 
+    it('names the whole caller in a tooltip, for a line too long to show', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0612345678': { organizations: [], contacts: nicolasCalls.contacts },
+      })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      const caller = await within(thePalette()).findByRole('group', { name: 'Appelant' })
+      expect(
+        within(caller).getByTitle('Nicolas Bonnet · Safran SA · Directeur des achats'),
+      ).toBeInTheDocument()
+    })
+
     it('notes a to-do for the caller I reach with the arrows on Alt A', async () => {
       theApiAnswers({
         ...iMayRecognizeANumber,
