@@ -1,3 +1,4 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { CampaignForm } from '@/features/campaigns/components/campaign-form'
@@ -31,6 +32,7 @@ function NewCampaign() {
   const navigate = useNavigate()
   const cancel = useGoBack(() => navigate({ to: '/campaigns', replace: true }))
   const prepare = usePrepareCampaign()
+  const { data: campaigns } = useSuspenseQuery(campaignsQuery())
   const empty = newCampaign()
   const target = useLiveTarget(empty.tags, empty.channel)
 
@@ -40,6 +42,7 @@ function NewCampaign() {
       <div className="grid gap-6 lg:grid-cols-2">
         <CampaignForm
           values={empty}
+          messageVariables={campaigns.messageVariables}
           submitLabel={t('campaigns.new.submit')}
           withDailyCap
           onCancel={cancel}

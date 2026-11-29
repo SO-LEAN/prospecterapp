@@ -1056,8 +1056,17 @@ export const fr = {
       messageModes: { asIs: 'Tel quel', adapted: 'Adapté à chaque personne' },
       messageMode: "Message pour l'IA",
       messageModeHint: 'Quand une IA mène la campagne, elle envoie elle-même chaque message.',
-      messageHint:
-        'Variables : {title}, {firstName}, {lastName}, {organization}, {jobTitle}. Une variable sans valeur reste vide.',
+      messageHint: 'Une variable s’écrit entre accolades. Une variable sans valeur reste vide.',
+    },
+    variables: {
+      offered: 'Variables du message',
+      names: {
+        title: 'Civilité',
+        firstName: 'Prénom',
+        lastName: 'Nom',
+        organization: 'Organisation',
+        jobTitle: 'Fonction',
+      },
     },
     target: {
       title: 'Contacts ciblés',

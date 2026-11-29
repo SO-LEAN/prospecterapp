@@ -14,10 +14,16 @@ import { CampaignTarget } from '@/features/campaigns/components/campaign-target'
 import { FreezeCampaign } from '@/features/campaigns/components/freeze-campaign'
 import { StartCampaign } from '@/features/campaigns/components/start-campaign'
 import { useReviseCampaign } from '@/features/campaigns/mutations'
-import { type Campaign, campaignQuery, campaignRecipientsQuery } from '@/features/campaigns/queries'
+import {
+  type Campaign,
+  campaignQuery,
+  campaignRecipientsQuery,
+  campaignsQuery,
+} from '@/features/campaigns/queries'
 import { revisionOf } from '@/features/campaigns/schema'
 import { useLiveTarget } from '@/features/campaigns/use-live-target'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
+import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
 import { memberName } from '@/shared/lib/member-name'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
@@ -28,18 +34,19 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
- * A campaign. Its form is on the left, and the member revises it as a whole. On the right, a draft shows the contacts
- * it targets as the member types, until the draft is frozen. A frozen campaign's recipients change by hand, but its
- * channel and its tags no longer change. Nothing changes in a started campaign: the member runs it recipient after
+ * A campaign. Its form is on the left, and the member revises it as a whole. The campaign list gives the variables its
+ * message can hold. On the right, a draft shows the contacts it targets as the member types, until the draft is
+ * frozen. A frozen campaign's recipients change by hand, but its channel and its tags no longer change. Nothing changes in a started campaign: the member runs it recipient after
  * recipient (ADR 0145), and reads its progress beside its daily cap. A stopped or ended campaign is read-only,
  * and an ended one says so. The API renders the saved message for the hovered contact (ADR 0144).
  */
 export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   params: uuidParams('campaignId'),
   loader: async ({ context, params }) => {
-    const campaign = await context.queryClient
-      .ensureQueryData(campaignQuery(params.campaignId))
-      .catch(notFoundWhenTheApiSaysSo)
+    const [campaign] = await Promise.all([
+      context.queryClient.ensureQueryData(campaignQuery(params.campaignId)).catch(notFoundWhenTheApiSaysSo),
+      ensureSharedQueryData(context.queryClient, campaignsQuery()),
+    ])
     if (campaign._links.recipients) {
       void context.queryClient.prefetchQuery(campaignRecipientsQuery(campaign.id))
     } else {
@@ -103,11 +110,13 @@ function DraftCampaign({ campaign }: { campaign: Campaign }) {
   const target = useLiveTarget(campaign.tags, campaign.channel)
   const revise = useReviseCampaign()
   const [changed, setChanged] = useState(false)
+  const messageVariables = useMessageVariables()
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <CampaignForm
         values={revisionOf(campaign)}
+        messageVariables={messageVariables}
         submitLabel={t('common.save')}
         tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
         onChanged={setChanged}
@@ -123,11 +132,13 @@ function FrozenCampaign({ campaign }: { campaign: Campaign }) {
   const { t } = useTranslation()
   const revise = useReviseCampaign()
   const [changed, setChanged] = useState(false)
+  const messageVariables = useMessageVariables()
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <CampaignForm
         values={revisionOf(campaign)}
+        messageVariables={messageVariables}
         submitLabel={t('common.save')}
         searchFrozen
         tagsField={(chosen) => (
@@ -160,4 +171,9 @@ function StartedCampaign({ campaign }: { campaign: Campaign }) {
       <CampaignRecipients campaign={campaign} changed={false} />
     </div>
   )
+}
+
+/** The variables a message can hold, which the campaign list gives. */
+function useMessageVariables() {
+  return useSuspenseQuery(campaignsQuery()).data.messageVariables
 }
