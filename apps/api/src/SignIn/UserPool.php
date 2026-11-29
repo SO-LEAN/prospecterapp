@@ -22,6 +22,8 @@ final readonly class UserPool
     public const string MCP_CLIENT_NAME = 'prospecter-mcp';
     public const array CLIENT_NAMES_OF_THE_MCP_SERVER = [self::CLIENT_NAME, self::MCP_CLIENT_NAME];
     public const int PASSWORD_MINIMUM_LENGTH = 8;
+    private const string CODE_EMAIL_SUBJECT = 'Votre code Prospecter';
+    private const string CODE_EMAIL_MESSAGE = 'Votre code Prospecter : {####}';
     private const int LIST_SIZE = 60;
 
     public function __construct(
@@ -106,6 +108,12 @@ final readonly class UserPool
                 'RequireSymbols' => false,
             ]],
             'AdminCreateUserConfig' => ['AllowAdminCreateUserOnly' => true],
+            'AccountRecoverySetting' => ['RecoveryMechanisms' => [['Priority' => 1, 'Name' => 'verified_email']]],
+            'VerificationMessageTemplate' => [
+                'DefaultEmailOption' => 'CONFIRM_WITH_CODE',
+                'EmailSubject' => self::CODE_EMAIL_SUBJECT,
+                'EmailMessage' => self::CODE_EMAIL_MESSAGE,
+            ],
         ]);
         $id = Typed::string(Typed::document($created['UserPool'])['Id']);
 

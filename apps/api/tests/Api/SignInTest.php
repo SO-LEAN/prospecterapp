@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Demo\DemoData;
+use App\Shared\Typed;
 use App\SignIn\Credentials;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
@@ -91,6 +92,21 @@ class SignInTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame('password', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+    }
+
+    public function testAMemberWhoForgotTheirPasswordRecoversItByTheirVerifiedEmail(): void
+    {
+        $pool = Typed::document(self::service(CognitoIdentityProviderClient::class)->describeUserPool(['UserPoolId' => self::service(UserPool::class)->id()])['UserPool']);
+
+        $this->assertSame(['RecoveryMechanisms' => [['Priority' => 1, 'Name' => 'verified_email']]], $pool['AccountRecoverySetting']);
+    }
+
+    public function testTheCodeIsEmailedInFrench(): void
+    {
+        $pool = Typed::document(self::service(CognitoIdentityProviderClient::class)->describeUserPool(['UserPoolId' => self::service(UserPool::class)->id()])['UserPool']);
+
+        $this->assertSame('Votre code Prospecter', self::valueAt($pool, 'VerificationMessageTemplate', 'EmailSubject'));
+        $this->assertSame('Votre code Prospecter : {####}', self::valueAt($pool, 'VerificationMessageTemplate', 'EmailMessage'));
     }
 
     private function signsInWith(string $password): bool
