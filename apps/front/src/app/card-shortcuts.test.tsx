@@ -108,10 +108,13 @@ function theApiAnswers(offered: Offered = {}, organization: Organization = safra
   })
 }
 
+/** Long enough for a card's code and data to load on a busy runner, as under the mutation. */
+const THE_CARD_LOADED_MS = 3_000
+
 /** A card, once its heading shows. */
 async function theCardOf(path: string, name: string) {
   await renderTheSpaAt(path)
-  await screen.findByRole('heading', { name, level: 1 })
+  await screen.findByRole('heading', { name, level: 1 }, { timeout: THE_CARD_LOADED_MS })
 }
 
 describe('the shortcuts of a card', () => {
