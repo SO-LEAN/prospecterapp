@@ -55,6 +55,16 @@ class SubscriptionsTest extends TestCase
         $this->assertContains('connectors-unname-forgotten-contact', $this->subscriptionsReactingTo('prospecter.personal-data', 'ContactForgotten.v1', ['accountId' => 'an-account', 'memberId' => 'a-member', 'personId' => 'a-person', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));
     }
 
+    public function testTheErasureOfAContactLeftUnattachedPublishedUnderItsFormerNameReachesPersonalData(): void
+    {
+        $this->assertSame(['personal-data-forget-contact-left-unattached'], $this->subscriptionsReactingTo('prospecter.prospecting', 'ContactLeftUnattached.v1', ['accountId' => 'an-account', 'memberId' => 'a-member', 'personId' => 'a-person', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));
+    }
+
+    public function testTheErasureOfAContactLeftUnattachedRecordedUnderItsFormerNameReachesTheErasureOfItsExchanges(): void
+    {
+        $this->assertSame(['prospecting-erase-exchanges-of-contact-left-unattached'], $this->subscriptionsReactingTo('prospecter.prospecting.internal', 'ContactLeftUnattached.v1', ['accountId' => 'an-account', 'by' => 'a-member', 'contact' => 'a-contact', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));
+    }
+
     /**
      * @param array<string, mixed> $payload
      *

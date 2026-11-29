@@ -21,8 +21,10 @@ use Prospecter\Core\PersonalData\Contract\Event\ContactFactsChanged;
 use Prospecter\Core\PersonalData\Domain\Event\ContactCollected;
 use Prospecter\Core\PersonalData\Domain\Model\OrganizationId as PersonalDataOrganizationId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\Prospecting\Contract\Event as Published;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
+use Prospecter\Core\Prospecting\Domain\Event\ContactLeftUnattached;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeErased;
 use Prospecter\Core\Prospecting\Domain\Event\ProspectingStarted;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
@@ -50,6 +52,9 @@ class EventCodecTest extends TestCase
     private const string ID = '0199f1d2-6a3b-7c4d-8e5f-0123456789ab';
     private const int REVISION = 3;
     private const string MOMENT_OF_THE_BUS = '2026-10-15T09:00:00.123456Z';
+    private const string ACCOUNT = '0199f1d2-6a3b-7c4d-8e5f-000000000001';
+    private const string MEMBER = '0199f1d2-6a3b-7c4d-8e5f-000000000002';
+    private const string PERSON = '0199f1d2-6a3b-7c4d-8e5f-000000000003';
 
     /** The events no context records any longer, still read while an outbox or a failure queue may hold them. */
     private const array NO_LONGER_WRITTEN = [CampaignRecipientsChanged::class];
@@ -236,6 +241,24 @@ class EventCodecTest extends TestCase
         ]);
 
         $this->assertEquals(new CampaignRecipientsChanged(new AccountId(self::ID), new MemberId(self::ID), new CampaignsCampaignId(self::ID), new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+    }
+
+    public function testTheErasureOfAContactLeftUnattachedPublishedUnderItsFormerNameIsStillRead(): void
+    {
+        $former = new TransportedEvent('prospecter.prospecting', 'ContactLeftUnattached.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ACCOUNT, 'memberId' => self::MEMBER, 'personId' => self::PERSON, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals(new Published\ContactLeftUnattached(self::ACCOUNT, self::MEMBER, self::PERSON, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+    }
+
+    public function testTheErasureOfAContactLeftUnattachedRecordedUnderItsFormerNameIsStillRead(): void
+    {
+        $former = new TransportedEvent('prospecter.prospecting.internal', 'ContactLeftUnattached.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ACCOUNT, 'by' => self::MEMBER, 'contact' => self::PERSON, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals(new ContactLeftUnattached(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new ContactId(self::PERSON), new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
     public function testADomainEventAndAnIntegrationEventOfTheSameNameAreToldApartByTheirSource(): void
