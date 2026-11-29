@@ -18,6 +18,12 @@ Fonctionnalité: Consulter ma journée
     Alors il montre aujourd'hui l'appel de 9h00 puis la visio de 16h00
     Et les 5 prochains rendez-vous, du plus proche au plus lointain
 
+  Scénario: Le tableau de bord compte tous mes échanges à venir, au-delà des 5 prochains qu'il montre
+    Soit j'ai planifié avec "Ada Lovelace" un appel le 13/11/2026 à 9h00, une visio le 13/11/2026 à 16h00 et 11 rendez-vous les jours suivants
+    Quand je consulte le tableau de bord
+    Alors il compte 12 échanges à venir
+    Et les 5 prochains rendez-vous, du plus proche au plus lointain
+
   Scénario: Le tableau de bord nomme qui je vois aujourd'hui, et ses organisations
     Soit l'organisation "Globex" appartient à "SOLEAN IT"
     Et "Ada Lovelace" est un contact de "Globex"

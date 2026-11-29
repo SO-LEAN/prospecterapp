@@ -25,7 +25,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - cancel it (ADR 0112, 0119).
 
   While it is planned, it is in the holder's **agenda**. The agenda tells when a `Slot` overlaps it (ADR 0111).
-- **My day**: the exchanges a member still has planned on the reader's day, shown on their « Aujourd’hui » page (`ConsultMyDay`). Those whose time has come come first, to handle. The first five planned after that moment follow. A cancelled, done or missed exchange leaves the day's programme.
+- **My day**: the exchanges a member still has planned on the reader's day, shown on their « Aujourd’hui » page (`ConsultMyDay`). Those whose time has come come first, to handle. The first five planned after that moment follow. My day also counts every exchange still to come after the reading moment, beyond those five. A cancelled, done or missed exchange leaves the day's programme.
 - **What is to process**: two lists, which a member's « Aujourd’hui » page shows in one queue with the contacts they hold to attach:
   - the exchanges they planned whose end has passed and that they have not marked done, missed or cancelled (`ConsultWhatIsToProcess`). They come oldest first, whatever their day, and the member handles each one from there. An exchange still in progress is not to process yet;
   - the to-dos they still have to do, due on the reading day at any hour, or on earlier days. The most overdue comes first. Each shows the number of days since its day, read on the member's clock (ADR 0134).
@@ -242,7 +242,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
     - the ones they may move at the moment of reading;
     - their to-dos due on a day of the period, read through `ToDoListRetriever::dueIn()`;
     - what is late: `Lateness`, through `Overdue`;
-  - `ConsultMyDay` reads, through the `AgendaRetriever` port, the exchanges a prospector still has planned on a day. It gives those to mark done or missed at the moment of reading, then the first five after it. `HolderIntents` says what an exchange offers its holder, for the calendar, the day and those to process;
+  - `ConsultMyDay` reads, through the `AgendaRetriever` port, the exchanges a prospector still has planned on a day. It gives those to mark done or missed at the moment of reading, then the first five after it, and counts every exchange planned after the reading moment (`AgendaRetriever::countPlannedAfter`). `HolderIntents` says what an exchange offers its holder, for the calendar, the day and those to process;
   - `ConsultWhatIsToProcess`:
     - the exchanges a prospector planned whose `Slot` has ended at the moment of reading and that are still planned. They are late, as `Lateness` says. They come oldest first, with what each offers, read through the `AgendaRetriever` port;
     - their to-dos still to do on the reading day and before (`Due::daysOverdueAt()`, ADR 0134);

@@ -81,6 +81,12 @@ final class MyDayContext implements Context
         );
     }
 
+    #[Then('/^il compte (?<count>\d+) échanges à venir$/')]
+    public function itCountsTheExchangesToCome(int $count): void
+    {
+        Expect::same($count, $this->myDay()->upcoming);
+    }
+
     #[Then('/^(?<toHandle>'.self::ANY_SHOWN.') de (?<toHandleTime>\S+) est à traiter, (?<notToHandle>'.self::ANY_SHOWN.') de (?<notToHandleTime>\S+) ne l\'est pas$/')]
     public function oneIsToHandle(string $toHandle, string $toHandleTime, string $notToHandle, string $notToHandleTime): void
     {
