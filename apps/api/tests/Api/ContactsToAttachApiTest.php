@@ -24,6 +24,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
@@ -44,6 +45,7 @@ class ContactsToAttachApiTest extends ApiTestCase
     use ReadsResources;
 
     private const string TO_PROCESS = '/api/me/exchanges-to-process';
+    private const string CAMPAIGN_TAG = '#CAMPAIGN_447';
 
     private string $grace;
     private string $bob;
@@ -221,6 +223,30 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame('contactToAttachOfAnother', $refused['reason']);
     }
 
+    public function testTheirHolderNotesTheirExchangeInACampaign(): void
+    {
+        $this->login();
+        $campaign = $this->aStartedCampaignTo($this->grace);
+
+        $timeline = $this->requestJson('POST', '/api/campaigns/'.$campaign.'/recipients/'.$this->grace.'/exchanges', ['occurredAt' => '2026-10-14T09:00:00+00:00', 'text' => 'Relancée']);
+
+        $this->assertResponseStatusCodeSame(201);
+        $noted = self::recordAt($timeline, 'items', 0);
+        $this->assertSame(['email', 'Relancée', ['id' => $campaign, 'name' => 'Relance']], [$noted['channel'], $noted['text'], $noted['campaign']]);
+        $this->assertSame('/api/exchanges/'.self::stringAt($noted, 'id'), $this->client->getResponse()->headers->get('Location'));
+    }
+
+    public function testAColleagueDoesNotNoteTheirExchangeInACampaign(): void
+    {
+        $this->login();
+        $campaign = $this->aStartedCampaignTo($this->grace);
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
+
+        $refused = $this->requestJson('POST', '/api/campaigns/'.$campaign.'/recipients/'.$this->grace.'/exchanges', ['occurredAt' => '2026-10-14T09:00:00+00:00', 'text' => 'Relancée']);
+
+        $this->assertSame([403, 'contactToAttachOfAnother'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
+    }
+
     public function testAttachedTheyAreNoLongerToAttachTheirMeetingKeptForTheOrganization(): void
     {
         $this->login();
@@ -245,6 +271,17 @@ class ContactsToAttachApiTest extends ApiTestCase
         return array_values(array_filter($contactsToAttach, fn (array $contact): bool => in_array($contact['id'], [$this->grace, $this->bob], true)));
     }
 
+    private function aStartedCampaignTo(string $contact): string
+    {
+        $this->requestJson('POST', '/api/contacts/'.$contact.'/tags', ['tags' => [self::CAMPAIGN_TAG]]);
+        $id = self::stringAt($this->requestJson('POST', '/api/campaigns', ['name' => 'Relance', 'channel' => 'email', 'tags' => [self::CAMPAIGN_TAG], 'message' => 'Bonjour {firstName}', 'subject' => 'Une question']), 'id');
+        $this->requestJson('POST', '/api/campaigns/'.$id.'/freeze');
+        $this->requestJson('POST', '/api/campaigns/'.$id.'/start');
+        $this->assertResponseStatusCodeSame(200);
+
+        return $id;
+    }
+
     /**
      * Arranged as the booking of a meeting will: the person collected without organization, met by the member, the
      * meeting planned and held by them.
@@ -255,6 +292,7 @@ class ContactsToAttachApiTest extends ApiTestCase
         $at = new \DateTimeImmutable('2026-10-15 09:00 UTC');
         $person = Person::collectToAttach(new Reader($member, $this->accountOfTheFixtures(), new PersonId(self::newIdentity()), true), new PersonId(self::newIdentity()), new ContactCard(new PersonName($firstName, $lastName), new ContactDetails(new Email($email))), $at);
         self::service(PersonRepository::class)->save($person);
+        self::service(Events::class)->publish(...$person->releaseEvents());
         $prospector = new Prospector($member, $this->accountOfTheFixtures(), managesPersonalData: true);
         self::service(ContactToAttachRepository::class)->save(ContactToAttach::metBy($prospector, new ContactId($person->id()->value), new \DateTimeImmutable($meeting), $at));
         $facts = ExchangeFacts::planned(Channel::VideoCall, new \DateTimeImmutable($meeting), Duration::inMinutes(null), null);
