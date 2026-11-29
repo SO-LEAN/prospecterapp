@@ -21,6 +21,15 @@ test('signed in, the logo keeps its size in the sidebar and in the mobile header
     const tabBar = page.getByRole('navigation', { name: 'Onglets' })
     await expect(tabBar).toBeVisible()
     await expect(page.getByRole('complementary')).toBeHidden()
+    await expect(
+      page.getByRole('banner').getByRole('button', { name: 'Nouveau' }),
+      '« + » replaces it',
+    ).toBeHidden()
+    const tabBarHeight = (await tabBar.boundingBox())?.height ?? Number.POSITIVE_INFINITY
+    const roomAtThePageFoot = await page
+      .getByRole('main')
+      .evaluate((main) => Number.parseFloat(getComputedStyle(main).paddingBottom))
+    expect(roomAtThePageFoot, 'the page leaves room for the tab bar').toBeGreaterThanOrEqual(tabBarHeight)
     await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/)
     for (const tab of await tabBar.locator('a, button').all()) {
       expect((await tab.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
