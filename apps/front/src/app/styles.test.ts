@@ -296,7 +296,13 @@ describe('the targets on a phone', () => {
 
   it('raises every button to 44 px, outside any layer, where the utilities cannot win over it', () => {
     expect(depthOf(ON_A_PHONE)).toBe(0)
-    expect(blockOf(`${ON_A_PHONE} {\n  [data-slot="button"]`)).toMatch(/min-height: 2\.75rem;/)
+    expect(blockOf('[data-slot="button"]')).toMatch(/min-height: 2\.75rem;/)
+  })
+
+  it('names the height the tab bar takes at the foot of the screen, its 56 px tabs over the safe area', () => {
+    expect(blockOf(`${ON_A_PHONE} {\n  :root`)).toMatch(
+      /--tab-bar: calc\(3\.5rem \+ env\(safe-area-inset-bottom\)\);/,
+    )
   })
 
   it('widens an icon button to 44 px too, so that it stays square', () => {

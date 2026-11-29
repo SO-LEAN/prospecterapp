@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(--spacing(24)+env(safe-area-inset-bottom))] md:px-8 md:pb-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-[calc(var(--tab-bar,0px)+--spacing(8))] md:px-8">
           {children}
         </main>
       </div>
