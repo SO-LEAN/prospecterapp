@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 import { colorOf, contrastBetween, READABLE_TEXT_CONTRAST } from './colors'
 import { expect, test } from './fixtures'
+import { authorizationOf } from './sign-in'
+import { API_URL } from './stack'
 
 const LOGO_SIDE = 80
 const FORMER_NAME_SIZE = 18
@@ -134,4 +136,34 @@ test('rejects a wrong password', async ({ page }) => {
   await page.getByRole('button', { name: 'Se connecter' }).click()
 
   await expect(page.getByRole('alert')).toHaveText('E-mail ou mot de passe incorrect.')
+})
+
+/** The member no other journey signs in, whose password this one changes, then puts back. */
+const NEWCOMER = 'newcomer@solean-it.io'
+/** The code MiniStack's user pool emails to a member who forgot their password (any code passes it locally). */
+const THE_CODE_EMAILED = '654321'
+
+test('a member who forgot their password gets a code, chooses a new password and is signed in with it', async ({
+  page,
+}) => {
+  await page.goto('/auth/sign-in')
+  await page.getByRole('link', { name: 'Mot de passe oublié\u202f?' }).click()
+  await expect(page.getByRole('heading', { name: 'Mot de passe oublié' })).toBeVisible()
+  await page.getByLabel('E-mail').fill(NEWCOMER)
+  await page.getByRole('button', { name: 'Recevoir un code' }).click()
+  await expect(page.getByRole('status')).toContainText(NEWCOMER)
+
+  await page.getByLabel('Code reçu par e-mail').fill(THE_CODE_EMAILED)
+  await page.getByLabel('Nouveau mot de passe').fill('a forgotten password')
+  await page.getByRole('button', { name: 'Changer le mot de passe' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Complétez votre profil' }),
+    'signed in, the newcomer asked for their name first',
+  ).toBeVisible()
+  const passwordPutBack = await page.request.patch(`${API_URL}/api/me/sign-in/password`, {
+    headers: { Authorization: await authorizationOf(page) },
+    data: { password: 'password' },
+  })
+  expect(passwordPutBack.status(), 'the demonstration password is put back').toBe(204)
 })
