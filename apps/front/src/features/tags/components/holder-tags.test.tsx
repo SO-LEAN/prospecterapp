@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
-import type { ContactTags as ContactTagsResource, SuggestedTags, Tags } from '../queries'
+import type { ContactTags as ContactTagsResource, SuggestedTags, Tag, Tags } from '../queries'
 import { ContactTags, OrganizationTags } from './holder-tags'
 
 const theApi = vi.hoisted(() => {
@@ -47,6 +47,18 @@ const contactTagsOf = (
   ...tagsOf(`/api/contacts/${ADA}`, own),
   inherited,
   automatic,
+})
+
+/** The holder's tags as the API reads them to a member it does not offer to put one. */
+const offeringNoTag = <Holder extends Tags>(tags: Holder): Holder => ({
+  ...tags,
+  _links: { self: tags._links.self } as Tags['_links'],
+})
+
+/** The holder's tags as the API reads them to a member it does not offer to take the named tag off. */
+const offeringNoTakeOff = <Holder extends Tags>(tags: Holder, name: string): Holder => ({
+  ...tags,
+  tags: tags.tags.map((tag) => (tag.name === name ? { ...tag, _links: {} as Tag['_links'] } : tag)),
 })
 
 type Call = { method: string; pathname: string; body: unknown }
@@ -129,6 +141,17 @@ describe('the tags of an organization or of a contact', () => {
     })
   })
 
+  it('offers no « Ajouter un tag » on an organization the API offers no tag to', async () => {
+    theApi.mockImplementation(async () =>
+      Response.json(offeringNoTag(tagsOf(`/api/organizations/${ACME}`, ['#ESN']))),
+    )
+
+    await renderWithACache(<OrganizationTags organizationId={ACME} />)
+
+    expect(await screen.findByText('#ESN')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ajouter un tag' })).not.toBeInTheDocument()
+  })
+
   it('lets the member type at once in the picker, the tags proposed read once it opens', async () => {
     theApiAnswers(`/api/organizations/${ACME}`, [], [])
     await renderWithACache(<OrganizationTags organizationId={ACME} />)
@@ -164,6 +187,27 @@ describe('the tags of an organization or of a contact', () => {
       pathname: `/api/contacts/${ADA}/tags/CLIENT`,
       body: null,
     })
+  })
+
+  it('offers no « Ajouter un tag » on a contact the API offers no tag to', async () => {
+    adaCarries(offeringNoTag(contactTagsOf(['#CLIENT'])))
+
+    await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
+
+    expect(await screen.findByText('#CLIENT')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ajouter un tag' })).not.toBeInTheDocument()
+  })
+
+  it('shows no cross on a tag the API offers no taking off on the organization', async () => {
+    theApi.mockImplementation(async () =>
+      Response.json(offeringNoTakeOff(tagsOf(`/api/organizations/${ACME}`, ['#CLIENT', '#ESN']), '#ESN')),
+    )
+
+    await renderWithACache(<OrganizationTags organizationId={ACME} />)
+
+    expect(await screen.findByRole('button', { name: 'Retirer le tag #CLIENT' })).toBeInTheDocument()
+    expect(screen.getByText('#ESN')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retirer le tag #ESN' })).not.toBeInTheDocument()
   })
 
   it('shows the tags the contact inherits and the automatic ones after its own, none taken off', async () => {

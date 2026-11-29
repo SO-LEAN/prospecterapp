@@ -11,43 +11,48 @@ import { suggestedTagsQuery } from '../queries'
 import { ExplainedTag } from './explained-tag'
 import { TagPicker } from './tag-picker'
 
+/** A tag put by hand. Without `takeOff`, its chip has no cross. */
+export type TagOnTheLine = { name: string; takeOff?: () => void }
+
 type Props = {
-  tags: string[]
+  tags: TagOnTheLine[]
   inherited?: { name: string; from: string[] }[]
   automatic?: string[]
   /**
    * Where the automatic tags come from, shown on each one. Without it, each one just says it is automatic.
    */
   automaticFrom?: string
-  onTag: (typed: string) => void
-  onTakeOff: (tag: string) => void
+  /** Without it, « Ajouter un tag » is not offered. */
+  onTag?: (typed: string) => void
 }
 
 /**
- * A line of chips. Each tag put by hand has a chip, which its cross takes off. The tags that a contact inherits from
- * the named organizations and the automatic tags follow. Neither of these can be taken off (ADR 0141, 0142). « Ajouter
- * un tag » opens the picker of the tags proposed to the account. The predefined tags and the account's tags look alike
- * (ADR 0138).
+ * A line of chips. Each tag put by hand has a chip, which its cross takes off when it can be. The tags that a contact
+ * inherits from the named organizations and the automatic tags follow. Neither of these can be taken off (ADR 0141,
+ * 0142). « Ajouter un tag », when offered, opens the picker of the tags proposed to the account. The predefined tags
+ * and the account's tags look alike (ADR 0138).
  */
-export function TagsLine({ tags, inherited = [], automatic = [], automaticFrom, onTag, onTakeOff }: Props) {
+export function TagsLine({ tags, inherited = [], automatic = [], automaticFrom, onTag }: Props) {
   const { t } = useTranslation()
 
   return (
     <ul aria-label={t('tags.title')} className="flex flex-wrap items-center gap-1.5">
-      {tags.map((tag) => (
-        <li key={tag}>
+      {tags.map(({ name, takeOff }) => (
+        <li key={name}>
           <Badge variant="secondary" className="gap-0.5 pr-1">
-            <Link to="/contacts" search={{ tags: searchOfTags([tag]) }} className="hover:underline">
-              {tag}
+            <Link to="/contacts" search={{ tags: searchOfTags([name]) }} className="hover:underline">
+              {name}
             </Link>
-            <button
-              type="button"
-              aria-label={t('tags.takeOff', { tag })}
-              className="rounded-full p-0.5 hover:bg-background/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-              onClick={() => onTakeOff(tag)}
-            >
-              <X className="size-3" aria-hidden />
-            </button>
+            {takeOff && (
+              <button
+                type="button"
+                aria-label={t('tags.takeOff', { tag: name })}
+                className="rounded-full p-0.5 hover:bg-background/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                onClick={takeOff}
+              >
+                <X className="size-3" aria-hidden />
+              </button>
+            )}
           </Badge>
         </li>
       ))}
@@ -68,9 +73,11 @@ export function TagsLine({ tags, inherited = [], automatic = [], automaticFrom, 
           <ExplainedTag tag={tag} explanation={automaticFrom ?? t('tags.automatic')} automatic />
         </li>
       ))}
-      <li>
-        <AddATag carried={tags} onPick={onTag} />
-      </li>
+      {onTag && (
+        <li>
+          <AddATag carried={tags.map(({ name }) => name)} onPick={onTag} />
+        </li>
+      )}
     </ul>
   )
 }
