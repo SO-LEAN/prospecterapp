@@ -8,7 +8,7 @@ import { GLOBAL_SHORTCUTS } from './global-shortcuts'
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void }
 
-/** The help on « ? »: the shell's shortcuts, then those that what the page shows reads now. */
+/** The help on « ? »: the shell's shortcuts, then the keys that the page's components read now. */
 export function ShortcutsHelp({ open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const ofThePage = useShortcutsOnThePage()
