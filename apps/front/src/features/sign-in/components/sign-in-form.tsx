@@ -2,16 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
+import { isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
-import { isTooManyRequests } from '../refusals'
 import { type SignInValues, signInSchema } from '../schema'
 import { Refusal } from './refusal'
 
 const WRONG_CREDENTIALS = ['NotAuthorizedException', 'UserNotFoundException']
-const ATTEMPTS_EXCEEDED = /attempts exceeded/i
 
 type Props = {
   /** Signs in. The form shows the user pool's refusals here (wrong credentials, too many attempts). */
@@ -30,7 +28,7 @@ export function SignInForm({ onSubmit }: Props) {
     if (!isUserPoolRefusal(error)) {
       return t('signIn.failed')
     }
-    if (isTooManyRequests(error) || ATTEMPTS_EXCEEDED.test(error.message)) {
+    if (isTooManyAttempts(error)) {
       return t('signIn.tooManyAttempts')
     }
     return WRONG_CREDENTIALS.includes(error.code) ? t('signIn.wrongCredentials') : t('signIn.failed')
