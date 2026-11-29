@@ -1,11 +1,11 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DateField } from '@/shared/forms/date-field'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Field } from '@/shared/ui/form/field'
-import { Input } from '@/shared/ui/input'
 import { type BookingPage, useAddInactivePeriod, useRemoveInactivePeriod } from '../mutations'
 
 type Props = { page: BookingPage }
@@ -73,12 +73,12 @@ function AddPeriod() {
   return (
     <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
       <Field label={t('booking.periods.firstDay')}>
-        <Input type="date" required value={firstDay} onChange={(event) => setFirstDay(event.target.value)} />
+        <DateField day={firstDay} onDayChange={setFirstDay} />
       </Field>
       <Field label={t('booking.periods.lastDay')}>
-        <Input type="date" required value={lastDay} onChange={(event) => setLastDay(event.target.value)} />
+        <DateField day={lastDay} onDayChange={setLastDay} />
       </Field>
-      <Button type="submit" variant="outline" disabled={add.isPending}>
+      <Button type="submit" variant="outline" disabled={add.isPending || !firstDay || !lastDay}>
         {t('booking.periods.add')}
       </Button>
     </form>

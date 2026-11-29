@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
+import { myAccountIs } from '@/test/my-account'
 import type { BookingPage } from '../mutations'
 import { BookingSection } from './booking-section'
 
@@ -70,6 +71,7 @@ const open: BookingPage = {
 
 async function renderTheSection(page: BookingPage) {
   const queryClient = new QueryClient({ mutationCache: mutationsToastingTheirRefusals() })
+  myAccountIs(queryClient)
   const rootRoute = createRootRoute({ component: () => <BookingSection page={page} /> })
   const router = createRouter({
     routeTree: rootRoute,
@@ -84,6 +86,15 @@ async function renderTheSection(page: BookingPage) {
   )
 
   return userEvent.setup()
+}
+
+/** Chooses a day in the date picker of a field, some months after the current one. */
+async function choose(user: UserEvent, field: string, monthsLater: number, day: string) {
+  await user.click(screen.getByLabelText(field))
+  for (let month = 0; month < monthsLater; month++) {
+    await user.click(screen.getByRole('button', { name: 'Mois suivant' }))
+  }
+  await user.click(screen.getByRole('button', { name: day }))
 }
 
 const sent = async (call = 0) => {
@@ -224,8 +235,8 @@ describe('BookingSection', () => {
     theApi.mockResolvedValue(Response.json(open, { status: 201 }))
     const user = await renderTheSection(neverSet)
 
-    await user.type(screen.getByLabelText('Du'), '2026-12-21')
-    await user.type(screen.getByLabelText('Au'), '2027-01-04')
+    await choose(user, 'Du', 1, 'lundi 21 décembre 2026, vacances scolaires')
+    await choose(user, 'Au', 2, 'lundi 4 janvier 2027')
     await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     expect(await sent()).toEqual({
@@ -235,12 +246,22 @@ describe('BookingSection', () => {
     })
   })
 
+  it('offers to add an inactive period once both its days are chosen', async () => {
+    const user = await renderTheSection(neverSet)
+
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
+    await choose(user, 'Du', 1, 'lundi 21 décembre 2026, vacances scolaires')
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
+    await choose(user, 'Au', 2, 'lundi 4 janvier 2027')
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toBeEnabled()
+  })
+
   it('tells an inactive period refused, leaving no rejection unhandled', async () => {
     theApi.mockResolvedValue(refused('periodEndsBeforeItStarts'))
     const user = await renderTheSection(neverSet)
 
-    await user.type(screen.getByLabelText('Du'), '2027-01-04')
-    await user.type(screen.getByLabelText('Au'), '2026-12-21')
+    await choose(user, 'Du', 2, 'lundi 4 janvier 2027')
+    await choose(user, 'Au', 1, 'lundi 21 décembre 2026, vacances scolaires')
     await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     expect(
