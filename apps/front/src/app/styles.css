@@ -323,9 +323,9 @@
 }
 
 /*
- * On a phone, the tab bar takes `--tab-bar` at the foot of the screen: what sticks to the foot of the page stays above
- * it. Every button is at least 44 px high, the smallest target a thumb hits without aiming. An icon button is
- * as wide, so that it stays square. Outside any layer, these declarations win over the utilities that size a button.
+ * On a phone, `--tab-bar` is the height the tab bar takes at the foot of the screen, and what sticks to the page's foot
+ * stays above it. Every button is at least 44 px high, the smallest target a thumb hits without aiming. An icon button
+ * is as wide, so that it stays square. Outside any layer, these declarations win over the utilities that size a button.
  */
 @media (width < 48rem) {
   :root {

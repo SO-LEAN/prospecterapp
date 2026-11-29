@@ -293,20 +293,19 @@ describe('the « Le Filon » motion', () => {
 
 describe('the targets on a phone', () => {
   const ON_A_PHONE = '@media (width < 48rem)'
+  const PHONE = ruleOf(ON_A_PHONE)
 
   it('raises every button to 44 px, outside any layer, where the utilities cannot win over it', () => {
     expect(depthOf(ON_A_PHONE)).toBe(0)
-    expect(blockOf('[data-slot="button"]')).toMatch(/min-height: 2\.75rem;/)
+    expect(PHONE).toMatch(/\[data-slot="button"\] \{\s*min-height: 2\.75rem;/)
   })
 
   it('names the height the tab bar takes at the foot of the screen, its 56 px tabs over the safe area', () => {
-    expect(blockOf(`${ON_A_PHONE} {\n  :root`)).toMatch(
-      /--tab-bar: calc\(3\.5rem \+ env\(safe-area-inset-bottom\)\);/,
-    )
+    expect(PHONE).toMatch(/:root \{\s*--tab-bar: calc\(3\.5rem \+ env\(safe-area-inset-bottom\)\);/)
   })
 
   it('widens an icon button to 44 px too, so that it stays square', () => {
-    expect(blockOf('[data-slot="button"][data-size^="icon"]')).toMatch(/min-width: 2\.75rem;/)
+    expect(PHONE).toMatch(/\[data-slot="button"\]\[data-size\^="icon"\] \{\s*min-width: 2\.75rem;/)
   })
 })
 
@@ -357,6 +356,17 @@ function expectTheColor(theme: Theme, token: string, hex: string) {
 function depthOf(rule: string) {
   const before = styles.slice(0, styles.indexOf(`${rule} {`))
   return before.split('{').length - before.split('}').length
+}
+
+/** A rule whole, its nested rules included, up to the brace that closes it. */
+function ruleOf(rule: string) {
+  const start = styles.indexOf(`${rule} {`)
+  let depth = 0
+  for (let at = styles.indexOf('{', start); at < styles.length; at++) {
+    if (styles[at] === '{') depth++
+    if (styles[at] === '}' && --depth === 0) return styles.slice(start, at + 1)
+  }
+  return ''
 }
 
 function blockOf(selector: string) {
