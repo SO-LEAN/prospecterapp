@@ -49,13 +49,13 @@ const contactTagsOf = (
   automatic,
 })
 
-/** The holder's tags as the API reads them to a member it does not offer to put one. */
+/** The holder's tags as the API returns them to a member who may not put a tag. */
 const offeringNoTag = <Holder extends Tags>(tags: Holder): Holder => ({
   ...tags,
   _links: { self: tags._links.self } as Tags['_links'],
 })
 
-/** The holder's tags as the API reads them to a member it does not offer to take the named tag off. */
+/** The holder's tags as the API returns them to a member who may not take the named tag off. */
 const offeringNoTakeOff = <Holder extends Tags>(tags: Holder, name: string): Holder => ({
   ...tags,
   tags: tags.tags.map((tag) => (tag.name === name ? { ...tag, _links: {} as Tag['_links'] } : tag)),
@@ -141,7 +141,7 @@ describe('the tags of an organization or of a contact', () => {
     })
   })
 
-  it('offers no « Ajouter un tag » on an organization the API offers no tag to', async () => {
+  it("offers no « Ajouter un tag » on an organization's tags without the tag link", async () => {
     theApi.mockImplementation(async () =>
       Response.json(offeringNoTag(tagsOf(`/api/organizations/${ACME}`, ['#ESN']))),
     )
@@ -189,7 +189,7 @@ describe('the tags of an organization or of a contact', () => {
     })
   })
 
-  it('offers no « Ajouter un tag » on a contact the API offers no tag to', async () => {
+  it("offers no « Ajouter un tag » on a contact's tags without the tag link", async () => {
     adaCarries(offeringNoTag(contactTagsOf(['#CLIENT'])))
 
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
@@ -198,7 +198,7 @@ describe('the tags of an organization or of a contact', () => {
     expect(screen.queryByRole('button', { name: 'Ajouter un tag' })).not.toBeInTheDocument()
   })
 
-  it('shows no cross on a tag the API offers no taking off on the organization', async () => {
+  it("shows no cross on an organization's tag that carries no takeOff", async () => {
     theApi.mockImplementation(async () =>
       Response.json(offeringNoTakeOff(tagsOf(`/api/organizations/${ACME}`, ['#CLIENT', '#ESN']), '#ESN')),
     )
