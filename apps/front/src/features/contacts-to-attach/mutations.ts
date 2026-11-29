@@ -13,7 +13,8 @@ type Attachment = { contactId: string } & (
 )
 
 /**
- * Attaches a contact to one of my organizations, or first creates one for them. The gesture's reactions move their
+ * Attaches a contact to one of my organizations that offers it, or first creates one for them and attaches them to it
+ * only when it offers it too. The gesture's reactions move their
  * exchanges and to-dos with them (ADR 0146). What shows them is read again once the reactions have run.
  */
 export function useAttach(onAttached: () => void) {
@@ -23,7 +24,8 @@ export function useAttach(onAttached: () => void) {
   return useMutation({
     mutationFn: async (attachment: Attachment) => {
       const organizationId =
-        'organizationId' in attachment ? attachment.organizationId : await created(attachment)
+        'organizationId' in attachment ? attachment.organizationId : await createdToAttachTo(attachment)
+      if (organizationId === null) return
       dataOf(
         await fetchClient.POST('/api/organizations/{id}/contacts', {
           params: { path: { id: organizationId } },
@@ -47,7 +49,17 @@ export function useAttach(onAttached: () => void) {
   })
 }
 
-async function created({ corporateName, email }: { corporateName: string; email: string }): Promise<string> {
+/**
+ * Creates the organization, then gives its id when it offers to attach a contact (its `addContact` link), or null
+ * when it does not.
+ */
+async function createdToAttachTo({
+  corporateName,
+  email,
+}: {
+  corporateName: string
+  email: string
+}): Promise<string | null> {
   const organization = dataOf(
     await fetchClient.POST('/api/organizations', {
       body: {
@@ -59,5 +71,5 @@ async function created({ corporateName, email }: { corporateName: string; email:
       },
     }),
   )
-  return organization.id
+  return organization._links.addContact ? organization.id : null
 }

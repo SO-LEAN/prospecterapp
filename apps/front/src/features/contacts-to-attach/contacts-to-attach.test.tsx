@@ -60,14 +60,39 @@ const sent = () =>
     .filter((request) => request.method === 'POST')
     .map(async (request) => [new URL(request.url).pathname, await request.clone().json()] as const)
 
-function theApiProposes(organization: { id: string; name: string } | null) {
+/** An organization of mine, which offers to attach a contact unless the test says otherwise. */
+const anOrganization = (id: string, name: string, offersToAttach = true) => ({
+  id,
+  name,
+  _links: {
+    self: { href: `/api/organizations/${id}`, method: 'GET' },
+    ...(offersToAttach && { addContact: { href: `/api/organizations/${id}/contacts`, method: 'POST' } }),
+  },
+})
+
+type Organization = ReturnType<typeof anOrganization>
+
+const toStartProspecting = { startProspecting: { href: '/api/organizations', method: 'POST' } }
+
+/**
+ * The API proposes the organization given, and its search finds the given ones. The organizations list offers to start
+ * prospecting unless the test says otherwise.
+ */
+function theApiProposes(
+  organization: Organization | null,
+  {
+    found = [],
+    startsProspecting = true,
+    created = anOrganization(CREATED, 'Acme'),
+  }: { found?: Organization[]; startsProspecting?: boolean; created?: Organization } = {},
+) {
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const { pathname } = new URL(request.url)
     if (pathname.endsWith('/proposed-organization')) return Response.json({ organization })
     if (pathname === '/api/organizations' && request.method === 'GET')
-      return Response.json({ items: [], _links: {} })
-    if (pathname === '/api/organizations') return Response.json({ id: CREATED }, { status: 201 })
+      return Response.json({ items: found, _links: startsProspecting ? toStartProspecting : {} })
+    if (pathname === '/api/organizations') return Response.json(created, { status: 201 })
     return Response.json({ id: ACME }, { status: 200 })
   })
 }
@@ -207,7 +232,7 @@ describe('a contact to attach, as a line to process', () => {
   })
 
   it('names the contact in the dialog that attaches them, and Échap closes it', async () => {
-    theApiProposes({ id: ACME, name: 'ACME' })
+    theApiProposes(anOrganization(ACME, 'ACME'))
     await showTheLine(ada(new Date(2026, 11, 20)))
 
     await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
@@ -218,7 +243,7 @@ describe('a contact to attach, as a line to process', () => {
   })
 
   it('attaches the contact to the organization proposed by the domain of their email', async () => {
-    theApiProposes({ id: ACME, name: 'ACME' })
+    theApiProposes(anOrganization(ACME, 'ACME'))
     await showTheLine(ada(new Date(2026, 11, 20)))
 
     await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
@@ -227,6 +252,47 @@ describe('a contact to attach, as a line to process', () => {
     await waitFor(async () =>
       expect(await Promise.all(sent())).toEqual([[`/api/organizations/${ACME}/contacts`, { personId: ADA }]]),
     )
+  })
+
+  it('offers no attachment to the organization proposed when it does not offer it', async () => {
+    theApiProposes(anOrganization(ACME, 'ACME', false))
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Rattacher Ada Lovelace' })).toBeInTheDocument()
+    await waitFor(() => expect(theApi).toHaveBeenCalled())
+    expect(screen.queryByRole('button', { name: 'Rattacher à ACME' })).not.toBeInTheDocument()
+  })
+
+  it('offers to attach to the organizations found that offer it only', async () => {
+    const GLOBEX = '0190a1c0-0000-7000-8000-00000000b100'
+    theApiProposes(null, { found: [anOrganization(ACME, 'ACME', false), anOrganization(GLOBEX, 'Globex')] })
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'Rechercher une de mes organisations…' }),
+      'A',
+    )
+
+    expect(await screen.findByRole('button', { name: 'Rattacher à Globex' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Rattacher à ACME' })).not.toBeInTheDocument()
+  })
+
+  it('offers no new organization when the organizations list does not offer to start prospecting', async () => {
+    theApiProposes(anOrganization(ACME, 'ACME'), { startsProspecting: false })
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+
+    expect(await screen.findByRole('button', { name: 'Rattacher à ACME' })).toBeInTheDocument()
+    await waitFor(() =>
+      expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).pathname)).toContain(
+        '/api/organizations',
+      ),
+    )
+    expect(screen.queryByRole('button', { name: 'Nouvelle organisation' })).not.toBeInTheDocument()
   })
 
   it('creates a new organization for their domain, its name deduced from it, then attaches them to it', async () => {
@@ -262,6 +328,21 @@ describe('a contact to attach, as a line to process', () => {
     )
   })
 
+  it('attaches the contact to no organization created that does not offer it', async () => {
+    theApiProposes(null, { created: anOrganization(CREATED, 'Acme', false) })
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle organisation' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() =>
+      expect(theApi.mock.calls.some(([request]) => (request as Request).method === 'POST')).toBe(true),
+    )
+    await act(() => vi.advanceTimersByTimeAsync(1_000))
+    expect((await Promise.all(sent())).map(([path]) => path)).toEqual(['/api/organizations'])
+  })
+
   it('offers no attachment without the right to manage personal data', async () => {
     await showTheLine(ada(new Date(2026, 11, 20), '*****', false))
 
@@ -290,7 +371,7 @@ describe('the reminders before the erasure', () => {
   })
 
   it('opens the attachment from the reminder', async () => {
-    theApiProposes({ id: ACME, name: 'ACME' })
+    theApiProposes(anOrganization(ACME, 'ACME'))
     await show(<ErasureReminders contacts={[ada(new Date(2026, 10, 25))]} />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Rattacher' }))
