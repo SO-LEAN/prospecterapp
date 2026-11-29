@@ -64,6 +64,8 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
     ...recipients.items.filter((recipient) => !isToHandle(recipient)),
   ]
   const current = toHandle.find((contact) => contact.id === chosen) ?? toHandle[0] ?? null
+  const mayDismiss = (contactId: string) =>
+    recipients.items.find(({ contact }) => contact?.id === contactId)?._links.dismiss !== undefined
 
   const nextAfter = (contactId: string) => {
     const following = toHandle[toHandle.findIndex((contact) => contact.id === contactId) + 1]
@@ -123,6 +125,7 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
           key={current.id}
           campaign={campaign}
           contact={current}
+          dismissible={mayDismiss(current.id)}
           onHandled={(how) => markHandled(current.id, how)}
           onNext={toHandle.length > 1 ? () => nextAfter(current.id) : undefined}
         />
@@ -204,11 +207,14 @@ function RecipientLine({
 function RecipientPanel({
   campaign,
   contact,
+  dismissible,
   onHandled,
   onNext,
 }: {
   campaign: Campaign
   contact: Contact
+  /** The recipient carries `dismiss`. */
+  dismissible: boolean
   onHandled: (how: Handled) => void
   onNext?: () => void
 }) {
@@ -247,7 +253,13 @@ function RecipientPanel({
       <CardContent className="space-y-6">
         {message.data && <RenderedMessage campaign={campaign} contact={contact} message={message.data} />}
         {!message.isPending && (
-          <RecipientForm campaign={campaign} contact={contact} message={message.data} onHandled={onHandled} />
+          <RecipientForm
+            campaign={campaign}
+            contact={contact}
+            message={message.data}
+            dismissible={dismissible}
+            onHandled={onHandled}
+          />
         )}
       </CardContent>
     </Card>
@@ -316,18 +328,20 @@ const recipientFields = ['occurredAt', 'text', 'missed', 'reason'] as const
 
 /**
  * « Noter un échange », prefilled with the campaign's channel, sent, now, and the rendered message as its
- * text. Once it is saved, the recipient is processed. The member may instead dismiss the recipient without an
- * exchange, for the typed reason.
+ * text. Once it is saved, the recipient is processed. While the recipient carries `dismiss`, the member may instead
+ * dismiss them without an exchange, for the typed reason.
  */
 function RecipientForm({
   campaign,
   contact,
   message,
+  dismissible,
   onHandled,
 }: {
   campaign: Campaign
   contact: Contact
   message?: CampaignMessage
+  dismissible: boolean
   onHandled: (how: Handled) => void
 }) {
   const { t } = useTranslation()
@@ -398,18 +412,27 @@ function RecipientForm({
       <FormField form={form} name="text" label={t('campaigns.run.text')} optional={t('common.optional')}>
         <Textarea rows={5} {...form.register('text')} />
       </FormField>
-      <FormField form={form} name="reason" label={t('campaigns.run.reason')} optional={t('common.optional')}>
-        <Input {...form.register('reason')} />
-      </FormField>
-      <div className="flex justify-end gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isSubmitting || dismiss.isPending}
-          onClick={dismissIt}
+      {dismissible && (
+        <FormField
+          form={form}
+          name="reason"
+          label={t('campaigns.run.reason')}
+          optional={t('common.optional')}
         >
-          {t('campaigns.run.dismiss')}
-        </Button>
+          <Input {...form.register('reason')} />
+        </FormField>
+      )}
+      <div className="flex justify-end gap-2">
+        {dismissible && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting || dismiss.isPending}
+            onClick={dismissIt}
+          >
+            {t('campaigns.run.dismiss')}
+          </Button>
+        )}
         <Button type="submit" disabled={isSubmitting || dismiss.isPending}>
           {isSubmitting ? t('common.saving') : t('common.save')}
         </Button>
