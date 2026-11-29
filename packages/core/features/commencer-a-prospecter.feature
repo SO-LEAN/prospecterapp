@@ -172,3 +172,12 @@ Fonctionnalité: Commencer à prospecter une organisation
     Alors les faits de "ACME" ne sont publiés qu'une fois
     Et les événements de "ACME" sont "ProspectingStarted"
     Et l'événement « ProspectingStarted » de "ACME" nomme la holding "Groupe ACME"
+
+  Scénario: Un déménagement après le début enregistre le sien
+    Soit le géocodeur situe "Strasbourg" en 7.75, 48.58
+    Et je commence à prospecter l'organisation :
+      | raison sociale | ACME       |
+      | ville          | Strasbourg |
+    Quand je déménage "ACME" à l'adresse :
+      | ville | Colmar |
+    Alors les événements de "ACME" sont "ProspectingStarted, Relocated"
