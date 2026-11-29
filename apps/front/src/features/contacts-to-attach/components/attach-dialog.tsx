@@ -94,12 +94,16 @@ function Proposed({
   )
 }
 
-/** One of my organizations, found by the beginning of its name or its email. */
+/**
+ * One of my organizations, found by the beginning of its name or its email. A blank search finds none, even though the
+ * dialog has already read the organizations list for its link.
+ */
 function Search({ onAttach }: { onAttach: (organizationId: string) => void }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const { data } = useQuery({ ...organizationsFoundQuery(q), enabled: q.trim() !== '' })
-  const offeringToAttach = (data?.items ?? []).filter((organization) => organization._links?.addContact)
+  const found = q.trim() === '' ? [] : (data?.items ?? [])
+  const offeringToAttach = found.filter((organization) => organization._links?.addContact)
 
   return (
     <div className="space-y-2">
