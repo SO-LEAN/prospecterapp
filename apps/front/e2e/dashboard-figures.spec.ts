@@ -14,9 +14,9 @@ const asTheDashboardWritesIt = new Intl.NumberFormat('fr-FR')
 
 test.skip(!RUN, 'make e2e opens the account of a founder by the console first')
 
-/** The figure a card of the dashboard shows above its label. */
+/** The figure a card of the dashboard shows under its label, before the line that details it. */
 function figureOf(page: Page, label: string) {
-  return page.getByText(label, { exact: true }).locator('xpath=preceding-sibling::*[1]')
+  return page.getByText(label, { exact: true }).locator('xpath=following-sibling::*[1]/*[1]')
 }
 
 async function countOf(page: Page, label: string): Promise<number> {
