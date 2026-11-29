@@ -10553,6 +10553,20 @@
                 },
                 "type": "object"
             },
+            "OrganizationSummaryLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "addContact": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationInListResource": {
                 "required": [
                     "id",
@@ -10603,6 +10617,9 @@
                     },
                     "tags": {
                         "$ref": "#/components/schemas/TagsOfOrganizationResource"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
                     }
                 },
                 "type": "object"
@@ -10716,6 +10733,9 @@
                         "items": {
                             "$ref": "#/components/schemas/PossibleDuplicateResource"
                         }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
                     }
                 },
                 "type": "object"

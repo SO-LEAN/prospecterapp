@@ -6,9 +6,12 @@ namespace App\Prospecting\Presenter;
 
 use App\Prospecting\Resource\OrganizationPageLinksResource;
 use App\Prospecting\Resource\OrganizationPageResource;
+use App\Prospecting\Resource\OrganizationSummaryLinksResource;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Prospecting\Resource\PossibleDuplicateLinksResource;
 use App\Prospecting\Resource\PossibleDuplicateResource;
+use App\Security\IntentLinks;
+use App\Security\User;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\LocationResource;
@@ -18,18 +21,30 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 
 /**
- * Presents a slice of the organizations that the member's account prospects, each one summed up. It is built for one
- * call and keeps the resource (ADR 0085).
+ * Presents a slice of the organizations that the member's account prospects, each one summed up. The list links what
+ * the member may do with each organization. The dashboard's markers link nothing: the map offers no command. It is
+ * built for one call and keeps the resource (ADR 0085).
  */
 final class OrganizationPagePresenter implements SearchProspectedOrganizationsOutput
 {
     public private(set) OrganizationPageResource $resource;
 
     /**
-     * @param string $query the search, which the link to the next slice keeps
+     * @param ?IntentLinks $intentLinks what decides each organization's links, null for summaries that offer none
+     * @param string       $query       the search, which the link to the next slice keeps
      */
-    public function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly string $query = '')
+    private function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly ?IntentLinks $intentLinks, private readonly string $query)
     {
+    }
+
+    public static function offeringTheirCommands(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, string $query): self
+    {
+        return new self($imageResourceFactory, $links, $intentLinks, $query);
+    }
+
+    public static function asMarkers(ImageResourceFactory $imageResourceFactory, Links $links): self
+    {
+        return new self($imageResourceFactory, $links, null, '');
     }
 
     public function present(FoundOrganizationPage $page): void
@@ -55,6 +70,20 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
             location: LocationResource::orNone($organization->latitude, $organization->longitude),
             logo: $this->imageResourceFactory->create($organization->logo?->url),
             possibleDuplicates: array_map($this->possibleDuplicateOf(...), $organization->possibleDuplicates),
+            links: null === $this->intentLinks ? null : $this->linksOf($organization, $this->intentLinks),
+        );
+    }
+
+    /**
+     * Attaching a contact needs the right to manage personal data. Every state of the organization offers it.
+     */
+    private function linksOf(FoundOrganization $organization, IntentLinks $intentLinks): OrganizationSummaryLinksResource
+    {
+        $id = ['id' => $organization->id];
+
+        return new OrganizationSummaryLinksResource(
+            $this->links->to('api_organizations_show', $id),
+            $intentLinks->holds(User::PERSONAL_DATA) ? $this->links->to('api_organizations_add_contact', $id) : null,
         );
     }
 
