@@ -40,7 +40,7 @@ type TimeChoice = {
 }
 
 const QUARTER_HOUR = 15
-const A_SHORTCUTS_TIME = '09:00'
+const SHORTCUT_TIME = '09:00'
 
 /** The grid opens with the focus on the chosen day, so that the arrows move it at once. */
 function focusTheChosenDay(event: Event) {
@@ -71,9 +71,9 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
   /** A shortcut's day starts at 9:00 when a time is required, and the slots stay open to change it. */
   const chooseAShortcut = (picked: Date) => {
     choose(picked)
-    if (time && !time.optional) time.onChange(A_SHORTCUTS_TIME)
+    if (time && !time.optional) time.onChange(SHORTCUT_TIME)
   }
-  /** A typed date with its time is all chosen. */
+  /** A typed date with a time sets both, and closes the picker. */
   const chooseWhatWasSaid = (said: SpokenDate) => {
     choose(dayOfIso(said.day))
     if (time && said.time) {
@@ -99,7 +99,11 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
           {note && <span className="font-normal text-muted-foreground text-xs">{note}</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-auto gap-4" onOpenAutoFocus={focusTheChosenDay}>
+      <PopoverContent
+        align="start"
+        className="flex max-h-(--radix-popover-content-available-height) w-auto gap-4 overflow-y-auto"
+        onOpenAutoFocus={focusTheChosenDay}
+      >
         <div className="flex max-w-72 flex-col gap-3">
           <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
           <DateShortcutList
