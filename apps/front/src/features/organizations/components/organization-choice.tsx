@@ -78,7 +78,12 @@ function OrganizationSearch({
           onChange={(event) => setText(event.target.value)}
         />
       </div>
-      {organizations.isSuccess && found.length === 0 && <NoOrganization q={q} />}
+      {organizations.isSuccess && found.length === 0 && (
+        <NoOrganization
+          q={q}
+          offersToStartProspecting={Boolean(organizations.data._links.startProspecting)}
+        />
+      )}
       <ul className="space-y-1" aria-label={t('organizations.choice.found')}>
         {found.map((organization) => (
           <li key={organization.id}>
@@ -97,15 +102,20 @@ function OrganizationSearch({
   )
 }
 
-function NoOrganization({ q }: { q: string }) {
+function NoOrganization({ q, offersToStartProspecting }: { q: string; offersToStartProspecting: boolean }) {
   const { t } = useTranslation()
 
   return (
     <p className="text-muted-foreground text-sm">
-      {t('organizations.choice.none', { q })}{' '}
-      <Link to="/organizations/new" className="font-medium text-primary hover:underline">
-        {t('organizations.choice.start')}
-      </Link>
+      {t('organizations.choice.none', { q })}
+      {offersToStartProspecting && (
+        <>
+          {' '}
+          <Link to="/organizations/new" className="font-medium text-primary hover:underline">
+            {t('organizations.choice.start')}
+          </Link>
+        </>
+      )}
     </p>
   )
 }

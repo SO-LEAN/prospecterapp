@@ -18,11 +18,16 @@ vi.mock('@/shared/auth/session', () => ({
 
 const ACME = '0190a1c0-0000-7000-8000-00000000a000'
 
-/** The prospected organizations whose name starts with the searched text. */
-function theApiFinds(organizations: unknown[]) {
+const toStartProspecting = { startProspecting: { href: '/api/organizations', method: 'POST' } }
+
+/** The prospected organizations whose name starts with the searched text. The list offers to start prospecting. */
+function theApiFinds(organizations: unknown[], offers: object = toStartProspecting) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL((input as Request).url)
-    return Response.json({ items: organizations, _links: { self: { href: pathname, method: 'GET' } } })
+    return Response.json({
+      items: organizations,
+      _links: { self: { href: pathname, method: 'GET' }, ...offers },
+    })
   })
 }
 
@@ -95,5 +100,17 @@ describe('OrganizationChoice', () => {
       '/organizations/new',
     )
     expect(onChoose).not.toHaveBeenCalled()
+  })
+
+  it('offers not to start prospecting when the list does not offer it', async () => {
+    theApiFinds([], {})
+    await renderTheChoice()
+
+    await userEvent.type(screen.getByRole('searchbox'), 'Zorglub')
+
+    expect(
+      await screen.findByText('Aucune organisation prospectée ne commence par « Zorglub ».'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Commencer à prospecter' })).not.toBeInTheDocument()
   })
 })
