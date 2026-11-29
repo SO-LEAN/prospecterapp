@@ -15,6 +15,7 @@ import { Route as AppAccountRouteImport } from './../routes/_app/account'
 import { Route as AppCalendarRouteImport } from './../routes/_app/calendar'
 import { Route as AppCatalogueRouteImport } from './../routes/_app/catalogue'
 import { Route as AppSettingsRouteImport } from './../routes/_app/settings'
+import { Route as AuthForgottenPasswordRouteImport } from './../routes/auth/forgotten-password'
 import { Route as AuthSignInRouteImport } from './../routes/auth/sign-in'
 import { Route as BookingCodeRouteImport } from './../routes/booking.$code'
 import { Route as AppCampaignsIndexRouteImport } from './../routes/_app/campaigns/index'
@@ -63,6 +64,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppRoute,
+} as any)
+const AuthForgottenPasswordRoute = AuthForgottenPasswordRouteImport.update({
+  id: '/auth/forgotten-password',
+  path: '/auth/forgotten-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/auth/sign-in',
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
   '/settings': typeof AppSettingsRouteWithChildren
+  '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/booking/$code': typeof BookingCodeRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/account': typeof AppAccountRoute
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
+  '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/booking/$code': typeof BookingCodeRoute
   '/': typeof AppIndexRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/catalogue': typeof AppCatalogueRoute
   '/_app/settings': typeof AppSettingsRouteWithChildren
+  '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/booking/$code': typeof BookingCodeRoute
   '/_app/': typeof AppIndexRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/catalogue'
     | '/settings'
+    | '/auth/forgotten-password'
     | '/auth/sign-in'
     | '/booking/$code'
     | '/campaigns/$campaignId'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/calendar'
     | '/catalogue'
+    | '/auth/forgotten-password'
     | '/auth/sign-in'
     | '/booking/$code'
     | '/'
@@ -301,6 +312,7 @@ export interface FileRouteTypes {
     | '/_app/calendar'
     | '/_app/catalogue'
     | '/_app/settings'
+    | '/auth/forgotten-password'
     | '/auth/sign-in'
     | '/booking/$code'
     | '/_app/'
@@ -325,6 +337,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  AuthForgottenPasswordRoute: typeof AuthForgottenPasswordRoute
   AuthSignInRoute: typeof AuthSignInRoute
   BookingCodeRoute: typeof BookingCodeRoute
 }
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/auth/forgotten-password': {
+      id: '/auth/forgotten-password'
+      path: '/auth/forgotten-password'
+      fullPath: '/auth/forgotten-password'
+      preLoaderRoute: typeof AuthForgottenPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/sign-in': {
       id: '/auth/sign-in'
@@ -574,6 +594,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  AuthForgottenPasswordRoute: AuthForgottenPasswordRoute,
   AuthSignInRoute: AuthSignInRoute,
   BookingCodeRoute: BookingCodeRoute,
 }

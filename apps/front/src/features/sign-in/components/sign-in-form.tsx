@@ -1,17 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
-import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { isTooManyRequests } from '../refusals'
 import { type SignInValues, signInSchema } from '../schema'
+import { Refusal } from './refusal'
 
 const WRONG_CREDENTIALS = ['NotAuthorizedException', 'UserNotFoundException']
-const TOO_MANY_ATTEMPTS = ['TooManyRequestsException', 'LimitExceededException']
 const ATTEMPTS_EXCEEDED = /attempts exceeded/i
 
 type Props = {
@@ -31,7 +30,7 @@ export function SignInForm({ onSubmit }: Props) {
     if (!isUserPoolRefusal(error)) {
       return t('signIn.failed')
     }
-    if (TOO_MANY_ATTEMPTS.includes(error.code) || ATTEMPTS_EXCEEDED.test(error.message)) {
+    if (isTooManyRequests(error) || ATTEMPTS_EXCEEDED.test(error.message)) {
       return t('signIn.tooManyAttempts')
     }
     return WRONG_CREDENTIALS.includes(error.code) ? t('signIn.wrongCredentials') : t('signIn.failed')
@@ -57,12 +56,7 @@ export function SignInForm({ onSubmit }: Props) {
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? t('signIn.submitting') : t('signIn.submit')}
       </Button>
-      {refusal && (
-        <Alert variant="destructive">
-          <CircleAlert aria-hidden />
-          <AlertDescription>{refusal}</AlertDescription>
-        </Alert>
-      )}
+      {refusal && <Refusal>{refusal}</Refusal>}
     </form>
   )
 }
