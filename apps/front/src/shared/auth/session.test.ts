@@ -1,5 +1,12 @@
 import { Amplify } from 'aws-amplify'
-import { AuthError, fetchAuthSession, signIn, signOut } from 'aws-amplify/auth'
+import {
+  AuthError,
+  confirmResetPassword,
+  fetchAuthSession,
+  resetPassword,
+  signIn,
+  signOut,
+} from 'aws-amplify/auth'
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
 import { sessionStorage } from 'aws-amplify/utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +14,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('aws-amplify', () => ({ Amplify: { configure: vi.fn() } }))
 vi.mock('aws-amplify/auth', async (original) => ({
   AuthError: (await original<typeof import('aws-amplify/auth')>()).AuthError,
+  confirmResetPassword: vi.fn(),
   fetchAuthSession: vi.fn(),
+  resetPassword: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
 }))
@@ -38,6 +47,11 @@ beforeEach(() => {
     vi.fn(async () => Response.json(THE_USER_POOL)),
   )
   vi.mocked(signIn).mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } })
+  vi.mocked(resetPassword).mockResolvedValue({
+    isPasswordReset: false,
+    nextStep: { resetPasswordStep: 'CONFIRM_RESET_PASSWORD_WITH_CODE', codeDeliveryDetails: {} },
+  })
+  vi.mocked(confirmResetPassword).mockResolvedValue()
 })
 
 afterEach(() => {
@@ -188,5 +202,65 @@ describe('session', () => {
     await session.signOutEverywhere()
 
     expect(signOut).toHaveBeenCalledWith({ global: true })
+  })
+
+  it('asks the user pool to email a code to the member who signs in with this email', async () => {
+    const session = await theSession()
+
+    await session.requestPasswordReset('prospector@solean-it.io')
+
+    expect(resetPassword).toHaveBeenCalledWith({ username: 'prospector@solean-it.io' })
+  })
+
+  it('tells why the user pool refuses to email a code, by its code', async () => {
+    vi.mocked(resetPassword).mockRejectedValue(
+      new AuthError({ name: 'LimitExceededException', message: 'Attempt limit exceeded' }),
+    )
+    const session = await theSession()
+
+    await expect(session.requestPasswordReset('prospector@solean-it.io')).rejects.toEqual({
+      code: 'LimitExceededException',
+      message: 'Attempt limit exceeded',
+    })
+  })
+
+  it('sets the new password with the code the member received', async () => {
+    const session = await theSession()
+
+    await session.resetPassword('prospector@solean-it.io', '654321', 'a new password')
+
+    expect(confirmResetPassword).toHaveBeenCalledWith({
+      username: 'prospector@solean-it.io',
+      confirmationCode: '654321',
+      newPassword: 'a new password',
+    })
+  })
+
+  it('signs the member in by SRP with their new password, once set', async () => {
+    const session = await theSession()
+
+    await session.resetPassword('prospector@solean-it.io', '654321', 'a new password')
+
+    expect(signIn).toHaveBeenCalledWith({
+      username: 'prospector@solean-it.io',
+      password: 'a new password',
+      options: { authFlowType: 'USER_SRP_AUTH' },
+    })
+    expect(confirmResetPassword).toHaveBeenCalledBefore(vi.mocked(signIn))
+  })
+
+  it('tells why the user pool refuses the new password, by its code, without signing in', async () => {
+    vi.mocked(confirmResetPassword).mockRejectedValue(
+      new AuthError({ name: 'CodeMismatchException', message: 'Invalid verification code provided' }),
+    )
+    const session = await theSession()
+
+    await expect(
+      session.resetPassword('prospector@solean-it.io', '000000', 'a new password'),
+    ).rejects.toEqual({
+      code: 'CodeMismatchException',
+      message: 'Invalid verification code provided',
+    })
+    expect(signIn).not.toHaveBeenCalled()
   })
 })

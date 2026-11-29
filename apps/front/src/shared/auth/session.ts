@@ -1,10 +1,18 @@
 import { Amplify } from 'aws-amplify'
-import { AuthError, fetchAuthSession, signIn, signOut } from 'aws-amplify/auth'
+import {
+  AuthError,
+  confirmResetPassword,
+  fetchAuthSession,
+  resetPassword,
+  signIn,
+  signOut,
+} from 'aws-amplify/auth'
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
 import { sessionStorage } from 'aws-amplify/utils'
 import createFetchClient from 'openapi-fetch'
 import type { paths } from '@/shared/api/schema'
 import { env } from '@/shared/config/env'
+import type { UserPoolRefusal } from './user-pool-refusal'
 
 /**
  * The members sign in with the Cognito user pool that the API names (ADR 0052). They sign in by SRP, so the password
@@ -13,6 +21,10 @@ import { env } from '@/shared/config/env'
  */
 export interface Session {
   signIn(email: string, password: string): Promise<void>
+  /** Asks the user pool to email a code to the member who signs in with this email. An unknown email gets the same answer. */
+  requestPasswordReset(email: string): Promise<void>
+  /** Sets a new password with the code the member received, then signs them in with it. */
+  resetPassword(email: string, code: string, newPassword: string): Promise<void>
   /** Signs out of the app alone. It revokes the app's refresh token, and the member's AIs stay signed in. */
   signOut(): Promise<void>
   /** Signs out everywhere. It revokes all the member's refresh tokens, their AIs' tokens included. */
@@ -23,10 +35,7 @@ export interface Session {
   renewedAccessToken(): Promise<string | null>
 }
 
-/** A Cognito refusal. Its code gives the reason (`NotAuthorizedException`, `TooManyRequestsException`, and so on). */
-export type SignInRefusal = { code: string; message: string }
-
-const NEW_PASSWORD_REQUIRED: SignInRefusal = {
+const NEW_PASSWORD_REQUIRED: UserPoolRefusal = {
   code: 'NewPasswordRequired',
   message: 'A new password is required',
 }
@@ -57,7 +66,15 @@ function onTheUserPool(): Promise<void> {
 }
 
 const refusalOf = (error: unknown): unknown =>
-  error instanceof AuthError ? ({ code: error.name, message: error.message } satisfies SignInRefusal) : error
+  error instanceof AuthError
+    ? ({ code: error.name, message: error.message } satisfies UserPoolRefusal)
+    : error
+
+/** Runs the call and turns a Cognito refusal into its code. */
+const toldByItsCode = <T>(call: Promise<T>): Promise<T> =>
+  call.catch((error: unknown) => {
+    throw refusalOf(error)
+  })
 
 async function accessTokenOfTheTab(forceRefresh: boolean): Promise<string | null> {
   await onTheUserPool()
@@ -73,13 +90,9 @@ export const session: Session = {
   async signIn(email, password) {
     await onTheUserPool()
     await signOut()
-    const { nextStep } = await signIn({
-      username: email,
-      password,
-      options: { authFlowType: 'USER_SRP_AUTH' },
-    }).catch((error: unknown) => {
-      throw refusalOf(error)
-    })
+    const { nextStep } = await toldByItsCode(
+      signIn({ username: email, password, options: { authFlowType: 'USER_SRP_AUTH' } }),
+    )
     if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') {
       throw NEW_PASSWORD_REQUIRED
     }
@@ -87,8 +100,19 @@ export const session: Session = {
       throw {
         code: nextStep.signInStep,
         message: 'Another step is required to sign in',
-      } satisfies SignInRefusal
+      } satisfies UserPoolRefusal
     }
+  },
+
+  async requestPasswordReset(email) {
+    await onTheUserPool()
+    await toldByItsCode(resetPassword({ username: email }))
+  },
+
+  async resetPassword(email, code, newPassword) {
+    await onTheUserPool()
+    await toldByItsCode(confirmResetPassword({ username: email, confirmationCode: code, newPassword }))
+    await session.signIn(email, newPassword)
   },
 
   async signOut() {
