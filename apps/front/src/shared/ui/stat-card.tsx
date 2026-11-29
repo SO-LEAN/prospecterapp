@@ -11,13 +11,13 @@ export type Destination = { link: LinkOptions; name: string }
 type Props = {
   label: string
   value: number
-  /** The line beside the figure that details it. */
+  /** The line under the figure that details it, whole, on as many lines as it needs. */
   detail: string
   destination?: Destination
 }
 
 /**
- * A compact figure: its label above it, then the figure with the line that details it. A figure that has a destination
+ * A compact figure: its label above it, then the figure, then the line that details it. A figure that has a destination
  * is a link to what it counts, and looks like one: a hover, a focus ring and a chevron. A figure without one shows none
  * of them.
  */
@@ -62,10 +62,8 @@ function Figure({ label, figure, detail, children }: FigureProps) {
     <CardContent className="flex gap-2 px-4">
       <div className="min-w-0 space-y-1">
         <p className="font-medium text-muted-foreground text-xs uppercase">{label}</p>
-        <p className="flex items-baseline gap-2">
-          <span className="font-semibold text-2xl tabular-nums tracking-tight">{figure}</span>
-          <span className="truncate text-muted-foreground text-xs">{detail}</span>
-        </p>
+        <p className="font-semibold text-2xl tabular-nums tracking-tight">{figure}</p>
+        <p className="text-muted-foreground text-xs">{detail}</p>
       </div>
       {children}
     </CardContent>

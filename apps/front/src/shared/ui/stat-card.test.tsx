@@ -14,6 +14,14 @@ describe('a figure’s card', () => {
     expect(screen.getByText('49 placées sur la carte')).toBeInTheDocument()
   })
 
+  it('lets the line that details it wrap, never cut', async () => {
+    await renderInARouter(
+      <StatCard label="Organisations actives" value={66} detail="49 placées sur la carte" />,
+    )
+
+    expect(screen.getByText('49 placées sur la carte')).not.toHaveClass('truncate')
+  })
+
   it('names its link after its figure, its label and where it leads', async () => {
     await renderInARouter(
       <StatCard

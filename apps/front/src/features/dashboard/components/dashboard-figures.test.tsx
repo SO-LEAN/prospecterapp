@@ -17,8 +17,8 @@ const myStats: DashboardStats = {
 
 /** The figure under a label, and the line that details it, as the screen writes them. */
 function figureOf(label: string) {
-  const [figure, detail] = screen.getByText(label).nextElementSibling?.children ?? []
-  return [figure?.textContent, detail?.textContent]
+  const figure = screen.getByText(label).nextElementSibling
+  return [figure?.textContent, figure?.nextElementSibling?.textContent]
 }
 
 describe('the figures of the dashboard', () => {
