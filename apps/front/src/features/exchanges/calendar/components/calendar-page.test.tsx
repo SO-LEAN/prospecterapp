@@ -94,9 +94,6 @@ const HIDDEN_WHEN_NARROW = '@max-[7rem]:hidden'
 const WRAPPED_WHEN_NARROW = '@max-[7rem]:flex-wrap'
 const ON_ITS_OWN_LINE_WHEN_NARROW = '@max-[7rem]:basis-full'
 
-/** The room an exchange leaves at its end for the « +n » of its crowded moment. */
-const ROOM_FOR_THE_MORE = 'pr-8'
-
 /** The width of each day's hours in the week, in pixels. The test's document lays nothing out, so it gives them. */
 function theColumnsOfTheWeekAre(width: number) {
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
@@ -750,12 +747,13 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
     const ada = within(sunday).getByRole('button', { name: /13h58, Visio avec Ada QA/ }).parentElement
     expect(ada).toHaveStyle({ '--lanes': '1' })
-    expect(ada).toHaveClass(ROOM_FOR_THE_MORE)
     expect(within(sunday).queryByRole('button', { name: /Grace Hopper/ })).not.toBeInTheDocument()
+    const more = within(sunday).getByRole('button', {
+      name: '1 de plus le dimanche 15 novembre 2026, voir la liste',
+    })
+    expect(more.parentElement).toHaveStyle({ '--start': '14.5', '--lane': '0', '--lanes': '1' })
 
-    await userEvent.click(
-      within(sunday).getByRole('button', { name: '1 de plus le dimanche 15 novembre 2026, voir la liste' }),
-    )
+    await userEvent.click(more)
 
     expect(
       within(screen.getByRole('dialog', { name: 'Dimanche 15 novembre 2026' }))

@@ -61,8 +61,8 @@ describe('fitInTheColumn', () => {
 
     expect(fitted([first, second], 3)).toEqual({
       shown: [
-        { item: first, start: 14, length: 0.5, lane: 0, lanes: 2, moment: 1, besideMore: false },
-        { item: second, start: 14.25, length: 0.5, lane: 1, lanes: 2, moment: 1, besideMore: false },
+        { item: first, start: 14, length: 0.5, lane: 0, lanes: 2, moment: 1 },
+        { item: second, start: 14.25, length: 0.5, lane: 1, lanes: 2, moment: 1 },
       ],
       crowded: [],
     })
@@ -79,28 +79,11 @@ describe('fitInTheColumn', () => {
     ])
   })
 
-  it('says how many more a crowded moment holds, in its last lane, from the first one it hides', () => {
+  it('says how many more a crowded moment holds, in its last lane, under the whole moment', () => {
     const moment = [at(21, 0, 60), at(21, 15, 60), at(21, 30, 60), at(21, 45, 60)]
 
     expect(fitted([...moment, at(9, 0)], 2).crowded).toEqual([
-      { start: 21.5, lane: 1, lanes: 2, more: 2, moment },
-    ])
-  })
-
-  it('leaves room for the « +n » to the exchanges in its lane only', () => {
-    const [first, second, third] = [at(21, 0, 60), at(21, 15, 60), at(21, 30, 60)]
-    const [morning, overlapping] = [at(9, 0), at(9, 15)]
-
-    expect(
-      fitted([first, second, third, morning, overlapping], 2).shown.map(({ item, besideMore }) => [
-        item,
-        besideMore,
-      ]),
-    ).toEqual([
-      [morning, false],
-      [overlapping, false],
-      [first, false],
-      [second, true],
+      { start: 22.75, lane: 1, lanes: 2, more: 2, moment },
     ])
   })
 })
