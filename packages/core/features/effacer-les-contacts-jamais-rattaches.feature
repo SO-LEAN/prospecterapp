@@ -17,6 +17,7 @@ Fonctionnalité: Effacer les contacts jamais rattachés
     Quand nous sommes le 20/12/2026 à 10h00
     Et les contacts jamais rattachés sont effacés
     Alors "Ada Lovelace" est effacée
+    Et l'effacement de "Ada Lovelace" est publié aux autres contextes
     Et ses échanges et ses actions à faire sont effacés
 
   Scénario: Un contact à rattacher n'est pas effacé avant son jour
