@@ -90,14 +90,14 @@ export function MonthView({
                 day.getMonth() !== month && 'bg-muted/30 text-muted-foreground',
               )}
             >
-              <div className="flex min-w-0 items-center justify-end gap-1">
+              <div className="flex min-w-0 items-start justify-between gap-1">
                 {context.holiday && <HolidayName holiday={context.holiday} />}
                 <button
                   type="button"
                   onClick={() => onOpenDay(day)}
                   aria-label={describe(day, context)}
                   className={cn(
-                    'grid size-6 shrink-0 place-items-center rounded-full text-xs tabular-nums hover:bg-accent',
+                    'ml-auto grid size-6 shrink-0 place-items-center rounded-full text-xs tabular-nums hover:bg-accent',
                     today && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
                   )}
                 >
