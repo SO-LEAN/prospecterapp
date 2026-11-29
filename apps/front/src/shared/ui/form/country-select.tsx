@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { frequentCountries, otherCountries } from '@/shared/lib/countries'
 import {
   Select,
@@ -9,6 +10,7 @@ import {
 } from '@/shared/ui/select'
 
 type Props = {
+  ref?: Ref<HTMLButtonElement>
   id?: string
   value: string | null | undefined
   onChange: (value: string | null) => void
@@ -19,10 +21,10 @@ type Props = {
 
 const NONE = '__none__'
 
-export function CountrySelect({ value, onChange, placeholder, ...aria }: Props) {
+export function CountrySelect({ ref, value, onChange, placeholder, ...aria }: Props) {
   return (
     <Select value={value ?? NONE} onValueChange={(next) => onChange(next === NONE ? null : next)}>
-      <SelectTrigger className="w-full" {...aria}>
+      <SelectTrigger ref={ref} className="w-full" {...aria}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent className="max-h-80">

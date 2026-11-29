@@ -15,9 +15,9 @@ export function CountryField<Values extends FieldValues>({
     <Controller
       control={form.control}
       name={name}
-      render={({ field: { value, onChange } }) => (
+      render={({ field: { value, onChange, ref } }) => (
         <FormField form={form} name={name} {...field}>
-          <CountrySelect value={value} onChange={onChange} />
+          <CountrySelect ref={ref} value={value} onChange={onChange} />
         </FormField>
       )}
     />
