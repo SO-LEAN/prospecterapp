@@ -38,6 +38,7 @@ import { initials } from '@/shared/lib/format'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Detail } from '@/shared/ui/detail'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { EmptyValue } from '@/shared/ui/empty-value'
 import { ExternalLinks } from '@/shared/ui/external-links'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { Input } from '@/shared/ui/input'
@@ -110,8 +111,12 @@ export function NameSection({ account }: { account: Account }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.firstName')}>{account.name.firstName}</Detail>
-      <Detail label={t('fields.lastName')}>{account.name.lastName}</Detail>
+      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')}>
+        {account.name.firstName}
+      </Detail>
+      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')}>
+        {account.name.lastName}
+      </Detail>
     </EditableSection>
   )
 }
@@ -167,10 +172,16 @@ export function ContactDetailsSection({ account }: { account: Account }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')}>{contact.email}</Detail>
-      <Detail label={t('fields.phoneNumber')}>{contact.phoneNumber}</Detail>
-      <Detail label={t('fields.language')}>{countryName(contact.language)}</Detail>
-      <Detail label={t('fields.links')}>
+      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')}>
+        {contact.email}
+      </Detail>
+      <Detail label={t('fields.phoneNumber')} invitation={t('fields.invitations.phoneNumber')}>
+        {contact.phoneNumber}
+      </Detail>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')}>
+        {countryName(contact.language)}
+      </Detail>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')}>
         {contact.links.length > 0 && <ExternalLinks links={contact.links} masked={false} />}
       </Detail>
     </EditableSection>
@@ -228,8 +239,12 @@ export function MyOrganizationIdentitySection({ account }: { account: Account })
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.corporateName')}>{identity.corporateName}</Detail>
-      <Detail label={t('fields.form')}>{identity.form}</Detail>
+      <Detail label={t('fields.corporateName')} invitation={t('fields.invitations.corporateName')}>
+        {identity.corporateName}
+      </Detail>
+      <Detail label={t('fields.form')} invitation={t('fields.invitations.form')}>
+        {identity.form}
+      </Detail>
     </EditableSection>
   )
 }
@@ -266,7 +281,9 @@ export function MyOrganizationAddressSection({ account }: { account: Account }) 
           {!location && <ExplainedUnlocatedBadge />}
         </div>
       ) : (
-        <p className="text-muted-foreground">{t('common.notProvided')}</p>
+        <p>
+          <EmptyValue invitation={t('fields.invitations.address')} />
+        </p>
       )}
       <p className="text-muted-foreground text-sm">{t('account.organizationAddressHint')}</p>
     </EditableSection>
