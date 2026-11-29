@@ -4,6 +4,7 @@ import { Building2, CalendarPlus, ListTodo, Megaphone, MessageSquarePlus, Plus, 
 import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
+import { campaignsQuery } from '@/features/campaigns/queries'
 import { contactSlicesQuery } from '@/features/contacts/queries'
 import { ExchangeWithSomeone, type Gesture } from '@/features/exchanges/components/exchange-with-someone'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
@@ -41,14 +42,16 @@ type Props = {
 
 /**
  * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange, or to note
- * a to-do, the member first chooses the contact or the organization with the search. The menu opens once the member's
- * rights are read, so that no entry comes in after it opened.
+ * a to-do, the member first chooses the contact or the organization with the search. Each entry follows its list's
+ * link: the contacts list's `collect`, the campaigns list's `prepare`. The menu opens once those lists are read, so that
+ * no entry comes in after it opened.
  */
 export function CreationMenu({ trigger, align }: Props) {
   const { t } = useTranslation()
   const account = useQuery(accountQuery())
   const contacts = useInfiniteQuery(contactSlicesQuery(''))
-  const mayPrepareACampaign = account.data?._links.campaigns !== undefined
+  const campaigns = useQuery({ ...campaignsQuery(), enabled: account.data?._links.campaigns !== undefined })
+  const mayPrepareACampaign = campaigns.data?._links.prepare !== undefined
   const mayCollectAContact = contacts.data?.pages[0]?._links.collect !== undefined
   const [gesture, setGesture] = useState<Gesture | null>(null)
   const [notingAToDo, setNotingAToDo] = useState(false)
@@ -56,7 +59,9 @@ export function CreationMenu({ trigger, align }: Props) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>{trigger(contacts.isPending)}</DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild>
+          {trigger(contacts.isPending || campaigns.isLoading)}
+        </DropdownMenuTrigger>
         <DropdownMenuContent align={align} className="w-56">
           <DropdownMenuItem onSelect={() => setGesture('note')}>
             <MessageSquarePlus aria-hidden />
