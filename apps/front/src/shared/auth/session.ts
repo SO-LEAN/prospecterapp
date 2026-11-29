@@ -6,6 +6,7 @@ import {
   resetPassword,
   signIn,
   signOut,
+  updatePassword,
 } from 'aws-amplify/auth'
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
 import { sessionStorage } from 'aws-amplify/utils'
@@ -25,6 +26,8 @@ export interface Session {
   requestPasswordReset(email: string): Promise<void>
   /** Sets a new password with the code the member received, then signs them in with it. */
   resetPassword(email: string, code: string, newPassword: string): Promise<void>
+  /** Changes the password of the member signed in, once the user pool checked the current one. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>
   /** Signs out of the app alone. It revokes the app's refresh token, and the member's AIs stay signed in. */
   signOut(): Promise<void>
   /** Signs out everywhere. It revokes all the member's refresh tokens, their AIs' tokens included. */
@@ -113,6 +116,11 @@ export const session: Session = {
     await onTheUserPool()
     await toldByItsCode(confirmResetPassword({ username: email, confirmationCode: code, newPassword }))
     await session.signIn(email, newPassword)
+  },
+
+  async changePassword(currentPassword, newPassword) {
+    await onTheUserPool()
+    await toldByItsCode(updatePassword({ oldPassword: currentPassword, newPassword }))
   },
 
   async signOut() {
