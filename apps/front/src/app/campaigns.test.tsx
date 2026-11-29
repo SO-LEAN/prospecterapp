@@ -266,14 +266,14 @@ describe('the campaigns of the team', () => {
     },
   )
 
-  it('are not counted before the app read their list', async () => {
-    theApiAnswers()
+  it('are counted on every page from the list that « Nouveau » reads, which the navigation never reads again', async () => {
+    const calls = theApiAnswers()
     await renderTheSpaAt('/')
 
     const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' })
-    expect(await within(navigation).findByRole('link', { name: 'Campagnes' })).toHaveTextContent(
-      /^Campagnes$/,
-    )
+    const entry = await within(navigation).findByRole('link', { name: /^Campagnes/ })
+    await waitFor(() => expect(entry).toHaveAccessibleName(/1 campagne en cours$/))
+    expect(calls.filter(({ pathname }) => pathname === '/api/campaigns')).toHaveLength(1)
   })
 
   it('are not offered without the link of my account', async () => {

@@ -30,9 +30,19 @@ const me: Account = {
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
-/** A member who manages the personal data: my account offers the campaigns, the contacts list offers to collect one. */
+/**
+ * A member who manages the personal data: my account offers the campaigns, their list offers to prepare one, the
+ * contacts list offers to collect one.
+ */
 const aManagerOfThePersonalData = {
   '/api/me': { ...me, _links: { ...me._links, campaigns: { href: '/api/campaigns', method: 'GET' } } },
+  '/api/campaigns': {
+    items: [],
+    _links: {
+      self: { href: '/api/campaigns', method: 'GET' },
+      prepare: { href: '/api/campaigns', method: 'POST' },
+    },
+  },
   '/api/contacts?q=': {
     items: [],
     _links: {
@@ -130,23 +140,39 @@ describe('« Nouveau »', () => {
     expect(await screen.findByRole('button', { name: 'Nouveau' })).toHaveTextContent('Nouveau')
   })
 
-  it('offers every creation the member has the right to as soon as it opens', async () => {
-    theApiAnswers(aManagerOfThePersonalData, { slowly: '/api/contacts?q=' })
-    await renderTheSpaAt('/calendar')
-    await openTheNewMenu()
+  it.each(['/api/contacts?q=', '/api/campaigns'])(
+    'offers every creation the member has the right to as soon as it opens, though %s answers slowly',
+    async (slowly) => {
+      theApiAnswers(aManagerOfThePersonalData, { slowly })
+      await renderTheSpaAt('/calendar')
+      await openTheNewMenu()
 
-    expect(screen.getAllByRole('menuitem').map((entry) => entry.textContent)).toEqual([
-      'Noter un échange',
-      'Planifier un échange',
-      'Nouvelle action à faire',
-      'Nouveau contact',
-      'Commencer à prospecter',
-      'Nouvelle campagne',
-    ])
-  })
+      expect(screen.getAllByRole('menuitem').map((entry) => entry.textContent)).toEqual([
+        'Noter un échange',
+        'Planifier un échange',
+        'Nouvelle action à faire',
+        'Nouveau contact',
+        'Commencer à prospecter',
+        'Nouvelle campagne',
+      ])
+    },
+  )
 
   it('offers no new campaign to a member whose account does not offer the campaigns', async () => {
     theApiAnswers({ ...aManagerOfThePersonalData, '/api/me': me })
+    await renderTheSpaAt('/')
+
+    await openTheNewMenu()
+
+    expect(await screen.findByRole('menuitem', { name: 'Nouveau contact' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Nouvelle campagne' })).not.toBeInTheDocument()
+  })
+
+  it('offers no new campaign to a member whom the campaigns list does not offer to prepare one', async () => {
+    theApiAnswers({
+      ...aManagerOfThePersonalData,
+      '/api/campaigns': { items: [], _links: { self: { href: '/api/campaigns', method: 'GET' } } },
+    })
     await renderTheSpaAt('/')
 
     await openTheNewMenu()
