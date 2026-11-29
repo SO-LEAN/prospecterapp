@@ -3,7 +3,7 @@ import './map-view.css'
 import type { TFunction } from 'i18next'
 import { setWorkerUrl } from 'maplibre-gl'
 import bundledWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { type ReactNode, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import MapGL, { type MapRef, Marker, type MarkerEvent, NavigationControl, Popup } from 'react-map-gl/maplibre'
 import { useResolvedTheme } from '@/shared/stores/preferences'
@@ -39,7 +39,8 @@ function mapLibreTextsIn(t: TFunction) {
 
 type Props = { markers: MapMarker[]; zoom?: number; renderPopup?: (marker: MapMarker) => ReactNode }
 
-function initialViewStateFor(markers: MapMarker[], zoom: number) {
+/** The view that shows every marker: around the only one, or the bounds of them all, or else the whole of France. */
+function framingOf(markers: MapMarker[], zoom: number) {
   if (markers.length <= 1) {
     const [first] = markers
     return first ? { longitude: first.longitude, latitude: first.latitude, zoom } : WHOLE_FRANCE
@@ -55,10 +56,39 @@ function initialViewStateFor(markers: MapMarker[], zoom: number) {
   }
 }
 
+/** What the markers' framing depends on: who they are, and where. */
+const placesOf = (markers: MapMarker[]) =>
+  markers.map(({ id, longitude, latitude }) => `${id}@${longitude},${latitude}`).join(' ')
+
+/** The map frames its markers when it opens. Once they change, it frames them again. */
+function useFramedOn(markers: MapMarker[], zoom: number, mapRef: RefObject<MapRef | null>) {
+  const framedOn = useRef(placesOf(markers))
+
+  useEffect(() => {
+    const places = placesOf(markers)
+    if (places === framedOn.current) return
+    framedOn.current = places
+    frame(mapRef.current, framingOf(markers, zoom))
+  })
+}
+
+function frame(map: MapRef | null, framing: ReturnType<typeof framingOf>) {
+  if ('bounds' in framing) {
+    map?.fitBounds(framing.bounds, framing.fitBoundsOptions)
+  } else {
+    map?.easeTo({ center: [framing.longitude, framing.latitude], zoom: framing.zoom })
+  }
+}
+
+const isAmong = (markers: MapMarker[], { id }: MapMarker) => markers.some((marker) => marker.id === id)
+
 export default function MapView({ markers, zoom = 13, renderPopup }: Props) {
   const { t } = useTranslation()
   const theme = useResolvedTheme()
   const [selected, setSelected] = useState<MapMarker | null>(null)
+  if (selected && !isAmong(markers, selected)) {
+    setSelected(null)
+  }
   const mapRef = useRef<MapRef>(null)
 
   const makeRoomForThePopupAbove = (marker: MapMarker) =>
@@ -73,7 +103,8 @@ export default function MapView({ markers, zoom = 13, renderPopup }: Props) {
     makeRoomForThePopupAbove(marker)
   }
 
-  const initialViewState = initialViewStateFor(markers, zoom)
+  const initialViewState = framingOf(markers, zoom)
+  useFramedOn(markers, zoom, mapRef)
 
   return (
     <MapGL
