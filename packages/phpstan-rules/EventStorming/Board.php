@@ -42,7 +42,8 @@ final class Board
     /**
      * Puts the published event in place of the event it translates: the arrows into the one heard and out of it
      * move to the published one, and the one heard goes. The arrows into it lead there for sure only when the
-     * translator publishes it for sure.
+     * translator publishes it for sure. A link from a policy to its command that names the one heard as an event
+     * leading to it names the published one instead.
      */
     public function translate(string $heard, Sticky $published, bool $certain): void
     {
