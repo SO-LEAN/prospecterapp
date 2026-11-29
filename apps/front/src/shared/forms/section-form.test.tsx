@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { Detail } from '@/shared/ui/detail'
 import { EditableSection } from '@/shared/ui/editable-section'
 import {
   ContactDetailsFields,
@@ -27,7 +28,10 @@ function renderSection(save = vi.fn().mockResolvedValue(undefined), editable = t
         </SectionForm>
       )}
     >
-      contact@acme.test
+      <Detail label="E-mail">contact@acme.test</Detail>
+      <Detail label="Téléphone" invitation="Ajouter un téléphone" field="phoneNumber">
+        {null}
+      </Detail>
     </EditableSection>,
   )
   return { save, user: userEvent.setup() }
@@ -64,6 +68,22 @@ describe('an editable section', () => {
 
     expect(await screen.findByText('This e-mail address is already in use')).toBeInTheDocument()
     expect(screen.getByLabelText('E-mail')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('puts the cursor in its first field when the member edits it', async () => {
+    const { user } = renderSection()
+
+    await user.click(screen.getByRole('button', { name: /^Modifier.*Coordonnées$/ }))
+
+    expect(screen.getByLabelText('E-mail')).toHaveFocus()
+  })
+
+  it('puts the cursor in the field an invitation names', async () => {
+    const { user } = renderSection()
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
+
+    expect(screen.getByLabelText(/^Téléphone/)).toHaveFocus()
   })
 
   it('can be left without saving', async () => {

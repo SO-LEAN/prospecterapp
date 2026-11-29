@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { useStartEditing } from './editable-section'
 
 /**
- * What a section shows for a value nobody gave. When the section offers to edit it, an invitation opens its editor.
- * Otherwise it shows a discreet dash.
+ * What a section shows for a value nobody gave. When the section offers to edit it, an invitation opens its editor
+ * with the cursor in `field`, the field it names. Otherwise it shows a discreet dash.
  */
-export function EmptyValue({ invitation }: { invitation?: string }) {
+export function EmptyValue({ invitation, field }: { invitation?: string; field?: string }) {
   const { t } = useTranslation()
   const startEditing = useStartEditing()
 
@@ -13,7 +13,7 @@ export function EmptyValue({ invitation }: { invitation?: string }) {
     return (
       <button
         type="button"
-        onClick={startEditing}
+        onClick={() => startEditing(field)}
         className="text-primary underline-offset-4 hover:underline"
       >
         {invitation}

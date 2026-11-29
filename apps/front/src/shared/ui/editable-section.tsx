@@ -15,10 +15,18 @@ type Props = {
   className?: string
 }
 
-const StartEditing = createContext<(() => void) | null>(null)
+/** How the member opened the editor: from an invitation that names its field, or from the section's edit button. */
+type Opening = { field?: string }
 
-/** Opens the enclosing section's editor, or is null when that section offers no editing. */
+const StartEditing = createContext<((field?: string) => void) | null>(null)
+
+const OpenedEditor = createContext<Opening | null>(null)
+
+/** Opens the enclosing section's editor on a field, or is null when that section offers no editing. */
 export const useStartEditing = () => use(StartEditing)
+
+/** How the enclosing section's editor was opened, or null outside an editable section. */
+export const useOpening = () => use(OpenedEditor)
 
 /**
  * A card that shows one part of a resource. When `editable`, its own small form changes that part in place.
@@ -26,8 +34,9 @@ export const useStartEditing = () => use(StartEditing)
  */
 export function EditableSection({ title, children, editable, editor, id, className }: Props) {
   const { t } = useTranslation()
-  const [editing, setEditing] = useState(false)
-  const close = () => setEditing(false)
+  const [opening, setOpening] = useState<Opening | null>(null)
+  const editing = opening !== null
+  const close = () => setOpening(null)
 
   return (
     <Card id={id} className={cn('scroll-mt-20', className)}>
@@ -38,7 +47,7 @@ export function EditableSection({ title, children, editable, editor, id, classNa
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setEditing(true)}
+              onClick={() => setOpening({})}
               aria-label={t('common.editSection', { section: title })}
             >
               <Pencil /> {t('common.edit')}
@@ -48,9 +57,9 @@ export function EditableSection({ title, children, editable, editor, id, classNa
       </CardHeader>
       <CardContent className="text-sm">
         {editing && editable ? (
-          editor(close)
+          <OpenedEditor value={opening}>{editor(close)}</OpenedEditor>
         ) : (
-          <StartEditing value={editable ? () => setEditing(true) : null}>{children}</StartEditing>
+          <StartEditing value={editable ? (field) => setOpening({ field }) : null}>{children}</StartEditing>
         )}
       </CardContent>
     </Card>
