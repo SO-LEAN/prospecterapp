@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
-import { Building2, List, Map as MapIcon, Plus, Search, SearchX } from 'lucide-react'
+import { Building2, List, Map as MapIcon, Plus, Search, SearchX, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -115,6 +115,11 @@ function Organizations() {
               icon={SearchX}
               title={t('organizations.noResult.title')}
               description={t('organizations.noResult.description', { query: search.q })}
+              action={
+                <Button variant="outline" onClick={() => setQuery('')}>
+                  <X /> {t('organizations.noResult.clear')}
+                </Button>
+              }
             />
           ) : (
             <EmptyState

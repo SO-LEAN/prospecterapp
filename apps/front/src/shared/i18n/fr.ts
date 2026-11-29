@@ -330,7 +330,11 @@ export const fr = {
       title: 'Aucune organisation',
       description: 'Commencez à prospecter une première organisation.',
     },
-    noResult: { title: 'Aucun résultat', description: 'Aucune organisation ne correspond à « {{query}} ».' },
+    noResult: {
+      title: 'Aucun résultat',
+      description: 'Aucune organisation ne correspond à « {{query}} ».',
+      clear: 'Effacer la recherche',
+    },
     preview: { open: 'Voir la fiche' },
     views: { title: 'Vue', list: 'Liste', map: 'Carte' },
     map: {

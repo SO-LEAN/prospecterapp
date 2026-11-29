@@ -211,6 +211,29 @@ describe('the organizations’ table', () => {
     expect(screen.getByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
   })
 
+  it('offers to clear a search that finds no organization, which lists them all again', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([safran]), '/api/organizations?q=zz': aSlice([]) })
+    await renderTheSpaAt('/organizations?q=zz')
+
+    expect(await screen.findByText('Aucune organisation ne correspond à « zz ».')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer la recherche' }))
+
+    expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
+  it('offers a new organization while there is none yet', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([]) })
+    await renderTheSpaAt('/organizations')
+
+    const empty = (await screen.findByRole('heading', { name: 'Aucune organisation' })).closest('div')
+      ?.parentElement as HTMLElement
+    expect(within(empty).getByRole('link', { name: 'Nouvelle organisation' })).toHaveAttribute(
+      'href',
+      '/organizations/new',
+    )
+  })
+
   it('tells each key the table answers to, beside what it does', async () => {
     theApiAnswers({ '/api/organizations?q=': aSlice([safran]) })
     await renderTheSpaAt('/organizations')
