@@ -6,7 +6,11 @@ namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Connectors\Domain\Event\ClientConfigured;
+use Prospecter\Core\Connectors\Domain\Event\ClientEvent;
 use Prospecter\Core\Connectors\Domain\Event\ClientRemoved;
+use Prospecter\Core\Connectors\Domain\Event\ClientReplaced;
+use Prospecter\Core\Connectors\Domain\Event\MailboxNotificationsConfigured;
+use Prospecter\Core\Connectors\Domain\Event\MailboxNotificationsStopped;
 use Prospecter\Core\Connectors\Domain\Exception\IncompleteClient;
 use Prospecter\Core\Connectors\Domain\Exception\NotTheAdministrator;
 use Prospecter\Core\Connectors\Domain\Model\ClientCredentials;
@@ -42,7 +46,7 @@ final class ProviderClientTest extends TestCase
 
         $client->replaceBy(new ClientCredentials(Provider::Google, 'another-client', 'its-secret'), new MemberId(self::ADMINISTRATOR), new \DateTimeImmutable(self::AT));
 
-        $this->assertEquals([$this->happened(ClientConfigured::class)], $client->releaseEvents());
+        $this->assertEquals([$this->happened(ClientReplaced::class)], $client->releaseEvents());
         $this->assertSame('another-client', $client->credentials()->id);
     }
 
@@ -53,7 +57,7 @@ final class ProviderClientTest extends TestCase
 
         $client->notifyMailboxesThrough(new MailboxNotifications('projects/solean/topics/gmail', new Email('push@solean.iam.gserviceaccount.com')), new MemberId(self::ADMINISTRATOR), new \DateTimeImmutable(self::AT));
 
-        $this->assertEquals([$this->happened(ClientConfigured::class)], $client->releaseEvents());
+        $this->assertEquals([$this->happened(MailboxNotificationsConfigured::class)], $client->releaseEvents());
     }
 
     public function testTheTopicOfTheMailboxesRemovedRecordsIt(): void
@@ -63,7 +67,7 @@ final class ProviderClientTest extends TestCase
 
         $client->stopMailboxNotificationsBy(new MemberId(self::ADMINISTRATOR), new \DateTimeImmutable(self::AT));
 
-        $this->assertEquals([$this->happened(ClientConfigured::class)], $client->releaseEvents());
+        $this->assertEquals([$this->happened(MailboxNotificationsStopped::class)], $client->releaseEvents());
     }
 
     public function testAClientRemovedRecordsIt(): void
@@ -112,9 +116,9 @@ final class ProviderClientTest extends TestCase
     }
 
     /**
-     * @param class-string<ClientConfigured|ClientRemoved> $event
+     * @param class-string<ClientEvent> $event
      */
-    private function happened(string $event): ClientConfigured|ClientRemoved
+    private function happened(string $event): ClientEvent
     {
         return new $event(new AccountId(self::ACCOUNT), new MemberId(self::ADMINISTRATOR), new \DateTimeImmutable(self::AT));
     }
