@@ -22,7 +22,6 @@ final readonly class SignInReader
         return new SignInResource($this->credentials->loginEmailOf($memberId), new SignInLinksResource(
             $this->links->to('api_me_sign_in'),
             $this->links->to('api_me_change_login_email'),
-            $this->links->to('api_me_change_password'),
         ));
     }
 }

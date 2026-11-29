@@ -41,7 +41,7 @@ class SignInTest extends ApiTestCase
 
         $this->assertSame('prospector@solean-it.io', $signIn['loginEmail']);
         $this->assertSame(['href' => '/api/me/sign-in/login-email', 'method' => 'PATCH'], self::valueAt($signIn, '_links', 'changeMyLoginEmail'));
-        $this->assertSame(['href' => '/api/me/sign-in/password', 'method' => 'PATCH'], self::valueAt($signIn, '_links', 'changeMyPassword'));
+        $this->assertArrayNotHasKey('changeMyPassword', self::recordAt($signIn, '_links'));
     }
 
     public function testIChangeMyLoginEmailAndSignInWithIt(): void
@@ -73,25 +73,14 @@ class SignInTest extends ApiTestCase
         $this->assertSame('email', self::valueAt($problem, 'violations', 0, 'propertyPath'));
     }
 
-    public function testIChangeMyPasswordAndSignInWithIt(): void
+    public function testThePasswordChangesOnTheUserPoolAloneWhichChecksTheCurrentOne(): void
     {
         $this->login();
 
         $this->requestJson('PATCH', '/api/me/sign-in/password', ['password' => 'a long new password']);
 
-        $this->assertResponseStatusCodeSame(204);
-        $this->assertTrue($this->signsInWith('a long new password'));
-        $this->assertFalse($this->signsInWith('password'));
-    }
-
-    public function testAPasswordIsLongEnough(): void
-    {
-        $this->login();
-
-        $problem = $this->requestJson('PATCH', '/api/me/sign-in/password', ['password' => 'short']);
-
-        $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('password', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertTrue($this->signsInWith('password'));
     }
 
     public function testAMemberWhoForgotTheirPasswordRecoversItByTheirVerifiedEmail(): void

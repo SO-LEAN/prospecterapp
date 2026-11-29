@@ -58,7 +58,7 @@ AI (Claude)                         API (api.<domain>)                          
 - Two lists in `tests/Architecture/EveryEndpointHasItsToolTest` hold the exceptions. The test fails and names each member endpoint that has no tool and is on neither list.
   - `NEVER`, what stays on the screen:
     - forgetting a contact (GDPR, `api_contacts_forget`);
-    - the sign-in credentials (`api_me_sign_in`, `api_me_change_login_email`, `api_me_change_password`);
+    - the sign-in credentials (`api_me_sign_in`, `api_me_change_login_email`);
     - connecting a connector, because the consent to Google is given in a browser (`api_me_connections_google_authorize`, `api_me_connections_google_connect`, `api_me_connections_google_import_gmail`). Disconnecting it too, because an AI could not undo it without that consent (`api_me_connections_google_disconnect`, `api_me_connections_google_stop_gmail_import`);
     - the account's Google client and its Gmail notifications, which are credentials (`api_me_configure_google_client`, `api_me_remove_google_client`, `api_me_configure_gmail_notifications`, `api_me_remove_gmail_notifications`);
     - the identity, address and logo of the account's organization (`api_me_revise_organization_identity`, `api_me_relocate_organization`, `api_me_change_organization_logo`) (those three kinds, ADR 0183);

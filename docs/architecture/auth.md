@@ -58,7 +58,7 @@ SPA (prospecter.localhost)                                   API (api.prospecter
   - expiry, on the controllers' clock.
 
   Anything else, including an account without a topic, gets a 401, which Pub/Sub retries until its retention ends. The pusher holds `ROLE_GMAIL_PUSHER` and is not a member. The firewall's `access_control` and the controller's `#[IsGranted(GmailPusher::ROLE)]` both require it.
-- `GET /api/me/sign-in`, `PATCH /api/me/sign-in/login-email` (422 when another member already signs in with that email) and `PATCH /api/me/sign-in/password` (204) manage my sign-in credentials (`SignIn\Credentials`, through Cognito admin calls). The API checks that a login email is free before writing it (`ListUsers`). On AWS, Cognito also refuses a second holder of an alias as a safety net (`AliasExistsException`). MiniStack does not, so locally the API's check is what protects it.
+- `GET /api/me/sign-in` and `PATCH /api/me/sign-in/login-email` (422 when another member already signs in with that email) manage my login email (`SignIn\Credentials`, through Cognito admin calls). The API offers no password change: an admin call would set the password without the current one. The SPA changes it on the user pool, which checks the current one first. The API checks that a login email is free before writing it (`ListUsers`). On AWS, Cognito also refuses a second holder of an alias as a safety net (`AliasExistsException`). MiniStack does not, so locally the API's check is what protects it.
 - A token stays valid until it expires, even after the member signs out: that is the price of not calling Cognito on every request.
 - `#[IsGranted]` checks the roles (403 problem+json from `Security\ApiAccessDeniedHandler`, with the `reason` `roleNotAllowed`). The voters check whether this member may reach a Prospecting resource, and the aggregate checks whether its state allows the intent (ADR 0081, 0088). The core knows no password.
 
@@ -77,6 +77,7 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
   - `signIn`: signs in with SRP, after ending the tab's previous session. A Cognito refusal is returned as its code, and a required new password as `NewPasswordRequired`. Any other step that Cognito asks for (a password to reset, a code) is refused by that step's name, and the form says the sign-in failed.
   - `requestPasswordReset`: asks Cognito to email a code (`ForgotPassword`).
   - `resetPassword`: sets the new password with the code (`ConfirmForgotPassword`), then signs in with it.
+  - `changePassword`: changes the signed-in member's password, given the current one (`ChangePassword`, Amplify's `updatePassword`).
   - A refusal is returned as its code (`shared/auth/user-pool-refusal.ts`). The password policy's rule lives in `shared/auth/password-rule.ts`.
   - `signOut`: revokes its own refresh token (`RevokeToken`), then forgets the tab's tokens.
   - `signOutEverywhere`: global sign-out, which also revokes the refresh tokens of the member's AIs (ADR 0157).
@@ -86,6 +87,7 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
   The pool comes from `GET /api/user-pool`. Amplify is configured once with it, using its `endpoint` as `userPoolEndpoint` when the API names one (MiniStack). `cognitoUserPoolsTokenProvider` keeps the tokens in Amplify's `sessionStorage`.
 - The tokens live in `sessionStorage`. So they are kept per tab, gone when the tab closes, and readable by the page's scripts. Keep the Content Security Policy strict in production.
 - `routes/_app.tsx` guards every page: without an access token, it redirects to `/auth/sign-in?returnTo=<the page>`. `routes/auth/sign-in.tsx` (`features/sign-in`) signs in, then goes back to `returnTo` (only a path of the SPA, `shared/auth/sign-in-page.ts`). The form tells a wrong email or password (`NotAuthorizedException`, `UserNotFoundException`) apart from too many attempts. Its « Mot de passe oublié ? » link opens `routes/auth/forgotten-password.tsx`, with the same `returnTo`. There the member gets a code, then chooses a new password and goes to `returnTo`, signed in. The screen reports a wrong or expired code (`CodeMismatchException`, `ExpiredCodeException`) and offers another one. A password the pool refuses (`InvalidPasswordException`) recalls the rule on its field, and the code entered stays.
+- « Réglages › Connexion » (`PasswordSection` in `features/account`) changes the password with the current one and the new one. A wrong current password (`NotAuthorizedException`) shows on its field, and a new one the pool refuses recalls the rule on its own. Too many attempts and any other failure show above the form. Every member signed in may change their password, so the section reads no link.
 - `shared/api/client.ts`: `api` adds the access token. On a 401, it renews the token once and sends the request again, or sends the member to the sign-in screen.
 - Locally, the SPA is served over HTTPS and reaches MiniStack through nginx: `https://api.prospecter.localhost/cognito/` passes only Cognito calls (`X-Amz-Target: AWSCognitoIdentityProviderService.*` and the preflights), never DynamoDB or S3 (`docker/nginx/templates/api.conf.template`).
 
@@ -94,17 +96,18 @@ An AI reaches the API's MCP server as the member who signed it in on Cognito, wi
 - API:
   - `ApiTestCase` starts each test from the test pool with the demo members. They are recreated once per test process and restored after each test (`Base/MembersOfTheDemonstration`, ADR 0180). `login()` really signs in (`ADMIN_USER_PASSWORD_AUTH`).
   - `tests/Api/AccessTokenTest`: no token, a token expired by moving the `app.token_clock` clock, another client, an id token, a forged signature, a user who names no member.
-  - `tests/Api/SignInTest`: the pool for the SPA, the links, a login email changed then used to sign in, its uniqueness, a password changed then used to sign in, a password too short, the recovery by the verified email and its French code email.
+  - `tests/Api/SignInTest`: the pool for the SPA, the links, a login email changed then used to sign in, its uniqueness, no password change through the API, the recovery by the verified email and its French code email.
   - `tests/SignIn/RsaPublicKeyTest`.
   - `tests/Api/SignInOfTheAIsApiTest`: an AI signed in through the facade on MiniStack's sign-in page (`mcp.md`).
 - Front:
   - `features/sign-in/components/sign-in-form.test.tsx`: a refusal shows under the form, in the danger color, with an icon beside its text;
   - `app/sign-in-screen.test.tsx`: the screen's title and its subtitle, and a wrong password told under the form alone, without a toast;
   - `app/forgotten-password-screen.test.tsx`: the link from the sign-in screen, the code asked for, the email and code checks, an unknown email answered as a member's, a wrong or expired code, a password too short, too many requests;
-  - `shared/auth/session.test.ts`: signing in by SRP, asking for a code and setting a new password with it, signing out of the app alone, signing out everywhere;
+  - `app/password-change.test.tsx`: the password changed in the settings, a wrong current password, too many attempts, a password the pool refuses or too short, a missing current password, the pool out of reach;
+  - `shared/auth/session.test.ts`: signing in by SRP, asking for a code and setting a new password with it, changing the password given the current one, signing out of the app alone, signing out everywhere;
   - `app/signed-in.test.tsx`: « Se déconnecter partout » from the account menu;
   - `e2e/journey.spec.ts` signs in through the real screen and SRP, then signs out;
-  - `e2e/sign-in-screen.spec.ts` checks a wrong password, a forgotten password recovered on MiniStack's pool (as `newcomer@solean-it.io`, whose password it then puts back), and the Filon's colors in both themes: the logo's petrol tile, the paper, the petrol button.
+  - `e2e/sign-in-screen.spec.ts` checks a wrong password, a forgotten password recovered on MiniStack's pool (as `newcomer@solean-it.io`, whose password it then puts back with the call the settings make, `ChangePassword`), and the Filon's colors in both themes: the logo's petrol tile, the paper, the petrol button.
 
 ## In the API code
 
