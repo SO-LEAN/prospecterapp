@@ -72,7 +72,7 @@ export function TerrainPreview({ markers, activeOrganizations, locatedOrganizati
 
 type Tone = { dot: string; fill: string }
 
-/** The tones of the leading regions, the most first, on the list and on the sketch alike. */
+/** The leading regions' tones, the largest region first, shared by the list and the sketch. */
 const LEADING_TONES: Tone[] = [
   { dot: 'bg-chart-1', fill: 'fill-chart-1' },
   { dot: 'bg-chart-2', fill: 'fill-chart-2' },
@@ -80,12 +80,17 @@ const LEADING_TONES: Tone[] = [
 ]
 const OTHERS_TONE: Tone = { dot: 'bg-chart-4', fill: 'fill-chart-4' }
 
-/** A dot for each marker, in the tone of its region when it leads, in the others' tone otherwise. */
+const isMetropolitan = (region: Region | null): region is Region => region !== null && region !== 'overseas'
+
+/**
+ * A dot for each marker in a region of metropolitan France, in its region's tone when it leads, in the others' tone
+ * otherwise. A marker overseas or abroad gets none.
+ */
 function dotsOf(markers: DashboardMarker[], leading: Region[]): Dot[] {
   return markers.flatMap(({ id, location, ...place }) => {
-    if (!location) return []
     const region = regionOf(place)
-    const tone = (region && LEADING_TONES[leading.indexOf(region)]) || OTHERS_TONE
+    if (!location || !isMetropolitan(region)) return []
+    const tone = LEADING_TONES[leading.indexOf(region)] ?? OTHERS_TONE
 
     return [{ key: id, ...location, className: tone.fill }]
   })

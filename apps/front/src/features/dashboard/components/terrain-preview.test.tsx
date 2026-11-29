@@ -86,6 +86,23 @@ describe('the terrain preview', () => {
     expect(container.querySelectorAll('svg circle')).toHaveLength(myMarkers.length)
   })
 
+  it('draws no dot for an organization abroad, even within metropolitan France’s bounds', async () => {
+    const geneva = {
+      ...markersIn('1201', 1)[0],
+      country: 'CH',
+      location: { latitude: 46.2, longitude: 6.14 },
+    }
+    const { container } = await renderInARouter(
+      <TerrainPreview
+        markers={[...myMarkers, geneva as DashboardMarker]}
+        activeOrganizations={20}
+        locatedOrganizations={18}
+      />,
+    )
+
+    expect(container.querySelectorAll('svg circle')).toHaveLength(myMarkers.length)
+  })
+
   it('gives the dots of a leading region its tone, and the others theirs', async () => {
     const { container } = await renderInARouter(
       <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,

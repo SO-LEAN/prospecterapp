@@ -4,7 +4,7 @@ export type Dot = { key: string; latitude: number; longitude: number; className:
 
 type Props = { dots: Dot[]; className?: string }
 
-/** Metropolitan France's bounds, in degrees, Corsica included. */
+/** The sketch's bounds, in degrees: metropolitan France, Corsica included. */
 const WEST = -5.2
 const EAST = 9.6
 const SOUTH = 41.3
@@ -64,18 +64,15 @@ const yOf = (latitude: number) => (NORTH - latitude) * UNITS_PER_DEGREE
 
 const OUTLINE_POINTS = OUTLINE.map(([longitude, latitude]) => `${xOf(longitude)},${yOf(latitude)}`).join(' ')
 
-const isInMetropolitanFrance = ({ latitude, longitude }: Dot) =>
-  latitude >= SOUTH && latitude <= NORTH && longitude >= WEST && longitude <= EAST
-
 /**
- * A sketch of metropolitan France with a dot at each place given. It only illustrates what a list beside it says, so
- * screen readers skip it. A place overseas or abroad gets no dot.
+ * A sketch of metropolitan France with a dot at each place given, which its caller keeps in metropolitan France. It
+ * only illustrates what a list beside it says, so screen readers skip it.
  */
 export function FranceSketch({ dots, className }: Props) {
   return (
     <svg aria-hidden viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className={className}>
       <polygon points={OUTLINE_POINTS} className="fill-muted stroke-border" strokeWidth={0.5} />
-      {dots.filter(isInMetropolitanFrance).map((dot) => (
+      {dots.map((dot) => (
         <circle
           key={dot.key}
           cx={xOf(dot.longitude)}
