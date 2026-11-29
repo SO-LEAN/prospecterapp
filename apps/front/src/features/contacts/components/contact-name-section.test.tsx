@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
@@ -59,6 +59,21 @@ describe('the name of a contact', () => {
     await user.click(screen.getByRole('button', { name: 'Choisir la civilité' }))
 
     expect(screen.getByRole('combobox', { name: /^Civilité/ })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Choisir la civilité', /^Civilité/],
+    ['Ajouter le prénom', /^Prénom/],
+    ['Ajouter le nom', /^Nom/],
+  ])('opens the name from « %s » with the cursor in its field', async (invitation, field) => {
+    const user = renderTheSection({
+      ...camille(theRightToChangeIt),
+      name: { firstName: null, lastName: null },
+    })
+
+    await user.click(screen.getByRole('button', { name: invitation }))
+
+    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 
   it('shows only a dash for a civility it cannot note, even while the name can change', () => {

@@ -84,13 +84,14 @@ export function NameSection({ contact }: { contact: Contact }) {
       <Detail
         label={t('fields.civility')}
         invitation={contact._links.changeTitle ? t('fields.invitations.civility') : undefined}
+        field="title"
       >
         {title !== UNKNOWN_CIVILITY && t(`civilities.${title}`)}
       </Detail>
-      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')}>
+      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')} field="firstName">
         {contact.name.firstName}
       </Detail>
-      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')}>
+      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')} field="lastName">
         {contact.name.lastName}
       </Detail>
     </EditableSection>
