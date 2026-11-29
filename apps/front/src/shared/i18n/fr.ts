@@ -248,6 +248,12 @@ export const fr = {
     nothingUpcoming: 'Rien de prévu les jours suivants',
     seeTheCalendar: 'Voir le calendrier',
     inProgress: 'En cours',
+    figure: {
+      label: 'Rendez-vous à venir',
+      soonest: 'prochain {{day}}',
+      none: 'rien de prévu',
+      destination: 'l’agenda',
+    },
   },
   today: {
     summary: '{{day}}. {{toProcess}}, {{exchanges}}.',
