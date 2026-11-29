@@ -194,6 +194,13 @@ describe('GoogleCalendarCard, the import of my e-mails of Gmail', () => {
     expect(sent()).toEqual({ path: GMAIL_IMPORT, method: 'DELETE' })
   })
 
+  it('keeps an active import by its switch while the connection does not carry the link that stops it', () => {
+    renderTheCard(withoutTheLink({ ...importing('toReconnect'), gmailImport: 'active' }, 'stopGmailImport'))
+
+    expect(screen.getByRole('switch', { name: 'Importer mes e-mails Gmail' })).toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Importer mes e-mails Gmail' })).toBeDisabled()
+  })
+
   it('says the import is to reconnect once Google refused to renew it', () => {
     renderTheCard(importing('toReconnect'))
 
@@ -215,6 +222,18 @@ describe('GoogleCalendarCard', () => {
 
     expect(sent()).toEqual({ path: '/api/me/connections/google/authorizations', method: 'POST' })
     await waitFor(() => expect(goTo).toHaveBeenCalledWith('https://accounts.google.test/auth?state=s'))
+  })
+
+  it('reconnects my account by sending me to the address of Google', async () => {
+    theApi.mockResolvedValue(
+      Response.json({ address: 'https://accounts.google.test/auth?state=again' }, { status: 201 }),
+    )
+    const { user, goTo } = renderTheCard(connection('toReconnect'))
+
+    await user.click(screen.getByRole('button', { name: 'Reconnecter' }))
+
+    expect(sent()).toEqual({ path: '/api/me/connections/google/authorizations', method: 'POST' })
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith('https://accounts.google.test/auth?state=again'))
   })
 
   it('shows the account connected and since when, to reconnect or disconnect', () => {

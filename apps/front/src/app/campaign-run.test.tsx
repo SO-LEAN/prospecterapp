@@ -325,7 +325,18 @@ describe('a started campaign', () => {
     expect(await screen.findByRole('heading', { name: 'Alan Turing' })).toBeInTheDocument()
   })
 
-  it('offers not to dismiss a recipient who does not carry the link that dismisses them', async () => {
+  it('offers to dismiss a recipient listed after an erased one', async () => {
+    const erased: Recipient = { contact: null, status: 'erased', missed: false, reason: null, _links: {} }
+    theApiAnswers({
+      toLead: { ...recipients, items: [erased, pending(ADA, 'Ada', 'Lovelace', '+33 6 12 34 56 78')] },
+    })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByText('Pitch pour Ada')
+
+    expect(screen.getByRole('button', { name: 'Écarter' })).toBeInTheDocument()
+  })
+
+  it('does not offer to dismiss a recipient who does not carry the link that dismisses them', async () => {
     const ada = pending(ADA, 'Ada', 'Lovelace', '+33 6 12 34 56 78')
     theApiAnswers({
       toLead: { ...recipients, items: [{ ...ada, _links: { noteExchange: ada._links.noteExchange } }] },
