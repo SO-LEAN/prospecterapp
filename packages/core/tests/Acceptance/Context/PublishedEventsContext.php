@@ -17,7 +17,7 @@ use Tests\Core\Acceptance\Vocabulary;
 /**
  * Every intention records its event, even when no context reads it yet (ADR 0043, 0228, 0231). The scenarios check it
  * on the events the gestures publish (docs/architecture/tests.md): each event's kind, account, member or nobody, the
- * person it is about, and its moment.
+ * person or the people it is about, the tags it names, and its moment.
  */
 final class PublishedEventsContext implements Context
 {
