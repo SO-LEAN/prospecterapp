@@ -23,6 +23,7 @@ use Prospecter\Core\Campaigns\Domain\Event\RecipientForgotten;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientProcessed;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientRemoved;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientReopened;
+use Prospecter\Core\Campaigns\Domain\Event\RecipientsAddedByTags;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignWithoutRecipient;
 use Prospecter\Core\Campaigns\Domain\Model\Addressee;
@@ -522,6 +523,17 @@ final class CampaignTest extends TestCase
         $campaign->revise(new CampaignBrief(CampaignName::of('Relance PHP'), Targeting::by(Channel::Email, ['#php', '#ESN']), MessageTemplate::of('Salut', null, Channel::Email)), new MemberId(self::ME), $this->now());
 
         $this->assertEquals(CampaignName::of('Relance PHP'), StateOf::the($campaign)->object('name', CampaignName::class));
+    }
+
+    public function testAddingByTagsRecordsTheChosenTagsAndTheListOfContactsAdded(): void
+    {
+        $campaign = $this->prepared();
+        $campaign->freeze([self::ADA => $this->reachedByEmail('#ESN')], new MemberId(self::ME), $this->now());
+        $campaign->releaseEvents();
+
+        $campaign->addRecipientsCarrying(['#PHP'], [self::ADA => $this->reachedByEmail('#PHP'), self::ALAN => $this->reachedByEmail('#PHP')], new MemberId(self::ME), $this->now());
+
+        $this->assertEquals([new RecipientsAddedByTags(new AccountId(self::ACCOUNT), new MemberId(self::ME), new CampaignId(self::CAMPAIGN), ['#PHP'], [new ContactId(self::ALAN)], $this->now())], $campaign->releaseEvents());
     }
 
     public function testFreezingKeepsOnlyTheContactsItsSearchFinds(): void
