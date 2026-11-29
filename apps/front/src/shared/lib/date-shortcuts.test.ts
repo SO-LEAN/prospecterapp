@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type DateShortcut, resolvedShortcut } from './date-shortcuts'
+import { type DateShortcut, dateShortcuts, resolvedShortcut } from './date-shortcuts'
 
 /** Wednesday 25 November 2026, 15:00, in the browser's time zone. */
 const WEDNESDAY = new Date('2026-11-25T15:00')
@@ -8,6 +8,7 @@ const day = (written: string) => new Date(`${written}T00:00`)
 
 describe('a date shortcut', () => {
   it.each<[DateShortcut, string]>([
+    ['today', '2026-11-25'],
     ['tomorrow', '2026-11-26'],
     ['monday', '2026-11-30'],
     ['inAWeek', '2026-12-02'],
@@ -31,6 +32,18 @@ describe('a date shortcut', () => {
       reached: day('2027-03-29'),
       proposed: day('2027-03-30'),
     })
+  })
+
+  it('offers today first, only when asked to', () => {
+    expect(dateShortcuts({ offersToday: true })).toEqual([
+      'today',
+      'tomorrow',
+      'monday',
+      'inAWeek',
+      'inAMonth',
+      'inThreeWorkingDays',
+    ])
+    expect(dateShortcuts({ offersToday: false })[0]).toBe('tomorrow')
   })
 
   it('proposes the Monday after a Saturday', () => {
