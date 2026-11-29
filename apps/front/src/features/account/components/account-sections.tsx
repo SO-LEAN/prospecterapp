@@ -136,10 +136,10 @@ export function NameSection({ account }: { account: Account }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')}>
+      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')} field="firstName">
         {account.name.firstName}
       </Detail>
-      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')}>
+      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')} field="lastName">
         {account.name.lastName}
       </Detail>
     </EditableSection>
@@ -197,16 +197,20 @@ export function ContactDetailsSection({ account }: { account: Account }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')}>
+      <Detail label={t('fields.email')} invitation={t('fields.invitations.email')} field="email">
         {contact.email}
       </Detail>
-      <Detail label={t('fields.phoneNumber')} invitation={t('fields.invitations.phoneNumber')}>
+      <Detail
+        label={t('fields.phoneNumber')}
+        invitation={t('fields.invitations.phoneNumber')}
+        field="phoneNumber"
+      >
         {contact.phoneNumber}
       </Detail>
-      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')}>
+      <Detail label={t('fields.language')} invitation={t('fields.invitations.language')} field="language">
         {countryName(contact.language)}
       </Detail>
-      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')}>
+      <Detail label={t('fields.links')} invitation={t('fields.invitations.links')} field="links">
         {contact.links.length > 0 && <ExternalLinks links={contact.links} masked={false} />}
       </Detail>
     </EditableSection>
@@ -274,10 +278,14 @@ export function MyOrganizationIdentitySection({ account }: { account: Account })
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.corporateName')} invitation={t('fields.invitations.corporateName')}>
+      <Detail
+        label={t('fields.corporateName')}
+        invitation={t('fields.invitations.corporateName')}
+        field="corporateName"
+      >
         {identity.corporateName}
       </Detail>
-      <Detail label={t('fields.form')} invitation={t('fields.invitations.form')}>
+      <Detail label={t('fields.form')} invitation={t('fields.invitations.form')} field="form">
         {identity.form}
       </Detail>
     </EditableSection>
