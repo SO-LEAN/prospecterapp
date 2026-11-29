@@ -16,12 +16,14 @@ type Props = {
   late: ReadonlySet<string>
   now: Date
   onOpen: (item: CalendarExchange) => void
-  onOpenDay: (day: Date) => void
+  /** Absent in the day view, which already shows the day. */
+  onOpenDay?: (day: Date) => void
 }
 
 /**
- * « +3 » under a day of the month that holds more than its cell shows. It lists the whole day, its to-dos first.
- * An exchange opens from there, in its dialog that takes the list's place, and « Voir la journée » opens the day.
+ * « +3 » under a day of the month that holds more than its cell shows, or beside a moment of the week or the day that
+ * holds more lanes than its column. It lists the whole day or the whole moment, its to-dos first. An exchange opens
+ * from there, in its dialog that takes the list's place. Outside the day view, « Voir la journée » opens the day.
  */
 export function TheWholeDay({ day, more, toDos, items, late, now, onOpen, onOpenDay }: Props) {
   const { t } = useTranslation()
@@ -56,9 +58,11 @@ export function TheWholeDay({ day, more, toDos, items, late, now, onOpen, onOpen
             </li>
           ))}
         </ul>
-        <Button variant="ghost" size="sm" className="w-full" onClick={() => onOpenDay(day)}>
-          {t('calendar.seeTheDay')}
-        </Button>
+        {onOpenDay && (
+          <Button variant="ghost" size="sm" className="w-full" onClick={() => onOpenDay(day)}>
+            {t('calendar.seeTheDay')}
+          </Button>
+        )}
       </PopoverContent>
     </Popover>
   )
