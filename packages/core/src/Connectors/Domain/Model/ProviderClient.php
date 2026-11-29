@@ -6,6 +6,9 @@ namespace Prospecter\Core\Connectors\Domain\Model;
 
 use Prospecter\Core\Connectors\Domain\Event\ClientConfigured;
 use Prospecter\Core\Connectors\Domain\Event\ClientRemoved;
+use Prospecter\Core\Connectors\Domain\Event\ClientReplaced;
+use Prospecter\Core\Connectors\Domain\Event\MailboxNotificationsConfigured;
+use Prospecter\Core\Connectors\Domain\Event\MailboxNotificationsStopped;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -46,7 +49,7 @@ final class ProviderClient implements ReleasesEvents
     {
         $this->credentials = $credentials;
         $this->modifiedAt = $at;
-        $this->recordThat(new ClientConfigured($this->accountId, $by, $at));
+        $this->recordThat(new ClientReplaced($this->accountId, $by, $at));
     }
 
     /**
@@ -56,7 +59,7 @@ final class ProviderClient implements ReleasesEvents
     {
         $this->mailboxNotifications = $notifications;
         $this->modifiedAt = $at;
-        $this->recordThat(new ClientConfigured($this->accountId, $by, $at));
+        $this->recordThat(new MailboxNotificationsConfigured($this->accountId, $by, $at));
     }
 
     /**
@@ -66,7 +69,7 @@ final class ProviderClient implements ReleasesEvents
     {
         $this->mailboxNotifications = null;
         $this->modifiedAt = $at;
-        $this->recordThat(new ClientConfigured($this->accountId, $by, $at));
+        $this->recordThat(new MailboxNotificationsStopped($this->accountId, $by, $at));
     }
 
     public function removeBy(MemberId $by, \DateTimeImmutable $at): void
