@@ -18,12 +18,15 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { ToDoWithSomeone } from './to-do-with-someone'
 
-/** « Nouveau », at the top of every page. */
-export function NewMenu() {
+type Opened = { open: boolean; onOpenChange: (open: boolean) => void }
+
+/** « Nouveau », at the top of every page. The shell opens it on its shortcut too. */
+export function NewMenu(opened: Opened) {
   const { t } = useTranslation()
 
   return (
     <CreationMenu
+      {...opened}
       align="end"
       trigger={(waiting) => (
         <Button size="sm" variant="gold" aria-label={t('nav.new')} disabled={waiting}>
@@ -35,7 +38,7 @@ export function NewMenu() {
   )
 }
 
-type Props = {
+type Props = Partial<Opened> & {
   /** The button that opens the menu, disabled while the member's rights are read. */
   trigger: (waiting: boolean) => ReactElement
   align: 'center' | 'end'
@@ -47,7 +50,7 @@ type Props = {
  * link: the contacts list's `collect`, the organizations list's `startProspecting`, the campaigns list's `prepare`. The
  * menu opens once those lists are read, so that no entry comes in after it opened.
  */
-export function CreationMenu({ trigger, align }: Props) {
+export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const account = useQuery(accountQuery())
   const contacts = useInfiniteQuery(contactSlicesQuery(''))
@@ -61,7 +64,7 @@ export function CreationMenu({ trigger, align }: Props) {
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu open={open} onOpenChange={onOpenChange}>
         <DropdownMenuTrigger asChild>
           {trigger(contacts.isPending || organizations.isPending || campaigns.isLoading)}
         </DropdownMenuTrigger>

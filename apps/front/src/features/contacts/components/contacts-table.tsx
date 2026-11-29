@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { PanelRightOpen } from 'lucide-react'
 import { type KeyboardEvent, type MouseEvent, type Ref, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { KeyShortcut } from '@/shared/hooks/use-shortcuts'
 import { initials } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
@@ -37,6 +38,14 @@ const MOVES: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 }
 
 /** The keys a row's preview button answers to: the moves, opening the card, and closing the preview. */
 const PREVIEW_KEYS = 'ArrowDown ArrowUp Enter Escape'
+
+/** The same keys, as the help lists them. */
+export const CONTACTS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
+  { keys: ['↓'], does: 'nextLine' },
+  { keys: ['↑'], does: 'previousLine' },
+  { keys: ['↵'], does: 'open' },
+  { keys: ['Échap'], does: 'closePreview' },
+]
 
 /**
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach

@@ -5,10 +5,10 @@ import type { fr } from '@/shared/i18n/fr'
 export type ShortcutAction = keyof (typeof fr)['shortcuts']['does']
 
 /** A shortcut as the help shows it: the keys pressed one after the other, and what it does. */
-export type Shortcut = { keys: readonly string[]; does: ShortcutAction }
+export type KeyShortcut = { keys: readonly string[]; does: ShortcutAction }
 
 /** The keys that have two meanings among a screen's shortcuts. */
-export function conflictsIn(shortcuts: readonly Shortcut[]): string[] {
+export function conflictsIn(shortcuts: readonly KeyShortcut[]): string[] {
   const pressed = shortcuts.map(({ keys }) => keys.join(' '))
   const startingASequence = shortcuts.filter(({ keys }) => keys.length > 1).map(({ keys }) => keys[0])
   return pressed.filter((keys, index) => pressed.indexOf(keys) !== index || startingASequence.includes(keys))

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -119,5 +119,76 @@ describe('the global shortcuts', () => {
     await userEvent.keyboard(keys)
 
     expect(router.state.location.pathname).toBe('/settings/reminders')
+  })
+
+  it('opens « Nouveau » on N', async () => {
+    theApiAnswers()
+    await theShellAt('/contacts')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Nouveau' })).toBeEnabled())
+
+    await userEvent.keyboard('n')
+
+    expect(await screen.findByRole('menu')).toHaveTextContent('Noter un échange')
+  })
+})
+
+/** The lines of a section of the help. */
+function theLinesOf(section: string) {
+  const list = within(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).getByRole('list', {
+    name: section,
+  })
+  return within(list)
+    .getAllByRole('listitem')
+    .map((line) => line.textContent)
+}
+
+describe('the help on « ? »', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('lists every global shortcut, then those of the page', async () => {
+    theApiAnswers()
+    await theShellAt('/contacts')
+
+    await userEvent.keyboard('?')
+
+    expect(theLinesOf('Partout')).toEqual([
+      'Aller à Aujourd’hui G puis A',
+      'Aller aux organisations G puis O',
+      'Aller aux contacts G puis C',
+      'Aller au calendrier G puis K',
+      'Aller aux campagnes G puis M',
+      'Aller aux réglages G puis R',
+      'Ouvrir « Nouveau » N',
+      'Afficher les raccourcis ?',
+      'Rechercher, agir… ⌘K',
+    ])
+    expect(theLinesOf('Sur cette page')).toEqual([
+      'Ligne suivante ↓',
+      'Ligne précédente ↑',
+      'Ouvrir la fiche ↵',
+      'Fermer l’aperçu Échap',
+    ])
+  })
+
+  it('lists only the global shortcuts on a page that has none of its own', async () => {
+    theApiAnswers()
+    await theShellAt('/settings/reminders')
+
+    await userEvent.keyboard('?')
+
+    const help = screen.getByRole('dialog', { name: 'Raccourcis clavier' })
+    expect(within(help).getAllByRole('list')).toHaveLength(1)
+    expect(within(help).queryByText('Sur cette page')).not.toBeInTheDocument()
+  })
+
+  it('leaves the keys to itself while open: G then a letter leads nowhere', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/contacts')
+    await userEvent.keyboard('?')
+
+    await userEvent.keyboard('go')
+
+    expect(router.state.location.pathname).toBe('/contacts')
+    expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toBeInTheDocument()
   })
 })
