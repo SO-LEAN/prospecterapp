@@ -222,6 +222,20 @@ describe('the global shortcuts', () => {
     await userEvent.keyboard('n')
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    expect(await screen.findByRole('menu')).toHaveTextContent('Noter un échange')
+  })
+
+  it('keeps the tags chosen in the URL when I open the help or « Nouveau »', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/contacts?tags=ESN')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Nouveau' })).toBeEnabled())
+
+    await userEvent.keyboard('?')
+    await userEvent.keyboard('{Escape}')
+    await userEvent.keyboard('n')
+
+    expect(await screen.findByRole('menu')).toBeInTheDocument()
+    expect(router.state.location.href).toContain('tags=ESN')
   })
 })
 
