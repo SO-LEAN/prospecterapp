@@ -31,20 +31,13 @@ export function hoursShownOf(placed: { start: number; length: number }[]): Hours
   }
 }
 
-/** My day serves the next five exchanges after the day, no more (`ConsultMyDay`). */
-const NEXT_SERVED = 5
-
-/**
- * How many exchanges are still to come in my day, and the soonest one. When my day holds as many next exchanges as
- * it serves, more may come after them.
- */
-export type Upcoming = { count: number; soonest?: DayExchange; more: boolean }
-
-/** Today's exchanges that have not started yet, then the next ones. A cancelled exchange no longer comes. */
-export function upcomingOf({ today, next }: Pick<MyDay, 'today' | 'next'>, now: Date): Upcoming {
+/** Today's first exchange that has not started yet, else the first next one. A cancelled exchange no longer comes. */
+export function soonestToComeOf(
+  { today, next }: Pick<MyDay, 'today' | 'next'>,
+  now: Date,
+): DayExchange | undefined {
   const startsLater = ({ exchange }: DayExchange) => new Date(exchange.occurredAt) > now
   const stillHolds = ({ exchange }: DayExchange) => exchange.status !== 'cancelled'
-  const toCome = [...today.filter(startsLater), ...next].filter(stillHolds)
 
-  return { count: toCome.length, soonest: toCome[0], more: next.length >= NEXT_SERVED }
+  return [...today.filter(startsLater), ...next].find(stillHolds)
 }

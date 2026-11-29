@@ -86,6 +86,7 @@ const myAnswers: Record<string, unknown> = {
       planned('visio-at-15', 'videoCall', new Date(2026, 10, 13, 15, 0)),
     ],
     next: [],
+    upcoming: 2,
     _links: self('/api/me/day'),
   },
   '/api/me/exchanges-to-process': {

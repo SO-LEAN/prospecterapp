@@ -184,7 +184,7 @@ function theApiAnswers(offered: (path: string) => object = () => ({})) {
       '/api/me': me,
       '/api/me/connections': { connections: [], _links: { self: link('/api/me/connections') } },
       '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: { self: link('/api/me/reminders') } },
-      '/api/me/day': { today: [], next: [], _links: { self: link('/api/me/day') } },
+      '/api/me/day': { today: [], next: [], upcoming: 0, _links: { self: link('/api/me/day') } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       [`/api/organizations/${SAFRAN}`]: safran,
       [`/api/organizations/${SAFRAN}/upcoming-exchanges`]: aSlice(

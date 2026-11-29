@@ -63,7 +63,12 @@ function theApiAnswers(found: Record<string, ContactInList[]> = {}) {
         minutesBefore: 10,
         _links: { self: { href: '/api/me/reminders', method: 'GET' } },
       },
-      '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
+      '/api/me/day': {
+        today: [],
+        next: [],
+        upcoming: 0,
+        _links: { self: { href: '/api/me/day', method: 'GET' } },
+      },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/contacts': {
         items: found[searched] ?? [nicolas],

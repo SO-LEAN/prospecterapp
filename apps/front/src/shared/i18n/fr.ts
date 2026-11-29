@@ -256,7 +256,6 @@ export const fr = {
       exchanges: 'Échanges tenus',
       doneOrMissed: 'faits ou manqués',
       exchangesThisMonth: 'Échanges ce mois-ci',
-      more: '{{figure}}+',
       leadsTo: '{{figure}} {{label}} : voir {{destination}}',
       destination: {
         organizations: 'la liste des organisations',

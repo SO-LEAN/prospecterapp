@@ -128,6 +128,7 @@ function theApiAnswers(today: DayExchange = theVideoCall) {
       '/api/me/day': {
         today: [today],
         next: [],
+        upcoming: 1,
         _links: { self: { href: '/api/me/day', method: 'GET' } },
       },
       [`/api/contacts/${ADA}`]: ada,
