@@ -44,7 +44,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
 - A member's profile is collected empty when their account is opened or when they are registered. The member fills it in themselves. At their first sign-in, the SPA asks for their name and their profile's email. It proposes their login email (`CollectTheFounderProfile`, `CollectTheMemberProfile`; ADR 0064, 0075, 0100).
 - A person changes their own data. A member with the right changes the persons their account prospects, but not a colleague's profile. Only a prospected person can be forgotten or have a title. A member with the right logs that title (`PersonPossibilities`; ADR 0031, 0075).
 - A member with the right collects a contact for at least one organization the account prospects. A contact is never alone. When no organization names a contact any more, the contact is erased (`CollectContact`, `ForgetContactsLeftWithoutOrganization`; ADR 0041, 0042). The contacts list offers to collect one only to a member with the right (`ContactsIntent::Collect`, `Reader::contactsIntents()`). The member then chooses its organization in the same form.
-  - The exception is a contact to attach. A member with the same right collects it without an organization, for the member who met them (`Person::collectToAttach`). That member forgets it when Prospecting reports that nobody attached it in time (`ForgetContactLeftUnattached`, ADR 0146).
+  - The exception is a contact to attach. A member with the same right collects it without an organization, for the member who met them (`Person::collectToAttach`). That member forgets it when Prospecting reports that it erased the contact because nobody attached it in time (`ForgetContactLeftUnattached`, ADR 0146).
   - A contact to attach is one of the account's contacts. It is counted, tagged and targeted like any other.
 - A person who booked a slot through a host's public link is identified (`IdentifyBooker`, ADR 0164, 0199), in the host's account only. PersonalData looks for them in this order:
   1. the account's contact who has their e-mail, whatever its case;
@@ -107,7 +107,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - `Profile`, a member's own profile: `CollectTheFounderProfile`, `CollectTheMemberProfile`, and `PresentMembers` (the service it publishes, with `MemberPresentation` and the port `MemberPresentationRetriever`);
   - `Person`, a person's data, read and changed, whether a contact or a member's own profile: `RenamePerson`, `ChangeCivility` (for a contact only), `ChangeJobTitle`, `ChangePersonContactDetails`, `ChangePersonPicture`, and the queries `ConsultPerson` and `ConsultPersons` (batch);
   - `Contact`, a contact's life in the account. Its commands concern the persons an account prospects (ADR 0041, 0042). They need the right to manage personal data (ADR 0031):
-    - `CollectContact` collects a contact for at least one organization, checked through the port `ProspectedOrganizations`. `ForgetContact` forgets one. `ForgetContactLeftUnattached` and `ForgetContactsLeftWithoutOrganization` forget a contact when Prospecting reports it left unattached or without an organization;
+    - `CollectContact` collects a contact for at least one organization, checked through the port `ProspectedOrganizations`. `ForgetContact` forgets one. `ForgetContactLeftUnattached` and `ForgetContactsLeftWithoutOrganization` forget a contact when Prospecting reports it erased because nobody attached it, or left without an organization;
     - `CompareWithContact`, `CompleteContact` (ADR 0177);
     - `SearchContacts`, by name, and by email with the right to manage personal data (`ContactPage`, the port `ContactPageRetriever`);
     - the services it publishes, `WhichAreContacts`, `WhichContactsHaveTheseEmails`, `WhichEmailsHaveTheseContacts` and `NameContacts`, and the translators `PublishContactCollected` and `PublishContactForgotten`;
@@ -119,7 +119,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
     - `IdentifyBooker` and its translator `PublishBookerIdentified` (ADR 0164);
   - at the application's root, `PersonCard` and its `PossibleDuplicate`, which several modules read, the policies in `Policy/` and the ports in `Port/`.
 - Policies, in `Application/Policy`, turn the other contexts' events and PersonalData's own into commands (ADR 0203):
-  - Prospecting's `ContactsLeftWithoutOrganization` sends `ForgetContactsLeftWithoutOrganization`. Its `ContactLeftUnattached` sends `ForgetContactLeftUnattached`.
+  - Prospecting's `ContactsLeftWithoutOrganization` sends `ForgetContactsLeftWithoutOrganization`. Its `UnattachedContactErased` sends `ForgetContactLeftUnattached`.
   - An account's opening sends `CollectTheFounderProfile`. A member's registration sends `CollectTheMemberProfile`. Each one collects the member's own empty profile (ADR 0064, 0075).
   - A booked slot sends `IdentifyBooker` (ADR 0164).
   - A suspected duplicate sends `SuspectDuplicateInReturn` to the other contact. A lifted suspicion sends `LiftSuspicionInReturn`. A dismissed suspicion sends `DismissSuspicionInReturn`.
