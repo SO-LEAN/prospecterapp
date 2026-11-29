@@ -1,6 +1,9 @@
 import { expect, test } from './fixtures'
 import { signInOnTheSignInScreen } from './sign-in'
 
+/** The smallest target a thumb hits without aiming. */
+const A_THUMB = 44
+
 test('signed in, the logo keeps its size in the sidebar and in the mobile header', async ({ page }) => {
   const SIDEBAR_LOGO_SIDE = 32
   const MOBILE_HEADER_LOGO_SIDE = 28
@@ -8,8 +11,22 @@ test('signed in, the logo keeps its size in the sidebar and in the mobile header
 
   const sidebarLogo = page.getByRole('link', { name: 'Prospecter', exact: true }).locator('svg')
   await expect(sidebarLogo).toHaveCSS('width', `${SIDEBAR_LOGO_SIDE}px`)
+  await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeHidden()
 
-  await page.setViewportSize({ width: 375, height: 812 })
+  await page.setViewportSize({ width: 390, height: 844 })
   const mobileHeaderLogo = page.getByRole('banner').locator('svg[viewBox="0 0 64 64"]')
   await expect(mobileHeaderLogo).toHaveCSS('width', `${MOBILE_HEADER_LOGO_SIDE}px`)
+
+  await test.step('on a phone, the tab bar takes the sidebar’s place, each tab under a thumb', async () => {
+    const tabBar = page.getByRole('navigation', { name: 'Onglets' })
+    await expect(tabBar).toBeVisible()
+    await expect(page.getByRole('complementary')).toBeHidden()
+    await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/)
+    for (const tab of await tabBar.locator('a, button').all()) {
+      expect((await tab.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
+    }
+    for (const button of await page.getByRole('main').locator('[data-slot="button"]:visible').all()) {
+      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
+    }
+  })
 })
