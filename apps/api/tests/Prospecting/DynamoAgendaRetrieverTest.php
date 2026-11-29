@@ -87,6 +87,17 @@ class DynamoAgendaRetrieverTest extends ApiTestCase
         $this->assertSame([self::idOf($old), self::idOf($recent)], self::idsOf($started));
     }
 
+    public function testCountsTheExchangesIPlannedStartingAfterAMoment(): void
+    {
+        $this->plannedBy($this->me, '2026-11-17 13:59 UTC');
+        $this->plannedBy($this->me, '2026-11-17 14:00 UTC');
+        $this->plannedBy($this->me, '2026-11-17 14:01 UTC');
+        $this->plannedBy($this->me, '2026-11-24 09:00 UTC');
+        $this->plannedBy(new Prospector(new MemberId(self::newIdentity()), $this->me->accountId, managesPersonalData: true), '2026-11-18 09:00 UTC');
+
+        $this->assertSame(2, self::service(AgendaRetriever::class)->countPlannedAfter($this->me, new \DateTimeImmutable('2026-11-17 14:00 UTC')));
+    }
+
     public function testTheExchangesPlannedByAColleagueAreNotInMyAgenda(): void
     {
         $this->plannedBy(new Prospector(new MemberId(self::newIdentity()), $this->me->accountId, managesPersonalData: true), '2026-11-17 14:00 UTC');

@@ -37,6 +37,11 @@ interface AgendaRetriever
     public function firstPlannedFrom(Prospector $holder, \DateTimeImmutable $from, int $count): array;
 
     /**
+     * Counts the exchanges the prospector planned that start after `from`.
+     */
+    public function countPlannedAfter(Prospector $holder, \DateTimeImmutable $from): int;
+
+    /**
      * Returns the exchanges the prospector planned that start before `until`, oldest first.
      *
      * @return list<ExchangeInTimeline>
