@@ -145,6 +145,34 @@ describe('ExchangeLine', () => {
     expect(onOpen).not.toHaveBeenCalled()
   })
 
+  it('keeps its text legible beside its gestures, which go below it when the line is too narrow for both', async () => {
+    await renderInARouter(
+      <ExchangeLine
+        exchange={anExchange({ channel: 'call' })}
+        interlocutor={pauline}
+        actions={<button type="button">Agir</button>}
+      />,
+    )
+    const line = screen.getByText('Appel, Émis').closest('.rounded-row')
+    const text = screen.getByText('Appel, Émis').closest('p')?.parentElement
+
+    expect(line).toHaveClass('@container', 'flex-wrap')
+    expect(text).toHaveClass('flex-1', '@md:basis-56')
+  })
+
+  it('puts its gestures on their own line, to the right, on a narrow line', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({})} actions={<button type="button">Agir</button>} />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Agir' }).parentElement).toHaveClass(
+      'basis-full',
+      'justify-end',
+      '@md:basis-auto',
+      '@md:ml-auto',
+    )
+  })
+
   it('tells screen readers whether it is with a contact or with the organization itself', async () => {
     await renderInARouter(
       <>
