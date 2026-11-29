@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react'
+import { inADialog, isTyping, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 import type { View } from './dates'
 
 export type Shortcut = { kind: 'today' } | { kind: 'step'; step: 1 | -1 } | { kind: 'view'; view: View }
@@ -14,15 +14,6 @@ const SHORTCUTS: Record<string, Shortcut> = {
   a: { kind: 'view', view: 'agenda' },
 }
 
-const FIELDS = ['INPUT', 'TEXTAREA', 'SELECT']
-const EDITABLE = '[contenteditable=""], [contenteditable="true"]'
-/**
- * A dialog or a side panel over the calendar. It excludes the small month's popover, which the calendar's keys also
- * drive.
- */
-const A_DIALOG =
-  '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]'
-
 /**
  * No shortcut while the member types, or with a modifier, because those keys belong to the field or to the browser.
  * No shortcut in a dialog or a panel open over the calendar, such as an exchange or a planning, because its keys are
@@ -37,37 +28,4 @@ export function shortcutOf(event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey
 /** Listens once and calls the latest `onShortcut`. */
 export function useCalendarShortcuts(onShortcut: (shortcut: Shortcut) => void) {
   useKeysReadBy(shortcutOf, onShortcut)
-}
-
-/**
- * Listens once on the window and reads each key pressed with `read`. It takes each key that `read` reads, and calls the
- * latest `onKey` with it. It ignores a key that `read` does not read, and a key that another listener already handled.
- */
-export function useKeysReadBy<Key>(
-  read: (event: KeyboardEvent) => Key | undefined,
-  onKey: (key: Key) => void,
-) {
-  const readNow = useEffectEvent(read)
-  const onKeyNow = useEffectEvent(onKey)
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      const key = readNow(event)
-      if (key === undefined || event.defaultPrevented) return
-      event.preventDefault()
-      onKeyNow(key)
-    }
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
-}
-
-export function inADialog(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(A_DIALOG) !== null
-}
-
-export function isTyping(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement && (FIELDS.includes(target.tagName) || target.closest(EDITABLE) !== null)
-  )
 }
