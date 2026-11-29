@@ -1,3 +1,4 @@
+import { daysAfter, monthsAfter, nextWeekday } from './days-after'
 import { isoDayOf } from './iso-day'
 
 /** A day written "2026-12-21", and its time written "10:00" when one was said. */
@@ -38,11 +39,11 @@ const dayFromToday: DayReader = (dayPart, now) => {
 }
 
 /** "jeu" or "jeudi": the next Thursday, a week from today on a Thursday. */
-const nextWeekday: DayReader = (dayPart, now) => {
+const aDayOfTheWeek: DayReader = (dayPart, now) => {
   const weekday =
     dayPart.length >= SHORTEST_WEEKDAY ? WEEKDAYS.findIndex((name) => name.startsWith(dayPart)) : -1
 
-  return weekday === -1 ? null : daysAfter(now, ((weekday - now.getDay() + WEEK - 1) % WEEK) + 1)
+  return weekday === -1 ? null : nextWeekday(now, weekday)
 }
 
 /** "dans 3 j", "dans 2 sem", "dans 1 mois". */
@@ -110,7 +111,7 @@ function dateOn(dayOfMonth: number, month: number, year: string | undefined, now
   return date && date.getMonth() === month && date.getDate() === dayOfMonth ? date : null
 }
 
-const DAY_READERS: DayReader[] = [dayFromToday, nextWeekday, afterADelay, dateInDigits, dateInWords]
+const DAY_READERS: DayReader[] = [dayFromToday, aDayOfTheWeek, afterADelay, dateInDigits, dateInWords]
 
 const dayNamed = (dayPart: string, now: Date) =>
   DAY_READERS.reduce<Date | null>((found, read) => found ?? read(dayPart, now), null)
@@ -142,14 +143,3 @@ const plainly = (text: string) =>
     .replaceAll('’', "'")
     .replace(/\.(?=\s|$)/g, '')
     .replace(/^le /, '')
-
-function daysAfter(day: Date, days: number) {
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
-}
-
-/** The same day some months later, or the last day of a shorter month: 31 January, then 28 February. */
-function monthsAfter(day: Date, months: number) {
-  const lastDayOfTheMonth = new Date(day.getFullYear(), day.getMonth() + months + 1, 0).getDate()
-
-  return new Date(day.getFullYear(), day.getMonth() + months, Math.min(day.getDate(), lastDayOfTheMonth))
-}
