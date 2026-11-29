@@ -55,7 +55,7 @@ export function GoogleCalendarCard({ connection, offered, unchecked = false, goT
         <div className="flex flex-wrap gap-2">
           {!connection && offered && <ConnectButton goTo={goTo} />}
           {connection?._links.reconnect && <ReconnectButton connection={connection} goTo={goTo} />}
-          {connection && <DisconnectButton />}
+          {connection?._links.disconnect && <DisconnectButton />}
         </div>
         {connection && <GmailImport connection={connection} goTo={goTo} />}
       </CardContent>
