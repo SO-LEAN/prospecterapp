@@ -1185,6 +1185,7 @@ export const fr = {
     textPlaceholder: 'Envoyer mon CV',
     dueOn: 'Pour le',
     for: 'Pour',
+    forName: 'Pour {{name}}',
     add: 'Ajouter',
     addAnother: 'Ajouter et en noter une autre',
     new: 'Nouvelle action à faire',

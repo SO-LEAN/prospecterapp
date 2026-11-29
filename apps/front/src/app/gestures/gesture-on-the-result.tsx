@@ -67,7 +67,7 @@ export function GestureOnTheResult({ started, onClose, onCloseAutoFocus }: Props
         onClose={onClose}
         onCloseAutoFocus={onCloseAutoFocus}
       />
-      <ToDoForTheContact contactId={toDoFor?.kind === 'person' ? toDoFor.id : null} onClose={onClose} />
+      <ToDoForTheContact contact={toDoFor?.kind === 'person' ? toDoFor : null} onClose={onClose} />
       <ToDoForAnOrganization
         organization={toDoFor?.kind === 'organization' ? toDoFor : null}
         onClose={onClose}

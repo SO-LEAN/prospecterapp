@@ -564,6 +564,37 @@ describe('the ⌘K palette', () => {
       ])
     })
 
+    it('names the contact the to-do is for on Alt A', async () => {
+      await findSafranAndSophie()
+
+      await userEvent.keyboard('{ArrowDown}{Alt>}a{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+      expect(within(dialog).getByText('Pour Sophie Safra')).toBeVisible()
+    })
+
+    it('names the contact on Alt A as the contacts list names them, when I may not read their personal data', async () => {
+      theApiAnswers({
+        ...everyGestureOffered,
+        '/api/contacts?q=saf': {
+          ...sophieFound,
+          items: [{ ...sophieFound.items[0], name: { firstName: 'Sophie' }, masked: true }],
+        },
+      })
+      await openThePaletteAt('/contacts')
+      await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
+      await theOptionsOf('Contacts')
+      await userEvent.keyboard('{ArrowDown}')
+      await waitFor(() =>
+        expect(within(thePalette()).getAllByRole('option')[1]).toHaveAttribute('aria-keyshortcuts'),
+      )
+
+      await userEvent.keyboard('{Alt>}a{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+      expect(within(dialog).getByText('Pour Sophie')).toBeVisible()
+    })
+
     it('notes a to-do for the active organization on Alt A, its contacts offered as recipients', async () => {
       await findSafranAndSophie()
 
