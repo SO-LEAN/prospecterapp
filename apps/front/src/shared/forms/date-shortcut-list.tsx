@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { DATE_SHORTCUTS, type ResolvedShortcut, resolvedShortcut } from '@/shared/lib/date-shortcuts'
+import { type DateShortcut, type ResolvedShortcut, resolvedShortcut } from '@/shared/lib/date-shortcuts'
 import { formatDay } from '@/shared/lib/format'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { salesDayOf } from '@/shared/lib/sales-calendar'
@@ -8,6 +8,7 @@ import { Button } from '@/shared/ui/button'
 import { noteOf } from './sales-day-note'
 
 type Props = {
+  shortcuts: DateShortcut[]
   calendar: HolidayCalendar
   onChoose: (day: Date) => void
 }
@@ -16,14 +17,14 @@ type Props = {
  * The picker's shortcuts, each with the day it proposes. A shortcut that reaches a weekend day or a public holiday
  * says so, and proposes the first working day after it.
  */
-export function DateShortcutList({ calendar, onChoose }: Props) {
+export function DateShortcutList({ shortcuts, calendar, onChoose }: Props) {
   const { t } = useTranslation()
   const now = new Date()
 
   return (
     <fieldset className="flex flex-wrap gap-1">
       <legend className="sr-only">{t('dates.picker.shortcuts')}</legend>
-      {DATE_SHORTCUTS.map((shortcut) => {
+      {shortcuts.map((shortcut) => {
         const resolved = resolvedShortcut(shortcut, now, calendar)
         const shift = shiftOf(resolved, now, calendar, t)
 

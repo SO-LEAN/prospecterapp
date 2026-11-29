@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
+import { dateShortcuts } from '@/shared/lib/date-shortcuts'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { dayOfIso, isoDayOf } from '@/shared/lib/iso-day'
 import { salesDayOf } from '@/shared/lib/sales-calendar'
@@ -23,6 +24,8 @@ type Props = {
   onDayChange: (day: string) => void
   /** The time on that day, chosen among its quarter hours. Without it, the field chooses a day alone. */
   time?: TimeChoice
+  /** Whether « Aujourd'hui » comes first among the shortcuts, as for a to-do. */
+  offersToday?: boolean
   className?: string
 }
 
@@ -37,6 +40,7 @@ type TimeChoice = {
 }
 
 const QUARTER_HOUR = 15
+const A_SHORTCUTS_TIME = '09:00'
 
 /** The grid opens with the focus on the chosen day, so that the arrows move it at once. */
 function focusTheChosenDay(event: Event) {
@@ -47,7 +51,7 @@ function focusTheChosenDay(event: Event) {
 }
 
 /** A day to choose in the sales calendar: weekend days, public holidays and school holidays stand out. */
-export function DateField({ day, onDayChange, time, className, ...control }: Props) {
+export function DateField({ day, onDayChange, time, offersToday = false, className, ...control }: Props) {
   const { t } = useTranslation()
   const calendar = useHolidayCalendar()
   const [open, setOpen] = useState(false)
@@ -63,6 +67,11 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
     onDayChange(isoDayOf(picked))
     setMonth(picked)
     if (!time) setOpen(false)
+  }
+  /** A shortcut's day starts at 9:00 when a time is required, and the slots stay open to change it. */
+  const chooseAShortcut = (picked: Date) => {
+    choose(picked)
+    if (time && !time.optional) time.onChange(A_SHORTCUTS_TIME)
   }
   /** A typed date with its time is all chosen. */
   const chooseWhatWasSaid = (said: SpokenDate) => {
@@ -93,7 +102,11 @@ export function DateField({ day, onDayChange, time, className, ...control }: Pro
       <PopoverContent align="start" className="flex w-auto gap-4" onOpenAutoFocus={focusTheChosenDay}>
         <div className="flex max-w-72 flex-col gap-3">
           <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
-          <DateShortcutList calendar={calendar} onChoose={choose} />
+          <DateShortcutList
+            shortcuts={dateShortcuts({ offersToday })}
+            calendar={calendar}
+            onChoose={chooseAShortcut}
+          />
           <MonthGrid
             month={month}
             chosen={chosen}

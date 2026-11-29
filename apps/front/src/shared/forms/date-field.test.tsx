@@ -29,10 +29,12 @@ function AMoment({
   initial,
   durationInMinutes,
   optional,
+  offersToday,
 }: {
   initial: { day: string; time: string }
   durationInMinutes?: number
   optional?: boolean
+  offersToday?: boolean
 }) {
   const [day, setDay] = useState(initial.day)
   const [time, setTime] = useState(initial.time)
@@ -43,6 +45,7 @@ function AMoment({
         day={day}
         onDayChange={setDay}
         time={{ value: time, onChange: setTime, durationInMinutes, optional }}
+        offersToday={offersToday}
       />
     </Field>
   )
@@ -54,6 +57,7 @@ function renderTheMoment(
   planned: PlannedExchange[] = [],
   durationInMinutes?: number,
   optional?: boolean,
+  offersToday?: boolean,
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -62,7 +66,12 @@ function renderTheMoment(
   plannedOn(queryClient, day, planned)
   render(
     <QueryClientProvider client={queryClient}>
-      <AMoment initial={{ day, time }} durationInMinutes={durationInMinutes} optional={optional} />
+      <AMoment
+        initial={{ day, time }}
+        durationInMinutes={durationInMinutes}
+        optional={optional}
+        offersToday={offersToday}
+      />
     </QueryClientProvider>,
   )
 
@@ -265,6 +274,43 @@ describe('DateField shortcuts', () => {
 
     expect(screen.getByLabelText('Date').textContent).toBe('lun. 28 déc.vacances scolaires')
     expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+  })
+
+  it('offers « Aujourd’hui » first when the field asks for it', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00', [], undefined, true, true)
+
+    await user.click(screen.getByLabelText('Quand'))
+
+    const [first] = within(screen.getByRole('group', { name: 'Raccourcis' })).getAllByRole('button')
+    expect(first).toHaveTextContent('Aujourd’huimer. 25 nov.')
+  })
+
+  it('offers « Demain » first otherwise', async () => {
+    const user = renderTheField('2026-11-25')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const [first] = within(screen.getByRole('group', { name: 'Raccourcis' })).getAllByRole('button')
+    expect(first).toHaveTextContent('Demainjeu. 26 nov.')
+  })
+
+  it('sets a shortcut’s day at 9:00 where the time is required, and leaves the slots open', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: (name) => name.startsWith('Demain') }))
+
+    expect(screen.getByLabelText('Quand')).toHaveTextContent('jeu. 26 nov. · 9h00')
+    expect(screen.getByRole('list', { name: 'Créneaux du jeu. 26 nov.' })).toBeInTheDocument()
+  })
+
+  it('sets only a shortcut’s day where the time is optional', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00', [], undefined, true)
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: (name) => name.startsWith('Demain') }))
+
+    expect(screen.getByLabelText('Quand')).toHaveTextContent('jeu. 26 nov. · 16h00')
   })
 
   it('says why a shortcut proposes the Tuesday after a Monday that is a public holiday', async () => {

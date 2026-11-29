@@ -196,6 +196,7 @@ export const fr = {
       notUnderstood: 'Date non comprise',
       shortcuts: 'Raccourcis',
       shortcut: {
+        today: 'Aujourd’hui',
         tomorrow: 'Demain',
         monday: 'Lundi',
         inAWeek: '+1 semaine',
