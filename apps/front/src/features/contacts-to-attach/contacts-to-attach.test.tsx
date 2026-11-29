@@ -285,6 +285,26 @@ describe('a contact to attach, as a line to process', () => {
     expect(screen.queryByRole('button', { name: 'Rattacher à ACME' })).not.toBeInTheDocument()
   })
 
+  it('offers no organization found until a text is searched, nor once it is cleared', async () => {
+    const GLOBEX = '0190a1c0-0000-7000-8000-00000000b100'
+    theApiProposes(null, { found: [anOrganization(GLOBEX, 'Globex')] })
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+    const search = await screen.findByRole('searchbox', { name: 'Rechercher une de mes organisations…' })
+    await waitFor(() =>
+      expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).search)).toContain('?q='),
+    )
+    await act(() => vi.advanceTimersByTimeAsync(0))
+    expect(screen.queryByRole('button', { name: 'Rattacher à Globex' })).not.toBeInTheDocument()
+    await userEvent.type(search, 'G')
+    await screen.findByRole('button', { name: 'Rattacher à Globex' })
+
+    await userEvent.clear(search)
+
+    expect(screen.queryByRole('button', { name: 'Rattacher à Globex' })).not.toBeInTheDocument()
+  })
+
   it('offers no new organization when the organizations list does not offer to start prospecting', async () => {
     theApiProposes(anOrganization(ACME, 'ACME'), { startsProspecting: false })
     await showTheLine(ada(new Date(2026, 11, 20)))
