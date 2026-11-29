@@ -64,10 +64,16 @@ export function LegalIdentitySection({ organization }: { organization: Organizat
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.corporateName')}>{identity.corporateName}</Detail>
-      <Detail label={t('fields.form')}>{identity.form}</Detail>
-      <Detail label={t('fields.type')}>{identity.type}</Detail>
-      <Detail label={t('fields.siret')}>
+      <Detail label={t('fields.corporateName')} invitation={t('fields.invitations.corporateName')}>
+        {identity.corporateName}
+      </Detail>
+      <Detail label={t('fields.form')} invitation={t('fields.invitations.form')}>
+        {identity.form}
+      </Detail>
+      <Detail label={t('fields.type')} invitation={t('fields.invitations.type')}>
+        {identity.type}
+      </Detail>
+      <Detail label={t('fields.siret')} invitation={t('fields.invitations.siret')}>
         {identity.siret && (
           <a
             href={establishmentPage(identity.siret)}

@@ -304,6 +304,10 @@ export const fr = {
     loginEmail: 'E-mail de connexion',
     password: 'Nouveau mot de passe',
     invitations: {
+      corporateName: 'Ajouter la raison sociale',
+      form: 'Ajouter la forme juridique',
+      type: 'Ajouter le type',
+      siret: 'Ajouter le SIRET',
       email: 'Ajouter un e-mail',
       phoneNumber: 'Ajouter un téléphone',
       language: 'Choisir le pays de la langue',
