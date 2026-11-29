@@ -22,7 +22,7 @@ import { GmailImport } from './gmail-import'
 
 type Props = {
   connection: Connection | undefined
-  /** False while no Prospecter client at Google serves the account. Then Google cannot be connected or reconnected. */
+  /** False while no Prospecter client at Google serves the account. Then Google cannot be connected. */
   offered: boolean
   /** Google did not answer the check. The connection's state is the one last seen. */
   unchecked?: boolean
@@ -31,7 +31,7 @@ type Props = {
 
 /**
  * Google Calendar: connected, to reconnect once Google refused its access, or to connect. It is unavailable unless
- * offered.
+ * offered. A connection offers to reconnect or disconnect it while it carries `reconnect` or `disconnect`.
  */
 export function GoogleCalendarCard({ connection, offered, unchecked = false, goTo }: Props) {
   const { t } = useTranslation()
@@ -53,7 +53,8 @@ export function GoogleCalendarCard({ connection, offered, unchecked = false, goT
         {connection && unchecked && <Unchecked />}
         {!offered && <Unavailable />}
         <div className="flex flex-wrap gap-2">
-          {offered && <ConnectButton connection={connection} goTo={goTo} />}
+          {!connection && offered && <ConnectButton goTo={goTo} />}
+          {connection?._links.reconnect && <ReconnectButton connection={connection} goTo={goTo} />}
           {connection && <DisconnectButton />}
         </div>
         {connection && <GmailImport connection={connection} goTo={goTo} />}
@@ -134,24 +135,26 @@ function Unavailable() {
   )
 }
 
-function ConnectButton({ connection, goTo }: Pick<Props, 'connection' | 'goTo'>) {
+function ConnectButton({ goTo }: Pick<Props, 'goTo'>) {
   const { t } = useTranslation()
   const connect = useConnectGoogle(goTo)
-  const ask = () => connect.mutate({})
 
-  if (!connection) {
-    return (
-      <Button disabled={connect.isPending} onClick={ask}>
-        <Link2 aria-hidden /> {t('settings.connectors.connect')}
-      </Button>
-    )
-  }
+  return (
+    <Button disabled={connect.isPending} onClick={() => connect.mutate({})}>
+      <Link2 aria-hidden /> {t('settings.connectors.connect')}
+    </Button>
+  )
+}
+
+function ReconnectButton({ connection, goTo }: { connection: Connection; goTo: Props['goTo'] }) {
+  const { t } = useTranslation()
+  const connect = useConnectGoogle(goTo)
 
   return (
     <Button
       variant={connection.state === 'toReconnect' ? 'default' : 'outline'}
       disabled={connect.isPending}
-      onClick={ask}
+      onClick={() => connect.mutate({})}
     >
       <RefreshCw aria-hidden /> {t('settings.connectors.reconnect')}
     </Button>

@@ -32,6 +32,13 @@ const connection = (state: Connection['state'], synced = 0, failed = 0): Connect
   },
 })
 
+/** The connection as the API serves it once it no longer offers the gesture that the link names. */
+const withoutTheLink = (shown: Connection, gesture: keyof Connection['_links']): Connection => {
+  const { [gesture]: _withdrawn, ...links } = shown._links
+
+  return { ...shown, _links: links } as Connection
+}
+
 const IMPORT_GMAIL = '/api/me/connections/google/gmail-import/authorizations'
 const GMAIL_IMPORT = '/api/me/connections/google/gmail-import'
 
@@ -251,8 +258,16 @@ describe('GoogleCalendarCard', () => {
     expect(screen.queryByRole('button', { name: 'Connecter' })).not.toBeInTheDocument()
   })
 
+  it('offers no reconnection of a connection that does not carry the link that reconnects it', () => {
+    renderTheCard(withoutTheLink(connection('connected'), 'reconnect'))
+
+    expect(screen.getByText(/Connecté au compte michel@exemple\.fr/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reconnecter' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Déconnecter' })).toBeInTheDocument()
+  })
+
   it('keeps disconnecting, but no longer reconnecting, a connection while Google is not offered', () => {
-    renderTheCard(connection('connected'), false)
+    renderTheCard(withoutTheLink(connection('connected'), 'reconnect'), false)
 
     expect(screen.getByText(/Connecté au compte michel@exemple\.fr/)).toBeInTheDocument()
     expect(screen.getByText('Google Agenda n’est pas disponible pour le moment.')).toBeInTheDocument()
