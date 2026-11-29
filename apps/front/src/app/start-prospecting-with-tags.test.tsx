@@ -117,6 +117,28 @@ describe('starting to prospect an organization', () => {
     expect(creation).toBeLessThan(tagging)
   })
 
+  it('puts only the tags left in the form once its cross takes one off', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/organizations/new')
+
+    await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#APPORTEUR' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le tag #ESN' }))
+    expect(screen.queryByText('#ESN')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: 'POST',
+        pathname: `/api/organizations/${ACME}/tags`,
+        body: { tags: ['#APPORTEUR'] },
+      }),
+    )
+  })
+
   it('puts no tag when none was chosen', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/organizations/new')

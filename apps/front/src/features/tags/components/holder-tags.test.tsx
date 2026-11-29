@@ -138,6 +138,20 @@ describe('the tags of an organization or of a contact', () => {
     expect(await screen.findByRole('combobox', { name: 'Tag' })).toHaveFocus()
   })
 
+  it('takes a tag off the organization by its cross', async () => {
+    const calls = theApiAnswers(`/api/organizations/${ACME}`, ['#ESN'], [])
+    await renderWithACache(<OrganizationTags organizationId={ACME} />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le tag #ESN' }))
+
+    await waitFor(() => expect(screen.queryByText('#ESN')).not.toBeInTheDocument())
+    expect(calls).toContainEqual({
+      method: 'DELETE',
+      pathname: `/api/organizations/${ACME}/tags/ESN`,
+      body: null,
+    })
+  })
+
   it('takes a tag off the contact by its cross', async () => {
     const calls = theApiAnswers(`/api/contacts/${ADA}`, ['#CLIENT'], [])
     await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
