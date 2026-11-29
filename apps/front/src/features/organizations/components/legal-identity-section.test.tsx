@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
+import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import { type Organization, organizationQuery } from '../queries'
 import { LegalIdentitySection } from './legal-identity-section'
 
@@ -92,14 +93,12 @@ describe('the legal identity of an organization', () => {
   it('invites the member to add each missing value, and the invitation opens the identity', async () => {
     const user = renderTheSection(anOrganization({ legalIdentity: { corporateName: null, siret: null } }))
 
-    for (const invitation of [
-      'Ajouter la raison sociale',
-      'Ajouter la forme juridique',
-      'Ajouter le type',
-      'Ajouter le SIRET',
-    ]) {
-      expect(screen.getByRole('button', { name: invitation })).toBeInTheDocument()
-    }
+    expectEachLabelBesideItsInvitation([
+      ['Raison sociale', 'Ajouter la raison sociale'],
+      ['Forme juridique', 'Ajouter la forme juridique'],
+      ['Type', 'Ajouter le type'],
+      ['SIRET', 'Ajouter le SIRET'],
+    ])
     await user.click(screen.getByRole('button', { name: 'Ajouter le SIRET' }))
 
     expect(screen.getByLabelText(/^SIRET/)).toBeInTheDocument()

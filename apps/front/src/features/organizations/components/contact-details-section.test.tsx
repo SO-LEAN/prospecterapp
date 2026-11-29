@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
+import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import { type Organization, organizationQuery } from '../queries'
 import { ContactDetailsSection } from './contact-details-section'
 
@@ -92,15 +93,13 @@ describe('the contact details of an organization', () => {
   it('invites the member to add each missing value, and the invitation opens the contact details', async () => {
     const user = renderTheSection(anOrganization())
 
-    for (const invitation of [
-      'Ajouter un e-mail',
-      'Ajouter un téléphone',
-      'Choisir le pays de la langue',
-      'Ajouter un lien',
-      'Ajouter un site web',
-    ]) {
-      expect(screen.getByRole('button', { name: invitation })).toBeInTheDocument()
-    }
+    expectEachLabelBesideItsInvitation([
+      ['E-mail', 'Ajouter un e-mail'],
+      ['Téléphone', 'Ajouter un téléphone'],
+      ['Pays de la langue', 'Choisir le pays de la langue'],
+      ['Liens', 'Ajouter un lien'],
+      ['Site web', 'Ajouter un site web'],
+    ])
     await user.click(screen.getByRole('button', { name: 'Ajouter un téléphone' }))
 
     expect(screen.getByLabelText(/^Téléphone/)).toBeInTheDocument()
