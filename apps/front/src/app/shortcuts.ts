@@ -8,8 +8,9 @@ import { CARD_SHORTCUTS } from './gestures/card-shortcuts'
 import type { FileRoutesById } from './routeTree.gen'
 
 /**
- * Every page's own shortcuts, by the id of its route: the one registry the help reads, and the test that no key has
- * two meanings on a page. A page without shortcuts of its own has only the shell's (`GLOBAL_SHORTCUTS`).
+ * Every page's own shortcuts, by its route's id: the one registry of them. A test checks that no key has two meanings
+ * on a page, with the shell's (`GLOBAL_SHORTCUTS`). The help lists the same lists, as the components that read them
+ * publish them while they are mounted (`useShortcutsShown`).
  */
 export const SHORTCUTS_OF_THE_PAGES: Partial<Record<keyof FileRoutesById, readonly KeyShortcut[]>> = {
   '/_app/': QUEUE_SHORTCUTS,

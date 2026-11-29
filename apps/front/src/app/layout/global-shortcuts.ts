@@ -20,13 +20,13 @@ const GO = 'G'
 /** What a key does alone. */
 type Alone = 'new' | 'help'
 
-/** The keys that do what they do alone. */
+/** The keys that act alone, with no G before them. */
 const ALONE: Record<string, Alone> = { N: 'new', '?': 'help' }
 
 /** The palette's shortcut, which the palette reads itself, even in a field. */
 const THE_PALETTE: KeyShortcut = { keys: ['⌘K'], does: 'palette' }
 
-/** The shortcuts of every page of the shell, as the help lists them. */
+/** The shell's shortcuts on every page, as the help lists them. */
 export const GLOBAL_SHORTCUTS: readonly KeyShortcut[] = [
   ...PAGES.map(({ letter, does }) => ({ keys: [GO, letter], does })),
   ...Object.entries(ALONE).map(([key, does]) => ({ keys: [key], does })),
@@ -38,7 +38,7 @@ type GlobalKey = { kind: 'going' } | { kind: 'go'; to: Page['to'] } | { kind: Al
 type Handlers = Record<'onNew' | 'onHelp', () => void>
 
 /**
- * The shortcuts of every page of the shell. They read each key before the page does, so that a page's key never
+ * The shell's shortcuts, on every page. They read each key before the page does, so that a page's key never
  * answers a key the shell takes. They read no key while the member types or holds a modifier, or in a dialog or a
  * panel open over the page.
  */
