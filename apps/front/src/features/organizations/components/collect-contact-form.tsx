@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { CivilityField } from '@/shared/forms/civility'
@@ -18,6 +18,7 @@ import {
   emptyCollectContact,
   toCollectContactInput,
 } from '../contact-schema'
+import { type PersonClues, personCluesOf } from '../identification'
 import type { CollectContactInput } from '../queries'
 import { OrganizationChoice } from './organization-choice'
 
@@ -25,10 +26,12 @@ type Props = {
   organizationId?: string
   onSubmit: (input: CollectContactInput) => Promise<unknown>
   onCancel: () => void
+  /** What the page shows of the contacts that the person being typed may be. */
+  alreadyKnown?: (clues: PersonClues) => React.ReactNode
 }
 
 /** Collects a new contact for this organization. Without one, the form chooses it first. */
-export function CollectContactForm({ organizationId, onSubmit, onCancel }: Props) {
+export function CollectContactForm({ organizationId, onSubmit, onCancel, alreadyKnown }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const form = useForm<CollectContactValues>({
@@ -36,6 +39,16 @@ export function CollectContactForm({ organizationId, onSubmit, onCancel }: Props
     defaultValues: emptyCollectContact(organizationId),
   })
   const { isSubmitting, isDirty } = form.formState
+  const [firstName, lastName, email, phoneNumber, links] = useWatch({
+    control: form.control,
+    name: [
+      'name.firstName',
+      'name.lastName',
+      'contactDetails.email',
+      'contactDetails.phoneNumber',
+      'contactDetails.links',
+    ],
+  })
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
@@ -83,6 +96,7 @@ export function CollectContactForm({ organizationId, onSubmit, onCancel }: Props
         <legend className="mb-2 font-medium text-sm">{t('organizations.sections.contactDetails')}</legend>
         <PersonContactDetailsFields form={form} path={under<CollectContactValues>('contactDetails')} />
       </fieldset>
+      {alreadyKnown?.(personCluesOf({ firstName, lastName, email, phoneNumber, links }))}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onCancel}>

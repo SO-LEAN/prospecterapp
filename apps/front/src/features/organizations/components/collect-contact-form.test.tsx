@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { noPersonClues } from '../identification'
+import { AlreadyKnownContact } from './already-known'
 import { CollectContactForm } from './collect-contact-form'
 
 const theApi = vi.hoisted(() => {
@@ -153,5 +155,78 @@ describe('CollectContactForm without its organization', () => {
       'Choisissez une organisation.',
     )
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
+
+describe('CollectContactForm « Déjà dans votre base ? »', () => {
+  const NICOLAS = '0190a1c0-0000-7000-8000-00000000c001'
+
+  const identificationsAsked = async () =>
+    Promise.all(
+      theApi.mock.calls
+        .map(([request]) => request as Request)
+        .filter((request) => new URL(request.url).pathname === '/api/identifications')
+        .map((request) => request.clone().json()),
+    )
+
+  async function renderTheFormThatWarns() {
+    theApi.mockImplementation(async () =>
+      Response.json({
+        persons: [{ status: 'known', candidates: [{ id: NICOLAS, name: 'Nicolas Bonnet' }] }],
+        organizations: [],
+      }),
+    )
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <CollectContactForm
+          organizationId={ACME}
+          onSubmit={vi.fn()}
+          onCancel={vi.fn()}
+          alreadyKnown={(clues) => <AlreadyKnownContact clues={clues} />}
+        />
+      </QueryClientProvider>,
+    )
+    return userEvent.setup()
+  }
+
+  it('names the contact that the e-mail typed designates, with a link to their card', async () => {
+    const user = await renderTheFormThatWarns()
+
+    await user.type(screen.getByLabelText('E-mail'), 'n.bonnet@safran.test')
+
+    expect(await screen.findByRole('note')).toHaveTextContent('Nicolas Bonnet')
+    expect(screen.getByRole('link', { name: 'Nicolas Bonnet' })).toHaveAttribute(
+      'href',
+      `/contacts/${NICOLAS}`,
+    )
+    expect((await identificationsAsked()).at(-1)).toEqual({
+      persons: [{ ...noPersonClues(), emails: ['n.bonnet@safran.test'] }],
+      organizations: [],
+    })
+  })
+
+  it('also takes the names, the phone number and the links typed as clues', async () => {
+    const user = await renderTheFormThatWarns()
+
+    await user.type(screen.getByLabelText('Prénom'), 'Nicolas')
+    await user.type(screen.getByLabelText('Nom'), 'Bonnet')
+    await user.type(screen.getByLabelText(/^Téléphone/), '06 12 34 56 78')
+    await user.type(screen.getByLabelText(/^Ajouter un lien/), 'linkedin.com/in/nicolas-bonnet{Enter}')
+
+    await waitFor(async () =>
+      expect((await identificationsAsked()).at(-1)).toEqual({
+        persons: [
+          {
+            ...noPersonClues(),
+            firstName: 'Nicolas',
+            lastName: 'Bonnet',
+            phoneNumbers: ['06 12 34 56 78'],
+            links: ['linkedin.com/in/nicolas-bonnet'],
+          },
+        ],
+        organizations: [],
+      }),
+    )
+    expect(screen.getByRole('button', { name: 'Enregistrer le contact' })).toBeEnabled()
   })
 })
