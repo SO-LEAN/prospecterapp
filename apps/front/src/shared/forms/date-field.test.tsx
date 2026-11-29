@@ -240,6 +240,12 @@ describe('DateField', () => {
     ])
   })
 
+  it('looks like the form’s other fields, outlined', () => {
+    renderTheField('2026-11-26')
+
+    expect(screen.getByLabelText('Date')).toHaveClass('border', 'bg-background')
+  })
+
   it('invites to choose a day while none is chosen', () => {
     renderTheField('')
 
