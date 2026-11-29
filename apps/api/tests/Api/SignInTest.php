@@ -105,6 +105,7 @@ class SignInTest extends ApiTestCase
     {
         $pool = Typed::document(self::service(CognitoIdentityProviderClient::class)->describeUserPool(['UserPoolId' => self::service(UserPool::class)->id()])['UserPool']);
 
+        $this->assertSame('CONFIRM_WITH_CODE', self::valueAt($pool, 'VerificationMessageTemplate', 'DefaultEmailOption'));
         $this->assertSame('Votre code Prospecter', self::valueAt($pool, 'VerificationMessageTemplate', 'EmailSubject'));
         $this->assertSame('Votre code Prospecter : {####}', self::valueAt($pool, 'VerificationMessageTemplate', 'EmailMessage'));
     }
