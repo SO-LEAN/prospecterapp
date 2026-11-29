@@ -51,4 +51,16 @@ describe('the agenda', () => {
       'Dimanche 29 novembre 2026non ouvré',
     ])
   })
+
+  it('paints a weekend day’s heading in the weekend’s warm grey, and says « non ouvré » in the holidays’ orange', async () => {
+    await showTheAgenda([
+      aPlannedCall(new Date(2026, 10, 27, 11, 0), 'Ada Lovelace'),
+      aPlannedCall(new Date(2026, 10, 29, 18, 45), 'Grace Hopper'),
+    ])
+
+    const [friday, sunday] = screen.getAllByRole('heading', { level: 2 })
+    expect(friday).not.toHaveClass('bg-day-weekend')
+    expect(sunday).toHaveClass('bg-day-weekend')
+    expect(screen.getByText('non ouvré')).toHaveClass('text-day-holiday')
+  })
 })
