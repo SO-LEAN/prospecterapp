@@ -1,4 +1,4 @@
-import { inADialog, isTyping, useKeysReadBy } from '../calendar/shortcuts'
+import { inADialog, isTyping, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 
 export type QueueKey = { kind: 'move'; step: 1 | -1 } | { kind: 'gesture'; key: GestureKey }
 
