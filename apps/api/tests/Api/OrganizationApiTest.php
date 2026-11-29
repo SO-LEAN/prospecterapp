@@ -451,6 +451,25 @@ class OrganizationApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/organizations/'.$id.'/logo', 'method' => 'DELETE'], self::valueAt($withLogo, '_links', 'removeLogo'));
     }
 
+    public function testTheOrganizationJustStartedIsOfferedToTag(): void
+    {
+        $started = $this->requestJson('POST', '/api/organizations', self::ACME);
+
+        $this->assertSame(['href' => '/api/organizations/'.self::stringAt($started, 'id').'/tags', 'method' => 'POST'], self::valueAt($started, '_links', 'tag'));
+    }
+
+    /**
+     * @param list<Role> $roles
+     */
+    #[DataProvider('everyProspector')]
+    public function testEveryProspectorIsOfferedToTagWithOrWithoutTheRight(string $member, array $roles): void
+    {
+        $id = $this->started(self::ACME);
+        $this->login($this->aMemberOfTheFixtures($member, ...$roles));
+
+        $this->assertArrayHasKey('tag', $this->linksOf($id));
+    }
+
     public function testAnIntentionWithoutItsLinkIsAConflict(): void
     {
         $id = $this->started(self::ACME);

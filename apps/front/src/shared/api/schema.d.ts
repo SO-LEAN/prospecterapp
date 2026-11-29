@@ -2651,6 +2651,7 @@ export interface components {
             noteExchange?: components["schemas"]["LinkResource"];
             toDos?: components["schemas"]["LinkResource"];
             tags?: components["schemas"]["LinkResource"];
+            tag?: components["schemas"]["LinkResource"];
         };
         PossibleDuplicateLinksResource: {
             self: components["schemas"]["LinkResource"];

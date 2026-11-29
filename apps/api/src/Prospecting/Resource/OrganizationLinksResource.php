@@ -57,6 +57,9 @@ final readonly class OrganizationLinksResource
         public ?LinkResource $toDos = null,
         #[OA\Property(nullable: false, description: 'The tags that members put on it by hand. Campaigns keeps them (ADR 0138)')]
         public ?LinkResource $tags = null,
+        #[OA\Property(nullable: false, description: 'Put tags on it by hand')]
+        #[Offers('api_organizations_tag')]
+        public ?LinkResource $tag = null,
     ) {
     }
 }
