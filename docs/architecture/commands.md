@@ -52,7 +52,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
   - `make mutation-artifact PART=<part> DIR=<folder>` writes that summary (`summary.md`) and the JSON report in the folder. The CI publishes the folder as the artifact `mutation-<part>`, or as a shard's artifact.
   - `make mutation-merge PART=<part> SHARDS=<folder> DIR=<folder>` writes in `DIR` the summary of a part's shards, from their artifacts, each in a folder of its own under `SHARDS`, and keeps those folders. The CI publishes it as the artifact `mutation-<part>`.
 - `make lint`: `FILTER=<paths from the root>` lints only those paths, each with its project's tools. The PHP lint caches live in each project's `var/cache/` and take a few seconds once warm (`docs/architecture/monorepo.md`).
-- `make fix`: fixes what the linters can fix, the spaces of the French labels included (`docs/architecture/front.md`). `FILTER=<paths from the root>` fixes only those paths, each with its project's tools. Without it, `make fix` fixes every project.
+- `make fix`: fixes what the linters can fix, the spaces of the French labels included (`docs/architecture/front.md`). `FILTER=<paths from the root>` fixes only those paths, each with its project's tools and the rules that `make lint` checks. Without it, `make fix` fixes every project.
 
 ## Decision records and the API contract
 

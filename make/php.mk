@@ -1,8 +1,8 @@
-# The checks of the code of a PHP project (ADR 0080, 0110), included by its Makefile: each in its own container, so
+# The checks and fixes of a PHP project's code (ADR 0080, 0110), included by its Makefile: each in its own container, so
 # that make -j runs them together, beside the tests; on its whole code or on the paths of FILTER (php-cs-fixer
 # keeping the exclusions of its finder). PHPStan analyses the whole project, a class reading its properties in traits
 # it may not be given.
-.PHONY: lint-phpstan lint-style lint-rector
+.PHONY: lint-phpstan lint-style lint-rector fix-style
 
 # the options of PHPUnit and Paratest: FAILED=1 the tests that failed last first (the cache of PHPUnit, .phpunit.cache),
 # FAIL_FAST=1 stopping at the first failure
@@ -16,8 +16,16 @@ PHPSTAN_MEMORY_LIMIT = 1G
 lint-phpstan:
 	@$(PHP) vendor/bin/phpstan analyse --no-progress --memory-limit=$(PHPSTAN_MEMORY_LIMIT)
 
+# php-cs-fixer with the project's rules and the given options. Without --config, it refuses several paths, and it looks
+# for a single path's rules in that path's folder first.
+php-cs-fixer = $(PHP) vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --show-progress=none $(1) $(if $(FILTER),--path-mode=intersection $(FILTER))
+
 lint-style:
-	@$(PHP) vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff --show-progress=none $(if $(FILTER),--path-mode=intersection $(FILTER))
+	@$(call php-cs-fixer,--dry-run --diff)
+
+# fixes the style with the rules that lint-style checks
+fix-style:
+	@$(call php-cs-fixer)
 
 # with FILTER, in one process (rector.php)
 lint-rector:
