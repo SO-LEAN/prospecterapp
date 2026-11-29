@@ -371,7 +371,7 @@ describe('the campaigns of the team', () => {
     )
   })
 
-  it('offer not to prepare one while their list does not carry the link that prepares it', async () => {
+  it('do not offer to prepare one while their list does not carry the link that prepares it', async () => {
     theApiAnswers({ campaigns: withoutPreparing })
     await renderTheSpaAt('/campaigns')
 
@@ -617,6 +617,11 @@ describe('the campaigns of the team', () => {
     expect(screen.getByText('Bonjour {firstName}')).toBeInTheDocument()
     expect(screen.queryByLabelText('Message type')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'Aperçu du message enregistré : enregistrez vos modifications pour le mettre à jour.',
+      ),
+    ).not.toBeInTheDocument()
   })
 
   it('discards a draft from its menu and goes back to the list', async () => {

@@ -285,7 +285,7 @@ describe('BookingSection', () => {
     })
   })
 
-  it('offers not to remove an inactive period that does not carry the link that removes it', async () => {
+  it('does not offer to remove an inactive period that does not carry the link that removes it', async () => {
     const [period] = open.inactivePeriods
     await renderTheSection({
       ...open,
