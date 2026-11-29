@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import { useEffect } from 'react'
 import { type FieldErrors, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 import { AddressFields, type AddressValues, toAddressValues } from './address'
@@ -16,6 +17,16 @@ function SomeContactDetails() {
   return <ContactDetailsFields form={form} />
 }
 
+function SomeContactDetailsOnTheLanguage() {
+  const form = useForm<ContactDetailsValues>({
+    defaultValues: { email: '', phoneNumber: '', language: null },
+  })
+  useEffect(() => {
+    form.setFocus('language')
+  }, [form])
+  return <ContactDetailsFields form={form} />
+}
+
 describe('the list of the countries', () => {
   it('is named after the country of an address, its label being the one of the list', () => {
     render(<AnAddress />)
@@ -27,6 +38,12 @@ describe('the list of the countries', () => {
     render(<SomeContactDetails />)
 
     expect(screen.getByRole('combobox', { name: /^Pays de la langue ?\(facultatif\)$/ })).toBeInTheDocument()
+  })
+
+  it('takes the cursor when its form puts it in the field', async () => {
+    render(<SomeContactDetailsOnTheLanguage />)
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /^Pays de la langue/ })).toHaveFocus())
   })
 
   it('tells the error of its field', () => {
