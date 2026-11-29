@@ -11,8 +11,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * `app:campaign:erase <id>` erases a campaign whatever its status, known by its identity alone: the cleaning of a test
- * or a request of a person, reserved to the operations, the application never deleting a started campaign.
+ * `app:campaign:erase <account> <id>` erases an account's campaign whatever its status. The operations run it to clean
+ * up a test or on a person's request, because the application never deletes a started campaign.
  */
 class EraseCampaignCommandTest extends ApiTestCase
 {
@@ -28,7 +28,7 @@ class EraseCampaignCommandTest extends ApiTestCase
     {
         $id = $this->aStartedCampaign();
 
-        $tester = $this->erase($id);
+        $tester = $this->erase($this->accountOfTheFixtures()->value, $id);
 
         $tester->assertCommandIsSuccessful();
         $this->assertStringContainsString($id, $tester->getDisplay());
@@ -40,16 +40,28 @@ class EraseCampaignCommandTest extends ApiTestCase
     {
         $unknown = self::newIdentity();
 
-        $tester = $this->erase($unknown);
+        $tester = $this->erase($this->accountOfTheFixtures()->value, $unknown);
 
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertStringContainsString(sprintf('Campaign %s not found', $unknown), $tester->getDisplay());
     }
 
-    private function erase(string $id): CommandTester
+    public function testACampaignOfAnotherAccountIsSaidUnknown(): void
+    {
+        $id = $this->aStartedCampaign();
+
+        $tester = $this->erase(self::newIdentity(), $id);
+
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString(sprintf('Campaign %s not found', $id), $tester->getDisplay());
+        $this->requestJson('GET', '/api/campaigns/'.$id);
+        $this->assertResponseStatusCodeSame(200);
+    }
+
+    private function erase(string $account, string $id): CommandTester
     {
         $tester = new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:campaign:erase'));
-        $tester->execute(['id' => $id]);
+        $tester->execute(['account' => $account, 'id' => $id]);
 
         return $tester;
     }

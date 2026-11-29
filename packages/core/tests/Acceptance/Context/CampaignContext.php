@@ -59,6 +59,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTimeline;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
+use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -646,6 +647,13 @@ final class CampaignContext implements Context
         Expect::same(['started', null], [$sheet->status, $sheet->endedAt]);
     }
 
+    #[Then('la campagne :name est toujours démarrée')]
+    public function theCampaignIsStillStarted(string $name): void
+    {
+        $this->current = $name;
+        Expect::same('started', $this->sheet()->status);
+    }
+
     #[Then('la campagne :name est toujours arrêtée')]
     public function theCampaignIsStillStopped(string $name): void
     {
@@ -748,11 +756,26 @@ final class CampaignContext implements Context
         Expect::same('stopped', $this->sheet()->status);
     }
 
+    #[Given('l\'exploitation a effacé la campagne :name')]
     #[When('l\'exploitation efface la campagne :name')]
     public function theOperationsEraseTheCampaign(string $name): void
     {
         $this->current = $name;
-        $this->application->dispatch(new EraseCampaign($this->currentId(), $this->application->now()));
+        $this->application->dispatch(new EraseCampaign($this->scenario->me()->accountId()->value, $this->currentId(), $this->application->now()));
+    }
+
+    #[When('l\'exploitation efface la campagne :name du compte :account')]
+    public function theOperationsEraseTheCampaignOf(string $name, string $account): void
+    {
+        $this->current = $name;
+        $this->application->dispatch(new EraseCampaign($this->scenario->accountIdOf($account)->value, $this->currentId(), $this->application->now()));
+    }
+
+    #[Then('le refus dit que la campagne :name est inconnue')]
+    public function theRefusalSaysTheCampaignIsUnknown(string $name): void
+    {
+        $this->current = $name;
+        Expect::same([ErrorType::NotFound, sprintf('Campaign %s not found', $this->currentId())], [$this->application->refusal()?->type, $this->application->refusal()?->getMessage()]);
     }
 
     #[Then('/^elle est démarrée le (?<moment>.+)$/')]
