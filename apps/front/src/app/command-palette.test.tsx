@@ -725,6 +725,21 @@ describe('the ⌘K palette', () => {
       expect(await theOptionsOf('Appelant')).toEqual(['Nicolas Bonnet · Directeur des achats'])
     })
 
+    it('leaves the gestures’ keys out on a phone, to keep the caller’s organization in sight', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0612345678': { organizations: [], contacts: nicolasCalls.contacts },
+        [`/api/contacts/${NICOLAS}/exchanges`]: aTimelineOfferingBoth(`/api/contacts/${NICOLAS}/exchanges`),
+      })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      const caller = await within(thePalette()).findByRole('group', { name: 'Appelant' })
+      const gestures = (await within(caller).findByText('Noter')).parentElement
+      expect(gestures).toHaveClass('max-sm:hidden')
+    })
+
     it('names the whole caller in a tooltip, for a line too long to show', async () => {
       theApiAnswers({
         ...iMayRecognizeANumber,

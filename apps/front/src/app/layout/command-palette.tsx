@@ -369,12 +369,15 @@ function PagesFound({ text, onChosen }: { text: string } & OnChosen) {
   )
 }
 
-/** The gestures of the active result, each with its key. */
+/**
+ * The gestures of the active result, each with its key. A phone hides them: its keyboard has no Alt key, and they
+ * would leave no room for the result.
+ */
 function Gestures({ offered }: { offered: Offered }) {
   const { t } = useTranslation()
 
   return (
-    <span className="ml-auto flex shrink-0 gap-2 text-muted-foreground text-xs empty:hidden">
+    <span className="ml-auto flex shrink-0 gap-2 text-muted-foreground text-xs empty:hidden max-sm:hidden">
       {theOffered(offered).map(({ gesture, label, key }) => (
         <span key={gesture} className="flex items-center gap-1">
           {t(label)}
