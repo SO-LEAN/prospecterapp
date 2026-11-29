@@ -12,7 +12,7 @@ import { localMoment } from '@/features/exchanges/schema'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
 import { orNull, text } from '@/shared/forms/text'
-import { isTyping } from '@/shared/hooks/use-shortcuts'
+import { isTyping, type KeyShortcut } from '@/shared/hooks/use-shortcuts'
 import { i18n } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -39,6 +39,11 @@ type Handled = 'processed' | 'dismissed'
 
 /** The key that moves to the next recipient to handle without logging anything. */
 const NEXT_KEY = 's'
+
+/** The key of a running campaign, as the help lists it. */
+export const CAMPAIGN_RUN_SHORTCUTS: readonly KeyShortcut[] = [
+  { keys: [NEXT_KEY.toUpperCase()], does: 'nextRecipient' },
+]
 const MAX_TEXT = 5000
 const MAX_REASON = 500
 
