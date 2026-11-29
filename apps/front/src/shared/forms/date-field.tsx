@@ -18,6 +18,8 @@ import { TimeSlotsList } from './time-slots-list'
 
 type Props = {
   id?: string
+  /** The name a sentence gives its token: « Moment : mar. 17 nov. · 16h00 ». A form's field takes its label's. */
+  'aria-label'?: string
   'aria-invalid'?: boolean
   'aria-describedby'?: string
   /** "2026-12-21", or empty while no day is chosen. */
@@ -27,6 +29,14 @@ type Props = {
   time?: TimeChoice
   /** Whether « Aujourd'hui » comes first among the shortcuts, as for a to-do. */
   offersToday?: boolean
+  /**
+   * Whether the moment has already passed, as a logged exchange's has. Its day keeps its mark. No shortcut leads to a
+   * later day, no banner proposes another day, and no slot is struck for an overlap: none of them means anything once
+   * the moment has passed.
+   */
+  past?: boolean
+  /** A form's field, or a word of a sentence that looks like its other tokens. */
+  look?: 'field' | 'token'
   className?: string
 }
 
@@ -55,7 +65,16 @@ function focusTheChosenDay(event: Event) {
  * A day to choose in the sales calendar: weekend days, public holidays and school holidays stand out. A moment chosen on
  * one of them gets a warning, which never refuses it.
  */
-export function DateField({ day, onDayChange, time, offersToday = false, className, ...control }: Props) {
+export function DateField({
+  day,
+  onDayChange,
+  time,
+  offersToday = false,
+  past = false,
+  look = 'field',
+  className,
+  ...control
+}: Props) {
   const { t } = useTranslation()
   const calendar = useHolidayCalendar()
   const [open, setOpen] = useState(false)
@@ -92,7 +111,7 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
         <PopoverTrigger asChild>
           <Button
             type="button"
-            variant="outline"
+            variant={look === 'token' ? 'secondary' : 'outline'}
             className={cn('h-auto min-h-9 flex-col items-start gap-0 py-1.5 text-left', className)}
             {...control}
           >
@@ -111,11 +130,13 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
         >
           <div className="flex max-w-72 flex-col gap-3">
             <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
-            <DateShortcutList
-              shortcuts={dateShortcuts({ offersToday })}
-              calendar={calendar}
-              onChoose={chooseAShortcut}
-            />
+            {!past && (
+              <DateShortcutList
+                shortcuts={dateShortcuts({ offersToday })}
+                calendar={calendar}
+                onChoose={chooseAShortcut}
+              />
+            )}
             <MonthGrid
               month={month}
               chosen={chosen}
@@ -134,6 +155,7 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
               chosen={time.value}
               durationInMinutes={time.durationInMinutes ?? QUARTER_HOUR}
               optional={time.optional ?? false}
+              marksOverlaps={!past}
               onChoose={(chosenTime) => {
                 time.onChange(chosenTime)
                 setOpen(false)
@@ -142,7 +164,7 @@ export function DateField({ day, onDayChange, time, offersToday = false, classNa
           )}
         </PopoverContent>
       </Popover>
-      {time && chosen && (
+      {time && chosen && !past && (
         <NonWorkingDayWarning
           day={chosen}
           calendar={calendar}

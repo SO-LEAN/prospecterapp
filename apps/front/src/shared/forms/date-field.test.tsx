@@ -30,11 +30,13 @@ function AMoment({
   durationInMinutes,
   optional,
   offersToday,
+  past,
 }: {
   initial: { day: string; time: string }
   durationInMinutes?: number
   optional?: boolean
   offersToday?: boolean
+  past?: boolean
 }) {
   const [day, setDay] = useState(initial.day)
   const [time, setTime] = useState(initial.time)
@@ -46,6 +48,7 @@ function AMoment({
         onDayChange={setDay}
         time={{ value: time, onChange: setTime, durationInMinutes, optional }}
         offersToday={offersToday}
+        past={past}
       />
     </Field>
   )
@@ -575,5 +578,65 @@ describe('DateField warning of a non-working day', () => {
     renderTheField('2026-12-25')
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('DateField for a past moment', () => {
+  function renderAPastMoment(day: string, time: string, planned: PlannedExchange[] = []) {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    })
+    myAccountIs(queryClient)
+    plannedOn(queryClient, day, planned)
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AMoment initial={{ day, time }} past />
+      </QueryClientProvider>,
+    )
+
+    return userEvent.setup()
+  }
+
+  it('strikes no slot for an overlap, which means nothing for a past moment', async () => {
+    const user = renderAPastMoment('2026-11-17', '09:00', [
+      aPlannedMeeting(new Date('2026-11-17T10:00').toISOString(), 60),
+    ])
+
+    await user.click(screen.getByLabelText('Quand'))
+
+    expect(screen.getByRole('button', { name: '10h30' })).not.toHaveClass('line-through')
+  })
+
+  it('offers no shortcut, since each one leads to a future day', async () => {
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+
+    expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+  })
+
+  it('marks a past weekend day, and proposes no other day for it', () => {
+    renderAPastMoment('2026-11-15', '16:00')
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('dim. 15 nov. · 16h00week-end')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})
+
+describe('DateField in a sentence', () => {
+  function renderAToken() {
+    const queryClient = new QueryClient()
+    myAccountIs(queryClient)
+    render(
+      <QueryClientProvider client={queryClient}>
+        <DateField day="2026-11-17" onDayChange={vi.fn()} aria-label="Moment : mar. 17 nov." look="token" />
+      </QueryClientProvider>,
+    )
+  }
+
+  it('looks like the sentence’s other words, under the name the sentence gives it', () => {
+    renderAToken()
+
+    expect(screen.getByRole('button', { name: 'Moment : mar. 17 nov.' })).toHaveClass('bg-secondary')
   })
 })

@@ -12,16 +12,18 @@ type Props = {
   durationInMinutes: number
   /** Offers first to leave the day without a time, chosen as an empty time. */
   optional: boolean
+  /** Whether a slot that overlaps a planned exchange is struck through. */
+  marksOverlaps: boolean
   onChoose: (time: string) => void
 }
 
 /**
- * A day's quarter hours, the working hours first. Those that overlap an exchange I planned are struck through, and
- * stay choosable: the overlap is a warning, never a refusal.
+ * A day's quarter hours, the working hours first. Where overlaps are marked, those that overlap an exchange I planned
+ * are struck through, and stay choosable: the overlap is a warning, never a refusal.
  */
-export function TimeSlotsList({ day, chosen, durationInMinutes, optional, onChoose }: Props) {
+export function TimeSlotsList({ day, chosen, durationInMinutes, optional, marksOverlaps, onChoose }: Props) {
   const { t } = useTranslation()
-  const busy = useBusyOn(day) ?? []
+  const busy = useBusyOn(marksOverlaps ? day : '') ?? []
 
   return (
     <ul
