@@ -5,6 +5,9 @@ import { dataOf, nextSliceOf } from '@/shared/api/slices'
 
 export type Organization = components['schemas']['OrganizationResource']
 export type OrganizationSummary = components['schemas']['OrganizationSummaryResource']
+/** An organization found by the search, with the tags it carries. */
+export type OrganizationInList = components['schemas']['OrganizationInListResource']
+export type TagsOfOrganization = components['schemas']['TagsOfOrganizationResource']
 export type StartProspectingInput = components['schemas']['StartProspectingInput']
 export type ReviseLegalIdentityInput = components['schemas']['ReviseLegalIdentityInput']
 export type CollectContactInput = components['schemas']['CollectContactInput']

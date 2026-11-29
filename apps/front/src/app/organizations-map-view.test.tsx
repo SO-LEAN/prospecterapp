@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrganizationSummary } from '@/features/organizations/queries'
+import type { OrganizationInList } from '@/features/organizations/queries'
 import type { MapMarker } from '@/shared/ui/map/geo-map'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -34,17 +34,18 @@ vi.mock('@/shared/ui/map/geo-map', () => ({
   ),
 }))
 
-const located = (index: number, name: string): OrganizationSummary => ({
+const located = (index: number, name: string): OrganizationInList => ({
   id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
   name,
   location: { latitude: 48.85, longitude: 2.35 },
   possibleDuplicates: [],
+  tags: { own: [], automatic: [] },
 })
 
 const safran = located(1, 'Safran SA')
 const acme = located(2, 'ACME')
 
-const aSlice = (items: OrganizationSummary[]) => ({
+const aSlice = (items: OrganizationInList[]) => ({
   items,
   _links: { self: { href: '/api/organizations', method: 'GET' } },
 })
@@ -71,7 +72,7 @@ const THE_SHELLS_READS: Record<string, unknown> = {
 }
 
 /** The API serves the shell's reads and the searches given by their query. Any other read finds nothing. */
-function theApiFinds(searches: Record<string, OrganizationSummary[]>) {
+function theApiFinds(searches: Record<string, OrganizationInList[]>) {
   theApi.mockImplementation(async (input) => {
     const url = new URL((input as Request).url)
     if (url.pathname === '/api/organizations') {

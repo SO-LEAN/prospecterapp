@@ -7,13 +7,14 @@ import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
-import type { OrganizationSummary } from '../queries'
+import type { OrganizationInList } from '../queries'
 import { OrganizationAvatar } from './organization-avatar'
+import { OrganizationTags } from './organization-tags'
 
 /** What the member does with an organization from its row: note an exchange, plan one, or note a to-do. */
 export type RowGesture = 'note' | 'plan' | 'toDo'
 
-export type OnGesture = (gesture: RowGesture, organization: OrganizationSummary) => void
+export type OnGesture = (gesture: RowGesture, organization: OrganizationInList) => void
 
 /** The keys that move from row to row. */
 const MOVES: Record<string, number> = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }
@@ -24,7 +25,7 @@ const GESTURES: Record<string, RowGesture> = { l: 'note', p: 'plan', a: 'toDo' }
 /** Lowercases a letter typed with Shift or Caps Lock. Any other key keeps its name. */
 const keyOf = (event: KeyboardEvent) => (event.key.length === 1 ? event.key.toLowerCase() : event.key)
 
-type Props = { organizations: OrganizationSummary[]; onGesture: OnGesture }
+type Props = { organizations: OrganizationInList[]; onGesture: OnGesture }
 
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
 export function OrganizationsTable({ organizations, onGesture }: Props) {
@@ -33,7 +34,7 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
   const active = Math.min(activated, organizations.length - 1)
   const links = useRef<(HTMLAnchorElement | null)[]>([])
   /** Handles a key pressed in the active row. The focus activates the row it enters. */
-  const onKeyDown = (event: KeyboardEvent, index: number, organization: OrganizationSummary) => {
+  const onKeyDown = (event: KeyboardEvent, index: number, organization: OrganizationInList) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
     const key = keyOf(event)
     const move = MOVES[key]
@@ -56,6 +57,9 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
           </th>
           <th scope="col" className="px-4 py-2.5">
             {t('organizations.table.locality')}
+          </th>
+          <th scope="col" className="px-4 py-2.5">
+            {t('organizations.table.tags')}
           </th>
           <th scope="col" className="px-4 py-2.5">
             {t('organizations.table.flags')}
@@ -85,7 +89,7 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
 }
 
 type RowProps = {
-  organization: OrganizationSummary
+  organization: OrganizationInList
   linkRef: Ref<HTMLAnchorElement>
   /** The row the keys act on, which offers the gestures. */
   active: boolean
@@ -123,6 +127,9 @@ function OrganizationRow({ organization, linkRef, active, onActivate, onKeyDown,
       </td>
       <td className="max-w-full truncate pl-10 text-muted-foreground md:w-1/5 md:max-w-0 md:px-4 md:py-1.5">
         {localityOf(organization)}
+      </td>
+      <td className="w-full pl-10 has-[ul:empty]:hidden md:w-auto md:px-4 md:py-1.5 md:has-[ul:empty]:table-cell">
+        <OrganizationTags name={organization.name} tags={organization.tags} />
       </td>
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
         <span className="flex flex-wrap gap-1.5">
@@ -169,7 +176,7 @@ function PossibleDuplicateFlag({
   organization,
   active,
 }: {
-  organization: OrganizationSummary
+  organization: OrganizationInList
   active: boolean
 }) {
   const { t } = useTranslation()
@@ -200,6 +207,6 @@ function PossibleDuplicateFlag({
 }
 
 /** It has an address, but the geocoder found no place for it. */
-function isUnlocated(organization: OrganizationSummary) {
+function isUnlocated(organization: OrganizationInList) {
   return localityOf(organization) !== '' && !organization.location
 }

@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
-import type { OrganizationContact, OrganizationSummary } from '@/features/organizations/queries'
+import type { OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The organizations' list, on the SPA's routes: a dense table whose rows offer their gestures. */
@@ -29,14 +29,23 @@ const me: Account = {
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
-const anOrganization = (index: number): OrganizationSummary => ({
+const NO_TAG = { own: [], automatic: [] }
+
+const anOrganization = (index: number): OrganizationInList => ({
   id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
   name: `Organisation ${index}`,
   possibleDuplicates: [],
+  tags: NO_TAG,
 })
 
 const SAFRAN = '0190a1c0-0000-7000-8000-00000000a000'
-const safran: OrganizationSummary = { id: SAFRAN, name: 'Safran SA', city: 'Paris', possibleDuplicates: [] }
+const safran: OrganizationInList = {
+  id: SAFRAN,
+  name: 'Safran SA',
+  city: 'Paris',
+  possibleDuplicates: [],
+  tags: NO_TAG,
+}
 const acme = anOrganization(1)
 
 const NICOLAS = '0190a1c0-0000-7000-8000-00000000b000'
@@ -52,7 +61,7 @@ const nicolas: OrganizationContact = {
   },
 }
 
-const aSlice = (items: OrganizationSummary[], next?: string) => ({
+const aSlice = (items: OrganizationInList[], next?: string) => ({
   items,
   _links: {
     self: { href: '/api/organizations', method: 'GET' },
