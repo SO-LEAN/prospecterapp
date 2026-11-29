@@ -1,22 +1,32 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Clock } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandMark } from '@/app/layout/brand'
 import { CardPage } from '@/app/layout/card-page'
 import type { components } from '@/shared/api/schema'
-import { formatCalendarDay, formatHour, formatMoment, initials } from '@/shared/lib/format'
+import {
+  formatCalendarDay,
+  formatFullMoment,
+  formatHour,
+  formatMoment,
+  formatRange,
+  initials,
+} from '@/shared/lib/format'
 import { readerTimeZone } from '@/shared/lib/time-zone'
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
+import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { publicBookingPageQuery } from '../queries'
-import { cityOf } from '../slots'
+import { cityOf, endOf } from '../slots'
 import { BookingForm, type BookingOutcome } from './booking-form'
 
 type PublicPage = components['schemas']['PublicBookingPageResource']
 type Host = NonNullable<PublicPage['host']>
+type Channel = PublicPage['channels'][number]
 type Day = PublicPage['days'][number]
 
 type Props = { code: string }
@@ -55,7 +65,7 @@ type OpenPageProps = {
   code: string
   onSlotTaken: () => void
   host: Host
-  channels: PublicPage['channels']
+  channels: Channel[]
   hostTimeZone: string
   days: Day[]
 }
@@ -70,6 +80,7 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days }: Ope
   const [slot, setSlot] = useState<string>()
   const [outcome, setOutcome] = useState<BookingOutcome>()
   const visitorTimeZone = readerTimeZone()
+  const whenId = useId()
 
   const done = (ended: BookingOutcome) => {
     setOutcome(ended)
@@ -95,76 +106,59 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days }: Ope
   }
 
   return (
-    <main className="min-h-dvh bg-background px-4 py-8 sm:px-6">
-      <div className="mx-auto grid w-full max-w-5xl gap-8">
-        <Brand />
-        <HostHeader host={host} />
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 font-medium text-sm">{t('booking.public.channel')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {channels.map((offered) => (
-              <label
-                key={offered}
-                className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm has-checked:border-primary"
-              >
-                <input
-                  type="radio"
-                  name="channel"
-                  value={offered}
-                  checked={channel === offered}
-                  onChange={() => setChannel(offered)}
+    <main className="min-h-dvh bg-background px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-card border bg-card shadow-rest lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <HostPanel host={host} />
+        <div className="grid content-start gap-6 p-5 sm:p-6">
+          <ChannelChoice channels={channels} chosen={channel} onChoose={setChannel} />
+          <fieldset aria-labelledby={whenId} className="grid gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id={whenId} className="font-semibold text-sm">
+                {t('booking.public.when')}
+              </h2>
+              <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
+                <Clock className="size-3.5" aria-hidden />
+                <ClockOfTheSlots visitorTimeZone={visitorTimeZone} hostTimeZone={hostTimeZone} />
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+              {days.map((day) => (
+                <DayOfSlots
+                  key={day.day}
+                  day={day}
+                  timeZone={visitorTimeZone}
+                  choosable={channel !== undefined}
+                  chosen={slot}
+                  onChoose={setSlot}
                 />
-                {t(`booking.channels.${offered}`)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <section className="grid gap-4">
-          <p className="text-muted-foreground text-sm">
-            {visitorTimeZone === hostTimeZone
-              ? t('booking.public.hoursOf', { city: cityOf(hostTimeZone) })
-              : t('booking.public.hoursConverted', {
-                  city: cityOf(visitorTimeZone),
-                  hostCity: cityOf(hostTimeZone),
-                })}
-          </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
-            {days.map((day) => (
-              <DayOfSlots
-                key={day.day}
-                day={day}
-                timeZone={visitorTimeZone}
-                choosable={channel !== undefined}
-                chosen={slot}
-                onChoose={setSlot}
-              />
-            ))}
-          </div>
-        </section>
-        {outcome?.kind === 'slotTaken' && !slot && (
-          <p role="alert" className="font-medium text-destructive text-sm">
-            {t('refusals.slotNotFree')}
-          </p>
-        )}
-        {channel && slot && (
-          <BookingForm
-            key={`${channel}${slot}`}
-            code={code}
-            channel={channel}
-            slot={slot}
-            recap={t('booking.public.recap', {
-              channel: t(`booking.channels.${channel}`),
-              moment: formatMoment(slot, new Date(), visitorTimeZone),
-            })}
-            onDone={done}
-          />
-        )}
+              ))}
+            </div>
+          </fieldset>
+          {outcome?.kind === 'slotTaken' && !slot && (
+            <p role="alert" className="font-medium text-destructive text-sm">
+              {t('refusals.slotNotFree')}
+            </p>
+          )}
+          {channel && slot && (
+            <BookingForm
+              key={`${channel}${slot}`}
+              code={code}
+              channel={channel}
+              slot={slot}
+              recap={t('booking.public.recap', {
+                channel: t(`booking.channels.${channel}`),
+                range: formatRange(slot, endOf(slot), new Date(), visitorTimeZone),
+              })}
+              onDone={done}
+            />
+          )}
+        </div>
       </div>
     </main>
   )
 }
 
-type BookedProps = { host: Host; channel: PublicPage['channels'][number]; email: string; phone: string }
+type BookedProps = { host: Host; channel: Channel; email: string; phone: string }
 
 function Booked({ host, channel, email, phone }: BookedProps) {
   const { t } = useTranslation()
@@ -183,36 +177,86 @@ function Booked({ host, channel, email, phone }: BookedProps) {
   )
 }
 
-function Brand() {
-  const { t } = useTranslation()
-
-  return (
-    <div className="flex items-center gap-2">
-      <BrandMark />
-      <span className="font-semibold text-[15px] tracking-tight">{t('app.name')}</span>
-    </div>
-  )
-}
-
-function HostHeader({ host }: { host: Host }) {
+/** Whom the booker meets, on the ink panel: the brand, the host's photo, name and organization, then what to do. */
+function HostPanel({ host }: { host: Host }) {
   const { t } = useTranslation()
   const name = [host.firstName, host.lastName].filter(Boolean).join(' ')
 
   return (
-    <header className="flex items-center gap-4">
-      <Avatar className="size-16">
+    <header className="grid content-start gap-5 bg-sidebar p-6 text-sidebar-foreground">
+      <div className="flex items-center gap-2">
+        <BrandMark />
+        <span className="font-semibold text-[15px] tracking-tight">{t('app.name')}</span>
+      </div>
+      <Avatar className="size-14">
         {host.picture && <AvatarImage src={host.picture.mediumUrl} alt="" />}
-        <AvatarFallback className="bg-primary/10 font-medium text-lg text-primary">
+        <AvatarFallback className="bg-gold-soft font-semibold text-gold-foreground dark:text-gold">
           {initials(name)}
         </AvatarFallback>
       </Avatar>
       <div className="grid gap-1">
-        <h1 className="font-semibold text-2xl tracking-tight">{name}</h1>
-        {host.organization && <p className="text-muted-foreground">{host.organization}</p>}
-        <p className="text-sm">{t('booking.public.duration')}</p>
+        <h1 className="font-display text-title">{name}</h1>
+        {host.organization && (
+          <p className="text-label text-sidebar-muted-foreground uppercase">{host.organization}</p>
+        )}
       </div>
+      <p className="text-sidebar-muted-foreground">{t('booking.public.introduction')}</p>
     </header>
   )
+}
+
+type ChannelChoiceProps = {
+  channels: Channel[]
+  chosen?: Channel
+  onChoose: (channel: Channel) => void
+}
+
+/** The channels its host offers, and only those, each with its icon. */
+function ChannelChoice({ channels, chosen, onChoose }: ChannelChoiceProps) {
+  const { t } = useTranslation()
+
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="mb-2 font-semibold text-sm">{t('booking.public.channel')}</legend>
+      <div className="flex flex-wrap gap-2">
+        {channels.map((offered) => {
+          const Icon = CHANNEL_ICONS[offered]
+          return (
+            <label
+              key={offered}
+              className="flex items-center gap-2 rounded-button border px-3 py-1.5 font-medium text-sm transition-colors duration-120 ease-standard hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+            >
+              <input
+                type="radio"
+                name="channel"
+                value={offered}
+                className="sr-only"
+                checked={chosen === offered}
+                onChange={() => onChoose(offered)}
+              />
+              <Icon className="size-4" aria-hidden />
+              {t(`booking.channels.${offered}`)}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
+type ClockProps = { visitorTimeZone: string; hostTimeZone: string }
+
+/** The clock the slots are written on: the host's, or the visitor's when it differs. */
+function ClockOfTheSlots({ visitorTimeZone, hostTimeZone }: ClockProps) {
+  const { t } = useTranslation()
+
+  return visitorTimeZone === hostTimeZone
+    ? t('booking.public.hoursOf', { city: cityOf(hostTimeZone), timeZone: hostTimeZone })
+    : t('booking.public.hoursConverted', {
+        city: cityOf(visitorTimeZone),
+        timeZone: visitorTimeZone,
+        hostCity: cityOf(hostTimeZone),
+      })
 }
 
 type DayProps = {
@@ -229,14 +273,8 @@ function DayOfSlots({ day, timeZone, choosable, chosen, onChoose }: DayProps) {
   const empty = day.slots.length === 0
 
   return (
-    <fieldset
-      aria-label={label}
-      className={cn(
-        'grid content-start gap-2 rounded-xl border p-3',
-        empty && 'bg-muted text-muted-foreground',
-      )}
-    >
-      <legend className="float-left mb-1 font-medium text-sm">{label}</legend>
+    <fieldset aria-label={label} className={cn('grid content-start gap-2', empty && 'text-muted-foreground')}>
+      <legend className="float-left mb-1 font-semibold text-xs">{label}</legend>
       {empty ? (
         <span className="text-xs">{t('booking.public.noSlotThatDay')}</span>
       ) : (
@@ -246,6 +284,7 @@ function DayOfSlots({ day, timeZone, choosable, chosen, onChoose }: DayProps) {
             type="button"
             size="sm"
             variant={chosen === moment ? 'default' : 'outline'}
+            aria-label={formatFullMoment(moment, timeZone)}
             aria-pressed={chosen === moment}
             disabled={!choosable}
             onClick={() => onChoose(moment)}

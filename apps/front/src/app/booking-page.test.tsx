@@ -73,7 +73,7 @@ async function iTypeThePhone(number: string) {
   const user = userEvent.setup()
   await renderTheSpaAt(`/booking/${CODE}`)
   await user.click(await screen.findByRole('radio', { name: 'Appel' }))
-  await user.click(screen.getByRole('button', { name: '9h00' }))
+  await user.click(screen.getByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' }))
   const phone = screen.getByLabelText(/^Téléphone/)
   await user.type(phone, number)
   return phone
@@ -119,7 +119,11 @@ describe('the public page of a booking', () => {
 
     expect(await screen.findByRole('heading', { name: 'Camille Martin' })).toBeInTheDocument()
     expect(screen.getByText('SOLEAN IT')).toBeInTheDocument()
-    expect(screen.getByText('Rendez-vous de 15 minutes')).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Choisissez un créneau de 15 minutes. Vous recevez une invitation à l’adresse indiquée.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('shows the photo of its host', async () => {
@@ -146,7 +150,8 @@ describe('the public page of a booking', () => {
 
     await renderTheSpaAt(`/booking/${CODE}`)
 
-    const tuesday = await screen.findByRole('group', { name: 'mar. 24 nov.' })
+    const when = await screen.findByRole('group', { name: /^Quand/ })
+    const tuesday = within(when).getByRole('group', { name: 'mar. 24 nov.' })
     expect(
       within(tuesday)
         .getAllByRole('button')
@@ -155,7 +160,7 @@ describe('the public page of a booking', () => {
     expect(
       within(screen.getByRole('group', { name: 'mer. 25 nov.' })).getByText('Aucun créneau'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Heures de Paris')).toBeInTheDocument()
+    expect(screen.getByText('Heures de Paris (Europe/Paris)')).toBeInTheDocument()
   })
 
   it('converts the slots to the clock of a visitor elsewhere', async () => {
@@ -170,7 +175,10 @@ describe('the public page of a booking', () => {
         .getAllByRole('button')
         .map((slot) => slot.textContent),
     ).toEqual(['8h00', '8h15'])
-    expect(screen.getByText('Heures de London, converties depuis l’heure de Paris')).toBeInTheDocument()
+    expect(within(tuesday).getAllByRole('button')[0]).toHaveAccessibleName('mardi 24 novembre 2026 à 8h00')
+    expect(
+      screen.getByText('Heures de London (Europe/London), converties depuis l’heure de Paris'),
+    ).toBeInTheDocument()
   })
 
   it('offers the channels of its host only, then a slot of the channel chosen', async () => {
@@ -180,9 +188,27 @@ describe('the public page of a booking', () => {
 
     expect(await screen.findByRole('radio', { name: 'Visio' })).toBeChecked()
     expect(screen.queryByRole('radio', { name: 'Appel' })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: '9h15' }))
-    expect(screen.getByRole('button', { name: '9h15' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('Visio, mar. 24 nov. · 9h15, 15 min')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'mardi 24 novembre 2026 à 9h15' }))
+    expect(screen.getByRole('button', { name: 'mardi 24 novembre 2026 à 9h15' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByText('mar. 24 nov. · 9h15 à 9h30 · Visio')).toBeInTheDocument()
+  })
+
+  it('lets the booker choose a slot with the keyboard', async () => {
+    theApiAnswers(200, anOpenPage())
+    const user = userEvent.setup()
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await user.click(await screen.findByRole('radio', { name: 'Appel' }))
+    await user.tab()
+    await user.keyboard('{Enter}')
+
+    expect(screen.getByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('waits for a channel before a slot when its host offers several', async () => {
@@ -190,9 +216,9 @@ describe('the public page of a booking', () => {
 
     await renderTheSpaAt(`/booking/${CODE}`)
 
-    expect(await screen.findByRole('button', { name: '9h00' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' })).toBeDisabled()
     await userEvent.click(screen.getByRole('radio', { name: 'Appel' }))
-    expect(screen.getByRole('button', { name: '9h00' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' })).toBeEnabled()
   })
 
   it('says no slot is available when it offers none, without saying why', async () => {
@@ -207,15 +233,16 @@ describe('the public page of a booking', () => {
     theApiAnswers(200, anOpenPage(['videoCall']))
 
     await renderTheSpaAt(`/booking/${CODE}`)
-    await userEvent.click(await screen.findByRole('button', { name: '9h00' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' }))
 
-    expect(screen.getByText('Visio, mar. 24 nov. · 9h00, 15 min')).toBeInTheDocument()
+    expect(screen.getByText('mar. 24 nov. · 9h00 à 9h15 · Visio')).toBeInTheDocument()
     expect(
       screen.getByText(
         /^Vos coordonnées servent à organiser ce rendez-vous\s: votre e-mail est confié à Google, dont l’agenda vous invite\. Elles sont effacées sous 30 jours si nous ne poursuivons pas\.$/,
       ),
     ).toBeInTheDocument()
     expect(screen.getByLabelText(/^Objet/)).not.toBeRequired()
+    expect(screen.getByText('Lien personnel, sans compte à créer')).toBeInTheDocument()
   })
 
   it('books the slot with what the booker said, then says the invitation and the link of the video call come', async () => {
@@ -225,9 +252,9 @@ describe('the public page of a booking', () => {
       email: 'ada@acme.fr',
     })
 
-    const user = await iFillTheFormFor('Visio', '9h00')
+    const user = await iFillTheFormFor('Visio', 'mardi 24 novembre 2026 à 9h00')
     await user.type(screen.getByLabelText(/^Objet/), 'Mission data en mars')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(await screen.findByText('C’est réservé !')).toBeInTheDocument()
     expect(screen.getByText('Vous allez recevoir une invitation à ada@acme.fr.')).toBeInTheDocument()
@@ -250,8 +277,8 @@ describe('the public page of a booking', () => {
   it('says its host calls the booker of a call at the number they gave, in the international format', async () => {
     theApiBooks(201, { slot: '2026-11-24T09:15:00+01:00', channel: 'call', email: 'ada@acme.fr' })
 
-    const user = await iFillTheFormFor('Appel', '9h15')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    const user = await iFillTheFormFor('Appel', 'mardi 24 novembre 2026 à 9h15')
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(await screen.findByText('Camille vous appellera au +33 6 12 34 56 78.')).toBeInTheDocument()
   })
@@ -259,12 +286,12 @@ describe('the public page of a booking', () => {
   it('says a number the page cannot read as the booker typed it', async () => {
     theApiBooks(201, { slot: '2026-11-24T09:15:00+01:00', channel: 'call', email: 'ada@acme.fr' })
 
-    const user = await iFillTheFormFor('Appel', '9h15')
+    const user = await iFillTheFormFor('Appel', 'mardi 24 novembre 2026 à 9h15')
     const phone = screen.getByLabelText(/^Téléphone/)
     await user.clear(phone)
     await user.type(phone, '+000000')
     expect(phone).toHaveValue('+000000')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(await screen.findByText('Camille vous appellera au +000000.')).toBeInTheDocument()
   })
@@ -285,8 +312,8 @@ describe('the public page of a booking', () => {
       ],
     })
 
-    const user = await iFillTheFormFor('Appel', '9h15')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    const user = await iFillTheFormFor('Appel', 'mardi 24 novembre 2026 à 9h15')
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(
       await screen.findByText(
@@ -306,13 +333,13 @@ describe('the public page of a booking', () => {
       ],
     })
 
-    const user = await iFillTheFormFor('Appel', '9h15')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    const user = await iFillTheFormFor('Appel', 'mardi 24 novembre 2026 à 9h15')
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(
       await screen.findByText('Ce créneau vient d’être pris : choisissez-en un autre.'),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Réserver' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réserver ce créneau' })).not.toBeInTheDocument()
     expect(theApi.mock.calls.filter(([request]) => (request as Request).method === 'GET')).toHaveLength(2)
   })
 
@@ -324,8 +351,8 @@ describe('the public page of a booking', () => {
       violations: [{ propertyPath: 'formShownAt', title: 'This value is not a valid datetime.' }],
     })
 
-    const user = await iFillTheFormFor('Visio', '9h00')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    const user = await iFillTheFormFor('Visio', 'mardi 24 novembre 2026 à 9h00')
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(
       await screen.findByText('Votre réservation n’a pas abouti : réessayez dans un instant.'),
@@ -342,8 +369,8 @@ describe('the public page of a booking', () => {
       violations: [{ propertyPath: '', title: 'This channel is not offered', reason: 'channelNotOffered' }],
     })
 
-    const user = await iFillTheFormFor('Visio', '9h00')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    const user = await iFillTheFormFor('Visio', 'mardi 24 novembre 2026 à 9h00')
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(await screen.findByText('Ce canal n’est pas proposé.')).toBeInTheDocument()
   })
@@ -366,11 +393,11 @@ describe('the public page of a booking', () => {
     const user = userEvent.setup()
     await renderTheSpaAt(`/booking/${CODE}`)
     await user.click(await screen.findByRole('radio', { name: 'Appel' }))
-    await user.click(screen.getByRole('button', { name: '9h00' }))
+    await user.click(screen.getByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' }))
     await user.type(screen.getByLabelText('Prénom'), 'Ada')
     await user.type(screen.getByLabelText('Nom'), 'Lovelace')
     await user.type(screen.getByLabelText('E-mail'), 'ada@acme.fr')
-    await user.click(screen.getByRole('button', { name: 'Réserver' }))
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
 
     expect(await screen.findByText('Ce champ est obligatoire.')).toBeInTheDocument()
     expect(sent).toEqual([])

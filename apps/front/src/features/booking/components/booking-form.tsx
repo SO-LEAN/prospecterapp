@@ -69,10 +69,12 @@ export function BookingForm({ code, channel, slot, recap, onDone }: Props) {
   )
 
   return (
-    <form onSubmit={submit} className="grid max-w-xl gap-4" noValidate>
-      <h2 className="font-semibold text-lg">{t('booking.public.form.title')}</h2>
-      <p className="font-medium text-sm">{recap}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-4" noValidate>
+      <p className="rounded-row bg-gold-soft px-4 py-2.5 font-semibold text-gold-foreground text-sm dark:text-gold">
+        {recap}
+      </p>
+      <h2 className="font-semibold text-sm">{t('booking.public.form.title')}</h2>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField form={form} name="firstName" label={t('booking.public.form.firstName')}>
           <Input autoComplete="given-name" {...form.register('firstName')} />
         </FormField>
@@ -118,9 +120,12 @@ export function BookingForm({ code, channel, slot, recap, onDone }: Props) {
           {message}
         </p>
       ))}
-      <Button type="submit" disabled={book.isPending} className="justify-self-start">
-        {t('booking.public.form.submit')}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground text-xs">{t('booking.public.form.personalLink')}</p>
+        <Button type="submit" disabled={book.isPending}>
+          {t('booking.public.form.submit')}
+        </Button>
+      </div>
     </form>
   )
 }
