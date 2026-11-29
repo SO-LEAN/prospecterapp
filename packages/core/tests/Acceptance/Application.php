@@ -68,6 +68,7 @@ use Prospecter\Core\Campaigns\Application\Campaign\ListCampaigns\ListCampaigns;
 use Prospecter\Core\Campaigns\Application\Campaign\ListCampaigns\ListCampaignsHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\NameCampaigns\NameCampaignsHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\PrepareCampaign\PrepareCampaignHandler;
+use Prospecter\Core\Campaigns\Application\Campaign\PublishCampaignErased\PublishCampaignErasedHandler;
 use Prospecter\Core\Campaigns\Application\Campaign\RenderCampaignMessage\CampaignMessage;
 use Prospecter\Core\Campaigns\Application\Campaign\RenderCampaignMessage\KeptCampaignMessage;
 use Prospecter\Core\Campaigns\Application\Campaign\RenderCampaignMessage\RenderCampaignMessage;
@@ -1915,6 +1916,7 @@ final class Application
             new PublishVideoCallLinkCreatedHandler($this->events),
             new PublishSlotBookedHandler($this->events),
             new PublishBookerIdentifiedHandler($this->events),
+            new PublishCampaignErasedHandler($this->events),
         ];
     }
 

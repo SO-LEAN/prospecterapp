@@ -35,6 +35,7 @@ use Prospecter\Core\Campaigns\Application\Recipient\RemoveRecipient\RemoveRecipi
 use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTags;
+use Prospecter\Core\Campaigns\Contract\Event as Published;
 use Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaigns;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\PendingRecipientsResponse;
 use Prospecter\Core\Campaigns\Contract\Service\WhichRecipientsArePending\WhichRecipientsArePending;
@@ -769,6 +770,23 @@ final class CampaignContext implements Context
     {
         $this->current = $name;
         $this->application->dispatch(new EraseCampaign($this->scenario->accountIdOf($account)->value, $this->currentId(), $this->application->now()));
+    }
+
+    #[Then('/^Campaigns publie « CampaignErased », avec le compte "(?<account>[^"]+)" et la campagne "(?<name>[^"]+)", le (?<moment>.+)$/')]
+    public function campaignsPublishesItsErasure(string $account, string $name, string $moment): void
+    {
+        $this->current = $name;
+
+        Expect::same(
+            [[$this->scenario->accountIdOf($account)->value, $this->currentId(), Vocabulary::frenchMoment($moment)->getTimestamp()]],
+            array_map(static fn (Published\CampaignErased $erased): array => [$erased->accountId, $erased->campaignId, $erased->occurredAt->getTimestamp()], $this->application->events->published(Published\CampaignErased::class)),
+        );
+    }
+
+    #[Then('Campaigns n\'a publié « CampaignErased » qu\'une fois')]
+    public function campaignsPublishedItsErasureOnce(): void
+    {
+        Expect::same(1, count($this->application->events->published(Published\CampaignErased::class)));
     }
 
     #[Then('le refus dit que la campagne :name est inconnue')]
