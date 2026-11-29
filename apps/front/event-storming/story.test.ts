@@ -297,6 +297,25 @@ describe('the story of a post-it', () => {
     )
   })
 
+  it('names for each command of a policy the event that leads to it', () => {
+    expect(toldOf('reporting', 'Record organization facts')).toBe(
+      'Whenever Organization facts changed (Prospecting), Record facts sends Record organization facts.',
+    )
+  })
+
+  it('tells the condition the code writes for a command a policy may send', () => {
+    const reporting = modelIn('reporting')
+    const links = reporting.links.map((link) =>
+      link.from === `policy:${RECORD_FACTS}` && link.to.endsWith('RecordOrganizationFacts')
+        ? { ...link, certain: false, when: 'while it is located' }
+        : link,
+    )
+
+    expect(toldIn({ ...reporting, links }, 'Record organization facts')).toBe(
+      'Whenever Organization facts changed (Prospecting), Record facts may send (only while it is located) Record organization facts.',
+    )
+  })
+
   it('names every event a policy hears when each of them leads to the command it sends among others', () => {
     const reporting = modelIn('reporting')
     const heard = reporting.links

@@ -528,6 +528,15 @@ final class ContextStormingTest extends TestCase
         self::assertSame(['event:'.self::SLOT_BOOKED], self::heardBefore($model, self::FORGET_APPOINTMENT));
     }
 
+    public function testTheEventsThatLeadToACommandAreAList(): void
+    {
+        $model = self::modelOf(self::remindingFacts([
+            new Call(self::REMIND_POLICY, '__invoke', self::SET_WEEKLY_WINDOWS, Call::CREATION, firstParameter: [self::BOOKING_OPENED]),
+        ]));
+
+        self::assertSame(['event:'.self::BOOKING_OPENED], self::heardBefore($model, self::SET_WEEKLY_WINDOWS));
+    }
+
     public function testTheCallsOfAnotherClassTellNoEventThatLeadsToAPolicysCommand(): void
     {
         $model = self::modelOf(self::remindingFacts([
