@@ -285,6 +285,7 @@ describe('the help on « ? »', () => {
     [
       '« Aujourd’hui », with something to process',
       '/',
+      'Envoyer le CV à Nicolas Bonnet',
       { '/api/me/exchanges-to-process': somethingToProcess },
       [
         'Ligne suivante J',
@@ -299,6 +300,7 @@ describe('the help on « ? »', () => {
     [
       'the calendar',
       '/calendar',
+      /^Raccourcis : T aujourd/,
       { '/api/me/calendar': anEmptyCalendar },
       [
         'Revenir à aujourd’hui T',
@@ -313,6 +315,7 @@ describe('the help on « ? »', () => {
     [
       'the organizations found',
       '/organizations',
+      'Safran SA',
       { '/api/organizations': safranFound },
       [
         'Ligne suivante ↓',
@@ -325,10 +328,10 @@ describe('the help on « ? »', () => {
         'Noter une action à faire A',
       ],
     ],
-  ])('lists the keys of %s', async (_, path, answers, lines) => {
+  ] as const)('lists the keys of %s', async (_, path, shown, answers, lines) => {
     theApiAnswers(answers)
     await theShellAt(path)
-    await screen.findByRole('heading', { level: 1 }, THE_PAGE_LOADED)
+    await screen.findByText(shown, {}, THE_PAGE_LOADED)
 
     await userEvent.keyboard('?')
 
