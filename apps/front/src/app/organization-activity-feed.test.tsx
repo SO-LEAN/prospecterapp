@@ -375,7 +375,7 @@ async function toDoSent() {
 describe('logging an exchange on an organization’s card', () => {
   afterEach(() => theApi.mockReset())
 
-  it('notes it with the only contact, then adds a to-do for them', async () => {
+  it('logs it with the only contact, then adds a to-do for them', async () => {
     theApiTakesTheNoting()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 

@@ -376,7 +376,7 @@ describe('the card of a contact', () => {
 })
 
 /**
- * The API serves the contact, whose timeline offers to note an exchange, and whose to-dos offer to note one unless
+ * The API serves the contact, whose timeline offers to log an exchange, and whose to-dos offer to note one unless
  * told otherwise. It takes the exchange and the to-do.
  */
 function theApiTakesTheNoting({ toDoOffered = true } = {}) {

@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 describe('the last exchange logged', () => {
-  it('is a call made before any exchange is noted', () => {
+  it('is a call made before any exchange is logged', () => {
     expect(lastNoted()).toEqual({ channel: 'call', direction: 'outbound' })
   })
 
