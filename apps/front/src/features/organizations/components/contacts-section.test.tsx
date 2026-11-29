@@ -173,4 +173,22 @@ describe('ContactsSection', () => {
     expect(await screen.findByLabelText('Prénom')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Contact existant' })).not.toBeInTheDocument()
   })
+
+  it('offers a new contact once the contacts list answers, after the editor opened', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let answerTheContactsList = () => {}
+    const theContactsListAnswered = new Promise<void>((answer) => {
+      answerTheContactsList = answer
+    })
+    theApi.mockImplementation(async () => {
+      await theContactsListAnswered
+      return Response.json(theContactsListOffering(true))
+    })
+    const { user } = await renderTheContactsOf(qaContacts)
+
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+    answerTheContactsList()
+
+    expect(await screen.findByLabelText('Prénom')).toBeInTheDocument()
+  })
 })
