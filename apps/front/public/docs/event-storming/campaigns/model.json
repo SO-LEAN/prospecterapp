@@ -500,6 +500,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
+            "slug": "event:CampaignEnded",
+            "type": "event",
+            "label": "Campaign ended",
+            "feature": null,
+            "name": "CampaignEnded",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
             "slug": "event:CampaignErased",
             "type": "event",
@@ -558,6 +575,23 @@
             "feature": null,
             "name": "CampaignRecipientsChanged",
             "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
+            "context": "Campaigns",
+            "module": null,
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
+            "id": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignResumed",
+            "slug": "event:CampaignResumed",
+            "type": "event",
+            "label": "Campaign resumed",
+            "feature": null,
+            "name": "CampaignResumed",
+            "class": "Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignResumed",
             "context": "Campaigns",
             "module": null,
             "detail": null,
@@ -1941,6 +1975,30 @@
         },
         {
             "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
+            "via": "dismiss",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
+            "via": "forget",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignEnded",
+            "via": "process",
+            "certain": false,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignErased",
             "via": "erase",
             "certain": true,
@@ -1984,6 +2042,14 @@
             "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignRecipientsChanged",
             "via": "removeRecipient",
             "certain": true,
+            "when": null,
+            "arm": null
+        },
+        {
+            "from": "aggregate:Prospecter\\Core\\Campaigns\\Domain\\Model\\Campaign",
+            "to": "event:Prospecter\\Core\\Campaigns\\Domain\\Event\\CampaignResumed",
+            "via": "reopenAfterErasureOf",
+            "certain": false,
             "when": null,
             "arm": null
         },
