@@ -7417,6 +7417,15 @@
         },
         {
             "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchProspectedOrganizations\\SearchProspectedOrganizations",
+            "to": "command:Prospecter\\Core\\Prospecting\\Application\\Contact\\AddContact\\AddContact",
+            "via": "addContact",
+            "certain": false,
+            "when": "with the right to manage personal data",
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchProspectedOrganizations\\SearchProspectedOrganizations",
             "to": "command:Prospecter\\Core\\Prospecting\\Application\\Duplicate\\DismissPossibleDuplicate\\DismissPossibleDuplicate",
             "via": "dismiss",
             "certain": false,

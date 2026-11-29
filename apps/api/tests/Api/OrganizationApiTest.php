@@ -89,6 +89,32 @@ class OrganizationApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/organizations', 'method' => 'POST'], self::valueAt($this->requestJson('GET', '/api/organizations'), '_links', 'startProspecting'));
     }
 
+    public function testEachFoundOrganizationOffersToAttachAContact(): void
+    {
+        $acme = $this->started(self::ACME);
+
+        $this->assertSame([
+            'self' => ['href' => '/api/organizations/'.$acme, 'method' => 'GET'],
+            'addContact' => ['href' => '/api/organizations/'.$acme.'/contacts', 'method' => 'POST'],
+        ], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, '_links'));
+    }
+
+    public function testWithoutTheRightAFoundOrganizationOffersNoContactToAttach(): void
+    {
+        $acme = $this->started(self::ACME);
+        $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
+
+        $this->assertSame(['self' => ['href' => '/api/organizations/'.$acme, 'method' => 'GET']], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, '_links'));
+    }
+
+    public function testAnAdministratorIsOfferedToAttachAContactToAFoundOrganization(): void
+    {
+        $acme = $this->started(self::ACME);
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::Prospector, Role::Admin));
+
+        $this->assertSame(['href' => '/api/organizations/'.$acme.'/contacts', 'method' => 'POST'], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, '_links', 'addContact'));
+    }
+
     public function testTheNextSliceIsReachedByTheLinkNext(): void
     {
         $created = array_map(static fn (int $number): string => sprintf('Prospect %02d', $number), range(1, 21));

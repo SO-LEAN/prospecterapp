@@ -62,7 +62,7 @@ final readonly class DashboardComposition
      */
     private function markersOf(string $memberId): array
     {
-        $presenter = new OrganizationPagePresenter($this->imageResourceFactory, $this->links);
+        $presenter = OrganizationPagePresenter::asMarkers($this->imageResourceFactory, $this->links);
         $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations($memberId, max: self::MAX_MARKERS), $presenter);
 
         return array_values(array_filter($presenter->resource->items, static fn (OrganizationSummaryResource $item): bool => null !== $item->location));

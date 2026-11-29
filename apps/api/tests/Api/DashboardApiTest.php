@@ -33,6 +33,11 @@ class DashboardApiTest extends ApiTestCase
         $this->assertSame(array_fill_keys(self::FIGURES, 0), $dashboard['stats'], 'nothing counted before the first rebuild of the figures');
     }
 
+    public function testTheMarkerOfAFoundOrganizationOffersNoCommand(): void
+    {
+        $this->assertArrayNotHasKey('_links', self::recordAt($this->requestJson('GET', '/api/dashboard'), 'markers', 0));
+    }
+
     public function testMyDashboardNamesMyOrganizationAndPlacesTheLocatedOnesOnTheMap(): void
     {
         $this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Nowhere Ltd']]);

@@ -2795,6 +2795,10 @@ export interface components {
             own: string[];
             automatic: string[];
         };
+        OrganizationSummaryLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            addContact?: components["schemas"]["LinkResource"];
+        };
         OrganizationInListResource: {
             id: string;
             name: string;
@@ -2805,6 +2809,7 @@ export interface components {
             logo?: components["schemas"]["ImageResource"] | null;
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
             tags: components["schemas"]["TagsOfOrganizationResource"];
+            _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         OrganizationPageLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -2831,6 +2836,7 @@ export interface components {
             location?: components["schemas"]["LocationResource"] | null;
             logo?: components["schemas"]["ImageResource"] | null;
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         DashboardResource: {
             organizationName: string;

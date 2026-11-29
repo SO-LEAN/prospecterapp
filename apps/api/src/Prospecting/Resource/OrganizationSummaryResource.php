@@ -6,6 +6,10 @@ namespace App\Prospecting\Resource;
 
 use App\Shared\Resource\ImageResource;
 use App\Shared\Resource\LocationResource;
+use OpenApi\Attributes as OA;
+use Symfony\Component\Serializer\Attribute\Context;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 final readonly class OrganizationSummaryResource
 {
@@ -21,6 +25,10 @@ final readonly class OrganizationSummaryResource
         public ?LocationResource $location,
         public ?ImageResource $logo,
         public array $possibleDuplicates,
+        #[SerializedName('_links')]
+        #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
+        #[OA\Property(nullable: false, description: 'What I may do with the organization. Offered only in the organizations list, not on the dashboard\'s map')]
+        public ?OrganizationSummaryLinksResource $links = null,
     ) {
     }
 }
