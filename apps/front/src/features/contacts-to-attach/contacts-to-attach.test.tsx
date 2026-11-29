@@ -261,7 +261,12 @@ describe('a contact to attach, as a line to process', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
 
     expect(await screen.findByRole('dialog', { name: 'Rattacher Ada Lovelace' })).toBeInTheDocument()
-    await waitFor(() => expect(theApi).toHaveBeenCalled())
+    await waitFor(() =>
+      expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).pathname)).toContain(
+        `/api/contacts/${ADA}/proposed-organization`,
+      ),
+    )
+    await act(() => vi.advanceTimersByTimeAsync(0))
     expect(screen.queryByRole('button', { name: 'Rattacher à ACME' })).not.toBeInTheDocument()
   })
 
