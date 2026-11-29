@@ -55,7 +55,10 @@ type Props = {
  * A day's to-dos without an hour are in a band above them, and those with an hour are at that hour, without a duration
  * (ADR 0134). Today shows the line of now. The view opens on the working hours, and the others are a scroll away. An
  * exchange that the API lets move can be dragged to another moment or stretched by its end. A to-do can be dragged
- * to another day. When the member may plan, a click on a free slot, or a drag over its duration, plans there.
+ * to another day. When the member may plan, a click on a free slot, or a drag over its duration, plans there. Only the
+ * hours scroll, but every row keeps room for their scrollbar. A day's box in the header or the whole-day band has no
+ * side padding, which would widen it beside its column. So each day stays over its column of hours, with or without a
+ * scrollbar.
  */
 export function TimeGridView({
   period,
@@ -88,13 +91,13 @@ export function TimeGridView({
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card [--hour:3rem]">
-      <div className="flex border-b bg-muted/40">
+      <div className="flex overflow-hidden border-b bg-muted/40 [scrollbar-gutter:stable]">
         <div className="w-12 shrink-0" aria-hidden />
         {days.map(({ day, context, column }) => (
           <div
             key={dayOf(day)}
             className={cn(
-              'flex min-w-0 flex-col items-center border-l px-1 py-1.5',
+              'flex min-w-0 flex-col items-center border-l py-1.5',
               column,
               backgroundOf(context),
             )}
@@ -111,12 +114,16 @@ export function TimeGridView({
             >
               {formatDay(day, now)}
             </button>
-            {context.holiday && <HolidayName holiday={context.holiday} />}
-            <SchoolHolidaysBand context={context} className="-mx-1 -mb-1.5" />
+            {context.holiday && (
+              <span className="max-w-full px-1">
+                <HolidayName holiday={context.holiday} />
+              </span>
+            )}
+            <SchoolHolidaysBand context={context} className="-mb-1.5" />
           </div>
         ))}
       </div>
-      <div className="flex border-b">
+      <div className="flex overflow-hidden border-b [scrollbar-gutter:stable]">
         <div className="w-12 shrink-0 py-1 pr-1 text-right text-[11px] text-muted-foreground">
           {t('calendar.allDay')}
         </div>
@@ -125,19 +132,19 @@ export function TimeGridView({
             key={dayOf(day)}
             aria-label={t('calendar.allDayOf', { day: formatFullDay(day) })}
             {...dropOn(dayOf(day))}
-            className={cn('min-h-7 min-w-0 space-y-0.5 border-l p-0.5', column)}
+            className={cn('min-h-7 min-w-0 space-y-0.5 border-l py-0.5', column)}
           >
             {(toDosOf.get(dayOf(day)) ?? [])
               .filter((toDo) => !toDo.dueAt)
               .map((toDo) => (
-                <li key={toDo.id}>
+                <li key={toDo.id} className="px-0.5">
                   <CalendarToDoChip toDo={toDo} late={late.has(toDo.id)} />
                 </li>
               ))}
           </ul>
         ))}
       </div>
-      <div ref={scrolled} className="h-[calc(11*var(--hour))] overflow-y-auto">
+      <div ref={scrolled} className="h-[calc(11*var(--hour))] overflow-y-auto [scrollbar-gutter:stable]">
         <div className="relative flex h-[calc(24*var(--hour))]">
           <ol className="w-12 shrink-0" aria-label={t('calendar.hours')}>
             {HOURS.map((hour) => (
