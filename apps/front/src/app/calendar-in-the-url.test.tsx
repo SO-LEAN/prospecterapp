@@ -48,11 +48,29 @@ function theApiAnswersAnEmptyCalendar() {
   })
 }
 
+/** An hour of the grid, in pixels. The test's document lays nothing out, so it gives the height of the 24 hours. */
+const AN_HOUR = 48
+const IN_THE_EVENING = 20 * AN_HOUR
+
+/** The hours, the only part of the grid that scrolls. */
+async function theScrolledHours() {
+  const hours = (await screen.findByRole('list', { name: 'Heures' })).parentElement?.parentElement
+  if (!hours) throw new Error('The grid shows no hours.')
+  return hours
+}
+
+/** The member scrolls the hours. The browser then says so, and the router remembers where they were. */
+function theMemberScrolls(hours: HTMLElement, to: number) {
+  hours.scrollTop = to
+  hours.dispatchEvent(new Event('scroll'))
+}
+
 describe('the calendar in the URL', () => {
   beforeEach(theApiAnswersAnEmptyCalendar)
 
   afterEach(() => {
     theApi.mockReset()
+    vi.restoreAllMocks()
   })
 
   it('writes the view chosen by its key in the URL, the back button returning to the former one', async () => {
@@ -100,6 +118,18 @@ describe('the calendar in the URL', () => {
       expect(router.state.location.search).toEqual({ view: 'month', date: A_DAY, hide: ['toDo'] }),
     )
   })
+  it('scrolls the hours to an hour before now when today is asked from a week scrolled to the evening', async () => {
+    vi.setSystemTime(new Date(2026, 10, 18, 10, 0))
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(24 * AN_HOUR)
+    await renderTheSpaAt('/calendar?view=week&date=2026-10-20')
+    theMemberScrolls(await theScrolledHours(), IN_THE_EVENING)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+
+    await screen.findByText('16 au 22 nov. 2026 · S47')
+    expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+  })
+
   it('shows every family when the URL hides something the legend does not name', async () => {
     await renderTheSpaAt(`/calendar?view=month&date=${A_DAY}&hide=${encodeURIComponent('["nothing"]')}`)
     const legend = await screen.findByRole('group', { name: 'Afficher' })

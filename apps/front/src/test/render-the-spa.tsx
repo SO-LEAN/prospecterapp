@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { Toaster } from 'sonner'
-import { PRELOADING } from '@/app/preloading'
+import { PRELOADING, SCROLL_RESTORATION } from '@/app/preloading'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { routeTree } from '@/app/routeTree.gen'
 import { TooltipProvider } from '@/shared/ui/tooltip'
@@ -20,8 +20,8 @@ async function loadTheCodeOfEveryRoute() {
 await loadTheCodeOfEveryRoute()
 
 /**
- * The SPA on its routes, opened at a path once the router loaded it: its routes, their code and their data, the
- * refusals of its mutations told in toasts and its tooltips as in the app.
+ * The SPA on its routes, opened at a path once the router loaded it: its routes, their code and their data, its scroll
+ * restoration, the refusals of its mutations told in toasts and its tooltips as in the app.
  */
 export async function renderTheSpaAt(path: string) {
   const queryClient = new QueryClient({
@@ -32,6 +32,7 @@ export async function renderTheSpaAt(path: string) {
     routeTree,
     context: { queryClient },
     ...PRELOADING,
+    ...SCROLL_RESTORATION,
     history: createMemoryHistory({ initialEntries: [path] }),
   })
   await router.load()

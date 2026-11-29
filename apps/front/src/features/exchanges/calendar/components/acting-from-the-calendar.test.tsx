@@ -157,6 +157,7 @@ async function showTheCalendar(view: View, calendar: ReturnType<typeof aCalendar
         view={view}
         day={TUESDAY}
         onShow={onShow}
+        onShowToday={onShow}
         hidden={[]}
         onFilter={() => undefined}
         interlocutorSearch={(onChoose) => (
