@@ -62,7 +62,10 @@ const myAnswers: Record<string, unknown> = {
   '/api/me': {
     name: { firstName: 'Ada', lastName: 'Lovelace' },
     contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
-    organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+    organization: {
+      legalIdentity: { corporateName: 'Babbage & Co' },
+      address: { street: null, postalCode: '67000', city: 'Strasbourg', country: 'FR' },
+    },
     _links: self('/api/me'),
   },
   '/api/dashboard': {
@@ -124,5 +127,24 @@ describe('« Aujourd’hui »', () => {
       within(agenda).getByRole('button', { name: /^15h00, Visio avec Ada Lovelace/ }),
     ).toBeInTheDocument()
     expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
+  })
+
+  it('shows the sales climate of my account’s region, then where my organizations stand', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+
+    const climate = await screen.findByRole('region', { name: 'Climat de vente' })
+    expect(
+      within(climate).getByText('8 semaines · fériés d’Alsace-Moselle et vacances scolaires de la zone B'),
+    ).toBeInTheDocument()
+    expect(within(climate).getByRole('listitem', { current: 'date' })).toHaveAccessibleName(
+      'S46, 9 – 13 nov., 4 jours ouvrés, Pleine',
+    )
+    const terrain = screen.getByRole('region', { name: 'Terrain' })
+    expect(within(terrain).getByText('49 sur 66 placées')).toBeInTheDocument()
+    expect(within(terrain).getByRole('link', { name: 'Ouvrir la carte' })).toHaveAttribute(
+      'href',
+      '/organizations?view=map',
+    )
   })
 })

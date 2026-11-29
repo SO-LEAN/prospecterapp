@@ -7,6 +7,8 @@ import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
 import { ContactToAttachLine } from '@/features/contacts-to-attach/components/contact-to-attach-line'
 import { DashboardFigures } from '@/features/dashboard/components/dashboard-figures'
+import { SalesClimate } from '@/features/dashboard/components/sales-climate'
+import { TerrainPreview } from '@/features/dashboard/components/terrain-preview'
 import { dashboardQuery } from '@/features/dashboard/queries'
 import { startOfDay } from '@/features/exchanges/calendar/dates'
 import { DayAgenda, DayAgendaSkeleton } from '@/features/exchanges/my-day/components/day-agenda'
@@ -19,6 +21,7 @@ import { OrganizationCard } from '@/features/organizations/components/organizati
 import { organizationsQuery } from '@/features/organizations/queries'
 import { ToDoLine } from '@/features/to-dos/components/to-do-line'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
+import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { formatDayTitleAndWeek } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -47,13 +50,14 @@ export const Route = createFileRoute('/_app/')({
 
 /**
  * « Aujourd’hui », the home page: the greeting and my day in a sentence, then the figures. What I have to process
- * comes next, beside my day's agenda.
+ * comes next, beside my day's agenda. The sales climate of the next weeks follows, beside where my organizations stand.
  */
 function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
   const { data: account } = useSuspenseQuery(accountQuery())
   const { data: recent } = useSuspenseQuery(recentQuery())
+  const holidayCalendar = useHolidayCalendar()
 
   return (
     <div className="space-y-8">
@@ -87,6 +91,19 @@ function Today() {
           <Suspense fallback={<DayAgendaSkeleton />}>
             <DayAgenda />
           </Suspense>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <SalesClimate today={new Date()} calendar={holidayCalendar} />
+        </div>
+        <div className="lg:col-span-2">
+          <TerrainPreview
+            markers={dashboard.markers}
+            activeOrganizations={dashboard.stats.activeOrganizations}
+            locatedOrganizations={dashboard.stats.locatedOrganizations}
+          />
         </div>
       </div>
 
