@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { orNull, text } from '@/shared/forms/text'
 import { i18n } from '@/shared/i18n'
-import { DUE_SHORTCUTS } from './due'
+import { tomorrowOf } from './due'
 import type { ToDo, ToDoInput } from './queries'
 
 const MAX_TEXT = 500
@@ -27,7 +27,7 @@ export const toDoFields = ['text', 'dueOn', 'dueAt'] as const
 /** Quick to log: due tomorrow, at no hour. Only the text remains to write. */
 export const newToDo = (now: Date): ToDoValues => ({
   text: '',
-  dueOn: DUE_SHORTCUTS.tomorrow(now),
+  dueOn: tomorrowOf(now),
   dueAt: '',
   forContact: ITSELF,
 })

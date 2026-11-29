@@ -1,8 +1,6 @@
+import { daysAfter } from '@/shared/lib/days-after'
 import { formatCalendarDay } from '@/shared/lib/format'
 import type { ToDo } from './queries'
-
-const MONDAY = 1
-const WEEK = 7
 
 /** "2026-11-13": a moment's day in the browser's time zone, in the format the API reads for a due day. */
 export const dayOf = (moment: Date) =>
@@ -14,18 +12,8 @@ export const dayOf = (moment: Date) =>
 const hourOf = (moment: Date) =>
   [moment.getHours(), moment.getMinutes()].map((part) => String(part).padStart(2, '0')).join(':')
 
-const daysAfter = (day: Date, days: number) =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
-
-/** The days a shortcut sets: today, tomorrow, next Monday, a week from today. */
-export const DUE_SHORTCUTS = {
-  today: (now: Date) => dayOf(now),
-  tomorrow: (now: Date) => dayOf(daysAfter(now, 1)),
-  monday: (now: Date) => dayOf(daysAfter(now, ((MONDAY - now.getDay() + WEEK - 1) % WEEK) + 1)),
-  inAWeek: (now: Date) => dayOf(daysAfter(now, WEEK)),
-} as const
-
-export type DueShortcut = keyof typeof DUE_SHORTCUTS
+/** "2026-11-14": the day after a moment, the day a new to-do is due unless the member says otherwise. */
+export const tomorrowOf = (now: Date) => dayOf(daysAfter(now, 1))
 
 /** Still to do after its day, or after its hour on its day. */
 export const isOverdue = (toDo: Pick<ToDo, 'dueOn' | 'dueAt' | 'doneAt'>, now: Date) => {

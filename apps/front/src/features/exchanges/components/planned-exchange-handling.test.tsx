@@ -2,13 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatCalendarDay } from '@/shared/lib/format'
 import { Toaster } from '@/shared/ui/sonner'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
-import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { UNDO_DELAY_MS } from '../mutations'
-import { dateAndTimeOf, SHORTCUTS } from '../planning'
 import { type ExchangeDetail, exchangeQuery, googleSyncQuery } from '../queries'
 import { ExchangeDetailSheet } from './exchange-detail'
 
@@ -382,7 +380,7 @@ describe('handling a planned exchange', () => {
     const user = await renderTheReport(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }))
 
     await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
-    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await expect.poll(planningSent).toMatchObject({ path: `/api/contacts/${ADA}/upcoming-exchanges` })
@@ -398,7 +396,7 @@ describe('handling a planned exchange', () => {
     )
 
     await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
-    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await expect.poll(planningSent).toMatchObject({
@@ -510,16 +508,13 @@ describe('handling a planned exchange', () => {
   })
 
   it('moves it by a shortcut, then goes back to the exchange', async () => {
-    theApi.mockResolvedValue(Response.json(aPlannedExchange({})))
+    theApi.mockImplementation(async () => Response.json(aPlannedExchange({})))
     const user = await renderTheDetail(aPlannedExchange({}))
 
     await user.click(screen.getByRole('button', { name: 'Déplacer' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Dans 1 semaine' }))
-    const aWeekAhead = dateAndTimeOf(SHORTCUTS.inAWeek(THE_MOMENT_OF_THE_TESTS))
-    expect(screen.getByLabelText('Quand')).toHaveTextContent(
-      formatCalendarDay(aWeekAhead.date, THE_MOMENT_OF_THE_TESTS, aWeekAhead.time),
-    )
+    await chooseTheShortcut(user, '+1 semaine', 'Quand')
+    expect(screen.getByLabelText('Quand')).toHaveTextContent('mer. 25 nov. · 9h00')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByRole('button', { name: 'Déplacer' })).toBeInTheDocument()

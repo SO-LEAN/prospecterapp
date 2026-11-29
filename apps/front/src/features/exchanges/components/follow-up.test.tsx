@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { NoteThenFollowUp } from './follow-up'
 
 /** The plan form reads the exchanges it overlaps. There are none. */
@@ -47,7 +48,7 @@ describe('NoteThenFollowUp', () => {
     const { user, close } = await renderTheNoting(plan)
 
     await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
-    await user.click(screen.getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(plan).toHaveBeenCalledWith(expect.objectContaining({ channel: 'meeting' }), null)

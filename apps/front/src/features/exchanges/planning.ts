@@ -13,9 +13,6 @@ const SHORTEST = 5
 export const LONGEST = 8 * 60
 /** How long an exchange planned lasts unless the member says otherwise, in minutes. */
 export const USUAL_DURATION = 30
-const NINE = 9
-const MONDAY = 1
-const WEEK = 7
 
 /** The durations that one click sets, in minutes. */
 export const QUICK_DURATIONS = [15, 30, 60, 120] as const
@@ -23,18 +20,6 @@ export const QUICK_DURATIONS = [15, 30, 60, 120] as const
 /** The next quarter hour. An exchange planned now starts then. */
 export const nextQuarterHour = (now: Date) =>
   new Date(Math.ceil((now.getTime() + 1) / QUARTER_MS) * QUARTER_MS)
-
-const atNine = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), NINE)
-
-const daysAfter = (day: Date, days: number) =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate() + days, day.getHours(), day.getMinutes())
-
-/** The moments that a shortcut sets: tomorrow at 9, next Monday at 9, and a week after the next quarter hour. */
-export const SHORTCUTS = {
-  tomorrowAt9: (now: Date) => atNine(daysAfter(now, 1)),
-  mondayAt9: (now: Date) => atNine(daysAfter(now, ((MONDAY - now.getDay() + WEEK - 1) % WEEK) + 1)),
-  inAWeek: (now: Date) => daysAfter(nextQuarterHour(now), WEEK),
-} as const
 
 const momentOf = (values: { date: string; time: string }) => new Date(`${values.date}T${values.time}`)
 

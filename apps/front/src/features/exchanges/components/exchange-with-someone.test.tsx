@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 import type { Timeline } from '../queries'
 import { ExchangeWith, ExchangeWithSomeone, type Gesture } from './exchange-with-someone'
 import type { Chosen, InterlocutorSearch } from './with-the-chosen'
@@ -203,7 +204,7 @@ describe('noting an exchange with someone chosen first', () => {
   )
 })
 
-/** A call planned with « Demain 9h », the day after the moment of the tests. */
+/** A call planned with « Demain », at 9:00 the day after the moment of the tests. */
 const aCallTomorrowAtNine = () =>
   expect.objectContaining({ channel: 'call', occurredAt: new Date(2026, 10, 19, 9, 0).toISOString() })
 
@@ -223,7 +224,7 @@ describe('planning an exchange with someone chosen first', () => {
     expect(within(dialog).getByRole('heading', { name: 'Planifier un échange' })).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name }))
     await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(userEvent, 'Demain', 'Quand')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())
@@ -323,7 +324,7 @@ describe('an exchange with someone already chosen, from a row', () => {
       within(dialog).getByText('Un appel, un rendez-vous ou une visio à venir avec ACME.'),
     ).toBeInTheDocument()
     await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Demain 9h' }))
+    await chooseTheShortcut(userEvent, 'Demain', 'Quand')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
 
     await waitFor(() => expect(onClose).toHaveBeenCalled())

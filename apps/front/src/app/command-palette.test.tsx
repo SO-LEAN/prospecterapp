@@ -5,6 +5,7 @@ import type { Account } from '@/features/account/mutations'
 import type { Organization } from '@/features/organizations/queries'
 import { usePreferences } from '@/shared/stores/preferences'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { chooseTheShortcut } from '@/test/sales-date-picker'
 
 /** The ⌘K palette, on the SPA's routes: from any page, it finds an organization, a contact or a page, and goes there. */
 
@@ -528,7 +529,7 @@ describe('the ⌘K palette', () => {
         'Un appel, un rendez-vous ou une visio à venir avec Sophie Safra.',
       )
       await userEvent.click(await within(dialog).findByRole('radio', { name: 'Appel' }))
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Demain 9h' }))
+      await chooseTheShortcut(userEvent, 'Demain', 'Quand')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(sent).toEqual([
@@ -552,7 +553,7 @@ describe('the ⌘K palette', () => {
         await within(dialog).findByLabelText('Ce qu’il y a à faire'),
         'Relancer pour le devis',
       )
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+      await chooseTheShortcut(userEvent, 'Aujourd’hui', 'Pour le')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(sent).toEqual([
@@ -572,7 +573,7 @@ describe('the ⌘K palette', () => {
       expect(await within(dialog).findByRole('radio', { name: 'Safran SA' })).toBeChecked()
       expect(await within(dialog).findByRole('radio', { name: 'Sophie Safra' })).not.toBeChecked()
       await userEvent.type(within(dialog).getByLabelText('Ce qu’il y a à faire'), 'Envoyer le devis')
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+      await chooseTheShortcut(userEvent, 'Aujourd’hui', 'Pour le')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(sent).toEqual([
@@ -777,7 +778,7 @@ describe('the ⌘K palette', () => {
 
       const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
       await userEvent.type(await within(dialog).findByLabelText('Ce qu’il y a à faire'), 'Rappeler Nicolas')
-      await userEvent.click(within(dialog).getByRole('button', { name: 'Aujourd’hui' }))
+      await chooseTheShortcut(userEvent, 'Aujourd’hui', 'Pour le')
       await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(sent).toEqual([
