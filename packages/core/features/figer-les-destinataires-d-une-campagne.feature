@@ -46,6 +46,14 @@ Fonctionnalité: Figer les destinataires d'une campagne
     Quand j'y ajoute "Alan Turing"
     Alors "Alan Turing" est un destinataire
 
+  Scénario: Ajouter un contact choisi enregistre son ajout
+    Soit nous sommes le 16/11/2026 à 17h00
+    Et la campagne "Relance" est figée
+    Quand j'y ajoute "Alan Turing"
+    Alors les événements publiés comprennent :
+      | événement      | compte    | membre | personne    | moment             |
+      | RecipientAdded | SOLEAN IT | moi    | Alan Turing | 16/11/2026 à 17h00 |
+
   Scénario: Un contact sans le moyen du canal n'est pas ajouté
     Soit la campagne "Relance" est figée
     Quand j'y ajoute "Grace Hopper"
