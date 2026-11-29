@@ -45,6 +45,7 @@ final readonly class DomainEventTypes extends EventTypes
             'CampaignFrozen.v1' => Campaigns\CampaignFrozen::class,
             'CampaignPrepared.v1' => Campaigns\CampaignPrepared::class,
             'CampaignRecipientsChanged.v1' => Campaigns\CampaignRecipientsChanged::class,
+            'CampaignResumed.v1' => Campaigns\CampaignResumed::class,
             'CampaignRevised.v1' => Campaigns\CampaignRevised::class,
             'CampaignStarted.v1' => Campaigns\CampaignStarted::class,
             'CampaignStopped.v1' => Campaigns\CampaignStopped::class,
