@@ -116,6 +116,12 @@ Fonctionnalité: Taguer mes organisations et mes contacts
     Quand je tague "Initech" avec "#ESN"
     Alors c'est introuvable
 
+  Scénario: Les tags d'une organisation d'un autre compte sont introuvables
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Initech" appartient à "Concurrent"
+    Quand je consulte les tags de "Initech"
+    Alors c'est introuvable
+
   Scénario: Un contact d'un autre compte ne se tague pas
     Soit l'organisation "Concurrent" qui utilise Prospecter
     Et l'organisation "Initech" appartient à "Concurrent"
