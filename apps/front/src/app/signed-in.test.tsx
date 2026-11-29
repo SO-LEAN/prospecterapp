@@ -243,7 +243,7 @@ describe('the layout of a member signed in', () => {
         /^\p{Lu}\p{Ll}+ \d+ \p{Ll}+ \d{4}, semaine \d+$/u,
       ),
     ).toBeInTheDocument()
-    expect(screen.queryByText('Rien de prévu aujourd’hui')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ouvrir le jour' })).not.toBeInTheDocument()
   })
 
   it('leads by the main navigation to « Aujourd’hui », the organizations, the contacts and the calendar', async () => {

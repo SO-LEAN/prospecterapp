@@ -242,12 +242,9 @@ export const fr = {
   },
   myDay: {
     today: 'Aujourd’hui',
-    nothingToday: 'Rien de prévu aujourd’hui',
-    plan: 'Planifier',
     upcoming: 'À venir',
     nothingUpcoming: 'Rien de prévu les jours suivants',
-    seeTheCalendar: 'Voir le calendrier',
-    inProgress: 'En cours',
+    openTheDay: 'Ouvrir le jour',
     figure: {
       label: 'Rendez-vous à venir',
       soonest: 'prochain {{day}}',
