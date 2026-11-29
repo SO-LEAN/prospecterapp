@@ -279,6 +279,70 @@ describe('DateField shortcuts', () => {
   })
 })
 
+describe('DateField typed as it is said', () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+  })
+
+  it.each([
+    ['jeu 10h', 'jeu. 26 nov. · 10h00'],
+    ['dans 2 sem', 'mer. 9 déc.'],
+    ['21/12', 'lun. 21 déc.'],
+    ['demain 14h30', 'jeu. 26 nov. · 14h30'],
+  ])('reads « %s » as %s before choosing it', async (typed, read) => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), typed)
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription(read)
+    expect(screen.getByLabelText('Quand').textContent).toBe('mer. 25 nov. · 16h00')
+  })
+
+  it('chooses the day and the time read on Enter, and closes', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), 'jeu 10h{Enter}')
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('jeu. 26 nov. · 10h00')
+    expect(screen.queryByLabelText('Taper une date')).not.toBeInTheDocument()
+  })
+
+  it('chooses the day read on Enter, and stays open for its time', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), '21/12{Enter}')
+
+    expect(screen.getByLabelText('Quand')).toHaveTextContent('lun. 21 déc. · 16h00')
+    expect(screen.getByText('Décembre 2026')).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Créneaux du lun. 21 déc.' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Taper une date')).toHaveValue('')
+  })
+
+  it('keeps the day alone in a field without a time', async () => {
+    const user = renderTheField('2026-11-25')
+
+    await user.click(screen.getByLabelText('Date'))
+    await user.type(screen.getByLabelText('Taper une date'), 'jeu 10h')
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription('jeu. 26 nov.')
+    await user.keyboard('{Enter}')
+    expect(screen.getByLabelText('Date').textContent).toBe('jeu. 26 nov.')
+  })
+
+  it('says it does not understand « bientôt », and chooses nothing on Enter', async () => {
+    const user = renderTheMoment('2026-11-25', '16:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), 'bientôt{Enter}')
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription('Date non comprise')
+    expect(screen.getByLabelText('Quand').textContent).toBe('mer. 25 nov. · 16h00')
+  })
+})
+
 describe('DateField with a time', () => {
   it('lists the quarter hours, from 9:00 to 18:00 first, those a planned exchange takes struck through', async () => {
     const user = renderTheMoment('2026-11-26', '09:00', [
