@@ -1,5 +1,5 @@
 import { Pencil } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { createContext, type ReactNode, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -14,6 +14,11 @@ type Props = {
   id?: string
   className?: string
 }
+
+const StartEditing = createContext<(() => void) | null>(null)
+
+/** Opens the enclosing section's editor, or is null when that section offers no editing. */
+export const useStartEditing = () => use(StartEditing)
 
 /**
  * A card that shows one part of a resource. When `editable`, its own small form changes that part in place.
@@ -41,7 +46,13 @@ export function EditableSection({ title, children, editable, editor, id, classNa
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="text-sm">{editing && editable ? editor(close) : children}</CardContent>
+      <CardContent className="text-sm">
+        {editing && editable ? (
+          editor(close)
+        ) : (
+          <StartEditing value={editable ? () => setEditing(true) : null}>{children}</StartEditing>
+        )}
+      </CardContent>
     </Card>
   )
 }
