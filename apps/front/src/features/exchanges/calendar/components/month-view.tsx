@@ -131,7 +131,7 @@ export function MonthView({
                   onOpenDay={onOpenDay}
                 />
               )}
-              <SchoolHolidaysBand context={context} />
+              <SchoolHolidaysBand context={context} className="-mx-1 -mb-1" />
             </li>
           )
         })}

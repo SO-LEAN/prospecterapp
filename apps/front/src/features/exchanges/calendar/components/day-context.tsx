@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next'
 import { Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatFullDay } from '@/shared/lib/format'
+import { cn } from '@/shared/lib/utils'
 import type { DayContext } from '../days'
 
 /** "mercredi 11 novembre 2026, férié, Armistice 1918": a day, then what its background shows. */
@@ -44,14 +45,17 @@ export function HolidayName({ holiday }: { holiday: Holiday }) {
   )
 }
 
-/** Zone B's school holidays, as a sand band at the foot of a day's box. */
-export function SchoolHolidaysBand({ context }: { context: DayContext }) {
+/** Zone B's school holidays, as a sand band at the foot of a day's box. The class offsets the box's padding. */
+export function SchoolHolidaysBand({ context, className }: { context: DayContext; className: string }) {
   return (
     context.schoolHolidays && (
       <span
         aria-hidden
         data-slot="school-holidays"
-        className="mt-auto -mx-1 -mb-1 block h-1.5 border-day-vacation border-t bg-day-vacation-soft"
+        className={cn(
+          'mt-auto block h-1.5 self-stretch border-day-vacation border-t bg-day-vacation-soft',
+          className,
+        )}
       />
     )
   )
