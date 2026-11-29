@@ -81,9 +81,18 @@ export function NameSection({ contact }: { contact: Contact }) {
         </SectionForm>
       )}
     >
-      <Detail label={t('fields.civility')}>{title !== UNKNOWN_CIVILITY && t(`civilities.${title}`)}</Detail>
-      <Detail label={t('fields.firstName')}>{contact.name.firstName}</Detail>
-      <Detail label={t('fields.lastName')}>{contact.name.lastName}</Detail>
+      <Detail
+        label={t('fields.civility')}
+        invitation={contact._links.changeTitle ? t('fields.invitations.civility') : undefined}
+      >
+        {title !== UNKNOWN_CIVILITY && t(`civilities.${title}`)}
+      </Detail>
+      <Detail label={t('fields.firstName')} invitation={t('fields.invitations.firstName')}>
+        {contact.name.firstName}
+      </Detail>
+      <Detail label={t('fields.lastName')} invitation={t('fields.invitations.lastName')}>
+        {contact.name.lastName}
+      </Detail>
     </EditableSection>
   )
 }
