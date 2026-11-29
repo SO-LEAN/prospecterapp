@@ -435,7 +435,9 @@ describe('handling a planned exchange', () => {
           })
         : Response.json(done, init)
     })
-    const user = await renderTheDetail(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }))
+    const user = await renderTheDetail(
+      aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME, _links: { self, ...handling, attachFile } }),
+    )
 
     await user.click(screen.getByRole('button', { name: 'Fait' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -446,6 +448,15 @@ describe('handling a planned exchange', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     await expect.poll(joinedToTheExchange).toEqual({ upload: 'an-upload', name: 'devis.pdf' })
+  })
+
+  it('offers no files in the report of an exchange that offers to attach none', async () => {
+    const user = await renderTheDetail(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }))
+
+    await user.click(screen.getByRole('button', { name: 'Fait' }))
+
+    expect(screen.getByLabelText(/Ce qui s’est dit/)).toBeInTheDocument()
+    expect(screen.queryByLabelText('choisissez-les')).not.toBeInTheDocument()
   })
 
   it('writes the report of an exchange without agenda from nothing', async () => {
