@@ -1,4 +1,4 @@
-import { daysAfter, monthsAfter, nextWeekday } from './days-after'
+import { daysAfter, monthsAfter, nextWeekday, startOfDay } from './days-after'
 import { isoDayOf } from './iso-day'
 
 /** A day written "2026-12-21", and its time written "10:00" when one was said. */
@@ -99,14 +99,14 @@ const dateInWords: DayReader = (dayPart, now) => {
 }
 
 /**
- * A day of a month, counted from 0, in the year said. Without a year, the next such day from today. Null when that day
+ * A day in a month, the month counted from 0, in the given year. Without a year, the next such day from today. Null when that day
  * does not exist.
  */
 function dateOn(dayOfMonth: number, month: number, year: string | undefined, now: Date): Date | null {
   const inTheYear = (fullYear: number) => new Date(fullYear, month, dayOfMonth)
   const date = year
     ? inTheYear(Number(year) + (year.length === 2 ? A_CENTURY : 0))
-    : [now.getFullYear(), now.getFullYear() + 1].map(inTheYear).find((day) => day >= daysAfter(now, 0))
+    : [now.getFullYear(), now.getFullYear() + 1].map(inTheYear).find((day) => day >= startOfDay(now))
 
   return date && date.getMonth() === month && date.getDate() === dayOfMonth ? date : null
 }

@@ -52,9 +52,8 @@ describe('a date as it is said', () => {
     ['dans 2 sem', '2026-12-09'],
     ['dans 2 semaines', '2026-12-09'],
     ['dans 1 mois', '2026-12-25'],
-    ['dans 2 ans', null],
   ])('reads a delay from today: %s', (text, day) => {
-    expect(readSpokenDate(text, WEDNESDAY)).toEqual(day && { day, time: null })
+    expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
   })
 
   it('reads a delay in months up to the last day of a shorter month', () => {
@@ -94,7 +93,7 @@ describe('a date as it is said', () => {
     expect(readSpokenDate('17h', WEDNESDAY)).toEqual({ day: '2026-11-25', time: '17:00' })
   })
 
-  it.each(['bientôt', 'jeu bientôt', ''])('understands nothing in « %s »', (text) => {
+  it.each(['bientôt', 'jeu bientôt', 'dans 2 ans', ''])('understands nothing in « %s »', (text) => {
     expect(readSpokenDate(text, WEDNESDAY)).toBeNull()
   })
 

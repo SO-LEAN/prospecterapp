@@ -1,8 +1,8 @@
-import { daysAfter, monthsAfter, nextWeekday } from './days-after'
+import { daysAfter, monthsAfter, nextWeekday, startOfDay } from './days-after'
 import type { HolidayCalendar } from './public-holidays'
 import { isWorkingDay, workingDayAfter } from './sales-calendar'
 
-/** The shortcuts of the sales date picker, in the order it offers them. */
+/** The sales date picker's shortcuts, in the order it offers them. */
 export const DATE_SHORTCUTS = ['tomorrow', 'monday', 'inAWeek', 'inAMonth', 'inThreeWorkingDays'] as const
 
 export type DateShortcut = (typeof DATE_SHORTCUTS)[number] | 'today'
@@ -34,7 +34,7 @@ export function resolvedShortcut(
   now: Date,
   calendar: HolidayCalendar,
 ): ResolvedShortcut {
-  const reached = REACHED[shortcut](daysAfter(now, 0), calendar)
+  const reached = REACHED[shortcut](startOfDay(now), calendar)
 
   return {
     reached,
