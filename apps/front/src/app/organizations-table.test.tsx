@@ -60,6 +60,9 @@ const aSlice = (items: OrganizationSummary[], next?: string) => ({
   },
 })
 
+/** Safran's timeline is the only one that offers to note and to plan: neither another organization's nor a contact's. */
+const SAFRANS_TIMELINE = `/api/organizations/${SAFRAN}/exchanges`
+
 /** The organization's timeline, which offers to note and to plan. */
 const aTimelineOffering = (path: string) => ({
   items: [],
@@ -105,7 +108,7 @@ function theApiAnswers(answers: Record<string, unknown>) {
     const url = new URL((input as Request).url)
     const key = `${url.pathname}${url.search}`
     read.push(key)
-    if (url.pathname.endsWith('/exchanges')) return Response.json(aTimelineOffering(url.pathname))
+    if (url.pathname === SAFRANS_TIMELINE) return Response.json(aTimelineOffering(url.pathname))
     const answer = { ...THE_SHELLS_READS, ...answers }
     return Response.json(
       answer[key as keyof typeof answer] ??
@@ -144,6 +147,7 @@ describe('the organizations’ table', () => {
     expect(
       within(dialog).getByText('Un appel, un message ou un rendez-vous avec Safran SA.'),
     ).toBeInTheDocument()
+    expect(await within(dialog).findByRole('radio', { name: 'Appel' })).toBeInTheDocument()
   })
 
   it('notes a to-do on A, for the row’s organization or one of its contacts', async () => {
