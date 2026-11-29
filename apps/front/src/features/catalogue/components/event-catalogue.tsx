@@ -12,12 +12,16 @@ import {
   ToAttachMarker,
   ToRedactMarker,
 } from '@/shared/ui/event/markers'
+import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
 import type { ExchangeStatus } from '@/shared/ui/event/status-mark'
 import { SyncMarker } from '@/shared/ui/event/sync-marker'
 import { ToDoPill } from '@/shared/ui/event/to-do-pill'
 import { TypeTile } from '@/shared/ui/event/type-tile'
 
 const CHANNELS = Object.keys(CHANNEL_ICONS) as Channel[]
+
+/** Sunday 29 November 2026, 9:00: an exchange planned on a day off. */
+const A_SUNDAY = new Date(2026, 10, 29, 9).toISOString()
 
 const STATUSES: ExchangeStatus[] = ['planned', 'done', 'missed', 'cancelled']
 
@@ -129,6 +133,7 @@ function Markers() {
       <ToAttachMarker exchange={{ contactToAttach: true }} />
       <ToRedactMarker />
       <LateMarker />
+      <NonWorkingDayMarker moment={A_SUNDAY} calendar="national" />
       <SyncMarker sync={{ provider: 'google', state: 'synced', at: now, reason: null }} />
       <SyncMarker sync={{ provider: 'google', state: 'pending', at: null, reason: null }} />
       <SyncMarker sync={{ provider: 'google', state: 'failed', at: now, reason: 'calendarRefusedThePush' }} />
