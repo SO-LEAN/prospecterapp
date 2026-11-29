@@ -7,14 +7,16 @@ import {
   useTakeOffOrganizationTag,
 } from '../mutations'
 import { contactTagsQuery, organizationTagsQuery, type Tags } from '../queries'
-import { TagsLine } from './tags-line'
+import { type TagOnTheLine, TagsLine } from './tags-line'
 
 const MARK = '#'
 
 /** A tag is taken off by its name without its `#`, as its route names it. */
 const nameOf = (tag: string) => (tag.startsWith(MARK) ? tag.slice(MARK.length) : tag)
 
-const namesOf = (tags: Tags) => tags.tags.map((tag) => tag.name)
+/** Each tag on the line, taken off by `takeOff` when the API offers it. */
+const onTheLine = (tags: Tags, takeOff: (tag: string) => void): TagOnTheLine[] =>
+  tags.tags.map(({ name, _links }) => ({ name, takeOff: _links.takeOff && (() => takeOff(nameOf(name))) }))
 
 /**
  * An organization's tags, on its card: the tags put by hand, then the tags for where it is, deduced from its
@@ -29,11 +31,15 @@ export function OrganizationTags({ organizationId }: { organizationId: string })
   return (
     data && (
       <TagsLine
-        tags={namesOf(data)}
+        tags={onTheLine(data, (name) =>
+          takeOff.mutate({ params: { path: { id: organizationId, tag: name } } }),
+        )}
         automatic={data.automatic}
         automaticFrom={t('tags.fromTheAddress')}
-        onTag={(typed) => tag.mutate({ params: { path: { id: organizationId } }, body: { tags: [typed] } })}
-        onTakeOff={(name) => takeOff.mutate({ params: { path: { id: organizationId, tag: nameOf(name) } } })}
+        onTag={
+          data._links.tag &&
+          ((typed) => tag.mutate({ params: { path: { id: organizationId } }, body: { tags: [typed] } }))
+        }
       />
     )
   )
@@ -59,14 +65,16 @@ export function ContactTags({
   return (
     data && (
       <TagsLine
-        tags={namesOf(data)}
+        tags={onTheLine(data, (name) => takeOff.mutate({ params: { path: { id: contactId, tag: name } } }))}
         inherited={data.inherited.map(({ name, from }) => ({
           name,
           from: from.map(organizationNamed).filter((organization) => organization !== undefined),
         }))}
         automatic={data.automatic}
-        onTag={(typed) => tag.mutate({ params: { path: { id: contactId } }, body: { tags: [typed] } })}
-        onTakeOff={(name) => takeOff.mutate({ params: { path: { id: contactId, tag: nameOf(name) } } })}
+        onTag={
+          data._links.tag &&
+          ((typed) => tag.mutate({ params: { path: { id: contactId } }, body: { tags: [typed] } }))
+        }
       />
     )
   )

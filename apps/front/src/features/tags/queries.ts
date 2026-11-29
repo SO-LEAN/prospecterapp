@@ -2,6 +2,7 @@ import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
 
 export type Tags = components['schemas']['TagsResource']
+export type Tag = components['schemas']['TagResource']
 export type ContactTags = components['schemas']['ContactTagsResource']
 export type SuggestedTags = components['schemas']['SuggestedTagsResource']
 export type TagFamily = components['schemas']['TagFamilyResource']['family']
