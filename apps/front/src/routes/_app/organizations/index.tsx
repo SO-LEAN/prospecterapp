@@ -50,6 +50,13 @@ function Organizations() {
     placeholderData: keepPreviousData,
   })
   const items = data?.pages.flatMap((slice) => slice.items) ?? []
+  const startProspectingButton = data?.pages[0]?._links.startProspecting && (
+    <Button asChild>
+      <Link to="/organizations/new">
+        <Plus /> {t('organizations.new')}
+      </Link>
+    </Button>
+  )
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
@@ -62,13 +69,7 @@ function Organizations() {
       <PageHeader
         title={t('organizations.title')}
         description={t('organizations.subtitle')}
-        actions={
-          <Button asChild>
-            <Link to="/organizations/new">
-              <Plus /> {t('organizations.new')}
-            </Link>
-          </Button>
-        }
+        actions={startProspectingButton}
       />
 
       <Tabs
@@ -120,13 +121,7 @@ function Organizations() {
               icon={Building2}
               title={t('organizations.empty.title')}
               description={t('organizations.empty.description')}
-              action={
-                <Button asChild>
-                  <Link to="/organizations/new">
-                    <Plus /> {t('organizations.new')}
-                  </Link>
-                </Button>
-              }
+              action={startProspectingButton}
             />
           )
         ) : (
