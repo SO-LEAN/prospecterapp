@@ -26,10 +26,12 @@ const A_DIALOG =
 /**
  * Listens once on the window and reads each key pressed with `read`. It takes each key that `read` reads, and calls the
  * latest `onKey` with it. It ignores a key that `read` does not read, and a key that another listener already handled.
+ * With `beforeThePage`, it reads each key before the page does, and the page never sees a key it takes.
  */
 export function useKeysReadBy<Key>(
   read: (event: KeyboardEvent) => Key | undefined,
   onKey: (key: Key) => void,
+  { beforeThePage = false }: { beforeThePage?: boolean } = {},
 ) {
   const readNow = useEffectEvent(read)
   const onKeyNow = useEffectEvent(onKey)
@@ -39,11 +41,12 @@ export function useKeysReadBy<Key>(
       const key = readNow(event)
       if (key === undefined || event.defaultPrevented) return
       event.preventDefault()
+      if (beforeThePage) event.stopPropagation()
       onKeyNow(key)
     }
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
+    window.addEventListener('keydown', listener, { capture: beforeThePage })
+    return () => window.removeEventListener('keydown', listener, { capture: beforeThePage })
+  }, [beforeThePage])
 }
 
 export function inADialog(target: EventTarget | null): boolean {
