@@ -8,10 +8,15 @@ use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Port: whether an account prospects an organization (ADR 0045, 0089). It asks Prospecting through its published
- * service `WhichAreProspectedService`.
+ * Port: which organizations an account prospects (ADR 0045, 0089). It asks Prospecting through its published service
+ * `WhichAreProspectedService`.
  */
 interface TaggableOrganizations
 {
-    public function isProspectedBy(OrganizationId $organization, AccountId $accountId): bool;
+    /**
+     * @param list<OrganizationId> $organizations
+     *
+     * @return list<OrganizationId> those the account prospects, in the given order
+     */
+    public function prospectedAmong(array $organizations, AccountId $accountId): array;
 }

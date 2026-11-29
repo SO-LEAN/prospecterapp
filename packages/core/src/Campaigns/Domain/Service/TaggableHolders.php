@@ -33,9 +33,24 @@ final readonly class TaggableHolders
     public function ensureKnownBy(AccountId $accountId, Holder $holder): void
     {
         match ($holder->kind) {
-            HolderKind::Organization => $this->organizations->isProspectedBy(new OrganizationId($holder->id->value), $accountId) ?: throw UnknownOrganization::identifiedBy($holder->id),
+            HolderKind::Organization => $this->ensureProspectedBy($accountId, [new OrganizationId($holder->id->value)]),
             HolderKind::Contact => $this->ensureContactsOf($accountId, [new ContactId($holder->id->value)]),
         };
+    }
+
+    /**
+     * @param list<OrganizationId> $organizations
+     *
+     * @throws UnknownOrganization for the first organization the account does not prospect
+     */
+    public function ensureProspectedBy(AccountId $accountId, array $organizations): void
+    {
+        $prospected = $this->organizations->prospectedAmong($organizations, $accountId);
+        $unknown = array_find($organizations, static fn (OrganizationId $organization): bool => !array_any($prospected, $organization->equals(...)));
+
+        if (null !== $unknown) {
+            throw UnknownOrganization::identifiedBy($unknown);
+        }
     }
 
     /**

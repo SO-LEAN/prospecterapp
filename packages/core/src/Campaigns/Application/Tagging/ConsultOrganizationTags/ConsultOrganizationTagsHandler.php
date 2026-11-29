@@ -30,13 +30,14 @@ final readonly class ConsultOrganizationTagsHandler implements QueryHandler
     public function __invoke(ConsultOrganizationTags $query, ConsultOrganizationTagsOutput $output): void
     {
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
-        $output->present(array_map(fn (string $organization): OrganizationTagsResponse => $this->tagsOf($accountId, new OrganizationId($organization)), $query->organizationIds));
+        $organizations = array_map(static fn (string $organization): OrganizationId => new OrganizationId($organization), $query->organizationIds);
+        $this->holders->ensureProspectedBy($accountId, $organizations);
+        $output->present(array_map(fn (OrganizationId $organization): OrganizationTagsResponse => $this->tagsOf($accountId, $organization), $organizations));
     }
 
     private function tagsOf(AccountId $accountId, OrganizationId $organizationId): OrganizationTagsResponse
     {
         $holder = Holder::organization($organizationId);
-        $this->holders->ensureKnownBy($accountId, $holder);
         $automatic = Locality::read($this->tagsRetriever->localityOf($accountId, $organizationId))->geographicTags();
 
         return new OrganizationTagsResponse($organizationId->value, $this->tagsRetriever->of($accountId, $holder), array_map(strval(...), $automatic));
