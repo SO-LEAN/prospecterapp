@@ -80,6 +80,7 @@ export function LinksField<Values extends FieldValues>({
           className="flex-1"
         >
           <Input
+            ref={field.ref}
             inputMode="url"
             autoComplete="url"
             value={pasted}
