@@ -50,11 +50,11 @@ export function useCalendarShortcuts(onShortcut: (shortcut: Shortcut) => void) {
   }, [])
 }
 
-function inADialog(target: EventTarget | null): boolean {
+export function inADialog(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(A_DIALOG) !== null
 }
 
-function isTyping(target: EventTarget | null): boolean {
+export function isTyping(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement && (FIELDS.includes(target.tagName) || target.closest(EDITABLE) !== null)
   )
