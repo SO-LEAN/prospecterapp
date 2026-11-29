@@ -65,6 +65,7 @@ const aSlice = (items: OrganizationInList[], next?: string) => ({
   items,
   _links: {
     self: { href: '/api/organizations', method: 'GET' },
+    startProspecting: { href: '/api/organizations', method: 'POST' },
     ...(next && { next: { href: `/api/organizations?after=${next}`, method: 'GET' } }),
   },
 })
@@ -245,6 +246,16 @@ describe('the organizations’ table', () => {
       'href',
       '/organizations/new',
     )
+  })
+
+  it('offers no new organization when the list does not offer to start prospecting', async () => {
+    theApiAnswers({
+      '/api/organizations?q=': { items: [], _links: { self: { href: '/api/organizations', method: 'GET' } } },
+    })
+    await renderTheSpaAt('/organizations')
+
+    expect(await screen.findByRole('heading', { name: 'Aucune organisation' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Nouvelle organisation' })).not.toBeInTheDocument()
   })
 
   it('tells each key the table answers to, beside what it does', async () => {
