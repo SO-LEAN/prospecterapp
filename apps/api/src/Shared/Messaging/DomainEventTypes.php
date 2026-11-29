@@ -62,6 +62,7 @@ final readonly class DomainEventTypes extends EventTypes
         ],
         'prospecter.connectors.internal' => [
             'Connected.v1' => Connectors\Connected::class,
+            'Reconnected.v1' => Connectors\Reconnected::class,
             'CalendarEntryCreated.v1' => Connectors\CalendarEntryCreated::class,
             'CalendarEntryForgotten.v1' => Connectors\CalendarEntryForgotten::class,
             'ExchangePushed.v1' => Connectors\ExchangePushed::class,

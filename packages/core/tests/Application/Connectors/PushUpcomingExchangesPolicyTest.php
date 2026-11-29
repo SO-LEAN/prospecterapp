@@ -9,6 +9,7 @@ use Prospecter\Core\Connectors\Application\Calendar\PushUpcomingExchanges\PushUp
 use Prospecter\Core\Connectors\Application\Policy\PushUpcomingExchangesPolicy;
 use Prospecter\Core\Connectors\Domain\Event\CalendarRecreated;
 use Prospecter\Core\Connectors\Domain\Event\Connected;
+use Prospecter\Core\Connectors\Domain\Event\Reconnected;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -23,6 +24,13 @@ class PushUpcomingExchangesPolicyTest extends TestCase
         $connected = new Connected(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT));
 
         $this->assertEquals(self::pushing(), new PushUpcomingExchangesPolicy()($connected));
+    }
+
+    public function testAMemberWhoConnectsAgainGetsTheirUpcomingExchangesPushed(): void
+    {
+        $reconnected = new Reconnected(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new \DateTimeImmutable(self::AT));
+
+        $this->assertEquals(self::pushing(), new PushUpcomingExchangesPolicy()($reconnected));
     }
 
     public function testACalendarCreatedAgainGetsTheUpcomingExchangesPushed(): void
