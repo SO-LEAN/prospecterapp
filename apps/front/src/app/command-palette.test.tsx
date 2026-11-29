@@ -706,8 +706,20 @@ describe('the ⌘K palette', () => {
 
       expect(await theOptionsOf('Appelant')).toEqual([
         'Safran SA · 75015 Paris',
-        'Nicolas Bonnet · Directeur des achats · Safran SA',
+        'Nicolas Bonnet · Safran SA · Directeur des achats',
       ])
+    })
+
+    it('names the caller’s organization right after their name, before the gestures can cut it off', async () => {
+      theApiAnswers({
+        ...iMayRecognizeANumber,
+        '/api/phone-numbers/0612345678': { organizations: [], contacts: nicolasCalls.contacts },
+      })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      expect(await theOptionsOf('Appelant')).toEqual(['Nicolas Bonnet · Safran SA · Directeur des achats'])
     })
 
     it('notes a to-do for the caller I reach with the arrows on Alt A', async () => {
@@ -755,7 +767,7 @@ describe('the ⌘K palette', () => {
 
       await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
 
-      expect(await theOptionsOf('Appelant')).toEqual(['Contact sans nom · Directeur des achats · Safran SA'])
+      expect(await theOptionsOf('Appelant')).toEqual(['Contact sans nom · Safran SA · Directeur des achats'])
     })
 
     it('keeps the caller apart from the same contact found by their name', async () => {
@@ -839,7 +851,7 @@ describe('the ⌘K palette', () => {
 
         expect(await theOptionsOf('Appelant')).toEqual([
           'Safran SA · 75015 Paris',
-          'Nicolas Bonnet · Directeur des achats · Safran SA',
+          'Nicolas Bonnet · Safran SA · Directeur des achats',
         ])
         expect(reads).toContain(path)
       },
