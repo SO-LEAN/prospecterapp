@@ -162,7 +162,7 @@ const theMeetingInDetail: ExchangeDetail = {
   _links: { self: link(`/api/exchanges/${PLANNED}`) },
 }
 
-/** Its past exchanges offer to note one with the organization or its contacts. */
+/** Its past exchanges offer to log one with the organization or its contacts. */
 const offersNoting = (path: string) => ({ noteExchange: link(path, 'POST') })
 
 /**
@@ -285,7 +285,7 @@ describe('a to-do ticked off in an organization’s activity feed', () => {
     theApi.mockReset()
   })
 
-  it('proposes to note the exchange it led to while the past exchanges offer to note one', async () => {
+  it('offers to log the exchange it led to while the past exchanges offer to log one', async () => {
     theApiAnswers(offersNoting)
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
@@ -296,7 +296,7 @@ describe('a to-do ticked off in an organization’s activity feed', () => {
     expect(await screen.findByText('Noter l’échange ?')).toBeInTheDocument()
   })
 
-  it('proposes nothing to note while the past exchanges do not offer it', async () => {
+  it('offers nothing to log while the past exchanges do not offer it', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 

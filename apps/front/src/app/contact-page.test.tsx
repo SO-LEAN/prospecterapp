@@ -101,7 +101,7 @@ const theCV: ToDo = {
   },
 }
 
-/** The contact's timeline, which offers to note an exchange with them, or not. */
+/** The contact's timeline, which offers to log an exchange with them, or not. */
 const aTimeline = (offerNoting: boolean) => ({
   items: [],
   toRedact: 0,
@@ -162,7 +162,7 @@ describe('a to-do ticked off on the card of a contact', () => {
     theApi.mockReset()
   })
 
-  it('proposes to note the exchange it led to while the timeline offers to note one', async () => {
+  it('offers to log the exchange it led to while the timeline offers to log one', async () => {
     theApiServesTheToDo(aTimeline(true))
     await renderTheSpaAt(`/contacts/${ADA}`)
 
@@ -171,7 +171,7 @@ describe('a to-do ticked off on the card of a contact', () => {
     expect(await screen.findByText('Noter l’échange ?')).toBeInTheDocument()
   })
 
-  it('proposes nothing to note while the timeline does not offer it', async () => {
+  it('offers nothing to log while the timeline does not offer it', async () => {
     theApiServesTheToDo(aTimeline(false))
     await renderTheSpaAt(`/contacts/${ADA}`)
 
@@ -182,7 +182,7 @@ describe('a to-do ticked off on the card of a contact', () => {
     expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
   })
 
-  it('proposes nothing to note while the contact does not link their exchanges', async () => {
+  it('offers nothing to log while the contact does not link their exchanges', async () => {
     theApiServesTheToDo(aTimeline(true), false)
     await renderTheSpaAt(`/contacts/${ADA}`)
 

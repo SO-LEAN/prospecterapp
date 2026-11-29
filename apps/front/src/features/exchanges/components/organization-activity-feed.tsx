@@ -52,7 +52,7 @@ type ProposedProps = {
   onClose: () => void
 }
 
-/** The organization's past exchanges offer to note an exchange with it or one of its contacts. */
+/** The organization's past exchanges offer to log an exchange with it or with one of its contacts. */
 export function useMayNoteWithTheOrganization(organizationId: string): boolean {
   const timeline = useInfiniteQuery(organizationTimelineQuery(organizationId))
 
