@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Building2, CalendarPlus, Megaphone, MessageSquarePlus, Plus, UserPlus } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
 import { contactSlicesQuery } from '@/features/contacts/queries'
@@ -15,12 +15,35 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
 
-/**
- * « Nouveau », at the top of every page: it opens the creation forms that exist. To note or plan an exchange from
- * here, the member first chooses its contact or organization with the search. It opens once the member's rights are
- * read, so that no entry comes in after it opened.
- */
+/** « Nouveau », at the top of every page. */
 export function NewMenu() {
+  const { t } = useTranslation()
+
+  return (
+    <CreationMenu
+      align="end"
+      trigger={(waiting) => (
+        <Button size="sm" variant="gold" aria-label={t('nav.new')} disabled={waiting}>
+          <Plus aria-hidden />
+          <span className="hidden sm:inline">{t('nav.new')}</span>
+        </Button>
+      )}
+    />
+  )
+}
+
+type Props = {
+  /** The button that opens the menu, disabled while the member's rights are read. */
+  trigger: (waiting: boolean) => ReactElement
+  align: 'center' | 'end'
+}
+
+/**
+ * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange from here,
+ * the member first chooses its contact or organization with the search. It opens once the member's rights are read,
+ * so that no entry comes in after it opened.
+ */
+export function CreationMenu({ trigger, align }: Props) {
   const { t } = useTranslation()
   const account = useQuery(accountQuery())
   const contacts = useInfiniteQuery(contactSlicesQuery(''))
@@ -31,13 +54,8 @@ export function NewMenu() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="gold" aria-label={t('nav.new')} disabled={contacts.isPending}>
-            <Plus aria-hidden />
-            <span className="hidden sm:inline">{t('nav.new')}</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuTrigger asChild>{trigger(contacts.isPending)}</DropdownMenuTrigger>
+        <DropdownMenuContent align={align} className="w-56">
           <DropdownMenuItem onSelect={() => setGesture('note')}>
             <MessageSquarePlus aria-hidden />
             {t('exchanges.note')}
