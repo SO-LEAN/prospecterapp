@@ -60,7 +60,7 @@ export const fr = {
     seeTheDay: 'Voir la journée',
     toHandle: 'À traiter',
     now: 'Maintenant',
-    empty: 'Rien sur cette période.',
+    empty: { title: 'Aucun échange', description: 'Rien sur cette période.' },
     late: 'En retard',
     allDay: 'Journée',
     allDayOf: 'Toute la journée du {{day}}',
