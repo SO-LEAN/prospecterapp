@@ -57,6 +57,21 @@ class ReactionsAreSubscribedTest extends TestCase
         }
     }
 
+    /**
+     * Each class its policy's signature takes is read from a detail-type the subscription listens to.
+     */
+    public function testASubscriptionListensToEveryEventItsPolicyTakes(): void
+    {
+        foreach ($this->subscriptions() as $name => $subscription) {
+            $read = array_merge(...array_map(static fn (string $detailType): array => self::classesOf($subscription['sources'], $detailType), $subscription['events']));
+
+            foreach (self::eventsTakenBy($subscription['policy']) as $event) {
+                $listened = array_any($read, static fn (string $class): bool => is_a($class, $event, true));
+                $this->assertTrue($listened, sprintf('%s: %s is taken by %s but listened to by no detail-type', $name, $event, $subscription['policy']));
+            }
+        }
+    }
+
     public function testASubscriptionIsNamedAfterTheContextOfItsReaction(): void
     {
         foreach ($this->subscriptions() as $name => $subscription) {
