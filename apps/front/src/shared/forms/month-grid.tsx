@@ -32,9 +32,18 @@ const ARROWS: Record<string, (day: Date, calendar: HolidayCalendar) => Date> = {
   ArrowLeft: (day, calendar) => workingDayAfter(day, calendar, -1),
 }
 
+/** With Shift, the arrows reach the next day or the previous one, whatever it is: no day is out of the keyboard's reach. */
+const ARROWS_WITH_SHIFT: Record<string, (day: Date) => Date> = {
+  ArrowRight: (day) => daysAfter(day, 1),
+  ArrowLeft: (day) => daysAfter(day, -1),
+}
+
+const daysAfter = (day: Date, days: number) =>
+  new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
+
 /**
  * A month's days by week, from Monday, each one marked with what it is worth for selling. The chosen day holds the
- * focus, and the arrows move it.
+ * focus, and the arrows move it: alone over the working days, with Shift over every day.
  */
 export function MonthGrid({ month, chosen, calendar, onChoose, onMove, onBrowse }: Props) {
   const { t } = useTranslation()
@@ -52,7 +61,7 @@ export function MonthGrid({ month, chosen, calendar, onChoose, onMove, onBrowse 
   }, [chosenTime])
 
   const move = (event: KeyboardEvent<HTMLTableElement>) => {
-    const reach = ARROWS[event.key]
+    const reach = event.shiftKey ? ARROWS_WITH_SHIFT[event.key] : ARROWS[event.key]
     if (!reach || !chosen) return
     event.preventDefault()
     onMove(reach(chosen, calendar))
