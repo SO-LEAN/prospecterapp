@@ -213,7 +213,7 @@ describe('OrganizationActivityFeed', () => {
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
   })
 
-  it('leaves out what is to come and what is to do while it shows only the exchanges to make conform', async () => {
+  it('leaves out what is to come and what is to do while it shows only the exchanges to redact', async () => {
     const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
     const toMakeConform = anExchange({ toRedact: true })
     const slice = {
@@ -320,7 +320,7 @@ describe('OrganizationActivityFeed', () => {
     expect(screen.getByRole('listitem')).toHaveTextContent('(ne fait plus partie de l’organisation)')
   })
 
-  it('counts the exchanges to make conform, and shows only them once the count is pressed', async () => {
+  it('counts the exchanges to redact, and shows only them once the count is pressed', async () => {
     const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
     const toMakeConform = anExchange({
       text: 'Robert, 06 12 34 56 78',
@@ -374,13 +374,13 @@ describe('OrganizationActivityFeed', () => {
     expect(within(screen.getByRole('dialog', { name: 'Planifier' })).getByText('Canal')).toBeInTheDocument()
   })
 
-  it('counts no exchange to make conform while none is', () => {
+  it('counts no exchange to redact while none is', () => {
     renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } })
 
     expect(screen.queryByRole('button', { name: /à rendre conforme/ })).not.toBeInTheDocument()
   })
 
-  it('shows the whole feed again once nothing is left to make conform', async () => {
+  it('shows the whole feed again once nothing is left to redact', async () => {
     const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
     const slice = {
       items: [{ exchange: anExchange({ toRedact: true }), interlocutor: forgotten }],
