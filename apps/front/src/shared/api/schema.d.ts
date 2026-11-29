@@ -4541,7 +4541,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not a prospector, or no right to manage personal data */
+            /** @description Not a prospector, no right to manage personal data, or a recipient still to attach whom another member holds */
             403: {
                 headers: {
                     [name: string]: unknown;

@@ -1110,7 +1110,7 @@
                         "description": "Missing or invalid access token"
                     },
                     "403": {
-                        "description": "Not a prospector, or no right to manage personal data",
+                        "description": "Not a prospector, no right to manage personal data, or a recipient still to attach whom another member holds",
                         "content": {
                             "application/json": {
                                 "schema": {
