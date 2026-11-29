@@ -87,6 +87,16 @@ function theScrolls() {
   return scrolls
 }
 
+/** The room an exchange leaves at its end for the « +n » of its crowded moment. */
+const ROOM_FOR_THE_MORE = 'pr-8'
+
+/** The width of each day's hours in the week, in pixels. The test's document lays nothing out, so it gives them. */
+function theColumnsOfTheWeekAre(width: number) {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-hours') ? width : 0
+  })
+}
+
 /** What the legend asks the URL to hide. */
 const filtered = vi.fn()
 
@@ -720,6 +730,44 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(friday).toHaveClass(WORKING_DAY_COLUMN)
     expect(friday).not.toHaveClass(NARROW_WEEKEND_COLUMN)
     expect(within(saturday).getByRole('button', { name: /10h00, Visio avec Ada Lovelace/ })).toBeVisible()
+  })
+
+  it('keeps the lanes of a narrow weekend readable, the exchanges beyond them behind a « +n »', async () => {
+    theColumnsOfTheWeekAre(175)
+    await showTheCalendar('week', TODAY, [
+      anExchange(new Date(2026, 10, 15, 13, 58), {}, 'Ada QA'),
+      anExchange(new Date(2026, 10, 15, 14, 0), {}, 'Grace Hopper'),
+    ])
+
+    const sunday = screen.getByRole('list', { name: 'dimanche 15 novembre 2026, week-end' })
+    const ada = within(sunday).getByRole('button', { name: /13h58, Visio avec Ada QA/ }).parentElement
+    expect(ada).toHaveStyle({ '--lanes': '1' })
+    expect(ada).toHaveClass(ROOM_FOR_THE_MORE)
+    expect(within(sunday).queryByRole('button', { name: /Grace Hopper/ })).not.toBeInTheDocument()
+
+    await userEvent.click(
+      within(sunday).getByRole('button', { name: '1 de plus le dimanche 15 novembre 2026, voir la liste' }),
+    )
+
+    expect(
+      within(screen.getByRole('dialog', { name: 'Dimanche 15 novembre 2026' }))
+        .getAllByRole('button', { name: /Visio avec/ })
+        .map((exchange) => exchange.getAttribute('aria-label')),
+    ).toEqual(['13h58, Visio avec Ada QA, À venir', '14h00, Visio avec Grace Hopper, À venir'])
+  })
+
+  it('lists a crowded moment of the day without leading to the day it already shows', async () => {
+    theColumnsOfTheWeekAre(100)
+    await showTheCalendar('day', TODAY, [
+      anExchange(new Date(2026, 10, 13, 13, 58)),
+      anExchange(new Date(2026, 10, 13, 14, 0)),
+    ])
+
+    await userEvent.click(screen.getByRole('button', { name: /1 de plus le vendredi 13 novembre 2026/ }))
+
+    const moment = screen.getByRole('dialog', { name: 'Vendredi 13 novembre 2026' })
+    expect(within(moment).getAllByRole('button', { name: /Visio avec Ada Lovelace/ })).toHaveLength(2)
+    expect(within(moment).queryByRole('button', { name: 'Voir la journée' })).not.toBeInTheDocument()
   })
 
   it('runs the sand band of the school holidays at the foot of each day’s header in the week', async () => {

@@ -9,12 +9,14 @@ import { contextOf, type DayContext } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
-import { hoursFromMidnight, placeInTheDay } from '../time-grid'
+import { fitInTheColumn, hoursFromMidnight, placeInTheDay } from '../time-grid'
 import { hoursOfDue, toDosByDay } from '../to-dos'
 import { useGestures } from '../use-gestures'
+import { useLanesThatFit } from '../use-lanes-that-fit'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
 import { backgroundOf, HolidayName, SchoolHolidaysBand, useDescribeDay } from './day-context'
+import { TheWholeDay } from './the-whole-day'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const MINUTES_IN_AN_HOUR = 60
@@ -145,83 +147,153 @@ export function TimeGridView({
             ))}
           </ol>
           {days.map(({ day, context }) => (
-            <ol
+            <DayHours
               key={dayOf(day)}
-              aria-label={describe(day, context)}
-              {...{ [DAY_ATTRIBUTE]: dayOf(day) }}
-              data-hours=""
-              {...gestures.slotHandlers(day)}
-              {...dropOn(dayOf(day))}
-              className={cn(
-                'relative min-w-0 border-l bg-[repeating-linear-gradient(to_bottom,transparent_0_calc(var(--hour)-1px),var(--color-border)_calc(var(--hour)-1px)_var(--hour))]',
-                columnOf(context),
-                backgroundOf(context),
-                onChooseSlot && 'cursor-cell',
-              )}
-            >
-              {placeInTheDay(exchangesOf.get(dayOf(day)) ?? []).map(
-                ({ item, start, length, lane, lanes }) => (
-                  <li
-                    key={item.exchange.id}
-                    style={placed({ '--start': start, '--length': length, '--lane': lane, '--lanes': lanes })}
-                    className="absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] grid h-[calc(var(--length)*var(--hour))] w-[calc(100%/var(--lanes))] p-px"
-                  >
-                    <CalendarExchangeChip
-                      item={item}
-                      now={now}
-                      late={late.has(item.exchange.id)}
-                      movable
-                      dragged={gestures.draggedId === item.exchange.id}
-                      className="items-start"
-                      onClick={() => gestures.unlessDraggedJustNow(() => onOpen(item))}
-                      onPointerDown={gestures.grab(item, 'move')}
-                    >
-                      {item.exchange._links.move && (
-                        <span
-                          aria-hidden
-                          data-stretch=""
-                          onPointerDown={gestures.grab(item, 'stretch')}
-                          className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize"
-                        />
-                      )}
-                    </CalendarExchangeChip>
-                  </li>
-                ),
-              )}
-              {(toDosOf.get(dayOf(day)) ?? []).flatMap((toDo) =>
-                toDo.dueAt
-                  ? [
-                      <li
-                        key={toDo.id}
-                        style={placed({ '--start': hoursOfDue(toDo.dueAt) })}
-                        className="absolute inset-x-0 top-[calc(var(--start)*var(--hour))] z-10 p-px"
-                      >
-                        <CalendarToDoChip toDo={toDo} late={late.has(toDo.id)} className="shadow-sm" />
-                      </li>,
-                    ]
-                  : [],
-              )}
-              {gestures.choosing && gestures.choosingDay && isSameDay(gestures.choosingDay, day) && (
-                <li
-                  aria-hidden
-                  style={placed({
-                    '--start': hoursFromMidnight(gestures.choosing.startsAt),
-                    '--length': gestures.choosing.durationInMinutes / MINUTES_IN_AN_HOUR,
-                  })}
-                  className="pointer-events-none absolute inset-x-0 top-[calc(var(--start)*var(--hour))] h-[calc(var(--length)*var(--hour))] rounded-md border-2 border-primary border-dashed bg-primary/10"
-                />
-              )}
-              {isSameDay(day, now) && (
-                <li
-                  aria-label={t('calendar.now')}
-                  style={placed({ '--now': hoursFromMidnight(now) })}
-                  className="pointer-events-none absolute inset-x-0 top-[calc(var(--now)*var(--hour))] z-10 h-0.5 bg-destructive before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full before:bg-destructive"
-                />
-              )}
-            </ol>
+              day={day}
+              context={context}
+              items={exchangesOf.get(dayOf(day)) ?? []}
+              toDos={toDosOf.get(dayOf(day)) ?? []}
+              late={late}
+              dropOn={dropOn}
+              now={now}
+              gestures={gestures}
+              planning={onChooseSlot !== undefined}
+              onOpenDay={onOpenDay}
+              onOpen={onOpen}
+            />
           ))}
         </div>
       </div>
     </div>
+  )
+}
+
+type DayHoursProps = Pick<Props, 'late' | 'dropOn' | 'now' | 'onOpenDay' | 'onOpen'> & {
+  day: Date
+  context: DayContext
+  items: CalendarExchange[]
+  toDos: CalendarToDo[]
+  gestures: ReturnType<typeof useGestures>
+  /** The member may plan: a free slot can be chosen. */
+  planning: boolean
+}
+
+/**
+ * A day's hours: its exchanges at their moment, its to-dos at their hour. Overlapping exchanges share the column in
+ * lanes that stay readable. A moment that needs more lanes than the column holds shows those that fit, then a « +n »
+ * that lists the whole moment.
+ */
+function DayHours({
+  day,
+  context,
+  items,
+  toDos,
+  late,
+  dropOn,
+  now,
+  gestures,
+  planning,
+  onOpenDay,
+  onOpen,
+}: DayHoursProps) {
+  const { t } = useTranslation()
+  const describe = useDescribeDay()
+  const { measure, lanes: lanesThatFit } = useLanesThatFit()
+  const { shown, crowded } = fitInTheColumn(placeInTheDay(items), lanesThatFit)
+
+  return (
+    <ol
+      ref={measure}
+      aria-label={describe(day, context)}
+      {...{ [DAY_ATTRIBUTE]: dayOf(day) }}
+      data-hours=""
+      {...gestures.slotHandlers(day)}
+      {...dropOn(dayOf(day))}
+      className={cn(
+        'relative min-w-0 border-l bg-[repeating-linear-gradient(to_bottom,transparent_0_calc(var(--hour)-1px),var(--color-border)_calc(var(--hour)-1px)_var(--hour))]',
+        columnOf(context),
+        backgroundOf(context),
+        planning && 'cursor-cell',
+      )}
+    >
+      {shown.map(({ item, start, length, lane, lanes, besideMore }) => (
+        <li
+          key={item.exchange.id}
+          style={placed({ '--start': start, '--length': length, '--lane': lane, '--lanes': lanes })}
+          className={cn(
+            'absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] grid h-[calc(var(--length)*var(--hour))] w-[calc(100%/var(--lanes))] p-px',
+            besideMore && 'pr-8',
+          )}
+        >
+          <CalendarExchangeChip
+            item={item}
+            now={now}
+            late={late.has(item.exchange.id)}
+            movable
+            dragged={gestures.draggedId === item.exchange.id}
+            className="items-start"
+            onClick={() => gestures.unlessDraggedJustNow(() => onOpen(item))}
+            onPointerDown={gestures.grab(item, 'move')}
+          >
+            {item.exchange._links.move && (
+              <span
+                aria-hidden
+                data-stretch=""
+                onPointerDown={gestures.grab(item, 'stretch')}
+                className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize"
+              />
+            )}
+          </CalendarExchangeChip>
+        </li>
+      ))}
+      {crowded.map(({ start, lane, lanes, more, moment }) => (
+        <li
+          key={`more-${start}`}
+          style={placed({ '--start': start, '--lane': lane, '--lanes': lanes })}
+          className="absolute top-[calc(var(--start)*var(--hour))] left-[calc(var(--lane)*100%/var(--lanes))] z-10 flex w-[calc(100%/var(--lanes))] justify-end p-px"
+        >
+          <TheWholeDay
+            day={day}
+            more={more}
+            toDos={[]}
+            items={moment}
+            late={late}
+            now={now}
+            onOpen={onOpen}
+            onOpenDay={onOpenDay}
+          />
+        </li>
+      ))}
+      {toDos.flatMap((toDo) =>
+        toDo.dueAt
+          ? [
+              <li
+                key={toDo.id}
+                style={placed({ '--start': hoursOfDue(toDo.dueAt) })}
+                className="absolute inset-x-0 top-[calc(var(--start)*var(--hour))] z-10 p-px"
+              >
+                <CalendarToDoChip toDo={toDo} late={late.has(toDo.id)} className="shadow-sm" />
+              </li>,
+            ]
+          : [],
+      )}
+      {gestures.choosing && gestures.choosingDay && isSameDay(gestures.choosingDay, day) && (
+        <li
+          aria-hidden
+          style={placed({
+            '--start': hoursFromMidnight(gestures.choosing.startsAt),
+            '--length': gestures.choosing.durationInMinutes / MINUTES_IN_AN_HOUR,
+          })}
+          className="pointer-events-none absolute inset-x-0 top-[calc(var(--start)*var(--hour))] h-[calc(var(--length)*var(--hour))] rounded-md border-2 border-primary border-dashed bg-primary/10"
+        />
+      )}
+      {isSameDay(day, now) && (
+        <li
+          aria-label={t('calendar.now')}
+          style={placed({ '--now': hoursFromMidnight(now) })}
+          className="pointer-events-none absolute inset-x-0 top-[calc(var(--now)*var(--hour))] z-10 h-0.5 bg-destructive before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full before:bg-destructive"
+        />
+      )}
+    </ol>
   )
 }
