@@ -189,6 +189,13 @@ export function formatWeekday(day: Date): string {
   return clockOf(day).weekday
 }
 
+const weekdayNameFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' })
+
+/** "dimanche": the weekday a sentence names */
+export function formatWeekdayName(day: Date): string {
+  return weekdayNameFormat.format(day)
+}
+
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 const DAY_MS = 86_400_000
