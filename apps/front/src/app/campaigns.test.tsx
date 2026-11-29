@@ -429,13 +429,24 @@ describe('the campaigns of the team', () => {
     )
   })
 
-  it('names the variables of the message, the title first', async () => {
-    theApiAnswers()
+  it('offers the variables the api names, each a pill with its French label beside how to write it', async () => {
+    theApiAnswers({ campaigns: { ...list, messageVariables: ['firstName', 'jobTitle'] } })
     await renderTheSpaAt('/campaigns/new')
 
+    const offered = await screen.findByRole('list', { name: 'Variables du message' })
     expect(
-      await screen.findByText(/\{title\}, \{firstName\}, \{lastName\}, \{organization\}, \{jobTitle\}/),
-    ).toBeInTheDocument()
+      within(offered)
+        .getAllByRole('listitem')
+        .map((variable) => variable.textContent),
+    ).toEqual(['Prénom {firstName}', 'Fonction {jobTitle}'])
+  })
+
+  it('offers the variables the api names on a draft’s page too', async () => {
+    theApiAnswers({ campaigns: { ...list, messageVariables: ['title'] } })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const offered = await screen.findByRole('list', { name: 'Variables du message' })
+    expect(within(offered).getByRole('listitem')).toHaveTextContent('Civilité {title}')
   })
 
   it('shows the contacts targeted as the tags and the channel of a new campaign are chosen, before preparing it', async () => {

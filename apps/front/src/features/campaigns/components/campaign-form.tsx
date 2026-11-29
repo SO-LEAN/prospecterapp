@@ -18,9 +18,12 @@ import {
   MESSAGE_MODES,
   toCampaignInput,
 } from '../schema'
+import { OfferedVariables } from './message-variables'
 
 type Props = {
   values: CampaignValues
+  /** The names of the variables the message can hold, as the campaign list gives them. */
+  messageVariables: string[]
   submitLabel: string
   onSubmit: (input: CampaignInput) => Promise<unknown>
   onCancel?: () => void
@@ -47,6 +50,7 @@ type Props = {
  */
 export function CampaignForm({
   values,
+  messageVariables,
   submitLabel,
   onSubmit,
   onCancel,
@@ -132,6 +136,7 @@ export function CampaignForm({
       >
         <Textarea rows={8} {...form.register('message')} />
       </FormField>
+      <OfferedVariables variables={messageVariables} />
       <Controller
         control={form.control}
         name="messageMode"

@@ -215,6 +215,7 @@ function theApiAnswers(
       '/api/me/day': { today: [], next: [], _links: { self: { href: '/api/me/day', method: 'GET' } } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/tags': suggested,
+      '/api/campaigns': { items: [campaign], messageVariables: ['firstName'], _links: {} },
       [`/api/campaigns/${CAMPAIGN}`]: campaign,
       [`/api/campaigns/${CAMPAIGN}/recipients`]: kept,
       '/api/tagged-contacts': taggedContacts,
