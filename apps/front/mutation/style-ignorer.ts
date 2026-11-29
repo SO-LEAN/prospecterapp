@@ -7,7 +7,7 @@
 import { declareValuePlugin, PluginKind } from '@stryker-mutator/api/plugin'
 import type { babel } from '@stryker-mutator/instrumenter'
 
-export const STYLE = 'A class name: Vitest computes no style, the journeys and the QA judge it'
+export const STYLE = 'A class name: Vitest computes no style, so the journeys and the QA judge it'
 
 /** The front's functions that build class names: `cn` (`src/shared/lib/utils.ts`) and class-variance-authority's `cva`. */
 const CLASS_BUILDERS = ['cn', 'cva']
