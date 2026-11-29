@@ -49,6 +49,9 @@ const self = (href: string) => ({ self: { href, method: 'GET' } })
 /** Long enough for a member to press a key before the answer comes. */
 const A_NETWORK_DELAY_MS = 200
 
+/** Long enough for a page's code and data to load on a busy runner, as under the mutation. */
+const THE_PAGE_LOADED = { timeout: 3_000 }
+
 const TO_DO = '0190a1c0-0000-7000-8000-0000000070d0'
 
 /** A to-do due today, which « À traiter » shows. */
@@ -325,7 +328,7 @@ describe('the help on « ? »', () => {
   ])('lists the keys of %s', async (_, path, answers, lines) => {
     theApiAnswers(answers)
     await theShellAt(path)
-    await screen.findByRole('heading', { level: 1 })
+    await screen.findByRole('heading', { level: 1 }, THE_PAGE_LOADED)
 
     await userEvent.keyboard('?')
 
