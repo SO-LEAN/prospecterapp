@@ -421,6 +421,7 @@ describe('handling a planned exchange', () => {
     )
 
     expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
+    await theAnswersRead()
     expect(screen.queryByText(/Planifier la suite/)).not.toBeInTheDocument()
   })
 
@@ -428,6 +429,7 @@ describe('handling a planned exchange', () => {
     await renderTheReport(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }), false)
 
     expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
+    await theAnswersRead()
     expect(screen.queryByText(/Planifier la suite/)).not.toBeInTheDocument()
   })
 
@@ -600,6 +602,9 @@ describe('handling a planned exchange', () => {
     ])
   })
 })
+
+/** Leaves the page the time to act on the answers it was given. */
+const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 /** The planning that the API received, among the readings of the exchanges it overlaps. */
 async function planningSent() {

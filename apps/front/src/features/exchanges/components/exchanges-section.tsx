@@ -33,7 +33,7 @@ type Props = {
 const organizationKeptFor = (exchange: Exchange, organizations: OrganizationOfContact[]) =>
   organizations.find((organization) => exchange.organizationIds.includes(organization.id))?.name
 
-/** The contact's timeline offers to note an exchange with them. It is read only while the contact links it. */
+/** The contact's timeline offers to log an exchange with them. It is read only while the contact links it. */
 export function useMayNoteWithTheContact(contactId: string, linked: boolean): boolean {
   const timeline = useInfiniteQuery({ ...timelineQuery(contactId), enabled: linked })
 
