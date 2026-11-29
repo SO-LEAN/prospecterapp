@@ -213,6 +213,8 @@ describe('ContactsSection', () => {
       ['false', 'ghost'],
       ['true', 'secondary'],
     ])
+    await user.click(aNewOne)
+    expect(screen.getByLabelText('Prénom')).toBeInTheDocument()
   })
 
   it('offers no change of the contacts without a link to collect or to attach one', async () => {
