@@ -211,8 +211,16 @@ function useCaller(q: string): Result[] | undefined {
         details: [placeOf({ ...organization.address })],
       }),
     ),
-    ...caller.data.contacts.map((contact) => contactFound(contact, t('palette.unnamedContact'))),
+    ...caller.data.contacts.map((contact) => callerFound(contact, t('palette.unnamedContact'))),
   ]
+}
+
+/**
+ * A contact who has the number. Their organization comes right after their name: it tells who calls, and the active
+ * result's gestures would cut it off after a long job.
+ */
+function callerFound(contact: ContactInList, unnamed: string): Result {
+  return { ...contactFound(contact, unnamed), details: [contact.organizations[0]?.name, contact.jobTitle] }
 }
 
 /** The fewest digits a text holds for the palette to look for who has it as a phone number. */
