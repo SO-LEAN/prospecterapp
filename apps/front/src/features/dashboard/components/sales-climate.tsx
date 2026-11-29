@@ -121,7 +121,7 @@ function WeekTile({ week, calendar, current }: WeekTileProps) {
         {workingDays}
       </span>
       <span aria-hidden className="flex items-center gap-1.5 font-medium text-xs">
-        <span className={cn('size-2 rounded-full', VERDICT_DOTS[week.verdict])} />
+        <span className={cn('size-2 shrink-0 rounded-full', VERDICT_DOTS[week.verdict])} />
         {verdict}
       </span>
     </li>
