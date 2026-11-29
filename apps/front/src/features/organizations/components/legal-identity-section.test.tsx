@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useSuspenseQuery } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -102,6 +102,19 @@ describe('the legal identity of an organization', () => {
     await user.click(screen.getByRole('button', { name: 'Ajouter le SIRET' }))
 
     expect(screen.getByLabelText(/^SIRET/)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['Ajouter la raison sociale', /^Raison sociale/],
+    ['Ajouter la forme juridique', /^Forme juridique/],
+    ['Ajouter le type', /^Type/],
+    ['Ajouter le SIRET', /^SIRET/],
+  ])('opens the identity from « %s » with the cursor in its field', async (invitation, field) => {
+    const user = renderTheSection(anOrganization({ legalIdentity: { corporateName: null, siret: null } }))
+
+    await user.click(screen.getByRole('button', { name: invitation }))
+
+    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus())
   })
 
   it('shows its SIRET, leading to its establishment in the public directory', () => {
