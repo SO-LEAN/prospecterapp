@@ -2808,6 +2808,7 @@ export interface components {
         };
         OrganizationPageLinksResource: {
             self: components["schemas"]["LinkResource"];
+            startProspecting: components["schemas"]["LinkResource"];
             next?: components["schemas"]["LinkResource"];
         };
         OrganizationListResource: {
