@@ -40,7 +40,7 @@ const MEMORY_A_WORKER_HOLDS_BEFORE_ITS_RESTART = '50%'
  * lint rules, then the event storming's generator, a project of its own that make check-event-storming runs alone. Their
  * tests once held hundreds of megabytes, which a VM worker beside the SPA's tests kept until it outgrew the container.
  * So each of their files runs in a process of its own, which gives its memory back when it ends (ADR 0210, 0227). None
- * covers a line of the SPA, so the SPA's mutation runs none of them.
+ * covers a line of the SPA, so the SPA's mutation runs none of them (ADR 0233).
  */
 const TOOLS_TESTED_APART = [
   'infra/**/*.test.ts',

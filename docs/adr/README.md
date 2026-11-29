@@ -234,3 +234,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0230](0230-the-event-storming-folds-the-ports-that-only-identify-the-actor-into-the-actor.md) | The event storming folds the ports that only identify the actor into the actor | architecture | Accepted | 2026-11-28 |
 | [0231](0231-a-domain-event-names-a-member-only-when-a-member-did-it.md) | A domain event names a member only when a member did it | architecture | Accepted | 2026-11-29 |
 | [0232](0232-the-spa-changes-a-members-password-on-the-user-pool.md) | The SPA changes a member's password on the user pool, which checks the current one; the API offers no password change | architecture | Accepted | 2026-11-29 |
+| [0233](0233-the-spas-mutation-runs-the-spa-project-and-the-lint-tests-are-tools.md) | The SPA's mutation runs the `spa` project, and the lint rules' tests are tools | architecture | Accepted | 2026-11-29 |
