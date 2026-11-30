@@ -530,6 +530,7 @@ export const fr = {
       remove: 'Retirer {{name}} des contacts',
       search: 'Rechercher un de mes contacts…',
       add: 'Ajouter un contact',
+      addDescription: 'Un nouveau contact, ou l’un de vos contacts qui travaille déjà ailleurs.',
       addNew: 'Nouveau contact',
       addExisting: 'Contact existant',
       identity: 'Identité',
