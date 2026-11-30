@@ -359,6 +359,31 @@ describe('the calendar in the URL', () => {
     expect(shownFirst()).toBe(today)
   })
 
+  it('puts the agenda back where the member left it when they go back to it after asking for today', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(
+      new Date(2026, 10, 10, 11, 0),
+      new Date(2026, 10, 18, 11, 0),
+      new Date(2026, 11, 3, 11, 0),
+    )
+    const shownFirst = theScreenTop()
+    const router = await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+    await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+    await theRouterSettles()
+    theMemberScrollsThePageTo(1200)
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+    await theAgendaDay('Jeudi 3 décembre 2026')
+    await theRouterSettles()
+
+    router.history.back()
+
+    await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(1200)
+  })
+
   it('shows every family when the URL hides something the legend does not name', async () => {
     await renderTheSpaAt(`/calendar?view=month&date=${A_DAY}&hide=${encodeURIComponent('["nothing"]')}`)
     const legend = await screen.findByRole('group', { name: 'Afficher' })
