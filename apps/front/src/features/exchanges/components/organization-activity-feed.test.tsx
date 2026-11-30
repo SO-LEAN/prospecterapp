@@ -195,6 +195,25 @@ describe('OrganizationActivityFeed', () => {
     expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
   })
 
+  it('keeps « Voir plus » from being pressed again while what follows loads', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    renderTheSection({
+      items: [{ exchange: anExchange({}), interlocutor: itself }],
+      toRedact: 0,
+      _links: {
+        self: timelineLink,
+        next: { href: `/api/organizations/${ACME}/exchanges?after=the-cursor`, method: 'GET' },
+      },
+    })
+    const seeMore = within(screen.getByRole('region', { name: 'Passés' })).getByRole('button', {
+      name: 'Voir plus',
+    })
+
+    await userEvent.click(seeMore)
+
+    expect(seeMore).toBeDisabled()
+  })
+
   it('loads the next exchanges to come only when « Voir plus » is pressed in « À venir »', async () => {
     const later = anExchange({
       id: '0190a1c0-0000-7000-8000-000000000031',
