@@ -97,6 +97,7 @@ Each of the following commands runs one use case. A member completes their profi
 - the reservations of the organizations' links and website domains (ADR 0160);
 - the links of the organizations' resemblance keys (ADR 0162; run once on each instance for the organizations stored before it);
 - the links of the contacts' resemblance keys (ADR 0170; run once on each instance for the contacts stored before it);
+- the links of the organizations to locate, those without a geo point (ADR 0241; run once on each instance for the organizations stored before it);
 - the registry of the exchanges' fingerprints (ADR 0166; run once on each instance where e-mails were imported before it).
 
 ## Other commands

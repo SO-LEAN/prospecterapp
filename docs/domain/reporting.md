@@ -13,6 +13,7 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
 - **Figures**: what an account counts:
   - the organizations it prospects (`activeOrganizations`);
   - those placed on the map (`locatedOrganizations`);
+  - those not located, the organizations it prospects that are not placed on the map (`unlocatedOrganizations`, which `ConsultFigures` works out, ADR 0241);
   - its contacts (`contacts`, the persons it keeps for its prospecting);
   - the exchanges it keeps that were **held**, done or missed (`exchanges`);
   - those held in the current month (`exchangesThisMonth`).
