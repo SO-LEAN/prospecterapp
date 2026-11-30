@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Contacts\Mcp;
 
-use App\Contacts\Input\TaggedContactsQuery;
 use App\Contacts\TaggedContactsComposition;
 use App\Security\ToolAccess;
 use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
+use App\Tags\Input\ChosenTagsQuery;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 
@@ -37,7 +37,7 @@ final readonly class SearchContactsByTagsTool
     public function __invoke(string $tags, ?string $after = null): array
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
-        $query = $this->inputs->valid(new TaggedContactsQuery($tags, $after));
+        $query = $this->inputs->valid(new ChosenTagsQuery($tags, $after));
 
         return $this->results->of($this->contacts->search($this->access->member()->memberId(), $query->chosen(), $query->tags, $query->after));
     }

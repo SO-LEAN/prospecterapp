@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Contacts\Input;
+namespace App\Tags\Input;
 
 use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
-final readonly class TaggedContactsQuery
+final readonly class ChosenTagsQuery
 {
     private const string SEPARATOR = ',';
 
