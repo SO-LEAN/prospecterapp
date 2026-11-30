@@ -59,6 +59,18 @@ class DynamoFoundOrganizationRetrieverTest extends ApiTestCase
         $this->assertNull($page->next);
     }
 
+    public function testAnOrganizationThatLosesItsGeoPointIsToLocateAgain(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $this->locate($acme, $prospector);
+
+        $acme->relocateTo(new Address(city: 'Nulle-part'), null, by: $prospector->id, at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(OrganizationRepository::class)->save($acme);
+
+        $this->assertSame([$acme->id()->value], array_column(self::service(OrganizationsToLocateRetriever::class)->sliceOf($prospector->accountId, null, 10)->organizations, 'id'));
+    }
+
     public function testTheOrganizationsToLocateComeBySlicesAfterTheirCursor(): void
     {
         $prospector = $this->aProspector();
