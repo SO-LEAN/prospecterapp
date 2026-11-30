@@ -172,6 +172,25 @@ describe('StartProspectingForm', () => {
     expect(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' })).toBeDisabled()
   })
 
+  it('searches the directory for the name typed, without its surrounding spaces', async () => {
+    const { user } = renderForm()
+    theApi.mockResolvedValue(Response.json({ establishments: [] }))
+
+    await user.type(screen.getByLabelText('Raison sociale'), '  Safran  ')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+    await screen.findByText('L’annuaire ne connaît aucun établissement de ce nom.')
+
+    expect(asked()).toEqual(['/api/establishments?name=Safran'])
+  })
+
+  it('searches the directory for no name made of spaces only', async () => {
+    const { user } = renderForm()
+
+    await user.type(screen.getByLabelText('Raison sociale'), '   ')
+
+    expect(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' })).toBeDisabled()
+  })
+
   it('leaves the organization to type when the directory does not answer', async () => {
     const { user } = renderForm()
     theApi.mockResolvedValue(
