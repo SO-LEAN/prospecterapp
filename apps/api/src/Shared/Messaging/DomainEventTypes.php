@@ -70,7 +70,7 @@ final readonly class DomainEventTypes extends EventTypes
             'CalendarEntryForgotten.v1' => Connectors\CalendarEntryForgotten::class,
             'ExchangePushed.v1' => Connectors\ExchangePushed::class,
             'PushPostponed.v1' => Connectors\PushPostponed::class,
-            'PushRefused.v1' => Connectors\PushRefused::class,
+            'PushRefused.v2' => Connectors\PushRefused::class,
             'CalendarRecreated.v1' => Connectors\CalendarRecreated::class,
             'ConnectionLost.v1' => Connectors\ConnectionLost::class,
             'Disconnected.v1' => Connectors\Disconnected::class,
@@ -162,6 +162,9 @@ final readonly class DomainEventTypes extends EventTypes
     protected const array FORMER_TYPES = [
         'prospecter.campaigns.internal' => [
             'CampaignRecipientsChanged.v1' => Campaigns\CampaignRecipientsChanged::class,
+        ],
+        'prospecter.connectors.internal' => [
+            'PushRefused.v1' => Connectors\PushRefused::class,
         ],
         'prospecter.prospecting.internal' => [
             'ExchangeErased.v1' => Prospecting\ExchangeErased::class,
