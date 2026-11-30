@@ -1,10 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contactQuery, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { renderInARouter } from '@/test/render-in-a-router'
-import { type Organization, organizationContactsQuery, organizationQuery } from '../queries'
+import {
+  type Organization,
+  type OrganizationContact,
+  organizationContactsQuery,
+  organizationQuery,
+} from '../queries'
 import { ContactsSection } from './contacts-section'
 
 const theApi = vi.hoisted(() => {
@@ -40,14 +45,14 @@ const qaContacts: Organization = {
 const ada = {
   id: ADA,
   name: { firstName: 'Ada', lastName: 'Lovelace' },
-  title: 'x',
+  title: 'x' as const,
   jobTitle: null,
-  contactDetails: { email: null, phoneNumber: null, language: null },
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   masked: false,
   _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
 }
 
-const adaAttached = {
+const adaAttached: OrganizationContact = {
   ...ada,
   _links: {
     contact: { href: `/api/contacts/${ADA}`, method: 'GET' },
@@ -100,10 +105,10 @@ async function collectAda(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Enregistrer le contact' }))
 }
 
-async function renderTheContactsOf(organization: Organization) {
+async function renderTheContactsOf(organization: Organization, contacts: OrganizationContact[] = []) {
   const queryClient = new QueryClient()
   queryClient.setQueryData(organizationQuery(organization.id).queryKey, organization)
-  queryClient.setQueryData(organizationContactsQuery(organization.id).queryKey, { items: [] })
+  queryClient.setQueryData(organizationContactsQuery(organization.id).queryKey, { items: contacts })
   queryClient.setQueryData(contactQuery(ADA).queryKey, ada)
   queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, { items: [] })
   await renderInARouter(
@@ -114,12 +119,61 @@ async function renderTheContactsOf(organization: Organization) {
   return { queryClient, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
 }
 
+/** The organization's contacts stay unread: the API never answers. */
+async function renderTheContactsStillUnreadOf(organization: Organization) {
+  theApi.mockImplementation(() => new Promise<Response>(() => {}))
+  const queryClient = new QueryClient()
+  await renderInARouter(
+    <QueryClientProvider client={queryClient}>
+      <ContactsSection organization={organization} />
+    </QueryClientProvider>,
+  )
+}
+
 afterEach(() => {
   vi.useRealTimers()
   theApi.mockReset()
 })
 
 describe('ContactsSection', () => {
+  it('holds one placeholder per contact the organization lists until its contacts are read', async () => {
+    await renderTheContactsStillUnreadOf({ ...qaContacts, contactIds: [ADA, QA_CONTACTS] })
+
+    const contacts = screen.getByRole('list', { name: 'Contacts' })
+    expect(contacts).toHaveAttribute('aria-busy', 'true')
+    expect(within(contacts).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(contacts).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('holds only the line saying there is no contact for an organization that lists none', async () => {
+    await renderTheContactsStillUnreadOf({ ...qaContacts, contactIds: [] })
+
+    const contacts = screen.getByRole('list', { name: 'Contacts' })
+    expect(contacts).toHaveAttribute('aria-busy', 'true')
+    const [placeholder, ...others] = within(contacts).getAllByRole('listitem')
+    expect(others).toEqual([])
+    expect(placeholder?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1)
+  })
+
+  it('says there is no contact in place of its placeholder once the contacts are read', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [] })
+
+    expect(screen.getByText('Aucun contact rattaché.')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Contacts' })).not.toBeInTheDocument()
+  })
+
+  it('shows the contacts in place of their placeholders once they are read', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [adaAttached])
+
+    const contacts = screen.getByRole('list', { name: 'Contacts' })
+    expect(contacts).not.toHaveAttribute('aria-busy')
+    expect(
+      within(contacts)
+        .getAllByRole('listitem')
+        .map((contact) => contact.textContent),
+    ).toEqual(['Ada Lovelace'])
+  })
+
   it('shows the new contact as soon as it is saved, without waiting for the reaction attaching it', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheApiCollectsAdaAndAttachesHerAfter(Number.POSITIVE_INFINITY)
