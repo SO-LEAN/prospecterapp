@@ -22,8 +22,8 @@ import { LegalIdentitySection } from '@/features/organizations/components/legal-
 import { LogoSection } from '@/features/organizations/components/logo-section'
 import { ObservationsSection } from '@/features/organizations/components/observations-section'
 import { OrganizationBadges } from '@/features/organizations/components/organization-badges'
+import { OrganizationMenu } from '@/features/organizations/components/organization-menu'
 import { PossibleDuplicates } from '@/features/organizations/components/possible-duplicates'
-import { StopProspecting } from '@/features/organizations/components/stop-prospecting'
 import {
   contactsToNoteAToDoFor,
   fullNameOf,
@@ -95,12 +95,10 @@ function OrganizationPage() {
             {organization._links.exchanges && (
               <OrganizationGestures organization={organization} name={name} />
             )}
-            {organization._links.stopProspecting && (
-              <StopProspecting
-                organization={organization}
-                onStopped={() => void navigate({ to: '/organizations', replace: true })}
-              />
-            )}
+            <OrganizationMenu
+              organization={organization}
+              onStopped={() => void navigate({ to: '/organizations', replace: true })}
+            />
           </>
         }
       />

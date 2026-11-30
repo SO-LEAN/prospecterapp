@@ -53,8 +53,11 @@ const safran: Organization = {
 
 type Offered = { note?: boolean; plan?: boolean; toDo?: boolean }
 
-/** The API serves my account and Safran SA, whose timeline and to-dos offer the gestures given. */
-function theApiAnswers({ note = true, plan = true, toDo = true }: Offered = {}) {
+/** The API serves my account and Safran SA, with the links given, whose timeline and to-dos offer the gestures given. */
+function theApiAnswers(
+  { note = true, plan = true, toDo = true }: Offered = {},
+  links: Partial<Organization['_links']> = {},
+) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL((input as Request).url)
     const exchanges = `/api/organizations/${SAFRAN}/exchanges`
@@ -65,7 +68,7 @@ function theApiAnswers({ note = true, plan = true, toDo = true }: Offered = {}) 
       '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: { self: link('/api/me/reminders') } },
       '/api/me/day': { today: [], next: [], upcoming: 0, _links: { self: link('/api/me/day') } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
-      [`/api/organizations/${SAFRAN}`]: safran,
+      [`/api/organizations/${SAFRAN}`]: { ...safran, _links: { ...safran._links, ...links } },
       [exchanges]: {
         items: [],
         toRedact: 0,
@@ -132,5 +135,45 @@ describe('the gestures at the head of an organization’s card', () => {
           .map((button) => button.textContent?.trim().split(' ')[0]),
       ).toEqual(shown),
     )
+  })
+})
+
+describe('the « … » menu at the head of an organization’s card', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('holds « Arrêter de prospecter », which asks for a confirmation first', async () => {
+    theApiAnswers({}, { stopProspecting: link(`/api/organizations/${SAFRAN}`, 'DELETE') })
+    const header = await theHeader()
+    expect(within(header).queryByRole('button', { name: 'Arrêter de prospecter' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Autres actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Arrêter de prospecter' }))
+
+    const confirmation = await screen.findByRole('dialog', { name: /^Arrêter de prospecter Safran SA/ })
+    expect(within(confirmation).getByRole('button', { name: 'Arrêter définitivement' })).toBeInTheDocument()
+    expect(theApi.mock.calls.some(([request]) => (request as Request).method === 'DELETE')).toBe(false)
+  })
+
+  it('stops prospecting once confirmed, and goes back to the organizations', async () => {
+    theApiAnswers({}, { stopProspecting: link(`/api/organizations/${SAFRAN}`, 'DELETE') })
+    const router = await renderTheSpaAt(`/organizations/${SAFRAN}`)
+    const header = (await screen.findByRole('heading', { name: 'Safran SA', level: 1 })).closest('header')
+
+    await userEvent.click(within(header as HTMLElement).getByRole('button', { name: 'Autres actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Arrêter de prospecter' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Arrêter définitivement' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/organizations'))
+    const stopping = theApi.mock.calls
+      .map(([request]) => request as Request)
+      .find(({ method }) => method === 'DELETE')
+    expect(stopping && new URL(stopping.url).pathname).toBe(`/api/organizations/${SAFRAN}`)
+  })
+
+  it('is left out while the card does not offer to stop prospecting', async () => {
+    theApiAnswers()
+    const header = await theHeader()
+
+    expect(within(header).queryByRole('button', { name: 'Autres actions' })).not.toBeInTheDocument()
   })
 })
