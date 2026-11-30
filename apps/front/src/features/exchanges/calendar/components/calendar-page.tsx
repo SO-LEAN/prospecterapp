@@ -217,6 +217,7 @@ export function CalendarPage({
             now={now}
             onOpen={open}
             onNote={data._links.searchContacts ? () => setNoting(true) : undefined}
+            todayAsked={todayAsked}
           />
         )}
         <PlanInASlot slot={slot} onClose={() => setSlot(null)} interlocutorSearch={interlocutorSearch} />

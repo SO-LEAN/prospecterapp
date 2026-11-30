@@ -43,6 +43,7 @@ async function showTheAgenda(items: CalendarExchange[]) {
       late={new Set()}
       now={NOW}
       onOpen={vi.fn()}
+      todayAsked={0}
     />,
   )
 }
