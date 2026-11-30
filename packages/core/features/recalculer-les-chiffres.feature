@@ -54,6 +54,26 @@ Fonctionnalité: Recalculer les chiffres
       | organisations géolocalisées | 1 |
       | contacts                    | 1 |
 
+  Scénario: Un recalcul donne les mêmes organisations placées par région
+    Soit le géocodeur connaît les communes :
+      | lieu       | commune |
+      | Strasbourg | 67482   |
+      | Paris      | 75102   |
+    Et les chiffres ont été recalculés
+    Et je prospecte des organisations dans ces villes :
+      | ville      | organisations |
+      | Strasbourg | 2             |
+      | Paris      | 1             |
+    Et mes organisations placées par région sont :
+      | Grand Est     | 2 |
+      | Île-de-France | 1 |
+      | ailleurs      | 0 |
+    Quand les chiffres sont recalculés
+    Alors mes organisations placées par région sont :
+      | Grand Est     | 2 |
+      | Île-de-France | 1 |
+      | ailleurs      | 0 |
+
   Scénario: Pendant un recalcul, un fait reçu est appliqué aux deux versions
     Soit les chiffres ont été recalculés
     Et je commence à prospecter l'organisation :
