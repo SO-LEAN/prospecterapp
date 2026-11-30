@@ -255,11 +255,11 @@ describe('an organization’s activity feed', () => {
     for (const [index, part] of parts.slice(1).entries()) {
       expect(parts[index]?.compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
-    const identity = screen.getByText('Identité')
-    expect(feed.compareDocumentPosition(identity)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    const rail = screen.getByRole('complementary', { name: 'L’organisation et ses contacts' })
+    expect(feed.compareDocumentPosition(rail)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
-  it('holds its place under a skeleton, and keeps the logo and the address back, while the to-dos are still loading', async () => {
+  it('holds its place under a skeleton, and keeps the rail back, while the to-dos are still loading', async () => {
     theApiNeverAnswersTheToDos()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
@@ -267,22 +267,19 @@ describe('an organization’s activity feed', () => {
     await theAnswersRead()
     expect(feed).toHaveAttribute('aria-busy', 'true')
     expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
-    expect(screen.getByText('Identité')).toBeInTheDocument()
-    expect(screen.queryByText('Logo')).not.toBeInTheDocument()
-    expect(screen.queryByText('Adresse')).not.toBeInTheDocument()
+    expect(theRail()).not.toBeInTheDocument()
   })
 
-  it('keeps the logo and the address back while the past exchanges are still loading', async () => {
+  it('keeps the rail back while the past exchanges are still loading', async () => {
     theApiAnswersThePathWith(`/api/organizations/${SAFRAN}/exchanges`, () => new Promise<Response>(() => {}))
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
     await screen.findByRole('region', { name: 'Fil d’activité' })
     await theAnswersRead()
-    expect(screen.queryByText('Logo')).not.toBeInTheDocument()
-    expect(screen.queryByText('Adresse')).not.toBeInTheDocument()
+    expect(theRail()).not.toBeInTheDocument()
   })
 
-  it('keeps the logo and the address back while the exchanges to come are still loading', async () => {
+  it('keeps the rail back while the exchanges to come are still loading', async () => {
     theApiAnswersThePathWith(
       `/api/organizations/${SAFRAN}/upcoming-exchanges`,
       () => new Promise<Response>(() => {}),
@@ -291,28 +288,31 @@ describe('an organization’s activity feed', () => {
 
     await screen.findByRole('region', { name: 'Fil d’activité' })
     await theAnswersRead()
-    expect(screen.queryByText('Logo')).not.toBeInTheDocument()
-    expect(screen.queryByText('Adresse')).not.toBeInTheDocument()
+    expect(theRail()).not.toBeInTheDocument()
   })
 
-  it('shows the logo and the address when the feed could not be read', async () => {
+  it('shows the rail when the feed could not be read', async () => {
     theApiAnswersThePathWith(`/api/organizations/${SAFRAN}/exchanges`, async () =>
       Response.json({ title: 'Erreur' }, { status: 500 }),
     )
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    expect(await screen.findByText('Logo', {}, { timeout: 5000 })).toBeInTheDocument()
-    expect(screen.getByText('Adresse')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('complementary', { name: 'L’organisation et ses contacts' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
   })
 
-  it('shows the logo, then the address, under the feed once it is read', async () => {
+  it('gathers in the rail, once the feed is read, the contacts, then the contact details, the identity, the address, the holding, the observations and the logo', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    const feed = await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
-    const logo = screen.getByText('Logo')
-    expect(feed.compareDocumentPosition(logo)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(logo.compareDocumentPosition(screen.getByText('Adresse'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
+    const rail = screen.getByRole('complementary', { name: 'L’organisation et ses contacts' })
+    expect(
+      within(rail)
+        .getAllByText(/^(Contacts|Coordonnées|Identité|Adresse|Holding|Observations|Logo)$/)
+        .map((title) => title.textContent),
+    ).toEqual(['Contacts', 'Coordonnées', 'Identité', 'Adresse', 'Holding', 'Observations', 'Logo'])
   })
 
   it('waits for no to-do on a card that links none', async () => {
@@ -320,18 +320,19 @@ describe('an organization’s activity feed', () => {
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
     expect(await screen.findByRole('region', { name: 'Passés' })).toBeInTheDocument()
-    expect(screen.getByText('Logo')).toBeInTheDocument()
+    expect(theRail()).toBeInTheDocument()
   })
 
-  it('leaves the logo and the address in place on a card that links no exchange', async () => {
+  it('shows the rail at once on a card that links no exchange', async () => {
     const { exchanges: _, ...withoutExchanges } = safran._links
     theApiAnswersThePathWith(`/api/organizations/${SAFRAN}`, async () =>
       Response.json({ ...safran, _links: withoutExchanges }),
     )
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    expect(await screen.findByText('Logo')).toBeInTheDocument()
-    expect(screen.getByText('Adresse')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('complementary', { name: 'L’organisation et ses contacts' }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Fil d’activité' })).not.toBeInTheDocument()
   })
 
@@ -377,6 +378,9 @@ describe('an organization’s activity feed', () => {
 
 /** Leaves the page the time to act on the answers it was given. */
 const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+/** The rail beside the feed, or null while it is held back. */
+const theRail = () => screen.queryByRole('complementary', { name: 'L’organisation et ses contacts' })
 
 describe('a to-do ticked off in an organization’s activity feed', () => {
   afterEach(async () => {

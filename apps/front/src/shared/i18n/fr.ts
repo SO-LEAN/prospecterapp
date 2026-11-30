@@ -533,6 +533,7 @@ export const fr = {
       removeConfirm: 'Retirer',
     },
     menu: 'Autres actions',
+    rail: 'L’organisation et ses contacts',
     stop: {
       action: 'Arrêter de prospecter',
       title: 'Arrêter de prospecter {{name}} ?',
