@@ -65,6 +65,43 @@ Fonctionnalité: Tenir les chiffres
       | organisations prospectées   | 1 |
       | organisations géolocalisées | 0 |
 
+  Scénario: Une organisation qui déménage dans une autre région la suit
+    Soit le géocodeur connaît les communes :
+      | lieu       | commune |
+      | Strasbourg | 67482   |
+      | Lyon       | 69382   |
+      | Paris      | 75102   |
+    Et je prospecte des organisations dans ces villes :
+      | ville      | organisations |
+      | Strasbourg | 1             |
+      | Paris      | 1             |
+    Et je commence à prospecter l'organisation :
+      | raison sociale | ACME       |
+      | ville          | Strasbourg |
+    Quand je déménage "ACME" à l'adresse :
+      | ville | Lyon |
+    Alors mes organisations placées par région sont :
+      | Auvergne-Rhône-Alpes | 1 |
+      | Grand Est            | 1 |
+      | Île-de-France        | 1 |
+      | ailleurs             | 0 |
+
+  Scénario: Une organisation qu'on arrête de prospecter quitte sa région
+    Soit le géocodeur connaît les communes :
+      | lieu       | commune |
+      | Strasbourg | 67482   |
+      | Paris      | 75102   |
+    Et je prospecte des organisations dans ces villes :
+      | ville      | organisations |
+      | Strasbourg | 1             |
+    Et je commence à prospecter l'organisation :
+      | raison sociale | ACME  |
+      | ville          | Paris |
+    Quand j'arrête de prospecter "ACME"
+    Alors mes organisations placées par région sont :
+      | Grand Est | 1 |
+      | ailleurs  | 0 |
+
   Scénario: Les contacts et les échanges notés comptent, ceux qu'on arrête de garder ne comptent plus
     Soit je commence à prospecter l'organisation :
       | raison sociale | ACME |
