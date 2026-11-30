@@ -6,6 +6,7 @@ namespace Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTag
 
 use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TaggedOrganizationsRetriever;
+use Prospecter\Core\Campaigns\Application\Tagging\IdSlice;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\TagSelection;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
@@ -34,7 +35,7 @@ final readonly class SearchOrganizationsByTagsHandler implements QueryHandler
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
         $carrying = array_filter($this->taggedOrganizationsRetriever->sourcesOfEveryOrganization($accountId), static fn (OrganizationTagSources $organization): bool => $selection->isAllAmong($organization->carried()));
 
-        $output->present(self::sliceOf($this->stillProspected(array_column($carrying, 'organizationId'), $accountId), $query->after, $query->max));
+        $output->present(self::pageOf($this->stillProspected(array_column($carrying, 'organizationId'), $accountId), $query->after, $query->max));
     }
 
     /**
@@ -52,12 +53,10 @@ final readonly class SearchOrganizationsByTagsHandler implements QueryHandler
     /**
      * @param list<string> $organizationIds
      */
-    private static function sliceOf(array $organizationIds, ?string $after, int $max): TaggedOrganizationPage
+    private static function pageOf(array $organizationIds, ?string $after, int $max): TaggedOrganizationPage
     {
-        rsort($organizationIds, SORT_STRING);
-        $remaining = array_values(array_filter($organizationIds, static fn (string $organizationId): bool => null === $after || strcmp($organizationId, $after) < 0));
-        $slice = array_slice($remaining, 0, $max);
+        $slice = IdSlice::newestFirst($organizationIds, $after, $max);
 
-        return new TaggedOrganizationPage($slice, count($organizationIds), count($remaining) > $max ? array_last($slice) : null);
+        return new TaggedOrganizationPage($slice->ids, $slice->found, $slice->next);
     }
 }

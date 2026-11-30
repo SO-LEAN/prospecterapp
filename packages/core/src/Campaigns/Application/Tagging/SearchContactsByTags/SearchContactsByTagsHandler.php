@@ -6,6 +6,7 @@ namespace Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags;
 
 use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TaggedContactsRetriever;
+use Prospecter\Core\Campaigns\Application\Tagging\IdSlice;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Model\TagSelection;
 use Prospecter\Core\Campaigns\Domain\Port\TaggableContacts;
@@ -34,7 +35,7 @@ final readonly class SearchContactsByTagsHandler implements QueryHandler
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
         $carrying = array_filter($this->taggedContactsRetriever->sourcesOfEveryContact($accountId), static fn (ContactTagSources $contact): bool => $contact->tags()->carriesAll($selection));
 
-        $output->present(self::sliceOf($this->stillContacts(array_column($carrying, 'contactId'), $accountId), $query->after, $query->max));
+        $output->present(self::pageOf($this->stillContacts(array_column($carrying, 'contactId'), $accountId), $query->after, $query->max));
     }
 
     /**
@@ -52,12 +53,10 @@ final readonly class SearchContactsByTagsHandler implements QueryHandler
     /**
      * @param list<string> $contactIds
      */
-    private static function sliceOf(array $contactIds, ?string $after, int $max): TaggedContactPage
+    private static function pageOf(array $contactIds, ?string $after, int $max): TaggedContactPage
     {
-        rsort($contactIds, SORT_STRING);
-        $remaining = array_values(array_filter($contactIds, static fn (string $contactId): bool => null === $after || strcmp($contactId, $after) < 0));
-        $slice = array_slice($remaining, 0, $max);
+        $slice = IdSlice::newestFirst($contactIds, $after, $max);
 
-        return new TaggedContactPage($slice, count($contactIds), count($remaining) > $max ? array_last($slice) : null);
+        return new TaggedContactPage($slice->ids, $slice->found, $slice->next);
     }
 }
