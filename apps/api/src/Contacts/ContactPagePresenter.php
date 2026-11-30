@@ -30,6 +30,7 @@ final class ContactPagePresenter implements SearchContactsOutput
             $this->routes->to('api_contacts_search', array_filter(['q' => $this->query])),
             in_array('SearchByText', $page->possibleIntents, true) ? $this->routes->to('api_contacts_search') : null,
             in_array('Collect', $page->possibleIntents, true) ? $this->routes->to('api_contacts_collect') : null,
+            in_array('RecognizeCaller', $page->possibleIntents, true) ? $this->routes->templated('api_phone_numbers_recognize') : null,
             null === $page->next ? null : $this->routes->to('api_contacts_search', array_filter(['q' => $this->query, 'after' => $page->next])),
             $this->routes->to('api_contacts_search_by_tags'),
         );
