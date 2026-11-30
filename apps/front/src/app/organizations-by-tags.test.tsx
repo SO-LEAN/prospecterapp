@@ -1,0 +1,209 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { OrganizationInList } from '@/features/organizations/queries'
+import type { SuggestedTags } from '@/features/tags/queries'
+import type { MapMarker } from '@/shared/ui/map/geo-map'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/**
+ * The organizations that carry every chosen tag, on the SPA's routes, in the list or on the map. The URL keeps the
+ * filter and the view, and the page shows the count.
+ */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+/** The markers by their name. */
+vi.mock('@/shared/ui/map/geo-map', () => ({
+  GeoMap: ({ markers }: { markers: MapMarker[]; renderPopup?: (marker: MapMarker) => ReactNode }) => (
+    <ul aria-label="Carte">
+      {markers.map((marker) => (
+        <li key={marker.id}>{marker.label}</li>
+      ))}
+    </ul>
+  ),
+}))
+
+const located = (index: number, name: string): OrganizationInList => ({
+  id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+  name,
+  location: { latitude: 48.58, longitude: 7.75 },
+  possibleDuplicates: [],
+  tags: { own: ['#ESN'], automatic: [] },
+})
+
+const safran = located(1, 'Safran SA')
+const acme = located(2, 'ACME')
+const globex = located(3, 'Globex')
+
+const suggested: SuggestedTags = {
+  families: [{ family: 'organizationType', tags: ['#APPORTEUR', '#ESN'] }],
+  own: ['#SALON_2026'],
+  automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#67', '#GRAND_EST'],
+  geographic: ['#67', '#GRAND_EST'],
+}
+
+/** Who carries which tags. The API returns the organizations that carry every requested tag, newest first, with their count. */
+const TAGGED: Record<string, OrganizationInList[]> = { ESN: [acme, safran], 'ESN,67': [acme], '67': [acme] }
+
+/** What the shell reads around every page. */
+const THE_SHELLS_READS: Record<string, unknown> = {
+  '/api/me': {
+    name: { firstName: 'Alan', lastName: 'Turing' },
+    contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+    organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+    _links: { self: { href: '/api/me', method: 'GET' } },
+  },
+  '/api/me/connections': {
+    connections: [],
+    _links: { self: { href: '/api/me/connections', method: 'GET' } },
+  },
+  '/api/me/reminders': {
+    enabled: false,
+    minutesBefore: 10,
+    _links: { self: { href: '/api/me/reminders', method: 'GET' } },
+  },
+  '/api/me/day': {
+    today: [],
+    next: [],
+    upcoming: 0,
+    _links: { self: { href: '/api/me/day', method: 'GET' } },
+  },
+  '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+  '/api/tags': suggested,
+}
+
+/** The API serves the shell's reads, the full list, the tagged organizations and the suggested tags. */
+function theApiAnswers() {
+  const tagsAsked: string[] = []
+  theApi.mockImplementation(async (input) => {
+    const url = new URL(input instanceof Request ? input.url : String(input))
+    if (url.pathname === '/api/tagged-organizations') {
+      const tags = url.searchParams.get('tags') ?? ''
+      tagsAsked.push(tags)
+      const found = TAGGED[tags] ?? []
+      return Response.json({
+        items: found,
+        found: found.length,
+        _links: { self: { href: `/api/tagged-organizations?tags=${tags}`, method: 'GET' } },
+      })
+    }
+    if (url.pathname === '/api/organizations') {
+      return Response.json({
+        items: [globex, acme, safran],
+        _links: { self: { href: '/api/organizations', method: 'GET' } },
+      })
+    }
+    return Response.json(THE_SHELLS_READS[url.pathname] ?? { items: [], _links: {} })
+  })
+  return tagsAsked
+}
+
+const namesListed = () =>
+  screen.getAllByRole('link', { name: /Safran SA|ACME|Globex/ }).map((link) => link.textContent)
+
+const theMap = () => screen.findByRole('list', { name: 'Carte' })
+
+describe('my organizations by their tags', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('lists the organizations carrying the tags of the url, and says how many there are', async () => {
+    const tagsAsked = theApiAnswers()
+
+    await renderTheSpaAt('/organizations?tags=ESN')
+
+    expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
+    expect(namesListed()).toEqual(['ACME', 'Safran SA'])
+    expect(within(screen.getByRole('list', { name: 'Tags choisis' })).getByText('#ESN')).toBeInTheDocument()
+    expect(tagsAsked).toContain('ESN')
+  })
+
+  it('narrows the list to the organizations carrying every tag added, the geographic ones proposed after the others', async () => {
+    const tagsAsked = theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?tags=ESN')
+    await screen.findByText('2 organisations trouvées')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
+    const groups = within(await screen.findByRole('listbox', { name: 'Tags proposés' })).getAllByRole('group')
+    expect(groups.map((group) => group.querySelector('legend')?.textContent)).toEqual([
+      'Type d’organisation',
+      'Mes tags',
+      'Géographiques',
+    ])
+    await userEvent.click(screen.getByRole('option', { name: '#67' }))
+
+    expect(await screen.findByText('1 organisation trouvée')).toBeInTheDocument()
+    expect(namesListed()).toEqual(['ACME'])
+    expect(router.state.location.search.tags).toBe('ESN,67')
+    expect(tagsAsked).toContain('ESN,67')
+  })
+
+  it('places the organizations carrying the chosen tags on the map, the tags and the view kept in the url', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?tags=67')
+    await screen.findByText('1 organisation trouvée')
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
+
+    expect(await theMap()).toHaveTextContent('ACME')
+    expect(router.state.location.search).toMatchObject({ tags: '67', view: 'map' })
+  })
+
+  it('places them again on the map once the page is loaded from its url', async () => {
+    theApiAnswers()
+
+    await renderTheSpaAt('/organizations?tags=ESN&view=map')
+
+    await waitFor(async () => expect(await theMap()).toHaveTextContent('ACMESafran SA'))
+    expect(
+      screen.queryByText('Cherchez une organisation pour la placer sur la carte.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('says when no organization carries every chosen tag', async () => {
+    theApiAnswers()
+
+    await renderTheSpaAt('/organizations?tags=ESN,MALT')
+
+    expect(await screen.findByText('Aucune organisation ne porte tous les tags choisis.')).toBeInTheDocument()
+  })
+
+  it('widens the list as a tag is taken off, to the whole list once none is left', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?tags=ESN')
+    await screen.findByText('2 organisations trouvées')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer le filtre #ESN' }))
+
+    await waitFor(() => expect(namesListed()).toEqual(['Globex', 'ACME', 'Safran SA']))
+    expect(screen.queryByText(/trouvées?$/)).not.toBeInTheDocument()
+    expect(router.state.location.search.tags ?? '').toBe('')
+  })
+
+  it('leaves the search by text aside while tags are chosen, and keeps the view', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/organizations?q=acm&view=map')
+    await screen.findByRole('searchbox')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+
+    expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(router.state.location.search).toMatchObject({ tags: 'ESN', q: '', view: 'map' })
+  })
+})

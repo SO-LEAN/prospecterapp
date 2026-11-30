@@ -441,6 +441,12 @@ export const fr = {
       description: 'Aucune organisation ne correspond à « {{query}} ».',
       clear: 'Effacer la recherche',
     },
+    found_one: '{{count}} organisation trouvée',
+    found_other: '{{count}} organisations trouvées',
+    noneTagged: {
+      title: 'Aucune organisation',
+      description: 'Aucune organisation ne porte tous les tags choisis.',
+    },
     preview: { open: 'Voir la fiche' },
     views: { title: 'Vue', list: 'Liste', map: 'Carte' },
     map: {
