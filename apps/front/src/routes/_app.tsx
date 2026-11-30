@@ -1,8 +1,9 @@
-import { type QueryClient, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@/app/layout/app-shell'
+import { theBannersReads } from '@/app/layout/banners-reads'
 import { CardPage } from '@/app/layout/card-page'
 import { SignOutButton } from '@/app/layout/sign-out'
 import { CompleteMyProfileForm } from '@/features/account/components/complete-my-profile-form'
@@ -11,9 +12,7 @@ import { hasAProfileToComplete, isMyProfileBeingPrepared } from '@/features/acco
 import type { Account } from '@/features/account/mutations'
 import { accountQuery, myAccountBeingPreparedQuery, signInQuery } from '@/features/account/queries'
 import { BookingSuspendedBanner } from '@/features/booking/components/booking-suspended-banner'
-import { myBookingPageQuery } from '@/features/booking/queries'
 import { ReconnectBanner } from '@/features/connectors/components/reconnect-banner'
-import { connectionsQuery } from '@/features/connectors/queries'
 import { ContactSummary } from '@/features/contacts/components/contact-summary'
 import { ErasureReminders } from '@/features/contacts-to-attach/components/erasure-reminders'
 import { NewBookings } from '@/features/exchanges/bookings/new-bookings'
@@ -34,19 +33,6 @@ const noAccountWhileMyProfileIsPrepared = (error: unknown) => {
   }
   throw error
 }
-
-/** A banner whose read fails shows nothing. */
-const nothingToShow = () => undefined
-
-/**
- * The banners above every page read my connections and my booking page. The page waits for them, so that a banner
- * shows with it and never pushes it down once shown. Their reads never fail the page.
- */
-const theBannersReads = (queryClient: QueryClient) =>
-  Promise.all([
-    ensureSharedQueryData(queryClient, connectionsQuery()).catch(nothingToShow),
-    ensureSharedQueryData(queryClient, myBookingPageQuery()).catch(nothingToShow),
-  ])
 
 /**
  * Every page below requires a signed-in member. Anonymous visitors sign in, then come back. A member whose profile
