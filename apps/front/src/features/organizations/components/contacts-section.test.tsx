@@ -142,7 +142,7 @@ describe('ContactsSection', () => {
 
     const contacts = screen.getByRole('list', { name: 'Contacts' })
     expect(contacts).toHaveAttribute('aria-busy', 'true')
-    expect(within(contacts).getAllByRole('listitem').map(skeletonLinesIn)).toEqual([3, 3])
+    expect(within(contacts).getAllByRole('listitem').map(skeletonLinesIn)).toEqual([2, 2])
     expect(within(contacts).queryByRole('link')).not.toBeInTheDocument()
   })
 
@@ -185,7 +185,7 @@ describe('ContactsSection', () => {
     expect(screen.getByRole('link', { name: 'Contact sans nom' })).toBeInTheDocument()
   })
 
-  it('shows the job title and the e-mail of a contact read under its name', async () => {
+  it('joins the job title and the e-mail of a contact read on one line under its name', async () => {
     const reachable = {
       ...adaAttached,
       jobTitle: 'Analyste',
@@ -193,13 +193,31 @@ describe('ContactsSection', () => {
     }
     await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [reachable])
 
-    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual(['Analyste', 'ada@example.com'])
+    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual(['Analyste · ada@example.com'])
   })
 
-  it('shows no line under the name of a contact read without job title or e-mail', async () => {
+  it('shows only the job title under the name of a contact read without e-mail', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [
+      { ...adaAttached, jobTitle: 'Analyste' },
+    ])
+
+    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual(['Analyste'])
+  })
+
+  it('shows only the e-mail under the name of a contact read without job title', async () => {
+    const reachable = {
+      ...adaAttached,
+      contactDetails: { ...adaAttached.contactDetails, email: 'ada@example.com' },
+    }
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [reachable])
+
+    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual(['ada@example.com'])
+  })
+
+  it('keeps an empty line under the name of a contact read without job title or e-mail', async () => {
     await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [adaAttached])
 
-    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual([])
+    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual([''])
   })
 
   it('marks a masked contact read as masked', async () => {
