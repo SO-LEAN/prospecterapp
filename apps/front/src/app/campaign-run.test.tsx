@@ -297,6 +297,39 @@ describe('a started campaign', () => {
     expect(within(ada).getByText('Traité')).toBeInTheDocument()
   })
 
+  it('notes the exchange at a past moment chosen in the sales date picker, with no shortcut', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByText('Pitch pour Ada')
+
+    await userEvent.click(screen.getByLabelText('Moment'))
+    expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'mardi 17 novembre 2026' }))
+    await userEvent.click(screen.getByRole('button', { name: '15h00' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')).toMatchObject({
+        pathname: `/api/campaigns/${CAMPAIGN}/recipients/${ADA}/exchanges`,
+        body: { occurredAt: '2026-11-17T15:00:00.000Z' },
+      }),
+    )
+  })
+
+  it('refuses a moment to come, sending nothing', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByText('Pitch pour Ada')
+
+    await userEvent.click(screen.getByLabelText('Moment'))
+    await userEvent.click(screen.getByRole('button', { name: 'jeudi 19 novembre 2026' }))
+    await userEvent.click(screen.getByRole('button', { name: '16h00' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByText('Un échange ne peut pas être dans le futur.')).toBeInTheDocument()
+    expect(calls.find((call) => call.method === 'POST')).toBeUndefined()
+  })
+
   it('reads the campaign again once the reactions processed the recipient', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const calls = theApiAnswers()

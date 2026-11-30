@@ -11,6 +11,7 @@ import { isAgreedUpon, NOTED_BY_HAND } from '@/features/exchanges/queries'
 import { localMoment } from '@/features/exchanges/schema'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
+import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { orNull, text } from '@/shared/forms/text'
 import {
   isTyping,
@@ -413,9 +414,7 @@ function RecipientForm({
           {t('campaigns.run.missed')}
         </label>
       )}
-      <FormField form={form} name="occurredAt" label={t('campaigns.run.occurredAt')}>
-        <Input type="datetime-local" max={localMoment(new Date())} {...form.register('occurredAt')} />
-      </FormField>
+      <PastMomentField form={form} name="occurredAt" label={t('campaigns.run.occurredAt')} />
       <FormField form={form} name="text" label={t('campaigns.run.text')} optional={t('common.optional')}>
         <Textarea rows={5} {...form.register('text')} />
       </FormField>
