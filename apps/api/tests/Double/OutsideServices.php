@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Double;
 
+use App\Shared\Typed;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -24,6 +25,8 @@ final class OutsideServices implements ResetInterface
     private ?array $placement = null;
     /** @var list<array<string, mixed>>|null */
     private ?array $companies = null;
+    /** @var list<string> the names the directory was searched for, in order */
+    public private(set) array $directorySearches = [];
 
     public function __construct(
         private readonly string $geocoderUrl,
@@ -61,6 +64,10 @@ final class OutsideServices implements ResetInterface
      */
     public function __invoke(string $method, string $url, array $options = []): ResponseInterface
     {
+        if (str_starts_with($url, $this->directoryUrl)) {
+            $this->directorySearches[] = self::searchedNameIn($url);
+        }
+
         return match (true) {
             null !== $this->placement && str_starts_with($url, $this->geocoderUrl) => new JsonMockResponse($this->placement),
             null !== $this->companies && str_starts_with($url, $this->directoryUrl) => new JsonMockResponse(['results' => $this->companies]),
@@ -75,5 +82,13 @@ final class OutsideServices implements ResetInterface
     {
         $this->placement = null;
         $this->companies = null;
+        $this->directorySearches = [];
+    }
+
+    private static function searchedNameIn(string $url): string
+    {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+        return Typed::string($query['q']);
     }
 }

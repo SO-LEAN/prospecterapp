@@ -229,6 +229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/establishments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The company directory's establishments named like the organization I am about to prospect, to fill its identity, its address and its SIRET */
+        get: operations["get_api_establishments_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{id}/recipients/{contactId}/exchanges": {
         parameters: {
             query?: never;
@@ -1856,6 +1873,10 @@ export interface components {
              */
             website: string | null;
         };
+        EstablishmentSearchQuery: {
+            /** @default  */
+            name: string;
+        };
         CampaignExchangeInput: {
             /**
              * Format: date-time
@@ -2684,6 +2705,38 @@ export interface components {
             /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
             revision: number;
         };
+        EstablishmentResource: {
+            /** @example 55210055400013 */
+            siret: string;
+            /**
+             * @description Its company's name
+             * @example ACME
+             */
+            name: string;
+            /**
+             * @description Its address on one line
+             * @example 17 RUE DOCTEUR BOUCHUT 69003 LYON
+             */
+            address: string;
+            /**
+             * @description Its NAF code
+             * @example 62.02A
+             */
+            activity?: string | null;
+            closed: boolean;
+            /**
+             * @description Its street: what its address holds before its postal code
+             * @example 17 RUE DOCTEUR BOUCHUT
+             */
+            street?: string | null;
+            /** @example 69003 */
+            postalCode?: string | null;
+            /** @example LYON */
+            city?: string | null;
+        };
+        EstablishmentsResource: {
+            establishments: components["schemas"]["EstablishmentResource"][];
+        };
         CampaignOfExchangeResource: {
             id: string;
             /** @description Its name, or null once the campaign is erased */
@@ -2768,29 +2821,6 @@ export interface components {
         MeetingPlaceResource: {
             /** @description The address of the contact's first organization that has one. Null when none of their organizations has one */
             address?: components["schemas"]["AddressResource"] | null;
-        };
-        EstablishmentResource: {
-            /** @example 55210055400013 */
-            siret: string;
-            /**
-             * @description Its company's name
-             * @example ACME
-             */
-            name: string;
-            /**
-             * @description Its address on one line
-             * @example 17 RUE DOCTEUR BOUCHUT 69003 LYON
-             */
-            address: string;
-            /**
-             * @description Its NAF code
-             * @example 62.02A
-             */
-            activity?: string | null;
-            closed: boolean;
-        };
-        EstablishmentsResource: {
-            establishments: components["schemas"]["EstablishmentResource"][];
         };
         TagsOfOrganizationResource: {
             own: string[];
@@ -4525,6 +4555,62 @@ export interface operations {
             };
             /** @description The organization is not suspected of being a duplicate of this one */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_establishments_find: {
+        parameters: {
+            query?: {
+                name?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposed establishments, the closest names first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstablishmentsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name to search */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The company directory does not answer for now (`directoryUnreachable`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

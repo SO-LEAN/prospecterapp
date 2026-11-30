@@ -7,7 +7,8 @@ namespace App\Prospecting\Resource;
 use OpenApi\Attributes as OA;
 
 /**
- * An establishment from the company directory that an organization may be.
+ * An establishment from the company directory that an organization may be. Its address comes on one line, to show,
+ * and in its parts, to fill a form.
  */
 final readonly class EstablishmentResource
 {
@@ -21,6 +22,12 @@ final readonly class EstablishmentResource
         #[OA\Property(description: 'Its NAF code', example: '62.02A')]
         public ?string $activity,
         public bool $closed,
+        #[OA\Property(description: 'Its street: what its address holds before its postal code', example: '17 RUE DOCTEUR BOUCHUT')]
+        public ?string $street,
+        #[OA\Property(example: '69003')]
+        public ?string $postalCode,
+        #[OA\Property(example: 'LYON')]
+        public ?string $city,
     ) {
     }
 }

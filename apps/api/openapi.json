@@ -1050,6 +1050,72 @@
                 }
             }
         },
+        "/api/establishments": {
+            "get": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "The company directory's establishments named like the organization I am about to prospect, to fill its identity, its address and its SIRET",
+                "operationId": "get_api_establishments_find",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "",
+                            "maxLength": 150
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The proposed establishments, the closest names first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EstablishmentsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No name to search",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The company directory does not answer for now (`directoryUnreachable`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/campaigns/{id}/recipients/{contactId}/exchanges": {
             "post": {
                 "tags": [
@@ -8480,6 +8546,16 @@
                 },
                 "type": "object"
             },
+            "EstablishmentSearchQuery": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 150
+                    }
+                },
+                "type": "object"
+            },
             "CampaignExchangeInput": {
                 "properties": {
                     "occurredAt": {
@@ -10244,6 +10320,70 @@
                 },
                 "type": "object"
             },
+            "EstablishmentResource": {
+                "required": [
+                    "siret",
+                    "name",
+                    "address",
+                    "closed"
+                ],
+                "properties": {
+                    "siret": {
+                        "type": "string",
+                        "example": "55210055400013"
+                    },
+                    "name": {
+                        "description": "Its company's name",
+                        "type": "string",
+                        "example": "ACME"
+                    },
+                    "address": {
+                        "description": "Its address on one line",
+                        "type": "string",
+                        "example": "17 RUE DOCTEUR BOUCHUT 69003 LYON"
+                    },
+                    "activity": {
+                        "description": "Its NAF code",
+                        "type": "string",
+                        "example": "62.02A",
+                        "nullable": true
+                    },
+                    "closed": {
+                        "type": "boolean"
+                    },
+                    "street": {
+                        "description": "Its street: what its address holds before its postal code",
+                        "type": "string",
+                        "example": "17 RUE DOCTEUR BOUCHUT",
+                        "nullable": true
+                    },
+                    "postalCode": {
+                        "type": "string",
+                        "example": "69003",
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "LYON",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "EstablishmentsResource": {
+                "required": [
+                    "establishments"
+                ],
+                "properties": {
+                    "establishments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EstablishmentResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "CampaignOfExchangeResource": {
                 "required": [
                     "id"
@@ -10483,54 +10623,6 @@
                                 "$ref": "#/components/schemas/AddressResource"
                             }
                         ]
-                    }
-                },
-                "type": "object"
-            },
-            "EstablishmentResource": {
-                "required": [
-                    "siret",
-                    "name",
-                    "address",
-                    "closed"
-                ],
-                "properties": {
-                    "siret": {
-                        "type": "string",
-                        "example": "55210055400013"
-                    },
-                    "name": {
-                        "description": "Its company's name",
-                        "type": "string",
-                        "example": "ACME"
-                    },
-                    "address": {
-                        "description": "Its address on one line",
-                        "type": "string",
-                        "example": "17 RUE DOCTEUR BOUCHUT 69003 LYON"
-                    },
-                    "activity": {
-                        "description": "Its NAF code",
-                        "type": "string",
-                        "example": "62.02A",
-                        "nullable": true
-                    },
-                    "closed": {
-                        "type": "boolean"
-                    }
-                },
-                "type": "object"
-            },
-            "EstablishmentsResource": {
-                "required": [
-                    "establishments"
-                ],
-                "properties": {
-                    "establishments": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/EstablishmentResource"
-                        }
                     }
                 },
                 "type": "object"

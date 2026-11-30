@@ -75,6 +75,14 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-company-directory', ['id' => $babbage], '/api/organizations/'.$babbage.'/establishments');
     }
 
+    public function testTheAiFindsTheEstablishmentsOfANameInTheDirectory(): void
+    {
+        $this->keepTheKernel();
+        self::service(OutsideServices::class)->directoryLists(self::BABBAGE_COMPANY);
+
+        $this->assertTheToolAnswersAsItsEndpoint('search-establishments-by-name', ['name' => 'Babbage'], '/api/establishments?name=Babbage');
+    }
+
     public function testAServiceOutOfReachIsToTryAgainLaterAsByItsEndpoint(): void
     {
         $babbage = $this->babbage();

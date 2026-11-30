@@ -6,14 +6,14 @@ namespace App\Prospecting\Presenter;
 
 use App\Prospecting\Resource\EstablishmentResource;
 use App\Prospecting\Resource\EstablishmentsResource;
+use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishmentsOutput;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishmentsOutput;
 
 /**
- * Presents the establishments proposed for an organization. It keeps them for the call that asked for them (ADR
- * 0085).
+ * Presents the establishments that the directory proposes. It keeps them for the call that asked for them (ADR 0085).
  */
-final class EstablishmentsPresenter implements SearchEstablishmentsOutput
+final class EstablishmentsPresenter implements SearchEstablishmentsOutput, FindEstablishmentsOutput
 {
     public private(set) EstablishmentsResource $resource;
 
@@ -28,6 +28,9 @@ final class EstablishmentsPresenter implements SearchEstablishmentsOutput
             $establishment->address,
             $establishment->activity,
             $establishment->closed,
+            $establishment->street,
+            $establishment->postalCode,
+            $establishment->city,
         ), $establishments));
     }
 }
