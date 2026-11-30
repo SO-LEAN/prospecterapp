@@ -6,10 +6,10 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\TagsOfContactResource;
 use App\Tags\Resource\InheritedTagResource;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\KeptTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 
 /**

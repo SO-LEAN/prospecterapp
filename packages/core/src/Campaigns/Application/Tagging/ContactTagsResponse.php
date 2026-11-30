@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags;
+namespace Prospecter\Core\Campaigns\Application\Tagging;
 
 use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Domain\Model\InheritedTag;

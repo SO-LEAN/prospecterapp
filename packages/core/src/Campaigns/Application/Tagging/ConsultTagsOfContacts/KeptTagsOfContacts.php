@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts;
 
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 
 final class KeptTagsOfContacts implements ConsultTagsOfContactsOutput
 {

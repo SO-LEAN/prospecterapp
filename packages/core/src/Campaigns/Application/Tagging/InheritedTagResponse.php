@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags;
+namespace Prospecter\Core\Campaigns\Application\Tagging;
 
 final readonly class InheritedTagResponse
 {

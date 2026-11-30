@@ -11,8 +11,8 @@ use App\Tags\Resource\TagLinksResource;
 use App\Tags\Resource\TagResource;
 use App\Tags\Resource\TagsLinksResource;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTagsOutput;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
 
 /**
  * Presents one contact's tags as the API shows them. The presenter is an object of the call (ADR 0085). Only the

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts;
 
 use Prospecter\Core\Campaigns\Application\Port\ContactTagsRetriever;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
@@ -13,9 +13,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The tags of a page of contacts: their own, inherited and automatic tags (ADR 0141). It leaves out a person who is not
- * a contact of the account. For a moment, the contacts' search may still list a contact that a member just erased.
- * `ConsultContactTags` gives one contact's tags.
+ * The tags that a page's contacts carry: their own, inherited and automatic tags (ADR 0141). It leaves out a person who
+ * is not a contact of the account. For a moment, the contacts' search may still list a contact that a member just
+ * erased. `ConsultContactTags` gives one contact's tags.
  */
 final readonly class ConsultTagsOfContactsHandler implements QueryHandler
 {
