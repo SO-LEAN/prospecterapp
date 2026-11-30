@@ -401,6 +401,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tagged-organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search the organizations that my account prospects and that carry every chosen tag, and count them. A tag may be put by hand or set by where they are */
+        get: operations["get_api_organizations_search_by_tags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organizations": {
         parameters: {
             query?: never;
@@ -2007,6 +2024,16 @@ export interface components {
             /** @default null */
             siret: string | null;
         };
+        ChosenTagsQuery: {
+            /**
+             * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+             * @default
+             * @example ESN,EMAIL
+             */
+            tags: string;
+            /** @default null */
+            after: string | null;
+        };
         OrganizationListQuery: {
             /** @default  */
             q: string;
@@ -2072,16 +2099,6 @@ export interface components {
              * @default null
              */
             personId: string | null;
-        };
-        TaggedContactsQuery: {
-            /**
-             * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
-             * @default
-             * @example ESN,EMAIL
-             */
-            tags: string;
-            /** @default null */
-            after: string | null;
         };
         ContactListQuery: {
             /** @default  */
@@ -2889,6 +2906,19 @@ export interface components {
             tags: components["schemas"]["TagsOfOrganizationResource"];
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
+        TaggedOrganizationListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        TaggedOrganizationListResource: {
+            items: components["schemas"]["OrganizationInListResource"][];
+            /**
+             * @description How many organizations carry every chosen tag, across all the slices
+             * @example 12
+             */
+            found: number;
+            _links: components["schemas"]["TaggedOrganizationListLinksResource"];
+        };
         OrganizationPageLinksResource: {
             self: components["schemas"]["LinkResource"];
             startProspecting: components["schemas"]["LinkResource"];
@@ -3500,6 +3530,15 @@ export interface components {
              *     ]
              */
             automatic: string[];
+            /**
+             * @description The geographic tags its organizations carry, sorted by name, to search the organizations by
+             * @example [
+             *       "#67",
+             *       "#GRAND_EST",
+             *       "#STRASBOURG"
+             *     ]
+             */
+            geographic: string[];
         };
         RecipientLinksResource: {
             remove?: components["schemas"]["LinkResource"];
@@ -5307,6 +5346,58 @@ export interface operations {
             };
             /** @description The company directory does not answer for now (`directoryUnreachable`) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_search_by_tags: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The chosen tags, 1 to 5. Give their names without their mark, separated by commas
+                 * @example ESN,EMAIL
+                 */
+                tags?: string;
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of organizations, most recent first, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaggedOrganizationListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No tag, more than five, or one that makes no tag */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
