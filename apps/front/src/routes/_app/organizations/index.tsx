@@ -10,6 +10,7 @@ import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { OrganizationsMap } from '@/features/organizations/components/organizations-map'
 import { OrganizationsTable } from '@/features/organizations/components/organizations-table'
 import { type OrganizationSummary, organizationSlicesQuery } from '@/features/organizations/queries'
+import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -35,7 +36,8 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
   loaderDeps: ({ search: { q } }) => ({ q }),
-  loader: ({ context, deps }) => context.queryClient.ensureInfiniteQueryData(organizationSlicesQuery(deps.q)),
+  loader: ({ context, deps }) =>
+    ensureSharedInfiniteQueryData(context.queryClient, organizationSlicesQuery(deps.q)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Organizations,
