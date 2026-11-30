@@ -28,6 +28,8 @@ final readonly class EstablishmentResource
         public ?string $postalCode,
         #[OA\Property(example: 'LYON')]
         public ?string $city,
+        #[OA\Property(description: 'Its country\'s ISO 3166-1 code: FR, unless the establishment is a head office that the directory places abroad. Null when no country has the name the directory gives.', example: 'FR')]
+        public ?string $country,
     ) {
     }
 }

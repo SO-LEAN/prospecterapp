@@ -31,6 +31,7 @@ final class EstablishmentsPresenter implements SearchEstablishmentsOutput, FindE
             $establishment->street,
             $establishment->postalCode,
             $establishment->city,
+            $establishment->country,
         ), $establishments));
     }
 }
