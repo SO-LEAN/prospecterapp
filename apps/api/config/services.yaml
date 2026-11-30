@@ -493,6 +493,14 @@ when@test:
         Tests\App\Double\FailingReaction:
             public: true
             tags: [app.command_handler]
+        # a policy sending one command per organization the tests say written observations concern, a subscription
+        # like those of the core whose policy reads (ADR 0243)
+        Tests\App\Double\FailingReactionsPolicy:
+            arguments: ['@Tests\App\Double\ConcernedOrganizations']
+            tags:
+                - { name: app.subscription, subscription: prospecting-failing-reactions, context: prospecting, source: prospecter.prospecting.internal, event: ObservationsWritten.v1, inbox: true }
+        Tests\App\Double\ConcernedOrganizations:
+            public: true
         # a command failed when a test asks it to, before its use case runs
         Tests\App\Double\FailingCommands:
             public: true

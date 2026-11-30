@@ -6,6 +6,7 @@ namespace Tests\App\Shared\Messaging;
 
 use App\Shared\Identities;
 use App\Shared\Messaging\Causation;
+use App\Shared\Messaging\CommandToSend;
 use App\Shared\Messaging\Delivery;
 use App\Shared\Messaging\DomainEventTypes;
 use App\Shared\Messaging\EventCodec;
@@ -142,7 +143,12 @@ final readonly class Publishing implements Reaction
     {
     }
 
-    public function __invoke(object $received): void
+    public function commandsFor(object $event): array
+    {
+        return [new CommandToSend($event)];
+    }
+
+    public function send(CommandToSend $command): void
     {
         $this->events->publish(($this->event)());
     }

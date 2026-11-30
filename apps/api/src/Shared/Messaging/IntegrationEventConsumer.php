@@ -15,17 +15,22 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
- * The worker. The subscriptions' rules invoke this function with an event. It applies the event once, through the
- * subscription's reaction, in one unit of work. That unit of work holds the inbox, what the reaction writes and what
- * it publishes. The reaction's outbox carries the event it reacted to as the cause, one level deeper.
+ * The worker. The subscriptions' rules invoke this function with an event. It asks the subscription's reaction for
+ * its commands: a policy may read the aggregates the event concerns, and return one command per aggregate (ADR 0243).
+ * A read that fails writes nothing, and is thrown so that Lambda retries the whole event. Then the worker applies each
+ * command once, in its own unit of work. That unit holds the command's inbox item, what the command writes and what
+ * it publishes. The outbox carries the event the reaction reacted to as the cause, one level deeper.
  *
- * When a condition without a refusal, or another transaction on the same items, cancels the transaction, the worker
- * applies it again from its reads. It retries three times at most, after a short random wait (ADR 0104).
+ * When a condition without a refusal, or another transaction on the same items, cancels a command's transaction, the
+ * worker applies that command again from its reads. It retries three times at most, after a short random wait
+ * (ADR 0104).
  *
- * The worker sorts the failures. An event delivered again ends the invocation normally. Another attempt would repeat
- * some failures: a refusal (translated by the reaction's decorators or detected at the commit), an unreadable event,
- * an unknown subscription, a loop. The worker sends those to the failures queue, without a retry. It throws any other
- * failure, so that Lambda retries it and then gives up into the same queue. In doubt, the worker retries a failure.
+ * The worker sorts the failures. It skips a command that its inbox kept. A failing command does not stop the others:
+ * the worker runs them all, then fails with what failed. Another attempt would repeat some failures: a refusal
+ * (translated by the command's decorators or detected at the commit), an unreadable event, an unknown subscription, a
+ * loop. The worker sends those to the failures queue, without a retry. Several failures go there too when each one is
+ * such a failure. The worker throws any other failure, so that Lambda retries it and then gives up into the same
+ * queue. An attempt again skips the commands already applied. In doubt, the worker retries a failure.
  */
 #[WithMonologChannel('messaging')]
 final readonly class IntegrationEventConsumer implements Handler
@@ -49,8 +54,6 @@ final readonly class IntegrationEventConsumer implements Handler
     {
         try {
             $this->apply(Invocation::of($event));
-        } catch (AlreadyApplied $delivered) {
-            $this->logger->info('Event delivered again, applied once: {message}', ['message' => $delivered->getMessage()] + Invocation::traceOf($event));
         } catch (\Throwable $failure) {
             $this->fail($failure, $event, $context);
         }
@@ -62,10 +65,36 @@ final readonly class IntegrationEventConsumer implements Handler
     {
         $subscription = $this->subscriptions->named($invocation->subscription);
         EventLoop::ensureNotReachedBy($invocation->event);
+        $reaction = $this->subscriptions->reactionOf($subscription, $invocation->event);
+        $failures = [];
 
+        foreach ($reaction->commandsFor($this->decode($invocation->event)) as $command) {
+            try {
+                $this->applyOnce($subscription, $invocation->event, $reaction, $command);
+            } catch (\Throwable $failure) {
+                $failures[] = $failure;
+            }
+        }
+
+        if ([] !== $failures) {
+            throw ReactionsFailed::of($failures);
+        }
+    }
+
+    private function applyOnce(Subscription $subscription, TransportedEvent $event, Reaction $reaction, CommandToSend $command): void
+    {
+        try {
+            $this->applyAgainOnAConflict($subscription, $event, $reaction, $command);
+        } catch (AlreadyApplied $delivered) {
+            $this->logger->info('Event delivered again, applied once: {message}', ['message' => $delivered->getMessage(), 'subscription' => $subscription->name, 'eventId' => $event->eventId, 'correlationId' => $event->correlationId]);
+        }
+    }
+
+    private function applyAgainOnAConflict(Subscription $subscription, TransportedEvent $event, Reaction $reaction, CommandToSend $command): void
+    {
         for ($retry = 1;; ++$retry) {
             try {
-                $this->applyOnce($subscription, $invocation->event);
+                $this->applyInItsUnit($subscription, $event, $reaction, $command);
 
                 return;
             } catch (ConditionFailed $conflict) {
@@ -78,27 +107,25 @@ final readonly class IntegrationEventConsumer implements Handler
         }
     }
 
-    private function applyOnce(Subscription $subscription, TransportedEvent $event): void
+    private function applyInItsUnit(Subscription $subscription, TransportedEvent $event, Reaction $reaction, CommandToSend $command): void
     {
         $this->unitOfWork->begin();
 
         try {
-            $this->react($subscription, $event);
+            $this->react($subscription, $event, $reaction, $command);
             $this->unitOfWork->commit();
         } finally {
             $this->unitOfWork->discard();
         }
     }
 
-    private function react(Subscription $subscription, TransportedEvent $event): void
+    private function react(Subscription $subscription, TransportedEvent $event, Reaction $reaction, CommandToSend $command): void
     {
         if ($subscription->inbox) {
-            $this->inbox->receive($subscription, $event);
+            $this->inbox->receive($subscription, $event, $command);
         }
 
-        $decoded = $this->decode($event);
-        $reaction = $this->subscriptions->reactionOf($subscription, $event);
-        $this->causation->within($event->causeOfAReaction(), static fn () => $reaction->__invoke($decoded));
+        $this->causation->within($event->causeOfAReaction(), static fn () => $reaction->send($command));
     }
 
     /**
@@ -129,7 +156,8 @@ final readonly class IntegrationEventConsumer implements Handler
 
     private static function isRepeatedByAnotherAttempt(\Throwable $failure): bool
     {
-        return $failure instanceof UseCaseRefused
+        return $failure instanceof ReactionsFailed && array_all($failure->failures, self::isRepeatedByAnotherAttempt(...))
+            || $failure instanceof UseCaseRefused
             || $failure instanceof BusinessException
             || $failure instanceof UnreadableEvent
             || $failure instanceof UnknownSubscription

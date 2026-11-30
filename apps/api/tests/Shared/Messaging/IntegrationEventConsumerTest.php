@@ -8,6 +8,7 @@ use App\Demo\DemoData;
 use App\Shared\Messaging\EventLoop;
 use App\Shared\Messaging\IntegrationEventConsumer;
 use App\Shared\Messaging\IntegrationFailures;
+use App\Shared\Messaging\ReactionsFailed;
 use App\Shared\Messaging\UnknownSubscription;
 use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Typed;
@@ -33,6 +34,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Psr\Log\LogLevel;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\DeliversThroughTheOutbox;
+use Tests\App\Double\ConcernedOrganizations;
 use Tests\App\Double\InMemoryLogger;
 
 /**
@@ -44,6 +46,8 @@ class IntegrationEventConsumerTest extends ApiTestCase
 {
     use DeliversThroughTheOutbox;
     use InvokesTheWorker;
+
+    private const string ONE_COMMAND_PER_ORGANIZATION = 'prospecting-failing-reactions';
 
     private string $organization;
     private string $contact;
@@ -108,7 +112,7 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->consume($detach);
         $this->consume($keep);
 
-        $this->assertSame([$detach['detail']['eventId']], array_column($this->inboxOf('prospecting', 'prospecting-detach-forgotten-contact'), 'SK'));
+        $this->assertSame([Typed::string($detach['detail']['eventId']).'#'.$this->organization], array_column($this->inboxOf('prospecting', 'prospecting-detach-forgotten-contact'), 'SK'));
         $this->assertSame([$detach['detail']['eventId']], array_column($this->inboxOf('prospecting', 'prospecting-keep-exchanges-of-forgotten-contact'), 'SK'));
     }
 
@@ -223,6 +227,147 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->assertSame([], $this->inboxOf('prospecting', 'prospecting-failing-reaction'));
     }
 
+    public function testEachCommandOfAPolicyIsAppliedInItsOwnTransactionWithItsInboxItemKeyedByTheEventAndItsAggregate(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->consume($invocation);
+
+        $this->assertSame([$first => 1, $second => 1], $this->reaction()->callsFor);
+        $this->assertSame($this->keysOf($invocation, $first, $second), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+        $this->assertSame([], $this->failures());
+    }
+
+    public function testAnEventDeliveredAgainSkipsEachCommandItsInboxKept(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->consume($invocation);
+        $this->consume($invocation);
+
+        $this->assertSame($this->keysOf($invocation, $first, $second), $this->skippedKeys());
+        $this->assertCount(2, $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+        $this->assertSame([], $this->failures());
+    }
+
+    public function testACommandThatFailsLetsTheOthersRunThenIsThrownAndOnlyItRunsAgain(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $this->reaction()->failFor($first, new \RuntimeException('The table does not answer'), times: 1);
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->assertThrown('The table does not answer', $invocation);
+        $this->assertSame($this->keysOf($invocation, $second), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+        $this->assertSame([], $this->failures());
+
+        $this->consume($invocation);
+
+        $this->assertSame($this->keysOf($invocation, $second), $this->skippedKeys());
+        $this->assertSame($this->keysOf($invocation, $first, $second), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+    }
+
+    public function testAConflictOnOneAggregateAppliesItsCommandAgainFromItsReads(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $this->reaction()->failFor($first, self::conflict(), times: 3);
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->consume($invocation);
+
+        $this->assertSame([$first => 4, $second => 1], $this->reaction()->callsFor);
+        $this->assertSame($this->keysOf($invocation, $first, $second), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+        $this->assertSame([], $this->failures());
+    }
+
+    public function testARefusedCommandLetsTheOthersRunAndGoesToTheFailuresWhereARedriveSkipsWhatWasApplied(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $this->reaction()->failFor($first, NotPossibleInItsState::because('Refused by the reaction'));
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->consume($invocation);
+
+        $this->assertSame([$invocation], array_column($this->failures(), 'requestPayload'));
+        $this->assertSame($this->keysOf($invocation, $second), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+        $this->reaction()->stopFailing();
+        $this->consume($invocation);
+        $this->assertSame($this->keysOf($invocation, $second), $this->skippedKeys());
+        $this->assertSame($this->keysOf($invocation, $first, $second), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+    }
+
+    public function testSeveralFailuresAreThrownTogetherWhenOneOfThemMayPass(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $this->reaction()->failFor($first, new \RuntimeException('The table does not answer'));
+        $this->reaction()->failFor($second, NotPossibleInItsState::because('Refused by the reaction'));
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        try {
+            $this->consume($invocation);
+            $this->fail('the failures were not thrown');
+        } catch (ReactionsFailed $failed) {
+            $this->assertSame(['The table does not answer', 'Refused by the reaction'], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $failed->failures));
+        }
+
+        $this->assertSame([], $this->failures());
+        $this->assertSame([], $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+    }
+
+    public function testSeveralRefusalsGoToTheFailuresTogether(): void
+    {
+        [$first, $second] = $this->concernedOrganizations(2);
+        $this->reaction()->failFor($first, NotPossibleInItsState::because('Refused for the first'));
+        $this->reaction()->failFor($second, NotPossibleInItsState::because('Refused for the second'));
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->consume($invocation);
+
+        $failures = $this->failures();
+        $this->assertSame([$invocation], array_column($failures, 'requestPayload'));
+        $this->assertSame(IntegrationFailures::REFUSED, Typed::document($failures[0]['requestContext'])['condition']);
+        $this->assertSame(ReactionsFailed::class, Typed::document($failures[0]['responsePayload'])['errorType']);
+    }
+
+    public function testAPolicyThatCannotReadWritesNothingAndIsThrownForLambdaToRetryTheWholeEvent(): void
+    {
+        $this->concernedOrganizations(2);
+        self::service(ConcernedOrganizations::class)->failReadingWith(new \RuntimeException('The index does not answer'));
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+
+        $this->assertThrown('The index does not answer', $invocation);
+        $this->assertSame(0, $this->reaction()->calls);
+        $this->assertSame([], $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+        $this->assertSame([], $this->failures());
+    }
+
+    public function testARetryReadsTheAggregatesAgainAndHandlesThoseThatMatchSince(): void
+    {
+        [$first, $second, $third] = $this->concernedOrganizations(3);
+        self::service(ConcernedOrganizations::class)->are([$first, $second]);
+        $this->reaction()->failFor($first, new \RuntimeException('The table does not answer'), times: 1);
+        $invocation = $this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten());
+        $this->assertThrown('The table does not answer', $invocation);
+
+        self::service(ConcernedOrganizations::class)->are([$second, $third]);
+        $this->consume($invocation);
+
+        $this->assertSame(1, $this->reaction()->callsFor[$first]);
+        $this->assertSame($this->keysOf($invocation, $second), $this->skippedKeys());
+        $this->assertSame($this->keysOf($invocation, $second, $third), $this->inboxKeysOf(self::ONE_COMMAND_PER_ORGANIZATION));
+    }
+
+    public function testAnAggregatesInboxItemOutlivesTheFailureQueue(): void
+    {
+        $this->concernedOrganizations(1);
+
+        $this->consume($this->invocationOf(self::ONE_COMMAND_PER_ORGANIZATION, $this->observationsWritten()));
+
+        $item = $this->inboxOf('prospecting', self::ONE_COMMAND_PER_ORGANIZATION)[0];
+        $this->assertSame(15 * 86400, Typed::int($item['expiresAt']) - new \DateTimeImmutable(Typed::string($item['receivedAt']))->getTimestamp());
+    }
+
     /**
      * @param array<string, mixed> $invocation
      */
@@ -283,6 +428,68 @@ class IntegrationEventConsumerTest extends ApiTestCase
     private function observationsWritten(): ObservationsWritten
     {
         return new ObservationsWritten(new AccountId(DemoData::SOLEAN_IT), new MemberId(DemoData::PROSPECTOR), new OrganizationId($this->organization), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+    }
+
+    /**
+     * Sets as many organizations as the policy of `prospecting-failing-reactions` reads.
+     *
+     * @return list<string> their ids, sorted as the inbox keys them
+     */
+    private function concernedOrganizations(int $count): array
+    {
+        $ids = array_map(self::newIdentity(...), range(1, $count));
+        sort($ids);
+        self::service(ConcernedOrganizations::class)->are($ids);
+
+        return $ids;
+    }
+
+    /**
+     * @param array<string, mixed> $invocation
+     *
+     * @return list<string>
+     */
+    private function keysOf(array $invocation, string ...$organizationIds): array
+    {
+        return array_map(static fn (string $organizationId): string => Typed::string(Typed::document($invocation['detail'])['eventId']).'#'.$organizationId, array_values($organizationIds));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function inboxKeysOf(string $subscription): array
+    {
+        $keys = Typed::strings(array_column($this->inboxOf('prospecting', $subscription), 'SK'));
+        sort($keys);
+
+        return $keys;
+    }
+
+    /**
+     * The inbox keys of the commands the worker skipped, since the inbox kept them already.
+     *
+     * @return list<string>
+     */
+    private function skippedKeys(): array
+    {
+        $skipped = array_filter(self::service(InMemoryLogger::class)->records, static fn (array $record): bool => LogLevel::INFO === $record['level'] && str_starts_with(Typed::string($record['message']), 'Event delivered again'));
+        $keys = array_map(static fn (array $record): string => preg_match('/applied the event (\S+) already/', Typed::string($record['context']['message']), $key) ? $key[1] : '', $skipped);
+        sort($keys);
+
+        return $keys;
+    }
+
+    /**
+     * @param array<string, mixed> $invocation
+     */
+    private function assertThrown(string $message, array $invocation): void
+    {
+        try {
+            $this->consume($invocation);
+            $this->fail('the failure was not thrown');
+        } catch (\RuntimeException $failure) {
+            $this->assertSame($message, $failure->getMessage());
+        }
     }
 
     private function contactForgotten(): ContactForgotten

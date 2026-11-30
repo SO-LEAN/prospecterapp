@@ -18,8 +18,11 @@ use Psr\Clock\ClockInterface;
  * later. That is longer than an event may wait (6 hours in the worker, a day of EventBridge retries, 14 days in the
  * failures).
  *
- * PK `INBOX#<subscription>`, SK `<eventId>`, `receivedAt` the time it was applied, `expiresAt` the epoch at which
- * the table forgets it.
+ * A reaction that sends one command per aggregate keeps an item per command, so that an event delivered again skips
+ * the commands already applied and runs the others (ADR 0243).
+ *
+ * PK `INBOX#<subscription>`, SK `<eventId>`, or `<eventId>#<aggregateId>` for a command per aggregate, `receivedAt`
+ * the time it was applied, `expiresAt` the epoch at which the table forgets it.
  */
 final readonly class Inbox
 {
@@ -39,15 +42,16 @@ final readonly class Inbox
     }
 
     /**
-     * Keeps the event in the subscription's inbox, within the open unit of work.
+     * Keeps the event, or the command it sends for one aggregate, in the subscription's inbox, within the open unit of
+     * work.
      */
-    public function receive(Subscription $subscription, TransportedEvent $event): void
+    public function receive(Subscription $subscription, TransportedEvent $event, CommandToSend $command): void
     {
         $table = $this->tables[$subscription->context] ?? throw new \LogicException(sprintf('No table keeps the inbox of the context %s', $subscription->context));
         $now = $this->clock->now();
         $item = [
             'PK' => self::PARTITION.$subscription->name,
-            'SK' => $event->eventId,
+            'SK' => $command->inboxKeyFor($event),
             'receivedAt' => Documents::moment($now),
             'expiresAt' => $now->modify(self::KEPT_FOR)->getTimestamp(),
         ];
@@ -57,7 +61,7 @@ final readonly class Inbox
             $item['PK'],
             $item['SK'],
             ['Put' => ['TableName' => $table, 'Item' => $this->marshaler->marshalItem($item), 'ConditionExpression' => self::NEW_ITEM]],
-            static fn (ConditionFailed $cancelled): AlreadyApplied => AlreadyApplied::by($subscription->name, $event->eventId, $cancelled),
+            static fn (ConditionFailed $cancelled): AlreadyApplied => AlreadyApplied::by($subscription->name, $item['SK'], $cancelled),
         ));
     }
 }
