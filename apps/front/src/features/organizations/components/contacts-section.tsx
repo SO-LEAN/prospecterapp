@@ -91,10 +91,7 @@ function ContactList({
               </Link>
               <CivilityMark civility={contact.title} />
             </div>
-            {contact.jobTitle && <p className="text-muted-foreground text-sm">{contact.jobTitle}</p>}
-            {contact.contactDetails.email && (
-              <p className="truncate text-muted-foreground text-sm">{contact.contactDetails.email}</p>
-            )}
+            <p className="h-5 truncate text-muted-foreground text-sm">{detailsLineOf(contact)}</p>
           </div>
           <div className="flex items-center gap-2">
             {reach?.(contact)}
@@ -109,10 +106,14 @@ function ContactList({
   )
 }
 
+/** The line under a contact's name: its job title and its e-mail, joined so that every contact's row has the same height. */
+const detailsLineOf = (contact: OrganizationContact) =>
+  [contact.jobTitle, contact.contactDetails.email].filter(Boolean).join(' · ')
+
 /**
  * Holds the place of the contacts the organization lists until they are read, so the cards below do not move. Each
- * placeholder draws a contact's usual three lines: its name, its job title and its e-mail. An organization that lists
- * none holds only the place of the line saying so.
+ * placeholder draws a contact's two lines: its name, then its job title and its e-mail. An organization that lists none
+ * holds only the place of the line saying so.
  */
 function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
   const { t } = useTranslation()
@@ -125,10 +126,11 @@ function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
         </li>
       ) : (
         contactIds.map((contactId) => (
-          <li key={contactId} className="space-y-1.5 py-2 first:pt-0 last:pb-0">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-4 w-48" />
+          <li key={contactId} className="py-2 first:pt-0 last:pb-0">
+            <div className="flex h-10 flex-col justify-around">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-4 w-48" />
+            </div>
           </li>
         ))
       )}
