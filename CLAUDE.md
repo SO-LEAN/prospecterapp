@@ -31,7 +31,7 @@ Everything runs in Docker. You only need Docker and make on the host. Run these 
 - `make lint` and `make fix`, both with `FILTER=<paths from the root>`.
 - `make adr-index`: run it after adding a record or changing its status, and after rebasing a branch that touches the index. Commit the index when it changed.
 - `make api-doc`: run it after changing an endpoint, then commit the contract and the front's types.
-- `make event-storming`: run it after changing the core or the API, then commit every context's wall (`docs/architecture/event-storming.md`). `make ci` fails while a wall differs from the code.
+- `make event-storming`: run it after changing the core or the API, then commit every context's SVGs (`docs/architecture/event-storming.md`). Git ignores the walls' pages, which the release writes. `make ci` fails while an SVG differs from the code.
 - `make db`: recreates the local tables, user pool and bucket (destroys local data).
 - `make console CMD="..." [INSTANCE=<instance>]`: runs an API console command, locally or on an AWS instance.
 

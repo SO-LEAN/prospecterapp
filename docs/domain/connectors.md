@@ -12,7 +12,7 @@ Code: `packages/core/src/Connectors`.
 
 ![Connectors' event storming wall](../event-storming/connectors/wall.svg)
 
-Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client](../event-storming/connectors/client.svg), [Connection](../event-storming/connectors/connection.svg), [Mail import](../event-storming/connectors/mail-import.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/connectors/`: https://prospecter.localhost/docs/event-storming/connectors/ locally, the same path on dev.
+Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client](../event-storming/connectors/client.svg), [Connection](../event-storming/connectors/connection.svg), [Mail import](../event-storming/connectors/mail-import.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/connectors/`: https://prospecter.localhost/docs/event-storming/connectors/ locally, the same path on an instance that serves the documents.
 
 ## Language
 

@@ -12,7 +12,8 @@ INFRA_APPS = api storage front
 .PHONY: install hooks build vendor db aws ca front-install check-secrets check-infra check-contract check-event-storming event-storming-lint event-storming-tested-walls check-core check-api check-api-lint check-storage check-front check-e2e check-e2e-locked check-e2e-run e2e-locked front-lint front-tested-build changed-checks infra-target infra-init infra-plan infra-apply infra-lint changed-apps package-api package-storage package-front release-front console start deploy stop down images-prune images-env image-load agents-slice logs logs-save ps google-down google-up ci test test-api test-storage test-front e2e test-core mutation mutation-core mutation-front mutation-event-storming mutation-summary mutation-artifact mutation-merge mutation-shards mutation-api lint adr-references adr-index adr-index-check fix front-build api-doc contract event-storming commands profiler-clear exec-api exec-front secrets secrets-branch commit-subjects
 
 ##@ Setup
-install: hooks build vendor db front-install ## Build the images, install the dependencies, create the tables, the bucket and the user pool, install the Git hooks
+install: hooks build vendor db front-install ## Build the images, install the dependencies, create the tables, the bucket and the user pool, write the walls of the event storming the dev server serves, install the Git hooks
+	@$(MAKE) event-storming
 build: ## Build the Docker images, those of the command line and of the deployment included
 	@echo "Docker/Building images..."
 	@$(DC) --profile cli --profile deploy build
@@ -153,13 +154,14 @@ check-secrets: secrets-branch commit-subjects adr-references adr-index-check ## 
 check-infra: infra-lint ## Check the Terraform of the apps
 check-contract: contract ## Check the OpenAPI contract and the front types against the code
 # the generator's lint beside the walls written again, then its tests, which read the walls' models. It runs neither
-# the SPA's tests nor its build, since the SPA neither imports nor reads the generator or its walls
-check-event-storming: event-storming-lint event-storming-tested-walls ## Lint and test the event storming's generator, and fail when a committed wall, its page or its SVGs differ from the code, naming the files to write again
+# the SPA's tests nor its build, since the SPA neither imports nor reads the generator or its walls. Only the SVGs are
+# committed: the pages are written again by each build that needs them (ADR 0238)
+check-event-storming: event-storming-lint event-storming-tested-walls ## Lint and test the event storming's generator, and fail when a committed SVG of a wall differs from the code, naming the files to write again
 event-storming-lint:
 	@$(MAKE) -C apps/front lint-event-storming
 event-storming-tested-walls: event-storming
 	@changed=$$(git status --porcelain -- $(EVENT_STORMING_FILES)); \
-	if [ -n "$$changed" ]; then echo "The walls do not follow the code: run make event-storming, then commit these files:"; echo "$$changed"; exit 1; fi
+	if [ -n "$$changed" ]; then echo "The walls' SVGs do not follow the code: run make event-storming, then commit these files:"; echo "$$changed"; exit 1; fi
 	@$(MAKE) -C apps/front test PROJECTS=event-storming
 
 # The journeys of the machine run one checkout at a time (ADR 0121): beside those of another, they outlast their waits.
@@ -290,7 +292,8 @@ mutation-core: ## Mutate the lines the branch adds since BASE (origin/dev) in th
 mutation-front: ## Mutate the lines the branch adds since BASE (origin/dev) in the SPA
 	@$(MAKE) -C apps/front mutation-spa
 
-mutation-event-storming: ## Mutate the lines the branch adds since BASE (origin/dev) in the event storming's generator
+# the generator's tests read the walls' models, which no commit holds (ADR 0238)
+mutation-event-storming: event-storming ## Mutate the lines the branch adds since BASE (origin/dev) in the event storming's generator
 	@$(MAKE) -C apps/front mutation-event-storming
 
 # each part's tool, its JSON report and its title in the summary
@@ -386,12 +389,14 @@ infra-target:
 		|| { echo "Usage: make infra-plan APP=<$(INFRA_APPS)> INSTANCE=<dev|prod|...>, on the command line"; exit 1; }
 
 # the apps a git range may change the deployment of (ADR 0060, 0061, 0063, 0083): an app whose code or infrastructure
-# changed, an app requiring the core when the core changed, every app when a file every root depends on changed
+# changed, an app requiring the core when the core changed, the front when the sources of its walls changed (ADR 0238),
+# every app when a file every root depends on changed
 INFRA_SHARED = .terraform-version Makefile make/% .github/workflows/terraform-%.yml .github/actions/infra-instance/%
 CHANGED = $(shell git diff --name-only '$(RANGE)' 2>/dev/null)
 CHANGED_APPS = $(if $(filter $(INFRA_SHARED),$(CHANGED)),$(INFRA_APPS), \
 	$(filter $(INFRA_APPS),$(foreach file,$(filter apps/%,$(CHANGED)),$(word 2,$(subst /, ,$(file))))) \
-	$(if $(filter packages/core/%,$(CHANGED)),$(foreach app,$(INFRA_APPS),$(if $(call requires-core,$(app)),$(app)))))
+	$(if $(filter packages/core/%,$(CHANGED)),$(foreach app,$(INFRA_APPS),$(if $(call requires-core,$(app)),$(app)))) \
+	$(if $(filter $(addsuffix /%,$(WALL_SOURCES)),$(CHANGED)),front))
 comma := ,
 empty :=
 space := $(empty) $(empty)
@@ -408,7 +413,10 @@ package-api: ## Package the API for its Lambda on AWS in build/api.zip (ADR 0063
 package-storage: ## Package the storage for its Lambda on AWS in build/storage.zip (ADR 0063)
 	@$(MAKE) -C apps/storage package
 
-package-front: ## Package the front as a release in build/front (ADR 0066)
+# the release holds the walls of the event storming, written from the code: no commit holds their pages (ADR 0238)
+package-front: ## Package the front as a release in build/front, the walls of the event storming written in it (ADR 0066, 0238)
+	@$(MAKE) -C apps/api vendor
+	@$(MAKE) event-storming
 	@$(MAKE) -C apps/front package
 
 release-front: ## Put the release of the front in the bucket of an instance, before its apply; CLEAN=1 after it removes the former ones (ADR 0066)
@@ -437,10 +445,10 @@ contract: api-doc ## Fail when the committed OpenAPI contract or the front types
 ##@ Tools
 # every context's wall: its page, served under /docs/event-storming/<context>/ in the release of the front on the
 # instances that open it, and its SVGs, shown by the repository's documents (docs/architecture/event-storming.md). One
-# analysis of the whole code reads every context
+# analysis of the whole code reads every context. Only the SVGs are committed (ADR 0238)
 EVENT_STORMING_DOCUMENT = var/event-storming.json
-EVENT_STORMING_FILES = apps/front/public/docs/event-storming docs/event-storming
-event-storming: ## Read the code and write every context's wall, its model, its page and its SVGs, and the overview; CONTEXT= one context only, by its name in the code (Booking)
+EVENT_STORMING_FILES = docs/event-storming
+event-storming: ## Read the code and write every context's wall, its model, its page and its SVGs, and the overview; commit the SVGs only; CONTEXT= one context only, by its name in the code (Booking)
 	@$(MAKE) -C apps/api event-storming-model OUTPUT=$(EVENT_STORMING_DOCUMENT)
 	@$(MAKE) -C apps/front event-storming-page DOCUMENT=../api/$(EVENT_STORMING_DOCUMENT) $(if $(CONTEXT),CONTEXT=$(CONTEXT))
 

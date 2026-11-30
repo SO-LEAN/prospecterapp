@@ -206,7 +206,8 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.mutations) }}
     env:
-      PHP: ${{ matrix.part == 'core' }}
+      # the generator's tests read the walls' models, which its job writes from the code with the API's PHP (ADR 0238)
+      PHP: ${{ matrix.part == 'core' || matrix.part == 'event-storming' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -238,7 +239,7 @@ jobs:
         run: make image-load IMAGE=node ARCHIVE="$RUNNER_TEMP/images/node.tar"
 
       - name: Cache the Composer dependencies
-        if: matrix.part == 'core'
+        if: env.PHP == 'true'
         uses: actions/cache@v6.1.0
         with:
           path: |
@@ -258,6 +259,11 @@ jobs:
       - name: Install the Composer dependencies
         if: matrix.part == 'core'
         run: make -C packages/core vendor
+
+      # the analysis of the walls runs from the API, whose dependencies know the core and the delivery
+      - name: Install the API's Composer dependencies
+        if: matrix.part == 'event-storming'
+        run: make -C apps/api vendor
 
       - name: Install the pnpm dependencies
         if: matrix.part != 'core'

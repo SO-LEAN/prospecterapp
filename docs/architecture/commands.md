@@ -8,7 +8,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 ## Setting up and running the stack
 
-- `make install`: builds the images, installs the Composer and pnpm dependencies, and creates the API's DynamoDB tables and Cognito user pool and the storage's S3 bucket in MiniStack, with the demonstration data and members.
+- `make install`: builds the images, installs the Composer and pnpm dependencies, and creates the API's DynamoDB tables and Cognito user pool and the storage's S3 bucket in MiniStack, with the demonstration data and members. It then writes the walls of the event storming, which the dev server serves (`make event-storming`).
 - `make hooks`, run by `make install`: installs the repository's Git hooks (`core.hooksPath`). `pre-commit` refuses staged changes that hold a secret or an identifier of an AWS installation (gitleaks, ADR 0059). `commit-msg` refuses a subject without a conventional type (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, then `: `) or over 72 characters, and says which rule it breaks. It lets through a merge, a revert, and a `fixup!`, `squash!` or `amend!` commit.
 - `make start` / `make stop`: start or stop the checkout's stack. The API and the storage are deployed in their Lambdas on MiniStack (ADR 0055).
   - A worktree runs its own stack, on its own port, which `make start` prints (for instance https://prospecter.localhost:8444). Its containers run within the budget that `make agents-slice` sets.
@@ -34,7 +34,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 - `make check-<secrets|infra|core|api|storage|front|contract|event-storming|e2e>`: runs one check. `make -j` runs its steps together.
   - `make check-secrets` scans the branch's commits for secrets (`make secrets-branch`), checks their subjects (`make commit-subjects`, below), the references to the records and their index.
   - `make check-front` lints the whole front (Biome, TypeScript), runs the tests of the Vitest projects `spa` and `tools`, then builds the SPA. The event storming generator's tests are not among them.
-  - `make check-event-storming` lints the generator alone (Biome, and TypeScript with `apps/front/event-storming/tsconfig.json`). It writes every wall again and fails when one differs from the committed files. Then it runs the generator's tests, the Vitest project `event-storming`. It runs neither the SPA's tests nor its build (`docs/architecture/event-storming.md`).
+  - `make check-event-storming` lints the generator alone (Biome, and TypeScript with `apps/front/event-storming/tsconfig.json`). It writes every wall again and fails when one of its SVGs differs from the committed files (ADR 0238). Then it runs the generator's tests, the Vitest project `event-storming`. It runs neither the SPA's tests nor its build (`docs/architecture/event-storming.md`).
 - `make commit-subjects`: fails when a commit in neither `dev` nor `main` has a subject without a conventional type (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, then `: `) or over 72 characters. It names each commit and the rule it breaks. The `commit-msg` hook runs the same script (`make/commit-subject.sh`) on each commit's message ([`workflow.md`](workflow.md)).
 - `make test`: runs the core's scenarios and unit tests, then the API, storage and front tests.
 - `make test-core`: runs the business rules only.
@@ -58,13 +58,13 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 - `make adr-index`: after you add a decision record or change its status, it writes the record's line in the index `docs/adr/README.md` from the record's header. `make ci` fails while they differ. Two branches that each add a record merge their lines without a conflict (ADR 0128). After you rebase a branch that touches the index, run it again before pushing: the union replays the lines the branch changed (`docs/architecture/workflow.md`). Commit the index when it changed.
 - `make api-doc`: after you change an endpoint, it regenerates `apps/api/openapi.json` and the front's API types. `make test` fails while the committed contract differs from the code.
-- `make event-storming`: after you change the core or the API, it reads the whole code once and writes every context's wall: its model and its page in `apps/front/public/docs/event-storming/<context>/`, its SVGs in `docs/event-storming/<context>/`, and the overview of the contexts in `apps/front/public/docs/event-storming/index.html` (`docs/architecture/event-storming.md`). It prints the use cases no feature names and the features that name none. `CONTEXT=<its name in the code>` (`Booking`) writes only that context's wall. Commit them all: `make check-event-storming` fails while they differ from the code.
+- `make event-storming`: after you change the core or the API, it reads the whole code once and writes every context's wall: its model and its page in `apps/front/public/docs/event-storming/<context>/`, its SVGs in `docs/event-storming/<context>/`, and the overview of the contexts in `apps/front/public/docs/event-storming/index.html` (`docs/architecture/event-storming.md`). It prints the use cases no feature names and the features that name none. `CONTEXT=<its name in the code>` (`Booking`) writes only that context's wall. Commit the SVGs only: git ignores the models, the pages and the overview, and `make check-event-storming` fails while an SVG differs from the code (ADR 0238). The local dev server serves the pages it last wrote.
 
 ## Infrastructure on AWS
 
 - `make infra-plan APP=<api|storage|front> INSTANCE=<dev|prod|...>` / `make infra-apply …`: plan or apply an app's Terraform on AWS (`apps/<app>/infra`, ADR 0059, `docs/architecture/infra.md`). The instance's values live in `envs/<instance>.{tfvars,tfbackend,env}` of `INFRA_CONFIG`, outside the repository. `INFRA_CONFIG` defaults to `../prospecterapp-infra` next to the main clone, even from a worktree.
 - `make package-api` / `make package-storage`: package the app for its Lambda (`build/<app>.zip`, ADR 0063). The package is built before an apply.
-- `make package-front`: packages the SPA as a release (`build/front`). `make release-front INSTANCE=<instance>` uploads it before the apply (ADR 0066).
+- `make package-front`: installs the API's dependencies, writes the walls of the event storming (`make event-storming`), then packages the SPA as a release (`build/front`), the walls' pages in it (ADR 0238). `make release-front INSTANCE=<instance>` uploads it before the apply (ADR 0066).
 - `make infra-lint`: lints the Terraform (part of `make lint`).
 
 ## Console commands

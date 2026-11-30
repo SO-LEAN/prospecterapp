@@ -18,14 +18,15 @@ checks_of() {
 	packages/phpstan-rules/*) echo core api storage event-storming ;;
 	apps/api/*) echo api contract event-storming e2e ;;
 	apps/storage/*) echo storage e2e ;;
-	apps/front/event-storming/* | apps/front/public/docs/event-storming/*) echo event-storming ;;
+	apps/front/event-storming/*) echo event-storming ;;
 	# what the SPA and the generator both read
 	apps/front/package.json | apps/front/pnpm-lock.yaml | apps/front/vite.config.ts | apps/front/tsconfig.json | \
 		apps/front/biome.json | apps/front/Makefile) echo front contract e2e event-storming ;;
 	apps/front/*) echo front contract e2e ;;
 	docker/php/*) echo core api storage contract event-storming e2e ;;
 	docker/node/*) echo front contract event-storming e2e ;;
-	# the walls generated from the code, which the repository's documents show
+	# the SVGs of the walls generated from the code, which the repository's documents show (their pages are not
+	# committed, ADR 0238)
 	docs/event-storming/*) echo event-storming ;;
 	# the stack only
 	docker/nginx/* | docker/lambda/*) echo e2e ;;
