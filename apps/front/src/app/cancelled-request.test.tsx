@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { BookingPage } from '@/features/booking/mutations'
@@ -11,8 +12,9 @@ import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
  * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the organizations' and the contacts' first
- * slices, as their lists do. When it leaves while the request runs, as StrictMode makes it do, TanStack Query cancels
- * the request.
+ * slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
+ * do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels the request.
+ * A search the next one replaces is not an outage either. A real outage still is.
  */
 
 const theApi = vi.hoisted(() => {
@@ -99,6 +101,44 @@ function theApiHoldsTheReadsOf(list: string, slice: unknown) {
       }
     },
   }
+}
+
+/** The browser's fetch once its request's signal aborts: it rejects with an `AbortError`. */
+const anAnswerTheSpaCancels = (request: Request) =>
+  new Promise<Response>((_resolve, reject) => {
+    request.signal.addEventListener('abort', () =>
+      reject(new DOMException('The user aborted a request.', 'AbortError')),
+    )
+  })
+
+/** The API answers the shell's reads and the searches it is given. A search it finds nothing for waits for ever. */
+function theApiAnswersTheSearches(searches: Record<string, OrganizationInList[]>) {
+  const searched: string[] = []
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const url = new URL(request.url)
+    if (url.pathname !== '/api/organizations') {
+      return Response.json(THE_SHELLS_READS[url.pathname] ?? { items: [], _links: {} })
+    }
+    const q = url.searchParams.get('q') ?? ''
+    searched.push(q)
+    const found = searches[q]
+    return found
+      ? Response.json({ items: found, _links: { self: { href: '/api/organizations', method: 'GET' } } })
+      : anAnswerTheSpaCancels(request)
+  })
+  return searched
+}
+
+/** The API answers the shell's reads, and the given list's reads fail as when the server cannot be reached. */
+function theApiIsUnreachableFor(list: string) {
+  theApi.mockImplementation(async (input) => {
+    const path = new URL((input as Request).url).pathname
+    if (path === list) {
+      throw new TypeError('Failed to fetch')
+    }
+    return Response.json(THE_SHELLS_READS[path] ?? { items: [], _links: {} })
+  })
 }
 
 const queryClientOf = (router: Awaited<ReturnType<typeof renderTheSpaAt>>) =>
@@ -191,5 +231,36 @@ describe('a request the SPA cancels while a page loads', () => {
       await screen.findByRole('switch', { name: 'Lien de prise de rendez-vous coupé' }),
     ).not.toBeChecked()
     expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+})
+
+describe('a search the next one replaces', () => {
+  it('shows the last search only, and no network failure', async () => {
+    const searched = theApiAnswersTheSearches({
+      '': [{ ...safran, id: '0190a1c0-0000-7000-8000-00000000c000', name: 'Babbage & Co' }],
+      safran: [safran],
+    })
+    await renderTheSpaAt('/organizations')
+    const searchBox = await screen.findByRole('searchbox', { name: 'Rechercher par nom ou e-mail…' })
+
+    await userEvent.type(searchBox, 'saf')
+    await waitFor(() => expect(searched).toContain('saf'))
+    await userEvent.type(searchBox, 'ran')
+
+    expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Babbage & Co' })).not.toBeInTheDocument()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+})
+
+describe('a real outage while a list loads', () => {
+  it('says the server cannot be reached, and offers to retry', async () => {
+    theApiIsUnreachableFor('/api/organizations')
+    const router = await renderTheSpaAt('/contacts')
+
+    void router.navigate({ to: '/organizations' })
+
+    expect(await screen.findByText(THE_NETWORK_FAILURE)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
   })
 })
