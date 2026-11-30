@@ -193,6 +193,21 @@ describe('NoteForm', () => {
     )
   })
 
+  it('logs the exchange at the day and time typed', async () => {
+    const { onSubmit, user } = renderTheSentence()
+
+    await user.click(screen.getByRole('button', { name: /^Moment\s:/ }))
+    await user.type(screen.getByLabelText('Taper une date'), 'hier 15h{Enter}')
+    await user.click(save())
+
+    expect(screen.getByRole('button', { name: /^Moment\s: mar\. 17 nov\. · 15h00$/ })).toBeInTheDocument()
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ occurredAt: new Date('2026-11-17T15:00').toISOString() }),
+      null,
+      [],
+    )
+  })
+
   it('chooses a past moment in the sales date picker, with no shortcut to a future day', async () => {
     const { user } = renderTheSentence()
 

@@ -5,9 +5,8 @@ import { Controller, type UseFormReturn, useForm, useFormState, useWatch } from 
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
-import { DateField } from '@/shared/forms/date-field'
 import { FormField } from '@/shared/forms/form-field'
-import { dayAndTimeOf } from '@/shared/forms/past-moment-field'
+import { dayAndTimeOf, PastMomentPicker } from '@/shared/forms/past-moment-field'
 import { SentenceToken } from '@/shared/forms/sentence-token'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -231,27 +230,17 @@ function PersonToken({ form, interlocutors }: { form: Form; interlocutors: Inter
 /** When the exchange took place. The member chooses this past moment in the sales date picker, which proposes now. */
 function MomentToken({ form }: { form: Form }) {
   const { t } = useTranslation()
+  const { day, time } = dayAndTimeOf(useWatch({ control: form.control, name: 'occurredAt' }))
 
   return (
-    <Controller
-      control={form.control}
+    <PastMomentPicker
+      form={form}
       name="occurredAt"
-      render={({ field }) => {
-        const { day, time } = dayAndTimeOf(field.value)
-        return (
-          <DateField
-            look="token"
-            past
-            aria-label={t('common.token', {
-              name: t('exchanges.occurredAt'),
-              value: formatCalendarDay(day, new Date(), time),
-            })}
-            day={day}
-            onDayChange={(chosenDay) => field.onChange(`${chosenDay}T${time}`)}
-            time={{ value: time, onChange: (chosenTime) => field.onChange(`${day}T${chosenTime}`) }}
-          />
-        )
-      }}
+      look="token"
+      aria-label={t('common.token', {
+        name: t('exchanges.occurredAt'),
+        value: formatCalendarDay(day, new Date(), time),
+      })}
     />
   )
 }
