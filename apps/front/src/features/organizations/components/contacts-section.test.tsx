@@ -24,6 +24,7 @@ vi.mock('@/shared/auth/session', () => ({
 
 const QA_CONTACTS = '0190a1c0-0000-7000-8000-000000000001'
 const ADA = '0190a1c0-0000-7000-8000-000000000002'
+const GRACE = '0190a1c0-0000-7000-8000-000000000003'
 
 const qaContacts: Organization = {
   id: QA_CONTACTS,
@@ -137,7 +138,7 @@ afterEach(() => {
 
 describe('ContactsSection', () => {
   it('holds one placeholder per contact the organization lists until its contacts are read', async () => {
-    await renderTheContactsStillUnreadOf({ ...qaContacts, contactIds: [ADA, QA_CONTACTS] })
+    await renderTheContactsStillUnreadOf({ ...qaContacts, contactIds: [ADA, GRACE] })
 
     const contacts = screen.getByRole('list', { name: 'Contacts' })
     expect(contacts).toHaveAttribute('aria-busy', 'true')
