@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { colorOf, contrastBetween, READABLE_TEXT_CONTRAST } from './colors'
 import { expect, test } from './fixtures'
-import { accessTokenOf } from './sign-in'
+import { accessTokenOf, SIGNED_IN_WITHIN } from './sign-in'
 import { API_URL } from './stack'
 
 const LOGO_SIDE = 80
@@ -160,7 +160,7 @@ test('a member who forgot their password gets a code, chooses a new password and
   await expect(
     page.getByRole('heading', { name: 'Complétez votre profil' }),
     'signed in, the newcomer asked for their name first',
-  ).toBeVisible()
+  ).toBeVisible(SIGNED_IN_WITHIN)
   const passwordPutBack = await page.request.post(`${API_URL}/cognito/`, {
     headers: {
       'Content-Type': 'application/x-amz-json-1.1',
