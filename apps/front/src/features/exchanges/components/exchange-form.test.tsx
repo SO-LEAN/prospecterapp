@@ -109,6 +109,19 @@ describe('ExchangeForm', () => {
     )
   })
 
+  it('corrects the moment to the day and time typed', async () => {
+    const { onSubmit, user } = renderForm()
+
+    await user.click(screen.getByLabelText('Moment'))
+    await user.type(screen.getByLabelText('Taper une date'), 'hier 15h{Enter}')
+    await user.click(save())
+
+    expect(screen.getByLabelText('Moment').textContent).toBe('mar. 17 nov. · 15h00')
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ occurredAt: new Date('2026-11-17T15:00').toISOString() }),
+    )
+  })
+
   it('refuses a moment in the future', async () => {
     const { onSubmit, user } = renderForm(undefined, {
       ...aLinkedInMessage(),
