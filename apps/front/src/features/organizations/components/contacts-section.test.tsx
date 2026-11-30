@@ -314,6 +314,9 @@ describe('ContactsSection', () => {
 
     const adding = await screen.findByRole('dialog', { name: 'Ajouter un contact' })
     expect(adding).toHaveClass('sm:max-w-3xl')
+    expect(adding).toHaveAccessibleDescription(
+      'Un nouveau contact, ou l’un de vos contacts qui travaille déjà ailleurs.',
+    )
     expect(within(adding).getByLabelText('Prénom')).toBeInTheDocument()
   })
 
