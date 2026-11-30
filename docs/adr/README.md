@@ -241,3 +241,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0236](0236-the-spas-mutation-leaves-the-class-names-out.md) | The SPA's mutation leaves the class names out | architecture | Accepted | 2026-11-29 |
 | [0237](0237-the-spas-mutation-takes-a-shard-per-50-added-lines.md) | The SPA's mutation takes a shard per 50 added lines | architecture | Accepted | 2026-11-29 |
 | [0238](0238-the-walls-pages-are-written-by-the-build-only-their-svgs-are-committed.md) | The walls' pages are written by the build, only their SVGs are committed | architecture | Accepted | 2026-11-30 |
+| [0239](0239-the-founder-registers-themselves-and-one-policy-collects-every-members-profile.md) | The founder registers themselves, and one policy collects every member's profile | architecture | Accepted | 2026-11-30 |
