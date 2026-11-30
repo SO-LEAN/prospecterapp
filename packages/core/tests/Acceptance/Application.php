@@ -101,7 +101,6 @@ use Prospecter\Core\Campaigns\Application\Recipient\ReopenRecipientOfErasedExcha
 use Prospecter\Core\Campaigns\Application\Recipient\WhichRecipientsArePending\WhichRecipientsArePendingHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTagsHandler;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\KeptContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTagsHandler;
@@ -112,6 +111,7 @@ use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\KeptSugge
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContactsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\KeptTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\FactRecorder as CampaignsFactRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContactHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfUnprospectedOrganization\ForgetTagsOfUnprospectedOrganizationHandler;

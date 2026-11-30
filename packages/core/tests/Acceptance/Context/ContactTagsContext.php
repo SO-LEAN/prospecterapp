@@ -10,9 +10,9 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
-use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -22,7 +22,7 @@ final class ContactTagsContext implements Context
 {
     use SharesTheScenario;
 
-    /** @var list<ContactTagsResponse> the tags of a page of contacts */
+    /** @var list<ContactTagsResponse> the tags that a page's contacts carry */
     private array $page = [];
 
     #[Given('les tags calculés ont été reconstruits')]

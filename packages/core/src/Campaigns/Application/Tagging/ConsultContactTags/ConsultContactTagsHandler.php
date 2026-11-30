@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags;
 
 use Prospecter\Core\Campaigns\Application\Port\ContactTagsRetriever;
+use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\Campaigns\Domain\Service\TaggableHolders;
