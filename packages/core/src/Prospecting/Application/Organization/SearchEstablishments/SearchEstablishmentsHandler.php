@@ -27,7 +27,7 @@ final readonly class SearchEstablishmentsHandler implements QueryHandler
     {
         $organization = $this->organizationSheetRetriever->get(new OrganizationId($query->organizationId));
 
-        $output->present(array_values(array_map(self::found(...), self::eachOnce($this->namedLike($organization)))));
+        $output->present(array_values(array_map(FoundEstablishment::of(...), self::eachOnce($this->namedLike($organization)))));
     }
 
     /**
@@ -62,10 +62,5 @@ final readonly class SearchEstablishmentsHandler implements QueryHandler
         }
 
         return $once;
-    }
-
-    private static function found(Establishment $establishment): FoundEstablishment
-    {
-        return new FoundEstablishment($establishment->siret->value, $establishment->name, (string) $establishment->address, $establishment->activity, $establishment->closed);
     }
 }
