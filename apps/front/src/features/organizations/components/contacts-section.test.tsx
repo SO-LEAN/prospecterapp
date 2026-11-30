@@ -317,6 +317,21 @@ describe('ContactsSection', () => {
     expect(within(adding).getByLabelText('Prénom')).toBeInTheDocument()
   })
 
+  it('closes the new contact’s dialog on Escape, and offers to change the contacts again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(true)
+    const { user } = await renderTheContactsOf(qaContacts)
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+    await screen.findByRole('dialog', { name: 'Ajouter un contact' })
+
+    await user.keyboard('{Escape}')
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Ajouter un contact' })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('button', { name: /Modifier.*Contacts/ })).toBeInTheDocument()
+  })
+
   it('opens on a new contact with the cursor in its first name', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheContactsList(true)

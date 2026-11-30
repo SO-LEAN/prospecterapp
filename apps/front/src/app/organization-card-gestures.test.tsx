@@ -124,6 +124,19 @@ describe('the gestures in an organization card’s header', () => {
     expect(await within(adding).findByLabelText('Ce qu’il y a à faire')).toHaveFocus()
   })
 
+  it('closes « Nouvelle action à faire » on Escape, and opens it again on A', async () => {
+    theApiAnswers()
+    await theHeader()
+    await userEvent.keyboard('a')
+    await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await userEvent.keyboard('a')
+
+    expect(await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })).toBeInTheDocument()
+  })
+
   it('proposes the organization’s address as the place of a meeting planned from « Planifier »', async () => {
     theApiAnswers(
       {},
