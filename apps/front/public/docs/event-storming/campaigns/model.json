@@ -1682,7 +1682,7 @@
         },
         {
             "from": "actor:ROLE_PERSONAL_DATA",
-            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultContactTags\\ConsultContactTags",
+            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
             "via": null,
             "certain": true,
             "when": null,
@@ -1863,6 +1863,15 @@
         {
             "from": "actor:ROLE_PROSPECTOR",
             "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultSuggestedTags\\ConsultSuggestedTags",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "actor:ROLE_PROSPECTOR",
+            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
             "via": null,
             "certain": true,
             "when": null,
@@ -2061,6 +2070,15 @@
         {
             "from": "actor:mcp",
             "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultSuggestedTags\\ConsultSuggestedTags",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "actor:mcp",
+            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
             "via": null,
             "certain": true,
             "when": null,
