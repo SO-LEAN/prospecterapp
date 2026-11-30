@@ -113,6 +113,15 @@ class EstablishmentsApiTest extends ApiTestCase
         $this->assertSame(['name'], $this->violatedFields($problem));
     }
 
+    public function testANameTooLongIsRefusedWithoutSearchingTheDirectory(): void
+    {
+        $problem = $this->requestJson('GET', '/api/establishments?name='.str_repeat('a', 151));
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['name'], $this->violatedFields($problem));
+        $this->assertSame([], $this->outsideServices()->directorySearches);
+    }
+
     /**
      * Saved without a request: the double of the directory, told what to answer, keeps it for the first request of the
      * test only, the kernel resetting it when it boots again for the next one.
