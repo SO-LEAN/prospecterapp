@@ -6,9 +6,17 @@ export const SIGN_IN_PAGE = /prospecter\.localhost(:\d+)?\/auth\/sign-in/
 
 export const PROSPECTOR = 'prospector@solean-it.io'
 
+/**
+ * How long a sign-in may take: Cognito's answer, then the first page's reads. Under a loaded merge queue, each read
+ * took nearly 2 s, and the home page showed after 5 s, beyond `expect`'s default.
+ */
+export const SIGNED_IN_WITHIN = { timeout: 15_000 }
+
 export async function signInOnTheSignInScreen(page: Page, email = PROSPECTOR) {
   await submitTheSignInScreen(page, email)
-  await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Bonjour/ }), 'the home page once signed in').toBeVisible(
+    SIGNED_IN_WITHIN,
+  )
 }
 
 /** The access token the SPA keeps in its tab (`shared/auth/session.ts`). */
@@ -33,6 +41,10 @@ export async function submitTheSignInScreen(page: Page, email: string) {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Mot de passe').fill('password')
   await page.getByRole('button', { name: 'Se connecter' }).click()
+  await expect(page, 'the sign-in did not finish: still on the sign-in screen').not.toHaveURL(
+    SIGN_IN_PAGE,
+    SIGNED_IN_WITHIN,
+  )
 }
 
 /** What the SPA keeps in the storage of its tab: the tokens of the member signed in (`shared/auth/session.ts`). */
@@ -64,6 +76,6 @@ export function signInOncePerFile(email = PROSPECTOR) {
     await expect(
       page.getByRole('button', { name: /^(Nouveau|Créer)$/ }).filter({ visible: true }),
       'signed in by the session kept',
-    ).toBeVisible()
+    ).toBeVisible(SIGNED_IN_WITHIN)
   }
 }
