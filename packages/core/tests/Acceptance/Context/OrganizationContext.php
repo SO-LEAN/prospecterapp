@@ -18,6 +18,7 @@ use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\Ch
 use Prospecter\Core\Prospecting\Application\Organization\ChangeLogo\ChangeLogo;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHolding;
+use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\Relocate;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogo;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseLegalIdentity\ReviseLegalIdentity;
@@ -306,6 +307,26 @@ final class OrganizationContext implements Context
     {
         $this->max = $max;
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), max: $max));
+    }
+
+    #[When('je liste mes organisations à placer sur la carte')]
+    public function iListMyOrganizationsToLocate(): void
+    {
+        $this->found = $this->application->listOrganizationsToLocate(new ListOrganizationsToLocate($this->me()));
+    }
+
+    #[When('je liste mes organisations à placer sur la carte, :max à la fois')]
+    public function iListMyOrganizationsToLocateBySlices(int $max): void
+    {
+        $this->max = $max;
+        $this->found = $this->application->listOrganizationsToLocate(new ListOrganizationsToLocate($this->me(), max: $max));
+    }
+
+    #[When('je demande la suite des organisations à placer sur la carte')]
+    public function iAskForTheNextSliceToLocate(): void
+    {
+        $next = Expect::present($this->found?->next, 'A next slice was expected');
+        $this->found = $this->application->listOrganizationsToLocate(new ListOrganizationsToLocate($this->me(), after: $next, max: $this->max));
     }
 
     #[When('je demande la suite')]

@@ -376,6 +376,9 @@ use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\Detac
 use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\DiscardRemovedLogoHandler;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishmentsHandler;
+use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\KeptOrganizationsToLocate;
+use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
+use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocateHandler;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgain;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgainHandler;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\RelocateHandler;
@@ -1035,6 +1038,13 @@ final class Application
         $kept = new KeptOrganizationPage();
 
         return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->page : null;
+    }
+
+    public function listOrganizationsToLocate(ListOrganizationsToLocate $query): ?FoundOrganizationPage
+    {
+        $kept = new KeptOrganizationsToLocate();
+
+        return $this->ask(new ListOrganizationsToLocateHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->page : null;
     }
 
     public function consultMyAccount(): ?MyAccount
