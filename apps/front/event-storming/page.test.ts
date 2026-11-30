@@ -171,13 +171,13 @@ describe('the page of a wall', () => {
   })
 })
 
-/** Accounts' published service of the members, whose readers outnumber the room of its post-it. */
-/** The page of Accounts, whose published Account opened a policy of its own wall hears, and whose List accounts other walls read. */
+/** The page of Accounts. A policy on its own wall hears its published Account opened, and other walls read its List accounts. */
 function accountsPage(): Document {
   const accounts = JSON.parse(readFileSync('public/docs/event-storming/accounts/model.json', 'utf8')) as Model
   return new DOMParser().parseFromString(pageOf(accounts, ASSETS), 'text/html')
 }
 
+/** Accounts' published service of the members, whose readers outnumber the room of its post-it. */
 function membersOf(): Element | undefined {
   const page = accountsPage()
   return [...page.querySelectorAll('.sticky')].find(
