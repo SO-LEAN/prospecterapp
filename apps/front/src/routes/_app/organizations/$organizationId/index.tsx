@@ -161,14 +161,15 @@ function useToDosStillReading(organization: Organization): boolean {
 type OfTheOrganization = { organization: Organization; name: string }
 
 /**
- * The gestures at the head of the card, those its timeline and its to-dos offer: logging an exchange, then what follows,
+ * The gestures in the card's header, those its timeline and its to-dos offer: logging an exchange, then what follows,
  * planning one, or noting a to-do, each with the organization or one of its contacts.
  */
 function OrganizationGestures({ organization, name }: OfTheOrganization) {
   const chosen: Chosen = { kind: 'organization', id: organization.id, name }
   const offered = useGesturesOffered(chosen)
   const [started, setStarted] = useState<ResultGesture | null>(null)
-  const { interlocutors, recipients, toDoFor } = useInterlocutorsOf({ organization, name })
+  const { interlocutors, recipients } = useInterlocutorsOf({ organization, name })
+  const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
   const openedBy = (gesture: ResultGesture) => ({
     open: started === gesture,
     onClose: () => setStarted(null),
@@ -200,8 +201,8 @@ function OrganizationGestures({ organization, name }: OfTheOrganization) {
 }
 
 /**
- * Who an exchange or a to-do may be with: the organization or one of its contacts, those who may get a to-do, and the
- * to-do that « Et ensuite ? » offers once an exchange is logged.
+ * Who an exchange may be with, the organization or one of its contacts, and who may get a to-do: the organization and
+ * the contacts who accept one.
  */
 function useInterlocutorsOf({ organization, name }: OfTheOrganization) {
   const contacts = useQuery(organizationContactsQuery(organization.id)).data?.items ?? []
@@ -210,9 +211,8 @@ function useInterlocutorsOf({ organization, name }: OfTheOrganization) {
     contacts: contacts.map((contact) => ({ id: contact.id, name: fullNameOf(contact) })),
   }
   const recipients = { organization: name, contacts: contactsToNoteAToDoFor(contacts) }
-  const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
 
-  return { interlocutors, recipients, toDoFor }
+  return { interlocutors, recipients }
 }
 
 const nameOf = (organization: Organization) => organization.name || organization.contactDetails.email || ''
