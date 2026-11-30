@@ -20,6 +20,29 @@ Fonctionnalité: Effacer un contact
     Quand je consulte la fiche de "Ada Lovelace"
     Alors c'est introuvable
 
+  Scénario: La réaction à l'effacement retire le contact d'une organisation à la fois
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'effacement de "Ada Lovelace" la retire de "ACME"
+    Alors "ACME" n'a pas de contact
+    Et les contacts de "Groupe ACME" sont :
+      | Ada Lovelace |
+
+  Scénario: La réaction à l'effacement ne change pas une organisation qui ne nomme plus le contact
+    Soit l'organisation "Initech" appartient à "SOLEAN IT"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'effacement de "Ada Lovelace" la retire de "Initech"
+    Alors la réaction aboutit
+    Et "Initech" n'a pas de contact
+    Et les contacts de "ACME" sont :
+      | Ada Lovelace |
+
+  Scénario: La réaction à l'effacement ne fait rien pour une organisation qui n'est plus prospectée
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'effacement de "Ada Lovelace" la retire de "Lumen"
+    Alors la réaction aboutit
+    Et les contacts de "ACME" sont :
+      | Ada Lovelace |
+
   Scénario: Sans le droit, je ne peux pas effacer un contact
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
     Quand j'efface la fiche de "Ada Lovelace"

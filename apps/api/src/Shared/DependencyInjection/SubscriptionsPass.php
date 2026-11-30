@@ -94,7 +94,7 @@ final class SubscriptionsPass implements CompilerPassInterface
         $id = $policy.'.reaction';
 
         if (!$container->hasDefinition($id)) {
-            $container->register($id, PolicyReaction::class)->setArguments(['$policy' => new Definition($policy), '$commandBus' => new Reference(self::COMMAND_BUS)]);
+            $container->register($id, PolicyReaction::class)->setArguments(['$policy' => new Definition($policy)->setAutowired(true), '$commandBus' => new Reference(self::COMMAND_BUS)]);
         }
 
         return new Reference($id);
