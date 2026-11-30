@@ -67,7 +67,7 @@ export function NoteTheExchangeWithTheContact({ contactId, contactName, open, on
 type FeedProps = {
   contactId: string
   /** The contact gives the link to catch up the e-mails exchanged with them. */
-  mayCatchUpGmail?: boolean
+  mayCatchUpGmail: boolean
   /** The contact's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
@@ -87,7 +87,7 @@ export function useContactFeedStillReading(contactId: string): boolean {
  * exchanges, the most recent first. Each part loads more on demand, by « Voir plus ». Until all of it has loaded, a
  * skeleton holds its place.
  */
-export function ContactActivityFeed({ contactId, mayCatchUpGmail = false, toDos, stillReading }: FeedProps) {
+export function ContactActivityFeed({ contactId, mayCatchUpGmail, toDos, stillReading }: FeedProps) {
   const { t } = useTranslation()
   const timeline = useInfiniteQuery(timelineQuery(contactId))
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))

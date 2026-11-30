@@ -157,6 +157,7 @@ describe('ContactActivityFeed', () => {
     expect(linkedIn).toHaveTextContent('LinkedIn, Reçu')
     expect(linkedIn).toHaveTextContent('Intéressée par une mission en mars')
     expect(within(call as HTMLElement).getByText('Appel, Manqué')).toBeInTheDocument()
+    expect(screen.queryByText('Aucun échange noté.')).not.toBeInTheDocument()
   })
 
   it('leaves logging and planning an exchange to the card’s header', async () => {
@@ -412,7 +413,7 @@ describe('ContactActivityFeed', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await renderInARouter(
       <QueryClientProvider client={new QueryClient()}>
-        <ContactActivityFeed contactId={ADA} />
+        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} />
       </QueryClientProvider>,
     )
 
@@ -430,7 +431,7 @@ describe('ContactActivityFeed', () => {
     })
     await renderInARouter(
       <QueryClientProvider client={queryClient}>
-        <ContactActivityFeed contactId={ADA} />
+        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} />
       </QueryClientProvider>,
     )
 
