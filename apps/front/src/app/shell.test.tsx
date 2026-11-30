@@ -43,6 +43,9 @@ const aDashboard = {
   stats: {
     activeOrganizations: 66,
     locatedOrganizations: 49,
+    unlocatedOrganizations: 17,
+    leadingRegions: [],
+    otherLocatedOrganizations: 49,
     contacts: 97,
     exchanges: 34,
     exchangesThisMonth: 26,
