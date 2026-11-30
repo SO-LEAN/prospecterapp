@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Contacts\Controller;
 
-use App\Contacts\Input\TaggedContactsQuery;
 use App\Contacts\Resource\TaggedContactListResource;
 use App\Contacts\TaggedContactsComposition;
 use App\Security\User;
 use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemResource;
+use App\Tags\Input\ChosenTagsQuery;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -36,7 +36,7 @@ final readonly class SearchContactsByTagsController
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
     #[OA\Response(response: 422, description: 'No tag, more than five, or one that makes no tag', content: new Model(type: ProblemResource::class))]
-    public function __invoke(#[CurrentUser] User $user, #[MapQueryString] TaggedContactsQuery $query = new TaggedContactsQuery()): JsonResponse
+    public function __invoke(#[CurrentUser] User $user, #[MapQueryString] ChosenTagsQuery $query = new ChosenTagsQuery()): JsonResponse
     {
         return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query->chosen(), $query->tags, $query->after));
     }
