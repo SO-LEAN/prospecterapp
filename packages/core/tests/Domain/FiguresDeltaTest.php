@@ -23,6 +23,10 @@ class FiguresDeltaTest extends TestCase
     private const string ACCOUNT = '0199a000-0000-7000-8000-000000000001';
     private const string ORGANIZATION = '0199a000-0000-7000-8000-000000000002';
     private const string EXCHANGE = '0199a000-0000-7000-8000-000000000003';
+    private const string STRASBOURG = '67482';
+    private const string LYON = '69382';
+    private const string GRAND_EST = '44';
+    private const string AUVERGNE_RHONE_ALPES = '84';
 
     /**
      * @param array{int, int} $expected the change in active organizations, then in located organizations
@@ -48,6 +52,25 @@ class FiguresDeltaTest extends TestCase
         yield 'terminal twice' => [self::organization(0, false, false), self::organization(0, false, false), false, [0, 0]];
         yield 'an older revision' => [self::organization(5, true, true), self::organization(4, true, false), false, [0, -1]];
         yield 'the same revision' => [self::organization(5, true, true), self::organization(5, true, false), false, [0, -1]];
+    }
+
+    public function testAnOrganizationMovedToAnotherRegionLeavesTheFormerOne(): void
+    {
+        $change = FiguresDelta::between(self::locatedIn(1, self::STRASBOURG, 'FR'), self::locatedIn(2, self::LYON, 'FR'));
+
+        $this->assertEquals(new FiguresChange(locatedByRegion: [self::AUVERGNE_RHONE_ALPES => 1, self::GRAND_EST => -1]), $change);
+    }
+
+    public function testAnOrganizationThatLosesItsPointLeavesItsRegion(): void
+    {
+        $unlocated = OrganizationFact::locatedIn(new AccountId(self::ACCOUNT), new OrganizationId(self::ORGANIZATION), 2, true, false, self::STRASBOURG, 'FR');
+
+        $this->assertEquals(new FiguresChange(locatedOrganizations: -1, locatedByRegion: [self::GRAND_EST => -1]), FiguresDelta::between(self::locatedIn(1, self::STRASBOURG, 'FR'), $unlocated));
+    }
+
+    public function testAnOrganizationLocatedAbroadCountsInNoRegion(): void
+    {
+        $this->assertEquals(new FiguresChange(activeOrganizations: 1, locatedOrganizations: 1), FiguresDelta::between(null, self::locatedIn(1, self::STRASBOURG, 'DE')));
     }
 
     public function testAnExchangeMovedToAnotherMonthLeavesTheFormerOne(): void
@@ -96,6 +119,11 @@ class FiguresDeltaTest extends TestCase
     private static function organization(int $revision, bool $present, bool $located): OrganizationFact
     {
         return new OrganizationFact(new AccountId(self::ACCOUNT), new OrganizationId(self::ORGANIZATION), $revision, $present, $located);
+    }
+
+    private static function locatedIn(int $revision, ?string $municipalityCode, ?string $country): OrganizationFact
+    {
+        return OrganizationFact::locatedIn(new AccountId(self::ACCOUNT), new OrganizationId(self::ORGANIZATION), $revision, true, true, $municipalityCode, $country);
     }
 
     private static function exchange(int $revision, string $notedAt, ?string $status = 'done'): ExchangeFact
