@@ -26,6 +26,10 @@ final class ReportingKeys
     public const string EXCHANGES = 'exchanges';
     /** the sort key prefix for a month's figures */
     public const string MONTH = 'MONTH#';
+    /** the number of located organizations, in a region's figures */
+    public const string ORGANIZATIONS = 'organizations';
+    /** the sort key prefix for a region's figures */
+    public const string REGION = 'REGION#';
     private const string FACTS = 'FACTS#';
     private const string FIGURES = 'FIGURES#';
     private const string ORGANIZATION = 'ORGANIZATION#';
@@ -55,6 +59,11 @@ final class ReportingKeys
     public static function month(Month $month): string
     {
         return self::MONTH.$month->value;
+    }
+
+    public static function region(string $code): string
+    {
+        return self::REGION.$code;
     }
 
     /**

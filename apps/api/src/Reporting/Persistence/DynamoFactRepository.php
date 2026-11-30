@@ -20,18 +20,20 @@ use Prospecter\Core\Reporting\Domain\Repository\FactRepository;
 use Psr\Clock\ClockInterface;
 
 /**
- * A version's facts and the figures they make, in Reporting's table. The items hold no personal data, only ids and
- * booleans.
+ * A version's facts and the figures they make, in Reporting's table. The items hold no personal data, only ids,
+ * booleans and region codes.
  *
  * A fact is written in place of the fact it replaces, on condition that the version still keeps the replaced fact.
  * One transaction writes the fact and adds its change to its account's figures. A terminal fact is forgotten 15 days
  * later. That is longer than an event may wait: 6 hours in the worker, a day of EventBridge retries, and 14 days in
  * the failures.
  *
- * PK `FACTS#<version>#<account>`, SK `ORGANIZATION#<id>` (`revision`, `present`, `located`), `EXCHANGE#<id>`
+ * PK `FACTS#<version>#<account>`, SK `ORGANIZATION#<id>` (`revision`, `present`, `located`, `region`, the INSEE code of
+ * its region, absent from a fact kept before ADR 0244), `EXCHANGE#<id>`
  * (`revision`, `present`, `held`, `month`, YYYY-MM, null without a moment) or `CONTACT#<id>` (`revision`, `present`),
  * `expiresAt` the epoch when a terminal fact is forgotten; PK `FIGURES#<version>#<account>`, SK `TOTAL`
- * (`activeOrganizations`, `locatedOrganizations`, `contacts`, `exchanges`) and `MONTH#<YYYY-MM>` (`exchanges`).
+ * (`activeOrganizations`, `locatedOrganizations`, `contacts`, `exchanges`), `MONTH#<YYYY-MM>` (`exchanges`) and
+ * `REGION#<code>` (`organizations`, the located ones).
  */
 final readonly class DynamoFactRepository implements FactRepository
 {
@@ -87,6 +89,10 @@ final readonly class DynamoFactRepository implements FactRepository
             $writes[] = $this->reportingTable->adding($figures, ReportingKeys::month(new Month($month)), [ReportingKeys::EXCHANGES => $difference]);
         }
 
+        foreach (array_filter($change->locatedByRegion) as $region => $difference) {
+            $writes[] = $this->reportingTable->adding($figures, ReportingKeys::region((string) $region), [ReportingKeys::ORGANIZATIONS => $difference]);
+        }
+
         return $writes;
     }
 
@@ -96,7 +102,7 @@ final readonly class DynamoFactRepository implements FactRepository
     private static function attributesOf(Fact $fact): array
     {
         return match (true) {
-            $fact instanceof OrganizationFact => ['located' => $fact->located],
+            $fact instanceof OrganizationFact => ['located' => $fact->located, 'region' => $fact->region],
             $fact instanceof ExchangeFact => ['held' => $fact->held, 'month' => null === $fact->notedAt ? null : Month::of($fact->notedAt)->value],
             default => [],
         };
@@ -116,7 +122,7 @@ final readonly class DynamoFactRepository implements FactRepository
         $month = Typed::stringOrNull($item['month'] ?? null);
 
         return match (true) {
-            $about instanceof OrganizationFact => new OrganizationFact($about->accountId, new OrganizationId($about->id->value), $revision, $present, Typed::bool($item['located'])),
+            $about instanceof OrganizationFact => new OrganizationFact($about->accountId, new OrganizationId($about->id->value), $revision, $present, Typed::bool($item['located']), Typed::stringOrNull($item['region'] ?? null)),
             $about instanceof ExchangeFact => new ExchangeFact($about->accountId, new ExchangeId($about->id->value), $revision, $present, Typed::bool($item['held'] ?? true), null === $month ? null : new \DateTimeImmutable($month.'-01T00:00:00Z')),
             $about instanceof ContactFact => new ContactFact($about->accountId, new ContactId($about->id->value), $revision, $present),
             default => throw new \LogicException(sprintf('No item keeps a %s', $about::class)),

@@ -10,6 +10,7 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Table;
 use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\FactRecorder;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
 use Prospecter\Core\Reporting\Application\Port\ProjectionVersions;
@@ -34,6 +35,9 @@ class DynamoFactRepositoryTest extends ApiTestCase
     private const int VERSION = 1;
     private const string SEPTEMBER = '2026-09-10T09:00:00Z';
     private const string OCTOBER = '2026-10-10T09:00:00Z';
+    private const string STRASBOURG = '67482';
+    private const string LYON = '69382';
+    private const string AUVERGNE_RHONE_ALPES = '84';
 
     private AccountId $account;
 
@@ -96,6 +100,17 @@ class DynamoFactRepositoryTest extends ApiTestCase
         } catch (ConditionFailed) {
             $this->assertSame(2, $this->repository()->find(self::VERSION, $this->organization($organization, 0))?->revision);
         }
+    }
+
+    public function testAnOrganizationMovedToAnotherRegionLeavesTheFormerOne(): void
+    {
+        $organization = new OrganizationId(self::newIdentity());
+        $this->recorder()->record(OrganizationFact::locatedIn($this->account, $organization, 1, true, true, self::STRASBOURG, 'FR'));
+
+        $this->recorder()->record(OrganizationFact::locatedIn($this->account, $organization, 2, true, true, self::LYON, 'FR'));
+
+        $this->assertEquals(new OrganizationFact($this->account, $organization, 2, true, true, self::AUVERGNE_RHONE_ALPES), $this->repository()->find(self::VERSION, $this->organization($organization, 0)));
+        $this->assertEquals([new RegionFigure(self::AUVERGNE_RHONE_ALPES, 'Auvergne-Rhône-Alpes', 1)], $this->figures()->leadingRegions);
     }
 
     public function testAnExchangeMovedToAnotherMonthLeavesTheFormerOne(): void
