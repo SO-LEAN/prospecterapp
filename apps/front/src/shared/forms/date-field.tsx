@@ -129,7 +129,7 @@ export function DateField({
           onOpenAutoFocus={focusTheChosenDay}
         >
           <div className="flex max-w-72 flex-col gap-3">
-            <SpokenDateInput withTime={Boolean(time)} onRead={chooseWhatWasSaid} />
+            <SpokenDateInput withTime={Boolean(time)} past={past} onRead={chooseWhatWasSaid} />
             {!past && (
               <DateShortcutList
                 shortcuts={dateShortcuts({ offersToday })}

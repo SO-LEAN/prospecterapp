@@ -621,6 +621,78 @@ describe('DateField for a past moment', () => {
     expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
   })
 
+  it('reads the last day of a week typed', async () => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), 'jeudi 10h')
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription('jeu. 19 nov. · 10h00')
+  })
+
+  it('says a moment typed in the future cannot be a logged exchange’s', async () => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), 'demain 10h')
+
+    expect(screen.getByText(/ne peut pas être dans le futur/)).toHaveClass('text-destructive')
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription(
+      'jeu. 26 nov. · 10h00\u00a0: un échange noté ne peut pas être dans le futur',
+    )
+  })
+
+  it('chooses yesterday at the time typed on Enter', async () => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), 'hier 15h{Enter}')
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('mar. 24 nov. · 15h00')
+  })
+
+  it.each([
+    ['now', '15h', 'mer. 25 nov. · 15h00'],
+    ['today without a time', 'aujourd’hui', 'mer. 25 nov.'],
+  ])('reads %s as a past moment', async (_what, typed, read) => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), typed)
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription(read)
+  })
+
+  it.each([
+    ['a time later today', '15h15', 'mer. 25 nov. · 15h15'],
+    ['tomorrow without a time', 'demain', 'jeu. 26 nov.'],
+  ])('says %s is in the future', async (_what, typed, read) => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), typed)
+
+    expect(screen.getByLabelText('Taper une date')).toHaveAccessibleDescription(
+      `${read} : un échange noté ne peut pas être dans le futur`,
+    )
+  })
+
+  it('chooses no moment typed in the future on Enter', async () => {
+    vi.setSystemTime(new Date('2026-11-25T15:00'))
+    const user = renderAPastMoment('2026-11-17', '09:00')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.type(screen.getByLabelText('Taper une date'), 'demain 10h{Enter}')
+
+    expect(screen.getByLabelText('Quand').textContent).toBe('mar. 17 nov. · 9h00')
+    expect(screen.getByLabelText('Taper une date')).toHaveValue('demain 10h')
+  })
+
   it('marks a past weekend day, and proposes no other day for it', () => {
     renderAPastMoment('2026-11-15', '16:00')
 
