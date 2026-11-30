@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { FeedSection } from '@/shared/ui/feed-section'
 import { split } from '../due'
@@ -23,14 +22,14 @@ export type OnTickedOff = (toDo: ToDo) => void
 
 type SectionProps = { onTickedOff?: OnTickedOff; className?: string }
 
-/** The contact's to-dos, logged on its card. */
+/** The contact's to-dos, as the « À faire » section of their activity. */
 export function ContactToDosSection({ contactId, ...props }: SectionProps & { contactId: string }) {
   const { data } = useQuery(contactToDosQuery(contactId))
   const note = useNoteToDo()
 
   return (
     data && (
-      <ToDosCard
+      <ToDosSection
         list={data}
         onNote={(body) => note.mutateAsync({ params: { path: { id: contactId } }, body })}
         {...props}
@@ -46,33 +45,12 @@ export function ContactToDosSection({ contactId, ...props }: SectionProps & { co
  */
 export function OrganizationToDosSection({
   organizationId,
-  onTickedOff,
-  recipients,
-  className,
+  ...props
 }: SectionProps & { organizationId: string; recipients?: Recipients }) {
-  const { t } = useTranslation()
   const { data } = useQuery(organizationToDosQuery(organizationId))
   const note = useNoteForTheOrganization(organizationId)
-  const [adding, setAdding] = useState(false)
 
-  if (!data) return null
-  const mayAdd = Boolean(data._links.noteToDo)
-
-  return (
-    <FeedSection
-      title={t('toDos.title')}
-      action={mayAdd && <AddButton variant="ghost" onClick={() => setAdding(true)} />}
-      className={className}
-    >
-      {split(data.toDos).toDo.length === 0 && (
-        <p className="text-muted-foreground text-sm">{t('toDos.none')}</p>
-      )}
-      <ToDos list={data} withTheirContact onTickedOff={onTickedOff} />
-      {mayAdd && (
-        <AddToDoDialog onNote={note} recipients={recipients} open={adding} onOpenChange={setAdding} />
-      )}
-    </FeedSection>
-  )
+  return data && <ToDosSection list={data} onNote={note} withTheirContact {...props} />
 }
 
 /** Notes a to-do for the organization itself, or for the contact chosen among its recipients. */
@@ -86,7 +64,7 @@ export function useNoteForTheOrganization(organizationId: string) {
       : noteForTheOrganization.mutateAsync({ params: { path: { id: organizationId } }, body })
 }
 
-type CardProps = SectionProps & {
+type SectionListProps = SectionProps & {
   list: ToDoList
   /** Gets the to-do and the contact chosen among the recipients. The contact is null for the organization itself, or without recipients. */
   onNote: (body: ToDoInput, contactId: string | null) => Promise<unknown>
@@ -94,7 +72,7 @@ type CardProps = SectionProps & {
   recipients?: Recipients
 }
 
-type AddProps = Pick<CardProps, 'onNote' | 'recipients'> & {
+type AddProps = Pick<SectionListProps, 'onNote' | 'recipients'> & {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -131,7 +109,7 @@ export function AddToDoContent({
   )
 }
 
-type AddFormProps = Pick<CardProps, 'onNote' | 'recipients'> & { onDone: () => void }
+type AddFormProps = Pick<SectionListProps, 'onNote' | 'recipients'> & { onDone: () => void }
 
 /**
  * The form is done once the to-do is added, or stays for another one. It then shows a new, empty form, due tomorrow,
@@ -160,58 +138,46 @@ export function AddToDoForm({ onNote, recipients, onDone }: AddFormProps) {
   )
 }
 
-function AddButton({ onClick, variant }: { onClick: () => void; variant?: 'ghost' }) {
-  const { t } = useTranslation()
-
-  return (
-    <Button size="sm" variant={variant} onClick={onClick}>
-      <Plus aria-hidden /> {t('toDos.add')}
-    </Button>
-  )
-}
-
-/** What there is to do, the soonest due first and the overdue ones in red. The done ones are folded beneath. */
-export function ToDosCard({
+/**
+ * The « À faire » section of an activity feed: what there is to do, the soonest due first and the overdue ones in red.
+ * The done ones are folded beneath. « Ajouter » sits beside its title while the list links the noting of a to-do.
+ */
+export function ToDosSection({
   list,
   onNote,
   onTickedOff,
   withTheirContact = false,
   recipients,
   className,
-}: CardProps) {
+}: SectionListProps) {
   const { t } = useTranslation()
   const [adding, setAdding] = useState(false)
   const mayAdd = Boolean(list._links.noteToDo)
-  const nothingToDo = split(list.toDos).toDo.length === 0
-  const add = () => setAdding(true)
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>{t('toDos.title')}</CardTitle>
-        {mayAdd && !nothingToDo && (
-          <CardAction>
-            <AddButton onClick={add} />
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
-        {nothingToDo && (
-          <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <p className="text-muted-foreground">{t('toDos.none')}</p>
-            {mayAdd && <AddButton onClick={add} />}
-          </div>
-        )}
-        <ToDos list={list} withTheirContact={withTheirContact} onTickedOff={onTickedOff} />
-        {mayAdd && (
-          <AddToDoDialog onNote={onNote} recipients={recipients} open={adding} onOpenChange={setAdding} />
-        )}
-      </CardContent>
-    </Card>
+    <FeedSection
+      title={t('toDos.title')}
+      action={
+        mayAdd && (
+          <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
+            <Plus aria-hidden /> {t('toDos.add')}
+          </Button>
+        )
+      }
+      className={className}
+    >
+      {split(list.toDos).toDo.length === 0 && (
+        <p className="text-muted-foreground text-sm">{t('toDos.none')}</p>
+      )}
+      <ToDos list={list} withTheirContact={withTheirContact} onTickedOff={onTickedOff} />
+      {mayAdd && (
+        <AddToDoDialog onNote={onNote} recipients={recipients} open={adding} onOpenChange={setAdding} />
+      )}
+    </FeedSection>
   )
 }
 
-type ToDosProps = Pick<CardProps, 'list' | 'onTickedOff'> & { withTheirContact: boolean }
+type ToDosProps = Pick<SectionListProps, 'list' | 'onTickedOff'> & { withTheirContact: boolean }
 
 /** The to-dos still to do, then the done ones folded under their count. */
 function ToDos({ list, withTheirContact, onTickedOff }: ToDosProps) {

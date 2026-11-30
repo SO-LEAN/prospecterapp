@@ -11,7 +11,7 @@ import { chooseTheShortcut } from '@/test/sales-date-picker'
 import { THE_MOMENT_OF_THE_TESTS } from '@/test/the-moment-of-the-tests'
 import type { ToDo, ToDoInput, ToDoList } from '../queries'
 import type { Recipients } from './to-do-form'
-import { ContactToDosSection, OrganizationToDosSection, ToDosCard } from './to-dos-section'
+import { ContactToDosSection, OrganizationToDosSection, ToDosSection } from './to-dos-section'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -51,7 +51,7 @@ const listOf = (toDos: ToDo[], mayNote = true): ToDoList => ({
   },
 })
 
-async function renderTheCard(
+async function renderTheList(
   list: ToDoList,
   onNote: (body: ToDoInput, contactId: string | null) => Promise<unknown> = async () => undefined,
   withTheirContact = false,
@@ -62,7 +62,7 @@ async function renderTheCard(
   myAccountIs(queryClient)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <ToDosCard
+      <ToDosSection
         list={list}
         onNote={onNote}
         withTheirContact={withTheirContact}
@@ -98,9 +98,9 @@ afterEach(async () => {
   theApi.mockReset()
 })
 
-describe('ToDosCard', () => {
+describe('ToDosSection', () => {
   it('shows what is to do with its day and who holds it, those done folded under their count', async () => {
-    await renderTheCard(
+    await renderTheList(
       listOf([
         aToDo({ id: 'a', text: 'Envoyer mon CV', dueOn: '2099-11-14', dueAt: '08:30' }),
         aToDo({ id: 'b', text: 'Préparer la démo', doneAt: '2026-11-13T09:00:00+00:00' }),
@@ -117,13 +117,13 @@ describe('ToDosCard', () => {
   })
 
   it('folds no done to-do while none is done', async () => {
-    await renderTheCard(listOf([aToDo({})]))
+    await renderTheList(listOf([aToDo({})]))
 
     expect(screen.queryByText(/faite/)).not.toBeInTheDocument()
   })
 
   it('says « En retard » on a to-do past its day', async () => {
-    await renderTheCard(listOf([aToDo({ dueOn: '2020-01-02' })]))
+    await renderTheList(listOf([aToDo({ dueOn: '2020-01-02' })]))
 
     const overdue = screen.getByRole('listitem').querySelector('[data-to-do]')
     expect(overdue).toHaveTextContent(/2\sjanv\.\s2020.*En retard/)
@@ -131,7 +131,7 @@ describe('ToDosCard', () => {
   })
 
   it('names the contact of a to-do on the card of an organization', async () => {
-    await renderTheCard(
+    await renderTheList(
       listOf([aToDo({ contact: { id: 'p', name: { firstName: 'Ada', lastName: 'Lovelace' } } })]),
       undefined,
       true,
@@ -140,17 +140,17 @@ describe('ToDosCard', () => {
     expect(screen.getByRole('listitem')).toHaveTextContent('Ada Lovelace')
   })
 
-  it('says there is nothing to do, the button adding one in its middle, no form shown', async () => {
-    await renderTheCard(listOf([]))
+  it('says there is nothing to do, the button adding one beside its title, no form shown', async () => {
+    await renderTheList(listOf([]))
 
     expect(screen.getByText('Aucune action à faire')).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Ajouter' })).toHaveLength(1)
     expect(screen.queryByLabelText('Ce qu’il y a à faire')).not.toBeInTheDocument()
   })
 
-  it('adds a to-do from the button of its header, in a dialog the text focused, due on the day of a shortcut, by Enter', async () => {
+  it('adds a to-do from the button beside its title, in a dialog the text focused, due on the day of a shortcut, by Enter', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([aToDo({})]), onNote)
+    await renderTheList(listOf([aToDo({})]), onNote)
     expect(screen.queryByLabelText('Ce qu’il y a à faire')).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
@@ -171,7 +171,7 @@ describe('ToDosCard', () => {
 
   it('closes the dialog on Escape, adding nothing', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote)
+    await renderTheList(listOf([]), onNote)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     await userEvent.type(await screen.findByLabelText('Ce qu’il y a à faire'), 'Relancer')
@@ -183,7 +183,7 @@ describe('ToDosCard', () => {
 
   it('closes the dialog on « Annuler », adding nothing', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote)
+    await renderTheList(listOf([]), onNote)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     await userEvent.type(await screen.findByLabelText('Ce qu’il y a à faire'), 'Relancer')
@@ -194,7 +194,7 @@ describe('ToDosCard', () => {
   })
 
   it('says in the dialog what a new to-do holds', async () => {
-    await renderTheCard(listOf([]))
+    await renderTheList(listOf([]))
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
 
@@ -205,7 +205,7 @@ describe('ToDosCard', () => {
 
   it('refuses a to-do without a text', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote)
+    await renderTheList(listOf([]), onNote)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ajouter' }))
@@ -216,7 +216,7 @@ describe('ToDosCard', () => {
 
   it('adds one and notes another, the dialog kept open, emptied, focused for the next one, noted as shown', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote)
+    await renderTheList(listOf([]), onNote)
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog')
     const text = () => within(dialog).getByLabelText('Ce qu’il y a à faire')
@@ -255,7 +255,7 @@ describe('ToDosCard', () => {
   })
 
   it('offers the organization, first and by default, then each of its contacts', async () => {
-    await renderTheCard(listOf([]), undefined, true, undefined, undefined, SAFRAN)
+    await renderTheList(listOf([]), undefined, true, undefined, undefined, SAFRAN)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
 
@@ -270,7 +270,7 @@ describe('ToDosCard', () => {
 
   it('notes it for the organization by default', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote, true, undefined, undefined, SAFRAN)
+    await renderTheList(listOf([]), onNote, true, undefined, undefined, SAFRAN)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     await userEvent.type(
@@ -287,7 +287,7 @@ describe('ToDosCard', () => {
 
   it('notes it for the contact chosen, once', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote, true, undefined, undefined, SAFRAN)
+    await renderTheList(listOf([]), onNote, true, undefined, undefined, SAFRAN)
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog')
@@ -304,7 +304,7 @@ describe('ToDosCard', () => {
 
   it('adds one for the contact chosen and notes another, the next one for the organization again', async () => {
     const onNote = vi.fn(async () => undefined)
-    await renderTheCard(listOf([]), onNote, true, undefined, undefined, SAFRAN)
+    await renderTheList(listOf([]), onNote, true, undefined, undefined, SAFRAN)
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
     const dialog = await screen.findByRole('dialog')
 
@@ -317,7 +317,7 @@ describe('ToDosCard', () => {
   })
 
   it('offers no choice of whom it is for to an organization without contacts', async () => {
-    await renderTheCard(listOf([]), undefined, true, undefined, undefined, {
+    await renderTheList(listOf([]), undefined, true, undefined, undefined, {
       organization: 'Solo SARL',
       contacts: [],
     })
@@ -328,7 +328,7 @@ describe('ToDosCard', () => {
   })
 
   it('offers no choice of whom it is for without recipients', async () => {
-    await renderTheCard(listOf([]))
+    await renderTheList(listOf([]))
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
 
@@ -336,7 +336,7 @@ describe('ToDosCard', () => {
   })
 
   it('offers neither the adding nor the menu without their links', async () => {
-    await renderTheCard(listOf([aToDo({ _links: { self: link(`/api/to-dos/${ID}`) } })], false))
+    await renderTheList(listOf([aToDo({ _links: { self: link(`/api/to-dos/${ID}`) } })], false))
 
     expect(screen.queryByRole('button', { name: 'Ajouter' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Actions sur/ })).not.toBeInTheDocument()
@@ -349,7 +349,7 @@ describe('ToDosCard', () => {
     const queryClient = new QueryClient()
     const invalidated = vi.spyOn(queryClient, 'invalidateQueries')
     const onTickedOff = vi.fn()
-    await renderTheCard(listOf([toDo]), undefined, false, onTickedOff, queryClient)
+    await renderTheList(listOf([toDo]), undefined, false, onTickedOff, queryClient)
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Cocher « Envoyer mon CV »' }))
 
@@ -371,7 +371,7 @@ describe('ToDosCard', () => {
     theApi.mockResolvedValue(
       Response.json({ ...toDo, doneAt: '2026-11-13T10:00:00+00:00', _links: { untick: link('', 'DELETE') } }),
     )
-    await renderTheCard(listOf([toDo]), undefined, false, onTickedOff)
+    await renderTheList(listOf([toDo]), undefined, false, onTickedOff)
 
     await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
 
@@ -382,7 +382,7 @@ describe('ToDosCard', () => {
 
   it('revises a to-do from « Reporter », from what it was', async () => {
     theApi.mockResolvedValue(Response.json(aToDo({ text: 'Envoyer mon CV à jour' })))
-    await renderTheCard(listOf([aToDo({})]))
+    await renderTheList(listOf([aToDo({})]))
 
     await userEvent.click(screen.getByRole('button', { name: 'Reporter' }))
     const revision = await screen.findByRole('dialog')
@@ -400,7 +400,7 @@ describe('ToDosCard', () => {
 
   it('erases a to-do from its menu', async () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
-    await renderTheCard(listOf([aToDo({})]))
+    await renderTheList(listOf([aToDo({})]))
 
     await userEvent.click(screen.getByRole('button', { name: 'Actions sur « Envoyer mon CV »' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Supprimer' }))
@@ -436,6 +436,22 @@ describe('ContactToDosSection', () => {
       return Response.json(NOTHING_TO_PROCESS)
     })
   }
+
+  it('shows its to-dos as the « À faire » section of the contact’s activity, with the gesture that adds one', async () => {
+    theApi.mockResolvedValue(Response.json(listOf([aToDo({ text: 'Envoyer le CV' })])))
+
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactToDosSection contactId={CONTACT} />
+      </QueryClientProvider>,
+    )
+
+    const section = await screen.findByRole('region', { name: 'À faire' })
+    expect(within(section).getByRole('heading', { name: 'À faire' })).toBeInTheDocument()
+    expect(within(section).getByRole('listitem')).toHaveTextContent('Envoyer le CV')
+    expect(within(section).getByRole('button', { name: 'Ajouter' })).toBeInTheDocument()
+    expect(section.closest('[data-slot="card"]')).toBeNull()
+  })
 
   it('tells the page the to-do is ticked off, though the list read again has taken its line away', async () => {
     const toDo = aToDo({})
@@ -509,6 +525,14 @@ describe('OrganizationToDosSection', () => {
     )
     return screen.findByRole('region', { name: 'À faire' })
   }
+
+  it('names the contact each to-do is for', async () => {
+    const section = await renderTheSection(
+      listOf([aToDo({ contact: { id: NICOLAS, name: { firstName: 'Nicolas', lastName: 'Bonnet' } } })]),
+    )
+
+    expect(within(section).getByRole('listitem')).toHaveTextContent('Nicolas Bonnet')
+  })
 
   it('says nothing is to do while the organization has no to-do', async () => {
     const section = await renderTheSection(listOf([]))
