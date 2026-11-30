@@ -60,6 +60,28 @@ class PolicyReactionTest extends ApiTestCase
         $this->assertEquals([new CommandToSend($registration, 'an-aggregate'), new CommandToSend($closing, 'another')], $commands);
     }
 
+    public function testAPolicyReturningAListInsteadOfCommandsKeyedByAggregateIsRefused(): void
+    {
+        $policy = new readonly class implements Policy {
+            /**
+             * @return list<object>
+             */
+            public function __invoke(object $event): array
+            {
+                return [new \stdClass()];
+            }
+        };
+
+        $this->expectExceptionObject(new \LogicException(sprintf('%s returns a list: it keys each command by the identity of the aggregate it changes', $policy::class)));
+
+        $this->reaction($policy)->commandsFor(new \stdClass());
+    }
+
+    public function testNoAggregateConcernedSendsNothing(): void
+    {
+        $this->assertSame([], $this->reaction(self::policyReturning([]))->commandsFor(new \stdClass()));
+    }
+
     public function testASingleCommandNamesNoAggregate(): void
     {
         $event = new AccountOpened(new AccountId(self::newIdentity()), new MemberId(self::newIdentity()), new ProfileId(self::newIdentity()), self::now());
