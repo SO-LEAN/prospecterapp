@@ -10,6 +10,9 @@ const NO_BREAK_SPACE = '\u00a0'
 const myStats: DashboardStats = {
   activeOrganizations: 1200,
   locatedOrganizations: 340,
+  unlocatedOrganizations: 860,
+  leadingRegions: [],
+  otherLocatedOrganizations: 340,
   contacts: 56,
   exchanges: 78,
   exchangesThisMonth: 9,

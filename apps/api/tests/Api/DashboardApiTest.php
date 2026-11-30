@@ -16,7 +16,8 @@ class DashboardApiTest extends ApiTestCase
 {
     use ReadsResources;
 
-    private const array FIGURES = ['activeOrganizations', 'locatedOrganizations', 'contacts', 'exchanges', 'exchangesThisMonth'];
+    private const array FIGURES = ['activeOrganizations', 'locatedOrganizations', 'unlocatedOrganizations', 'leadingRegions', 'otherLocatedOrganizations', 'contacts', 'exchanges', 'exchangesThisMonth'];
+    private const array NO_FIGURES = ['activeOrganizations' => 0, 'locatedOrganizations' => 0, 'unlocatedOrganizations' => 0, 'leadingRegions' => [], 'otherLocatedOrganizations' => 0, 'contacts' => 0, 'exchanges' => 0, 'exchangesThisMonth' => 0];
 
     protected function setUp(): void
     {
@@ -30,7 +31,7 @@ class DashboardApiTest extends ApiTestCase
         $dashboard = $this->requestJson('GET', '/api/dashboard');
 
         $this->assertNotEmpty($dashboard['markers']);
-        $this->assertSame(array_fill_keys(self::FIGURES, 0), $dashboard['stats'], 'nothing counted before the first rebuild of the figures');
+        $this->assertSame(self::NO_FIGURES, $dashboard['stats'], 'nothing counted before the first rebuild of the figures');
     }
 
     public function testTheMarkerOfAFoundOrganizationOffersNoCommand(): void
@@ -61,6 +62,17 @@ class DashboardApiTest extends ApiTestCase
         $this->assertSame(self::FIGURES, array_keys($after));
         $this->assertSame(self::intAt($before, 'activeOrganizations') + 2, $after['activeOrganizations']);
         $this->assertSame(self::intAt($before, 'locatedOrganizations') + 1, $after['locatedOrganizations']);
+    }
+
+    public function testTheLocatedOrganizationsAreCountedByRegion(): void
+    {
+        self::service(RebuildFiguresHandler::class)(new RebuildFigures());
+        $this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Nowhere Ltd']]);
+
+        $stats = self::recordAt($this->requestJson('GET', '/api/dashboard'), 'stats');
+
+        $this->assertSame([['code' => '44', 'name' => 'Grand Est', 'organizations' => 1]], $stats['leadingRegions'], 'Babbage & Co is in Colmar');
+        $this->assertSame([0, 1], [$stats['otherLocatedOrganizations'], $stats['unlocatedOrganizations']]);
     }
 
     private function startProspectingAnOrganizationTheGeocoderPlaces(): void

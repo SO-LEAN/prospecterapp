@@ -2898,9 +2898,17 @@ export interface components {
             items: components["schemas"]["OrganizationInListResource"][];
             _links: components["schemas"]["OrganizationPageLinksResource"];
         };
+        RegionFigureResource: {
+            code: string;
+            name: string;
+            organizations: number;
+        };
         DashboardStatsResource: {
             activeOrganizations: number;
             locatedOrganizations: number;
+            unlocatedOrganizations: number;
+            leadingRegions: components["schemas"]["RegionFigureResource"][];
+            otherLocatedOrganizations: number;
             contacts: number;
             exchanges: number;
             exchangesThisMonth: number;
