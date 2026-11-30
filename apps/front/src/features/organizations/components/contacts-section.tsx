@@ -48,7 +48,7 @@ export function ContactsSection({ organization }: { organization: Organization }
   )
 }
 
-/** The contacts read, or a word saying the organization has none. */
+/** Lists the organization's contacts once they are read, or says it has none. */
 function ContactList({
   organization,
   contacts,
