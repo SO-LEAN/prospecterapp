@@ -29,7 +29,7 @@ final class EstablishmentContext implements Context
     public function theDirectoryKnows(TableNode $table): void
     {
         foreach ($table->getHash() as $row) {
-            $this->application->directory->know(new Establishment(new Siret($row['SIRET']), $row['dénomination'], new Address($row['rue'], $row['code postal'], $row['ville']), $row['activité'], 'fermé' === $row['état'], $row['commune']));
+            $this->application->directory->know(new Establishment(new Siret($row['SIRET']), $row['dénomination'], new Address($row['rue'], $row['code postal'], $row['ville'], $row['pays'] ?? null), $row['activité'], 'fermé' === $row['état'], $row['commune']));
         }
     }
 
@@ -72,6 +72,7 @@ final class EstablishmentContext implements Context
             'rue' => (string) $establishment->street,
             'code postal' => (string) $establishment->postalCode,
             'ville' => (string) $establishment->city,
+            'pays' => (string) $establishment->country,
             'activité' => (string) $establishment->activity,
             'fermé' => $establishment->closed ? 'oui' : 'non',
         ], $columns), $proposed));
