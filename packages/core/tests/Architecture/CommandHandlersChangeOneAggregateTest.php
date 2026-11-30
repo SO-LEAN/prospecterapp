@@ -24,7 +24,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
  * A use case changes one aggregate (ADR 0023, 0243). So a command handler never saves or removes an aggregate in a
  * loop: a reaction that changes several aggregates sends one command per aggregate. The test reads each handler's
  * code: a `foreach` whose body, or a method of the handler that the body calls, saves or removes through one of the
- * handler's repositories. A file in the storage is no aggregate.
+ * handler's repositories. A stored file is not an aggregate.
  *
  * The handlers not split yet are listed. A listed handler that no longer breaks the rule fails the test too, so the
  * list only shrinks.

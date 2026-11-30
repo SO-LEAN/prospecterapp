@@ -30,7 +30,7 @@ use Symfony\Component\Clock\ClockInterface;
  * (translated by the command's decorators or detected at the commit), an unreadable event, an unknown subscription, a
  * loop. The worker sends those to the failures queue, without a retry. Several failures go there too when each one is
  * such a failure. The worker throws any other failure, so that Lambda retries it and then gives up into the same
- * queue. An attempt again skips the commands already applied. In doubt, the worker retries a failure.
+ * queue. Another attempt skips the commands already applied. In doubt, the worker retries a failure.
  */
 #[WithMonologChannel('messaging')]
 final readonly class IntegrationEventConsumer implements Handler

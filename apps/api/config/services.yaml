@@ -493,8 +493,8 @@ when@test:
         Tests\App\Double\FailingReaction:
             public: true
             tags: [app.command_handler]
-        # a policy sending one command per organization the tests say written observations concern, a subscription
-        # like those of the core whose policy reads (ADR 0243)
+        # a policy that reads, like the core's (ADR 0243): written observations send one command per organization
+        # that ConcernedOrganizations names
         Tests\App\Double\FailingReactionsPolicy:
             arguments: ['@Tests\App\Double\ConcernedOrganizations']
             tags:
