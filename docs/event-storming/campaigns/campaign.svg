@@ -60,6 +60,12 @@
 
 
 
+
+
+
+
+
+
 <g transform="translate(250 2160.4) rotate(2.00 66 66)"><rect width="132" height="132" rx="1" fill="#a9e190" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18.5" fill="#1b2030" text-anchor="middle"><tspan x="66" y="59.8">Name</tspan><tspan x="66" y="79.8">campaigns</tspan></text></g>
 
 <g transform="translate(606 344.5) rotate(0.52 66 66)"><rect width="132" height="132" rx="1" fill="#7cc4f8" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18.5" fill="#1b2030" text-anchor="middle"><tspan x="66" y="59.8">Discard</tspan><tspan x="66" y="79.8">campaign</tspan></text></g>
@@ -109,6 +115,9 @@
 <g transform="translate(593 1480.6) rotate(-4.97 16 16)"><circle cx="16" cy="16" r="16" fill="#ffe257" stroke="#1b2030" stroke-opacity="0.55" stroke-width="1.5"/><g transform="translate(5 5) scale(0.7333333333333333)" fill="none" stroke="#1b2030" stroke-width="1.9" stroke-linecap="round"><rect x="10" y="3" width="10" height="8" rx="2"/><path d="M15 3V.8M13 7h.1M17 7h.1M15 11v9M7 15h16M15 20l-6 8M15 20l6 8"/></g></g>
 <g transform="translate(723 1485) rotate(-1.47 66 66)"><rect width="132" height="132" rx="1" fill="#fff4ad" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18" fill="#1b2030" text-anchor="middle"><tspan x="66" y="40.4">Campaign</tspan></text><text font-family='ui-monospace, monospace' font-size="10.5" fill="#5e6270" text-anchor="middle"><tspan x="66" y="56.8">stop()</tspan></text></g>
 <g transform="translate(838 1505.7) rotate(-0.02 66 66)"><rect width="132" height="132" rx="1" fill="#ffa348" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18.5" fill="#1b2030" text-anchor="middle"><tspan x="66" y="59.8">Campaign</tspan><tspan x="66" y="79.8">stopped</tspan></text></g>
+
+
+
 
 
 

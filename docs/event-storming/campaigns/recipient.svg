@@ -68,6 +68,12 @@
 
 
 
+
+
+
+
+
+
 <g transform="translate(250 4369.2) rotate(-0.70 66 66)"><rect width="132" height="132" rx="1" fill="#a9e190" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18.5" fill="#1b2030" text-anchor="middle"><tspan x="66" y="59.8">Pending</tspan><tspan x="66" y="79.8">recipients</tspan></text></g>
 
 
@@ -163,6 +169,9 @@
 <g transform="translate(763 4130.7) rotate(-0.79 66 66)"><rect width="132" height="132" rx="1" fill="#fff4ad" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18" fill="#1b2030" text-anchor="middle"><tspan x="66" y="40.4">Campaign</tspan></text><text font-family='ui-monospace, monospace' font-size="10.5" fill="#5e6270" text-anchor="middle"><tspan x="66" y="56.8">reopenAfter</tspan><tspan x="66" y="68.9">ErasureOf()</tspan></text></g>
 <g transform="translate(878 4105.3) rotate(0.80 66 66)"><rect width="132" height="132" rx="1" fill="#ffa348" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18.5" fill="#1b2030" text-anchor="middle"><tspan x="66" y="59.8">Campaign</tspan><tspan x="66" y="79.8">resumed</tspan></text></g>
 <g transform="translate(878 4198.7) rotate(-1.25 66 66)"><rect width="132" height="132" rx="1" fill="#ffa348" stroke="#000" stroke-opacity="0.12"/><text font-family='"Wall Hand", "Patrick Hand", cursive' font-size="18.5" fill="#1b2030" text-anchor="middle"><tspan x="66" y="59.8">Recipient</tspan><tspan x="66" y="79.8">reopened</tspan></text></g>
+
+
+
 
 
 
