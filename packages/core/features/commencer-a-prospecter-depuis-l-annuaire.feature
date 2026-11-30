@@ -1,5 +1,5 @@
 # language: fr
-@FindEstablishments
+@FindEstablishments @StartProspecting
 Fonctionnalité: Commencer à prospecter une organisation depuis l'annuaire des entreprises
   En tant que prospecteur
   Je veux choisir dans l'annuaire l'établissement que je commence à prospecter
@@ -34,3 +34,36 @@ Fonctionnalité: Commencer à prospecter une organisation depuis l'annuaire des 
       | rue         | 2 BOULEVARD DU GENERAL |
       | code postal | 75015                  |
       | ville       | PARIS                  |
+
+  Scénario: Le SIRET de l'établissement choisi est enregistré
+    Quand je commence à prospecter l'organisation :
+      | raison sociale | Safran SA         |
+      | SIRET          | 562 082 130 00013 |
+    Alors l'organisation "Safran SA" est enregistrée avec :
+      | SIRET | 56208213000013 |
+
+  Scénario: Un SIRET invalide est refusé
+    Quand je commence à prospecter l'organisation :
+      | raison sociale | Safran SA |
+      | SIRET          | 123       |
+    Alors c'est refusé : "SIRET "123" is not valid"
+    Et l'organisation "SOLEAN IT" compte 0 organisation active
+
+  Scénario: Le SIRET d'une autre organisation de ma base est refusé, en la nommant
+    Soit l'organisation "Safran Paris" fait partie de mes organisations avec :
+      | SIRET | 56208213000013 |
+    Quand je commence à prospecter l'organisation :
+      | raison sociale | Safran SA      |
+      | SIRET          | 56208213000013 |
+    Alors c'est refusé : "Safran Paris already has this SIRET"
+    Et l'organisation "SOLEAN IT" compte 1 organisation active
+
+  Scénario: Le SIRET peut être celui d'une organisation prospectée par un autre compte
+    Soit l'organisation "Concurrent" qui utilise Prospecter
+    Et l'organisation "Safran Paris" appartient à "Concurrent" avec :
+      | SIRET | 56208213000013 |
+    Quand je commence à prospecter l'organisation :
+      | raison sociale | Safran SA      |
+      | SIRET          | 56208213000013 |
+    Alors l'organisation "Safran SA" est enregistrée avec :
+      | SIRET | 56208213000013 |

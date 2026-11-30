@@ -167,6 +167,7 @@ final class OrganizationContext implements Context
             links: Vocabulary::links($values),
             website: $values['site web'],
             byAnAI: $byAnAI,
+            siret: $values['SIRET'],
         ));
         $this->rememberIfAccepted($values['raison sociale'], $id);
     }

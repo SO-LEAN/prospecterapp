@@ -30,6 +30,7 @@ final readonly class StartProspecting
         public array $links = [],
         public ?string $website = null,
         public bool $byAnAI = false,
+        public ?string $siret = null,
     ) {
     }
 }
