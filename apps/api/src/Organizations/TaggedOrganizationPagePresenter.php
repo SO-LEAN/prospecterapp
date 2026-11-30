@@ -31,6 +31,7 @@ final class TaggedOrganizationPagePresenter implements SearchOrganizationsByTags
         $this->page = $page;
         $this->links = new TaggedOrganizationListLinksResource(
             $this->routes->to('api_organizations_search_by_tags', ['tags' => $this->tags]),
+            $this->routes->to('api_organizations_start_prospecting'),
             null === $page->next ? null : $this->routes->to('api_organizations_search_by_tags', ['tags' => $this->tags, 'after' => $page->next]),
         );
     }
