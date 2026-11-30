@@ -16,7 +16,7 @@ import {
   ExchangesSection,
   NoteTheExchangeWithTheContact,
   useMayNoteWithTheContact,
-} from '@/features/exchanges/components/exchanges-section'
+} from '@/features/exchanges/components/contact-activity-feed'
 import { NextExchange } from '@/features/exchanges/components/next-exchange'
 import { timelineQuery, upcomingQuery } from '@/features/exchanges/queries'
 import { ContactTags } from '@/features/tags/components/holder-tags'
