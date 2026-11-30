@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type ReactNode, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +14,7 @@ import {
   timelineQuery,
   upcomingQuery,
 } from '../queries'
-import { ExchangesSection } from './exchanges-section'
+import { NoteAnExchangeWithTheContact, PlanAnExchangeWithTheContact } from './contact-activity-feed'
 import {
   NoteAnExchangeWithTheOrganization,
   NoteTheExchangeWithTheOrganization,
@@ -99,7 +99,38 @@ async function renderTheContactCard() {
   const timeline = anEmptyTimeline(`/api/contacts/${ADA}/exchanges`)
   queryClient.setQueryData(timelineQuery(ADA).queryKey, { pages: [timeline], pageParams: [undefined] })
   queryClient.setQueryData(upcomingQuery(ADA).queryKey, { pages: [timeline], pageParams: [undefined] })
-  return renderWith(<ExchangesSection contactId={ADA} contactName="Ada Lovelace" />, queryClient)
+  return renderWith(<TheContactCardsGestures />, queryClient)
+}
+
+/** The gestures the contact card's header opens, each from its button. */
+function TheContactCardsGestures() {
+  const [started, setStarted] = useState<'note' | 'plan' | null>(null)
+  const openedBy = (gesture: 'note' | 'plan') => ({
+    open: started === gesture,
+    onClose: () => setStarted(null),
+  })
+
+  return (
+    <>
+      <button type="button" onClick={() => setStarted('note')}>
+        Noter un échange
+      </button>
+      <button type="button" onClick={() => setStarted('plan')}>
+        Planifier
+      </button>
+      <NoteAnExchangeWithTheContact
+        contactId={ADA}
+        contactName="Ada Lovelace"
+        mayPlan
+        openedByThePage={openedBy('note')}
+      />
+      <PlanAnExchangeWithTheContact
+        contactId={ADA}
+        contactName="Ada Lovelace"
+        openedByThePage={openedBy('plan')}
+      />
+    </>
+  )
 }
 
 /** The organization's card, its timeline empty. */
@@ -244,6 +275,22 @@ describe('noting an exchange, then planning what follows', () => {
       path: `/api/organizations/${ACME}/exchanges`,
       body: { personId: null, exchange: { channel: 'meeting' } },
     })
+  })
+
+  it('plans an exchange with the contact from the card’s « Planifier », then closes', async () => {
+    theApiAnswers()
+    const user = await renderTheContactCard()
+
+    await user.click(screen.getByRole('button', { name: 'Planifier' }))
+    await user.click(await screen.findByLabelText('Rendez-vous'))
+    await chooseTheShortcut(user, 'Demain', 'Quand')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await expect.poll(planningSent).toMatchObject({
+      path: `/api/contacts/${ADA}/upcoming-exchanges`,
+      body: { channel: 'meeting' },
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Planifier' })).not.toBeInTheDocument())
   })
 
   it('plans an exchange with the organization from the card’s « Planifier »', async () => {

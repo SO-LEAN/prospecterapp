@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { renderInARouter } from '@/test/render-in-a-router'
 import {
@@ -11,11 +13,24 @@ import {
   timelineQuery,
   upcomingQuery,
 } from '../queries'
-import { ExchangesSection } from './exchanges-section'
+import { ContactActivityFeed } from './contact-activity-feed'
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: { accessToken: async () => null, renewedAccessToken: async () => null },
+}))
+
+afterEach(() => theApi.mockReset())
 
 const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const timelineLink = { href: `/api/contacts/${ADA}/exchanges`, method: 'GET' }
 const noteLink = { href: `/api/contacts/${ADA}/exchanges`, method: 'POST' }
+const planLink = { href: `/api/contacts/${ADA}/upcoming-exchanges`, method: 'POST' }
 
 const EXCHANGE = '0190a1c0-0000-7000-8000-000000000010'
 const CAMPAIGN = '0190a1c0-0000-7000-8000-00000000ca00'
@@ -69,12 +84,27 @@ const anOrganization = (id: string, name: string): OrganizationOfContact => ({
 const upcomingLink = { href: `/api/contacts/${ADA}/upcoming-exchanges`, method: 'GET' }
 const nothingToCome: Timeline = { items: [], _links: { self: upcomingLink } }
 
+/** What the feed shows besides the past, and what the page passes in. */
+type Besides = {
+  detail?: ExchangeDetail
+  upcoming?: Timeline
+  mayCatchUpGmail?: boolean
+  organizations?: OrganizationOfContact[]
+  toDos?: ReactNode
+  /** The page is still reading what it passes in. */
+  stillReading?: boolean
+}
+
 async function renderTheSection(
   timeline: Timeline,
-  detail?: ExchangeDetail,
-  upcoming = nothingToCome,
-  mayCatchUpGmail = false,
-  organizations: OrganizationOfContact[] = [],
+  {
+    detail,
+    upcoming = nothingToCome,
+    mayCatchUpGmail = false,
+    organizations = [],
+    toDos,
+    stillReading,
+  }: Besides = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -87,12 +117,24 @@ async function renderTheSection(
   }
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <ExchangesSection contactId={ADA} contactName="Ada Lovelace" mayCatchUpGmail={mayCatchUpGmail} />
+      <ContactActivityFeed
+        contactId={ADA}
+        mayCatchUpGmail={mayCatchUpGmail}
+        toDos={toDos}
+        stillReading={stillReading}
+      />
     </QueryClientProvider>,
   )
 }
 
-describe('ExchangesSection', () => {
+/** The feed holds its place, titled, while its content is still loading. None of its parts shows yet. */
+function expectTheFeedUnderItsSkeleton() {
+  const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+  expect(feed).toHaveAttribute('aria-busy', 'true')
+  expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
+}
+
+describe('ContactActivityFeed', () => {
   it('shows each exchange by its channel, its direction and the beginning of its text, the most recent first', async () => {
     await renderTheSection({
       items: [
@@ -115,7 +157,16 @@ describe('ExchangesSection', () => {
     expect(linkedIn).toHaveTextContent('LinkedIn, Reçu')
     expect(linkedIn).toHaveTextContent('Intéressée par une mission en mars')
     expect(within(call as HTMLElement).getByText('Appel, Manqué')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Noter un échange' })).toBeInTheDocument()
+  })
+
+  it('leaves logging and planning an exchange to the card’s header', async () => {
+    await renderTheSection({
+      items: [],
+      _links: { self: timelineLink, noteExchange: noteLink, planExchange: planLink },
+    })
+
+    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+    expect(within(feed).queryByRole('button', { name: /^(Noter|Planifier)/ })).not.toBeInTheDocument()
   })
 
   it('names the organization of the contact an exchange is kept for, and no other of their organizations', async () => {
@@ -124,10 +175,7 @@ describe('ExchangesSection', () => {
         items: [anExchange({ channel: 'call', organizationIds: [AMADEUS] })],
         _links: { self: timelineLink },
       },
-      undefined,
-      nothingToCome,
-      false,
-      [anOrganization(ACME, 'ACME'), anOrganization(AMADEUS, 'Amadeus SAS')],
+      { organizations: [anOrganization(ACME, 'ACME'), anOrganization(AMADEUS, 'Amadeus SAS')] },
     )
 
     const call = screen.getByRole('listitem')
@@ -148,7 +196,7 @@ describe('ExchangesSection', () => {
     expect(malt.querySelector('svg.lucide-handshake')).not.toBeNull()
   })
 
-  it('shows what is to come above the past, and offers to plan with the link', async () => {
+  it('tells the relation in one feed: what is to come, what is to do, then what is past', async () => {
     const planned = anExchange({
       id: '0190a1c0-0000-7000-8000-000000000020',
       channel: 'videoCall',
@@ -158,26 +206,60 @@ describe('ExchangesSection', () => {
       durationInMinutes: 60,
     })
     await renderTheSection(
+      { items: [anExchange({ channel: 'call' })], _links: { self: timelineLink } },
       {
-        items: [anExchange({ channel: 'call' })],
-        _links: { self: timelineLink, planExchange: { href: upcomingLink.href, method: 'POST' } },
-      },
-      undefined,
-      {
-        items: [planned],
-        _links: { self: upcomingLink, next: { href: `${upcomingLink.href}?after=x`, method: 'GET' } },
+        upcoming: { items: [planned], _links: { self: upcomingLink } },
+        toDos: <section aria-label="À faire" />,
       },
     )
 
-    const upcoming = screen.getByRole('list', { name: 'À venir' })
+    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+    expect(
+      within(feed)
+        .getAllByRole('region')
+        .map((part) => part.getAttribute('aria-label') ?? part.textContent),
+    ).toEqual([expect.stringMatching(/^À venir/), 'À faire', expect.stringMatching(/^Passés/)])
+    const upcoming = within(feed).getByRole('list', { name: 'À venir' })
     expect(within(upcoming).getByText('Visio, À venir')).toBeInTheDocument()
     expect(within(upcoming).getByText(/^mar\. 17 nov\. 2099 · \d+h00$/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Charger plus' })).toBeInTheDocument()
-    expect(
-      within(screen.getByRole('list', { name: 'Échanges' })).getByText('Appel, Reçu'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Planifier' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
+    expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel, Reçu')
+  })
+
+  it('leaves out what is to come while nothing is', async () => {
+    await renderTheSection({ items: [anExchange({ channel: 'call' })], _links: { self: timelineLink } })
+
+    expect(screen.queryByRole('region', { name: 'À venir' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Passés' })).toBeInTheDocument()
+  })
+
+  it('loads the next exchanges to come only when « Voir plus » is pressed in « À venir »', async () => {
+    const later = anExchange({
+      id: '0190a1c0-0000-7000-8000-000000000031',
+      channel: 'videoCall',
+      status: 'planned',
+    })
+    theApi.mockResolvedValue(Response.json({ items: [later], _links: { self: upcomingLink } }))
+    await renderTheSection(
+      { items: [], _links: { self: timelineLink } },
+      {
+        upcoming: {
+          items: [anExchange({ status: 'planned' })],
+          _links: {
+            self: upcomingLink,
+            next: { href: `${upcomingLink.href}?after=the-cursor`, method: 'GET' },
+          },
+        },
+      },
+    )
+    const toCome = screen.getByRole('region', { name: 'À venir' })
+    expect(theApi).not.toHaveBeenCalled()
+
+    await userEvent.click(within(toCome).getByRole('button', { name: 'Voir plus' }))
+
+    expect(await within(toCome).findByText('Visio, À venir')).toBeInTheDocument()
+    const request = theApi.mock.calls[0]?.[0] as Request
+    expect(new URL(request.url).pathname).toBe(`/api/contacts/${ADA}/upcoming-exchanges`)
+    expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
   })
 
   it('offers to join a video call to come from its line, by its link', async () => {
@@ -188,10 +270,10 @@ describe('ExchangesSection', () => {
       occurredAt: '2099-11-17T13:00:00+00:00',
       link: meet,
     })
-    await renderTheSection({ items: [], _links: { self: timelineLink } }, undefined, {
-      items: [planned],
-      _links: { self: upcomingLink },
-    })
+    await renderTheSection(
+      { items: [], _links: { self: timelineLink } },
+      { upcoming: { items: [planned], _links: { self: upcomingLink } } },
+    )
 
     const upcoming = screen.getByRole('list', { name: 'À venir' })
     expect(within(upcoming).getByRole('link', { name: 'Rejoindre' })).toHaveAttribute('href', meet)
@@ -214,8 +296,10 @@ describe('ExchangesSection', () => {
     })
     await renderTheSection(
       { items: [], _links: { self: timelineLink } },
-      theDetailOf({ ...planned, durationInMinutes: 30 }),
-      { items: [planned], _links: { self: upcomingLink } },
+      {
+        detail: theDetailOf({ ...planned, durationInMinutes: 30 }),
+        upcoming: { items: [planned], _links: { self: upcomingLink } },
+      },
     )
 
     const line = within(screen.getByRole('list', { name: 'À venir' })).getByRole('listitem')
@@ -276,7 +360,7 @@ describe('ExchangesSection', () => {
     expect(screen.getByText('Campagne effacée')).toBeInTheDocument()
   })
 
-  it('flags a text that may hold personal data the reader may not manage, and offers no quick entry', async () => {
+  it('flags a text that may hold personal data the reader may not manage', async () => {
     await renderTheSection({
       items: [anExchange({ text: 'Grace rappellera lundi', textFlagged: true })],
       _links: { self: timelineLink },
@@ -285,18 +369,10 @@ describe('ExchangesSection', () => {
     const [line] = screen.getAllByRole('listitem')
     expect(line).toHaveTextContent('Peut contenir des données personnelles')
     expect(line).toHaveTextContent('Grace rappellera lundi')
-    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
-  })
-
-  it('keeps no room for gestures in its header when it offers none', async () => {
-    await renderTheSection({ items: [], _links: { self: timelineLink } })
-
-    expect(await screen.findByText('Aucun échange noté.')).toBeInTheDocument()
-    expect(document.querySelector('[data-slot="card-action"]')).toBeNull()
   })
 
   it('offers to catch up Gmail in its header when the contact links it', async () => {
-    await renderTheSection({ items: [], _links: { self: timelineLink } }, undefined, nothingToCome, true)
+    await renderTheSection({ items: [], _links: { self: timelineLink } }, { mayCatchUpGmail: true })
 
     expect(screen.getByRole('button', { name: 'Rattraper Gmail' })).toBeInTheDocument()
   })
@@ -310,20 +386,63 @@ describe('ExchangesSection', () => {
   it('says there is none yet', async () => {
     await renderTheSection({ items: [], _links: { self: timelineLink, noteExchange: noteLink } })
 
-    expect(screen.getByText('Aucun échange noté.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Passés' })).toHaveTextContent('Aucun échange noté.')
+    expect(screen.queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
   })
 
-  it('offers what follows when there is more', async () => {
+  it('shows the most recent past exchanges, and loads what follows only when « Voir plus » is pressed', async () => {
+    const older = anExchange({ id: '0190a1c0-0000-7000-8000-000000000030', channel: 'sms' })
+    theApi.mockResolvedValue(Response.json({ items: [older], _links: { self: timelineLink } }))
     await renderTheSection({
-      items: [anExchange({})],
-      _links: {
-        self: timelineLink,
-        noteExchange: noteLink,
-        next: { href: `${timelineLink.href}?after=x`, method: 'GET' },
-      },
+      items: [anExchange({ channel: 'call' })],
+      _links: { self: timelineLink, next: { href: `${timelineLink.href}?after=the-cursor`, method: 'GET' } },
     })
+    const past = screen.getByRole('region', { name: 'Passés' })
+    expect(theApi).not.toHaveBeenCalled()
 
-    expect(screen.getByRole('button', { name: 'Charger plus' })).toBeInTheDocument()
+    await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
+
+    expect(await within(past).findByText('SMS, Reçu')).toBeInTheDocument()
+    const request = theApi.mock.calls[0]?.[0] as Request
+    expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
+    expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
+  })
+
+  it('keeps its place under a skeleton while its past is not read yet', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactActivityFeed contactId={ADA} />
+      </QueryClientProvider>,
+    )
+
+    expectTheFeedUnderItsSkeleton()
+  })
+
+  it('keeps its place under a skeleton while what is to come is not read yet', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    })
+    queryClient.setQueryData(timelineQuery(ADA).queryKey, {
+      pages: [{ items: [], _links: { self: timelineLink } }],
+      pageParams: [undefined],
+    })
+    await renderInARouter(
+      <QueryClientProvider client={queryClient}>
+        <ContactActivityFeed contactId={ADA} />
+      </QueryClientProvider>,
+    )
+
+    expectTheFeedUnderItsSkeleton()
+  })
+
+  it('keeps its place under a skeleton while the page is still reading what it passes in', async () => {
+    await renderTheSection(
+      { items: [], _links: { self: timelineLink } },
+      { toDos: <section aria-label="À faire" />, stillReading: true },
+    )
+
+    expectTheFeedUnderItsSkeleton()
   })
 })

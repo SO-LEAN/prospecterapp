@@ -13,7 +13,7 @@ import {
 } from '../mutations'
 import type { Slot } from '../planning'
 import { organizationTimelineQuery, timelineQuery } from '../queries'
-import { ContactPlanForm } from './exchanges-section'
+import { ContactPlanForm } from './contact-activity-feed'
 import { NoteForm } from './note-form'
 import { PlanForm } from './plan-form'
 
