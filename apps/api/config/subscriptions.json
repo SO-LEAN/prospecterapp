@@ -20,13 +20,6 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangeLeftWithoutOrganizationPolicy",
     "inbox": true
   },
-  "personal-data-collect-founder-profile": {
-    "context": "personal-data",
-    "sources": ["prospecter.accounts"],
-    "events": ["AccountOpened.v1"],
-    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\CollectTheFounderProfilePolicy",
-    "inbox": true
-  },
   "personal-data-collect-member-profile": {
     "context": "personal-data",
     "sources": ["prospecter.accounts"],
