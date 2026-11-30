@@ -6,7 +6,7 @@ namespace App\Shared\Messaging;
 
 /**
  * Several commands of one reaction failed, each for its own aggregate (ADR 0243). The worker ran every command first:
- * those that succeeded are in their inbox, and an attempt again runs only the others.
+ * those that succeeded are in their inbox, and another attempt runs only the others.
  */
 final class ReactionsFailed extends \RuntimeException
 {
