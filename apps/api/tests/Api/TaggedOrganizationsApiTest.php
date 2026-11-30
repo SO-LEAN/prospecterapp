@@ -47,6 +47,7 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->assertSame(['own' => ['#CAMPAIGN_452'], 'automatic' => ['#STRASBOURG', '#67', '#GRAND_EST']], self::valueAt($found, 'items', 1, 'tags'));
         $this->assertSame(['href' => '/api/organizations/'.$this->acme, 'method' => 'GET'], self::valueAt($found, 'items', 1, '_links', 'self'));
         $this->assertSame(['href' => '/api/tagged-organizations?tags=CAMPAIGN_452', 'method' => 'GET'], self::valueAt($found, '_links', 'self'));
+        $this->assertSame(['href' => '/api/organizations', 'method' => 'POST'], self::valueAt($found, '_links', 'startProspecting'));
         $this->assertArrayNotHasKey('next', self::recordAt($found, '_links'));
     }
 

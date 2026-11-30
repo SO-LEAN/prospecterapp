@@ -2908,6 +2908,7 @@ export interface components {
         };
         TaggedOrganizationListLinksResource: {
             self: components["schemas"]["LinkResource"];
+            startProspecting: components["schemas"]["LinkResource"];
             next?: components["schemas"]["LinkResource"];
         };
         TaggedOrganizationListResource: {
