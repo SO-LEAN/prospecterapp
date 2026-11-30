@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\Establishment;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
+use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -27,7 +28,30 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     {
         $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383', closed: true))))), self::SEARCH_URL);
 
-        $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '62.02A', true, '69383')], $directory->named('ACME'));
+        $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON'), '62.02A', true, '69383')], $directory->named('ACME'));
+    }
+
+    #[DataProvider('addresses')]
+    public function testAnEstablishmentsStreetIsItsAddressBeforeItsPostalCode(string $address, ?string $postalCode, ?string $city, Address $expected): void
+    {
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', ['siret' => '55210055400021', 'adresse' => $address, 'code_postal' => $postalCode, 'libelle_commune' => $city, 'commune' => '69383', 'activite_principale' => '62.02A', 'etat_administratif' => 'A'])))), self::SEARCH_URL);
+
+        $found = $directory->named('ACME')[0]->address;
+
+        $this->assertSame([$expected->street, $expected->postalCode, $expected->city], [$found->street, $found->postalCode, $found->city]);
+    }
+
+    /**
+     * @return iterable<string, array{string, ?string, ?string, Address}>
+     */
+    public static function addresses(): iterable
+    {
+        yield 'a street, then its postal code and its city' => ['17 RUE DOCTEUR BOUCHUT 69003 LYON', '69003', 'LYON', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON')];
+        yield 'a post office box, then CEDEX after its city' => ['BP 10 67000 STRASBOURG CEDEX', '67000', 'STRASBOURG', new Address('BP 10', '67000', 'STRASBOURG')];
+        yield 'a number in the street like its postal code' => ['69003 CHEMIN DES VIGNES 69003 LYON', '69003', 'LYON', new Address('69003 CHEMIN DES VIGNES', '69003', 'LYON')];
+        yield 'an address without its postal code' => ['LIEU DIT LES CHAMPS', '01000', 'BOURG', new Address('LIEU DIT LES CHAMPS', '01000', 'BOURG')];
+        yield 'an establishment abroad, without a postal code' => ['12 KINGS ROAD LONDON', null, null, new Address('12 KINGS ROAD LONDON')];
+        yield 'only a postal code and a city' => ['69003 LYON', '69003', 'LYON', new Address(null, '69003', 'LYON')];
     }
 
     public function testAnEstablishmentWhoseSiretFailsItsKeyIsLeftOut(): void
@@ -171,6 +195,8 @@ class RechercheEntreprisesDirectoryTest extends TestCase
      */
     private static function establishment(string $siret, string $address, string $municipalityCode, bool $closed = false): array
     {
-        return ['siret' => $siret, 'adresse' => $address, 'commune' => $municipalityCode, 'activite_principale' => '62.02A', 'etat_administratif' => $closed ? 'F' : 'A'];
+        preg_match('/ (\d{5}) (.+)$/', $address, $postalCodeAndCity);
+
+        return ['siret' => $siret, 'adresse' => $address, 'code_postal' => $postalCodeAndCity[1] ?? null, 'libelle_commune' => $postalCodeAndCity[2] ?? null, 'commune' => $municipalityCode, 'activite_principale' => '62.02A', 'etat_administratif' => $closed ? 'F' : 'A'];
     }
 }

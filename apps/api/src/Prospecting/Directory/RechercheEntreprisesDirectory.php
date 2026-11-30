@@ -10,6 +10,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Establishment;
 use Prospecter\Core\Prospecting\Domain\Port\EstablishmentDirectory;
 use Prospecter\Core\SharedKernel\Domain\Company\InvalidSiret;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
+use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
@@ -163,6 +164,37 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
             return null;
         }
 
-        return new Establishment($siret, $name, Typed::string($establishment['adresse']), Typed::stringOrNull($establishment['activite_principale']), self::CLOSED === $establishment['etat_administratif'], Typed::stringOrNull($establishment['commune']));
+        return new Establishment($siret, $name, self::addressOf($establishment), Typed::stringOrNull($establishment['activite_principale']), self::CLOSED === $establishment['etat_administratif'], Typed::stringOrNull($establishment['commune']));
+    }
+
+    /**
+     * The directory writes an address on one line: its street, its postal code, its city, and possibly CEDEX. It gives
+     * the postal code and the city apart, so the street is what comes before the postal code.
+     *
+     * @param array<string, mixed> $establishment
+     */
+    private static function addressOf(array $establishment): Address
+    {
+        $line = Typed::string($establishment['adresse']);
+        $postalCode = Typed::stringOrNull($establishment['code_postal'] ?? null);
+        $city = Typed::stringOrNull($establishment['libelle_commune'] ?? null);
+
+        return new Address(self::streetOf($line, $postalCode), $postalCode, $city);
+    }
+
+    /**
+     * Returns null for an address that starts with its postal code, and the whole line for one that does not hold it.
+     */
+    private static function streetOf(string $line, ?string $postalCode): ?string
+    {
+        $end = null === $postalCode ? false : strrpos(' '.$line.' ', ' '.$postalCode.' ');
+
+        if (false === $end) {
+            return $line;
+        }
+
+        $street = trim(substr($line, 0, $end));
+
+        return '' === $street ? null : $street;
     }
 }

@@ -66,6 +66,6 @@ final readonly class SearchEstablishmentsHandler implements QueryHandler
 
     private static function found(Establishment $establishment): FoundEstablishment
     {
-        return new FoundEstablishment($establishment->siret->value, $establishment->name, $establishment->address, $establishment->activity, $establishment->closed);
+        return new FoundEstablishment($establishment->siret->value, $establishment->name, (string) $establishment->address, $establishment->activity, $establishment->closed);
     }
 }
