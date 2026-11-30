@@ -93,7 +93,7 @@ function theApiAnswersMyPages() {
   })
 }
 
-/** A navigation entry, by the name it starts with: its count follows it. */
+/** A navigation entry, by the name it starts with: a badge would follow it. */
 function theEntry(name: string) {
   return within(screen.getByRole('navigation', { name: 'Navigation principale' })).getByRole('link', {
     name: new RegExp(`^${name}`),
@@ -117,22 +117,6 @@ describe('the shell of a signed-in member', () => {
     theApiAnswersMyPages()
   })
 
-  it('opens the dashboard though I fold the sidebar, which counts from its figures, while they come', async () => {
-    slowly = '/api/dashboard'
-    const router = await renderTheSpaAt('/calendar')
-    await screen.findByRole('navigation', { name: 'Navigation principale' })
-
-    void router.navigate({ to: '/' })
-    await vi.waitFor(() =>
-      expect(theApi.mock.calls.map(([input]) => pathOf(input))).toContain('/api/dashboard'),
-    )
-    await userEvent.click(screen.getByRole('button', { name: 'Replier la barre latérale' }))
-
-    expect(
-      await screen.findByRole('heading', { name: 'Bonjour Ada' }, { timeout: 4 * A_NETWORK_DELAY_MS }),
-    ).toBeInTheDocument()
-  })
-
   it('shows the brand, then the name of my account, above the navigation', async () => {
     await renderTheSpaAt('/')
 
@@ -141,35 +125,25 @@ describe('the shell of a signed-in member', () => {
     expect(within(theSidebar()).getByText('Babbage & Co')).toBeInTheDocument()
   })
 
-  it('counts the organizations and the contacts beside their entries, from the figures the dashboard read', async () => {
-    await renderTheSpaAt('/')
-
-    await screen.findByRole('heading', { name: 'Bonjour Ada' })
-    expect(theEntry('Organisations')).toHaveTextContent(/^Organisations66/)
-    expect(theEntry('Organisations')).toHaveAccessibleName(/66 organisations prospectées$/)
-    expect(theEntry('Contacts')).toHaveTextContent(/^Contacts97/)
-    expect(theEntry('Contacts')).toHaveAccessibleName(/97 contacts$/)
-  })
-
-  it('counts nothing where there is nothing to count', async () => {
-    answers['/api/dashboard'] = {
-      ...aDashboard,
-      stats: { ...aDashboard.stats, activeOrganizations: 0, contacts: 0 },
-    }
+  it('shows no badge beside « Organisations » and « Contacts », though the dashboard counted them', async () => {
     await renderTheSpaAt('/')
 
     await screen.findByRole('heading', { name: 'Bonjour Ada' })
     expect(theEntry('Organisations')).toHaveTextContent(/^Organisations$/)
+    expect(theEntry('Organisations')).toHaveAccessibleName('Organisations')
     expect(theEntry('Contacts')).toHaveTextContent(/^Contacts$/)
+    expect(theEntry('Contacts')).toHaveAccessibleName('Contacts')
   })
 
-  it('counts nothing that the app did not read', async () => {
-    await renderTheSpaAt('/calendar')
+  it('shows no badge beside « Organisations » and « Contacts » in the folded sidebar either', async () => {
+    usePreferences.setState({ sidebarCollapsed: true })
+    await renderTheSpaAt('/')
 
-    await screen.findByRole('navigation', { name: 'Navigation principale' })
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
     expect(theEntry('Organisations')).toHaveTextContent(/^Organisations$/)
+    expect(theEntry('Organisations')).toHaveAccessibleName('Organisations')
     expect(theEntry('Contacts')).toHaveTextContent(/^Contacts$/)
-    expect(theApi.mock.calls.map(([input]) => pathOf(input))).not.toContain('/api/dashboard')
+    expect(theEntry('Contacts')).toHaveAccessibleName('Contacts')
   })
 
   it('folds the sidebar to its icons, each entry explained by a tooltip', async () => {

@@ -21,14 +21,6 @@ export const fr = {
     tabs: 'Onglets',
     agenda: 'Agenda',
     create: 'Créer',
-    counts: {
-      organizations_one: '{{count}} organisation prospectée',
-      organizations_other: '{{count}} organisations prospectées',
-      contacts_one: '{{count}} contact',
-      contacts_other: '{{count}} contacts',
-      campaigns_one: '{{count}} campagne en cours',
-      campaigns_other: '{{count}} campagnes en cours',
-    },
   },
   palette: {
     title: 'Rechercher, agir…',
