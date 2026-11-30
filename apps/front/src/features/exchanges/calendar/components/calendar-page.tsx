@@ -210,6 +210,7 @@ export function CalendarPage({
         )}
         {view === 'agenda' && (
           <AgendaView
+            period={period}
             items={items}
             toDos={toDos}
             late={late}

@@ -48,6 +48,76 @@ function theApiAnswersAnEmptyCalendar() {
   })
 }
 
+/** A call I planned with Ada Lovelace at that moment. */
+function aCallAt(moment: Date) {
+  const id = `0190a1c0-0000-7000-8000-${String(moment.getTime()).padStart(12, '0')}`
+  return {
+    exchange: {
+      id,
+      channel: 'call',
+      direction: 'outbound',
+      occurredAt: moment.toISOString(),
+      status: 'planned',
+      durationInMinutes: 30,
+      textFlagged: false,
+      textToRedact: false,
+      toRedact: false,
+      organizationIds: [],
+      attachmentCount: 0,
+      contactToAttach: false,
+      bookedByLink: false,
+      createdByAnAI: false,
+      _links: { self: { href: `/api/exchanges/${id}`, method: 'GET' } },
+    },
+    interlocutor: { kind: 'person', id: `${id}a`, name: 'Ada Lovelace', presence: 'present' },
+  }
+}
+
+/** The API serves my calls planned at these moments, each in the periods of the calendar that hold it. */
+function theApiAnswersCallsAt(...moments: Date[]) {
+  const answerOtherwise = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input, init) => {
+    const { pathname, searchParams } = new URL(input instanceof Request ? input.url : String(input))
+    if (pathname !== '/api/me/calendar') return answerOtherwise?.(input, init) ?? Response.json({})
+    const from = new Date(searchParams.get('from') ?? '')
+    const to = new Date(searchParams.get('to') ?? '')
+    return Response.json({
+      items: moments.filter((moment) => from <= moment && moment < to).map(aCallAt),
+      toDos: [],
+      contactsToAttach: [],
+      late: [],
+      _links: { self: { href: pathname, method: 'GET' } },
+    })
+  })
+}
+
+/**
+ * What the screen shows at its top: the element the page last scrolled into view, or the page's top. The test's
+ * document lays nothing out, so it follows the scrolls the page asks for.
+ */
+function theScreenTop() {
+  let top: Element | 'the page top' = 'the page top'
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+    top = this
+  })
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {
+    top = 'the page top'
+  })
+  return () => top
+}
+
+/** A day's box in the agenda, found by its heading. */
+async function theAgendaDay(heading: string) {
+  const day = (await screen.findByRole('heading', { name: heading })).parentElement
+  if (!day) throw new Error(`The agenda shows no ${heading}.`)
+  return day
+}
+
+/** What the router does once the page rendered: it runs once the last request is answered. */
+const theRouterSettles = () => new Promise((settled) => setTimeout(settled, 100))
+
+const TODAY = new Date(2026, 10, 18, 10, 0)
+
 /** An hour of the grid, in pixels. The test's document lays nothing out, so it gives the height of the 24 hours. */
 const AN_HOUR = 48
 const IN_THE_EVENING = 20 * AN_HOUR
@@ -128,6 +198,81 @@ describe('the calendar in the URL', () => {
 
     await screen.findByText('16 au 22 nov. 2026 · S47')
     expect((await theScrolledHours()).scrollTop).toBe(9 * AN_HOUR)
+  })
+
+  it('opens the agenda on today when the member comes from the month', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(new Date(2026, 10, 10, 11, 0), new Date(2026, 10, 18, 11, 0))
+    const shownFirst = theScreenTop()
+    await renderTheSpaAt('/calendar?view=month&date=2026-11-18')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Agenda' }))
+
+    const today = await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(today)
+    expect(screen.getByRole('heading', { name: 'Mardi 10 novembre 2026' })).toBeInTheDocument()
+  })
+
+  it('opens the agenda on today when the URL opens it', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(new Date(2026, 10, 10, 11, 0), new Date(2026, 10, 18, 11, 0))
+    const shownFirst = theScreenTop()
+
+    await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+
+    const today = await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(today)
+  })
+
+  it('opens the agenda on the next day that holds something when today holds nothing', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(new Date(2026, 10, 10, 11, 0), new Date(2026, 10, 20, 11, 0))
+    const shownFirst = theScreenTop()
+
+    await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+
+    const friday = await theAgendaDay('Vendredi 20 novembre 2026')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(friday)
+  })
+
+  it('starts the agenda of the next month at its first day', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(
+      new Date(2026, 10, 18, 11, 0),
+      new Date(2026, 11, 3, 11, 0),
+      new Date(2026, 11, 10, 11, 0),
+    )
+    const shownFirst = theScreenTop()
+    await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+    await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+
+    await theAgendaDay('Jeudi 3 décembre 2026')
+    await theRouterSettles()
+    expect(shownFirst()).toBe('the page top')
+  })
+
+  it('opens the agenda on today again when the member comes back from the next month', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(
+      new Date(2026, 10, 10, 11, 0),
+      new Date(2026, 10, 18, 11, 0),
+      new Date(2026, 11, 3, 11, 0),
+    )
+    const shownFirst = theScreenTop()
+    await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+    await userEvent.click(await screen.findByRole('button', { name: 'Suivant' }))
+    await theAgendaDay('Jeudi 3 décembre 2026')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Précédent' }))
+
+    const today = await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(today)
   })
 
   it('shows every family when the URL hides something the legend does not name', async () => {

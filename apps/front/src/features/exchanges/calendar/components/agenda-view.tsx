@@ -1,18 +1,21 @@
+import { useRouter } from '@tanstack/react-router'
 import { CalendarDays, MessageSquarePlus } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDayTitle } from '@/shared/lib/format'
 import { isWeekend } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
-import { byDay, dayOf, isSameDay, parseDay } from '../dates'
+import { byDay, dayOf, isSameDay, type Period, parseDay } from '../dates'
 import type { CalendarExchange, CalendarToDo } from '../queries'
 import { toDosByDay } from '../to-dos'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip } from './calendar-to-do'
 
 type Props = {
+  /** The month shown. */
+  period: Period
   items: CalendarExchange[]
   toDos: CalendarToDo[]
   /** The ids of the late exchanges and to-dos, as the API says. */
@@ -25,20 +28,25 @@ type Props = {
 
 /**
  * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, today is marked,
- * and a weekend day says it is not a working day. It opens on today, or on the next day that holds something. A
- * phone shows this view first. An empty period offers to note an exchange.
+ * and a weekend day says it is not a working day. The month that holds today opens on today, or on the next day that
+ * holds something, and shows that day again each time the router renders a location, after the router's scroll to the
+ * top. Another month starts at its first day. A phone shows this view first. An empty period offers to note an
+ * exchange.
  */
-export function AgendaView({ items, toDos, late, now, onOpen, onNote }: Props) {
+export function AgendaView({ period, items, toDos, late, now, onOpen, onNote }: Props) {
   const { t } = useTranslation()
   const exchangesOf = byDay(items)
   const toDosOf = toDosByDay(toDos)
   const days = [...new Set([...exchangesOf.keys(), ...toDosOf.keys()])].sort()
-  const opening = days.find((written) => written >= dayOf(now))
+  const opening = openingOf(days, period, now)
   const openedOn = useRef<HTMLLIElement>(null)
+  const router = useRouter()
 
+  const showTheOpeningDay = useEffectEvent(() => openedOn.current?.scrollIntoView({ block: 'start' }))
   useEffect(() => {
-    openedOn.current?.scrollIntoView({ block: 'start' })
-  }, [])
+    showTheOpeningDay()
+    return router.subscribe('onRendered', () => showTheOpeningDay())
+  }, [router])
 
   if (days.length === 0)
     return (
@@ -109,4 +117,10 @@ export function AgendaView({ items, toDos, late, now, onOpen, onNote }: Props) {
       })}
     </ol>
   )
+}
+
+/** Today, or the next day that holds something, in the month that holds today. A later month opens at its top. */
+function openingOf(days: string[], { first }: Period, now: Date): string | undefined {
+  if (first > now) return undefined
+  return days.find((written) => written >= dayOf(now))
 }
