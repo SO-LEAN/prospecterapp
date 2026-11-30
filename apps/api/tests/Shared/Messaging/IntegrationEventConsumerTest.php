@@ -328,6 +328,7 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->assertSame([$invocation], array_column($failures, 'requestPayload'));
         $this->assertSame(IntegrationFailures::REFUSED, Typed::document($failures[0]['requestContext'])['condition']);
         $this->assertSame(ReactionsFailed::class, Typed::document($failures[0]['responsePayload'])['errorType']);
+        $this->assertSame('Refused for the first / Refused for the second', Typed::document($failures[0]['responsePayload'])['errorMessage']);
     }
 
     public function testAPolicyThatCannotReadWritesNothingAndIsThrownForLambdaToRetryTheWholeEvent(): void
