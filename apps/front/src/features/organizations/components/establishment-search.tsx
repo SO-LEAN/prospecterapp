@@ -14,52 +14,80 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/ui/dialog'
-import { type Establishment, establishmentsQuery } from '../queries'
+import { type Establishment, establishmentsNamedQuery, establishmentsQuery } from '../queries'
 import { spacedSiret } from '../siret'
 
-/** The public directory's establishments that the organization may be. The chosen one gives its SIRET. */
+/** Where the directory's establishments come from: those an organization may be, or those of a name typed. */
+export type EstablishmentsSearched = { organizationId: string } | { name: string }
+
+/** The public directory's establishments that the organization may be. The chosen one gives its identity. */
 export function EstablishmentSearch({
-  organizationId,
+  searched,
+  disabled = false,
   onChoose,
 }: {
-  organizationId: string
-  onChoose: (siret: string) => void
+  searched: EstablishmentsSearched
+  disabled?: boolean
+  onChoose: (establishment: Establishment) => void
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
-  const choose = (siret: string) => {
-    onChoose(siret)
+  const choose = (establishment: Establishment) => {
+    onChoose(establishment)
     setOpen(false)
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
+        <Button type="button" variant="outline" size="sm" disabled={disabled}>
           <Search aria-hidden /> {t('organizations.establishments.search')}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('organizations.establishments.title')}</DialogTitle>
-          <DialogDescription>{t('organizations.establishments.description')}</DialogDescription>
+          <DialogDescription>
+            {'name' in searched
+              ? t('organizations.establishments.descriptionOfTheName')
+              : t('organizations.establishments.description')}
+          </DialogDescription>
         </DialogHeader>
-        {open && <Establishments organizationId={organizationId} onChoose={choose} />}
+        {open &&
+          ('name' in searched ? (
+            <EstablishmentsOfTheName name={searched.name} onChoose={choose} />
+          ) : (
+            <EstablishmentsOfTheOrganization organizationId={searched.organizationId} onChoose={choose} />
+          ))}
       </DialogContent>
     </Dialog>
   )
 }
 
-function Establishments({
+type Choosing = { onChoose: (establishment: Establishment) => void }
+
+function EstablishmentsOfTheName({ name, onChoose }: { name: string } & Choosing) {
+  const { data, error } = useQuery(establishmentsNamedQuery(name))
+
+  return <Establishments establishments={data?.establishments} error={error} onChoose={onChoose} />
+}
+
+function EstablishmentsOfTheOrganization({
   organizationId,
   onChoose,
-}: {
-  organizationId: string
-  onChoose: (siret: string) => void
-}) {
-  const { t } = useTranslation()
+}: { organizationId: string } & Choosing) {
   const { data, error } = useQuery(establishmentsQuery(organizationId))
+
+  return <Establishments establishments={data?.establishments} error={error} onChoose={onChoose} />
+}
+
+function Establishments({
+  establishments,
+  error,
+  onChoose,
+}: { establishments: Establishment[] | undefined; error: unknown } & Choosing) {
+  const { t } = useTranslation()
 
   if (error) {
     return (
@@ -69,17 +97,17 @@ function Establishments({
     )
   }
 
-  if (!data) {
+  if (!establishments) {
     return <p className="text-sm text-muted-foreground">{t('organizations.establishments.searching')}</p>
   }
 
-  if (data.establishments.length === 0) {
+  if (establishments.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('organizations.establishments.none')}</p>
   }
 
   return (
     <ul aria-label={t('organizations.establishments.title')} className="max-h-96 space-y-1 overflow-y-auto">
-      {data.establishments.map((establishment) => (
+      {establishments.map((establishment) => (
         <li key={establishment.siret}>
           <EstablishmentChoice establishment={establishment} onChoose={onChoose} />
         </li>
@@ -88,19 +116,13 @@ function Establishments({
   )
 }
 
-function EstablishmentChoice({
-  establishment,
-  onChoose,
-}: {
-  establishment: Establishment
-  onChoose: (siret: string) => void
-}) {
+function EstablishmentChoice({ establishment, onChoose }: { establishment: Establishment } & Choosing) {
   const { t } = useTranslation()
 
   return (
     <button
       type="button"
-      onClick={() => onChoose(establishment.siret)}
+      onClick={() => onChoose(establishment)}
       className="flex w-full items-start justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
     >
       <span className="min-w-0">

@@ -67,5 +67,9 @@ export const establishmentsQuery = (id: string) =>
     { retry: false },
   )
 
+/** The establishments named like the organization a member is about to prospect. As above, without a retry. */
+export const establishmentsNamedQuery = (name: string) =>
+  api.queryOptions('get', '/api/establishments', { params: { query: { name } } }, { retry: false })
+
 export const organizationQuery = (id: string) =>
   api.queryOptions('get', '/api/organizations/{id}', { params: { path: { id } } })

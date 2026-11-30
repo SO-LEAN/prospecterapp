@@ -563,6 +563,8 @@ export const fr = {
       title: 'Établissements de l’annuaire',
       description:
         'Les établissements de l’annuaire des entreprises dont le nom ressemble, ceux de sa ville d’abord.',
+      descriptionOfTheName:
+        'Les établissements de l’annuaire des entreprises dont le nom ressemble à celui tapé.',
       closed: 'Fermé',
       siretAndActivity: '{{siret}} · {{activity}}',
       searching: 'Recherche dans l’annuaire…',

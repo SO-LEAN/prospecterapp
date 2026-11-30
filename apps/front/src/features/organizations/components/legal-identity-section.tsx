@@ -54,8 +54,8 @@ export function LegalIdentitySection({ organization }: { organization: Organizat
               {organization._links.searchEstablishments && (
                 <div className="-mt-2 sm:col-span-2">
                   <EstablishmentSearch
-                    organizationId={organization.id}
-                    onChoose={(siret) => form.setValue('siret', siret, { shouldDirty: true })}
+                    searched={{ organizationId: organization.id }}
+                    onChoose={({ siret }) => form.setValue('siret', siret, { shouldDirty: true })}
                   />
                 </div>
               )}

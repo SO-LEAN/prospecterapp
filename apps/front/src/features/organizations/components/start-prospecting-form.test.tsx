@@ -54,7 +54,23 @@ function theSearchFindsGroupeAcmeWithItsLogo() {
   )
 }
 
+const SAFRAN_IN_PARIS = {
+  siret: '56208213000013',
+  name: 'SAFRAN',
+  address: '2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS',
+  activity: '70.10Z',
+  closed: false,
+  street: '2 BOULEVARD DU GENERAL MARTIAL VALIN',
+  postalCode: '75015',
+  city: 'PARIS',
+}
+
 const searched = () => theApi.mock.calls.map(([request]) => new URL((request as Request).url).search)
+const asked = () =>
+  theApi.mock.calls.map(([request]) => {
+    const url = new URL((request as Request).url)
+    return `${url.pathname}${url.search}`
+  })
 
 function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined)) {
   render(
@@ -91,6 +107,90 @@ describe('StartProspectingForm', () => {
         observations: null,
         holdingId: null,
       }),
+    )
+  })
+
+  it('proposes the directory’s establishments of the name typed, with their address and their SIRET', async () => {
+    const { user } = renderForm()
+    theApi.mockResolvedValue(Response.json({ establishments: [SAFRAN_IN_PARIS] }))
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+    const proposals = await screen.findByRole('list', { name: 'Établissements de l’annuaire' })
+
+    expect(screen.getByRole('dialog', { name: 'Établissements de l’annuaire' })).toHaveAccessibleDescription(
+      'Les établissements de l’annuaire des entreprises dont le nom ressemble à celui tapé.',
+    )
+    expect(asked()).toEqual(['/api/establishments?name=Safran'])
+    expect(
+      within(proposals)
+        .getAllByRole('listitem')
+        .map((proposal) => proposal.textContent),
+    ).toEqual(['SAFRAN2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS562 082 130 00013 · 70.10Z'])
+  })
+
+  it('fills the corporate name, the address and the SIRET from the establishment chosen', async () => {
+    const { onSubmit, user } = renderForm()
+    theApi.mockResolvedValue(Response.json({ establishments: [SAFRAN_IN_PARIS] }))
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+    await user.click(await screen.findByRole('button', { name: /562 082 130 00013/ }))
+    await user.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    expect(screen.queryByRole('list', { name: 'Établissements de l’annuaire' })).not.toBeInTheDocument()
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        legalIdentity: { corporateName: 'SAFRAN', form: null, type: null, siret: '56208213000013' },
+        address: {
+          street: '2 BOULEVARD DU GENERAL MARTIAL VALIN',
+          postalCode: '75015',
+          city: 'PARIS',
+          country: null,
+        },
+      }),
+    )
+  })
+
+  it('sends the SIRET typed by hand', async () => {
+    const { onSubmit, user } = renderForm()
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran SA')
+    await user.type(screen.getByLabelText(/^SIRET/), '562 082 130 00013')
+    await user.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        legalIdentity: expect.objectContaining({ corporateName: 'Safran SA', siret: '562 082 130 00013' }),
+      }),
+    )
+  })
+
+  it('searches the directory only once a name is typed', () => {
+    renderForm()
+
+    expect(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' })).toBeDisabled()
+  })
+
+  it('leaves the organization to type when the directory does not answer', async () => {
+    const { user } = renderForm()
+    theApi.mockResolvedValue(
+      Response.json(
+        {
+          title: 'Service Unavailable',
+          status: 503,
+          detail: 'The directory does not answer',
+          reason: 'directoryUnreachable',
+        },
+        { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /^L’annuaire des entreprises ne répond pas pour le moment\s?: réessayez plus tard, ou tapez le SIRET\.$/,
     )
   })
 
