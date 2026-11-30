@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
 import { accountQuery } from '@/features/account/queries'
+import { ContactReach } from '@/features/contacts/components/contact-reach'
 import {
   NoteAnExchangeWithTheOrganization,
   NoteTheExchangeWithTheOrganization,
@@ -81,7 +82,7 @@ function OrganizationPage() {
   const name = nameOf(organization)
   const rail = (
     <Rail label={t('organizations.rail')}>
-      <ContactsSection organization={organization} />
+      <ContactsSection organization={organization} reach={(contact) => <ContactReach contact={contact} />} />
       <ContactDetailsSection organization={organization} />
       <LegalIdentitySection organization={organization} />
       <AddressSection organization={organization} start={account.organization.location} />

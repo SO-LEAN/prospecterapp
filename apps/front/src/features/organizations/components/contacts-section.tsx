@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Badge } from '@/shared/ui/badge'
@@ -30,8 +30,11 @@ import {
 } from '../queries'
 import { CollectContactForm } from './collect-contact-form'
 
+/** The ways to reach a contact in one click, which the page that knows them gives. */
+type Reach = (contact: OrganizationContact) => ReactNode
+
 /** The persons prospected in the organization, read from PersonalData (ADR 0041). */
-export function ContactsSection({ organization }: { organization: Organization }) {
+export function ContactsSection({ organization, reach }: { organization: Organization; reach?: Reach }) {
   const { t } = useTranslation()
   const contacts = useQuery(organizationContactsQuery(organization.id))
   const mayCollect = useQuery(contactCandidatesQuery('')).data?._links.collect !== undefined
@@ -43,7 +46,9 @@ export function ContactsSection({ organization }: { organization: Organization }
       editor={(close) => <ContactAdder organization={organization} mayCollect={mayCollect} onDone={close} />}
     >
       {contacts.isPending && <ContactsSkeleton contactIds={organization.contactIds} />}
-      {contacts.data && <ContactList organization={organization} contacts={contacts.data.items} />}
+      {contacts.data && (
+        <ContactList organization={organization} contacts={contacts.data.items} reach={reach} />
+      )}
     </EditableSection>
   )
 }
@@ -52,9 +57,11 @@ export function ContactsSection({ organization }: { organization: Organization }
 function ContactList({
   organization,
   contacts,
+  reach,
 }: {
   organization: Organization
   contacts: OrganizationContact[]
+  reach?: Reach
 }) {
   const { t } = useTranslation()
 
@@ -83,6 +90,7 @@ function ContactList({
             )}
           </div>
           <div className="flex items-center gap-2">
+            {reach?.(contact)}
             {contact.masked && <Badge variant="outline">{t('organizations.contacts.masked')}</Badge>}
             {contact._links.removeFromOrganization && (
               <RemoveContact organization={organization} contact={contact} />

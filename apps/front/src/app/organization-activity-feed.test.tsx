@@ -315,6 +315,34 @@ describe('an organization’s activity feed', () => {
     ).toEqual(['Contacts', 'Coordonnées', 'Identité', 'Adresse', 'Holding', 'Observations', 'Logo'])
   })
 
+  it('offers in the rail to call and to write to a contact, in one click', async () => {
+    theApiAnswersThePathWith(`/api/organizations/${SAFRAN}/contacts`, async () =>
+      Response.json({
+        items: [
+          {
+            ...nicolasAmongTheContacts,
+            contactDetails: {
+              ...nicolasAmongTheContacts.contactDetails,
+              email: 'n.bonnet@safran.test',
+              phoneNumber: '+33 6 12 00 00 00',
+            },
+          },
+        ],
+      }),
+    )
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    const rail = await screen.findByRole('complementary', { name: 'L’organisation et ses contacts' })
+    expect(await within(rail).findByRole('link', { name: 'Appeler Nicolas Bonnet' })).toHaveAttribute(
+      'href',
+      'tel:+33612000000',
+    )
+    expect(within(rail).getByRole('link', { name: 'Écrire à Nicolas Bonnet' })).toHaveAttribute(
+      'href',
+      'mailto:n.bonnet@safran.test',
+    )
+  })
+
   it('waits for no to-do on a card that links none', async () => {
     theApiNeverAnswersTheToDos({ toDos: false })
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
