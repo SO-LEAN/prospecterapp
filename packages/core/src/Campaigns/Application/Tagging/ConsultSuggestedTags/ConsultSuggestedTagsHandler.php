@@ -17,7 +17,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 /**
  * The tags proposed to the member's account: the predefined tags, then the tags its organizations and contacts carry. A
  * tag that nothing carries any more is no longer proposed (ADR 0138). It also proposes the automatic tags to search by:
- * the tags for how a contact is reached, then its organizations' geographic tags (ADR 0142).
+ * the tags for how a contact is reached, then its organizations' geographic tags (ADR 0142). It gives the geographic
+ * tags alone too, to search the organizations by.
  */
 final readonly class ConsultSuggestedTagsHandler implements QueryHandler
 {
@@ -33,7 +34,8 @@ final readonly class ConsultSuggestedTagsHandler implements QueryHandler
         $carried = $this->tagsRetriever->carriedIn($accountId);
         $own = array_values(array_filter(array_unique($carried), static fn (string $tag): bool => !PredefinedTags::include($tag)));
         sort($own);
-        $output->present(new SuggestedTags(PredefinedTags::byFamily(), $own, [...array_map(strval(...), Reach::everyAutomaticTag()), ...$this->geographicTagsIn($accountId)]));
+        $geographic = $this->geographicTagsIn($accountId);
+        $output->present(new SuggestedTags(PredefinedTags::byFamily(), $own, [...array_map(strval(...), Reach::everyAutomaticTag()), ...$geographic], $geographic));
     }
 
     /**
