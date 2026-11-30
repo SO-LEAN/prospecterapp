@@ -17,7 +17,7 @@ use Tests\Core\Acceptance\Vocabulary;
 /**
  * Every intention records its event, even when no context reads it yet (ADR 0043, 0228, 0231). The scenarios check it
  * on the events the gestures publish (docs/architecture/tests.md): each event's kind, account, member or nobody, the
- * person or the people it is about, the tags it names, and its moment.
+ * person or the people it is about, the tags it names, the reason it gives, and its moment.
  */
 final class PublishedEventsContext implements Context
 {
@@ -102,6 +102,7 @@ final class PublishedEventsContext implements Context
             'personne' => $this->personOf($event),
             'tags' => $this->tagsOf($event),
             'personnes' => $this->peopleOf($event),
+            'raison' => $this->reasonOf($event),
             'moment' => Vocabulary::describeFrenchMoment($event->occurredAt),
         ];
     }
@@ -149,6 +150,14 @@ final class PublishedEventsContext implements Context
         $contacts = property_exists($event, 'contacts') && is_array($event->contacts) ? $event->contacts : [];
 
         return implode(', ', array_map($this->personNamed(...), array_filter($contacts, static fn (mixed $contact): bool => $contact instanceof Uuid)));
+    }
+
+    /**
+     * The reason an event gives, such as a refusal's (ADR 0242).
+     */
+    private function reasonOf(DomainEvent $event): string
+    {
+        return property_exists($event, 'reason') && is_string($event->reason) ? $event->reason : '';
     }
 
     /**
