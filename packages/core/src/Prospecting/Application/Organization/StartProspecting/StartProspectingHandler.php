@@ -14,12 +14,14 @@ use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\Prospecting\Domain\Service\DuplicateSuspicion;
 use Prospecter\Core\Prospecting\Domain\Service\EmailUniqueness;
 use Prospecter\Core\Prospecting\Domain\Service\ReferenceUniqueness;
+use Prospecter\Core\Prospecting\Domain\Service\SiretUniqueness;
 use Prospecter\Core\Prospecting\Domain\Service\WebsiteUniqueness;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Application\Service\GeoLocalizer;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
@@ -42,6 +44,7 @@ final readonly class StartProspectingHandler implements CommandHandler
         private EmailUniqueness $emails,
         private ReferenceUniqueness $references,
         private WebsiteUniqueness $websites,
+        private SiretUniqueness $sirets,
         private DuplicateSuspicion $duplicateSuspicion,
     ) {
     }
@@ -57,6 +60,7 @@ final readonly class StartProspectingHandler implements CommandHandler
         $this->emails->ensureAvailableFor($organization);
         $this->references->ensureAvailableFor($organization);
         $this->websites->ensureAvailableFor($organization);
+        $this->sirets->ensureAvailableFor($organization);
         $organization->reconsiderDuplicates($this->duplicateSuspicion->resemblingTo($organization), by: $prospector->id, at: $command->executedAt);
         $this->organizations->save($organization);
         $this->publishWhatHappenedTo($organization);
@@ -67,7 +71,7 @@ final readonly class StartProspectingHandler implements CommandHandler
         $address = new Address($command->street, $command->postalCode, $command->city, $command->country);
 
         return new StartingPoint(
-            new LegalIdentity($command->corporateName, $command->form, $command->type),
+            new LegalIdentity($command->corporateName, $command->form, $command->type, Siret::orNone($command->siret)),
             new ContactDetails(Email::orNone($command->email), PhoneNumber::orNone($command->phoneNumber), $command->language),
             new WebPresence(ExternalReferences::designating($command->links, Designated::Organization), Website::orNone($command->website)),
             $address,

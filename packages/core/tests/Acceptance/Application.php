@@ -1562,7 +1562,7 @@ final class Application
             new RecordExchangeFactsHandler($this->factRecorder),
             new RecordContactFactsHandler($this->factRecorder),
             new EraseContactLeftUnattachedHandler($this->contactsToAttach, $this->events),
-            new StartProspectingHandler($this->organizations, $this->prospectors, $this->events, $this->geoLocalizer, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites, $this->duplicateSuspicion),
+            new StartProspectingHandler($this->organizations, $this->prospectors, $this->events, $this->geoLocalizer, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites, $this->organizationSirets, $this->duplicateSuspicion),
             new ReviseLegalIdentityHandler($this->organizations, $this->events, $this->organizationSirets, $this->duplicateSuspicion),
             new ChangeContactDetailsHandler($this->organizations, $this->events, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites),
             new RelocateHandler($this->organizations, $this->events, $this->geoLocalizer, $this->duplicateSuspicion),
