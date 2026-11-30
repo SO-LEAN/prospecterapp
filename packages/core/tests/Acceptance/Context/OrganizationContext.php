@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
+use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContact;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContact;
 use Prospecter\Core\Prospecting\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHolding;
@@ -264,6 +265,24 @@ final class OrganizationContext implements Context
     public function iRemoveAContact(string $contact, string $organization): void
     {
         $this->application->dispatch(new RemoveContact($this->me(), $this->scenario->idOf($organization), $this->scenario->personIdOf($contact), $this->application->now()));
+    }
+
+    #[When('la réaction à l\'effacement de :contact la retire de :organization')]
+    public function theReactionToTheErasureRemovesTheContactFrom(string $contact, string $organization): void
+    {
+        $this->application->dispatch(new DetachForgottenContact(
+            accountId: $this->scenario->me()->accountId()->value,
+            memberId: $this->me(),
+            organizationId: $this->scenario->idOf($organization),
+            contactId: $this->scenario->personIdOf($contact),
+            executedAt: $this->application->now(),
+        ));
+    }
+
+    #[Then('la réaction aboutit')]
+    public function theReactionSucceeds(): void
+    {
+        Expect::that(null === $this->application->refusal(), sprintf('The reaction was expected to succeed, got: %s', $this->application->refusal()?->getMessage()));
     }
 
     #[When('j\'arrête de prospecter :name')]

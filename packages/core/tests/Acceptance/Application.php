@@ -1971,7 +1971,7 @@ final class Application
     {
         return [
             new AttachCollectedContactPolicy(),
-            new DetachForgottenContactPolicy(),
+            new DetachForgottenContactPolicy(new InMemoryOrganizationOfContactRetriever($this->database)),
             new KeepExchangesOfForgottenContactPolicy(),
             new ForgetFingerprintsOfForgottenContactPolicy(),
             new KeepCreatedVideoCallLinkPolicy(),

@@ -27,7 +27,7 @@ final readonly class PolicyReaction implements Reaction
     }
 
     /**
-     * @return list<object> what the policy returns, as a list of commands
+     * @return array<int|string, object> what the policy returns, as commands: keyed by aggregate when several
      */
     private function commandsFor(object $event): array
     {
