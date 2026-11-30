@@ -241,6 +241,20 @@ describe('the organizations’ table', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('')
   })
 
+  it('empties the search box when the navigation clears the search', async () => {
+    theApiAnswers({
+      '/api/organizations?q=': aSlice([acme, safran]),
+      '/api/organizations?q=saf': aSlice([safran]),
+    })
+    const router = await renderTheSpaAt('/organizations?q=saf')
+
+    await userEvent.click(theNavigationEntry('Organisations'))
+
+    expect(await screen.findByRole('link', { name: 'Organisation 1' })).toBeInTheDocument()
+    expect(router.state.location.search).toMatchObject({ q: '' })
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
   it('offers a new organization while there is none yet', async () => {
     theApiAnswers({ '/api/organizations?q=': aSlice([]) })
     await renderTheSpaAt('/organizations')
@@ -340,4 +354,11 @@ describe('the organizations’ table', () => {
 async function focusTheRowOf(name: string) {
   const link = await screen.findByRole('link', { name })
   act(() => link.focus())
+}
+
+/** An entry of the main navigation, by the name it starts with: its count follows it. */
+function theNavigationEntry(name: string) {
+  return within(screen.getByRole('navigation', { name: 'Navigation principale' })).getByRole('link', {
+    name: new RegExp(`^${name}`),
+  })
 }
