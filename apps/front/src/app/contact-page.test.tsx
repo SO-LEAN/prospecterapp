@@ -175,6 +175,41 @@ describe('a to-do ticked off on the card of a contact', () => {
     expect(await screen.findByText('Noter l’échange ?')).toBeInTheDocument()
   })
 
+  /** Ticks the to-do off, then accepts to log the exchange it led to. */
+  async function tickOffThenNote() {
+    theApiServesTheToDo(aTimeline(true))
+    const theCard = theApi.getMockImplementation() as typeof fetch
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      return request.method === 'POST' && request.url.endsWith('/exchanges')
+        ? Response.json(aTimeline(true), { status: 201 })
+        : theCard(input)
+    })
+    await renderTheSpaAt(`/contacts/${ADA}`)
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter l’échange' }))
+    return screen.findByRole('dialog', { name: 'Noter un échange' })
+  }
+
+  it('logs the exchange it led to with the contact, then closes', async () => {
+    const proposed = await tickOffThenNote()
+    expect(proposed).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Ada Lovelace.')
+
+    await userEvent.click(within(proposed).getByRole('button', { name: /^Enregistrer/ }))
+
+    await expect.poll(exchangeSent).toBe(`/api/contacts/${ADA}/exchanges`)
+    await waitFor(() => expect(proposed).not.toBeInTheDocument())
+  })
+
+  it('closes the exchange it led to on Escape, logging nothing', async () => {
+    const proposed = await tickOffThenNote()
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(proposed).not.toBeInTheDocument())
+    expect(exchangeSent()).toBeUndefined()
+  })
+
   it('offers nothing to log while the timeline does not offer it', async () => {
     theApiServesTheToDo(aTimeline(false))
     await renderTheSpaAt(`/contacts/${ADA}`)
@@ -397,6 +432,14 @@ function theApiTakesTheNoting({ toDoOffered = true } = {}) {
   })
 }
 
+/** Where the API received an exchange to log. */
+const exchangeSent = () => {
+  const noting = theApi.mock.calls
+    .map(([request]) => request as Request)
+    .find((request) => request.method === 'POST' && request.url.endsWith('/exchanges'))
+  return noting && new URL(noting.url).pathname
+}
+
 /** What the API received to note a to-do. */
 async function toDoSent() {
   const noting = theApi.mock.calls
@@ -416,11 +459,25 @@ describe('an exchange logged on a contact’s card', () => {
     await userEvent.click(await screen.findByRole('button', { name: /^Enregistrer/ }))
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
     const adding = await screen.findByRole('dialog', { name: 'Ajouter une action' })
+    expect(adding).toHaveAccessibleDescription('Ce qu’il reste à faire après cet échange avec Ada Lovelace.')
     await userEvent.type(within(adding).getByLabelText('Ce qu’il y a à faire'), 'Envoyer le CV{Enter}')
 
     await expect
       .poll(toDoSent)
       .toMatchObject({ path: `/api/contacts/${ADA}/to-dos`, body: { text: 'Envoyer le CV' } })
+  })
+
+  it('is sent for the contact, then the dialog closes', async () => {
+    theApiTakesTheNoting({ toDoOffered: false })
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Noter/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Enregistrer/ }))
+
+    await expect.poll(exchangeSent).toBe(`/api/contacts/${ADA}/exchanges`)
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument(),
+    )
   })
 
   it('offers no to-do while the contact’s to-dos offer none', async () => {
@@ -449,6 +506,7 @@ function theApiServesTheCard(
   { note = true, plan = true, toDo = true }: Offered = {},
   contact: Partial<Contact> = {},
   links: Partial<Contact['_links']> = {},
+  upcoming: Exchange[] = [],
 ) {
   const exchanges = `/api/contacts/${ADA}/exchanges`
   const toDos = `/api/contacts/${ADA}/to-dos`
@@ -477,6 +535,10 @@ function theApiServesTheCard(
         },
       },
       [toDos]: { toDos: [], _links: { self: link(toDos), ...(toDo && { noteToDo: link(toDos, 'POST') }) } },
+      [`/api/contacts/${ADA}/upcoming-exchanges`]: {
+        items: upcoming,
+        _links: { self: link(`/api/contacts/${ADA}/upcoming-exchanges`) },
+      },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
@@ -547,6 +609,46 @@ describe('the gestures in a contact card’s header', () => {
     expect(await screen.findByRole('dialog', { name: 'Planifier' })).toHaveAccessibleDescription(
       'Un appel, un rendez-vous ou une visio à venir avec Ada Lovelace.',
     )
+  })
+
+  it('proposes the address of the contact’s organization as the place of a meeting planned from « Planifier »', async () => {
+    theApiServesTheCard()
+    const theCard = theApi.getMockImplementation() as typeof fetch
+    theApi.mockImplementation(async (input) =>
+      new URL((input as Request).url).pathname === `/api/contacts/${ADA}/meeting-place`
+        ? Response.json({
+            address: {
+              street: '2 boulevard du Général Martial Valin',
+              postalCode: '75015',
+              city: 'Paris',
+              country: 'FR',
+            },
+          })
+        : theCard(input),
+    )
+    const header = await theHeader()
+
+    await userEvent.click(await within(header).findByRole('button', { name: /^Planifier/ }))
+    const planning = await screen.findByRole('dialog', { name: 'Planifier' })
+    await userEvent.click(await within(planning).findByLabelText('Rendez-vous'))
+
+    expect(within(planning).getByLabelText(/^Lieu/)).toHaveValue(
+      '2 boulevard du Général Martial Valin, 75015 Paris, France',
+    )
+  })
+
+  it('closes « Nouvelle action à faire » on Escape, and opens it again on A', async () => {
+    theApiServesTheCard()
+    const header = await theHeader()
+    await within(header).findByRole('button', { name: /^Action/ })
+    await userEvent.keyboard('a')
+    await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await userEvent.keyboard('a')
+
+    expect(await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })).toBeInTheDocument()
   })
 
   it('notes a to-do for the contact on A', async () => {
@@ -626,7 +728,7 @@ describe('the activity first on a contact’s card', () => {
   const theRail = () => screen.queryByRole('complementary', { name: RAIL })
 
   it('tells in its feed what is to come, what is to do, then what is past', async () => {
-    theApiServesTheCard()
+    theApiServesTheCard({}, {}, {}, [aVideoCallTomorrowAt9])
     await renderTheSpaAt(`/contacts/${ADA}`)
 
     const feed = await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
@@ -634,7 +736,23 @@ describe('the activity first on a contact’s card', () => {
       within(feed)
         .getAllByRole('heading', { level: 3 })
         .map((title) => title.textContent),
-    ).toEqual(['À faire', 'Passés'])
+    ).toEqual(['À venir', 'À faire', 'Passés'])
+  })
+
+  it('keeps the feed under its skeleton, and the rail back, while the to-dos are still loading', async () => {
+    theApiServesTheCard()
+    const theCard = theApi.getMockImplementation() as typeof fetch
+    theApi.mockImplementation(async (input) =>
+      new URL((input as Request).url).pathname === `/api/contacts/${ADA}/to-dos`
+        ? new Promise<Response>(() => {})
+        : theCard(input),
+    )
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await screen.findByRole('heading', { name: 'Ada Lovelace', level: 1 })
+    await theAnswersRead()
+    expect(screen.getByRole('region', { name: 'Fil d’activité' })).toHaveAttribute('aria-busy', 'true')
+    expect(theRail()).not.toBeInTheDocument()
   })
 
   it('gathers in the rail, once the feed is read, the contact details, the organizations, the name, the job title, then the tags', async () => {
