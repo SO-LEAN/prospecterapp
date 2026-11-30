@@ -228,6 +228,16 @@ function theApiNeverAnswersTheToDos({ toDos = true } = {}) {
   })
 }
 
+/** The API serves Safran SA as theApiAnswers does, but answers the given path as given. */
+function theApiAnswersThePathWith(path: string, answer: () => Promise<Response>) {
+  theApiAnswers()
+  const theCard = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) => {
+    if (new URL((input as Request).url).pathname === path) return answer()
+    return theCard ? theCard(input) : Response.error()
+  })
+}
+
 describe('an organization’s activity feed', () => {
   afterEach(() => theApi.mockReset())
 
@@ -249,16 +259,60 @@ describe('an organization’s activity feed', () => {
     expect(feed.compareDocumentPosition(identity)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
-  it('holds its place above the logo under a skeleton while the to-dos are still loading', async () => {
+  it('holds its place under a skeleton, and keeps the logo and the address back, while the to-dos are still loading', async () => {
     theApiNeverAnswersTheToDos()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    const logo = await screen.findByText('Logo')
+    const feed = await screen.findByRole('region', { name: 'Fil d’activité' })
     await theAnswersRead()
-    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
     expect(feed).toHaveAttribute('aria-busy', 'true')
     expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
+    expect(screen.getByText('Identité')).toBeInTheDocument()
+    expect(screen.queryByText('Logo')).not.toBeInTheDocument()
+    expect(screen.queryByText('Adresse')).not.toBeInTheDocument()
+  })
+
+  it('keeps the logo and the address back while the past exchanges are still loading', async () => {
+    theApiAnswersThePathWith(`/api/organizations/${SAFRAN}/exchanges`, () => new Promise<Response>(() => {}))
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await screen.findByRole('region', { name: 'Fil d’activité' })
+    await theAnswersRead()
+    expect(screen.queryByText('Logo')).not.toBeInTheDocument()
+    expect(screen.queryByText('Adresse')).not.toBeInTheDocument()
+  })
+
+  it('keeps the logo and the address back while the exchanges to come are still loading', async () => {
+    theApiAnswersThePathWith(
+      `/api/organizations/${SAFRAN}/upcoming-exchanges`,
+      () => new Promise<Response>(() => {}),
+    )
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await screen.findByRole('region', { name: 'Fil d’activité' })
+    await theAnswersRead()
+    expect(screen.queryByText('Logo')).not.toBeInTheDocument()
+    expect(screen.queryByText('Adresse')).not.toBeInTheDocument()
+  })
+
+  it('shows the logo and the address when the feed could not be read', async () => {
+    theApiAnswersThePathWith(`/api/organizations/${SAFRAN}/exchanges`, async () =>
+      Response.json({ title: 'Erreur' }, { status: 500 }),
+    )
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    expect(await screen.findByText('Logo', {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(screen.getByText('Adresse')).toBeInTheDocument()
+  })
+
+  it('shows the logo, then the address, under the feed once it is read', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    const feed = await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
+    const logo = screen.getByText('Logo')
     expect(feed.compareDocumentPosition(logo)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(logo.compareDocumentPosition(screen.getByText('Adresse'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it('waits for no to-do on a card that links none', async () => {
@@ -266,6 +320,19 @@ describe('an organization’s activity feed', () => {
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
     expect(await screen.findByRole('region', { name: 'Passés' })).toBeInTheDocument()
+    expect(screen.getByText('Logo')).toBeInTheDocument()
+  })
+
+  it('leaves the logo and the address in place on a card that links no exchange', async () => {
+    const { exchanges: _, ...withoutExchanges } = safran._links
+    theApiAnswersThePathWith(`/api/organizations/${SAFRAN}`, async () =>
+      Response.json({ ...safran, _links: withoutExchanges }),
+    )
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    expect(await screen.findByText('Logo')).toBeInTheDocument()
+    expect(screen.getByText('Adresse')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Fil d’activité' })).not.toBeInTheDocument()
   })
 
   it('keeps on each line the gestures its links offer', async () => {

@@ -1,11 +1,13 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { CardShortcuts } from '@/app/gestures/card-shortcuts'
 import { accountQuery } from '@/features/account/queries'
 import {
   NoteTheExchangeWithTheOrganization,
   OrganizationActivityFeed,
   useMayNoteWithTheOrganization,
+  useOrganizationFeedStillReading,
 } from '@/features/exchanges/components/organization-activity-feed'
 import { organizationTimelineQuery } from '@/features/exchanges/queries'
 import { AddressSection } from '@/features/organizations/components/address-section'
@@ -69,6 +71,12 @@ function OrganizationPage() {
   const { data: account } = useSuspenseQuery(accountQuery())
   const navigate = useNavigate()
   const name = nameOf(organization)
+  const underTheFeed = (
+    <>
+      <LogoSection organization={organization} />
+      <AddressSection organization={organization} start={account.organization.location} />
+    </>
+  )
 
   return (
     <div className="space-y-8">
@@ -94,15 +102,17 @@ function OrganizationPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
-          {organization._links.exchanges && (
+          {organization._links.exchanges ? (
             <ActivityFeed
               organization={organization}
               name={name}
               holidayCalendar={holidayCalendarOf(account.organization.address)}
-            />
+            >
+              {underTheFeed}
+            </ActivityFeed>
+          ) : (
+            underTheFeed
           )}
-          <LogoSection organization={organization} />
-          <AddressSection organization={organization} start={account.organization.location} />
         </div>
         <div className="space-y-6 lg:col-span-2">
           <LegalIdentitySection organization={organization} />
@@ -118,14 +128,21 @@ function OrganizationPage() {
 
 const nameOf = (organization: Organization) => organization.name || organization.contactDetails.email || ''
 
-type FeedProps = { organization: Organization; name: string; holidayCalendar: HolidayCalendar }
+type FeedProps = {
+  organization: Organization
+  name: string
+  holidayCalendar: HolidayCalendar
+  /** The cards under the feed, shown once it is read, so that they appear where they stay. */
+  children: ReactNode
+}
 
 /**
  * The organization's activity, at the heart of its card: the exchanges to come, its to-dos, then the past exchanges,
  * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
  * to, while the past exchanges offer to log one. The feed keeps its skeleton until the to-dos it shows are read too.
+ * The cards under it wait for it: a skeleton cannot know the feed's height, so they would move when it arrives.
  */
-function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
+function ActivityFeed({ organization, name, holidayCalendar, children }: FeedProps) {
   const contacts = useQuery(organizationContactsQuery(organization.id))
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheOrganization(organization.id)
@@ -139,6 +156,8 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
   const recipients = { organization: name, contacts: contactsToNoteAToDoFor(contacts.data?.items ?? []) }
   const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
   const toDos = useQuery(organizationToDosQuery(organization.id))
+  const toDosStillReading = Boolean(organization._links.toDos) && toDos.isPending
+  const stillReading = useOrganizationFeedStillReading(organization.id) || toDosStillReading
 
   return (
     <>
@@ -148,7 +167,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
         interlocutors={interlocutors}
         holidayCalendar={holidayCalendar}
         toDoFor={organization._links.toDos && toDoFor}
-        stillReading={Boolean(organization._links.toDos) && toDos.isPending}
+        stillReading={toDosStillReading}
         toDos={
           organization._links.toDos && (
             <OrganizationToDosSection
@@ -166,6 +185,7 @@ function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
         open={proposal.accepted !== null}
         onClose={proposal.close}
       />
+      {!stillReading && children}
     </>
   )
 }
