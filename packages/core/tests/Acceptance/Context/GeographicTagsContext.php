@@ -159,6 +159,14 @@ final class GeographicTagsContext implements Context
         Expect::same($tags, implode(' ', $suggested->automatic ?? []));
     }
 
+    #[Then('les tags géographiques de mon compte sont :tags')]
+    public function theGeographicTagsOfMyAccountAre(string $tags): void
+    {
+        $suggested = $this->application->consultSuggestedTags(new ConsultSuggestedTags($this->application->signedIn()));
+
+        Expect::same($tags, implode(' ', $suggested->geographic ?? []));
+    }
+
     #[Then('aucune organisation n\'a été géocodée à nouveau')]
     public function noOrganizationWasLocatedAgain(): void
     {
