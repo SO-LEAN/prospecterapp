@@ -34,6 +34,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-organizations', ['q' => 'Ba'], '/api/organizations?q=Ba');
     }
 
+    public function testTheAiListsTheOrganizationsToLocateAsThePanelOfTheMap(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('list-organizations-to-locate', [], '/api/organizations-to-locate');
+    }
+
     public function testTheAiReadsAnOrganization(): void
     {
         $babbage = $this->babbage();

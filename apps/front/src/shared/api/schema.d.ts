@@ -246,6 +246,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organizations-to-locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the organizations that my account prospects and that the map cannot place, with how many there are */
+        get: operations["get_api_organizations_to_locate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campaigns/{id}/recipients/{contactId}/exchanges": {
         parameters: {
             query?: never;
@@ -1877,6 +1894,10 @@ export interface components {
             /** @default  */
             name: string;
         };
+        OrganizationsToLocateQuery: {
+            /** @default null */
+            after: string | null;
+        };
         CampaignExchangeInput: {
             /**
              * Format: date-time
@@ -2742,6 +2763,31 @@ export interface components {
         EstablishmentsResource: {
             establishments: components["schemas"]["EstablishmentResource"][];
         };
+        OrganizationSummaryLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            addContact?: components["schemas"]["LinkResource"];
+        };
+        OrganizationSummaryResource: {
+            id: string;
+            name: string;
+            postalCode?: string | null;
+            city?: string | null;
+            country?: string | null;
+            location?: components["schemas"]["LocationResource"] | null;
+            logo?: components["schemas"]["ImageResource"] | null;
+            possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            _links?: components["schemas"]["OrganizationSummaryLinksResource"];
+        };
+        OrganizationsToLocateLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        OrganizationsToLocateResource: {
+            /** @description How many organizations the account prospects without a geo point, as Reporting counts them */
+            count: number;
+            items: components["schemas"]["OrganizationSummaryResource"][];
+            _links: components["schemas"]["OrganizationsToLocateLinksResource"];
+        };
         CampaignOfExchangeResource: {
             id: string;
             /** @description Its name, or null once the campaign is erased */
@@ -2831,10 +2877,6 @@ export interface components {
             own: string[];
             automatic: string[];
         };
-        OrganizationSummaryLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            addContact?: components["schemas"]["LinkResource"];
-        };
         OrganizationInListResource: {
             id: string;
             name: string;
@@ -2862,17 +2904,6 @@ export interface components {
             contacts: number;
             exchanges: number;
             exchangesThisMonth: number;
-        };
-        OrganizationSummaryResource: {
-            id: string;
-            name: string;
-            postalCode?: string | null;
-            city?: string | null;
-            country?: string | null;
-            location?: components["schemas"]["LocationResource"] | null;
-            logo?: components["schemas"]["ImageResource"] | null;
-            possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
-            _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         DashboardResource: {
             organizationName: string;
@@ -4623,6 +4654,44 @@ export interface operations {
             };
             /** @description The company directory does not answer for now (`directoryUnreachable`) */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_to_locate: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The link next leads to the next slice */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationsToLocateResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

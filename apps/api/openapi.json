@@ -1116,6 +1116,53 @@
                 }
             }
         },
+        "/api/organizations-to-locate": {
+            "get": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "List the organizations that my account prospects and that the map cannot place, with how many there are",
+                "operationId": "get_api_organizations_to_locate",
+                "parameters": [
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null,
+                            "maxLength": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The link next leads to the next slice",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrganizationsToLocateResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/campaigns/{id}/recipients/{contactId}/exchanges": {
             "post": {
                 "tags": [
@@ -8556,6 +8603,17 @@
                 },
                 "type": "object"
             },
+            "OrganizationsToLocateQuery": {
+                "properties": {
+                    "after": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 200
+                    }
+                },
+                "type": "object"
+            },
             "CampaignExchangeInput": {
                 "properties": {
                     "occurredAt": {
@@ -10390,6 +10448,110 @@
                 },
                 "type": "object"
             },
+            "OrganizationSummaryLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "addContact": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationSummaryResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "possibleDuplicates"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "postalCode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "country": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "location": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/LocationResource"
+                            }
+                        ]
+                    },
+                    "logo": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
+                    },
+                    "possibleDuplicates": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PossibleDuplicateResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationsToLocateLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "next": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationsToLocateResource": {
+                "required": [
+                    "count",
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "count": {
+                        "description": "How many organizations the account prospects without a geo point, as Reporting counts them",
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrganizationSummaryResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationsToLocateLinksResource"
+                    }
+                },
+                "type": "object"
+            },
             "CampaignOfExchangeResource": {
                 "required": [
                     "id"
@@ -10654,20 +10816,6 @@
                 },
                 "type": "object"
             },
-            "OrganizationSummaryLinksResource": {
-                "required": [
-                    "self"
-                ],
-                "properties": {
-                    "self": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "addContact": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    }
-                },
-                "type": "object"
-            },
             "OrganizationInListResource": {
                 "required": [
                     "id",
@@ -10784,59 +10932,6 @@
                     },
                     "exchangesThisMonth": {
                         "type": "integer"
-                    }
-                },
-                "type": "object"
-            },
-            "OrganizationSummaryResource": {
-                "required": [
-                    "id",
-                    "name",
-                    "possibleDuplicates"
-                ],
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "postalCode": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "city": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "country": {
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "location": {
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/LocationResource"
-                            }
-                        ]
-                    },
-                    "logo": {
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/ImageResource"
-                            }
-                        ]
-                    },
-                    "possibleDuplicates": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/PossibleDuplicateResource"
-                        }
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
                     }
                 },
                 "type": "object"
