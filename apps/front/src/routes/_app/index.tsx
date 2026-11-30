@@ -99,11 +99,7 @@ function Today() {
           <SalesClimate today={new Date()} calendar={holidayCalendar} />
         </div>
         <div className="lg:col-span-2">
-          <TerrainPreview
-            markers={dashboard.markers}
-            activeOrganizations={dashboard.stats.activeOrganizations}
-            locatedOrganizations={dashboard.stats.locatedOrganizations}
-          />
+          <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
         </div>
       </div>
 

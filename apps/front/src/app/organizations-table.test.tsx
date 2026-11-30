@@ -109,6 +109,9 @@ const THE_SHELLS_READS = {
     stats: {
       activeOrganizations: 0,
       locatedOrganizations: 0,
+      unlocatedOrganizations: 0,
+      leadingRegions: [],
+      otherLocatedOrganizations: 0,
       contacts: 0,
       exchanges: 0,
       exchangesThisMonth: 0,

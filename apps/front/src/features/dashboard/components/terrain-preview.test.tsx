@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
-import type { DashboardMarker } from '../queries'
+import type { DashboardMarker, DashboardStats } from '../queries'
 import { TerrainPreview } from './terrain-preview'
 
 const STRASBOURG = { latitude: 48.58, longitude: 7.75 }
@@ -26,46 +26,74 @@ const myMarkers = [
   ...markersIn('35000', 1),
 ]
 
+/** Reporting's figures: 17 placed out of 20, by region. They are not the markers' count. */
+const myStats: DashboardStats = {
+  activeOrganizations: 20,
+  locatedOrganizations: 17,
+  unlocatedOrganizations: 3,
+  leadingRegions: [
+    { code: '11', name: 'Île-de-France', organizations: 9 },
+    { code: '44', name: 'Grand Est', organizations: 5 },
+    { code: '84', name: 'Auvergne-Rhône-Alpes', organizations: 2 },
+  ],
+  otherLocatedOrganizations: 1,
+  contacts: 0,
+  exchanges: 0,
+  exchangesThisMonth: 0,
+}
+
 const linesOf = (list: HTMLElement) =>
   within(list)
     .getAllByRole('listitem')
     .map((line) => line.textContent)
 
 describe('the terrain preview', () => {
-  it('counts the organizations placed in the leading regions, the others, and those not located', async () => {
-    await renderInARouter(
-      <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,
-    )
+  it('shows Reporting’s figures by region, the others and those not located, whatever markers it places', async () => {
+    const reporting = {
+      ...myStats,
+      activeOrganizations: 66,
+      locatedOrganizations: 49,
+      unlocatedOrganizations: 17,
+      leadingRegions: [
+        { code: '11', name: 'Île-de-France', organizations: 17 },
+        { code: '44', name: 'Grand Est', organizations: 9 },
+        { code: '84', name: 'Auvergne-Rhône-Alpes', organizations: 7 },
+      ],
+      otherLocatedOrganizations: 16,
+    }
+    await renderInARouter(<TerrainPreview markers={markersIn('67000', 2)} stats={reporting} />)
 
     expect(linesOf(screen.getByRole('list', { name: 'Organisations par région' }))).toEqual([
-      '9 Île-de-France',
-      '5 Grand Est',
-      '2 Auvergne-Rhône-Alpes',
-      '1 autre région',
-      '3 non géolocalisées',
+      '17 Île-de-France',
+      '9 Grand Est',
+      '7 Auvergne-Rhône-Alpes',
+      '16 autres régions',
+      '17 non géolocalisées',
     ])
   })
 
   it('leaves out the other regions and the organizations not located when there are none', async () => {
-    await renderInARouter(
-      <TerrainPreview markers={markersIn('67000', 5)} activeOrganizations={5} locatedOrganizations={5} />,
-    )
+    const reporting = {
+      ...myStats,
+      activeOrganizations: 5,
+      locatedOrganizations: 5,
+      unlocatedOrganizations: 0,
+      leadingRegions: [{ code: '44', name: 'Grand Est', organizations: 5 }],
+      otherLocatedOrganizations: 0,
+    }
+    await renderInARouter(<TerrainPreview markers={markersIn('67000', 5)} stats={reporting} />)
 
     expect(linesOf(screen.getByRole('list', { name: 'Organisations par région' }))).toEqual(['5 Grand Est'])
   })
 
   it('says how many active organizations are placed', async () => {
-    await renderInARouter(
-      <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,
-    )
+    await renderInARouter(<TerrainPreview markers={myMarkers} stats={myStats} />)
 
     expect(screen.getByText('17 sur 20 placées')).toBeInTheDocument()
   })
 
   it('opens the organizations on their map', async () => {
-    await renderInARouter(
-      <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,
-    )
+    await renderInARouter(<TerrainPreview markers={myMarkers} stats={myStats} />)
 
     expect(screen.getByRole('link', { name: 'Ouvrir la carte' })).toHaveAttribute(
       'href',
@@ -76,11 +104,7 @@ describe('the terrain preview', () => {
   it('draws a dot for each organization placed in metropolitan France', async () => {
     const reunion = { ...markersIn('97400', 1)[0], location: { latitude: -21.11, longitude: 55.53 } }
     const { container } = await renderInARouter(
-      <TerrainPreview
-        markers={[...myMarkers, reunion as DashboardMarker]}
-        activeOrganizations={20}
-        locatedOrganizations={18}
-      />,
+      <TerrainPreview markers={[...myMarkers, reunion as DashboardMarker]} stats={myStats} />,
     )
 
     expect(container.querySelectorAll('svg circle')).toHaveLength(myMarkers.length)
@@ -93,20 +117,14 @@ describe('the terrain preview', () => {
       location: { latitude: 46.2, longitude: 6.14 },
     }
     const { container } = await renderInARouter(
-      <TerrainPreview
-        markers={[...myMarkers, geneva as DashboardMarker]}
-        activeOrganizations={20}
-        locatedOrganizations={18}
-      />,
+      <TerrainPreview markers={[...myMarkers, geneva as DashboardMarker]} stats={myStats} />,
     )
 
     expect(container.querySelectorAll('svg circle')).toHaveLength(myMarkers.length)
   })
 
   it('gives the dots of a leading region its tone, and the others theirs', async () => {
-    const { container } = await renderInARouter(
-      <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,
-    )
+    const { container } = await renderInARouter(<TerrainPreview markers={myMarkers} stats={myStats} />)
 
     const dotsIn = (tone: string) => container.querySelectorAll(`svg circle.${tone}`).length
     expect([
@@ -132,8 +150,7 @@ describe('the terrain preview', () => {
             at('marseille', 43.3, 5.37),
           ] as DashboardMarker[]
         }
-        activeOrganizations={3}
-        locatedOrganizations={3}
+        stats={myStats}
       />,
     )
 
@@ -148,9 +165,7 @@ describe('the terrain preview', () => {
   })
 
   it('frames metropolitan France and draws its outline from Dunkirk', async () => {
-    const { container } = await renderInARouter(
-      <TerrainPreview markers={myMarkers} activeOrganizations={20} locatedOrganizations={17} />,
-    )
+    const { container } = await renderInARouter(<TerrainPreview markers={myMarkers} stats={myStats} />)
 
     const [, , width, height] = (container.querySelector('svg:has(polygon)')?.getAttribute('viewBox') ?? '')
       .split(' ')
