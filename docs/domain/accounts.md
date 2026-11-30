@@ -22,7 +22,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Rules
 
-- The founder opens an account, from the console until members can open their own. The founder is registered with every role and gets their own empty profile (`OpenAccount`, `RegisterTheFounder`; ADR 0064), which they complete at their first sign-in (ADR 0100).
+- The founder opens an account, from the console until members can open their own. The founder registers themselves with every role, like any member, and gets their own empty profile (`OpenAccount`, `RegisterTheFounder`; ADR 0064, 0239), which they complete at their first sign-in (ADR 0100).
 - An administrator of the account registers a member, with their own profile and at least one role among prospector, personal data and administrator. Every member signs in (`RegisterAMember`, `Member::registerBy()`; ADR 0075) and completes their empty profile at their first sign-in (ADR 0100). The aggregate decides who has the right to register.
 - A member may change anything in their own account and nothing in another one: other accounts are unknown to them (`AccountPossibilities`; ADR 0088).
 - A member reads and manages personal data if they have the right to, or as an administrator (`PersonalDataRight`; ADR 0031).
@@ -43,7 +43,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - how long before their planned exchanges they are reminded, none when they turned their reminders off;
   - their account's corporate name.
 - The service `ListAccountsService` (the accounts' identities, by slice), for a context that counts by account and needs to know which accounts exist (ADR 0099).
-- The integration events `AccountOpened` and `MemberRegistered`, on which PersonalData collects the founder's or the member's profile (ADR 0046).
+- The integration events `AccountOpened` and `MemberRegistered` (ADR 0046). PersonalData collects every member's profile on `MemberRegistered`, the founder's included. The event names who registered the member: an administrator, or the founder themselves (ADR 0239).
 
 ## Features
 
@@ -55,8 +55,8 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 - An organization using Prospecter (`Account`) and its members (`Member`: account, person id, `Role`). Signing in with a login email belongs to authentication, outside the core.
 - The account intents, among them `RelocateMyOrganization` (its address, where the routes to the organizations it prospects start).
-- `OpenAccount` opens an account with its founder. When an account opens, `RegisterTheFounderPolicy` sends `RegisterTheFounder`, which registers the founder with every role (`Member::registerTheFounder()`, ADR 0203). The founder's member records `FounderRegistered`, by the founder. The integration event `AccountOpened` announces the account to the other contexts (ADR 0064).
-- `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075).
+- `OpenAccount` opens an account with its founder. When an account opens, `RegisterTheFounderPolicy` sends `RegisterTheFounder`, which registers the founder with every role (`Member::registerTheFounder()`, ADR 0203). The founder's member records `MemberRegistered`, by the founder, as a colleague's registration does (ADR 0239). The integration event `AccountOpened` announces the account to the other contexts (ADR 0064).
+- `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075). `PublishMemberRegistered` publishes every `MemberRegistered`, the founder's included, with the member who registered them (`registeredBy`, ADR 0239).
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `src/Accounts/Application` groups its use cases in three modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
