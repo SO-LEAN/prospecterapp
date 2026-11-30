@@ -205,7 +205,7 @@ const chosenOf = ({ id, name }: OrganizationSummary): Chosen => ({ kind: 'organi
 
 /**
  * The organizations found by text, or, once a tag is chosen, the organizations that carry every chosen tag, with their
- * count. The full list's links say whether the member may start prospecting.
+ * count. The list shown links whether the member may start prospecting.
  */
 function useOrganizationList(q: string, tags: string) {
   const byText = useInfiniteQuery({
@@ -225,7 +225,7 @@ function useOrganizationList(q: string, tags: string) {
     items,
     loaded: shown.data !== undefined,
     found: tags ? byTags.data?.pages[0]?.found : undefined,
-    startsProspecting: byText.data?.pages[0]?._links.startProspecting !== undefined,
+    startsProspecting: shown.data?.pages[0]?._links.startProspecting !== undefined,
     isPlaceholderData: shown.isPlaceholderData,
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,
