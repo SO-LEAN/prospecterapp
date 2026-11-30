@@ -14,7 +14,7 @@ import {
 
 const MAX_TEXT = 5000
 
-/** "2026-10-18T19:00": a `datetime-local` input's value, in the browser's time zone. */
+/** "2026-10-18T19:00": a form's moment, in the browser's time zone, as the sales date picker chooses it. */
 export const localMoment = (moment: Date) => {
   const local = new Date(moment.getTime() - moment.getTimezoneOffset() * 60_000)
   return local.toISOString().slice(0, 16)
