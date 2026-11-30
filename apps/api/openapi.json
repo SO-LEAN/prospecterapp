@@ -10909,10 +10909,32 @@
                 },
                 "type": "object"
             },
+            "RegionFigureResource": {
+                "required": [
+                    "code",
+                    "name",
+                    "organizations"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "organizations": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "DashboardStatsResource": {
                 "required": [
                     "activeOrganizations",
                     "locatedOrganizations",
+                    "unlocatedOrganizations",
+                    "leadingRegions",
+                    "otherLocatedOrganizations",
                     "contacts",
                     "exchanges",
                     "exchangesThisMonth"
@@ -10922,6 +10944,18 @@
                         "type": "integer"
                     },
                     "locatedOrganizations": {
+                        "type": "integer"
+                    },
+                    "unlocatedOrganizations": {
+                        "type": "integer"
+                    },
+                    "leadingRegions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RegionFigureResource"
+                        }
+                    },
+                    "otherLocatedOrganizations": {
                         "type": "integer"
                     },
                     "contacts": {
