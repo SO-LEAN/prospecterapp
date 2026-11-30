@@ -44,13 +44,13 @@ final class CalendarEntryTest extends TestCase
         $this->assertEquals([new ExchangePushed(new AccountId(self::ACCOUNT), new MemberId(self::HOLDER), new ExchangeId(self::EXCHANGE), $this->later())], $entry->releaseEvents());
     }
 
-    public function testAPushTheProviderRefusedRecordsItWithoutAMemberWhenNoneAskedForIt(): void
+    public function testAPushTheProviderRefusedRecordsItsReasonWithoutAMemberWhenNoneAskedForIt(): void
     {
         $entry = $this->created();
 
         $entry->refused('calendarRefusedThePush', null, $this->later());
 
-        $this->assertEquals([new PushRefused(new AccountId(self::ACCOUNT), null, new ExchangeId(self::EXCHANGE), $this->later())], $entry->releaseEvents());
+        $this->assertEquals([new PushRefused(new AccountId(self::ACCOUNT), null, new ExchangeId(self::EXCHANGE), 'calendarRefusedThePush', $this->later())], $entry->releaseEvents());
     }
 
     public function testAPushThatReachedNothingRecordsItByTheMemberWhoAskedForIt(): void

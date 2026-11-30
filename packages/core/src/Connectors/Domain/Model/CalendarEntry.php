@@ -64,7 +64,7 @@ final class CalendarEntry implements ReleasesEvents
     public function refused(string $reason, ?MemberId $by, \DateTimeImmutable $at): void
     {
         $this->becomes(SyncState::Failed, $reason, $at);
-        $this->recordThat(new PushRefused($this->accountId, $by, $this->exchange, $at));
+        $this->recordThat(new PushRefused($this->accountId, $by, $this->exchange, $reason, $at));
     }
 
     /**
