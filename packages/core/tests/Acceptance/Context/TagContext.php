@@ -180,7 +180,7 @@ final class TagContext implements Context
             return $this->application->consultOrganizationTags(new ConsultOrganizationTags($this->application->signedIn(), [$this->scenario->idOf($holder)]))?->organizations[0]->tags ?? [];
         }
 
-        return $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), [$this->scenario->personIdOf($holder)]))?->contacts[0]->own ?? [];
+        return $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), $this->scenario->personIdOf($holder)))?->contact->own ?? [];
     }
 
     /**

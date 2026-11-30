@@ -1422,7 +1422,7 @@
             "class": "Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultContactTags\\ConsultContactTags",
             "context": "Campaigns",
             "module": "Tagging",
-            "detail": null,
+            "detail": "ContactTagsResponse",
             "answeredBy": [],
             "answers": [],
             "readBy": [],

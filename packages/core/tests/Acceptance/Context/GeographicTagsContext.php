@@ -180,8 +180,8 @@ final class GeographicTagsContext implements Context
     #[Then('/^"(?<contact>[^"]+)" porte (?<tags>"#[^"]+"(?: et "[^"]+")*)$/')]
     public function carries(string $contact, string $tags): void
     {
-        $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), [$this->scenario->personIdOf($contact)]));
-        $response = $kept?->contacts[0] ?? throw new \LogicException(sprintf('The tags of %s were refused', $contact));
+        $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
+        $response = $kept->contact ?? throw new \LogicException(sprintf('The tags of %s were refused', $contact));
         $carried = [...$response->own, ...array_map(static fn (InheritedTagResponse $tag): string => $tag->name, $response->inherited), ...$response->automatic];
         preg_match_all('/#\w+/', $tags, $expected);
 

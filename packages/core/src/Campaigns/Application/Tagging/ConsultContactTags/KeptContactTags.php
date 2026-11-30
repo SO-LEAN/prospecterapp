@@ -6,11 +6,10 @@ namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags;
 
 final class KeptContactTags implements ConsultContactTagsOutput
 {
-    /** @var list<ContactTagsResponse> */
-    public private(set) array $contacts = [];
+    public private(set) ?ContactTagsResponse $contact = null;
 
-    public function present(array $contacts): void
+    public function present(ContactTagsResponse $contact): void
     {
-        $this->contacts = $contacts;
+        $this->contact = $contact;
     }
 }

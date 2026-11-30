@@ -24,7 +24,7 @@ final readonly class ContactTagsReader
     public function read(string $me, string $contactId): ContactTagsResource
     {
         $presenter = new ContactTagsResourcePresenter($this->links, $contactId);
-        $this->consultContactTags->__invoke(new ConsultContactTags($me, [$contactId]), $presenter);
+        $this->consultContactTags->__invoke(new ConsultContactTags($me, $contactId), $presenter);
 
         return $presenter->resource;
     }
