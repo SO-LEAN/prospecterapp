@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Campaign, CampaignList, CampaignMessage, TargetedContact } from '@/features/campaigns/queries'
 import type { SuggestedTags } from '@/features/tags/queries'
-import { usePreferences } from '@/shared/stores/preferences'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The team's campaigns, on the SPA's routes (ADR 0144): the list, and a draft that is prepared, revised and discarded. */
@@ -153,23 +152,18 @@ const anEmptyDashboard = {
 
 type Call = { method: string; pathname: string; search: string; body: unknown }
 
-/** Long enough for a member to fold the sidebar before the answer comes. */
-const A_NETWORK_DELAY_MS = 300
-
 function theApiAnswers({
   me = meAllowedToRunCampaigns,
   refusal,
   campaigns = list,
   campaign = relance,
   campaignsDenied = false,
-  campaignsSlowly = false,
 }: {
   me?: Account
   refusal?: unknown
   campaigns?: CampaignList
   campaign?: Campaign
   campaignsDenied?: boolean
-  campaignsSlowly?: boolean
 } = {}) {
   const calls: Call[] = []
   theApi.mockImplementation(async (input) => {
@@ -177,9 +171,6 @@ function theApiAnswers({
     const { pathname, search } = new URL(request.url)
     const body = request.method === 'GET' || request.method === 'DELETE' ? null : await request.text()
     calls.push({ method: request.method, pathname, search, body: body ? JSON.parse(body) : null })
-    if (campaignsSlowly && request.method === 'GET' && pathname === '/api/campaigns') {
-      await new Promise((resolve) => setTimeout(resolve, A_NETWORK_DELAY_MS))
-    }
     if (refusal && request.method === 'POST' && pathname === '/api/campaigns') {
       return Response.json(refusal, {
         status: (refusal as { status: number }).status,
@@ -231,10 +222,7 @@ function theApiAnswers({
 }
 
 describe('the campaigns of the team', () => {
-  afterEach(() => {
-    theApi.mockReset()
-    usePreferences.setState({ sidebarCollapsed: false })
-  })
+  afterEach(() => theApi.mockReset())
 
   it('are reached from the main navigation only when my account links them', async () => {
     theApiAnswers()
@@ -243,44 +231,15 @@ describe('the campaigns of the team', () => {
     expect(await within(navigation).findByRole('link', { name: 'Campagnes' })).toBeInTheDocument()
   })
 
-  it('are counted beside their entry, those still running, once the app read their list', async () => {
+  it('show no badge beside their entry, though their list counts some still running', async () => {
     theApiAnswers({ campaigns: { ...list, items: [relance, started, stopped, ended] } })
     await renderTheSpaAt('/campaigns')
 
-    const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' })
-    const entry = await within(navigation).findByRole('link', { name: /^Campagnes/ })
-    await waitFor(() => expect(entry).toHaveTextContent(/^Campagnes2/))
-    expect(entry).toHaveAccessibleName(/2 campagnes en cours$/)
-  })
-
-  it.each([
-    ['/campaigns', 'Campagnes'],
-    ['/campaigns/new', 'Nouvelle campagne'],
-  ])(
-    'open at %s though I fold the sidebar, which counts them, while their list comes',
-    async (path, title) => {
-      const calls = theApiAnswers({ campaignsSlowly: true })
-      const router = await renderTheSpaAt('/calendar')
-      await screen.findByRole('navigation', { name: 'Navigation principale' })
-
-      void router.navigate({ to: path })
-      await waitFor(() => expect(calls.map(({ pathname }) => pathname)).toContain('/api/campaigns'))
-      await userEvent.click(screen.getByRole('button', { name: 'Replier la barre latérale' }))
-
-      expect(
-        await screen.findByRole('heading', { name: title, level: 1 }, { timeout: 4 * A_NETWORK_DELAY_MS }),
-      ).toBeInTheDocument()
-    },
-  )
-
-  it('are counted on every page from the list that « Nouveau » reads, which the navigation never reads again', async () => {
-    const calls = theApiAnswers()
-    await renderTheSpaAt('/')
-
-    const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' })
-    const entry = await within(navigation).findByRole('link', { name: /^Campagnes/ })
-    await waitFor(() => expect(entry).toHaveAccessibleName(/1 campagne en cours$/))
-    expect(calls.filter(({ pathname }) => pathname === '/api/campaigns')).toHaveLength(1)
+    await screen.findByRole('heading', { name: 'Campagnes', level: 1 })
+    const navigation = screen.getByRole('navigation', { name: 'Navigation principale' })
+    const entry = within(navigation).getByRole('link', { name: /^Campagnes/ })
+    expect(entry).toHaveTextContent(/^Campagnes$/)
+    expect(entry).toHaveAccessibleName('Campagnes')
   })
 
   it('are not offered without the link of my account', async () => {

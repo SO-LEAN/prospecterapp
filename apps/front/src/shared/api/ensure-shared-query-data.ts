@@ -10,9 +10,8 @@ import {
 /**
  * `ensureQueryData` for a loader whose query a component outside its route also reads, such as the account that the
  * shell's user menu reads (`docs/architecture/front.md` lists them). That component can leave while the request runs,
- * as the query's last reader (StrictMode mounts it twice, folding the sidebar mounts the counts again). TanStack Query
- * then cancels the request and reverts the query. The loader asks again and waits for that new request, so the
- * cancellation is not a page failure.
+ * as the query's last reader (StrictMode mounts it twice). TanStack Query then cancels the request and reverts the
+ * query. The loader asks again and waits for that new request, so the cancellation is not a page failure.
  */
 export function ensureSharedQueryData<TQueryFnData, TError, TData, TQueryKey extends QueryKey>(
   queryClient: QueryClient,

@@ -22,7 +22,6 @@ import { usePreferences } from '@/shared/stores/preferences'
 import { Kbd } from '@/shared/ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { BrandMark } from './brand'
-import { CampaignsCount, ContactsCount, OrganizationsCount } from './navigation-counts'
 import { UserMenu } from './user-menu'
 
 type Item = {
@@ -30,18 +29,18 @@ type Item = {
   label: 'nav.today' | 'nav.organizations' | 'nav.contacts' | 'nav.calendar' | 'nav.campaigns'
   icon: LucideIcon
   exact?: boolean
-  /** What there is there, counted beside the link from what the app already read. */
-  count?: ComponentType<{ className?: string }>
+  /** What waits for me there, as a badge beside the link. It shows nothing when nothing waits. */
+  badge?: ComponentType<{ className?: string }>
   /** Shown only when my account carries this link. The API says what I may reach. */
   link?: keyof Account['_links']
 }
 
 export const MAIN_ENTRIES: Item[] = [
-  { to: '/', label: 'nav.today', icon: House, exact: true, count: ToProcessCount },
-  { to: '/organizations', label: 'nav.organizations', icon: Building2, count: OrganizationsCount },
-  { to: '/contacts', label: 'nav.contacts', icon: UsersRound, count: ContactsCount },
+  { to: '/', label: 'nav.today', icon: House, exact: true, badge: ToProcessCount },
+  { to: '/organizations', label: 'nav.organizations', icon: Building2 },
+  { to: '/contacts', label: 'nav.contacts', icon: UsersRound },
   { to: '/calendar', label: 'nav.calendar', icon: CalendarDays },
-  { to: '/campaigns', label: 'nav.campaigns', icon: Megaphone, link: 'campaigns', count: CampaignsCount },
+  { to: '/campaigns', label: 'nav.campaigns', icon: Megaphone, link: 'campaigns' },
 ]
 
 /** Whether my account reaches an entry: it carries the entry's link, when the entry has one. */
@@ -107,7 +106,7 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
       </Explained>
 
       <nav aria-label={t('nav.mainNavigation')} className="flex flex-1 flex-col gap-1">
-        {reachable.map(({ to, label, icon: Icon, exact, count: Count }) => (
+        {reachable.map(({ to, label, icon: Icon, exact, badge: Badge }) => (
           <Explained key={to} collapsed={collapsed} label={t(label)}>
             <Link
               to={to}
@@ -117,8 +116,8 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
             >
               <Icon className="size-[18px] shrink-0 group-data-[status=active]:text-gold" aria-hidden />
               {collapsed ? <span className="sr-only">{t(label)}</span> : t(label)}
-              {Count && (
-                <Count className={cn(collapsed && 'absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px]')} />
+              {Badge && (
+                <Badge className={cn(collapsed && 'absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px]')} />
               )}
             </Link>
           </Explained>
