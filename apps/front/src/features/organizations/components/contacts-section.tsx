@@ -19,6 +19,7 @@ import {
 } from '@/shared/ui/dialog'
 import { EditableSection } from '@/shared/ui/editable-section'
 import { Input } from '@/shared/ui/input'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { useAddContact, useCollectContact, useRemoveContact } from '../mutations'
 import {
   contactCandidatesQuery,
@@ -41,38 +42,80 @@ export function ContactsSection({ organization }: { organization: Organization }
       editable={mayCollect || Boolean(organization._links.addContact)}
       editor={(close) => <ContactAdder organization={organization} mayCollect={mayCollect} onDone={close} />}
     >
-      {contacts.data && contacts.data.items.length === 0 && (
-        <p className="text-muted-foreground">{t('organizations.contacts.none')}</p>
-      )}
-      <ul className="divide-y">
-        {contacts.data?.items.map((contact) => (
-          <li key={contact.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <Link
-                  to="/contacts/$contactId"
-                  params={{ contactId: contact.id }}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {fullNameOf(contact) || t('organizations.contacts.unnamed')}
-                </Link>
-                <CivilityMark civility={contact.title} />
-              </div>
-              {contact.jobTitle && <p className="text-muted-foreground text-sm">{contact.jobTitle}</p>}
-              {contact.contactDetails.email && (
-                <p className="truncate text-muted-foreground text-sm">{contact.contactDetails.email}</p>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              {contact.masked && <Badge variant="outline">{t('organizations.contacts.masked')}</Badge>}
-              {contact._links.removeFromOrganization && (
-                <RemoveContact organization={organization} contact={contact} />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {contacts.isPending && <ContactsSkeleton contactIds={organization.contactIds} />}
+      {contacts.data && <ContactList organization={organization} contacts={contacts.data.items} />}
     </EditableSection>
+  )
+}
+
+/** The contacts read, or a word saying the organization has none. */
+function ContactList({
+  organization,
+  contacts,
+}: {
+  organization: Organization
+  contacts: OrganizationContact[]
+}) {
+  const { t } = useTranslation()
+
+  if (contacts.length === 0) {
+    return <p className="text-muted-foreground">{t('organizations.contacts.none')}</p>
+  }
+
+  return (
+    <ul aria-label={t('organizations.sections.contacts')} className="divide-y">
+      {contacts.map((contact) => (
+        <li key={contact.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <Link
+                to="/contacts/$contactId"
+                params={{ contactId: contact.id }}
+                className="font-medium text-primary hover:underline"
+              >
+                {fullNameOf(contact) || t('organizations.contacts.unnamed')}
+              </Link>
+              <CivilityMark civility={contact.title} />
+            </div>
+            {contact.jobTitle && <p className="text-muted-foreground text-sm">{contact.jobTitle}</p>}
+            {contact.contactDetails.email && (
+              <p className="truncate text-muted-foreground text-sm">{contact.contactDetails.email}</p>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {contact.masked && <Badge variant="outline">{t('organizations.contacts.masked')}</Badge>}
+            {contact._links.removeFromOrganization && (
+              <RemoveContact organization={organization} contact={contact} />
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Holds the place of the contacts the organization lists until they are read, so the cards below do not move. An
+ * organization that lists none holds only the place of the line saying so.
+ */
+function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
+  const { t } = useTranslation()
+
+  return (
+    <ul aria-label={t('organizations.sections.contacts')} aria-busy="true" className="divide-y">
+      {contactIds.length === 0 ? (
+        <li>
+          <Skeleton className="h-5 w-48" />
+        </li>
+      ) : (
+        contactIds.map((contactId) => (
+          <li key={contactId} className="space-y-1.5 py-2 first:pt-0 last:pb-0">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-32" />
+          </li>
+        ))
+      )}
+    </ul>
   )
 }
 
