@@ -54,6 +54,7 @@ const suggested: SuggestedTags = {
   families: [{ family: 'organizationType', tags: ['#ESN'] }],
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
+  geographic: [],
 }
 
 /** Who carries which tags. The API returns the contacts that carry every requested tag, newest first, with their count. */

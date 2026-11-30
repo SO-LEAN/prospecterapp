@@ -123,6 +123,7 @@ const suggested: SuggestedTags = {
   ],
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
+  geographic: [],
 }
 
 const theExchangeOfAda: ExchangeDetail = {
