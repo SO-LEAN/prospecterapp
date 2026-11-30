@@ -7,7 +7,7 @@ import { cn } from '@/shared/lib/utils'
 import { Card, CardContent } from '@/shared/ui/card'
 
 /** The label, the figure and the detail, each on its row of the grid around the card. */
-const ON_THE_ROWS_OF_ITS_GRID = 'row-span-3 grid grid-rows-subgrid'
+const ON_THE_ROWS_OF_ITS_GRID = cn('row-span-3 grid grid-rows-subgrid')
 const COMPACT_CARD = cn(ON_THE_ROWS_OF_ITS_GRID, 'gap-1 py-3')
 
 /** Where a figure leads, and that place's name in the figure's accessible label. */
@@ -26,8 +26,8 @@ type Props = {
  * destination is a link to what it counts, and looks like one: a hover, a focus ring and a chevron. A figure without one
  * shows none of them.
  *
- * In a grid, the card spans three of its rows and lays its label, figure and detail on them (a subgrid): a label that
- * wraps onto two lines moves down the figures of its whole row, which stay aligned.
+ * In a grid, the card spans three of the grid's rows and lays its label, figure and detail on them (a subgrid). A label
+ * that wraps onto two lines moves its whole row's figures down together, so they stay aligned.
  */
 export function StatCard({ label, value, detail, destination }: Props) {
   const { t } = useTranslation()

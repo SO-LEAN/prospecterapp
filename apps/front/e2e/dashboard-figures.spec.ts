@@ -103,7 +103,7 @@ test('the founder the console made, their profile written by the reactions, coun
   })
 
   for (const { name, width, height } of WIDTHS) {
-    await test.step(`${name}, the figures of each row of cards line up, and no label is cut`, async () => {
+    await test.step(`${name}, each row's figures line up, and no label is cut`, async () => {
       await page.setViewportSize({ width, height })
       await expect(figureOf(page, 'Rendez-vous à venir')).toBeVisible()
       await expectEachRowsFiguresAligned(page, name)
