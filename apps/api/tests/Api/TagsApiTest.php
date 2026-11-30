@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Contacts\TagsOfContacts;
 use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -148,6 +149,17 @@ class TagsApiTest extends ApiTestCase
             ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS']],
             array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada)['tags'] ?? null,
         );
+    }
+
+    public function testTheTagsOfAPageOfContactsLeaveOutAPersonWhoIsNotAContactOfTheAccount(): void
+    {
+        $ada = $this->aReachedContactOf($this->anOrganization('ACME'));
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => ['#DECIDEUR']]);
+
+        $tags = self::service(TagsOfContacts::class)->read($this->memberIdOf('prospector-user'), [self::newIdentity(), $ada]);
+
+        $this->assertSame([$ada], array_keys($tags));
+        $this->assertSame(['#DECIDEUR'], $tags[$ada]->own);
     }
 
     public function testTheListOfTheOrganizationsShowsTheTagsEachCarries(): void
