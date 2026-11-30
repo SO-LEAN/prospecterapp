@@ -1464,6 +1464,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
+            "slug": "readModel:ConsultTagsOfContacts",
+            "type": "readModel",
+            "label": "Tags of contacts",
+            "feature": "Les tags d'une page de contacts",
+            "name": "ConsultTagsOfContacts",
+            "class": "Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
+            "context": "Campaigns",
+            "module": "Tagging",
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\SearchContactsByTags\\SearchContactsByTags",
             "slug": "readModel:SearchContactsByTags",
             "type": "readModel",
@@ -2733,6 +2750,15 @@
         },
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RebuildTags\\RebuildTags",
+            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RebuildTags\\RebuildTags",
             "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\SearchContactsByTags\\SearchContactsByTags",
             "via": null,
             "certain": true,
@@ -2769,6 +2795,15 @@
         },
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RecordContactFacts\\RecordContactFacts",
+            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RecordContactFacts\\RecordContactFacts",
             "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\SearchContactsByTags\\SearchContactsByTags",
             "via": null,
             "certain": true,
@@ -2797,6 +2832,15 @@
         {
             "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RecordOrganizationFacts\\RecordOrganizationFacts",
             "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultSuggestedTags\\ConsultSuggestedTags",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "command:Prospecter\\Core\\Campaigns\\Application\\Tagging\\RecordOrganizationFacts\\RecordOrganizationFacts",
+            "to": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
             "via": null,
             "certain": true,
             "when": null,
@@ -3368,6 +3412,33 @@
         },
         {
             "from": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultSuggestedTags\\ConsultSuggestedTags",
+            "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\Taggers",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
+            "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggableContacts",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
+            "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\TaggableOrganizations",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "readModel:Prospecter\\Core\\Campaigns\\Application\\Tagging\\ConsultTagsOfContacts\\ConsultTagsOfContacts",
             "to": "externalSystem:Prospecter\\Core\\Campaigns\\Domain\\Port\\Taggers",
             "via": null,
             "certain": true,
