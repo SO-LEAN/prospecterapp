@@ -1,0 +1,64 @@
+import { CalendarPlus, CircleCheck, Pencil } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import {
+  inADialog,
+  isTyping,
+  type KeyShortcut,
+  useKeysReadBy,
+  useShortcutsShown,
+} from '@/shared/hooks/use-shortcuts'
+import { Button } from '@/shared/ui/button'
+import { Kbd } from '@/shared/ui/kbd'
+import type { Offered, ResultGesture } from './gesture-on-the-result'
+
+/** Each gesture at the head of a card: its label, its icon and its key. */
+const GESTURES = [
+  { gesture: 'note', label: 'cardGestures.note', icon: Pencil, key: 'L' },
+  { gesture: 'plan', label: 'cardGestures.plan', icon: CalendarPlus, key: 'P' },
+  { gesture: 'toDo', label: 'cardGestures.toDo', icon: CircleCheck, key: 'A' },
+] as const
+
+/** The keys of the gestures at the head of a card, as the help lists them. */
+export const CARD_GESTURES_SHORTCUTS: readonly KeyShortcut[] = GESTURES.map(({ gesture, key }) => ({
+  keys: [key],
+  does: gesture,
+}))
+
+/**
+ * Reads the key of a gesture, whatever its case. It reads no key while the member types or holds a modifier, or in a
+ * dialog or a panel open over the card.
+ */
+function gestureOf(event: KeyboardEvent): ResultGesture | undefined {
+  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+    return undefined
+  return GESTURES.find(({ key }) => key === event.key.toUpperCase())?.gesture
+}
+
+type Props = {
+  /** The gestures whose link the card's answers carry. */
+  offered: Offered
+  onStart: (gesture: ResultGesture) => void
+}
+
+/**
+ * « Noter », « Planifier » and « Action » at the head of a card, each with its key, each only when it is offered. A key
+ * does nothing when the card does not offer its gesture.
+ */
+export function CardGestures({ offered, onStart }: Props) {
+  const { t } = useTranslation()
+  useKeysReadBy(gestureOf, (gesture) => {
+    if (offered[gesture]) onStart(gesture)
+  })
+  useShortcutsShown(CARD_GESTURES_SHORTCUTS)
+
+  return GESTURES.filter(({ gesture }) => offered[gesture]).map(({ gesture, label, icon: Icon, key }) => (
+    <Button
+      key={gesture}
+      variant={gesture === 'note' ? 'default' : 'outline'}
+      aria-keyshortcuts={key}
+      onClick={() => onStart(gesture)}
+    >
+      <Icon aria-hidden /> {t(label)} <Kbd>{key}</Kbd>
+    </Button>
+  ))
+}

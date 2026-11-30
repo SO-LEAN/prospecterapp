@@ -28,19 +28,19 @@ import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
-import { NoteExchangeDialog, PlanExchangeDialog, ProposedExchangeDialog } from './timeline-card'
+import {
+  NoteExchangeDialog,
+  type OpenedByThePage,
+  PlanExchangeDialog,
+  ProposedExchangeDialog,
+} from './timeline-card'
 
 type Props = {
   organizationId: string
-  interlocutors: Interlocutors
-  /** The organization's address on one line, where the form proposes to hold a meeting. */
-  meetingPlace?: string
   /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
   holidayCalendar: HolidayCalendar
   /** The organization's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
-  /** The form of a to-do for whoever an exchange was just logged with, which « Et ensuite ? » offers. */
-  toDoFor?: ToDoFor
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
   stillReading?: boolean
   className?: string
@@ -109,11 +109,8 @@ export function NoteTheExchangeWithTheOrganization({
  */
 export function OrganizationActivityFeed({
   organizationId,
-  interlocutors,
-  meetingPlace,
   holidayCalendar,
   toDos,
-  toDoFor,
   stillReading,
   className,
 }: Props) {
@@ -133,7 +130,6 @@ export function OrganizationActivityFeed({
   if (stillReading || !timeline.data || !upcoming.data) {
     return <FeedSkeleton className={className} />
   }
-  const first = timeline.data.pages[0]
   const past = timeline.data.pages.flatMap((slice) => slice.items)
   const toCome = onlyToMakeConform ? [] : upcoming.data.pages.flatMap((slice) => slice.items)
 
@@ -146,21 +142,6 @@ export function OrganizationActivityFeed({
             <ToMakeConformBadge count={toMakeConform} pressed={onlyToMakeConform} onPress={setNarrowed} />
           )}
           {all.data?.pages[0]?._links.reimportGmail && <CatchUpGmail organizationId={organizationId} />}
-          {first?._links.planExchange && (
-            <PlanTheExchange
-              organizationId={organizationId}
-              interlocutors={interlocutors}
-              meetingPlace={meetingPlace}
-            />
-          )}
-          {first?._links.noteExchange && (
-            <NoteAnExchange
-              organizationId={organizationId}
-              interlocutors={interlocutors}
-              mayPlan={Boolean(first._links.planExchange)}
-              toDoFor={toDoFor}
-            />
-          )}
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-6 text-sm">
@@ -196,9 +177,6 @@ function FeedSkeleton({ className }: { className?: string }) {
     <Card role="region" aria-labelledby={titleId} aria-busy="true" className={className}>
       <CardHeader>
         <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
-        <CardAction>
-          <Skeleton className="h-9 w-64" />
-        </CardAction>
       </CardHeader>
       <CardContent className="space-y-6">
         <PartSkeleton>
@@ -277,18 +255,29 @@ function SeeMore({ slices }: { slices: UseInfiniteQueryResult }) {
   )
 }
 
-type GestureProps = { organizationId: string; interlocutors: Interlocutors }
+type GestureProps = {
+  organizationId: string
+  interlocutors: Interlocutors
+  /** The page opens the dialog from its gesture at the head of the card. */
+  openedByThePage: OpenedByThePage
+}
+
+type PlanProps = GestureProps & {
+  /** The organization's address on one line, where the form proposes to hold a meeting. */
+  meetingPlace?: string
+}
 
 /** Plans an exchange with the organization or one of its contacts. */
-function PlanTheExchange({
+export function PlanAnExchangeWithTheOrganization({
   organizationId,
   interlocutors,
   meetingPlace,
-}: GestureProps & { meetingPlace?: string }) {
+  openedByThePage,
+}: PlanProps) {
   const plan = usePlanOrganizationExchange()
 
   return (
-    <PlanExchangeDialog name={interlocutors.organization}>
+    <PlanExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
       {(close) => (
         <PlanForm
           interlocutors={interlocutors}
@@ -304,16 +293,26 @@ function PlanTheExchange({
   )
 }
 
-type NoteProps = GestureProps & { mayPlan: boolean; toDoFor?: ToDoFor }
+type NoteProps = GestureProps & {
+  mayPlan: boolean
+  /** The form of a to-do for whoever an exchange was just logged with, which « Et ensuite ? » offers. */
+  toDoFor?: ToDoFor
+}
 
 /** Logs an exchange with the organization or one of its contacts, then asks what comes next. */
-function NoteAnExchange({ organizationId, interlocutors, mayPlan, toDoFor }: NoteProps) {
+export function NoteAnExchangeWithTheOrganization({
+  organizationId,
+  interlocutors,
+  mayPlan,
+  toDoFor,
+  openedByThePage,
+}: NoteProps) {
   const note = useNoteOrganizationExchange()
   const plan = usePlanOrganizationExchange()
   const attach = useAttachFiles()
 
   return (
-    <NoteExchangeDialog name={interlocutors.organization}>
+    <NoteExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
       {(close, planTheFollowUp, addAToDo) => (
         <NoteThenFollowUp
           name={interlocutors.organization}

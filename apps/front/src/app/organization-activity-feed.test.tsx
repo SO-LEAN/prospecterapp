@@ -473,14 +473,14 @@ async function toDoSent() {
   return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
 }
 
-describe('logging an exchange on an organization’s card', () => {
+describe('logging an exchange from the head of an organization’s card', () => {
   afterEach(() => theApi.mockReset())
 
   it('logs it with the only contact, then adds a to-do for them', async () => {
     theApiTakesTheNoting()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter' }))
     const noting = await screen.findByRole('dialog', { name: 'Noter un échange' })
     expect(await within(noting).findByRole('button', { name: /^Avec.+Nicolas Bonnet$/ })).toBeInTheDocument()
     await userEvent.click(within(noting).getByRole('button', { name: /^Enregistrer/ }))
@@ -498,7 +498,7 @@ describe('logging an exchange on an organization’s card', () => {
     theApiTakesTheNoting({ forTheOrganizationToo: true })
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter' }))
     await chooseInTheSentence(userEvent, 'Avec', 'Safran SA')
     await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
@@ -512,7 +512,7 @@ describe('logging an exchange on an organization’s card', () => {
     theApiTakesTheNoting()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter' }))
     await chooseInTheSentence(userEvent, 'Avec', 'Safran SA')
     await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
 
@@ -526,7 +526,7 @@ describe('logging an exchange on an organization’s card', () => {
     theApiTakesTheNoting({ forTheOrganizationToo: true, forNicolas: false })
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter' }))
     await screen.findByRole('button', { name: /^Avec.+Nicolas Bonnet$/ })
     await userEvent.click(screen.getByRole('button', { name: /^Enregistrer/ }))
 

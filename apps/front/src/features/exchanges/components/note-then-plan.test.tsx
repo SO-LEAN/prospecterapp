@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
@@ -15,7 +15,11 @@ import {
   upcomingQuery,
 } from '../queries'
 import { ExchangesSection } from './exchanges-section'
-import { NoteTheExchangeWithTheOrganization, OrganizationActivityFeed } from './organization-activity-feed'
+import {
+  NoteAnExchangeWithTheOrganization,
+  NoteTheExchangeWithTheOrganization,
+  PlanAnExchangeWithTheOrganization,
+} from './organization-activity-feed'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -114,13 +118,38 @@ async function renderTheOrganizationCard() {
     pages: [timeline],
     pageParams: [undefined],
   })
-  return renderWith(
-    <OrganizationActivityFeed
-      organizationId={ACME}
-      interlocutors={{ organization: 'ACME', contacts: [] }}
-      holidayCalendar="national"
-    />,
-    queryClient,
+  return renderWith(<TheOrganizationCardsGestures />, queryClient)
+}
+
+/** The gestures the head of the organization's card opens, each from its button. */
+function TheOrganizationCardsGestures() {
+  const [started, setStarted] = useState<'note' | 'plan' | null>(null)
+  const interlocutors = { organization: 'ACME', contacts: [] }
+  const openedBy = (gesture: 'note' | 'plan') => ({
+    open: started === gesture,
+    onClose: () => setStarted(null),
+  })
+
+  return (
+    <>
+      <button type="button" onClick={() => setStarted('note')}>
+        Noter un échange
+      </button>
+      <button type="button" onClick={() => setStarted('plan')}>
+        Planifier
+      </button>
+      <NoteAnExchangeWithTheOrganization
+        organizationId={ACME}
+        interlocutors={interlocutors}
+        mayPlan
+        openedByThePage={openedBy('note')}
+      />
+      <PlanAnExchangeWithTheOrganization
+        organizationId={ACME}
+        interlocutors={interlocutors}
+        openedByThePage={openedBy('plan')}
+      />
+    </>
   )
 }
 
