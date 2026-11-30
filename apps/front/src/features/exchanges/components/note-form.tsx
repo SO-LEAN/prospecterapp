@@ -7,6 +7,7 @@ import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
 import { DateField } from '@/shared/forms/date-field'
 import { FormField } from '@/shared/forms/form-field'
+import { dayAndTimeOf } from '@/shared/forms/past-moment-field'
 import { SentenceToken } from '@/shared/forms/sentence-token'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -225,12 +226,6 @@ function PersonToken({ form, interlocutors }: { form: Form; interlocutors: Inter
       )}
     />
   )
-}
-
-/** "2026-11-17T16:00" -> its day "2026-11-17" and its time "16:00", as the sales date picker chooses them. */
-const dayAndTimeOf = (moment: string) => {
-  const [day = '', time = ''] = moment.split('T')
-  return { day, time }
 }
 
 /** When the exchange took place. The member chooses this past moment in the sales date picker, which proposes now. */

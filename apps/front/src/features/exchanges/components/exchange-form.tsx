@@ -6,15 +6,15 @@ import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
 import { FormField } from '@/shared/forms/form-field'
+import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { formatSize } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
 import { FileDropZone } from '@/shared/ui/file-drop-zone'
-import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { CHANNELS, DIRECTIONS, directionWordsOf, type ExchangeFacts, isAgreedUpon } from '../queries'
-import { type ExchangeValues, exchangeFields, exchangeSchema, localMoment, toExchangeFacts } from '../schema'
+import { type ExchangeValues, exchangeFields, exchangeSchema, toExchangeFacts } from '../schema'
 import { MadeConformField } from './made-conform-field'
 
 type Props = {
@@ -93,9 +93,7 @@ export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConf
         </label>
       )}
 
-      <FormField form={form} name="occurredAt" label={t('exchanges.occurredAt')}>
-        <Input type="datetime-local" max={localMoment(new Date())} {...form.register('occurredAt')} />
-      </FormField>
+      <PastMomentField form={form} name="occurredAt" label={t('exchanges.occurredAt')} />
       <FormField
         form={form}
         name="text"

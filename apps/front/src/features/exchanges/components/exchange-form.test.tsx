@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { myAccountIs } from '@/test/my-account'
 import type { ExchangeValues } from '../schema'
 import { ExchangeForm } from './exchange-form'
 
@@ -16,7 +18,13 @@ const aLinkedInMessage = (): ExchangeValues => ({
 })
 
 function renderForm(onSubmit = vi.fn().mockResolvedValue(undefined), defaultValues = aLinkedInMessage()) {
-  render(<ExchangeForm onSubmit={onSubmit} onCancel={vi.fn()} defaultValues={defaultValues} />)
+  const queryClient = new QueryClient()
+  myAccountIs(queryClient)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ExchangeForm onSubmit={onSubmit} onCancel={vi.fn()} defaultValues={defaultValues} />
+    </QueryClientProvider>,
+  )
   return { onSubmit, user: userEvent.setup() }
 }
 
@@ -87,11 +95,29 @@ describe('ExchangeForm', () => {
     expect(screen.queryByText('Pièces jointes')).not.toBeInTheDocument()
   })
 
-  it('refuses a moment in the future', async () => {
+  it('corrects the moment in the sales date picker, with no shortcut to a future day', async () => {
     const { onSubmit, user } = renderForm()
 
-    await user.click(screen.getByLabelText('LinkedIn'))
-    fireEvent.change(screen.getByLabelText('Moment'), { target: { value: '2099-01-01T09:00' } })
+    await user.click(screen.getByLabelText('Moment'))
+    expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'mardi 13 octobre 2026' }))
+    await user.click(screen.getByRole('button', { name: '15h00' }))
+    await user.click(save())
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ occurredAt: new Date('2026-10-13T15:00').toISOString() }),
+    )
+  })
+
+  it('refuses a moment in the future', async () => {
+    const { onSubmit, user } = renderForm(undefined, {
+      ...aLinkedInMessage(),
+      occurredAt: '2026-11-16T10:00',
+    })
+
+    await user.click(screen.getByLabelText('Moment'))
+    await user.click(screen.getByRole('button', { name: 'jeudi 19 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '16h00' }))
     await user.click(save())
 
     expect(await screen.findByText('Un échange ne peut pas être dans le futur.')).toBeInTheDocument()
