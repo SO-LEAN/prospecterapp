@@ -143,13 +143,13 @@ describe('the shortcuts of a card', () => {
     expect(screen.getByRole('heading', { name: 'Safran SA', level: 1 })).toBeInTheDocument()
   })
 
-  it('opens « Planifier un échange » with Ada Lovelace on P, on her card', async () => {
+  it('opens « Planifier » with Ada Lovelace on P, on her card', async () => {
     theApiAnswers()
     await theCardOf(`/contacts/${ADA}`, 'Ada Lovelace')
 
     await userEvent.keyboard('p')
 
-    expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toHaveAccessibleDescription(
+    expect(await screen.findByRole('dialog', { name: 'Planifier' })).toHaveAccessibleDescription(
       /Ada Lovelace/,
     )
   })
@@ -211,7 +211,11 @@ describe('the shortcuts of a card', () => {
       'Safran SA',
       ['Noter un échange L', 'Planifier un échange P', 'Noter une action à faire A'],
     ],
-    [`/contacts/${ADA}`, 'Ada Lovelace', ['Noter un échange L', 'Planifier un échange P']],
+    [
+      `/contacts/${ADA}`,
+      'Ada Lovelace',
+      ['Noter un échange L', 'Planifier un échange P', 'Noter une action à faire A'],
+    ],
   ])('lists its keys in the help of %s', async (path, name, keys) => {
     theApiAnswers()
     await theCardOf(path, name)

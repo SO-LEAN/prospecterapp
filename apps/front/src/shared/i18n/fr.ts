@@ -576,6 +576,8 @@ export const fr = {
     },
     unnamed: 'Contact sans nom',
     masked: 'Données masquées',
+    menu: 'Autres actions',
+    rail: 'Le contact et ses coordonnées',
     organizationsOf: 'Organisations {{name, de}}',
     tagsOf: 'Tags {{name, de}}',
     columns: { contact: 'Contact', organization: 'Organisation', tags: 'Tags', reach: 'Joindre' },
@@ -607,7 +609,7 @@ export const fr = {
       linkedIn: 'Profil LinkedIn',
     },
     forget: {
-      action: 'Effacer la fiche',
+      action: 'Oublier ce contact',
       title: 'Effacer la fiche {{name, de}} ?',
       description:
         'Ses données personnelles seront supprimées définitivement, et elle sera retirée de toutes ses organisations.',

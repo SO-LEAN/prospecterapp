@@ -115,15 +115,15 @@ const aTimeline = (offerNoting: boolean) => ({
   },
 })
 
-/** The contact links their to-dos, and their exchanges unless told otherwise. */
-const linksOfTheContact = (withTheirExchanges: boolean) => ({
+/** The contact links their exchanges and their to-dos. */
+const linksOfTheContact = {
   self: { href: `/api/contacts/${ADA}`, method: 'GET' },
-  ...(withTheirExchanges && withItsExchanges),
+  ...withItsExchanges,
   toDos: { href: `/api/contacts/${ADA}/to-dos`, method: 'GET' },
-})
+}
 
 /** The API serves the contact, their exchanges and their to-do, then ticks the to-do off. */
-function theApiServesTheToDo(timeline: ReturnType<typeof aTimeline>, withTheirExchanges = true) {
+function theApiServesTheToDo(timeline: ReturnType<typeof aTimeline>) {
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const { pathname } = new URL(request.url)
@@ -136,7 +136,7 @@ function theApiServesTheToDo(timeline: ReturnType<typeof aTimeline>, withTheirEx
     }
     const answers: Record<string, unknown> = {
       '/api/me': me,
-      [`/api/contacts/${ADA}`]: theContact({ _links: linksOfTheContact(withTheirExchanges) }),
+      [`/api/contacts/${ADA}`]: theContact({ _links: linksOfTheContact }),
       [`/api/contacts/${ADA}/exchanges`]: timeline,
       [`/api/contacts/${ADA}/to-dos`]: {
         toDos: [theCV],
@@ -177,17 +177,6 @@ describe('a to-do ticked off on the card of a contact', () => {
 
   it('offers nothing to log while the timeline does not offer it', async () => {
     theApiServesTheToDo(aTimeline(false))
-    await renderTheSpaAt(`/contacts/${ADA}`)
-
-    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
-
-    expect(await screen.findByText('Action faite')).toBeInTheDocument()
-    await theAnswersRead()
-    expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
-  })
-
-  it('offers nothing to log while the contact does not link their exchanges', async () => {
-    theApiServesTheToDo(aTimeline(true), false)
     await renderTheSpaAt(`/contacts/${ADA}`)
 
     await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
@@ -423,7 +412,7 @@ describe('an exchange logged on a contact’s card', () => {
     theApiTakesTheNoting()
     await renderTheSpaAt(`/contacts/${ADA}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Noter/ }))
     await userEvent.click(await screen.findByRole('button', { name: /^Enregistrer/ }))
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
     const adding = await screen.findByRole('dialog', { name: 'Ajouter une action' })
@@ -438,12 +427,266 @@ describe('an exchange logged on a contact’s card', () => {
     theApiTakesTheNoting({ toDoOffered: false })
     await renderTheSpaAt(`/contacts/${ADA}`)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Noter/ }))
     await userEvent.click(await screen.findByRole('button', { name: /^Enregistrer/ }))
 
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument(),
     )
     expect(screen.queryByRole('button', { name: 'Ajouter une action' })).not.toBeInTheDocument()
+  })
+})
+
+type Offered = { note?: boolean; plan?: boolean; toDo?: boolean }
+
+const link = (href: string, method = 'GET') => ({ href, method })
+
+/**
+ * The API serves my account and the contact, with their exchanges, their to-dos and the links given. Their timeline
+ * and their to-dos offer the gestures given. Their other lists are empty.
+ */
+function theApiServesTheCard(
+  { note = true, plan = true, toDo = true }: Offered = {},
+  contact: Partial<Contact> = {},
+  links: Partial<Contact['_links']> = {},
+) {
+  const exchanges = `/api/contacts/${ADA}/exchanges`
+  const toDos = `/api/contacts/${ADA}/to-dos`
+  theApi.mockImplementation(async (input) => {
+    const { pathname } = new URL((input as Request).url)
+    const answers: Record<string, unknown> = {
+      '/api/me': me,
+      '/api/me/connections': { connections: [], _links: { self: link('/api/me/connections') } },
+      '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: { self: link('/api/me/reminders') } },
+      '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      [`/api/contacts/${ADA}`]: theContact({
+        ...contact,
+        _links: {
+          self: link(`/api/contacts/${ADA}`),
+          exchanges: link(exchanges),
+          toDos: link(toDos),
+          ...links,
+        },
+      }),
+      [exchanges]: {
+        items: [],
+        _links: {
+          self: link(exchanges),
+          ...(note && { noteExchange: link(exchanges, 'POST') }),
+          ...(plan && { planExchange: link(`/api/contacts/${ADA}/upcoming-exchanges`, 'POST') }),
+        },
+      },
+      [toDos]: { toDos: [], _links: { self: link(toDos), ...(toDo && { noteToDo: link(toDos, 'POST') }) } },
+    }
+    return Response.json(answers[pathname] ?? { items: [], _links: {} })
+  })
+}
+
+/** The card's header, once the feed is read. */
+async function theHeader() {
+  await renderTheSpaAt(`/contacts/${ADA}`)
+  await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
+  const heading = screen.getByRole('heading', { name: 'Ada Lovelace', level: 1 })
+  return heading.closest('header') as HTMLElement
+}
+
+describe('the gestures in a contact card’s header', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('offers « Noter » first, then « Planifier » and « Action », each with its key', async () => {
+    theApiServesTheCard()
+    const header = await theHeader()
+
+    await waitFor(() =>
+      expect(
+        within(header)
+          .getAllByRole('button', { name: /^(Noter|Planifier|Action)/ })
+          .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
+      ).toEqual([
+        ['Noter L', 'L'],
+        ['Planifier P', 'P'],
+        ['Action A', 'A'],
+      ]),
+    )
+  })
+
+  it.each([
+    ['Noter', { note: false }, ['Planifier', 'Action']],
+    ['Planifier', { plan: false }, ['Noter', 'Action']],
+    ['Action', { toDo: false }, ['Noter', 'Planifier']],
+  ])('leaves « %s » out when its link is not in the answer', async (_, offered, shown) => {
+    theApiServesTheCard(offered)
+    const header = await theHeader()
+
+    await waitFor(() =>
+      expect(
+        within(header)
+          .getAllByRole('button', { name: /^(Noter|Planifier|Action)/ })
+          .map((button) => button.textContent?.trim().split(' ')[0]),
+      ).toEqual(shown),
+    )
+  })
+
+  it('logs an exchange with the contact from « Noter »', async () => {
+    theApiServesTheCard()
+    const header = await theHeader()
+
+    await userEvent.click(await within(header).findByRole('button', { name: /^Noter/ }))
+
+    expect(await screen.findByRole('dialog', { name: 'Noter un échange' })).toHaveAccessibleDescription(
+      'Un appel, un message ou un rendez-vous avec Ada Lovelace.',
+    )
+  })
+
+  it('plans an exchange with the contact from « Planifier »', async () => {
+    theApiServesTheCard()
+    const header = await theHeader()
+
+    await userEvent.click(await within(header).findByRole('button', { name: /^Planifier/ }))
+
+    expect(await screen.findByRole('dialog', { name: 'Planifier' })).toHaveAccessibleDescription(
+      'Un appel, un rendez-vous ou une visio à venir avec Ada Lovelace.',
+    )
+  })
+
+  it('notes a to-do for the contact on A', async () => {
+    theApiServesTheCard()
+    const header = await theHeader()
+    await within(header).findByRole('button', { name: /^Action/ })
+
+    await userEvent.keyboard('a')
+
+    const adding = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(adding).toHaveTextContent('Pour Ada Lovelace')
+    expect(await within(adding).findByLabelText('Ce qu’il y a à faire')).toHaveFocus()
+  })
+
+  it('offers no gesture on a contact who does not link their exchanges', async () => {
+    theApiAnswers(theContact({}), [])
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    const heading = await screen.findByRole('heading', { name: 'Ada Lovelace', level: 1 })
+    await theAnswersRead()
+    expect(
+      within(heading.closest('header') as HTMLElement).queryByRole('button', {
+        name: /^(Noter|Planifier|Action)/,
+      }),
+    ).not.toBeInTheDocument()
+  })
+})
+
+describe('the « … » menu in a contact card’s header', () => {
+  afterEach(() => theApi.mockReset())
+
+  const forget = { forget: link(`/api/contacts/${ADA}`, 'DELETE') }
+
+  it('holds « Oublier ce contact », which asks for a confirmation first', async () => {
+    theApiServesTheCard({}, {}, forget)
+    const header = await theHeader()
+    expect(within(header).queryByRole('button', { name: 'Oublier ce contact' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Autres actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Oublier ce contact' }))
+
+    const confirmation = await screen.findByRole('dialog', { name: /^Effacer la fiche.+Ada Lovelace/ })
+    expect(within(confirmation).getByRole('button', { name: 'Effacer définitivement' })).toBeInTheDocument()
+    expect(theApi.mock.calls.some(([request]) => (request as Request).method === 'DELETE')).toBe(false)
+  })
+
+  it('forgets the contact once confirmed, and goes back to the contacts', async () => {
+    theApiServesTheCard({}, {}, forget)
+    const router = await renderTheSpaAt(`/contacts/${ADA}`)
+    const heading = await screen.findByRole('heading', { name: 'Ada Lovelace', level: 1 })
+
+    await userEvent.click(
+      within(heading.closest('header') as HTMLElement).getByRole('button', { name: 'Autres actions' }),
+    )
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Oublier ce contact' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Effacer définitivement' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/contacts'))
+    const forgetting = theApi.mock.calls
+      .map(([request]) => request as Request)
+      .find(({ method }) => method === 'DELETE')
+    expect(forgetting && new URL(forgetting.url).pathname).toBe(`/api/contacts/${ADA}`)
+  })
+
+  it('is left out while the card does not offer to forget the contact', async () => {
+    theApiServesTheCard()
+    const header = await theHeader()
+
+    expect(within(header).queryByRole('button', { name: 'Autres actions' })).not.toBeInTheDocument()
+  })
+})
+
+describe('the activity first on a contact’s card', () => {
+  afterEach(() => theApi.mockReset())
+
+  const RAIL = 'Le contact et ses coordonnées'
+  const theRail = () => screen.queryByRole('complementary', { name: RAIL })
+
+  it('tells in its feed what is to come, what is to do, then what is past', async () => {
+    theApiServesTheCard()
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    const feed = await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
+    expect(
+      within(feed)
+        .getAllByRole('heading', { level: 3 })
+        .map((title) => title.textContent),
+    ).toEqual(['À faire', 'Passés'])
+  })
+
+  it('gathers in the rail, once the feed is read, the contact details, the organizations, the name, the job title, then the tags', async () => {
+    theApiServesTheCard({}, {}, { tags: link(`/api/contacts/${ADA}/tags`) })
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
+    const rail = await screen.findByRole('complementary', { name: RAIL })
+    await waitFor(() =>
+      expect(
+        within(rail)
+          .getAllByText(/^(Coordonnées|Organisations|Nom|Fonction|Tags)$/, {
+            selector: '[data-slot="card-title"]',
+          })
+          .map((title) => title.textContent),
+      ).toEqual(['Coordonnées', 'Organisations', 'Nom', 'Fonction', 'Tags']),
+    )
+  })
+
+  it('keeps the rail back while the feed is still loading', async () => {
+    theApiServesTheCard()
+    const theCard = theApi.getMockImplementation() as typeof fetch
+    theApi.mockImplementation(async (input) =>
+      new URL((input as Request).url).pathname === `/api/contacts/${ADA}/exchanges`
+        ? new Promise<Response>(() => {})
+        : theCard(input),
+    )
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    await screen.findByRole('heading', { name: 'Ada Lovelace', level: 1 })
+    await theAnswersRead()
+    expect(screen.getByRole('region', { name: 'Fil d’activité' })).toHaveAttribute('aria-busy', 'true')
+    expect(theRail()).not.toBeInTheDocument()
+  })
+
+  it('shows the rail at once on a card that links no exchange', async () => {
+    theApiAnswers(theContact({}), [])
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    expect(await screen.findByRole('complementary', { name: RAIL })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Fil d’activité' })).not.toBeInTheDocument()
+  })
+
+  it('offers nothing to change and no masked address to follow to a reader without the right to personal data', async () => {
+    theApiServesTheCard(
+      {},
+      { masked: true, contactDetails: { email: '***', phoneNumber: '***', language: null, links: [] } },
+    )
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    const rail = await screen.findByRole('complementary', { name: RAIL })
+    expect(within(rail).queryByRole('button', { name: /^Modifier/ })).not.toBeInTheDocument()
+    expect(within(rail).queryByRole('link', { name: '***' })).not.toBeInTheDocument()
   })
 })
