@@ -40,7 +40,7 @@ export const Route = createFileRoute('/_app/')({
     return Promise.all([
       queryClient.ensureQueryData(dashboardQuery()),
       ensureSharedQueryData(queryClient, accountQuery()),
-      queryClient.ensureQueryData(recentQuery()),
+      ensureSharedQueryData(queryClient, recentQuery()),
     ])
   },
   pendingComponent: () => <PageSkeleton />,

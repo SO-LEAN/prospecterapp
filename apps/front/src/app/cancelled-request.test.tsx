@@ -7,15 +7,23 @@ import type { BookingPage } from '@/features/booking/mutations'
 import { myBookingPageQuery } from '@/features/booking/queries'
 import { type CampaignList, campaignsQuery } from '@/features/campaigns/queries'
 import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
-import { type OrganizationInList, organizationSlicesQuery } from '@/features/organizations/queries'
+import {
+  type OrganizationInList,
+  organizationSlicesQuery,
+  organizationsQuery,
+} from '@/features/organizations/queries'
 import { remindersQuery } from '@/features/settings/queries'
+import { queryKeys } from '@/shared/api/keys'
+import type { components } from '@/shared/api/schema'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
  * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the campaigns' list and the organizations' and
  * the contacts' first slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
  * do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels the request.
- * A search the next one replaces is not an outage either. A real outage still shows the network failure.
+ * The home page loads my recent organizations, the unsearched read that an organization's holding section also makes. It
+ * prefetches my day and the exchanges to process, which its cards read. A search the next one replaces is not an
+ * outage either. A real outage still shows the network failure.
  */
 
 const theApi = vi.hoisted(() => {
@@ -73,6 +81,21 @@ const ada: ContactInList = {
   contact: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b000', method: 'GET' },
 }
 
+const myEmptyDashboard: components['schemas']['DashboardResource'] = {
+  organizationName: 'Babbage & Co',
+  markers: [],
+  stats: {
+    activeOrganizations: 0,
+    locatedOrganizations: 0,
+    unlocatedOrganizations: 0,
+    leadingRegions: [],
+    otherLocatedOrganizations: 0,
+    contacts: 0,
+    exchanges: 0,
+    exchangesThisMonth: 0,
+  },
+}
+
 /** What the shell reads around every page. */
 const THE_SHELLS_READS: Record<string, unknown> = {
   '/api/me': me,
@@ -80,6 +103,7 @@ const THE_SHELLS_READS: Record<string, unknown> = {
   '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: {} },
   '/api/me/day': { today: [], next: [], upcoming: 0, _links: {} },
   '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+  '/api/dashboard': myEmptyDashboard,
 }
 
 const THE_NETWORK_FAILURE = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
@@ -284,6 +308,51 @@ describe('a request the SPA cancels while a page loads', () => {
   })
 })
 
+describe('a read the SPA cancels while the home page loads', () => {
+  const myRecentOrganizations = {
+    items: [safran],
+    _links: { self: { href: '/api/organizations', method: 'GET' } },
+  }
+
+  it.each([
+    [
+      'my day',
+      '/api/me/day',
+      queryKeys.myDay,
+      THE_SHELLS_READS['/api/me/day'],
+      () => screen.findByRole('heading', { name: /^Aujourd’hui/, level: 2 }),
+    ],
+    [
+      'the exchanges to process',
+      '/api/me/exchanges-to-process',
+      queryKeys.exchangesToProcess,
+      THE_SHELLS_READS['/api/me/exchanges-to-process'],
+      () => screen.findByText(/Rien à traiter/),
+    ],
+    [
+      'my recent organizations',
+      '/api/organizations',
+      organizationsQuery('').queryKey,
+      myRecentOrganizations,
+      () => screen.findByRole('link', { name: /Safran SA/ }),
+    ],
+  ] as const)(
+    'shows what the home page reads once it cancels %s, with no network failure',
+    async (_read, path, queryKey, answer, whatItShows) => {
+      const theApiFor = theApiHoldsTheReadsOf(path, answer)
+      const router = await renderTheSpaAt('/contacts')
+
+      void router.navigate({ to: '/' })
+      await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+      await queryClientOf(router).cancelQueries({ queryKey })
+      theApiFor.answers()
+
+      expect(await whatItShows()).toBeInTheDocument()
+      expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+    },
+  )
+})
+
 describe('a search the next one replaces', () => {
   it('shows the last search only, and no network failure', async () => {
     const searched = theApiAnswersTheSearches({
@@ -309,6 +378,19 @@ describe('a real outage while a list loads', () => {
     const router = await renderTheSpaAt('/contacts')
 
     void router.navigate({ to: '/organizations' })
+
+    expect(await screen.findByText(THE_NETWORK_FAILURE)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+  })
+})
+
+describe('a real outage while the home page loads', () => {
+  it('says the server cannot be reached, and offers to retry', async () => {
+    theApiAnswersTheShellsReads()
+    const router = await renderTheSpaAt('/contacts')
+    theApiIsUnreachableFor('/api/organizations')
+
+    void router.navigate({ to: '/' })
 
     expect(await screen.findByText(THE_NETWORK_FAILURE)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
