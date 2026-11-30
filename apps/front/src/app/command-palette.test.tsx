@@ -724,11 +724,14 @@ describe('the ⌘K palette', () => {
   describe('recognizing who calls', () => {
     const NICOLAS = '0190a1c0-0000-7000-8000-00000000b002'
 
-    /** The contacts list offers to collect a contact: I may manage personal data, and so recognize a number. */
+    /** The contacts list offers to recognize a caller. */
     const iMayRecognizeANumber = {
       '/api/contacts?q=': {
         items: [],
-        _links: { self: { href: '/api/contacts?q=', method: 'GET' }, collect: POST('/api/contacts') },
+        _links: {
+          self: { href: '/api/contacts?q=', method: 'GET' },
+          recognizeCaller: { href: '/api/phone-numbers/{phoneNumber}', method: 'GET', templated: true },
+        },
       },
     }
 
@@ -888,6 +891,24 @@ describe('the ⌘K palette', () => {
 
     it('does not look for who has the number without the right to manage personal data', async () => {
       theApiAnswers({ '/api/phone-numbers/0612345678': nicolasCalls })
+      await openThePaletteAt('/contacts')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')
+
+      await vi.waitFor(() => expect(reads).toContain('/api/contacts?q=0612345678'))
+      await new Promise((resolve) => setTimeout(resolve, PAST_THE_TYPING_PAUSE_MS))
+      expect(reads.filter((read) => read.startsWith('/api/phone-numbers/'))).toEqual([])
+      expect(within(thePalette()).queryByRole('group', { name: 'Appelant' })).not.toBeInTheDocument()
+    })
+
+    it('does not look for who has the number when the contacts list offers to collect a contact, but not to recognize a caller', async () => {
+      theApiAnswers({
+        '/api/contacts?q=': {
+          items: [],
+          _links: { self: { href: '/api/contacts?q=', method: 'GET' }, collect: POST('/api/contacts') },
+        },
+        '/api/phone-numbers/0612345678': nicolasCalls,
+      })
       await openThePaletteAt('/contacts')
 
       await userEvent.type(within(thePalette()).getByRole('combobox'), '0612345678')

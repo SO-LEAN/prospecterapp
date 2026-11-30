@@ -190,15 +190,14 @@ function contactFound(contact: ContactInList, unnamed: string): Result {
 }
 
 /**
- * The organizations, then the contacts, that have the number the text looks like, once the API answered. Only a
- * member who may manage personal data may recognize a number. The contacts list offers to collect a contact only to
- * such a member, so its `collect` link tells the palette whether to ask. The shell's « Nouveau » menu already reads
- * that list on every page.
+ * The organizations, then the contacts, that have the number the text looks like, once the API answered. The palette
+ * asks only when the contacts list links `recognizeCaller`. The shell's « Nouveau » menu already reads that list on
+ * every page.
  */
 function useCaller(q: string): Result[] | undefined {
   const { t } = useTranslation()
   const contacts = useInfiniteQuery(contactSlicesQuery(''))
-  const recognizes = contacts.data?.pages[0]?._links.collect !== undefined && looksLikeAPhoneNumber(q)
+  const recognizes = contacts.data?.pages[0]?._links.recognizeCaller !== undefined && looksLikeAPhoneNumber(q)
   const caller = useQuery({ ...callerQuery(q), enabled: recognizes })
   if (!recognizes || !caller.data) return undefined
 
