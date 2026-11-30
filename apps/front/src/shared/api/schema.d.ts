@@ -2733,6 +2733,11 @@ export interface components {
             postalCode?: string | null;
             /** @example LYON */
             city?: string | null;
+            /**
+             * @description Its country's ISO 3166-1 code: FR, unless the establishment is a head office that the directory places abroad. Null when no country has the name the directory gives.
+             * @example FR
+             */
+            country?: string | null;
         };
         EstablishmentsResource: {
             establishments: components["schemas"]["EstablishmentResource"][];

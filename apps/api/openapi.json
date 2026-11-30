@@ -10366,6 +10366,12 @@
                         "type": "string",
                         "example": "LYON",
                         "nullable": true
+                    },
+                    "country": {
+                        "description": "Its country's ISO 3166-1 code: FR, unless the establishment is a head office that the directory places abroad. Null when no country has the name the directory gives.",
+                        "type": "string",
+                        "example": "FR",
+                        "nullable": true
                     }
                 },
                 "type": "object"

@@ -41,6 +41,7 @@ class EstablishmentsApiTest extends ApiTestCase
         'street' => '17 RUE DOCTEUR BOUCHUT 69003 LYON',
         'postalCode' => null,
         'city' => null,
+        'country' => 'FR',
     ];
 
     private const array SAFRAN_COMPANY = [
@@ -101,6 +102,7 @@ class EstablishmentsApiTest extends ApiTestCase
             'street' => '2 BOULEVARD DU GENERAL MARTIAL VALIN',
             'postalCode' => '75015',
             'city' => 'PARIS',
+            'country' => 'FR',
         ]]], $proposed);
         $this->assertSame(['Safran'], $this->outsideServices()->directorySearches);
     }
