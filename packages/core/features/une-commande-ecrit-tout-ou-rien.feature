@@ -37,3 +37,11 @@ Fonctionnalité: Une commande écrit tout ou rien
       | forme juridique | SARL |
     Alors c'est refusé : "An account needs its organization's corporate name"
     Et rien n'est écrit
+
+  Scénario: Une réaction qui envoie une commande par agrégat : l'échec de l'une n'empêche pas les autres
+    Étant donné une réaction à l'ouverture d'un compte qui prospecte "Lumen" et "Initech", et échoue pour "Lumen"
+    Quand j'ouvre le compte de mon organisation :
+      | raison sociale | SOLEAN IT |
+    Alors aucune organisation "Lumen" n'est prospectée
+    Et l'organisation "Initech" est prospectée
+    Et l'ouverture du compte attend en file d'échec : "The reaction failed"

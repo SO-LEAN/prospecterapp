@@ -20,13 +20,16 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\FailingReaction;
 use Tests\Core\Acceptance\FailingReactionHandler;
+use Tests\Core\Acceptance\ProspectEachOnTheOpening;
+use Tests\Core\Acceptance\ProspectOnTheOpeningHandler;
 use Tests\Core\Acceptance\ReactToTheOpening;
 
 final class AllOrNothingContext implements Context
 {
     use SharesTheScenario;
 
-    private ?OrganizationId $prospectedByTheReaction = null;
+    /** @var array<string, OrganizationId> each organization the reaction prospects, by its name */
+    private array $prospectedByTheReaction = [];
 
     #[Given('une réaction à l\'ouverture d\'un compte qui refuse : :message')]
     public function aReactionToTheOpeningOfAnAccountRefuses(string $message): void
@@ -43,11 +46,22 @@ final class AllOrNothingContext implements Context
     #[Given('une réaction à l\'ouverture d\'un compte qui prospecte :name puis échoue')]
     public function aReactionToTheOpeningOfAnAccountProspectsThenFails(string $name): void
     {
-        $this->prospectedByTheReaction = $id = new OrganizationId($this->application->newIdentity());
+        $this->prospectedByTheReaction[$name] = $id = new OrganizationId($this->application->newIdentity());
         $this->application->alsoReactWith(new FailingReaction(), new FailingReactionHandler(new \RuntimeException('The reaction failed'), function (ReactToTheOpening $command) use ($id, $name): void {
             $founder = new Gesture(new AccountId($command->accountId), new MemberId($command->founderId), $command->executedAt);
             $this->application->organizations->save(Organization::prospectedBy($founder, $id, new StartingPoint(new LegalIdentity($name), new ContactDetails())));
         }));
+    }
+
+    #[Given('une réaction à l\'ouverture d\'un compte qui prospecte :first et :second, et échoue pour :failing')]
+    public function aReactionToTheOpeningOfAnAccountProspectsEachAndFailsForOne(string $first, string $second, string $failing): void
+    {
+        foreach ([$first, $second] as $name) {
+            $this->prospectedByTheReaction[$name] = new OrganizationId($this->application->newIdentity());
+        }
+
+        $names = array_flip(array_map(static fn (OrganizationId $id): string => $id->value, $this->prospectedByTheReaction));
+        $this->application->alsoReactWith(new ProspectEachOnTheOpening($names), new ProspectOnTheOpeningHandler($this->application->organizations, $failing));
     }
 
     /**
@@ -77,9 +91,18 @@ final class AllOrNothingContext implements Context
     #[Then('aucune organisation :name n\'est prospectée')]
     public function noOrganizationIsProspected(string $name): void
     {
-        $id = $this->prospectedByTheReaction ?? throw new \LogicException(sprintf('No reaction prospects %s', $name));
+        Expect::same([], $this->application->organizations->ofIds([$this->prospectedByTheReactionNamed($name)]));
+    }
 
-        Expect::same([], $this->application->organizations->ofIds([$id]));
+    #[Then('l\'organisation :name est prospectée')]
+    public function theOrganizationIsProspected(string $name): void
+    {
+        Expect::same(1, count($this->application->organizations->ofIds([$this->prospectedByTheReactionNamed($name)])));
+    }
+
+    private function prospectedByTheReactionNamed(string $name): OrganizationId
+    {
+        return $this->prospectedByTheReaction[$name] ?? throw new \LogicException(sprintf('No reaction prospects %s', $name));
     }
 
     #[Then('rien n\'est écrit')]
