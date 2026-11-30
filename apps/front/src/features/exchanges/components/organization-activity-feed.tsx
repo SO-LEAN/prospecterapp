@@ -1,13 +1,11 @@
-import { type UseInfiniteQueryResult, useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { ShieldAlert } from 'lucide-react'
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { Button } from '@/shared/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
 import { FeedSection } from '@/shared/ui/feed-section'
-import { Skeleton } from '@/shared/ui/skeleton'
 import {
   attachTheFiles,
   useAttachFiles,
@@ -20,6 +18,7 @@ import {
   organizationTimelineQuery,
   organizationUpcomingQuery,
 } from '../queries'
+import { ActivityFeedCard, FeedSkeleton, SeeMore } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import { ExchangeLine } from './exchange-line'
@@ -115,7 +114,6 @@ export function OrganizationActivityFeed({
   className,
 }: Props) {
   const { t } = useTranslation()
-  const titleId = useId()
   const all = useInfiniteQuery(organizationTimelineQuery(organizationId))
   const [narrowed, setNarrowed] = useState(false)
   const toMakeConform = all.data?.pages[0]?.toRedact ?? 0
@@ -134,72 +132,36 @@ export function OrganizationActivityFeed({
   const toCome = onlyToMakeConform ? [] : upcoming.data.pages.flatMap((slice) => slice.items)
 
   return (
-    <Card role="region" aria-labelledby={titleId} className={className}>
-      <CardHeader>
-        <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
-        <CardAction className="flex flex-wrap justify-end gap-2">
+    <ActivityFeedCard
+      className={className}
+      actions={
+        <>
           {toMakeConform > 0 && (
             <ToMakeConformBadge count={toMakeConform} pressed={onlyToMakeConform} onPress={setNarrowed} />
           )}
           {all.data?.pages[0]?._links.reimportGmail && <CatchUpGmail organizationId={organizationId} />}
-        </CardAction>
-      </CardHeader>
-      <CardContent className="space-y-6 text-sm">
-        {toCome.length > 0 && (
-          <FeedSection title={t('exchanges.upcoming')}>
-            <Lines
-              label={t('exchanges.upcoming')}
-              items={toCome}
-              notice={(item) => (
-                <NonWorkingDayMarker moment={item.exchange.occurredAt} calendar={holidayCalendar} />
-              )}
-            />
-            <SeeMore slices={upcoming} />
-          </FeedSection>
-        )}
-        {!onlyToMakeConform && toDos}
-        <FeedSection title={t('exchanges.past')}>
-          {past.length === 0 && <p className="text-muted-foreground">{t('exchanges.none')}</p>}
-          <Lines label={t('exchanges.past')} items={past} />
-          <SeeMore slices={timeline} />
+        </>
+      }
+    >
+      {toCome.length > 0 && (
+        <FeedSection title={t('exchanges.upcoming')}>
+          <Lines
+            label={t('exchanges.upcoming')}
+            items={toCome}
+            notice={(item) => (
+              <NonWorkingDayMarker moment={item.exchange.occurredAt} calendar={holidayCalendar} />
+            )}
+          />
+          <SeeMore slices={upcoming} />
         </FeedSection>
-      </CardContent>
-    </Card>
-  )
-}
-
-/** Holds the feed's place while its content loads, so that the card below it does not move when the feed arrives. */
-function FeedSkeleton({ className }: { className?: string }) {
-  const { t } = useTranslation()
-  const titleId = useId()
-
-  return (
-    <Card role="region" aria-labelledby={titleId} aria-busy="true" className={className}>
-      <CardHeader>
-        <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <PartSkeleton>
-          <Skeleton className="h-5 w-48" />
-        </PartSkeleton>
-        <PartSkeleton>
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </PartSkeleton>
-      </CardContent>
-    </Card>
-  )
-}
-
-/** A part of the feed while it loads: its title, then its lines. */
-function PartSkeleton({ children }: { children: ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <div className="flex min-h-8 items-center">
-        <Skeleton className="h-3 w-20" />
-      </div>
-      {children}
-    </div>
+      )}
+      {!onlyToMakeConform && toDos}
+      <FeedSection title={t('exchanges.past')}>
+        {past.length === 0 && <p className="text-muted-foreground">{t('exchanges.none')}</p>}
+        <Lines label={t('exchanges.past')} items={past} />
+        <SeeMore slices={timeline} />
+      </FeedSection>
+    </ActivityFeedCard>
   )
 }
 
@@ -233,25 +195,6 @@ function Lines({ label, items, notice }: LinesProps) {
         </li>
       ))}
     </ol>
-  )
-}
-
-/** « Voir plus » loads the next slice, only when the member asks for it. */
-function SeeMore({ slices }: { slices: UseInfiniteQueryResult }) {
-  const { t } = useTranslation()
-
-  if (!slices.hasNextPage) return null
-  return (
-    <div className="flex justify-center pt-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => void slices.fetchNextPage()}
-        disabled={slices.isFetchingNextPage}
-      >
-        {t('exchanges.feed.seeMore')}
-      </Button>
-    </div>
   )
 }
 
