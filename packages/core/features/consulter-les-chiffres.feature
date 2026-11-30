@@ -48,3 +48,19 @@ Fonctionnalité: Consulter les chiffres
     Et mes chiffres sont :
       | échanges         | 3 |
       | échanges du mois | 2 |
+
+  Scénario: Les organisations non géolocalisées sont les organisations prospectées qui ne sont pas placées sur la carte
+    Soit le géocodeur situe "Strasbourg" en 7.75, 48.58
+    Et les chiffres ont été recalculés
+    Et je commence à prospecter l'organisation :
+      | raison sociale | ACME       |
+      | ville          | Strasbourg |
+    Et je commence à prospecter l'organisation :
+      | raison sociale | Globex     |
+      | ville          | Nulle-part |
+    Et je commence à prospecter l'organisation :
+      | raison sociale | Initech |
+    Alors mes chiffres sont :
+      | organisations prospectées      | 3 |
+      | organisations géolocalisées    | 1 |
+      | organisations non géolocalisées | 2 |
