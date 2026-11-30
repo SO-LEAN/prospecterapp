@@ -1,7 +1,9 @@
+import type { QueryClient } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
 import { usePreferences } from '@/shared/stores/preferences'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -59,6 +61,24 @@ const anEmptyDay = {
   next: [],
   upcoming: 0,
   _links: { self: { href: '/api/me/day', method: 'GET' } },
+}
+
+/** A contact met lately, to attach to an organization: one thing left to process. */
+const aContactToAttach = (id: string) => ({
+  id,
+  name: { firstName: 'Grace', lastName: `Hopper ${id.slice(-1)}` },
+  email: `grace${id.slice(-1)}@acme.test`,
+  lastMeetingAt: '2026-11-17T09:00:00Z',
+  erasableFrom: '2026-12-17T09:00:00Z',
+  _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
+})
+
+/** « Aujourd’hui » as its badge names it: three things are left to process. */
+const THREE_TO_PROCESS = /^Aujourd’hui\s*3 éléments à traiter$/
+
+const threeThingsToProcess = {
+  ...nothingToProcess,
+  contactsToAttach: ['1', '2', '3'].map((n) => aContactToAttach(`0190a1c0-0000-7000-8000-00000000c00${n}`)),
 }
 
 let answers: Record<string, unknown> = {}
@@ -144,6 +164,39 @@ describe('the shell of a signed-in member', () => {
     expect(theEntry('Organisations')).toHaveAccessibleName('Organisations')
     expect(theEntry('Contacts')).toHaveTextContent(/^Contacts$/)
     expect(theEntry('Contacts')).toHaveAccessibleName('Contacts')
+  })
+
+  it('shows beside « Aujourd’hui » the badge of what waits to be processed', async () => {
+    answers['/api/me/exchanges-to-process'] = threeThingsToProcess
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    await vi.waitFor(() => expect(theEntry('Aujourd’hui')).toHaveAccessibleName(THREE_TO_PROCESS))
+    expect(within(theEntry('Aujourd’hui')).getByText('3')).toBeInTheDocument()
+  })
+
+  it('keeps the badge of « Aujourd’hui » in the folded sidebar', async () => {
+    usePreferences.setState({ sidebarCollapsed: true })
+    answers['/api/me/exchanges-to-process'] = threeThingsToProcess
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    await vi.waitFor(() => expect(theEntry('Aujourd’hui')).toHaveAccessibleName(THREE_TO_PROCESS))
+    expect(within(theEntry('Aujourd’hui')).getByText('3')).toBeInTheDocument()
+  })
+
+  it('drops the badge of « Aujourd’hui » once nothing waits any more', async () => {
+    answers['/api/me/exchanges-to-process'] = threeThingsToProcess
+    const router = await renderTheSpaAt('/')
+    await vi.waitFor(() => expect(theEntry('Aujourd’hui')).toHaveAccessibleName(THREE_TO_PROCESS))
+
+    answers['/api/me/exchanges-to-process'] = nothingToProcess
+    await (router.options.context.queryClient as QueryClient).invalidateQueries({
+      queryKey: exchangesToProcessQuery().queryKey,
+    })
+
+    await vi.waitFor(() => expect(theEntry('Aujourd’hui')).toHaveTextContent(/^Aujourd’hui$/))
+    expect(theEntry('Aujourd’hui')).toHaveAccessibleName('Aujourd’hui')
   })
 
   it('folds the sidebar to its icons, each entry explained by a tooltip', async () => {
