@@ -142,7 +142,7 @@ describe('ContactsSection', () => {
 
     const contacts = screen.getByRole('list', { name: 'Contacts' })
     expect(contacts).toHaveAttribute('aria-busy', 'true')
-    expect(within(contacts).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(contacts).getAllByRole('listitem').map(skeletonLinesIn)).toEqual([3, 3])
     expect(within(contacts).queryByRole('link')).not.toBeInTheDocument()
   })
 
@@ -151,9 +151,7 @@ describe('ContactsSection', () => {
 
     const contacts = screen.getByRole('list', { name: 'Contacts' })
     expect(contacts).toHaveAttribute('aria-busy', 'true')
-    const [placeholder, ...others] = within(contacts).getAllByRole('listitem')
-    expect(others).toEqual([])
-    expect(placeholder?.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(1)
+    expect(within(contacts).getAllByRole('listitem').map(skeletonLinesIn)).toEqual([1])
   })
 
   it('says there is no contact in place of its placeholder once the contacts are read', async () => {
@@ -318,6 +316,10 @@ describe('ContactsSection', () => {
     expect(screen.queryByRole('button', { name: /Modifier.*Contacts/ })).not.toBeInTheDocument()
   })
 })
+
+/** How many lines a placeholder draws. */
+const skeletonLinesIn = (placeholder: HTMLElement) =>
+  placeholder.querySelectorAll('[data-slot="skeleton"]').length
 
 /** The lines a contact's item shows under its name. */
 const linesUnderTheNameOf = (contact: HTMLElement) =>

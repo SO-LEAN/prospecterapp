@@ -95,8 +95,9 @@ function ContactList({
 }
 
 /**
- * Holds the place of the contacts the organization lists until they are read, so the cards below do not move. An
- * organization that lists none holds only the place of the line saying so.
+ * Holds the place of the contacts the organization lists until they are read, so the cards below do not move. Each
+ * placeholder draws a contact's usual three lines: its name, its job title and its e-mail. An organization that lists
+ * none holds only the place of the line saying so.
  */
 function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
   const { t } = useTranslation()
@@ -110,8 +111,9 @@ function ContactsSkeleton({ contactIds }: { contactIds: string[] }) {
       ) : (
         contactIds.map((contactId) => (
           <li key={contactId} className="space-y-1.5 py-2 first:pt-0 last:pb-0">
-            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-40" />
             <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-48" />
           </li>
         ))
       )}
