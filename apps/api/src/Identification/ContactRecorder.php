@@ -11,12 +11,12 @@ use App\PersonalData\Input\CollectContactInput;
 use App\PersonalData\Input\PersonContactDetailsInput;
 use App\PersonalData\Input\PersonNameInput;
 use App\Prospecting\Input\OrganizationContactDetailsInput;
+use App\Prospecting\Input\OrganizationLegalIdentityInput;
 use App\Prospecting\Input\StartProspectingInput;
 use App\Prospecting\OrganizationResolver;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\Input\AddressInput;
-use App\Shared\Input\LegalIdentityInput;
 use App\Shared\Mcp\ToolInputs;
 use Prospecter\Core\PersonalData\Application\Contact\CompareWithContact\CompareWithContact;
 use Prospecter\Core\PersonalData\Application\Contact\CompareWithContact\KeptComparison as KeptContactComparison;
@@ -298,7 +298,7 @@ final readonly class ContactRecorder
     private function startingOf(array $organization): StartProspectingInput
     {
         return $this->inputs->valid(new StartProspectingInput(
-            new LegalIdentityInput($organization['name'] ?? null),
+            new OrganizationLegalIdentityInput($organization['name'] ?? null),
             new OrganizationContactDetailsInput($organization['email'] ?? null, $organization['phoneNumber'] ?? null, null, $organization['links'] ?? [], $organization['website'] ?? null),
             new AddressInput(city: $organization['city'] ?? null),
         ));

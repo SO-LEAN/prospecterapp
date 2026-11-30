@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Controller;
 
-use App\Prospecting\Input\ReviseLegalIdentityInput;
+use App\Prospecting\Input\OrganizationLegalIdentityInput;
 use App\Prospecting\OrganizationReader;
 use App\Prospecting\OrganizationVoter;
 use App\Prospecting\Persistence\OrganizationRevisions;
@@ -50,7 +50,7 @@ final readonly class ReviseLegalIdentityController
     #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new Model(type: ProblemResource::class))]
     #[OA\Response(response: 409, description: 'Changed since the revision sent was read', content: new Model(type: ProblemResource::class))]
     #[OA\Response(response: 422, description: 'Invalid identity or SIRET, a SIRET that another organization in the account has, or no corporate name or email left', content: new Model(type: ProblemResource::class))]
-    public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] ReviseLegalIdentityInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
+    public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] OrganizationLegalIdentityInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
     {
         $this->commandBus->dispatch(new ReviseLegalIdentity(prospectorId: $user->memberId(), id: $organization->id, corporateName: $input->corporateName, form: $input->form, type: $input->type, executedAt: $this->clock->now(), siret: $input->siret), $this->revisions->readAt($organization->id, $revision));
 

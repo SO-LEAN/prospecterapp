@@ -338,7 +338,7 @@ describe('a contact to attach, as a line to process', () => {
         [
           '/api/organizations',
           {
-            legalIdentity: { corporateName: 'Acme', form: null, type: null },
+            legalIdentity: { corporateName: 'Acme', form: null, type: null, siret: null },
             contactDetails: {
               email: 'contact@acme.fr',
               phoneNumber: null,

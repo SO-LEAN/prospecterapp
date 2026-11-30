@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Mcp;
 
-use App\Prospecting\Input\ReviseLegalIdentityInput;
+use App\Prospecting\Input\OrganizationLegalIdentityInput;
 use App\Shared\Mcp\Adapts;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
@@ -37,8 +37,8 @@ final readonly class ReviseLegalIdentityTool
         return $this->writes->writeOnRevision(
             $id,
             $revision,
-            new ReviseLegalIdentityInput($corporateName, $form, $type, $siret),
-            static fn (ReviseLegalIdentityInput $input, OrganizationSheet $organization, string $memberId, \DateTimeImmutable $now): ReviseLegalIdentity => new ReviseLegalIdentity(prospectorId: $memberId, id: $organization->id, corporateName: $input->corporateName, form: $input->form, type: $input->type, executedAt: $now, siret: $input->siret),
+            new OrganizationLegalIdentityInput($corporateName, $form, $type, $siret),
+            static fn (OrganizationLegalIdentityInput $input, OrganizationSheet $organization, string $memberId, \DateTimeImmutable $now): ReviseLegalIdentity => new ReviseLegalIdentity(prospectorId: $memberId, id: $organization->id, corporateName: $input->corporateName, form: $input->form, type: $input->type, executedAt: $now, siret: $input->siret),
         );
     }
 }

@@ -1976,7 +1976,7 @@ export interface components {
              */
             linkRequested: boolean;
         };
-        ReviseLegalIdentityInput: {
+        OrganizationLegalIdentityInput: {
             /** @default null */
             corporateName: string | null;
             /** @default null */
@@ -1997,7 +1997,7 @@ export interface components {
             after: string | null;
         };
         StartProspectingInput: {
-            legalIdentity?: components["schemas"]["LegalIdentityInput"];
+            legalIdentity?: components["schemas"]["OrganizationLegalIdentityInput"];
             contactDetails?: components["schemas"]["OrganizationContactDetailsInput"];
             /** @default null */
             address: components["schemas"]["AddressInput"] | null;
@@ -5113,7 +5113,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReviseLegalIdentityInput"];
+                "application/json": components["schemas"]["OrganizationLegalIdentityInput"];
             };
         };
         responses: {
@@ -5313,7 +5313,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Invalid organization, an email, link or website domain already in use, or no corporate name or email */
+            /** @description Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email */
             422: {
                 headers: {
                     [name: string]: unknown;

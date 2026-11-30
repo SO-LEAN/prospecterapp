@@ -63,7 +63,7 @@ async function createdToAttachTo({
   const organization = dataOf(
     await fetchClient.POST('/api/organizations', {
       body: {
-        legalIdentity: { corporateName, form: null, type: null },
+        legalIdentity: { corporateName, form: null, type: null, siret: null },
         contactDetails: { email, phoneNumber: null, language: null, links: [], website: null },
         address: null,
         observations: null,

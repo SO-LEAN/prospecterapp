@@ -13,7 +13,7 @@ import {
   toOrganizationContactDetails,
   toOrganizationContactDetailsValues,
 } from './organization-contact-details'
-import type { Organization, ReviseLegalIdentityInput, StartProspectingInput } from './queries'
+import type { Organization, OrganizationLegalIdentityInput, StartProspectingInput } from './queries'
 
 /** What a member knows when prospecting starts. As in the API, it needs a corporate name or an email. */
 export const startProspectingSchema = z
@@ -59,7 +59,7 @@ export const emptyStartProspecting = (): StartProspectingValues => ({
 })
 
 export const toStartProspectingInput = (values: StartProspectingValues): StartProspectingInput => ({
-  legalIdentity: toLegalIdentity(values.legalIdentity),
+  legalIdentity: { ...toLegalIdentity(values.legalIdentity), siret: null },
   contactDetails: toOrganizationContactDetails(values.contactDetails),
   address: toAddress(values.address),
   observations: orNull(values.observations),
@@ -80,7 +80,9 @@ export const toOrganizationIdentityValues = (
   siret: identity.siret ?? '',
 })
 
-export const toOrganizationIdentity = (values: OrganizationIdentityValues): ReviseLegalIdentityInput => ({
+export const toOrganizationIdentity = (
+  values: OrganizationIdentityValues,
+): OrganizationLegalIdentityInput => ({
   ...toLegalIdentity(values),
   siret: orNull(values.siret),
 })
