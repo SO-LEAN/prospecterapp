@@ -244,3 +244,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0239](0239-the-founder-registers-themselves-and-one-policy-collects-every-members-profile.md) | The founder registers themselves, and one policy collects every member's profile | architecture | Accepted | 2026-11-30 |
 | [0240](0240-a-link-whose-path-the-client-fills-is-a-hal-templated-link.md) | A link whose path the client fills is a HAL templated link | architecture | Accepted | 2026-11-30 |
 | [0241](0241-the-organizations-to-locate-are-listed-by-their-own-links.md) | The organizations to locate are listed by their own links | architecture | Accepted | 2026-11-30 |
+| [0242](0242-a-calendar-entry-records-each-step-of-its-push-and-a-refusal-carries-its-reason.md) | A calendar entry records each step of its push, and a refusal carries its reason | architecture | Accepted | 2026-11-30 |
