@@ -7,6 +7,7 @@ namespace Tests\Core\Double;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -19,9 +20,10 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKeys;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
 /**
- * Reads the organizations that the in-memory repository saved, as the adapter reads the table's items.
+ * Reads the organizations that the in-memory repository saved, as the adapter reads the table's items: all of an
+ * account's, or those without a geo point.
  */
-final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganizationRetriever
+final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganizationRetriever, OrganizationsToLocateRetriever
 {
     public function __construct(private InMemoryDatabase $database)
     {
@@ -30,8 +32,22 @@ final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganiza
     public function sliceProspectedBy(AccountId $accountId, ?SearchKey $search, ?string $after, int $max): FoundOrganizationPage
     {
         $prospected = array_values(array_filter($this->database->organizations(), static fn (Organization $organization): bool => $organization->isProspectedBy($accountId)));
-        $slice = NewestFirst::slice($prospected, static fn (Organization $organization): string => (string) $organization->id(), static fn (Organization $organization): SearchKeys => $organization->searchKeys(), $search, $after, $max);
 
+        return $this->page(NewestFirst::slice($prospected, static fn (Organization $organization): string => (string) $organization->id(), static fn (Organization $organization): SearchKeys => $organization->searchKeys(), $search, $after, $max));
+    }
+
+    public function sliceOf(AccountId $accountId, ?string $after, int $max): FoundOrganizationPage
+    {
+        $toLocate = array_values(array_filter($this->database->organizations(), static fn (Organization $organization): bool => $organization->isProspectedBy($accountId) && null === StateOf::the($organization)->objectOrNull('geoPoint', GeoPoint::class)));
+
+        return $this->page(NewestFirst::slice($toLocate, static fn (Organization $organization): string => (string) $organization->id(), static fn (Organization $organization): SearchKeys => $organization->searchKeys(), null, $after, $max));
+    }
+
+    /**
+     * @param Slice<Organization> $slice
+     */
+    private function page(Slice $slice): FoundOrganizationPage
+    {
         return FoundOrganizationPage::of(new Slice(array_map($this->found(...), $slice->content), $slice->next));
     }
 
