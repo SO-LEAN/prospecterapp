@@ -919,6 +919,21 @@ describe('the ⌘K palette', () => {
       expect(within(thePalette()).queryByRole('group', { name: 'Appelant' })).not.toBeInTheDocument()
     })
 
+    it('opens and offers the pages while the contacts list has not answered yet', async () => {
+      const theOtherAnswers = theApi.getMockImplementation()
+      if (!theOtherAnswers) throw new Error('The API answers nothing yet')
+      theApi.mockImplementation((input) =>
+        (input as Request).url.endsWith('/api/contacts?q=')
+          ? new Promise<Response>(() => {})
+          : theOtherAnswers(input),
+      )
+      await openThePaletteAt('/organizations')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), 'cal')
+
+      expect(await theOptionsOf('Pages')).toEqual(['Calendrier'])
+    })
+
     it.each(['saf', 'saf 06123'])(
       'does not look for who has « %s », which holds fewer than six digits',
       async (typed) => {
