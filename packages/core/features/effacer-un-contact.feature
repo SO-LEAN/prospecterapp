@@ -24,6 +24,7 @@ Fonctionnalité: Effacer un contact
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand la réaction à l'effacement de "Ada Lovelace" la retire de "ACME"
     Alors "ACME" n'a pas de contact
+    Et l'événement « ContactRemoved » n'est publié qu'une fois
     Et les contacts de "Groupe ACME" sont :
       | Ada Lovelace |
 
