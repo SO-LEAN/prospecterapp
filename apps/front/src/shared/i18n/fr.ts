@@ -236,6 +236,7 @@ export const fr = {
       type: 'Taper une date',
       typeExamples: 'jeu 10h, dans 2 sem, 21/12…',
       notUnderstood: 'Date non comprise',
+      inTheFuture: '{{moment}} : un échange noté ne peut pas être dans le futur',
       shortcuts: 'Raccourcis',
       shortcut: {
         today: 'Aujourd’hui',
