@@ -11143,6 +11143,28 @@
                 },
                 "type": "object"
             },
+            "TemplatedLinkResource": {
+                "required": [
+                    "href",
+                    "method",
+                    "templated"
+                ],
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "templated": {
+                        "type": "boolean",
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "ContactListLinksResource": {
                 "required": [
                     "self"
@@ -11156,6 +11178,9 @@
                     },
                     "collect": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "recognizeCaller": {
+                        "$ref": "#/components/schemas/TemplatedLinkResource"
                     },
                     "next": {
                         "$ref": "#/components/schemas/LinkResource"

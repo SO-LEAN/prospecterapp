@@ -156,7 +156,7 @@ class ContactApiTest extends ApiTestCase
         $this->assertCount(1, self::recordsAt($page, 'items'));
         $this->assertSame('Grace', self::valueAt($page, 'items', 0, 'name', 'firstName'));
         $this->assertSame([['id' => $organization, 'name' => 'Navy', 'organization' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]], self::valueAt($page, 'items', 0, 'organizations'));
-        $this->assertSame(['self', 'search', 'collect', 'searchByTags'], array_keys(self::recordAt($page, '_links')));
+        $this->assertSame(['self', 'search', 'collect', 'recognizeCaller', 'searchByTags'], array_keys(self::recordAt($page, '_links')));
     }
 
     #[DataProvider('collectors')]
@@ -166,8 +166,18 @@ class ContactApiTest extends ApiTestCase
 
         $links = self::recordAt($this->requestJson('GET', '/api/contacts'), '_links');
 
-        $this->assertSame(['self', 'search', 'collect', 'searchByTags'], array_keys($links));
+        $this->assertSame(['self', 'search', 'collect', 'recognizeCaller', 'searchByTags'], array_keys($links));
         $this->assertSame(['href' => '/api/contacts', 'method' => 'POST'], $links['collect']);
+    }
+
+    #[DataProvider('collectors')]
+    public function testTheListOffersToRecognizeACallerByATemplatedLinkToAMemberWithTheRight(string $reference, Role ...$roles): void
+    {
+        $this->login($this->aMemberOfTheFixtures($reference, ...$roles));
+
+        $links = self::recordAt($this->requestJson('GET', '/api/contacts'), '_links');
+
+        $this->assertSame(['href' => '/api/phone-numbers/{phoneNumber}', 'method' => 'GET', 'templated' => true], $links['recognizeCaller']);
     }
 
     /**

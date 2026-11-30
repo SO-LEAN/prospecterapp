@@ -2967,10 +2967,17 @@ export interface components {
             tags: components["schemas"]["TagsOfContactResource"];
             contact: components["schemas"]["LinkResource"];
         };
+        TemplatedLinkResource: {
+            href: string;
+            method: string;
+            /** @enum {boolean} */
+            templated: true;
+        };
         ContactListLinksResource: {
             self: components["schemas"]["LinkResource"];
             search?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
+            recognizeCaller?: components["schemas"]["TemplatedLinkResource"];
             next?: components["schemas"]["LinkResource"];
             searchByTags?: components["schemas"]["LinkResource"];
         };
