@@ -3293,6 +3293,23 @@
             "identifiesTheActor": false
         },
         {
+            "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\FindEstablishments\\FindEstablishments",
+            "slug": "readModel:FindEstablishments",
+            "type": "readModel",
+            "label": "Find establishments",
+            "feature": "Commencer à prospecter une organisation depuis l'annuaire des entreprises",
+            "name": "FindEstablishments",
+            "class": "Prospecter\\Core\\Prospecting\\Application\\Organization\\FindEstablishments\\FindEstablishments",
+            "context": "Prospecting",
+            "module": "Organization",
+            "detail": null,
+            "answeredBy": [],
+            "answers": [],
+            "readBy": [],
+            "rights": [],
+            "identifiesTheActor": false
+        },
+        {
             "id": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchEstablishments\\SearchEstablishments",
             "slug": "readModel:SearchEstablishments",
             "type": "readModel",
@@ -4425,6 +4442,15 @@
         },
         {
             "from": "actor:ROLE_PROSPECTOR",
+            "to": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\FindEstablishments\\FindEstablishments",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "actor:ROLE_PROSPECTOR",
             "to": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\SearchEstablishments\\SearchEstablishments",
             "via": null,
             "certain": true,
@@ -4975,6 +5001,15 @@
         {
             "from": "actor:mcp",
             "to": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\ConsultOrganization\\ConsultOrganization",
+            "via": null,
+            "certain": true,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "actor:mcp",
+            "to": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\FindEstablishments\\FindEstablishments",
             "via": null,
             "certain": true,
             "when": null,
@@ -7606,6 +7641,15 @@
             "to": "command:Prospecter\\Core\\Prospecting\\Application\\Organization\\WriteObservations\\WriteObservations",
             "via": "writeObservations",
             "certain": false,
+            "when": null,
+            "arm": null,
+            "heard": []
+        },
+        {
+            "from": "readModel:Prospecter\\Core\\Prospecting\\Application\\Organization\\FindEstablishments\\FindEstablishments",
+            "to": "externalSystem:Prospecter\\Core\\Prospecting\\Domain\\Port\\EstablishmentDirectory",
+            "via": null,
+            "certain": true,
             "when": null,
             "arm": null,
             "heard": []

@@ -176,7 +176,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
   An AWS service out of reach is a `Shared\ServiceUnavailable`. Once Symfony has logged its cause, `Shared\ServiceUnavailableListener` answers it with a 503 and its `reason`:
   - `secretsUnavailable`: SSM refuses or fails to put, read or delete an account's secret. `Shared\Persistence\AccountSecrets` throws it;
   - `googleUnreachable`: Google does not answer a code exchange or a connections check (a timeout, a 5xx or a 429). `Connectors\Google\GoogleProviderAccess` throws it. Nothing gets connected, and the connections stay as last seen. The disconnection goes on without Google;
-  - `directoryUnreachable`: the company directory fails, rate limits, answers no JSON, or does not answer a search for an organization's establishments. `Prospecting\Directory\RechercheEntreprisesDirectory` throws it. The member can still type the SIRET by hand (ADR 0158);
+  - `directoryUnreachable`: the company directory fails, rate limits, answers no JSON, or does not answer a search for establishments, an organization's or a name's. `Prospecting\Directory\RechercheEntreprisesDirectory` throws it. The member can still type the SIRET by hand (ADR 0158);
   - `privateFilesUnavailable`: the private bucket fails (5xx), rate limits (429) or does not answer a file that the API sends for an AI. Any other refusal of the form is a failure. `Shared\UploadsSentByTheApi` throws it (ADR 0172).
 
   A call under `/api/` that no route matches gets a problem+json too, whatever its `Accept` header, without a `reason`: a 404 for an unknown path, a 405 with its `Allow` header for a method the route does not accept (`Shared\UnroutedRequestListener`).
