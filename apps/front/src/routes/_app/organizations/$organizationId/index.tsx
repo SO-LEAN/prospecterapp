@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
 import { accountQuery } from '@/features/account/queries'
@@ -43,6 +44,7 @@ import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { holidayCalendarOf } from '@/shared/lib/sales-calendar'
 import { BackButton } from '@/shared/ui/back-button'
+import { FeedAndRail, Rail } from '@/shared/ui/feed-and-rail'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
@@ -75,12 +77,18 @@ function OrganizationPage() {
   const { data: organization } = useSuspenseQuery(organizationQuery(organizationId))
   const { data: account } = useSuspenseQuery(accountQuery())
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const name = nameOf(organization)
-  const underTheFeed = (
-    <>
-      <LogoSection organization={organization} />
+  const rail = (
+    <Rail label={t('organizations.rail')}>
+      <ContactsSection organization={organization} />
+      <ContactDetailsSection organization={organization} />
+      <LegalIdentitySection organization={organization} />
       <AddressSection organization={organization} start={account.organization.location} />
-    </>
+      <HoldingSection organization={organization} />
+      <ObservationsSection organization={organization} />
+      <LogoSection organization={organization} />
+    </Rail>
   )
 
   return (
@@ -105,30 +113,48 @@ function OrganizationPage() {
       <PossibleDuplicates organization={organization} />
       {organization._links.tags && <OrganizationTags organizationId={organization.id} />}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
-          {organization._links.exchanges ? (
+      <FeedAndRail
+        feed={
+          organization._links.exchanges && (
             <ActivityFeed
               organization={organization}
               name={name}
               holidayCalendar={holidayCalendarOf(account.organization.address)}
-            >
-              {underTheFeed}
-            </ActivityFeed>
+            />
+          )
+        }
+        rail={
+          organization._links.exchanges ? (
+            <AfterTheFeed organization={organization}>{rail}</AfterTheFeed>
           ) : (
-            underTheFeed
-          )}
-        </div>
-        <div className="space-y-6 lg:col-span-2">
-          <LegalIdentitySection organization={organization} />
-          <ContactDetailsSection organization={organization} />
-          <ContactsSection organization={organization} />
-          <HoldingSection organization={organization} />
-          <ObservationsSection organization={organization} />
-        </div>
-      </div>
+            rail
+          )
+        }
+      />
     </div>
   )
+}
+
+/**
+ * Shows what it holds once the feed is read. A skeleton cannot know the feed's height, so what sits under the feed, as
+ * the rail does on a narrow screen, would move when the feed arrives.
+ */
+function AfterTheFeed({ organization, children }: { organization: Organization; children: ReactNode }) {
+  return !useFeedStillReading(organization) && children
+}
+
+/** The feed is still reading its exchanges, or the to-dos it shows. */
+function useFeedStillReading(organization: Organization): boolean {
+  const toDosStillReading = useToDosStillReading(organization)
+
+  return useOrganizationFeedStillReading(organization.id) || toDosStillReading
+}
+
+/** The organization links its to-dos, which the feed shows, and they are not read yet. */
+function useToDosStillReading(organization: Organization): boolean {
+  const toDos = useQuery(organizationToDosQuery(organization.id))
+
+  return Boolean(organization._links.toDos) && toDos.isPending
 }
 
 type OfTheOrganization = { organization: Organization; name: string }
@@ -194,23 +220,18 @@ type FeedProps = {
   organization: Organization
   name: string
   holidayCalendar: HolidayCalendar
-  /** The cards under the feed, shown once it is read, so that they appear where they stay. */
-  children: ReactNode
 }
 
 /**
  * The organization's activity, at the heart of its card: the exchanges to come, its to-dos, then the past exchanges,
  * those logged with the organization or with one of its contacts. A completed to-do offers to log the exchange it led
  * to, while the past exchanges offer to log one. The feed keeps its skeleton until the to-dos it shows are read too.
- * The cards under it wait for it: a skeleton cannot know the feed's height, so they would move when it arrives.
  */
-function ActivityFeed({ organization, name, holidayCalendar, children }: FeedProps) {
+function ActivityFeed({ organization, name, holidayCalendar }: FeedProps) {
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheOrganization(organization.id)
   const { interlocutors, recipients } = useInterlocutorsOf({ organization, name })
-  const toDos = useQuery(organizationToDosQuery(organization.id))
-  const toDosStillReading = Boolean(organization._links.toDos) && toDos.isPending
-  const stillReading = useOrganizationFeedStillReading(organization.id) || toDosStillReading
+  const toDosStillReading = useToDosStillReading(organization)
 
   return (
     <>
@@ -235,7 +256,6 @@ function ActivityFeed({ organization, name, holidayCalendar, children }: FeedPro
         open={proposal.accepted !== null}
         onClose={proposal.close}
       />
-      {!stillReading && children}
     </>
   )
 }
