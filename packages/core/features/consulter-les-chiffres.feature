@@ -101,3 +101,15 @@ Fonctionnalité: Consulter les chiffres
       | ailleurs      | 0   |
     Et mes chiffres sont :
       | organisations géolocalisées | 1200 |
+
+  Scénario: Une organisation placée à l'étranger compte parmi les autres
+    Soit les chiffres ont été recalculés
+    Et Reporting a reçu les faits d'organisations placées dans ces communes :
+      | commune | pays | organisations |
+      | 67482   | FR   | 2             |
+      | 67482   | DE   | 1             |
+    Alors mes organisations placées par région sont :
+      | Grand Est | 2 |
+      | ailleurs  | 1 |
+    Et mes chiffres sont :
+      | organisations géolocalisées | 3 |
