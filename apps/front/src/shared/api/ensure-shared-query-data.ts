@@ -1,6 +1,8 @@
 import {
   CancelledError,
+  type EnsureInfiniteQueryDataOptions,
   type EnsureQueryDataOptions,
+  type InfiniteData,
   type QueryClient,
   type QueryKey,
 } from '@tanstack/react-query'
@@ -16,11 +18,30 @@ export function ensureSharedQueryData<TQueryFnData, TError, TData, TQueryKey ext
   queryClient: QueryClient,
   options: EnsureQueryDataOptions<TQueryFnData, TError, TData, TQueryKey>,
 ): Promise<TData> {
-  return queryClient
-    .ensureQueryData(options)
-    .catch((error: unknown) =>
-      isLeftByItsReaders(error) ? ensureSharedQueryData(queryClient, options) : Promise.reject(error),
-    )
+  return askedAgainWhileItsReadersLeave(() => queryClient.ensureQueryData(options))
+}
+
+/**
+ * `ensureSharedQueryData` for a list read one slice after another: the shell's « Nouveau » reads the organizations'
+ * and the contacts' first slices, which their lists load unsearched.
+ */
+export function ensureSharedInfiniteQueryData<
+  TQueryFnData,
+  TError,
+  TData,
+  TQueryKey extends QueryKey,
+  TPageParam,
+>(
+  queryClient: QueryClient,
+  options: EnsureInfiniteQueryDataOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam>,
+): Promise<InfiniteData<TData, TPageParam>> {
+  return askedAgainWhileItsReadersLeave(() => queryClient.ensureInfiniteQueryData(options))
+}
+
+function askedAgainWhileItsReadersLeave<T>(load: () => Promise<T>): Promise<T> {
+  return load().catch((error: unknown) =>
+    isLeftByItsReaders(error) ? askedAgainWhileItsReadersLeave(load) : Promise.reject(error),
+  )
 }
 
 function isLeftByItsReaders(error: unknown): boolean {
