@@ -47,7 +47,7 @@ describe('a date as it is said', () => {
     ['the name of the day after today', 'jeudi', '2026-11-19'],
     ["today's name, as last week's", 'mercredi', '2026-11-18'],
     ['the name of a Sunday', 'dimanche', '2026-11-22'],
-  ])('reads the last day of a week by %s, towards the past', (_what, text, day) => {
+  ])('reads a weekday as the last one by %s, towards the past', (_what, text, day) => {
     expect(readSpokenDate(text, WEDNESDAY, 'past')).toEqual({ day, time: null })
   })
 

@@ -8,14 +8,17 @@ export const startOfDay = (moment: Date) => daysAfter(moment, 0)
 
 const WEEK = 7
 
-/** The next day of a week, numbered as `Date.getDay()` numbers it: a week later when the day is already that one. */
+/**
+ * The next given weekday after a day, numbered as `Date.getDay()` numbers weekdays. When the day is already that
+ * weekday, it is the one a week later.
+ */
 export function nextWeekday(day: Date, weekday: number) {
   return daysAfter(day, ((weekday - day.getDay() + WEEK - 1) % WEEK) + 1)
 }
 
 /**
- * The last day of a week before a day, numbered as `Date.getDay()` numbers it: a week earlier when the day is already
- * that one.
+ * The last given weekday before a day, numbered as `Date.getDay()` numbers weekdays. When the day is already that
+ * weekday, it is the one a week earlier.
  */
 export function lastWeekday(day: Date, weekday: number) {
   return daysAfter(day, -(((day.getDay() - weekday + WEEK - 1) % WEEK) + 1))
