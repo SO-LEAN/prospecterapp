@@ -199,6 +199,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\DesignatedOrganizationRetriever: '@App\Prospecting\Persistence\DynamoDesignatedOrganizationRetriever'
     Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever: '@App\Prospecting\Persistence\DynamoToDoListRetriever'
     Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever: '@App\Prospecting\Persistence\DynamoFoundOrganizationRetriever'
+    Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever: '@App\Prospecting\Persistence\DynamoFoundOrganizationRetriever'
     Prospecter\Core\Prospecting\Application\Port\OrganizationSheetRetriever: '@App\Prospecting\Persistence\DynamoOrganizationSheetRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeDetailRetriever: '@App\Prospecting\Persistence\DynamoExchangeDetailRetriever'
     Prospecter\Core\Prospecting\Application\Port\TimelineRetriever: '@App\Prospecting\Persistence\DynamoTimelineRetriever'

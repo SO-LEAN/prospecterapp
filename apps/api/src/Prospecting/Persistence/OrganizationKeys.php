@@ -54,6 +54,14 @@ final class OrganizationKeys
     }
 
     /**
+     * The links to an account's organizations that have no geo point, which the map cannot place.
+     */
+    public static function toLocate(string $accountId): string
+    {
+        return 'TO_LOCATE#'.$accountId;
+    }
+
+    /**
      * A value that only one organization holds in its account: its SIRET, a link, its website's domain or its email.
      * The item of the value's kind (`EMAIL`, `SIRET`, `REFERENCE`, `WEBSITE`) names its holder in `ownerId`.
      */

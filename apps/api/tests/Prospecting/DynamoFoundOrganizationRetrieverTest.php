@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use App\Prospecting\Persistence\DynamoOrganizationRepository;
+use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -12,10 +15,13 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
+use Prospecter\Core\SharedKernel\Domain\Location\Location;
 use Tests\App\Base\ApiTestCase;
 
 /**
@@ -37,6 +43,73 @@ class DynamoFoundOrganizationRetrieverTest extends ApiTestCase
         $found = self::service(FoundOrganizationRetriever::class)->sliceProspectedBy($prospector->accountId, null, null, 10)->organizations;
 
         $this->assertEquals([[new PossibleDuplicate($acme->id()->value, 'Acme SAS')], [new PossibleDuplicate($duplicate->id()->value, 'ACME s.a.s')]], array_column($found, 'possibleDuplicates'));
+    }
+
+    public function testTheOrganizationsToLocateAreTheAccountsOrganizationsWithoutAGeoPointNewestFirst(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $this->locate($this->prospect($prospector, 'Globex'), $prospector);
+        $initech = $this->prospect($prospector, 'Initech');
+        $this->prospect($this->aProspector(), 'Umbrella');
+
+        $page = self::service(OrganizationsToLocateRetriever::class)->sliceOf($prospector->accountId, null, 10);
+
+        $this->assertSame([[$initech->id()->value, 'Initech'], [$acme->id()->value, 'Acme SAS']], array_map(static fn (FoundOrganization $organization): array => [$organization->id, $organization->fullName], $page->organizations));
+        $this->assertNull($page->next);
+    }
+
+    public function testTheOrganizationsToLocateComeBySlicesAfterTheirCursor(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $globex = $this->prospect($prospector, 'Globex');
+        $initech = $this->prospect($prospector, 'Initech');
+        $organizationsToLocate = self::service(OrganizationsToLocateRetriever::class);
+
+        $first = $organizationsToLocate->sliceOf($prospector->accountId, null, 2);
+        $next = $organizationsToLocate->sliceOf($prospector->accountId, $first->next, 2);
+
+        $this->assertSame([$initech->id()->value, $globex->id()->value], array_column($first->organizations, 'id'));
+        $this->assertSame($globex->id()->value, $first->next);
+        $this->assertSame([$acme->id()->value], array_column($next->organizations, 'id'));
+        $this->assertNull($next->next);
+    }
+
+    public function testAnOrganizationNoLongerProspectedTakesNoPlaceInASliceToLocate(): void
+    {
+        $prospector = $this->aProspector();
+        $this->prospect($prospector, 'Acme SAS');
+        $globex = $this->prospect($prospector, 'Globex');
+        self::service(OrganizationRepository::class)->remove($this->prospect($prospector, 'Initech'));
+
+        $page = self::service(OrganizationsToLocateRetriever::class)->sliceOf($prospector->accountId, null, 1);
+
+        $this->assertSame([$globex->id()->value], array_column($page->organizations, 'id'));
+        $this->assertSame($globex->id()->value, $page->next);
+    }
+
+    public function testTheKeysWrittenAgainListAnOrganizationStoredBeforeItsLinkAmongThoseToLocate(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $this->locate($this->prospect($prospector, 'Globex'), $prospector);
+        self::tableOf('prospecting')->batch([], [['TO_LOCATE#'.$prospector->accountId->value, 'ORGANIZATION#'.$acme->id()->value]]);
+
+        self::service(DynamoOrganizationRepository::class)->writeTheKeysAgain();
+
+        $this->assertSame([$acme->id()->value], array_column(self::service(OrganizationsToLocateRetriever::class)->sliceOf($prospector->accountId, null, 10)->organizations, 'id'));
+    }
+
+    private function aProspector(): Prospector
+    {
+        return new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
+    }
+
+    private function locate(Organization $organization, Prospector $prospector): void
+    {
+        $organization->relocateTo(new Address(city: 'Strasbourg'), new Location(new GeoPoint(7.75, 48.58), '67482'), by: $prospector->id, at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(OrganizationRepository::class)->save($organization);
     }
 
     private function prospect(Prospector $prospector, string $corporateName): Organization
