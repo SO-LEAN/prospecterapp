@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
@@ -10,6 +10,7 @@ import { PersonNameFields } from '@/shared/forms/person-name'
 import { under } from '@/shared/forms/section-form'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
+import { useOpening } from '@/shared/ui/editable-section'
 import { Input } from '@/shared/ui/input'
 import {
   type CollectContactValues,
@@ -30,7 +31,10 @@ type Props = {
   alreadyKnown?: (clues: PersonClues) => React.ReactNode
 }
 
-/** Collects a new contact for this organization. Without one, the form chooses it first. */
+/**
+ * Collects a new contact for this organization. Without one, the form chooses it first. Opened in a section's editor,
+ * it focuses the first name.
+ */
 export function CollectContactForm({ organizationId, onSubmit, onCancel, alreadyKnown }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
@@ -39,6 +43,13 @@ export function CollectContactForm({ organizationId, onSubmit, onCancel, already
     defaultValues: emptyCollectContact(organizationId),
   })
   const { isSubmitting, isDirty } = form.formState
+  const opening = useOpening()
+
+  useEffect(() => {
+    if (opening) {
+      form.setFocus('name.firstName')
+    }
+  }, [form, opening])
   const [firstName, lastName, email, phoneNumber, links] = useWatch({
     control: form.control,
     name: [

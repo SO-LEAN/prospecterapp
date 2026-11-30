@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -50,6 +50,13 @@ describe('CollectContactForm', () => {
       contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
       organizationIds: ['0190a1c0-0000-7000-8000-000000000001'],
     })
+  })
+
+  it('leaves the cursor where it is outside an editable section', async () => {
+    renderForm()
+    await act(() => new Promise((settle) => setTimeout(settle)))
+
+    expect(screen.getByLabelText('Prénom')).not.toHaveFocus()
   })
 
   it('sends the civility chosen beside the name', async () => {
