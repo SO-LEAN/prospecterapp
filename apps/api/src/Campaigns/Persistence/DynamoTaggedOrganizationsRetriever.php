@@ -12,10 +12,10 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Reads what the tags of every organization in an account are derived from, in the items of `DynamoFactRepository` and
- * `DynamoTaggingRepository`, without restoring them (ADR 0088, 0141). It reads the account's partition at once, in two
- * `Query` calls: the organizations' facts, which say whether they are prospected and where they are (ADR 0142), then
- * the taggings, of which it keeps the organizations'.
+ * Reads what each of an account's organizations derives its tags from, in the items of `DynamoFactRepository` and
+ * `DynamoTaggingRepository`, without restoring them (ADR 0088, 0141). It makes two `Query` calls on the account's
+ * partition: the organizations' facts, which say whether each is prospected and where it is (ADR 0142), then the
+ * taggings, keeping those on organizations.
  */
 final readonly class DynamoTaggedOrganizationsRetriever implements TaggedOrganizationsRetriever
 {

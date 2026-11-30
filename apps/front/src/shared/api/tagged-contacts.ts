@@ -6,7 +6,7 @@ const MARK = '#'
 const SEPARATOR = ','
 
 /**
- * The tags chosen to find the contacts that carry them, as the URL and the API keep them: their names without their
+ * The tags chosen to find the contacts or the organizations that carry them, as the URL and the API keep them: their names without their
  * mark, separated by commas (`ESN,EMAIL`). So a filter can be shared as a link.
  */
 export const chosenTagsIn = (search: string): string[] =>
