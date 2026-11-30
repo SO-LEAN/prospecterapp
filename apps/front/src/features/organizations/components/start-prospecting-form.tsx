@@ -10,10 +10,11 @@ import { under } from '@/shared/forms/section-form'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { type OrganizationClues, organizationCluesOf } from '../identification'
 import { OrganizationContactDetailsFields } from '../organization-contact-details'
-import type { StartProspectingInput } from '../queries'
+import type { Establishment, StartProspectingInput } from '../queries'
 import {
   emptyStartProspecting,
   type StartProspectingValues,
@@ -21,6 +22,7 @@ import {
   startProspectingSchema,
   toStartProspectingInput,
 } from '../schema'
+import { EstablishmentSearch } from './establishment-search'
 import { HoldingField } from './holding-field'
 
 type Props = {
@@ -51,6 +53,15 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
     ],
   })
 
+  const fillFrom = (establishment: Establishment) => {
+    const filled = { shouldDirty: true, shouldValidate: true }
+    form.setValue('legalIdentity.corporateName', establishment.name, filled)
+    form.setValue('legalIdentity.siret', establishment.siret, filled)
+    form.setValue('address.street', establishment.street ?? '', filled)
+    form.setValue('address.postalCode', establishment.postalCode ?? '', filled)
+    form.setValue('address.city', establishment.city ?? '', filled)
+  }
+
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
     try {
@@ -74,6 +85,22 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
 
       <Section title={t('organizations.sections.legalIdentity')}>
         <LegalIdentityFields form={form} path={under<StartProspectingValues>('legalIdentity')} />
+        <FormField
+          form={form}
+          name="legalIdentity.siret"
+          label={t('fields.siret')}
+          optional={t('common.optional')}
+          className="sm:col-span-2"
+        >
+          <Input {...form.register('legalIdentity.siret')} inputMode="numeric" />
+        </FormField>
+        <div className="-mt-2 sm:col-span-2">
+          <EstablishmentSearch
+            searched={{ name: name.trim() }}
+            disabled={name.trim() === ''}
+            onChoose={fillFrom}
+          />
+        </div>
       </Section>
       <Section title={t('organizations.sections.contactDetails')}>
         <OrganizationContactDetailsFields
