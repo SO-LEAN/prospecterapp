@@ -147,7 +147,7 @@ Its other domain events stay in the context: `OrganizationTaggingStarted`, `Orga
 - `src/Campaigns/Domain`:
   - `Tag`, `Holder` and `HolderKind`, `OrganizationId` and `ContactId` (Prospecting's organizations and PersonalData's persons, ADR 0197), `TagFamily`, `TagSelection`, the aggregate `Tagging`;
   - the facts (`Fact`, `OrganizationFact`, `ContactFact`), `Reach`, `Locality`, `ContactTags` and `InheritedTag`;
-  - the rules `PredefinedTags`, `AutomaticTags`, `GeographicTags` and `FactSuccession`. `bin/insee-geography.php` generates the tables of `GeographicTags` from INSEE data, in `data/insee-geography.php`. Nobody edits them by hand;
+  - the rules `PredefinedTags`, `AutomaticTags`, `GeographicTags` and `FactSuccession`. `bin/insee-geography.php` generates the INSEE tables in `data/insee-geography.php`. Nobody edits them by hand. `GeographicTags` reads them through the shared kernel's `InseeGeography`, which Reporting reads too (ADR 0244);
   - the domain service `TaggableHolders`;
   - the aggregate `Campaign`. Its identity is `CampaignId`. Prospecting has its own `CampaignId` for the campaign an exchange was logged in (ADR 0197);
   - the campaign's value objects:
