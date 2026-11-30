@@ -27,6 +27,8 @@ final readonly class RecordFactsPolicy implements Policy
                 revision: $event->revision,
                 present: $event->present,
                 located: $event->located,
+                municipalityCode: $event->municipalityCode,
+                country: $event->country,
                 executedAt: $event->occurredAt,
             ),
             $event instanceof ExchangeFactsChanged => new RecordExchangeFacts(

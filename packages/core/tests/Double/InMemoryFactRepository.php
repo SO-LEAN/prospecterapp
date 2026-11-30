@@ -19,6 +19,7 @@ final readonly class InMemoryFactRepository implements FactRepository
     public const string LOCATED_ORGANIZATIONS = 'locatedOrganizations';
     public const string CONTACTS = 'contacts';
     public const string EXCHANGES = 'exchanges';
+    public const string LOCATED_IN_THE_REGION = 'located#';
     private const string EXCHANGES_OF_THE_MONTH = 'exchanges#';
 
     public function __construct(private InMemoryDatabase $database)
@@ -73,12 +74,19 @@ final readonly class InMemoryFactRepository implements FactRepository
             $months[self::exchangesOf($month)] = $difference;
         }
 
+        $regions = [];
+
+        foreach ($change->locatedByRegion as $region => $difference) {
+            $regions[self::LOCATED_IN_THE_REGION.$region] = $difference;
+        }
+
         return [
             self::ACTIVE_ORGANIZATIONS => $change->activeOrganizations,
             self::LOCATED_ORGANIZATIONS => $change->locatedOrganizations,
             self::CONTACTS => $change->contacts,
             self::EXCHANGES => $change->exchanges,
             ...$months,
+            ...$regions,
         ];
     }
 }

@@ -64,3 +64,40 @@ Fonctionnalité: Consulter les chiffres
       | organisations prospectées      | 3 |
       | organisations géolocalisées    | 1 |
       | organisations non géolocalisées | 2 |
+
+  Scénario: Les organisations placées par région : les trois régions qui en comptent le plus, puis les autres
+    Soit le géocodeur connaît les communes :
+      | lieu       | commune |
+      | Paris      | 75102   |
+      | Strasbourg | 67482   |
+      | Lyon       | 69382   |
+      | Toulouse   | 31555   |
+      | Lille      | 59350   |
+    Et les chiffres ont été recalculés
+    Et je prospecte des organisations dans ces villes :
+      | ville      | organisations |
+      | Paris      | 3             |
+      | Strasbourg | 2             |
+      | Lyon       | 1             |
+      | Toulouse   | 1             |
+      | Lille      | 1             |
+    Alors mes organisations placées par région sont :
+      | Île-de-France        | 3 |
+      | Grand Est            | 2 |
+      | Auvergne-Rhône-Alpes | 1 |
+      | ailleurs             | 2 |
+    Et mes chiffres sont :
+      | organisations géolocalisées | 8 |
+
+  Scénario: Au-delà de 1 000 organisations placées, les régions les comptent toutes
+    Soit les chiffres ont été recalculés
+    Et Reporting a reçu les faits d'organisations placées dans ces communes :
+      | commune | organisations |
+      | 75102   | 700           |
+      | 67482   | 500           |
+    Alors mes organisations placées par région sont :
+      | Île-de-France | 700 |
+      | Grand Est     | 500 |
+      | ailleurs      | 0   |
+    Et mes chiffres sont :
+      | organisations géolocalisées | 1200 |

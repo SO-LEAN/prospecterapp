@@ -626,6 +626,22 @@ final class InMemoryDatabase
         return $this->figures[$version][$accountId][$name] ?? 0;
     }
 
+    /**
+     * @return array<string, int> the account's figures whose name starts with the prefix, by the rest of their name
+     */
+    public function figuresStartingWith(int $version, string $accountId, string $prefix): array
+    {
+        $figures = [];
+
+        foreach ($this->figures[$version][$accountId] ?? [] as $name => $figure) {
+            if (str_starts_with((string) $name, $prefix)) {
+                $figures[substr((string) $name, strlen($prefix))] = $figure;
+            }
+        }
+
+        return $figures;
+    }
+
     public function addToFigure(int $version, string $accountId, string $name, int $change): void
     {
         $this->figures[$version][$accountId][$name] = $this->figure($version, $accountId, $name) + $change;

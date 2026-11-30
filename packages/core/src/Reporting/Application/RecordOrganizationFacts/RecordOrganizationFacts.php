@@ -12,6 +12,8 @@ final readonly class RecordOrganizationFacts
         public int $revision,
         public bool $present,
         public bool $located,
+        public ?string $municipalityCode,
+        public ?string $country,
         public \DateTimeImmutable $executedAt,
     ) {
     }

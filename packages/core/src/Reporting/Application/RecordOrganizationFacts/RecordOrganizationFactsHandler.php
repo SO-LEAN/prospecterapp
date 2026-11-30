@@ -21,6 +21,6 @@ final readonly class RecordOrganizationFactsHandler implements CommandHandler
 
     public function __invoke(RecordOrganizationFacts $command): void
     {
-        $this->recorder->record(new OrganizationFact(new AccountId($command->accountId), new OrganizationId($command->organizationId), $command->revision, $command->present, $command->located));
+        $this->recorder->record(OrganizationFact::locatedIn(new AccountId($command->accountId), new OrganizationId($command->organizationId), $command->revision, $command->present, $command->located, $command->municipalityCode, $command->country));
     }
 }
