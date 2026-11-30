@@ -343,7 +343,7 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->assertSame([], $this->failures());
     }
 
-    public function testARetryReadsTheAggregatesAgainAndHandlesThoseThatMatchSince(): void
+    public function testARetryReadsTheAggregatesAgainAndHandlesThoseThatMatchedSince(): void
     {
         [$first, $second, $third] = $this->concernedOrganizations(3);
         self::service(ConcernedOrganizations::class)->are([$first, $second]);
