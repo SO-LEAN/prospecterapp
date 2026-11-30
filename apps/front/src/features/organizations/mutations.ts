@@ -17,8 +17,8 @@ import {
 
 /**
  * Every intention returns the fresh organization. It goes straight into the detail cache, without a refetch. The
- * lists are marked stale and refetched when displayed. The dashboard is read again once the gesture's reactions
- * counted it.
+ * lists are marked stale and refetched when displayed. The dashboard and the organizations to locate are read again
+ * once the gesture's reactions counted it.
  */
 function useStoreOrganization(confirmation: (organization: Organization) => string) {
   const queryClient = useQueryClient()
@@ -29,7 +29,7 @@ function useStoreOrganization(confirmation: (organization: Organization) => stri
     }
     queryClient.setQueryData(organizationQuery(organization.id).queryKey, organization)
     void queryClient.invalidateQueries({ queryKey: queryKeys.organizationList })
-    readAgainAfterTheReactions(queryClient, queryKeys.dashboard)
+    readAgainAfterTheReactions(queryClient, queryKeys.dashboard, queryKeys.organizationsToLocate)
     toast.success(confirmation(organization))
   }
 }
@@ -233,6 +233,7 @@ export function useStopProspecting() {
         queryClient,
         queryKeys.organizationList,
         queryKeys.dashboard,
+        queryKeys.organizationsToLocate,
         queryKeys.contactList,
         queryKeys.myCalendar,
         queryKeys.myDay,
