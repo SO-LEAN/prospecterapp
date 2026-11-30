@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { periodOf } from '../dates'
 import type { CalendarExchange } from '../queries'
 import { AgendaView } from './agenda-view'
 
@@ -34,7 +35,16 @@ const aPlannedCall = (occurredAt: Date, name: string): CalendarExchange => {
 }
 
 async function showTheAgenda(items: CalendarExchange[]) {
-  await renderInARouter(<AgendaView items={items} toDos={[]} late={new Set()} now={NOW} onOpen={vi.fn()} />)
+  await renderInARouter(
+    <AgendaView
+      period={periodOf('agenda', NOW)}
+      items={items}
+      toDos={[]}
+      late={new Set()}
+      now={NOW}
+      onOpen={vi.fn()}
+    />,
+  )
 }
 
 describe('the agenda', () => {
