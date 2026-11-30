@@ -99,7 +99,10 @@ function theApiAnswers() {
       return Response.json({
         items: found,
         found: found.length,
-        _links: { self: { href: `/api/tagged-organizations?tags=${tags}`, method: 'GET' } },
+        _links: {
+          self: { href: `/api/tagged-organizations?tags=${tags}`, method: 'GET' },
+          startProspecting: { href: '/api/organizations', method: 'POST' },
+        },
       })
     }
     if (url.pathname === '/api/organizations') {
@@ -130,6 +133,17 @@ describe('my organizations by their tags', () => {
     expect(namesListed()).toEqual(['ACME', 'Safran SA'])
     expect(within(screen.getByRole('list', { name: 'Tags choisis' })).getByText('#ESN')).toBeInTheDocument()
     expect(tagsAsked).toContain('ESN')
+  })
+
+  it('offers to start prospecting while tags are chosen, as the tagged list links it', async () => {
+    theApiAnswers()
+
+    await renderTheSpaAt('/organizations?tags=ESN')
+
+    expect(await screen.findByRole('link', { name: 'Nouvelle organisation' })).toHaveAttribute(
+      'href',
+      '/organizations/new',
+    )
   })
 
   it('narrows the list to the organizations carrying every tag added, the geographic ones proposed after the others', async () => {
