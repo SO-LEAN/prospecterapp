@@ -10,6 +10,8 @@ describe('a date as it is said', () => {
     ['today', 'aujourd’hui', '2026-11-25'],
     ['today, with a straight apostrophe', "aujourd'hui", '2026-11-25'],
     ['the day after tomorrow', 'après-demain', '2026-11-27'],
+    ['yesterday', 'hier', '2026-11-24'],
+    ['the day before yesterday', 'avant-hier', '2026-11-23'],
   ])('reads %s', (_what, text, day) => {
     expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
   })
@@ -36,6 +38,17 @@ describe('a date as it is said', () => {
     ["today's name, as next week's", 'mercredi', '2026-12-02'],
   ])('reads the next day of a week by %s', (_what, text, day) => {
     expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
+    ['its short name', 'jeu', '2026-11-19'],
+    ['its whole name', 'lundi', '2026-11-23'],
+    ['the name of the day before today', 'mardi', '2026-11-24'],
+    ['the name of the day after today', 'jeudi', '2026-11-19'],
+    ["today's name, as last week's", 'mercredi', '2026-11-18'],
+    ['the name of a Sunday', 'dimanche', '2026-11-22'],
+  ])('reads the last day of a week by %s, towards the past', (_what, text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY, 'past')).toEqual({ day, time: null })
   })
 
   it.each([
@@ -102,6 +115,16 @@ describe('a date as it is said', () => {
     ['« le » before it', 'le 21/12', '2026-12-21'],
   ])('reads a date by %s', (_what, text, day) => {
     expect(readSpokenDate(text, WEDNESDAY)).toEqual({ day, time: null })
+  })
+
+  it.each([
+    ['a day already past this year, as this year’s', '21/11', '2026-11-21'],
+    ['a day still to come this year, as last year’s', '1/12', '2025-12-01'],
+    ['today', '25/11', '2026-11-25'],
+    ['the name of its month', '21 nov', '2026-11-21'],
+    ['its year', '1/12/2027', '2027-12-01'],
+  ])('reads a date towards the past by %s', (_what, text, day) => {
+    expect(readSpokenDate(text, WEDNESDAY, 'past')).toEqual({ day, time: null })
   })
 
   it.each([
