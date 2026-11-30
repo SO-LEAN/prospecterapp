@@ -6,7 +6,6 @@ namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Accounts\Domain\Event\FounderRegistered;
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Model\Member;
@@ -25,11 +24,11 @@ class MemberRegistrationTest extends TestCase
     private const string NEW_MEMBER = '0190a1c0-0000-7000-8000-0000000000cc';
     private const string NEW_PROFILE = '0190a1c0-0000-7000-8000-0000000000dd';
 
-    public function testTheRegistrationOfTheFounderRecordsIt(): void
+    public function testTheFounderRegistersThemselves(): void
     {
         $founder = Member::registerTheFounder(new MemberId(self::NEW_MEMBER), new AccountId(self::ACCOUNT), new ProfileId(self::NEW_PROFILE), new \DateTimeImmutable('2026-10-20 14:00'));
 
-        $this->assertEquals([new FounderRegistered(new AccountId(self::ACCOUNT), new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), new \DateTimeImmutable('2026-10-20 14:00'))], $founder->releaseEvents());
+        $this->assertEquals([new MemberRegistered(new AccountId(self::ACCOUNT), new MemberId(self::NEW_MEMBER), new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), new \DateTimeImmutable('2026-10-20 14:00'))], $founder->releaseEvents());
     }
 
     public function testARegistrationByAnAdministratorRecordsIt(): void

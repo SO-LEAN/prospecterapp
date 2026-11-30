@@ -9,7 +9,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * An administrator registered a member in the account, under the profile the event names.
+ * A member joined the account, under the profile the event names. An administrator registered them, or the founder
+ * registered themselves.
  */
 final readonly class MemberRegistered extends AccountEvent
 {
