@@ -60,6 +60,7 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
     form.setValue('address.street', establishment.street ?? '', filled)
     form.setValue('address.postalCode', establishment.postalCode ?? '', filled)
     form.setValue('address.city', establishment.city ?? '', filled)
+    form.setValue('address.country', establishment.country ?? null, filled)
   }
 
   const submit = form.handleSubmit(async (values) => {

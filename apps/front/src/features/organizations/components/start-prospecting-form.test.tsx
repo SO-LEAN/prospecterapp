@@ -63,6 +63,7 @@ const SAFRAN_IN_PARIS = {
   street: '2 BOULEVARD DU GENERAL MARTIAL VALIN',
   postalCode: '75015',
   city: 'PARIS',
+  country: 'FR',
 }
 
 const searched = () => theApi.mock.calls.map(([request]) => new URL((request as Request).url).search)
@@ -129,7 +130,7 @@ describe('StartProspectingForm', () => {
     ).toEqual(['SAFRAN2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS562 082 130 00013 · 70.10Z'])
   })
 
-  it('fills the corporate name, the address and the SIRET from the establishment chosen', async () => {
+  it('fills the corporate name, the address with its country and the SIRET from the establishment chosen', async () => {
     const { onSubmit, user } = renderForm()
     theApi.mockResolvedValue(Response.json({ establishments: [SAFRAN_IN_PARIS] }))
 
@@ -146,9 +147,50 @@ describe('StartProspectingForm', () => {
           street: '2 BOULEVARD DU GENERAL MARTIAL VALIN',
           postalCode: '75015',
           city: 'PARIS',
-          country: null,
+          country: 'FR',
         },
       }),
+    )
+  })
+
+  it('shows the country of the establishment chosen', async () => {
+    const { user } = renderForm()
+    theApi.mockResolvedValue(Response.json({ establishments: [SAFRAN_IN_PARIS] }))
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+    await user.click(await screen.findByRole('button', { name: /562 082 130 00013/ }))
+
+    expect(screen.getByRole('combobox', { name: 'Pays' })).toHaveTextContent('France')
+  })
+
+  it('lets the member change the country of the establishment chosen', async () => {
+    const { onSubmit, user } = renderForm()
+    theApi.mockResolvedValue(Response.json({ establishments: [SAFRAN_IN_PARIS] }))
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+    await user.click(await screen.findByRole('button', { name: /562 082 130 00013/ }))
+    await user.click(screen.getByRole('combobox', { name: 'Pays' }))
+    await user.click(screen.getByRole('option', { name: 'Belgique' }))
+    await user.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ address: expect.objectContaining({ city: 'PARIS', country: 'BE' }) }),
+    )
+  })
+
+  it('leaves the country empty for an establishment the directory gives none', async () => {
+    const { onSubmit, user } = renderForm()
+    theApi.mockResolvedValue(Response.json({ establishments: [{ ...SAFRAN_IN_PARIS, country: null }] }))
+
+    await user.type(screen.getByLabelText('Raison sociale'), 'Safran')
+    await user.click(screen.getByRole('button', { name: 'Rechercher dans l’annuaire' }))
+    await user.click(await screen.findByRole('button', { name: /562 082 130 00013/ }))
+    await user.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ address: expect.objectContaining({ city: 'PARIS', country: null }) }),
     )
   })
 
