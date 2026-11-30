@@ -5,14 +5,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { BookingPage } from '@/features/booking/mutations'
 import { myBookingPageQuery } from '@/features/booking/queries'
+import { type CampaignList, campaignsQuery } from '@/features/campaigns/queries'
 import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
 import { type OrganizationInList, organizationSlicesQuery } from '@/features/organizations/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
- * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the organizations' and the contacts' first
- * slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
+ * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the campaigns' list and the organizations' and
+ * the contacts' first slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
  * do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels the request.
  * A search the next one replaces is not an outage either. A real outage still shows the network failure.
  */
@@ -37,6 +38,20 @@ const me: Account = {
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: { self: { href: '/api/me', method: 'GET' } },
+}
+
+const meRunningCampaigns: Account = {
+  ...me,
+  _links: { ...me._links, campaigns: { href: '/api/campaigns', method: 'GET' } },
+}
+
+const noCampaign: CampaignList = {
+  items: [],
+  messageVariables: [],
+  _links: {
+    self: { href: '/api/campaigns', method: 'GET' },
+    prepare: { href: '/api/campaigns', method: 'POST' },
+  },
 }
 
 const safran: OrganizationInList = {
@@ -73,14 +88,14 @@ const THE_NETWORK_FAILURE = 'Impossible de joindre le serveur. Vérifiez votre c
  * The API answers the shell's reads at once. It holds the reads of the given list until the test lets it answer them,
  * and rejects one with an `AbortError` once the SPA cancels it, as the browser's fetch does.
  */
-function theApiHoldsTheReadsOf(list: string, slice: unknown) {
+function theApiHoldsTheReadsOf(list: string, slice: unknown, shellsReads = THE_SHELLS_READS) {
   const held: Array<() => void> = []
   let answering = false
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const path = new URL(request.url).pathname
     if (path !== list) {
-      return Response.json(THE_SHELLS_READS[path] ?? { items: [], _links: {} })
+      return Response.json(shellsReads[path] ?? { items: [], _links: {} })
     }
     if (answering) {
       return Response.json(slice)
@@ -189,6 +204,28 @@ describe('a request the SPA cancels while a page loads', () => {
     expect(await screen.findByRole('link', { name: 'Ada Lovelace' })).toBeInTheDocument()
     expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
   })
+
+  it.each([
+    ['/campaigns', 'Campagnes'],
+    ['/campaigns/new', 'Nouvelle campagne'],
+  ] as const)(
+    'lets %s load, which reads the campaigns’ list, with no network failure',
+    async (path, title) => {
+      const theApiFor = theApiHoldsTheReadsOf('/api/campaigns', noCampaign, {
+        ...THE_SHELLS_READS,
+        '/api/me': meRunningCampaigns,
+      })
+      const router = await renderTheSpaAt('/contacts')
+
+      void router.navigate({ to: path })
+      await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+      await queryClientOf(router).cancelQueries({ queryKey: campaignsQuery().queryKey })
+      theApiFor.answers()
+
+      expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
+      expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+    },
+  )
 
   it('lets my reminders’ settings load, with no network failure', async () => {
     const theApiFor = theApiHoldsTheReadsOf('/api/me/reminders', {
