@@ -64,6 +64,14 @@ export function useMayNoteWithTheOrganization(organizationId: string): boolean {
   return Boolean(timeline.data?.pages[0]?._links.noteExchange)
 }
 
+/** The feed is still reading its exchanges to come or its past exchanges, and shows its skeleton meanwhile. */
+export function useOrganizationFeedStillReading(organizationId: string): boolean {
+  const past = useInfiniteQuery(organizationTimelineQuery(organizationId))
+  const upcoming = useInfiniteQuery(organizationUpcomingQuery(organizationId))
+
+  return past.isPending || upcoming.isPending
+}
+
 /** The exchange with the organization or one of its contacts that a gesture led to. It is logged now when the member accepts. */
 export function NoteTheExchangeWithTheOrganization({
   organizationId,
