@@ -557,12 +557,35 @@ describe('handling a planned exchange', () => {
     expect(screen.queryByText(/Planifier la suite/)).not.toBeInTheDocument()
   })
 
+  it('reports the moment it really took place, chosen in the sales date picker with no shortcut', async () => {
+    const exchange = aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME })
+    theApiAnswersTheReport(exchange)
+    const user = await renderTheDetail(exchange)
+
+    await user.click(screen.getByRole('button', { name: 'Fait' }))
+    await user.click(screen.getByLabelText('Moment'))
+    expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'lundi 9 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '15h00' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByText(/Planifier la suite avec ce même interlocuteur/)).toBeInTheDocument()
+    expect(await requestsToTheApi()).toEqual([
+      [
+        'POST',
+        `/api/exchanges/${EXCHANGE}/done`,
+        { occurredAt: '2026-11-09T15:00:00.000Z', text: 'Démonstration' },
+      ],
+    ])
+  })
+
   it('refuses a report in the future, sending nothing', async () => {
     const user = await renderTheDetail(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }))
 
     await user.click(screen.getByRole('button', { name: 'Fait' }))
-    await user.clear(screen.getByLabelText('Moment'))
-    await user.type(screen.getByLabelText('Moment'), '2099-01-01T09:00')
+    await user.click(screen.getByLabelText('Moment'))
+    await user.click(screen.getByRole('button', { name: 'jeudi 19 novembre 2026' }))
+    await user.click(screen.getByRole('button', { name: '16h00' }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByText('Un échange ne peut pas être dans le futur.')).toBeInTheDocument()

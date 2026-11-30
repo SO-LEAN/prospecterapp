@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
+import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import {
@@ -23,7 +24,7 @@ import { Textarea } from '@/shared/ui/textarea'
 import { useCancelExchange, useMarkExchangeMissed, useUndoable } from '../mutations'
 import { dateAndTimeOf, type MoveValues, moveFields, moveSchema, toMoment } from '../planning'
 import type { Canceller, ExchangeDetail, Moment, Report } from '../queries'
-import { localMoment, type ReportValues, reportFields, reportOf, reportSchema, toReport } from '../schema'
+import { type ReportValues, reportFields, reportOf, reportSchema, toReport } from '../schema'
 import { type ChosenFile, FilesField } from './exchange-form'
 import { QuickDurations } from './quick-durations'
 
@@ -163,9 +164,7 @@ export function ReportForm({ exchange, onSubmit, onCancel }: ReportProps) {
     <form onSubmit={submit} noValidate className="space-y-4">
       <h3 className="font-medium">{t('exchanges.handling.reportTitle')}</h3>
       <Errors errors={globalErrors} />
-      <FormField form={form} name="occurredAt" label={t('exchanges.occurredAt')}>
-        <Input type="datetime-local" max={localMoment(new Date())} {...form.register('occurredAt')} />
-      </FormField>
+      <PastMomentField form={form} name="occurredAt" label={t('exchanges.occurredAt')} />
       <FormField
         form={form}
         name="text"
