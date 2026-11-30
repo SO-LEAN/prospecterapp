@@ -621,7 +621,7 @@ describe('DateField for a past moment', () => {
     expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
   })
 
-  it('reads the last day of a week typed', async () => {
+  it('reads a typed weekday as the last one', async () => {
     vi.setSystemTime(new Date('2026-11-25T15:00'))
     const user = renderAPastMoment('2026-11-17', '09:00')
 

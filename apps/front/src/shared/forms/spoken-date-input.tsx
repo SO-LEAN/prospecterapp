@@ -14,7 +14,7 @@ type Props = {
   onRead: (said: SpokenDate) => void
 }
 
-/** A day alone is later once it starts after today, a day and its time once they come after now. */
+/** A day alone is later when it starts after today. A day with a time is later when that moment comes after now. */
 const isLater = ({ day, time }: SpokenDate, now: Date) =>
   time ? new Date(`${day}T${time}`) > now : day > isoDayOf(now)
 
