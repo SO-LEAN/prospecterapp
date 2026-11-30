@@ -28,7 +28,36 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     {
         $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383', closed: true))))), self::SEARCH_URL);
 
-        $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON'), '62.02A', true, '69383')], $directory->named('ACME'));
+        $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', true, '69383')], $directory->named('ACME'));
+    }
+
+    #[DataProvider('countriesAbroad')]
+    public function testAHeadOfficeAbroadIsInTheCountryTheDirectoryNames(string $name, ?string $country): void
+    {
+        $company = self::company('GOOGLE IRELAND LIMITED', ['siret' => '79976916100016', 'adresse' => 'GORDON HOUSE BARROW STREET DUBLIN', 'commune' => null, 'activite_principale' => '73.11Z', 'etat_administratif' => 'A']);
+        $company['siege'] = ['siret' => '79976916100016', 'libelle_pays_etranger' => $name];
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL);
+
+        $this->assertEquals(new Address('GORDON HOUSE BARROW STREET DUBLIN', null, null, $country), $directory->named('GOOGLE IRELAND')[0]->address);
+    }
+
+    /**
+     * @return iterable<string, array{string, ?string}>
+     */
+    public static function countriesAbroad(): iterable
+    {
+        yield 'a country named as in French' => ['IRLANDE', 'IE'];
+        yield 'a country whose French name has an accent' => ['ETATS-UNIS', 'US'];
+        yield 'a name no country bears' => ['ATLANTIDE', null];
+    }
+
+    public function testAnEstablishmentInFranceOfACompanyAbroadIsInFrance(): void
+    {
+        $company = self::company('GOOGLE IRELAND LIMITED', self::establishment('79976916100024', '8 RUE DE LONDRES 75009 PARIS', '75109'));
+        $company['siege'] = ['siret' => '79976916100016', 'libelle_pays_etranger' => 'IRLANDE'];
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL);
+
+        $this->assertEquals(new Address('8 RUE DE LONDRES', '75009', 'PARIS', 'FR'), $directory->named('GOOGLE IRELAND')[0]->address);
     }
 
     #[DataProvider('addresses')]

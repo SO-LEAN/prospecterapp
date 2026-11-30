@@ -12,6 +12,7 @@ use Prospecter\Core\SharedKernel\Domain\Company\InvalidSiret;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -37,6 +38,10 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     private const float TIMEOUT = 5.0;
     /** For each city with arrondissements: its INSEE code, its first arrondissement's code, and their number. */
     private const array ARRONDISSEMENTS = ['75056' => [75101, 20], '69123' => [69381, 9], '13055' => [13201, 16]];
+    /** The directory lists the French companies' establishments, so an establishment is in France unless it says otherwise. */
+    private const string FRANCE = 'FR';
+    /** The language of the directory's country names. */
+    private const string FRENCH = 'fr';
 
     public function __construct(
         private HttpClientInterface $httpClient,
@@ -144,11 +149,41 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     private static function establishmentsOf(array $company): array
     {
         $name = Typed::string($company['nom_complet']);
+        $headOffice = Typed::document($company['siege'] ?? []);
 
         return array_values(array_filter(array_map(
-            static fn (array $establishment): ?Establishment => self::establishmentOf($name, $establishment),
+            static fn (array $establishment): ?Establishment => self::establishmentOf($name, $establishment, self::countryOf($establishment, $headOffice)),
             Typed::documents($company['matching_etablissements']),
         )));
+    }
+
+    /**
+     * The directory gives a country only to a head office abroad (`libelle_pays_etranger`), not to the establishments
+     * it matches. Any other establishment is in France.
+     *
+     * @param array<string, mixed> $establishment
+     * @param array<string, mixed> $headOffice
+     */
+    private static function countryOf(array $establishment, array $headOffice): ?string
+    {
+        $isTheHeadOffice = ($headOffice['siret'] ?? null) === $establishment['siret'];
+        $abroad = $isTheHeadOffice ? Typed::stringOrNull($headOffice['libelle_pays_etranger'] ?? null) : null;
+
+        return null === $abroad ? self::FRANCE : self::countryNamed($abroad);
+    }
+
+    /**
+     * The directory names a country in French capitals without accents (`ETATS-UNIS`). Returns null for a name that no
+     * country bears in French.
+     */
+    private static function countryNamed(string $name): ?string
+    {
+        return array_find_key(Countries::getNames(self::FRENCH), static fn (string $country): bool => self::comparable($country) === self::comparable($name));
+    }
+
+    private static function comparable(string $name): string
+    {
+        return (string) transliterator_transliterate('Latin-ASCII; Upper', $name);
     }
 
     /**
@@ -156,7 +191,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
      *
      * @param array<string, mixed> $establishment
      */
-    private static function establishmentOf(string $name, array $establishment): ?Establishment
+    private static function establishmentOf(string $name, array $establishment, ?string $country): ?Establishment
     {
         try {
             $siret = new Siret(Typed::string($establishment['siret']));
@@ -164,7 +199,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
             return null;
         }
 
-        return new Establishment($siret, $name, self::addressOf($establishment), Typed::stringOrNull($establishment['activite_principale']), self::CLOSED === $establishment['etat_administratif'], Typed::stringOrNull($establishment['commune']));
+        return new Establishment($siret, $name, self::addressOf($establishment, $country), Typed::stringOrNull($establishment['activite_principale']), self::CLOSED === $establishment['etat_administratif'], Typed::stringOrNull($establishment['commune']));
     }
 
     /**
@@ -173,13 +208,13 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
      *
      * @param array<string, mixed> $establishment
      */
-    private static function addressOf(array $establishment): Address
+    private static function addressOf(array $establishment, ?string $country): Address
     {
         $line = Typed::string($establishment['adresse']);
         $postalCode = Typed::stringOrNull($establishment['code_postal'] ?? null);
         $city = Typed::stringOrNull($establishment['libelle_commune'] ?? null);
 
-        return new Address(self::streetOf($line, $postalCode), $postalCode, $city);
+        return new Address(self::streetOf($line, $postalCode), $postalCode, $city, $country);
     }
 
     /**
