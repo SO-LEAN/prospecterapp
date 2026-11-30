@@ -1783,7 +1783,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ReviseLegalIdentityInput"
+                                "$ref": "#/components/schemas/OrganizationLegalIdentityInput"
                             }
                         }
                     }
@@ -2017,7 +2017,7 @@
                         }
                     },
                     "422": {
-                        "description": "Invalid organization, an email, link or website domain already in use, or no corporate name or email",
+                        "description": "Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8711,7 +8711,7 @@
                 },
                 "type": "object"
             },
-            "ReviseLegalIdentityInput": {
+            "OrganizationLegalIdentityInput": {
                 "properties": {
                     "corporateName": {
                         "type": "string",
@@ -8770,7 +8770,7 @@
             "StartProspectingInput": {
                 "properties": {
                     "legalIdentity": {
-                        "$ref": "#/components/schemas/LegalIdentityInput"
+                        "$ref": "#/components/schemas/OrganizationLegalIdentityInput"
                     },
                     "contactDetails": {
                         "$ref": "#/components/schemas/OrganizationContactDetailsInput"

@@ -9,7 +9,7 @@ export type OrganizationSummary = components['schemas']['OrganizationSummaryReso
 export type OrganizationInList = components['schemas']['OrganizationInListResource']
 export type TagsOfOrganization = components['schemas']['TagsOfOrganizationResource']
 export type StartProspectingInput = components['schemas']['StartProspectingInput']
-export type ReviseLegalIdentityInput = components['schemas']['ReviseLegalIdentityInput']
+export type OrganizationLegalIdentityInput = components['schemas']['OrganizationLegalIdentityInput']
 export type CollectContactInput = components['schemas']['CollectContactInput']
 
 /** The first slice of the organizations that the search finds, for a picker or a summary. */

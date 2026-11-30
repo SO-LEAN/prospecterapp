@@ -182,11 +182,11 @@ class OrganizationAndContactToolsApiTest extends ApiTestCase
     public function testTheAiStartsProspectingAnOrganization(): void
     {
         $holding = $this->aHolding();
-        $acme = ['corporateName' => 'ACME', 'form' => 'SAS', 'type' => 'Prospect', 'phoneNumber' => '01 23 45 67 89', 'language' => 'FR', 'street' => '1 rue de Rivoli', 'postalCode' => '75001', 'city' => 'Paris', 'country' => 'FR', 'observations' => 'Vu au salon', 'holdingId' => $holding];
+        $acme = ['corporateName' => 'ACME', 'form' => 'SAS', 'type' => 'Prospect', 'phoneNumber' => '01 23 45 67 89', 'language' => 'FR', 'street' => '1 rue de Rivoli', 'postalCode' => '75001', 'city' => 'Paris', 'country' => 'FR', 'observations' => 'Vu au salon', 'holdingId' => $holding, 'siret' => '56208213000013'];
 
         $started = $this->assertTheToolActsAsItsEndpoint('start-prospecting', $acme);
 
-        $this->assertSame(['ACME SAS', 'Paris', 'Vu au salon', $holding], [$started['name'], self::valueAt($started, 'address', 'city'), $started['observations'], $started['holdingId']]);
+        $this->assertSame(['ACME SAS', 'Paris', 'Vu au salon', $holding, '56208213000013'], [$started['name'], self::valueAt($started, 'address', 'city'), $started['observations'], $started['holdingId'], self::valueAt($started, 'legalIdentity', 'siret')]);
     }
 
     public function testTheAiStopsProspectingAnOrganization(): void

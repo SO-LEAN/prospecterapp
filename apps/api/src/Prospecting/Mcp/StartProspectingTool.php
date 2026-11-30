@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Prospecting\Mcp;
 
 use App\Prospecting\Input\OrganizationContactDetailsInput;
+use App\Prospecting\Input\OrganizationLegalIdentityInput;
 use App\Prospecting\Input\StartProspectingInput;
 use App\Prospecting\OrganizationReader;
 use App\Security\ToolAccess;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\Input\AddressInput;
-use App\Shared\Input\LegalIdentityInput;
 use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolInputs;
 use App\Shared\Mcp\ToolResults;
@@ -51,6 +51,7 @@ final readonly class StartProspectingTool
      * @param ?string      $country       its country's code (FR, BE…)
      * @param ?string      $observations  the members' notes about it, 255 characters at most
      * @param ?string      $holdingId     the id of its holding, an organization that the account prospects
+     * @param ?string      $siret         its establishment's SIRET, as the company directory gives it
      *
      * @return array<string, mixed>
      */
@@ -70,10 +71,11 @@ final readonly class StartProspectingTool
         ?string $country = null,
         ?string $observations = null,
         ?string $holdingId = null,
+        ?string $siret = null,
     ): array {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $input = $this->inputs->valid(new StartProspectingInput(
-            new LegalIdentityInput($corporateName, $form, $type),
+            new OrganizationLegalIdentityInput($corporateName, $form, $type, $siret),
             new OrganizationContactDetailsInput($email, $phoneNumber, $language, $links, $website),
             new AddressInput($street, $postalCode, $city, $country),
             $observations,

@@ -85,7 +85,7 @@ describe('StartProspectingForm', () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
-        legalIdentity: { corporateName: 'ACME', form: null, type: null },
+        legalIdentity: { corporateName: 'ACME', form: null, type: null, siret: null },
         contactDetails: { email: null, phoneNumber: null, language: null, links: [], website: null },
         address: expect.objectContaining({ city: 'Paris', street: null }),
         observations: null,

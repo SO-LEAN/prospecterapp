@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Prospecting\Input;
 
 use App\Shared\Input\AddressInput;
-use App\Shared\Input\LegalIdentityInput;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -16,7 +15,7 @@ final readonly class StartProspectingInput
 {
     public function __construct(
         #[Assert\Valid]
-        public LegalIdentityInput $legalIdentity = new LegalIdentityInput(),
+        public OrganizationLegalIdentityInput $legalIdentity = new OrganizationLegalIdentityInput(),
         #[Assert\Valid]
         public OrganizationContactDetailsInput $contactDetails = new OrganizationContactDetailsInput(),
         #[Assert\Valid]
@@ -68,6 +67,7 @@ final readonly class StartProspectingInput
             links: $this->contactDetails->links,
             website: $this->contactDetails->website,
             byAnAI: $byAnAI,
+            siret: $this->legalIdentity->siret,
         );
     }
 }

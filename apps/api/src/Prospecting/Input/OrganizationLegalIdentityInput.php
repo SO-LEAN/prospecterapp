@@ -7,10 +7,10 @@ namespace App\Prospecting\Input;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A prospected organization's legal identity, with its establishment's SIRET. Apart from its spaces, the core decides
- * what a valid SIRET is.
+ * A prospected organization's legal identity, with its establishment's SIRET, when prospecting starts and when it is
+ * revised. Apart from its spaces, the core decides what a valid SIRET is.
  */
-final readonly class ReviseLegalIdentityInput
+final readonly class OrganizationLegalIdentityInput
 {
     public function __construct(
         #[Assert\Length(max: 150)]

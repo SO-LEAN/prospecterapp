@@ -55,6 +55,14 @@ class OrganizationApiTest extends ApiTestCase
         $this->assertSame($started, $this->requestJson('GET', '/api/organizations/'.$id));
     }
 
+    public function testTheSiretIsRecordedWhenProspectingStarts(): void
+    {
+        $started = $this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Safran SA', 'siret' => '562 082 130 00013']]);
+
+        $this->assertResponseStatusCodeSame(201);
+        $this->assertSame('56208213000013', self::valueAt($started, 'legalIdentity', 'siret'));
+    }
+
     public function testTheOrganizationKeepsWhenItWasCreatedAndLastChanged(): void
     {
         $id = $this->started(self::ACME);

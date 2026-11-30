@@ -43,7 +43,7 @@ final readonly class StartProspectingController
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
     #[OA\Response(response: 404, description: 'Unknown holding, or one that my account does not prospect', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid organization, an email, link or website domain already in use, or no corporate name or email', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[MapRequestPayload] StartProspectingInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $id = $this->identities->next();
