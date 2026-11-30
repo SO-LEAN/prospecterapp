@@ -17,7 +17,7 @@ export function PageHeader({ title, description, actions, media }: Props) {
           {description && <p className="text-muted-foreground text-sm">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   )
 }
