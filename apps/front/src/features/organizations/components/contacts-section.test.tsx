@@ -305,6 +305,27 @@ describe('ContactsSection', () => {
     expect(screen.getByLabelText('Prénom')).toBeInTheDocument()
   })
 
+  it('opens on a new contact with the cursor in its first name', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(true)
+    const { user } = await renderTheContactsOf(qaContacts)
+
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+
+    expect(await screen.findByLabelText('Prénom')).toHaveFocus()
+  })
+
+  it('puts the cursor in the search of my contacts on an existing contact', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(true)
+    const { user } = await renderTheContactsOf(qaContacts)
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+
+    await user.click(await screen.findByRole('button', { name: 'Contact existant' }))
+
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un de mes contacts…' })).toHaveFocus()
+  })
+
   it('offers no change of the contacts without a link to collect or to attach one', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheContactsList(false)
