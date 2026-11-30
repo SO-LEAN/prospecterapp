@@ -8,7 +8,9 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
@@ -21,9 +23,9 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
 /**
  * Reads the organizations that the in-memory repository saved, as the adapter reads the table's items: all of an
- * account's, or those without a geo point.
+ * account's, those without a geo point, or those asked for.
  */
-final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganizationRetriever, OrganizationsToLocateRetriever
+final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganizationRetriever, OrganizationsToLocateRetriever, OrganizationSummaryRetriever
 {
     public function __construct(private InMemoryDatabase $database)
     {
@@ -41,6 +43,16 @@ final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganiza
         $toLocate = array_values(array_filter($this->database->organizations(), static fn (Organization $organization): bool => $organization->isProspectedBy($accountId) && null === StateOf::the($organization)->objectOrNull('geoPoint', GeoPoint::class)));
 
         return $this->page(NewestFirst::slice($toLocate, static fn (Organization $organization): string => (string) $organization->id(), static fn (Organization $organization): SearchKeys => $organization->searchKeys(), null, $after, $max));
+    }
+
+    /**
+     * @param list<OrganizationId> $organizations
+     */
+    public function summariesOf(AccountId $accountId, array $organizations): array
+    {
+        $prospected = array_filter(array_map(fn (OrganizationId $id): ?Organization => $this->database->organization($id->value), $organizations), static fn (?Organization $organization): bool => $organization?->isProspectedBy($accountId) ?? false);
+
+        return array_values(array_map($this->found(...), $prospected));
     }
 
     /**

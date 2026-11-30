@@ -124,6 +124,10 @@ use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\KeptTagge
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTagsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\TaggedContactPage;
+use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\KeptTaggedOrganizationPage;
+use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTags;
+use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTagsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\TaggedOrganizationPage;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\TakeOffTag\TakeOffTagHandler;
 use Prospecter\Core\Campaigns\Application\TagsOfEveryContact;
@@ -388,12 +392,16 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\Fo
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\KeptEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishmentsHandler;
+use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\KeptOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspectingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
+use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\KeptOrganizationSummaries;
+use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
+use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler;
@@ -590,6 +598,7 @@ use Tests\Core\Double\InMemoryProviderMailbox;
 use Tests\Core\Double\InMemoryPublicBookingPageRetriever;
 use Tests\Core\Double\InMemoryStorage;
 use Tests\Core\Double\InMemoryTaggedContactsRetriever;
+use Tests\Core\Double\InMemoryTaggedOrganizationsRetriever;
 use Tests\Core\Double\InMemoryTaggingRepository;
 use Tests\Core\Double\InMemoryTagsRetriever;
 use Tests\Core\Double\InMemoryTimelineRetriever;
@@ -734,6 +743,7 @@ final class Application
     private readonly CampaignsFactRecorder $campaignsFactRecorder;
     private readonly InMemoryContactTagsRetriever $contactTagsRetriever;
     private readonly InMemoryTaggedContactsRetriever $taggedContactsRetriever;
+    private readonly InMemoryTaggedOrganizationsRetriever $taggedOrganizationsRetriever;
     public readonly InMemoryCampaignRepository $campaigns;
     private readonly InMemoryCampaignSheetRetriever $campaignSheetRetriever;
     private readonly WhichRecipientsArePendingHandler $whichRecipientsArePendingService;
@@ -867,6 +877,7 @@ final class Application
         $this->campaignsFactRecorder = new CampaignsFactRecorder($this->campaignsFacts);
         $this->contactTagsRetriever = new InMemoryContactTagsRetriever($database);
         $this->taggedContactsRetriever = new InMemoryTaggedContactsRetriever($database, $this->contactTagsRetriever);
+        $this->taggedOrganizationsRetriever = new InMemoryTaggedOrganizationsRetriever($database, $this->tagsRetriever);
         $this->campaigns = new InMemoryCampaignRepository($database);
         $this->campaignSheetRetriever = new InMemoryCampaignSheetRetriever($database);
         $this->whichRecipientsArePendingService = new WhichRecipientsArePendingHandler($this->campaignSheetRetriever);
@@ -1040,6 +1051,16 @@ final class Application
         return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->page : null;
     }
 
+    /**
+     * @return list<FoundOrganization>|null
+     */
+    public function sumUpOrganizations(SumUpOrganizations $query): ?array
+    {
+        $kept = new KeptOrganizationSummaries();
+
+        return $this->ask(new SumUpOrganizationsHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->organizations : null;
+    }
+
     public function listOrganizationsToLocate(ListOrganizationsToLocate $query): ?FoundOrganizationPage
     {
         $kept = new KeptOrganizationsToLocate();
@@ -1191,6 +1212,13 @@ final class Application
         $kept = new KeptTaggedContactPage();
 
         return $this->ask(new SearchContactsByTagsHandler($this->taggedContactsRetriever, $this->taggers, $this->taggableContacts), $query, $kept) ? $kept->page : null;
+    }
+
+    public function searchOrganizationsByTags(SearchOrganizationsByTags $query): ?TaggedOrganizationPage
+    {
+        $kept = new KeptTaggedOrganizationPage();
+
+        return $this->ask(new SearchOrganizationsByTagsHandler($this->taggedOrganizationsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept->page : null;
     }
 
     public function consultSuggestedTags(ConsultSuggestedTags $query): ?SuggestedTags

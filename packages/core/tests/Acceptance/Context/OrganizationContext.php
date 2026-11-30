@@ -9,6 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTags;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContact;
@@ -28,6 +29,7 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspecting;
+use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\WriteObservations\WriteObservations;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
@@ -46,6 +48,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Link\Designated;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
+use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 use Tests\Core\Double\InMemoryStorage;
@@ -57,6 +60,8 @@ final class OrganizationContext implements Context
 
     private ?OrganizationSheet $consulted = null;
     private ?FoundOrganizationPage $found = null;
+    private ?SearchOrganizationsByTags $searchedByTags = null;
+    private ?int $foundByTags = null;
     private int $max = 20;
 
     #[Given('l\'organisation :name fait partie de mes organisations')]
@@ -355,6 +360,39 @@ final class OrganizationContext implements Context
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), after: $next, max: $this->max));
     }
 
+    #[When('je cherche mes organisations taguées :tags')]
+    public function iSearchMyOrganizationsTagged(string $tags): void
+    {
+        $this->searchByTags(new SearchOrganizationsByTags($this->me(), explode(' ', $tags)));
+    }
+
+    #[When('je cherche mes organisations taguées :tags par tranches de :max')]
+    public function iSearchMyOrganizationsTaggedBySlicesOf(string $tags, int $max): void
+    {
+        $this->searchByTags(new SearchOrganizationsByTags($this->me(), explode(' ', $tags), max: $max));
+    }
+
+    #[When('je demande la suite des organisations taguées')]
+    public function iAskForTheNextTaggedSlice(): void
+    {
+        $searched = Expect::present($this->searchedByTags, 'A search by tags was expected');
+        $next = Expect::present($this->found?->next, 'A next slice was expected');
+        $this->searchByTags(new SearchOrganizationsByTags($searched->memberId, $searched->tags, $next, $searched->max));
+    }
+
+    #[When('/^je résume les organisations "(?<first>[^"]+)" et "(?<second>[^"]+)"$/')]
+    public function iSumUpTheOrganizations(string $first, string $second): void
+    {
+        $ids = array_map(fn (string $name): string => $this->scenario->organizationNamed($name)->id()->value, [$first, $second]);
+        $this->found = FoundOrganizationPage::of(new Slice($this->application->sumUpOrganizations(new SumUpOrganizations($this->me(), $ids)) ?? [], null));
+    }
+
+    #[Then('/^(?<count>\d+) organisations? (?:sont|est) trouvées?$/')]
+    public function organizationsAreFound(int $count): void
+    {
+        Expect::same($count, $this->foundByTags);
+    }
+
     #[Then('l\'organisation :name est enregistrée avec :')]
     public function theOrganizationIsStoredWith(string $name, TableNode $table): void
     {
@@ -490,6 +528,14 @@ final class OrganizationContext implements Context
     public function theStorageNoLongerContains(string $fileName): void
     {
         Expect::that(!$this->application->storage->has(InMemoryStorage::urlOf($fileName)), sprintf('"%s" is still stored', $fileName));
+    }
+
+    private function searchByTags(SearchOrganizationsByTags $query): void
+    {
+        $this->searchedByTags = $query;
+        $page = $this->application->searchOrganizationsByTags($query);
+        $this->foundByTags = $page?->found;
+        $this->found = null === $page ? null : FoundOrganizationPage::of(new Slice($this->application->sumUpOrganizations(new SumUpOrganizations($this->me(), $page->organizationIds)) ?? [], $page->next));
     }
 
     private function me(): string
