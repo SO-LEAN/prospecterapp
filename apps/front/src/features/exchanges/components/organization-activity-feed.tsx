@@ -21,18 +21,18 @@ import {
 import { ActivityFeedCard, FeedSkeleton, SeeMore } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
+import {
+  NoteExchangeDialog,
+  type OpenedByThePage,
+  PlanExchangeDialog,
+  ProposedExchangeDialog,
+} from './exchange-dialogs'
 import { ExchangeLine } from './exchange-line'
 import { NoteThenFollowUp, type ToDoFor } from './follow-up'
 import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
 import { useOpenTheExchange } from './opened-exchange'
 import { PlanForm } from './plan-form'
-import {
-  NoteExchangeDialog,
-  type OpenedByThePage,
-  PlanExchangeDialog,
-  ProposedExchangeDialog,
-} from './timeline-card'
 
 type Props = {
   organizationId: string

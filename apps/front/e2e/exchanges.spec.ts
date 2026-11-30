@@ -21,7 +21,7 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
   const organization = `E2E pièce jointe ${unique()}`
   const lastName = `Pièce jointe ${unique()}`
   const contents = `Cahier des charges ${unique()}`
-  const timeline = page.getByRole('list', { name: 'Échanges' }).getByRole('listitem')
+  const timeline = page.getByRole('list', { name: 'Passés' }).getByRole('listitem')
   const detail = page.getByRole('dialog', { name: 'Échange' })
   const file = detail.getByRole('link', { name: 'Télécharger cahier-des-charges.txt' })
 
@@ -39,7 +39,7 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
   })
 
   await test.step('an email received with a long text, a file joined while noting it', async () => {
-    await page.getByRole('button', { name: 'Noter un échange' }).click()
+    await page.getByRole('button', { name: /^Noter/ }).click()
     await page.getByRole('button', { name: /^Canal/ }).click()
     await page.getByRole('menuitemradio', { name: 'E-mail' }).click()
     await page.getByRole('button', { name: /^Sens/ }).click()
