@@ -7,7 +7,7 @@ namespace Prospecter\Core\Campaigns\Application\Port;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Reads at once what the tags of every organization in an account are derived from, to search the organizations by
+ * Reads in one call what each of an account's organizations derives its tags from, to search the organizations by
  * tags (ADR 0088, 0142, 0143).
  */
 interface TaggedOrganizationsRetriever

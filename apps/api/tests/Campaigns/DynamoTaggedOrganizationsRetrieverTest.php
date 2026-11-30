@@ -20,7 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * What the tags of every organization of an account derive from, read in its partition at once to search them by
+ * What each of an account's organizations derives its tags from, read in its partition at once to search them by
  * their tags: each organization its fact says is prospected, its tagging and where it is (ADR 0142).
  */
 class DynamoTaggedOrganizationsRetrieverTest extends ApiTestCase
