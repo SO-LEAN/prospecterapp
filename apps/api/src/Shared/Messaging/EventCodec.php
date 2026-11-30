@@ -33,10 +33,15 @@ final readonly class EventCodec
 
     public function decode(TransportedEvent $event): object
     {
-        $class = $this->domainEvents->classOf($event->source, $event->detailType)
-            ?? $this->integrationEvents->classOf($event->source, $event->detailType)
+        $types = $this->typesOf($event);
+        $class = $types->classOf($event->source, $event->detailType)
             ?? throw new \LogicException(sprintf('No event %s from %s is known', $event->detailType, $event->source));
 
-        return $this->payloads->event($class, $event->payload);
+        return $this->payloads->event($class, $types->currentFieldsOf($event->source, $event->detailType, $event->payload));
+    }
+
+    private function typesOf(TransportedEvent $event): EventTypes
+    {
+        return null === $this->domainEvents->classOf($event->source, $event->detailType) ? $this->integrationEvents : $this->domainEvents;
     }
 }

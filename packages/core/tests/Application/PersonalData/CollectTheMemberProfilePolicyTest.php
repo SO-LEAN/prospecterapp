@@ -23,7 +23,7 @@ class CollectTheMemberProfilePolicyTest extends TestCase
 
         $this->assertEquals(new CollectTheMemberProfile(
             accountId: self::ACCOUNT,
-            administratorId: self::ADMINISTRATOR,
+            registeredBy: self::ADMINISTRATOR,
             profileId: self::PROFILE,
             executedAt: new \DateTimeImmutable(self::AT),
         ), new CollectTheMemberProfilePolicy()($registered));

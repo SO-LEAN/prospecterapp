@@ -17,7 +17,7 @@ final readonly class CollectTheMemberProfilePolicy implements Policy
     {
         return new CollectTheMemberProfile(
             accountId: $event->accountId,
-            administratorId: $event->administratorId,
+            registeredBy: $event->registeredBy,
             profileId: $event->profileId,
             executedAt: $event->occurredAt,
         );

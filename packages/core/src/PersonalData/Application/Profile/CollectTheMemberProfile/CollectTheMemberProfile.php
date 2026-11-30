@@ -8,7 +8,7 @@ final readonly class CollectTheMemberProfile
 {
     public function __construct(
         public string $accountId,
-        public string $administratorId,
+        public string $registeredBy,
         public string $profileId,
         public \DateTimeImmutable $executedAt,
     ) {

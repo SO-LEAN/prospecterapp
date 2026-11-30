@@ -14,6 +14,7 @@ use App\Shared\Messaging\TransportedEvent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Accounts\Contract\Event\AccountOpened;
+use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
 use Prospecter\Core\Campaigns\Domain\Model\CampaignId as CampaignsCampaignId;
 use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
@@ -227,6 +228,22 @@ class EventCodecTest extends TestCase
         ]);
 
         $this->assertEquals(new ProspectingStarted(new AccountId(self::ID), new MemberId(self::ID), new OrganizationId(self::ID), null, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+    }
+
+    public function testARegistrationIsWrittenWithTheMemberWhoRegistered(): void
+    {
+        $registered = new MemberRegistered(self::ACCOUNT, self::MEMBER, self::ID, self::PERSON, new \DateTimeImmutable(self::MOMENT));
+
+        $this->assertSame('MemberRegistered.v2', $this->codec()->encode($registered, new Cause(self::ID, null, 0))->detailType);
+    }
+
+    public function testARegistrationPublishedWhenItNamedTheAdministratorIsReadWithTheMemberWhoRegistered(): void
+    {
+        $former = new TransportedEvent('prospecter.accounts', 'MemberRegistered.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ACCOUNT, 'administratorId' => self::MEMBER, 'memberId' => self::ID, 'profileId' => self::PERSON, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals(new MemberRegistered(self::ACCOUNT, self::MEMBER, self::ID, self::PERSON, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
     public function testAChangeOfACampaignsRecipientsIsNoLongerWritten(): void
