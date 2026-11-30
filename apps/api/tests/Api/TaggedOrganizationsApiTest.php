@@ -12,7 +12,7 @@ use Tests\App\Base\ReadsResources;
 use Tests\App\Double\OutsideServices;
 
 /**
- * The organizations carrying every tag chosen, put by hand or set by where they are, newest first and counted
+ * The organizations carrying every chosen tag, put by hand or set by where they are, newest first and counted
  * (Campaigns, then Prospecting summing them up for the list and the map).
  */
 #[Group('api')]
@@ -35,7 +35,7 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->tag($this->globex, '#CAMPAIGN_452');
     }
 
-    public function testTheOrganizationsCarryingEveryTagChosenAreFoundNewestFirstAndCounted(): void
+    public function testTheOrganizationsCarryingEveryChosenTagAreFoundNewestFirstAndCounted(): void
     {
         $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452');
 
@@ -111,7 +111,7 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $problem = $this->requestJson('GET', '/api/tagged-organizations');
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['tags'], $this->violatedFields($problem));
+        $this->assertSame([['tags'], 'invalidTag'], [$this->violatedFields($problem), $problem['reason']]);
     }
 
     public function testTheTagsProposedNameTheGeographicOnesApart(): void
@@ -149,9 +149,10 @@ class TaggedOrganizationsApiTest extends ApiTestCase
     {
         $this->login($this->aMemberOfTheFixtures('assistant', Role::User));
 
-        $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452');
+        $problem = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452');
 
         $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
     }
 
     private function anOrganizationTheGeocoderPlacesIn(string $name, string $municipalityCode): string
