@@ -148,14 +148,15 @@ The worker is the function `prospecter-<instance>-api-worker` (`App\Shared\Messa
 
 - An invocation:
   1. reads the event (`Invocation`, `EventCodec`) and refuses one deeper than 5;
-  2. opens a unit of work;
-  3. keeps the subscription's inbox when it has one (`Inbox`: PK `INBOX#<subscription>`, SK the `eventId`, `expiresAt` 15 days later, in its context's table, under `attribute_not_exists(SK)`);
-  4. calls the reaction within the event's cause: it sends the commands of the subscription's policy through the command decorators (what the reaction publishes goes one level deeper, `Causation`);
-  5. commits the inbox, what the reaction writes, and the outbox of what it publishes.
+  2. asks the subscription's policy for its commands, outside any unit of work (`Reaction::commandsFor()`). A policy may read the aggregates the event concerns and return one command per aggregate (ADR 0243). A read that fails writes nothing and is thrown, so that Lambda retries the whole event;
+  3. for each command, opens a unit of work;
+  4. keeps the command in the subscription's inbox when it has one (`Inbox`: PK `INBOX#<subscription>`, SK the `eventId`, or `<eventId>#<aggregateId>` for a command per aggregate, `expiresAt` 15 days later, in its context's table, under `attribute_not_exists(SK)`);
+  5. sends the command through the command decorators, within the event's cause (what the command publishes goes one level deeper, `Causation`);
+  6. commits the inbox item, what the command writes, and the outbox of what it publishes.
 
-  An event already applied is detected at the commit (`AlreadyApplied`). The invocation then ends normally and writes nothing. A transaction can be cancelled by a condition that carries no refusal, or by a conflict with another transaction (`ConditionFailed`). It is then applied again from its reads, at most three times, each after a random wait under 100 ms. After that, the failure is thrown (ADR 0104).
+  A command already applied is detected at the commit (`AlreadyApplied`). The worker then writes nothing for it, and goes on with the next command. A transaction can be cancelled by a condition that carries no refusal, or by a conflict with another transaction (`ConditionFailed`). The command is then applied again from its reads, at most three times, each after a random wait under 100 ms. After that, its failure is kept (ADR 0104). A failing command does not stop the others: the worker runs them all, then fails with what failed, one failure as it was thrown, several together as `ReactionsFailed`. An attempt again skips the commands already applied. On a retry, the policy reads the aggregates again: an aggregate that matches since the first attempt is handled too. The commands run one after the other within the worker's timeout. Beyond it, Lambda's retries and then a redrive go on where the inbox stopped.
 - A failure is logged with the `eventId`, the correlation and, for a refusal, its `reason` and `field`, then sorted:
-  - Deterministic: a `UseCaseRefused`, a `BusinessException` detected at the commit, an `UnreadableEvent` (an unknown detail-type or version, a detail that does not fit), an `UnknownSubscription` (or an event the subscription does not listen to), an `EventLoop`. For these, the worker puts the invocation in the `integration-failures` queue (`IntegrationFailures`, in Lambda's failure envelope, `requestContext.condition` `Refused`) and ends normally.
+  - Deterministic: a `UseCaseRefused`, a `BusinessException` detected at the commit, an `UnreadableEvent` (an unknown detail-type or version, a detail that does not fit), an `UnknownSubscription` (or an event the subscription does not listen to), an `EventLoop`, and a `ReactionsFailed` whose failures are all deterministic. For these, the worker puts the invocation in the `integration-failures` queue (`IntegrationFailures`, in Lambda's failure envelope, `requestContext.condition` `Refused`) and ends normally.
   - Any other failure is thrown: Lambda retries twice, then puts it in the same queue.
 
   A reaction with nothing left to do (its object is gone) ends without throwing. A reaction missing an earlier fact throws, so that it is retried.

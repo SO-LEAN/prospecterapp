@@ -13,7 +13,7 @@ This document describes how a member's gesture reaches the other aggregates and 
 ## In short
 
 1. **One transaction per command.** A command writes its aggregate and its events' outbox in one `TransactWriteItems`, or writes nothing (ADR 0095, 0098).
-2. **Every reaction runs after the command.** It runs in the worker, in its own transaction, whether it stays inside a context or goes between contexts. The command answers as soon as its own transaction is written, and never knows who reacts (ADR 0101).
+2. **Every reaction runs after the command.** It runs in the worker, in its own transaction, whether it stays inside a context or goes between contexts. A reaction that changes several aggregates sends one command per aggregate, each in its own transaction (ADR 0243). The command answers as soon as its own transaction is written, and never knows who reacts (ADR 0101).
 3. **Nothing is lost once written.** The stream, the relay, EventBridge and Lambda retry a bounded number of times. Whatever keeps failing waits in a failure queue for 14 days; nothing is dropped (ADR 0098, 0101).
 4. **At least once, in no order.** Each reaction is idempotent: through its subscription's inbox, through a fact's revision for Reporting, or through the state it reads again (ADR 0102, 0099).
 5. **A domain event never leaves its context.** It travels under a `.internal` source that only its context's subscriptions listen to. The other contexts get integration events, plain data from a `Contract` (ADR 0046, 0097).
@@ -39,7 +39,7 @@ flowchart TD
     T -- "stream NEW_IMAGE<br/>filter: INSERT of OUTBOX#" --> RL["Lambda relay<br/>(OutboxRelay)<br/>PutEvents by 10, under 256 KB"]
     RL --> BUS["EventBridge bus<br/>…-integration"]
     BUS -- "a rule per subscription<br/>input transformer" --> WK["Lambda worker<br/>(IntegrationEventConsumer)"]
-    WK -- "inbox + reaction + its outbox<br/>one TransactWriteItems" --> T2["Table of the context<br/>of the subscription"]
+    WK -- "per command: inbox + command + its outbox<br/>one TransactWriteItems" --> T2["Table of the context<br/>of the subscription"]
     T2 -. "its own outbox:<br/>one level deeper" .-> RL
     WK -- "deterministic failure,<br/>or retries exhausted" --> FQ[("integration-failures<br/>14 days")]
     RL -- "batch failing 5 times<br/>or a day old" --> RQ[("relay-failures<br/>14 days")]
@@ -100,12 +100,12 @@ Each exchange is erased by its own reaction, so a gesture never exceeds a transa
 | Facts | An integration event carrying an aggregate's snapshot and its revision rather than an intent (`OrganizationFactsChanged`). A **terminal** fact (absent, revision 0) ends the aggregate (ADR 0099). |
 | Revision | A counter the repository increments at each `save()`, unknown to the aggregate. The latest snapshot has the highest. A save or a removal holds to the revision its unit of work read: an optimistic lock (ADR 0181, [persistence.md](persistence.md)). |
 | Translator | A `Publish…Handler`. On the synchronous `event.bus`, within the command, it turns a domain event into an integration event or facts. |
-| Policy | A reaction, as event storming means it: when an event happens, and when a condition on its data holds, a command runs. It only turns the event into the command, which the delivery sends through the command decorators (ADR 0203). It runs in the worker, after the command, reached through a subscription. Every reaction is a policy. |
+| Policy | A reaction, as event storming means it: when an event happens, and when a condition on its data holds, a command runs. It only turns the event into the command, which the delivery sends through the command decorators (ADR 0203). When the event concerns several aggregates, it reads them through a read model port of its context, and returns one command per aggregate (ADR 0243). It runs in the worker, after the command, reached through a subscription. Every reaction is a policy. |
 | Subscription | An entry in `apps/api/config/subscriptions.json`, named `<context>-<intent>`. It lists its sources, its events, its policy and its inbox. On AWS, it is a bus rule. |
 | Outbox | The `OUTBOX#<commit>` item in the emitting context's table, one per commit, holding all its events. The table deletes it a week later (TTL). |
 | Relay | The function that reads the tables' streams and publishes the outboxes on the bus. |
-| Worker | The function that runs the reactions, one invocation per event and subscription. |
-| Inbox | The `INBOX#<subscription>` / `<eventId>` item, written with the reaction's effects: an event is applied once per subscription. |
+| Worker | The function that runs the reactions, one invocation per event and subscription, one transaction per command. |
+| Inbox | The `INBOX#<subscription>` / `<eventId>` item, or `<eventId>#<aggregateId>` for a command per aggregate, written with the command's effects: an event is applied once per subscription and aggregate. |
 | Delivery | `INTEGRATION_EVENTS_DELIVERY`: `outbox` (local stack, instances) or `sync` (tests). |
 | Correlation, cause, depth | In each event's envelope: the command it comes from, the event it reacts to, and how many reactions away from the command it is. |
 
@@ -140,7 +140,7 @@ Every event, domain or integration, travels as an EventBridge event:
 | `personal-data-collect-member-profile` | `MemberRegistered` (.v1, .v2) | yes | a member's empty profile, the founder's included (ADR 0239) |
 | `personal-data-forget-contacts-left-without-organization` | `ContactsLeftWithoutOrganization` | yes | a contact no organization names is erased |
 | `prospecting-attach-collected-contact` | `ContactCollected` | yes | the contact is attached to its organizations |
-| `prospecting-detach-forgotten-contact` | `ContactForgotten` | yes | the contact is detached from its organizations |
+| `prospecting-detach-forgotten-contact` | `ContactForgotten` | yes | the contact is detached from each organization that names it, one command per organization (ADR 0243) |
 | `prospecting-keep-exchanges-of-forgotten-contact` | `ContactForgotten` | yes | its exchanges are kept, to be redacted |
 | `prospecting-forget-fingerprints-of-forgotten-contact` | `ContactForgotten` | yes | its exchanges' fingerprints are forgotten (ADR 0166) |
 | `personal-data-identify-booker` | `SlotBooked` (Booking) | yes | the booker is identified: the contact who has their e-mail, or a new contact to attach, collected for the host from what they typed (ADR 0164, 0199) |
@@ -176,12 +176,15 @@ A subscription goes without an inbox when applying its event twice changes nothi
 flowchart TD
   E["The worker receives an event"] --> D{"depth > 5?"}
   D -- yes --> REF["Refused: put in integration-failures<br/>(condition Refused), the invocation ends normally"]
-  D -- no --> RUN["inbox + reaction + commit"]
-  RUN -- "AlreadyApplied (inbox)" --> OK["Ends normally, nothing written"]
-  RUN -- "ConditionFailed / TransactionConflict" --> RETRY["Applied again from its reads<br/>3 times, random wait < 100 ms"]
-  RETRY -- "still failing" --> THROW
-  RUN -- "UseCaseRefused, refusal at the commit,<br/>UnreadableEvent, UnknownSubscription" --> REF
-  RUN -- "any other exception<br/>(a fact missing, a service down…)" --> THROW["Thrown: Lambda retries twice<br/>(6 hours at most)"]
+  D -- no --> READ["The policy reads<br/>and returns its commands"]
+  READ -- "the read fails" --> THROW
+  READ --> RUN["For each command:<br/>inbox + command + commit"]
+  RUN -- "AlreadyApplied (inbox)" --> OK["That command is skipped, nothing written"]
+  RUN -- "ConditionFailed / TransactionConflict" --> RETRY["That command applied again from its reads<br/>3 times, random wait < 100 ms"]
+  RUN --> NEXT{"Once every command ran:<br/>what failed?"}
+  RETRY -- "still failing" --> NEXT
+  NEXT -- "only UseCaseRefused, refusal at the commit,<br/>UnreadableEvent, UnknownSubscription" --> REF
+  NEXT -- "any other exception<br/>(a fact missing, a service down…)" --> THROW["Thrown: Lambda retries twice<br/>(6 hours at most),<br/>the inbox skips what was applied"]
   THROW -- "still failing" --> FQ[("integration-failures, 14 days<br/>app:integration:redrive")]
   REF --> FQ
 ```
@@ -189,6 +192,8 @@ flowchart TD
 - **Deterministic failures are not retried**: another attempt would repeat them. They wait for a deployed fix, then `app:integration:redrive`.
 - **When in doubt, a failure is retried**: a reaction missing an earlier fact (the order is not guaranteed) throws and comes back later.
 - **A reaction with nothing left to do ends without throwing**: an exchange already erased, an organization gone.
+- **A failing command does not stop the others** (ADR 0243). The worker runs every command of the policy, then fails with what failed: one failure as it was thrown, several together as `ReactionsFailed`. Several failures go to the failures queue only when each one is deterministic. An attempt again, or a redrive, skips the commands the inbox kept. Its policy reads the aggregates again, so an aggregate that matches since the first attempt is handled too.
+- **A policy's read that fails writes nothing**: the whole event is thrown, and Lambda retries it.
 - **The relay** fails a whole batch when `PutEvents` refuses an entry. The mapping splits the batch, tries 5 times, keeps a record for a day at most, then sends the batch's metadata (not the events) to `relay-failures`. `app:outbox:republish --since=<moment>` publishes again the outboxes the tables still keep (a week).
 - **A rule that cannot invoke the worker** (permissions, throttling) retries for a day, then puts the event in `integration-failures` too. Lambda keeps an invocation beyond the worker's reserved concurrency and retries it within an event's 6 hours (ADR 0131). Locally, the rules' invocations wait in a queue until the worker has room ([local-stack.md](local-stack.md)).
 - On AWS, an alarm watches each failure queue (ADR 0178). When a message is visible there within 5 minutes, the alarm e-mails the instance's addresses (`alert_emails`). The alarm's description holds the recovery command. When the queue becomes empty again, the alarm e-mails them too. `app:consistency:check` measures the gap (below). Locally there is no alarm: MiniStack does not evaluate alarms ([local-vs-aws.md](local-vs-aws.md)).
@@ -198,13 +203,13 @@ flowchart TD
 | | `sync` | `outbox` |
 |---|---|---|
 | Where | the core's scenarios, the API's tests (`.env.test`), an instance that sets it in its values | the local stack (`apps/api/.env`), the instances by default (ADR 0108), the worker always |
-| Reactions | called at once, encoded and decoded through JSON, within the command's unit of work | in the worker, after the commit, each in its own unit |
+| Reactions | called at once, encoded and decoded through JSON, within the command's unit of work | in the worker, after the commit, each command in its own unit |
 | A refusing reaction | refuses the gesture, nothing written | the gesture succeeds; the event ends up in `integration-failures` |
-| Inbox | none | per subscription |
+| Inbox | none | per subscription, and per aggregate for a command per aggregate |
 | Limit | a gesture with many reactions may exceed 100 writes (stopping an organization with some thirty exchanges) | each reaction has its own 100 |
 | Delay | none: what the answer shows is complete | about a second |
 
-The core's scenarios reproduce the asynchronous order without a bus. `SynchronousEvents` delivers to the translators within the command, then to each reaction in its own unit once the command succeeded. A failure is kept (`failuresOf()`) rather than refusing the gesture (ADR 0101, [tests.md](tests.md)). The API's tests keep `sync`, so that a figure or an attachment is right as soon as the response arrives. Only the local stack, `make e2e` and the instances see eventual consistency.
+The core's scenarios reproduce the asynchronous order without a bus. `SynchronousEvents` delivers to the translators within the command, then to each reaction once the command succeeded, each command of a policy in its own unit. A failure is kept (`failuresOf()`) rather than refusing the gesture, and the policy's other commands still run (ADR 0101, 0243, [tests.md](tests.md)). The API's tests keep `sync`, so that a figure or an attachment is right as soon as the response arrives. Only the local stack, `make e2e` and the instances see eventual consistency.
 
 ## What members see
 
@@ -243,14 +248,14 @@ Every relay and worker log carries a gesture's correlation. On AWS, the logs are
 
 1. **A domain event**: the intent method records it. It lives in its context's `Domain/Event` and is listed in `DomainEventTypes`.
 2. **What another context must know**: an integration event in `Contract/Event` (plain data, importing nothing), its translator `Application/Publish…/Publish…Handler` (or in a module, `Application/<Module>/Publish…/Publish…Handler`), its entry in `IntegrationEventTypes`, and its scenario in the context. Some integration events carry personal data that no domain event may carry (an imported e-mail's text, `EmailExchanged`). The use case that its policy sends publishes such an event itself, in its own outbox (ADR 0154, 0203).
-3. **A reaction**: a policy of the reacting context, `Application/Policy/<Intent>Policy`, tested alone. It translates the event into the command of its context's intent, as the member who acted. The command's use case calls the intent method. It is idempotent (its inbox, a revision, or the state read again), does nothing when its object is gone, and throws when an earlier fact is missing (ADR 0203).
+3. **A reaction**: a policy of the reacting context, `Application/Policy/<Intent>Policy`, tested alone. It translates the event into the command of its context's intent, as the member who acted. When the event concerns several aggregates, the policy reads them through a `…Retriever` of its context and returns one command per aggregate, keyed by the aggregate's identity (ADR 0243). The command's use case calls the intent method on one aggregate. It is idempotent (its inbox, a revision, or the state read again), does nothing when its object is gone, and throws when an earlier fact is missing (ADR 0203).
 4. **Its subscription** in `apps/api/config/subscriptions.json`, `<context>-<intent>`, naming its `policy`, with `"inbox": true` unless applying it twice is harmless. Locally, `make db` or `deploy.sh relay` creates its rule. On AWS, the next apply does.
 5. **A change to an existing payload**: a new `detail-type` version goes in `TYPES`. The former one moves to `FORMER_TYPES` and is still read while outboxes or failures may hold it. A parameter added since then is read as its default, or null without one (ADR 0155). A renamed parameter is listed in `FORMER_FIELDS`, by source and former detail-type, and read under its current name (ADR 0239). The subscriptions listen to both versions. A renamed event follows the same path: its new name starts at `.v1` in `TYPES`, and its former name stays in `FORMER_TYPES`, read as the renamed class. A change to what Reporting counts is followed by `app:reporting:rebuild` on each instance once deployed.
 6. **A chain**: check that its depth stays well under 5. A reaction that publishes what triggers it again would be stopped there, and refused.
 
 ## Limits and debt
 
-- A reaction writes 100 items at most, its inbox and outbox included. So a reaction on a set publishes one event per element instead (`ExchangeLeftWithoutOrganization`). An organization fact naming close to a hundred contacts more, or fewer, than the fact it replaces writes as many Campaigns links (ADR 0141). Its recording is then refused and kept in the failures, and `app:tags:rebuild` stops at it.
+- A reaction's command writes 100 items at most, its inbox and outbox included. So a reaction on a set sends one command per element (ADR 0243), or publishes one event per element (`ExchangeLeftWithoutOrganization`). An organization fact naming close to a hundred contacts more, or fewer, than the fact it replaces writes as many Campaigns links (ADR 0141). Its recording is then refused and kept in the failures, and `app:tags:rebuild` stops at it.
 - A query on an index within a unit of work sees the table as it was before the commit. Only reads by key and partition queries see what the unit is about to write ([persistence.md](persistence.md#the-unit-of-work)).
 - Whatever is not DynamoDB is outside the transaction: a file sent to the storage by a use case whose unit is then discarded stays there, unused. Files are removed only by reactions, after the state.
 - Former event versions still read:
