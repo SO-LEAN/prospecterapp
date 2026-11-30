@@ -10,10 +10,10 @@ Fonctionnalité: Rechercher l'établissement d'une organisation dans l'annuaire 
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et le géocodeur trouve "Lyon" à Lyon 3e (69383)
     Et l'annuaire des entreprises connaît les établissements :
-      | SIRET          | dénomination | adresse                            | activité | commune | état   |
-      | 55210055400013 | ACME         | 1 RUE DE LA PAIX 75002 PARIS       | 62.02A   | 75102   | ouvert |
-      | 55210055400021 | ACME         | 17 RUE DOCTEUR BOUCHUT 69003 LYON  | 62.02A   | 69383   | fermé  |
-      | 55210055400039 | GLOBEX       | 3 RUE SERVIENT 69003 LYON          | 47.64Z   | 69383   | ouvert |
+      | SIRET          | dénomination | rue                    | code postal | ville | activité | commune | état   |
+      | 55210055400013 | ACME         | 1 RUE DE LA PAIX       | 75002       | PARIS | 62.02A   | 75102   | ouvert |
+      | 55210055400021 | ACME         | 17 RUE DOCTEUR BOUCHUT | 69003       | LYON  | 62.02A   | 69383   | fermé  |
+      | 55210055400039 | GLOBEX       | 3 RUE SERVIENT         | 69003       | LYON  | 47.64Z   | 69383   | ouvert |
 
   Scénario: Les établissements de sa ville d'abord
     Soit l'organisation "ACME" fait partie de mes organisations avec :

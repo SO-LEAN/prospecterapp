@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\Fo
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
 use Prospecter\Core\Prospecting\Domain\Model\Establishment;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
+use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Tests\Core\Acceptance\Expect;
 
 final class EstablishmentContext implements Context
@@ -27,7 +28,7 @@ final class EstablishmentContext implements Context
     public function theDirectoryKnows(TableNode $table): void
     {
         foreach ($table->getHash() as $row) {
-            $this->application->directory->know(new Establishment(new Siret($row['SIRET']), $row['dénomination'], $row['adresse'], $row['activité'], 'fermé' === $row['état'], $row['commune']));
+            $this->application->directory->know(new Establishment(new Siret($row['SIRET']), $row['dénomination'], new Address($row['rue'], $row['code postal'], $row['ville']), $row['activité'], 'fermé' === $row['état'], $row['commune']));
         }
     }
 
