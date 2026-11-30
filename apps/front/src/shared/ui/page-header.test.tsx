@@ -11,4 +11,20 @@ describe('PageHeader', () => {
       'text-title',
     )
   })
+
+  it('wraps its actions onto the next line rather than past the screen’s edge', () => {
+    render(
+      <PageHeader
+        title="Ada Lovelace"
+        actions={
+          <>
+            <button type="button">Noter</button>
+            <button type="button">Planifier</button>
+          </>
+        }
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Noter' }).parentElement).toHaveClass('flex-wrap')
+  })
 })
