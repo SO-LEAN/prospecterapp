@@ -99,18 +99,19 @@ async function theHeader() {
 describe('the gestures in an organization card’s header', () => {
   afterEach(() => theApi.mockReset())
 
-  it('offers « Noter », « Planifier » and « Action », each with its key', async () => {
+  it('offers « Noter » first, then « Planifier » and « Action », each with its key', async () => {
     theApiAnswers()
     const header = await theHeader()
 
-    for (const [name, key] of [
-      ['Noter', 'L'],
-      ['Planifier', 'P'],
-      ['Action', 'A'],
+    for (const [name, key, shape] of [
+      ['Noter', 'L', 'default'],
+      ['Planifier', 'P', 'outline'],
+      ['Action', 'A', 'outline'],
     ]) {
       const button = within(header).getByRole('button', { name: new RegExp(`^${name}`) })
       expect(button).toHaveAttribute('aria-keyshortcuts', key)
       expect(button).toHaveTextContent(`${name} ${key}`)
+      expect(button).toHaveAttribute('data-variant', shape)
     }
   })
 
