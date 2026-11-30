@@ -73,7 +73,7 @@ function aCallAt(moment: Date) {
   }
 }
 
-/** The API serves my calls planned at these moments, each in the periods of the calendar that hold it. */
+/** The API serves my calls planned at these moments, each in the calendar periods that hold it. */
 function theApiAnswersCallsAt(...moments: Date[]) {
   const answerOtherwise = theApi.getMockImplementation()
   theApi.mockImplementation(async (input, init) => {
@@ -91,19 +91,28 @@ function theApiAnswersCallsAt(...moments: Date[]) {
   })
 }
 
+/** The page scrolled to its top. */
+const THE_PAGE_TOP = 0
+
 /**
- * What the screen shows at its top: the element the page last scrolled into view, or the page's top. The test's
- * document lays nothing out, so it follows the scrolls the page asks for.
+ * What the screen shows at its top: the element the page last scrolled into view, or the position the page last
+ * scrolled to. The test's document lays nothing out, so it follows the scrolls the page asks for.
  */
 function theScreenTop() {
-  let top: Element | 'the page top' = 'the page top'
+  let top: Element | number = THE_PAGE_TOP
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
     top = this
   })
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {
-    top = 'the page top'
+  vi.spyOn(window, 'scrollTo').mockImplementation((options?: ScrollToOptions | number) => {
+    top = typeof options === 'object' ? (options.top ?? THE_PAGE_TOP) : THE_PAGE_TOP
   })
   return () => top
+}
+
+/** The member scrolls the page down. The browser then says so, and the router remembers where the page was. */
+function theMemberScrollsThePageTo(position: number) {
+  window.scrollY = position
+  document.dispatchEvent(new Event('scroll'))
 }
 
 /** A day's box in the agenda, found by its heading. */
@@ -113,7 +122,7 @@ async function theAgendaDay(heading: string) {
   return day
 }
 
-/** What the router does once the page rendered: it runs once the last request is answered. */
+/** Waits until the router has rendered the page, which it does once the last request is answered. */
 const theRouterSettles = () => new Promise((settled) => setTimeout(settled, 100))
 
 const TODAY = new Date(2026, 10, 18, 10, 0)
@@ -141,6 +150,7 @@ describe('the calendar in the URL', () => {
   afterEach(() => {
     theApi.mockReset()
     vi.restoreAllMocks()
+    window.scrollY = THE_PAGE_TOP
   })
 
   it('writes the view chosen by its key in the URL, the back button returning to the former one', async () => {
@@ -253,7 +263,7 @@ describe('the calendar in the URL', () => {
 
     await theAgendaDay('Jeudi 3 décembre 2026')
     await theRouterSettles()
-    expect(shownFirst()).toBe('the page top')
+    expect(shownFirst()).toBe(THE_PAGE_TOP)
   })
 
   it('opens the agenda on today again when the member comes back from the next month', async () => {
@@ -273,6 +283,44 @@ describe('the calendar in the URL', () => {
     const today = await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
     await theRouterSettles()
     expect(shownFirst()).toBe(today)
+  })
+
+  it('puts the agenda back where the member left it when they go back to it', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(
+      new Date(2026, 10, 10, 11, 0),
+      new Date(2026, 10, 18, 11, 0),
+      new Date(2026, 11, 3, 11, 0),
+    )
+    const shownFirst = theScreenTop()
+    const router = await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+    await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    theMemberScrollsThePageTo(1200)
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+    await theAgendaDay('Jeudi 3 décembre 2026')
+    await theRouterSettles()
+
+    router.history.back()
+
+    await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(1200)
+  })
+
+  it('shows today once a month, and leaves the page to the router when the legend changes', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(new Date(2026, 10, 10, 11, 0), new Date(2026, 10, 18, 11, 0))
+    const shownFirst = theScreenTop()
+    await renderTheSpaAt('/calendar?view=month&date=2026-11-18')
+    await userEvent.click(await screen.findByRole('button', { name: 'Agenda' }))
+    await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Écrits' }))
+
+    await theRouterSettles()
+    expect(shownFirst()).toBe(THE_PAGE_TOP)
   })
 
   it('shows every family when the URL hides something the legend does not name', async () => {
