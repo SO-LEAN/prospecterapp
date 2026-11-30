@@ -5,7 +5,7 @@ import type { Account } from '@/features/account/mutations'
 import type { Organization } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
-/** The gestures at the head of an organization's card, on the SPA's routes: « Noter », « Planifier » and « Action ». */
+/** The gestures in an organization card's header, on the SPA's routes: « Noter », « Planifier » and « Action ». */
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -96,7 +96,7 @@ async function theHeader() {
   return heading.closest('header') as HTMLElement
 }
 
-describe('the gestures at the head of an organization’s card', () => {
+describe('the gestures in an organization card’s header', () => {
   afterEach(() => theApi.mockReset())
 
   it('offers « Noter », « Planifier » and « Action », each with its key', async () => {
@@ -159,7 +159,7 @@ describe('the gestures at the head of an organization’s card', () => {
   })
 })
 
-describe('the « … » menu at the head of an organization’s card', () => {
+describe('the « … » menu in an organization card’s header', () => {
   afterEach(() => theApi.mockReset())
 
   it('holds « Arrêter de prospecter », which asks for a confirmation first', async () => {

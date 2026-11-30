@@ -121,7 +121,7 @@ async function renderTheOrganizationCard() {
   return renderWith(<TheOrganizationCardsGestures />, queryClient)
 }
 
-/** The gestures the head of the organization's card opens, each from its button. */
+/** The gestures the organization card's header opens, each from its button. */
 function TheOrganizationCardsGestures() {
   const [started, setStarted] = useState<'note' | 'plan' | null>(null)
   const interlocutors = { organization: 'ACME', contacts: [] }

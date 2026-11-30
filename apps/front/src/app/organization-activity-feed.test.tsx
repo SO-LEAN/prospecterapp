@@ -505,7 +505,7 @@ async function toDoSent() {
   return noting && { path: new URL(noting.url).pathname, body: JSON.parse(await noting.clone().text()) }
 }
 
-describe('logging an exchange from the head of an organization’s card', () => {
+describe('logging an exchange from an organization card’s header', () => {
   afterEach(() => theApi.mockReset())
 
   it('logs it with the only contact, then adds a to-do for them', async () => {

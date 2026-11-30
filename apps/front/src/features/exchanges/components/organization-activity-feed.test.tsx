@@ -372,7 +372,7 @@ describe('OrganizationActivityFeed', () => {
     expect(screen.queryByRole('button', { name: 'Rattraper Gmail' })).not.toBeInTheDocument()
   })
 
-  it('leaves logging and planning an exchange to the head of the card', () => {
+  it('leaves logging and planning an exchange to the card’s header', () => {
     renderTheSection({
       items: [],
       toRedact: 0,

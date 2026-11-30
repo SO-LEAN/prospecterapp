@@ -11,14 +11,14 @@ import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
 import type { Offered, ResultGesture } from './gesture-on-the-result'
 
-/** Each gesture at the head of a card: its label, its icon and its key. */
+/** Each gesture in a card's header: its label, its icon and its key. */
 const GESTURES = [
   { gesture: 'note', label: 'cardGestures.note', icon: Pencil, key: 'L' },
   { gesture: 'plan', label: 'cardGestures.plan', icon: CalendarPlus, key: 'P' },
   { gesture: 'toDo', label: 'cardGestures.toDo', icon: CircleCheck, key: 'A' },
 ] as const
 
-/** The keys of the gestures at the head of a card, as the help lists them. */
+/** The keys of the gestures in a card's header, as the help lists them. */
 export const CARD_GESTURES_SHORTCUTS: readonly KeyShortcut[] = GESTURES.map(({ gesture, key }) => ({
   keys: [key],
   does: gesture,
@@ -41,7 +41,7 @@ type Props = {
 }
 
 /**
- * « Noter », « Planifier » and « Action » at the head of a card, each with its key, each only when it is offered. A key
+ * « Noter », « Planifier » and « Action » in a card's header, each with its key, each only when it is offered. A key
  * does nothing when the card does not offer its gesture.
  */
 export function CardGestures({ offered, onStart }: Props) {
