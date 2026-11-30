@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Organizations;
 
-use App\Organizations\Resource\OrganizationInListResource;
 use App\Organizations\Resource\OrganizationListResource;
-use App\Organizations\Resource\TagsOfOrganizationResource;
 use App\Prospecting\Presenter\OrganizationPagePresenter;
-use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
@@ -24,7 +21,7 @@ final readonly class OrganizationSearchComposition
 {
     public function __construct(
         private QueryHandler $searchProspectedOrganizations,
-        private TagsOfOrganizations $tagsOfOrganizations,
+        private OrganizationsInList $organizationsInList,
         private ImageResourceFactory $imageResourceFactory,
         private Links $links,
         private IntentLinks $intentLinks,
@@ -35,12 +32,7 @@ final readonly class OrganizationSearchComposition
     {
         $presenter = OrganizationPagePresenter::offeringTheirCommands($this->imageResourceFactory, $this->links, $this->intentLinks, $query);
         $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations($memberId, $query, $after), $presenter);
-        $summaries = $presenter->resource->items;
-        $tags = $this->tagsOfOrganizations->read($memberId, array_map(static fn (OrganizationSummaryResource $summary): string => $summary->id, $summaries));
 
-        return new OrganizationListResource(
-            array_map(static fn (OrganizationSummaryResource $summary): OrganizationInListResource => OrganizationInListResource::of($summary, $tags[$summary->id] ?? TagsOfOrganizationResource::none()), $summaries),
-            $presenter->resource->links,
-        );
+        return new OrganizationListResource($this->organizationsInList->of($memberId, $presenter->resource->items), $presenter->resource->links);
     }
 }
