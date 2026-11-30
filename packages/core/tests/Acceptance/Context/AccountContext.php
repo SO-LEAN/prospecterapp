@@ -14,6 +14,7 @@ use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\OpenAccount\OpenAccount;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganization;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentity;
+use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
@@ -62,6 +63,13 @@ final class AccountContext implements Context
             $this->application->signIn(new MemberId($founder));
             $this->iConsultMyAccount();
         }
+    }
+
+    #[When('mon inscription est publiée de nouveau')]
+    public function myRegistrationIsPublishedAgain(): void
+    {
+        $published = $this->application->events->published(MemberRegistered::class);
+        $this->application->publishAgain(Expect::present(array_last($published), 'No registration was published'));
     }
 
     #[When('je consulte mon compte')]

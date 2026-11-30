@@ -27,6 +27,19 @@ Fonctionnalité: Ouvrir un compte
       | changer les coordonnées |
       | changer la photo        |
 
+  Scénario: Le profil déjà recueilli du fondateur ne l'est pas une seconde fois
+    Soit j'ouvre le compte de mon organisation :
+      | raison sociale | SOLEAN IT |
+    Et je change mon nom :
+      | prénom | Michel |
+      | nom    | Maier  |
+    Quand mon inscription est publiée de nouveau
+    Et je consulte mon compte
+    Alors je vois mon compte :
+      | prénom | Michel |
+      | nom    | Maier  |
+    Et l'événement « ProfileCollected » n'est publié qu'une fois
+
   Scénario: Une organisation sans raison sociale n'ouvre pas de compte
     Quand j'ouvre le compte de mon organisation :
       | forme juridique | SARL |

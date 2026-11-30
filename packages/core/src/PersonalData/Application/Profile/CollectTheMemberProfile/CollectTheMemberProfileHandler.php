@@ -16,7 +16,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Collects an empty profile for a member registered in an account. The member fills it in (ADR 0031, 0075).
+ * Collects an empty profile for a member registered in an account. The member fills it in (ADR 0031, 0075). A
+ * profile already collected stays as it is (ADR 0239).
  */
 final readonly class CollectTheMemberProfileHandler implements CommandHandler
 {
@@ -30,8 +31,19 @@ final readonly class CollectTheMemberProfileHandler implements CommandHandler
 
     public function __invoke(CollectTheMemberProfile $command): void
     {
-        $profile = Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->registeredBy), $command->executedAt), new PersonId($command->profileId), Purpose::Membership);
+        $id = new PersonId($command->profileId);
+
+        if ($this->isCollected($id)) {
+            return;
+        }
+
+        $profile = Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->registeredBy), $command->executedAt), $id, Purpose::Membership);
         $this->persons->save($profile);
         $this->publishWhatHappenedTo($profile);
+    }
+
+    private function isCollected(PersonId $id): bool
+    {
+        return [] !== $this->persons->ofIds([$id]);
     }
 }
