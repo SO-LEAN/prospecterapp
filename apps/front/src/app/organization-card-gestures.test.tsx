@@ -53,10 +53,14 @@ const safran: Organization = {
 
 type Offered = { note?: boolean; plan?: boolean; toDo?: boolean }
 
-/** The API serves my account and Safran SA, with the links given, whose timeline and to-dos offer the gestures given. */
+/**
+ * The API serves my account and Safran SA, with the links and the address given, whose timeline and to-dos offer the
+ * gestures given.
+ */
 function theApiAnswers(
   { note = true, plan = true, toDo = true }: Offered = {},
   links: Partial<Organization['_links']> = {},
+  address: Organization['address'] = null,
 ) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL((input as Request).url)
@@ -68,7 +72,7 @@ function theApiAnswers(
       '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: { self: link('/api/me/reminders') } },
       '/api/me/day': { today: [], next: [], upcoming: 0, _links: { self: link('/api/me/day') } },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
-      [`/api/organizations/${SAFRAN}`]: { ...safran, _links: { ...safran._links, ...links } },
+      [`/api/organizations/${SAFRAN}`]: { ...safran, address, _links: { ...safran._links, ...links } },
       [exchanges]: {
         items: [],
         toRedact: 0,
@@ -118,6 +122,23 @@ describe('the gestures at the head of an organization’s card', () => {
 
     const adding = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
     expect(await within(adding).findByLabelText('Ce qu’il y a à faire')).toHaveFocus()
+  })
+
+  it('proposes the organization’s address as the place of a meeting planned from « Planifier »', async () => {
+    theApiAnswers(
+      {},
+      {},
+      { street: '2 boulevard du Général Martial Valin', postalCode: '75015', city: 'Paris', country: 'FR' },
+    )
+    const header = await theHeader()
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Planifier' }))
+    const planning = await screen.findByRole('dialog', { name: 'Planifier' })
+    await userEvent.click(within(planning).getByLabelText('Rendez-vous'))
+
+    expect(within(planning).getByLabelText(/^Lieu/)).toHaveValue(
+      '2 boulevard du Général Martial Valin, 75015 Paris, France',
+    )
   })
 
   it.each([
