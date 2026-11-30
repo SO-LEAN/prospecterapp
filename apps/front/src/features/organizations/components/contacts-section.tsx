@@ -43,6 +43,10 @@ export function ContactsSection({ organization, reach }: { organization: Organiz
     <EditableSection
       title={t('organizations.sections.contacts')}
       editable={mayCollect || Boolean(organization._links.addContact)}
+      editInADialog={{
+        title: t('organizations.contacts.add'),
+        description: t('organizations.contacts.addDescription'),
+      }}
       editor={(close) => <ContactAdder organization={organization} mayCollect={mayCollect} onDone={close} />}
     >
       {contacts.isPending && <ContactsSkeleton contactIds={organization.contactIds} />}

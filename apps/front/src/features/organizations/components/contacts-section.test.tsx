@@ -305,6 +305,18 @@ describe('ContactsSection', () => {
     expect(screen.getByLabelText('Prénom')).toBeInTheDocument()
   })
 
+  it('opens the new contact in a dialog wide enough to read a long e-mail whole, out of the narrow rail', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheContactsList(true)
+    const { user } = await renderTheContactsOf(qaContacts)
+
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+
+    const adding = await screen.findByRole('dialog', { name: 'Ajouter un contact' })
+    expect(adding).toHaveClass('sm:max-w-2xl')
+    expect(within(adding).getByLabelText('Prénom')).toBeInTheDocument()
+  })
+
   it('opens on a new contact with the cursor in its first name', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheContactsList(true)
