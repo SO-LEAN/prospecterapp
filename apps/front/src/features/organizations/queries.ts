@@ -28,6 +28,24 @@ export const organizationSlicesQuery = (q: string) =>
     getNextPageParam: (slice) => nextSliceOf(slice._links),
   })
 
+/**
+ * The organizations that carry every chosen tag (`ESN,67`, the names without their mark), one slice after another.
+ * Each slice gives the total count (ADR 0143).
+ */
+export const taggedOrganizationSlicesQuery = (tags: string) =>
+  infiniteQueryOptions({
+    queryKey: ['get', '/api/tagged-organizations', { params: { query: { tags } } }, 'slices'],
+    queryFn: async ({ pageParam, signal }) =>
+      dataOf(
+        await fetchClient.GET('/api/tagged-organizations', {
+          params: { query: { tags, after: pageParam } },
+          signal,
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (slice) => nextSliceOf(slice._links),
+  })
+
 /** A slice of the organizations the map cannot place, with how many there are, as Reporting counts them. */
 export type OrganizationsToLocate = components['schemas']['OrganizationsToLocateResource']
 

@@ -9,8 +9,15 @@ import { GestureOnTheResult, type Started } from '@/app/gestures/gesture-on-the-
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { OrganizationsMap } from '@/features/organizations/components/organizations-map'
 import { OrganizationsTable } from '@/features/organizations/components/organizations-table'
-import { type OrganizationSummary, organizationSlicesQuery } from '@/features/organizations/queries'
+import {
+  type OrganizationInList,
+  type OrganizationSummary,
+  organizationSlicesQuery,
+  taggedOrganizationSlicesQuery,
+} from '@/features/organizations/queries'
+import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
+import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -24,6 +31,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
 const searchSchema = z.object({
   q: z.string().catch('').default(''),
+  /** A number when its only tag is a department (`?tags=67`), read as text. */
+  tags: z.coerce.string().catch('').default(''),
   view: z.enum(['list', 'map']).catch('list').default('list'),
 })
 
@@ -31,13 +40,16 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 
 /**
  * The URL holds the search and the view, as a table or a map, so they can be shared and the back button works. The
- * list comes one slice after another.
+ * search is by text or by tags, never both at once. The tag search finds the organizations that carry all the tags,
+ * and counts them. The list comes one slice after another.
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search: { q } }) => ({ q }),
+  loaderDeps: ({ search: { q, tags } }) => ({ q, tags }),
   loader: ({ context, deps }) =>
-    ensureSharedInfiniteQueryData(context.queryClient, organizationSlicesQuery(deps.q)),
+    deps.tags
+      ? context.queryClient.ensureInfiniteQueryData(taggedOrganizationSlicesQuery(deps.tags))
+      : ensureSharedInfiniteQueryData(context.queryClient, organizationSlicesQuery(deps.q)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Organizations,
@@ -47,12 +59,9 @@ function Organizations() {
   const { t } = useTranslation()
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
-  const { data, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    ...organizationSlicesQuery(search.q),
-    placeholderData: keepPreviousData,
-  })
-  const items = data?.pages.flatMap((slice) => slice.items) ?? []
-  const startProspectingButton = data?.pages[0]?._links.startProspecting && (
+  const chosen = chosenTagsIn(search.tags)
+  const list = useOrganizationList(search.q, search.tags)
+  const startProspectingButton = list.startsProspecting && (
     <Button asChild>
       <Link to="/organizations/new">
         <Plus /> {t('organizations.new')}
@@ -82,19 +91,35 @@ function Organizations() {
         className="gap-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative w-full max-w-md">
-            <Search
-              className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
-              aria-hidden
+          <div className="w-full max-w-md space-y-3">
+            {!search.tags && (
+              <div className="relative">
+                <Search
+                  className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
+                  aria-hidden
+                />
+                <Input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={t('organizations.searchPlaceholder')}
+                  aria-label={t('organizations.searchPlaceholder')}
+                  className="pl-9"
+                />
+              </div>
+            )}
+            <TagsFilter
+              searching="organizations"
+              chosen={chosen}
+              onChange={(tags) =>
+                navigate({ search: (previous) => ({ view: previous.view, q: '', tags: searchOfTags(tags) }) })
+              }
             />
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('organizations.searchPlaceholder')}
-              aria-label={t('organizations.searchPlaceholder')}
-              className="pl-9"
-            />
+            {list.found !== undefined && (
+              <p className="text-muted-foreground text-sm">
+                {t('organizations.found', { count: list.found })}
+              </p>
+            )}
           </div>
           <TabsList aria-label={t('organizations.views.title')}>
             <TabsTrigger value="list">
@@ -106,8 +131,14 @@ function Organizations() {
           </TabsList>
         </div>
 
-        {data && items.length === 0 ? (
-          search.q ? (
+        {list.loaded && list.items.length === 0 ? (
+          chosen.length > 0 ? (
+            <EmptyState
+              icon={SearchX}
+              title={t('organizations.noneTagged.title')}
+              description={t('organizations.noneTagged.description')}
+            />
+          ) : search.q ? (
             <EmptyState
               icon={SearchX}
               title={t('organizations.noResult.title')}
@@ -127,13 +158,13 @@ function Organizations() {
             />
           )
         ) : (
-          <div className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}>
+          <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
             <TabsContent value="map">
-              <OrganizationsMap organizations={items} searched={search.q !== ''} />
+              <OrganizationsMap organizations={list.items} searched={search.q !== '' || chosen.length > 0} />
             </TabsContent>
             <TabsContent value="list">
               <OrganizationsTable
-                organizations={items}
+                organizations={list.items}
                 onGesture={(gesture, organization) => {
                   startedFrom.current =
                     document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -146,8 +177,12 @@ function Organizations() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           {search.view === 'list' && <KeysLegend />}
-          {hasNextPage && (
-            <Button variant="outline" onClick={() => void fetchNextPage()} disabled={isFetchingNextPage}>
+          {list.hasNextPage && (
+            <Button
+              variant="outline"
+              onClick={() => void list.fetchNextPage()}
+              disabled={list.isFetchingNextPage}
+            >
               {t('common.loadMore')}
             </Button>
           )}
@@ -167,6 +202,36 @@ function Organizations() {
 }
 
 const chosenOf = ({ id, name }: OrganizationSummary): Chosen => ({ kind: 'organization', id, name })
+
+/**
+ * The organizations found by text, or, once a tag is chosen, the organizations that carry every chosen tag, with their
+ * count. The full list's links say whether the member may start prospecting.
+ */
+function useOrganizationList(q: string, tags: string) {
+  const byText = useInfiniteQuery({
+    ...organizationSlicesQuery(q),
+    placeholderData: keepPreviousData,
+    enabled: !tags,
+  })
+  const byTags = useInfiniteQuery({
+    ...taggedOrganizationSlicesQuery(tags),
+    placeholderData: keepPreviousData,
+    enabled: !!tags,
+  })
+  const shown = tags ? byTags : byText
+  const items: OrganizationInList[] = shown.data?.pages.flatMap((slice) => slice.items) ?? []
+
+  return {
+    items,
+    loaded: shown.data !== undefined,
+    found: tags ? byTags.data?.pages[0]?.found : undefined,
+    startsProspecting: byText.data?.pages[0]?._links.startProspecting !== undefined,
+    isPlaceholderData: shown.isPlaceholderData,
+    hasNextPage: shown.hasNextPage,
+    fetchNextPage: shown.fetchNextPage,
+    isFetchingNextPage: shown.isFetchingNextPage,
+  }
+}
 
 /** The keys the table answers to, shown on wide screens. */
 function KeysLegend() {

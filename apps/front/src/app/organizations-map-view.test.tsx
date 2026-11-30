@@ -101,7 +101,7 @@ describe('the organizations’ map view', () => {
 
     expect(await theMap()).toBeEmptyDOMElement()
     expect(screen.getByText('Cherchez une organisation pour la placer sur la carte.')).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: '', view: 'map' })
+    expect(router.state.location.search).toEqual({ q: '', tags: '', view: 'map' })
   })
 
   it('places the search’s located organizations on the map', async () => {
@@ -122,7 +122,7 @@ describe('the organizations’ map view', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
 
     expect(await theMap()).toHaveTextContent(/^Safran SA$/)
-    expect(router.state.location.search).toEqual({ q: 'saf', view: 'map' })
+    expect(router.state.location.search).toEqual({ q: 'saf', tags: '', view: 'map' })
   })
 
   it('follows the search on the map', async () => {
@@ -132,7 +132,7 @@ describe('the organizations’ map view', () => {
 
     await userEvent.type(screen.getByRole('searchbox'), 'saf')
 
-    await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', view: 'map' }))
+    await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', tags: '', view: 'map' }))
     await vi.waitFor(async () => expect(await theMap()).toHaveTextContent(/^Safran SA$/))
   })
 
@@ -153,7 +153,7 @@ describe('the organizations’ map view', () => {
 
     expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Carte' })).not.toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: '', view: 'list' })
+    expect(router.state.location.search).toEqual({ q: '', tags: '', view: 'list' })
   })
 
   it('opens on the table and names its views', async () => {
@@ -162,7 +162,7 @@ describe('the organizations’ map view', () => {
 
     expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
     expect(screen.getByRole('tablist', { name: 'Vue' })).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: '', view: 'list' })
+    expect(router.state.location.search).toEqual({ q: '', tags: '', view: 'list' })
   })
 
   it('opens an unknown view on the table', async () => {
@@ -170,7 +170,7 @@ describe('the organizations’ map view', () => {
     const router = await renderTheSpaAt('/organizations?view=globe')
 
     expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: '', view: 'list' })
+    expect(router.state.location.search).toEqual({ q: '', tags: '', view: 'list' })
   })
 
   it('has the search’s organizations loaded once the page opens', async () => {
@@ -187,7 +187,7 @@ describe('the organizations’ map view', () => {
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher par nom ou e-mail…' }), 'saf')
 
-    await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', view: 'map' }))
+    await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', tags: '', view: 'map' }))
     expect(router.history.length).toBe(1)
     expect(screen.getByPlaceholderText('Rechercher par nom ou e-mail…')).toHaveValue('saf')
   })

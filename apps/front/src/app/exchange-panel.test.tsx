@@ -224,7 +224,7 @@ describe('the exchange’s panel', () => {
     const panel = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
     expect(within(panel).queryByLabelText(/Ce qui s’est dit/)).not.toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: '', view: 'list', exchange: VIDEO_CALL })
+    expect(router.state.location.search).toEqual({ q: '', tags: '', view: 'list', exchange: VIDEO_CALL })
   })
 
   it('shows the contact’s last three exchanges only', async () => {
