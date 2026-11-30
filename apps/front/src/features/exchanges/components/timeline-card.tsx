@@ -140,27 +140,33 @@ function Exchanges<Item>({ label, items, keyOf, renderItem, onOpen }: ExchangesP
   )
 }
 
+/** A dialog that the page opens and closes itself, from a gesture away from it, rather than from its own button. */
+export type OpenedByThePage = { open: boolean; onClose: () => void }
+
 type ExchangeDialogProps = {
   name: string
+  openedByThePage?: OpenedByThePage
   children: (close: () => void) => ReactNode
 }
 
 type NoteDialogProps = {
   name: string
+  openedByThePage?: OpenedByThePage
   /** Its second and third arguments retitle the window once the member chooses to plan what follows or to add a to-do. */
   children: (close: () => void, planTheFollowUp: () => void, addAToDo: () => void) => ReactNode
 }
 
 /**
- * The button that opens the quick entry of an exchange with this name. The dialog closes once the exchange is logged,
- * or is retitled when the member then plans what follows or adds a to-do.
+ * The button that opens the quick entry of an exchange with this name, unless the page opens it. The dialog closes once
+ * the exchange is logged, or is retitled when the member then plans what follows or adds a to-do.
  */
-export function NoteExchangeDialog({ name, children }: NoteDialogProps) {
+export function NoteExchangeDialog({ name, openedByThePage, children }: NoteDialogProps) {
   const { t } = useTranslation()
 
   return (
     <ExchangeDialog
       icon={Plus}
+      openedByThePage={openedByThePage}
       heading={{ title: t('exchanges.note'), description: t('exchanges.noteDescription', { name }) }}
       nextSteps={{
         planning: {
@@ -197,14 +203,18 @@ export function ProposedExchangeDialog({ name, open, onClose, children }: Propos
   )
 }
 
-/** The button that opens the planning of an exchange with this name. The dialog closes once the exchange is planned. */
-export function PlanExchangeDialog({ name, children }: ExchangeDialogProps) {
+/**
+ * The button that opens the planning of an exchange with this name, unless the page opens it. The dialog closes once
+ * the exchange is planned.
+ */
+export function PlanExchangeDialog({ name, openedByThePage, children }: ExchangeDialogProps) {
   const { t } = useTranslation()
 
   return (
     <ExchangeDialog
       icon={CalendarPlus}
       variant="outline"
+      openedByThePage={openedByThePage}
       heading={{ title: t('exchanges.plan'), description: t('exchanges.planDescription', { name }) }}
     >
       {children}
@@ -222,27 +232,38 @@ type DialogProps = {
   icon: LucideIcon
   variant?: 'default' | 'outline'
   heading: Heading
+  openedByThePage?: OpenedByThePage
   /** The heading once the member goes on to plan what follows, or to add a to-do. */
   nextSteps?: Record<NextStep, Heading>
   children: (close: () => void, planTheFollowUp: () => void, addAToDo: () => void) => ReactNode
 }
 
-function ExchangeDialog({ icon: Icon, variant = 'default', heading, nextSteps, children }: DialogProps) {
-  const [open, setOpen] = useState(false)
+function ExchangeDialog({
+  icon: Icon,
+  variant = 'default',
+  heading,
+  openedByThePage,
+  nextSteps,
+  children,
+}: DialogProps) {
+  const [openedByItsButton, setOpenedByItsButton] = useState(false)
   const [step, setStep] = useState<NextStep | null>(null)
   const { title, description } = (step && nextSteps?.[step]) ?? heading
   const openOrClose = (opened: boolean) => {
-    setOpen(opened)
+    if (!opened) openedByThePage?.onClose()
+    setOpenedByItsButton(opened)
     setStep(null)
   }
 
   return (
-    <Dialog open={open} onOpenChange={openOrClose}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant={variant}>
-          <Icon aria-hidden /> {heading.title}
-        </Button>
-      </DialogTrigger>
+    <Dialog open={openedByThePage?.open ?? openedByItsButton} onOpenChange={openOrClose}>
+      {!openedByThePage && (
+        <DialogTrigger asChild>
+          <Button size="sm" variant={variant}>
+            <Icon aria-hidden /> {heading.title}
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

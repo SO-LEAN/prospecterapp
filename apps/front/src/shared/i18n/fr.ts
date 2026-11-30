@@ -36,6 +36,7 @@ export const fr = {
     nobodyHasTheNumber: 'Aucun contact ni aucune organisation n’a ce numéro.',
     unnamedContact: 'Contact sans nom',
   },
+  cardGestures: { note: 'Noter', plan: 'Planifier', toDo: 'Action' },
   shortcuts: {
     title: 'Raccourcis clavier',
     description: 'Les touches ne font rien pendant la saisie dans un champ.',

@@ -1,0 +1,136 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Account } from '@/features/account/mutations'
+import type { Organization } from '@/features/organizations/queries'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/** The gestures at the head of an organization's card, on the SPA's routes: « Noter », « Planifier » and « Action ». */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+const SAFRAN = '0190a1c0-0000-7000-8000-00000000b001'
+const link = (href: string, method = 'GET') => ({ href, method })
+
+const me: Account = {
+  name: { firstName: 'Grace', lastName: 'Hopper' },
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  _links: { self: link('/api/me') },
+}
+
+const safran: Organization = {
+  id: SAFRAN,
+  revision: 1,
+  name: 'Safran SA',
+  legalIdentity: { corporateName: 'Safran SA' },
+  contactDetails: { links: [] },
+  contactIds: [],
+  possibleDuplicates: [],
+  holdingId: null,
+  createdByAnAI: false,
+  createdAt: '2026-11-17T09:00:00+00:00',
+  modifiedAt: '2026-11-17T09:00:00+00:00',
+  _links: {
+    self: link(`/api/organizations/${SAFRAN}`),
+    exchanges: link(`/api/organizations/${SAFRAN}/exchanges`),
+    toDos: link(`/api/organizations/${SAFRAN}/to-dos`),
+  },
+}
+
+type Offered = { note?: boolean; plan?: boolean; toDo?: boolean }
+
+/** The API serves my account and Safran SA, whose timeline and to-dos offer the gestures given. */
+function theApiAnswers({ note = true, plan = true, toDo = true }: Offered = {}) {
+  theApi.mockImplementation(async (input) => {
+    const { pathname } = new URL((input as Request).url)
+    const exchanges = `/api/organizations/${SAFRAN}/exchanges`
+    const toDos = `/api/organizations/${SAFRAN}/to-dos`
+    const answers: Record<string, unknown> = {
+      '/api/me': me,
+      '/api/me/connections': { connections: [], _links: { self: link('/api/me/connections') } },
+      '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: { self: link('/api/me/reminders') } },
+      '/api/me/day': { today: [], next: [], upcoming: 0, _links: { self: link('/api/me/day') } },
+      '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      [`/api/organizations/${SAFRAN}`]: safran,
+      [exchanges]: {
+        items: [],
+        toRedact: 0,
+        _links: {
+          self: link(exchanges),
+          ...(note && { noteExchange: link(exchanges, 'POST') }),
+          ...(plan && { planExchange: link(exchanges, 'POST') }),
+        },
+      },
+      [toDos]: { toDos: [], _links: { self: link(toDos), ...(toDo && { noteToDo: link(toDos, 'POST') }) } },
+    }
+    return Response.json(answers[pathname] ?? { items: [], _links: {} })
+  })
+}
+
+/** The card's header, once the gestures its answers offer show. */
+async function theHeader() {
+  await renderTheSpaAt(`/organizations/${SAFRAN}`)
+  await screen.findByRole('region', { name: 'Fil d’activité', busy: false })
+  const heading = screen.getByRole('heading', { name: 'Safran SA', level: 1 })
+  return heading.closest('header') as HTMLElement
+}
+
+describe('the gestures at the head of an organization’s card', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('offers « Noter », « Planifier » and « Action », each with its key', async () => {
+    theApiAnswers()
+    const header = await theHeader()
+
+    for (const [name, key] of [
+      ['Noter', 'L'],
+      ['Planifier', 'P'],
+      ['Action', 'A'],
+    ]) {
+      const button = within(header).getByRole('button', { name: new RegExp(`^${name}`) })
+      expect(button).toHaveAttribute('aria-keyshortcuts', key)
+      expect(button).toHaveTextContent(`${name} ${key}`)
+    }
+  })
+
+  it('opens « Nouvelle action à faire » on A', async () => {
+    theApiAnswers()
+    await theHeader()
+
+    await userEvent.keyboard('a')
+
+    const adding = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(await within(adding).findByLabelText('Ce qu’il y a à faire')).toHaveFocus()
+  })
+
+  it.each([
+    ['Noter', { note: false }, ['Planifier', 'Action']],
+    ['Planifier', { plan: false }, ['Noter', 'Action']],
+    ['Action', { toDo: false }, ['Noter', 'Planifier']],
+  ])('leaves « %s » out when its link is not in the answer', async (_, offered, shown) => {
+    theApiAnswers(offered)
+    const header = await theHeader()
+
+    await waitFor(() =>
+      expect(
+        within(header)
+          .getAllByRole('button', { name: /^(Noter|Planifier|Action)/ })
+          .map((button) => button.textContent?.trim().split(' ')[0]),
+      ).toEqual(shown),
+    )
+  })
+})

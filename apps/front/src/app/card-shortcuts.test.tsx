@@ -166,7 +166,7 @@ describe('the shortcuts of a card', () => {
     await userEvent.keyboard(keys)
     await userEvent.keyboard('p')
 
-    expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Planifier' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
   })
 
@@ -190,7 +190,7 @@ describe('the shortcuts of a card', () => {
     await userEvent.keyboard('p')
 
     expect(field).toHaveValue('l')
-    expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Planifier' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Noter un échange' })).not.toBeInTheDocument()
   })
 
@@ -206,9 +206,13 @@ describe('the shortcuts of a card', () => {
   })
 
   it.each([
-    [`/organizations/${SAFRAN}`, 'Safran SA'],
-    [`/contacts/${ADA}`, 'Ada Lovelace'],
-  ])('lists L and P in the help of %s', async (path, name) => {
+    [
+      `/organizations/${SAFRAN}`,
+      'Safran SA',
+      ['Noter un échange L', 'Planifier un échange P', 'Noter une action à faire A'],
+    ],
+    [`/contacts/${ADA}`, 'Ada Lovelace', ['Noter un échange L', 'Planifier un échange P']],
+  ])('lists its keys in the help of %s', async (path, name, keys) => {
     theApiAnswers()
     await theCardOf(path, name)
 
@@ -220,7 +224,7 @@ describe('the shortcuts of a card', () => {
       within(ofThePage)
         .getAllByRole('listitem')
         .map((line) => line.textContent),
-    ).toEqual(['Noter un échange L', 'Planifier un échange P'])
+    ).toEqual(keys)
   })
 })
 

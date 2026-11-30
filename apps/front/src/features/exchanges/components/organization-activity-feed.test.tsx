@@ -96,7 +96,6 @@ function renderTheSection(
     <QueryClientProvider client={queryClient}>
       <OrganizationActivityFeed
         organizationId={ACME}
-        interlocutors={{ organization: 'ACME', contacts: [{ id: ROBERT, name: 'Robert Noyce' }] }}
         holidayCalendar="national"
         toDos={toDos}
         stillReading={stillReading}
@@ -278,7 +277,6 @@ describe('OrganizationActivityFeed', () => {
     expect(robert).toHaveTextContent(/Contact :\s*Robert Noyce/)
     expect(robert).toHaveTextContent('Appel, Émis')
     expect(erased).toHaveTextContent(/Contact :\s*Contact effacé/)
-    expect(screen.getByRole('button', { name: 'Noter un échange' })).toBeInTheDocument()
   })
 
   it('reads the direction of each exchange in the words of its channel', () => {
@@ -367,21 +365,22 @@ describe('OrganizationActivityFeed', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 
-  it('offers no entry when the timeline does not', () => {
+  it('offers no catch-up of Gmail when the timeline does not', () => {
     renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } })
 
     expect(screen.getByText('Aucun échange noté.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Planifier' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Rattraper Gmail' })).not.toBeInTheDocument()
   })
 
-  it('offers to plan an exchange when the timeline links it', async () => {
-    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink, planExchange: PLAN_LINK } })
+  it('leaves logging and planning an exchange to the head of the card', () => {
+    renderTheSection({
+      items: [],
+      toRedact: 0,
+      _links: { self: timelineLink, noteExchange: noteLink, planExchange: PLAN_LINK },
+    })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Planifier' }))
-
-    expect(within(screen.getByRole('dialog', { name: 'Planifier' })).getByText('Canal')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Planifier' })).not.toBeInTheDocument()
   })
 
   it('counts no exchange to redact while none is', () => {
@@ -421,11 +420,7 @@ describe('OrganizationActivityFeed', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <OrganizationActivityFeed
-          organizationId={ACME}
-          interlocutors={{ organization: 'ACME', contacts: [] }}
-          holidayCalendar="national"
-        />
+        <OrganizationActivityFeed organizationId={ACME} holidayCalendar="national" />
       </QueryClientProvider>,
     )
 
@@ -452,11 +447,7 @@ describe('OrganizationActivityFeed', () => {
     })
     render(
       <QueryClientProvider client={queryClient}>
-        <OrganizationActivityFeed
-          organizationId={ACME}
-          interlocutors={{ organization: 'ACME', contacts: [] }}
-          holidayCalendar="national"
-        />
+        <OrganizationActivityFeed organizationId={ACME} holidayCalendar="national" />
       </QueryClientProvider>,
     )
 

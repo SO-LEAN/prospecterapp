@@ -1,14 +1,18 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
-import { CardShortcuts } from '@/app/gestures/card-shortcuts'
+import { type ReactNode, useState } from 'react'
+import { CardGestures } from '@/app/gestures/card-gestures'
+import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
 import { accountQuery } from '@/features/account/queries'
 import {
+  NoteAnExchangeWithTheOrganization,
   NoteTheExchangeWithTheOrganization,
   OrganizationActivityFeed,
+  PlanAnExchangeWithTheOrganization,
   useMayNoteWithTheOrganization,
   useOrganizationFeedStillReading,
 } from '@/features/exchanges/components/organization-activity-feed'
+import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { organizationTimelineQuery } from '@/features/exchanges/queries'
 import { AddressSection } from '@/features/organizations/components/address-section'
 import { ContactDetailsSection } from '@/features/organizations/components/contact-details-section'
@@ -29,6 +33,7 @@ import {
 } from '@/features/organizations/queries'
 import { OrganizationTags } from '@/features/tags/components/holder-tags'
 import { useToDoAfterAnExchangeWithTheOrganization } from '@/features/to-dos/components/to-do-after-an-exchange'
+import { ToDoForTheOrganization } from '@/features/to-dos/components/to-do-for-the-organization'
 import { OrganizationToDosSection } from '@/features/to-dos/components/to-dos-section'
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { organizationToDosQuery } from '@/features/to-dos/queries'
@@ -81,20 +86,22 @@ function OrganizationPage() {
   return (
     <div className="space-y-8">
       <BackButton fallback="/organizations" />
-      {organization._links.exchanges && (
-        <CardShortcuts chosen={{ kind: 'organization', id: organization.id, name }} />
-      )}
 
       <PageHeader
         title={name}
         description={<OrganizationBadges organization={organization} />}
         actions={
-          organization._links.stopProspecting && (
-            <StopProspecting
-              organization={organization}
-              onStopped={() => void navigate({ to: '/organizations', replace: true })}
-            />
-          )
+          <>
+            {organization._links.exchanges && (
+              <OrganizationGestures organization={organization} name={name} />
+            )}
+            {organization._links.stopProspecting && (
+              <StopProspecting
+                organization={organization}
+                onStopped={() => void navigate({ to: '/organizations', replace: true })}
+              />
+            )}
+          </>
         }
       />
       <PossibleDuplicates organization={organization} />
@@ -126,6 +133,63 @@ function OrganizationPage() {
   )
 }
 
+type OfTheOrganization = { organization: Organization; name: string }
+
+/**
+ * The gestures at the head of the card, those its timeline and its to-dos offer: logging an exchange, then what follows,
+ * planning one, or noting a to-do, each with the organization or one of its contacts.
+ */
+function OrganizationGestures({ organization, name }: OfTheOrganization) {
+  const chosen: Chosen = { kind: 'organization', id: organization.id, name }
+  const offered = useGesturesOffered(chosen)
+  const [started, setStarted] = useState<ResultGesture | null>(null)
+  const { interlocutors, recipients, toDoFor } = useInterlocutorsOf({ organization, name })
+  const openedBy = (gesture: ResultGesture) => ({
+    open: started === gesture,
+    onClose: () => setStarted(null),
+  })
+
+  return (
+    <>
+      <CardGestures offered={offered} onStart={setStarted} />
+      <NoteAnExchangeWithTheOrganization
+        organizationId={organization.id}
+        interlocutors={interlocutors}
+        mayPlan={offered.plan}
+        toDoFor={organization._links.toDos && toDoFor}
+        openedByThePage={openedBy('note')}
+      />
+      <PlanAnExchangeWithTheOrganization
+        organizationId={organization.id}
+        interlocutors={interlocutors}
+        meetingPlace={placeOf(organization.address)}
+        openedByThePage={openedBy('plan')}
+      />
+      <ToDoForTheOrganization
+        organization={started === 'toDo' ? chosen : null}
+        recipients={recipients}
+        onClose={() => setStarted(null)}
+      />
+    </>
+  )
+}
+
+/**
+ * Who an exchange or a to-do may be with: the organization or one of its contacts, those who may get a to-do, and the
+ * to-do that « Et ensuite ? » offers once an exchange is logged.
+ */
+function useInterlocutorsOf({ organization, name }: OfTheOrganization) {
+  const contacts = useQuery(organizationContactsQuery(organization.id)).data?.items ?? []
+  const interlocutors = {
+    organization: name,
+    contacts: contacts.map((contact) => ({ id: contact.id, name: fullNameOf(contact) })),
+  }
+  const recipients = { organization: name, contacts: contactsToNoteAToDoFor(contacts) }
+  const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
+
+  return { interlocutors, recipients, toDoFor }
+}
+
 const nameOf = (organization: Organization) => organization.name || organization.contactDetails.email || ''
 
 type FeedProps = {
@@ -143,18 +207,9 @@ type FeedProps = {
  * The cards under it wait for it: a skeleton cannot know the feed's height, so they would move when it arrives.
  */
 function ActivityFeed({ organization, name, holidayCalendar, children }: FeedProps) {
-  const contacts = useQuery(organizationContactsQuery(organization.id))
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheOrganization(organization.id)
-  const interlocutors = {
-    organization: name,
-    contacts: (contacts.data?.items ?? []).map((contact) => ({
-      id: contact.id,
-      name: fullNameOf(contact),
-    })),
-  }
-  const recipients = { organization: name, contacts: contactsToNoteAToDoFor(contacts.data?.items ?? []) }
-  const toDoFor = useToDoAfterAnExchangeWithTheOrganization(organization.id, recipients)
+  const { interlocutors, recipients } = useInterlocutorsOf({ organization, name })
   const toDos = useQuery(organizationToDosQuery(organization.id))
   const toDosStillReading = Boolean(organization._links.toDos) && toDos.isPending
   const stillReading = useOrganizationFeedStillReading(organization.id) || toDosStillReading
@@ -163,10 +218,7 @@ function ActivityFeed({ organization, name, holidayCalendar, children }: FeedPro
     <>
       <OrganizationActivityFeed
         organizationId={organization.id}
-        meetingPlace={placeOf(organization.address)}
-        interlocutors={interlocutors}
         holidayCalendar={holidayCalendar}
-        toDoFor={organization._links.toDos && toDoFor}
         stillReading={toDosStillReading}
         toDos={
           organization._links.toDos && (
