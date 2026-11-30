@@ -50,13 +50,24 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     public function present(FoundOrganizationPage $page): void
     {
         $this->resource = new OrganizationPageResource(
-            items: array_map($this->summarize(...), $page->organizations),
+            items: $this->summarized($page->organizations),
             links: new OrganizationPageLinksResource(
                 $this->links->to('api_organizations_search', array_filter(['q' => $this->query])),
                 $this->links->to('api_organizations_start_prospecting'),
                 null === $page->next ? null : $this->links->to('api_organizations_search', array_filter(['q' => $this->query, 'after' => $page->next])),
             ),
         );
+    }
+
+    /**
+     * @param list<FoundOrganization> $organizations
+     *
+     * @return list<OrganizationSummaryResource>
+     */
+    #[\NoDiscard]
+    public function summarized(array $organizations): array
+    {
+        return array_map($this->summarize(...), $organizations);
     }
 
     private function summarize(FoundOrganization $organization): OrganizationSummaryResource

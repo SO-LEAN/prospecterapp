@@ -17,6 +17,7 @@ final readonly class SuggestedTagsResource
      * @param list<TagFamilyResource> $families
      * @param list<string>            $own
      * @param list<string>            $automatic
+     * @param list<string>            $geographic
      */
     public function __construct(
         public array $families,
@@ -24,6 +25,8 @@ final readonly class SuggestedTagsResource
         public array $own,
         #[OA\Property(description: 'The tags that Prospecter sets, to search the contacts by and never put by hand: the tags for how a contact is reached, then the geographic tags its organizations carry, sorted by name', example: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#67', '#GRAND_EST', '#STRASBOURG'])]
         public array $automatic,
+        #[OA\Property(description: 'The geographic tags its organizations carry, sorted by name, to search the organizations by', example: ['#67', '#GRAND_EST', '#STRASBOURG'])]
+        public array $geographic,
     ) {
     }
 }

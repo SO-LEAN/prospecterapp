@@ -1957,6 +1957,77 @@
                 }
             }
         },
+        "/api/tagged-organizations": {
+            "get": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Search the organizations that my account prospects and that carry every chosen tag, and count them. A tag may be put by hand or set by where they are",
+                "operationId": "get_api_organizations_search_by_tags",
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "in": "query",
+                        "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
+                        "required": false,
+                        "schema": {
+                            "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
+                            "type": "string",
+                            "example": "ESN,EMAIL",
+                            "default": "",
+                            "maxLength": 200
+                        },
+                        "example": "ESN,EMAIL"
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null,
+                            "maxLength": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A slice of organizations, most recent first, the next one at the link next",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TaggedOrganizationListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No tag, more than five, or one that makes no tag",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/organizations": {
             "get": {
                 "tags": [
@@ -8798,6 +8869,24 @@
                 },
                 "type": "object"
             },
+            "ChosenTagsQuery": {
+                "properties": {
+                    "tags": {
+                        "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
+                        "type": "string",
+                        "example": "ESN,EMAIL",
+                        "default": "",
+                        "maxLength": 200
+                    },
+                    "after": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 200
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationListQuery": {
                 "properties": {
                     "q": {
@@ -8951,24 +9040,6 @@
                         "type": "string",
                         "nullable": true,
                         "default": null
-                    }
-                },
-                "type": "object"
-            },
-            "TaggedContactsQuery": {
-                "properties": {
-                    "tags": {
-                        "description": "The chosen tags, 1 to 5. Give their names without their mark, separated by commas",
-                        "type": "string",
-                        "example": "ESN,EMAIL",
-                        "default": "",
-                        "maxLength": 200
-                    },
-                    "after": {
-                        "type": "string",
-                        "nullable": true,
-                        "default": null,
-                        "maxLength": 200
                     }
                 },
                 "type": "object"
@@ -10873,6 +10944,44 @@
                 },
                 "type": "object"
             },
+            "TaggedOrganizationListLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "next": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TaggedOrganizationListResource": {
+                "required": [
+                    "items",
+                    "found",
+                    "_links"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrganizationInListResource"
+                        }
+                    },
+                    "found": {
+                        "description": "How many organizations carry every chosen tag, across all the slices",
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/TaggedOrganizationListLinksResource"
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationPageLinksResource": {
                 "required": [
                     "self",
@@ -12726,7 +12835,8 @@
                 "required": [
                     "families",
                     "own",
-                    "automatic"
+                    "automatic",
+                    "geographic"
                 ],
                 "properties": {
                     "families": {
@@ -12756,6 +12866,18 @@
                             "#PHONE",
                             "#SMS",
                             "#LINKEDIN",
+                            "#67",
+                            "#GRAND_EST",
+                            "#STRASBOURG"
+                        ]
+                    },
+                    "geographic": {
+                        "description": "The geographic tags its organizations carry, sorted by name, to search the organizations by",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
                             "#67",
                             "#GRAND_EST",
                             "#STRASBOURG"

@@ -8,6 +8,7 @@ use App\Prospecting\Persistence\DynamoOrganizationRepository;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -111,6 +112,21 @@ class DynamoFoundOrganizationRetrieverTest extends ApiTestCase
         self::service(DynamoOrganizationRepository::class)->writeTheKeysAgain();
 
         $this->assertSame([$acme->id()->value], array_column(self::service(OrganizationsToLocateRetriever::class)->sliceOf($prospector->accountId, null, 10)->organizations, 'id'));
+    }
+
+    public function testTheSummariesAskedForComeInTheirOrderWithoutThoseOfAnotherAccountOrNoLongerProspected(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $globex = $this->prospect($prospector, 'Globex');
+        $this->locate($globex, $prospector);
+        $initech = $this->prospect($prospector, 'Initech');
+        self::service(OrganizationRepository::class)->remove($initech);
+        $umbrella = $this->prospect($this->aProspector(), 'Umbrella');
+
+        $summaries = self::service(OrganizationSummaryRetriever::class)->summariesOf($prospector->accountId, [$globex->id(), $umbrella->id(), $initech->id(), $acme->id()]);
+
+        $this->assertSame([[$globex->id()->value, 'Globex', 'Strasbourg', 48.58], [$acme->id()->value, 'Acme SAS', null, null]], array_map(static fn (FoundOrganization $organization): array => [$organization->id, $organization->fullName, $organization->city, $organization->latitude], $summaries));
     }
 
     private function aProspector(): Prospector

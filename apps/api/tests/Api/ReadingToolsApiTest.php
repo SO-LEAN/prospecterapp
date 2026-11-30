@@ -135,6 +135,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-contacts-by-tags', ['tags' => 'CLIENT'], '/api/tagged-contacts?tags=CLIENT');
     }
 
+    public function testTheAiSearchesTheOrganizationsByTheirTags(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('search-organizations-by-tags', ['tags' => '68'], '/api/tagged-organizations?tags=68');
+    }
+
     public function testTheAiReadsTheOrganizationsOfAContact(): void
     {
         $ada = $this->ada();
