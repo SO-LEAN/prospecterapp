@@ -183,7 +183,7 @@ describe('StartProspectingForm', () => {
     expect(asked()).toEqual(['/api/establishments?name=Safran'])
   })
 
-  it('searches the directory for no name made of spaces only', async () => {
+  it('does not search the directory for a name made of spaces only', async () => {
     const { user } = renderForm()
 
     await user.type(screen.getByLabelText('Raison sociale'), '   ')
