@@ -2,8 +2,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import type { BookingPage } from '@/features/booking/mutations'
+import { myBookingPageQuery } from '@/features/booking/queries'
 import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
 import { type OrganizationInList, organizationSlicesQuery } from '@/features/organizations/queries'
+import { remindersQuery } from '@/features/settings/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
@@ -103,7 +106,7 @@ const queryClientOf = (router: Awaited<ReturnType<typeof renderTheSpaAt>>) =>
 
 afterEach(() => theApi.mockReset())
 
-describe('a request the SPA cancels while a list loads', () => {
+describe('a request the SPA cancels while a page loads', () => {
   it('lets the organizations’ list load, with no network failure', async () => {
     const theApiFor = theApiHoldsTheReadsOf('/api/organizations', {
       items: [safran],
@@ -133,6 +136,60 @@ describe('a request the SPA cancels while a list loads', () => {
     theApiFor.answers()
 
     expect(await screen.findByRole('link', { name: 'Ada Lovelace' })).toBeInTheDocument()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+
+  it('lets my reminders’ settings load, with no network failure', async () => {
+    const theApiFor = theApiHoldsTheReadsOf('/api/me/reminders', {
+      enabled: false,
+      minutesBefore: 10,
+      _links: {
+        self: { href: '/api/me/reminders', method: 'GET' },
+        changeMyReminders: { href: '/api/me/reminders', method: 'PATCH' },
+      },
+    })
+    const router = await renderTheSpaAt('/contacts')
+
+    void router.navigate({ to: '/settings/reminders' })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: remindersQuery().queryKey })
+    theApiFor.answers()
+
+    expect(
+      await screen.findByRole('switch', { name: 'Me rappeler mes échanges planifiés' }),
+    ).not.toBeChecked()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+
+  it('lets my booking page’s settings load, with no network failure', async () => {
+    const neverOpened: BookingPage = {
+      open: false,
+      windows: [],
+      timeZone: null,
+      inactivePeriods: [],
+      channels: [],
+      code: null,
+      calendarConnected: true,
+      suspended: false,
+      _links: {
+        self: { href: '/api/me/booking-page', method: 'GET' },
+        setWindows: { href: '/api/me/booking-page/windows', method: 'PATCH' },
+        addInactivePeriod: { href: '/api/me/booking-page/inactive-periods', method: 'POST' },
+        offerChannels: { href: '/api/me/booking-page/channels', method: 'PATCH' },
+        open: { href: '/api/me/booking-page/opening', method: 'POST' },
+      },
+    }
+    const theApiFor = theApiHoldsTheReadsOf('/api/me/booking-page', neverOpened)
+    const router = await renderTheSpaAt('/contacts')
+
+    void router.navigate({ to: '/settings/booking' })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: myBookingPageQuery().queryKey })
+    theApiFor.answers()
+
+    expect(
+      await screen.findByRole('switch', { name: 'Lien de prise de rendez-vous coupé' }),
+    ).not.toBeChecked()
     expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
   })
 })
