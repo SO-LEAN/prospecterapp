@@ -66,11 +66,21 @@ final readonly class TaggableHolders
     /**
      * @param list<ContactId> $persons
      *
+     * @return list<ContactId> those who are contacts of the account, in the given order
+     */
+    public function contactsAmong(AccountId $accountId, array $persons): array
+    {
+        return $this->contacts->contactsAmong($persons, $accountId);
+    }
+
+    /**
+     * @param list<ContactId> $persons
+     *
      * @throws UnknownContact for the first person who is not a contact of the account
      */
     public function ensureContactsOf(AccountId $accountId, array $persons): void
     {
-        $contacts = $this->contacts->contactsAmong($persons, $accountId);
+        $contacts = $this->contactsAmong($accountId, $persons);
         $unknown = array_find($persons, static fn (ContactId $person): bool => !array_any($contacts, $person->equals(...)));
 
         if (null !== $unknown) {

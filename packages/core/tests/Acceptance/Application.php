@@ -101,6 +101,7 @@ use Prospecter\Core\Campaigns\Application\Recipient\ReopenRecipientOfErasedExcha
 use Prospecter\Core\Campaigns\Application\Recipient\WhichRecipientsArePending\WhichRecipientsArePendingHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTagsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\KeptContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\ConsultOrganizationTagsHandler;
@@ -108,6 +109,9 @@ use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\KeptOr
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTagsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\KeptSuggestedTags;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContactsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\KeptTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\FactRecorder as CampaignsFactRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContactHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfUnprospectedOrganization\ForgetTagsOfUnprospectedOrganizationHandler;
@@ -1120,6 +1124,16 @@ final class Application
         $kept = new KeptContactTags();
 
         return $this->ask(new ConsultContactTagsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept : null;
+    }
+
+    /**
+     * @return ?list<ContactTagsResponse>
+     */
+    public function consultTagsOfContacts(ConsultTagsOfContacts $query): ?array
+    {
+        $kept = new KeptTagsOfContacts();
+
+        return $this->ask(new ConsultTagsOfContactsHandler($this->contactTagsRetriever, $this->taggers, $this->taggableHolders), $query, $kept) ? $kept->contacts : null;
     }
 
     public function listCampaigns(ListCampaigns $query): ?KeptCampaigns

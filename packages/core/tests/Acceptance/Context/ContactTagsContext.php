@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\InheritedTagResponse;
+use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\ConsultTagsOfContacts;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
+use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Tests\Core\Acceptance\Expect;
 
 final class ContactTagsContext implements Context
 {
     use SharesTheScenario;
+
+    /** @var list<ContactTagsResponse> the tags of a page of contacts */
+    private array $page = [];
 
     #[Given('les tags calculés ont été reconstruits')]
     #[When('les tags calculés sont reconstruits')]
@@ -36,6 +42,31 @@ final class ContactTagsContext implements Context
     public function iConsultTheTagsOf(string $name): void
     {
         $this->consult($name);
+    }
+
+    #[When('je consulte les tags de mes contacts :')]
+    public function iConsultTheTagsOfMyContacts(TableNode $contacts): void
+    {
+        $this->page = $this->application->consultTagsOfContacts(new ConsultTagsOfContacts($this->application->signedIn(), array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)))) ?? [];
+    }
+
+    #[Then('je vois les tags de mes contacts :')]
+    public function iSeeTheTagsOfMyContacts(TableNode $expected): void
+    {
+        Expect::same(null, $this->application->refusal()?->getMessage());
+        Expect::same($expected->getColumnsHash(), array_map(fn (ContactTagsResponse $contact): array => [
+            'contact' => $this->scenario->nameOfPerson(new ContactId($contact->contactId)),
+            'siens' => implode(' ', $contact->own),
+            'hérités' => implode(' ', self::namesOf($contact->inherited)),
+            'automatiques' => implode(' ', $contact->automatic),
+        ], $this->page));
+    }
+
+    #[Then('je ne vois les tags d\'aucun contact')]
+    public function iSeeTheTagsOfNoContact(): void
+    {
+        Expect::same(null, $this->application->refusal()?->getMessage());
+        Expect::same([], $this->page);
     }
 
     #[Then('/^"(?<contact>[^"]+)" porte "(?<tag>[^"]+)", hérité de (?<organizations>"[^"]+"(?: et "[^"]+")*)$/')]

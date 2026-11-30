@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags;
 
+use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
+use Prospecter\Core\Campaigns\Domain\Model\InheritedTag;
+use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
+use Prospecter\Core\Campaigns\Domain\Model\Tag;
+
 /** The tags a contact carries, written with their `#` (ADR 0141). Each list is sorted by name. */
 final readonly class ContactTagsResponse
 {
@@ -19,5 +24,27 @@ final readonly class ContactTagsResponse
         public array $inherited,
         public array $automatic,
     ) {
+    }
+
+    public static function of(ContactTagSources $sources): self
+    {
+        $tags = $sources->tags();
+
+        return new self(
+            $sources->contactId,
+            self::written($tags->own),
+            array_map(static fn (InheritedTag $inherited): InheritedTagResponse => new InheritedTagResponse((string) $inherited->tag, array_map(static fn (OrganizationId $organization): string => $organization->value, $inherited->from), $inherited->geographic), $tags->inherited),
+            self::written($tags->automatic),
+        );
+    }
+
+    /**
+     * @param list<Tag> $tags
+     *
+     * @return list<string>
+     */
+    private static function written(array $tags): array
+    {
+        return array_map(static fn (Tag $tag): string => (string) $tag, $tags);
     }
 }
