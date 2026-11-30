@@ -5,8 +5,8 @@ import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AFTER_THE_REACTIONS_MS } from '@/shared/api/reactions'
 import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
-import { useRelocate, useReviseLegalIdentity, useStartProspecting } from './mutations'
-import type { Organization } from './queries'
+import { useRelocate, useReviseLegalIdentity, useStartProspecting, useStopProspecting } from './mutations'
+import { type Organization, organizationsToLocateSlicesQuery } from './queries'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -103,6 +103,39 @@ describe('the intentions on an organization', () => {
     )
 
     expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
+  })
+
+  it('have the organizations to locate read again once the reactions counted where the organization moved', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheApiAnswers(acme)
+    const queryClient = new QueryClient()
+    const toLocate = organizationsToLocateSlicesQuery().queryKey
+    const { result } = renderHook(useRelocate, { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({
+        params: { path: { id: ACME } },
+        body: { street: null, postalCode: null, city: 'Strasbourg', country: null },
+      }),
+    )
+    queryClient.setQueryData(toLocate, { pages: [], pageParams: [] })
+    await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
+
+    expect(queryClient.getQueryState(toLocate)?.isInvalidated).toBe(true)
+  })
+
+  it('have the organizations to locate read again once the reactions erased the organization no longer prospected', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockResolvedValue(new Response(null, { status: 204 }))
+    const queryClient = new QueryClient()
+    const toLocate = organizationsToLocateSlicesQuery().queryKey
+    const { result } = renderHook(useStopProspecting, { wrapper: withTheCache(queryClient) })
+
+    await act(() => result.current.mutateAsync({ params: { path: { id: ACME } } }))
+    queryClient.setQueryData(toLocate, { pages: [], pageParams: [] })
+    await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
+
+    expect(queryClient.getQueryState(toLocate)?.isInvalidated).toBe(true)
   })
 
   it('have the tags of a new organization read again once the reactions recorded where it is', async () => {

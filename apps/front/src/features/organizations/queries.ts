@@ -28,6 +28,24 @@ export const organizationSlicesQuery = (q: string) =>
     getNextPageParam: (slice) => nextSliceOf(slice._links),
   })
 
+/** A slice of the organizations the map cannot place, with how many there are, as Reporting counts them. */
+export type OrganizationsToLocate = components['schemas']['OrganizationsToLocateResource']
+
+/** The organizations the map cannot place, one slice at a time. "Load more" asks for the next slice. */
+export const organizationsToLocateSlicesQuery = () =>
+  infiniteQueryOptions({
+    queryKey: ['get', '/api/organizations-to-locate', 'slices'],
+    queryFn: async ({ pageParam, signal }) =>
+      dataOf(
+        await fetchClient.GET('/api/organizations-to-locate', {
+          params: { query: { after: pageParam } },
+          signal,
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (slice) => nextSliceOf(slice._links),
+  })
+
 export type OrganizationContact = components['schemas']['OrganizationContactResource']
 export type OrganizationContacts = components['schemas']['OrganizationContactsResource']
 

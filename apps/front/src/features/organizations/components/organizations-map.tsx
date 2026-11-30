@@ -1,9 +1,11 @@
+import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/shared/ui/button'
 import { GeoMap, type MapMarker } from '@/shared/ui/map/geo-map'
 import { localityOf } from '../locality'
-import type { OrganizationSummary } from '../queries'
+import { type OrganizationSummary, organizationsToLocateSlicesQuery } from '../queries'
 import { ADDRESS_SECTION } from '../sections'
 import { OrganizationAvatar } from './organization-avatar'
 import { OrganizationPreview } from './organization-preview'
@@ -16,13 +18,19 @@ type Props = {
 
 /**
  * The organizations the search found: the located ones on the map, the others beside it. Without a search, the map
- * places none and invites the member to search. A marker opens the organization's quick look. An unlocated
- * organization leads to its address section, to complete its address.
+ * places none and invites the member to search, and the panel beside it lists every organization to locate, as many
+ * as Reporting counts. A marker opens the organization's quick look. An unlocated organization leads to its address
+ * section, to complete its address.
  */
 export function OrganizationsMap({ organizations, searched }: Props) {
   const { t } = useTranslation()
   const unlocated = organizations.filter((organization) => !organization.location)
   const markers = searched ? organizations.flatMap(markerOf) : []
+  const panel = searched ? (
+    unlocated.length > 0 && <UnlocatedOrganizations organizations={unlocated} count={unlocated.length} />
+  ) : (
+    <OrganizationsToLocate />
+  )
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
@@ -37,8 +45,33 @@ export function OrganizationsMap({ organizations, searched }: Props) {
         {!searched && <MapNotice>{t('organizations.map.searchToPlace')}</MapNotice>}
         {searched && markers.length === 0 && <MapNotice>{t('organizations.map.noneLocated')}</MapNotice>}
       </div>
-      {unlocated.length > 0 && <UnlocatedOrganizations organizations={unlocated} />}
+      {panel}
     </div>
+  )
+}
+
+/** Every organization to locate, one slice after another, announced with Reporting's count. */
+function OrganizationsToLocate() {
+  const { t } = useTranslation()
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
+    organizationsToLocateSlicesQuery(),
+  )
+  const count = data?.pages[0]?.count ?? 0
+  if (count === 0) return null
+
+  return (
+    <UnlocatedOrganizations organizations={data?.pages.flatMap((slice) => slice.items) ?? []} count={count}>
+      {hasNextPage && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void fetchNextPage()}
+          disabled={isFetchingNextPage}
+        >
+          {t('common.loadMore')}
+        </Button>
+      )}
+    </UnlocatedOrganizations>
   )
 }
 
@@ -55,7 +88,15 @@ function markerOf({ id, name, logo, location }: OrganizationSummary): MapMarker[
   return location ? [{ id, label: name, imageUrl: logo?.smallUrl, ...location }] : []
 }
 
-function UnlocatedOrganizations({ organizations }: { organizations: OrganizationSummary[] }) {
+function UnlocatedOrganizations({
+  organizations,
+  count,
+  children,
+}: {
+  organizations: OrganizationSummary[]
+  count: number
+  children?: ReactNode
+}) {
   const { t } = useTranslation()
   const title = useId()
 
@@ -65,7 +106,7 @@ function UnlocatedOrganizations({ organizations }: { organizations: Organization
       className="space-y-3 rounded-card border bg-card p-4 shadow-card lg:max-h-[60vh] lg:w-72 lg:shrink-0 lg:overflow-y-auto"
     >
       <h2 id={title} className="font-semibold text-sm">
-        {t('organizations.map.unlocated', { count: organizations.length })}
+        {t('organizations.map.unlocated', { count })}
       </h2>
       <ul className="space-y-1">
         {organizations.map((organization) => (
@@ -93,6 +134,7 @@ function UnlocatedOrganizations({ organizations }: { organizations: Organization
           </li>
         ))}
       </ul>
+      {children}
     </section>
   )
 }

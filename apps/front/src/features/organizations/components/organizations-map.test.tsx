@@ -1,15 +1,30 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MapMarker } from '@/shared/ui/map/geo-map'
 import { renderInARouter } from '@/test/render-in-a-router'
-import type { OrganizationSummary } from '../queries'
+import type { OrganizationSummary, OrganizationsToLocate } from '../queries'
 import { OrganizationsMap } from './organizations-map'
 
-vi.hoisted(() => {
-  globalThis.fetch = vi.fn<typeof globalThis.fetch>(() => new Promise(() => {}))
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
 })
+
+/** The organizations to locate that the API answers, each slice by the cursor it follows. Anything else never answers. */
+function theApiListsToLocate(slices: Record<string, OrganizationsToLocate>) {
+  theApi.mockImplementation(async (input) => {
+    const url = new URL(input instanceof Request ? input.url : String(input), window.location.origin)
+    const slice =
+      url.pathname === '/api/organizations-to-locate' && slices[url.searchParams.get('after') ?? '']
+    return slice ? Response.json(slice) : new Promise(() => {})
+  })
+}
+
+beforeEach(() => theApiListsToLocate({}))
 
 vi.mock('@/shared/auth/session', () => ({
   session: { accessToken: async () => 'an access token', renewedAccessToken: async () => null },
@@ -47,7 +62,23 @@ const safran: OrganizationSummary = {
   logo: { url: '/safran.png', smallUrl: '/safran-small.png', mediumUrl: '/safran-medium.png' },
   possibleDuplicates: [],
 }
+const SNCF = '0190a1c0-0000-7000-8000-00000000a003'
+
 const acme: OrganizationSummary = { id: ACME, name: 'ACME', city: 'Lyon', possibleDuplicates: [] }
+
+/** A slice of the organizations to locate, with Reporting's count, and its next slice's cursor when there is one. */
+const aSliceToLocate = (
+  count: number,
+  items: OrganizationSummary[],
+  next?: string,
+): OrganizationsToLocate => ({
+  count,
+  items,
+  _links: {
+    self: { href: '/api/organizations-to-locate', method: 'GET' },
+    ...(next && { next: { href: `/api/organizations-to-locate?after=${next}`, method: 'GET' } }),
+  },
+})
 
 const renderTheMapOf = (organizations: OrganizationSummary[], { searched = true } = {}) =>
   renderInARouter(
@@ -108,14 +139,49 @@ describe('the organizations’ map', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('keeps the unlocated organizations beside the map without a search', async () => {
-    await renderTheMapOf([safran, acme], { searched: false })
+  it('announces, without a search, every organization to locate as Reporting counts them, not the loaded ones', async () => {
+    const nowhere: OrganizationSummary = { id: NOWHERE, name: 'Nowhere', possibleDuplicates: [] }
+    theApiListsToLocate({ '': aSliceToLocate(17, [acme]) })
+    await renderTheMapOf([safran, nowhere], { searched: false })
 
-    const unlocated = screen.getByRole('region', { name: '1 organisation non géolocalisée' })
+    const unlocated = await screen.findByRole('region', { name: '17 organisations non géolocalisées' })
     expect(within(unlocated).getByRole('link', { name: 'ACME Lyon' })).toHaveAttribute(
       'href',
       `/organizations/${ACME}#address`,
     )
+    expect(within(unlocated).queryByRole('link', { name: /Nowhere/ })).not.toBeInTheDocument()
+  })
+
+  it('shows no panel without a search when Reporting counts no organization to locate', async () => {
+    theApiListsToLocate({ '': aSliceToLocate(0, []) })
+    await renderTheMapOf([safran], { searched: false })
+
+    await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  })
+
+  it('reaches, without a search, the organizations to locate beyond the first slice', async () => {
+    const sncf: OrganizationSummary = {
+      id: SNCF,
+      name: 'SNCF SA',
+      city: 'Saint-Denis',
+      possibleDuplicates: [],
+    }
+    theApiListsToLocate({
+      '': aSliceToLocate(2, [acme], ACME),
+      [ACME]: aSliceToLocate(2, [sncf]),
+    })
+    await renderTheMapOf([safran], { searched: false })
+    const unlocated = await screen.findByRole('region', { name: '2 organisations non géolocalisées' })
+
+    await userEvent.click(within(unlocated).getByRole('button', { name: 'Charger plus' }))
+
+    expect(await within(unlocated).findByRole('link', { name: 'SNCF SA Saint-Denis' })).toHaveAttribute(
+      'href',
+      `/organizations/${SNCF}#address`,
+    )
+    expect(within(unlocated).getByRole('link', { name: 'ACME Lyon' })).toBeInTheDocument()
+    expect(within(unlocated).queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
   })
 
   it('says so when the search found no located organization', async () => {
