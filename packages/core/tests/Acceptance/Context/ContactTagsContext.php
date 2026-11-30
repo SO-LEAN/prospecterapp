@@ -125,9 +125,9 @@ final class ContactTagsContext implements Context
 
     private function consult(string $contact): ?ContactTagsResponse
     {
-        $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), [$this->scenario->personIdOf($contact)]));
+        $kept = $this->application->consultContactTags(new ConsultContactTags($this->application->signedIn(), $this->scenario->personIdOf($contact)));
 
-        return $kept?->contacts[0] ?? null;
+        return $kept?->contact;
     }
 
     /**

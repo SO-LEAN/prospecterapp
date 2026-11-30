@@ -12,8 +12,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Every tag that contacts of the member's account carry: their own, inherited and automatic tags (ADR 0141). A person
- * who is not a contact of the account is unknown.
+ * Every tag that a contact of the member's account carries: their own, inherited and automatic tags (ADR 0141). A
+ * person who is not a contact of the account is unknown. `ConsultTagsOfContacts` gives a page of contacts' tags.
  */
 final readonly class ConsultContactTagsHandler implements QueryHandler
 {
@@ -27,8 +27,8 @@ final readonly class ConsultContactTagsHandler implements QueryHandler
     public function __invoke(ConsultContactTags $query, ConsultContactTagsOutput $output): void
     {
         $accountId = $this->taggers->accountOf(new MemberId($query->memberId));
-        $contacts = array_map(static fn (string $contact): ContactId => new ContactId($contact), $query->contactIds);
-        $this->holders->ensureContactsOf($accountId, $contacts);
-        $output->present(array_map(ContactTagsResponse::of(...), $this->contactTagsRetriever->sourcesOf($accountId, $contacts)));
+        $contact = [new ContactId($query->contactId)];
+        $this->holders->ensureContactsOf($accountId, $contact);
+        $output->present(ContactTagsResponse::of($this->contactTagsRetriever->sourcesOf($accountId, $contact)[0]));
     }
 }

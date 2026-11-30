@@ -28,12 +28,8 @@ final class ContactTagsResourcePresenter implements ConsultContactTagsOutput
     {
     }
 
-    /**
-     * @param list<ContactTagsResponse> $contacts the requested contact
-     */
-    public function present(array $contacts): void
+    public function present(ContactTagsResponse $contact): void
     {
-        $contact = $contacts[0];
         $id = ['id' => $this->contactId];
 
         $this->resource = new ContactTagsResource(
