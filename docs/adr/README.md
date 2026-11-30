@@ -245,5 +245,5 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0240](0240-a-link-whose-path-the-client-fills-is-a-hal-templated-link.md) | A link whose path the client fills is a HAL templated link | architecture | Accepted | 2026-11-30 |
 | [0241](0241-the-organizations-to-locate-are-listed-by-their-own-links.md) | The organizations to locate are listed by their own links | architecture | Accepted | 2026-11-30 |
 | [0242](0242-a-calendar-entry-records-each-step-of-its-push-and-a-refusal-carries-its-reason.md) | A calendar entry records each step of its push, and a refusal carries its reason | architecture | Accepted | 2026-11-30 |
-| [0244](0244-reporting-derives-an-organizations-region-from-the-insee-tables-in-the-shared-kernel.md) | Reporting derives an organization's region from the INSEE tables in the shared kernel | architecture | Accepted | 2026-11-30 |
 | [0243](0243-a-reaction-that-changes-several-aggregates-sends-one-command-per-aggregate.md) | A reaction that changes several aggregates sends one command per aggregate | architecture | Accepted | 2026-11-30 |
+| [0244](0244-reporting-derives-an-organizations-region-from-the-insee-tables-in-the-shared-kernel.md) | Reporting derives an organization's region from the INSEE tables in the shared kernel | architecture | Accepted | 2026-11-30 |
