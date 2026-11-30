@@ -14,8 +14,8 @@ import { StopProspecting } from './stop-prospecting'
 type Props = { organization: Organization; onStopped: () => void }
 
 /**
- * « … » at the head of the organization's card: the gestures that come second, today « Arrêter de prospecter ». It
- * shows only while the card offers one of them.
+ * The « … » menu in the organization card's header. It holds the secondary gestures, currently « Arrêter de prospecter ».
+ * It shows only while the card offers one of them.
  */
 export function OrganizationMenu({ organization, onStopped }: Props) {
   const { t } = useTranslation()

@@ -258,7 +258,7 @@ function SeeMore({ slices }: { slices: UseInfiniteQueryResult }) {
 type GestureProps = {
   organizationId: string
   interlocutors: Interlocutors
-  /** The page opens the dialog from its gesture at the head of the card. */
+  /** The page opens the dialog from its gesture in the card's header. */
   openedByThePage: OpenedByThePage
 }
 

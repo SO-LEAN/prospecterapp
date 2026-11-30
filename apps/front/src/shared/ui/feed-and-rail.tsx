@@ -13,7 +13,7 @@ export function FeedAndRail({ feed, rail }: { feed: ReactNode; rail: ReactNode }
   )
 }
 
-/** The rail of a card: what it holds beside the feed, the cards that join and describe it. */
+/** A card's rail beside its feed. It holds the cards that reach and describe the card's subject. */
 export function Rail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <aside aria-label={label} className="min-w-0 space-y-6">

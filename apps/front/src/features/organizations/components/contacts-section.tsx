@@ -30,7 +30,10 @@ import {
 } from '../queries'
 import { CollectContactForm } from './collect-contact-form'
 
-/** The ways to reach a contact in one click, which the page that knows them gives. */
+/**
+ * Renders the one-click ways to reach a contact. The page passes it in, since this feature does not import the contacts
+ * feature.
+ */
 type Reach = (contact: OrganizationContact) => ReactNode
 
 /** The persons prospected in the organization, read from PersonalData (ADR 0041). */
