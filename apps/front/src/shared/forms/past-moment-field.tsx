@@ -1,4 +1,5 @@
-import { Controller, type FieldValues } from 'react-hook-form'
+import type { ComponentProps } from 'react'
+import { Controller, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form'
 import { DateField } from './date-field'
 import { FormField, type FormFieldProps } from './form-field'
 
@@ -8,15 +9,22 @@ export const dayAndTimeOf = (moment: string) => {
   return { day, time }
 }
 
+type PickerProps<Values extends FieldValues> = Omit<
+  ComponentProps<typeof DateField>,
+  'day' | 'onDayChange' | 'time' | 'past'
+> & {
+  form: UseFormReturn<Values>
+  name: Path<Values>
+}
+
 /**
  * A form's moment that has already passed, written "2026-11-17T16:00", chosen in the sales date picker for a past
- * moment. The `Controller` wraps the field: the field gives its label and its error to its direct child, the picker.
+ * moment. Each change reads the moment the form holds at that instant: Enter on a typed moment changes its day, then
+ * its time, before the picker renders again.
  */
-export function PastMomentField<Values extends FieldValues>({
-  form,
-  name,
-  ...field
-}: Omit<FormFieldProps<Values>, 'children'>) {
+export function PastMomentPicker<Values extends FieldValues>({ form, name, ...picker }: PickerProps<Values>) {
+  const held = () => dayAndTimeOf(form.getValues(name))
+
   return (
     <Controller
       control={form.control}
@@ -24,16 +32,28 @@ export function PastMomentField<Values extends FieldValues>({
       render={({ field: moment }) => {
         const { day, time } = dayAndTimeOf(moment.value)
         return (
-          <FormField form={form} name={name} {...field}>
-            <DateField
-              past
-              day={day}
-              onDayChange={(chosenDay) => moment.onChange(`${chosenDay}T${time}`)}
-              time={{ value: time, onChange: (chosenTime) => moment.onChange(`${day}T${chosenTime}`) }}
-            />
-          </FormField>
+          <DateField
+            {...picker}
+            past
+            day={day}
+            onDayChange={(chosenDay) => moment.onChange(`${chosenDay}T${held().time}`)}
+            time={{ value: time, onChange: (chosenTime) => moment.onChange(`${held().day}T${chosenTime}`) }}
+          />
         )
       }}
     />
+  )
+}
+
+/** A form's past moment with its label and its error. The field gives them to its direct child, the picker. */
+export function PastMomentField<Values extends FieldValues>({
+  form,
+  name,
+  ...field
+}: Omit<FormFieldProps<Values>, 'children'>) {
+  return (
+    <FormField form={form} name={name} {...field}>
+      <PastMomentPicker form={form} name={name} />
+    </FormField>
   )
 }
