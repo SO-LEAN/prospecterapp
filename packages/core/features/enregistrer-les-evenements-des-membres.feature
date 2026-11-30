@@ -12,6 +12,7 @@ Fonctionnalité: L'inscription d'un membre et le recueil de son profil enregistr
       | raison sociale | SOLEAN IT |
     Alors les événements publiés comprennent :
       | événement        | compte     | membre | moment             |
+      | AccountOpened    | mon compte | moi    | 16/11/2026 à 17h00 |
       | MemberRegistered | mon compte | moi    | 16/11/2026 à 17h00 |
       | ProfileCollected | mon compte | moi    | 16/11/2026 à 17h00 |
 
