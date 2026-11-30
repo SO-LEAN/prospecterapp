@@ -13,6 +13,7 @@ Fonctionnalité: Commencer à prospecter une organisation depuis l'annuaire des 
       | 56208213000013 | SAFRAN       | 2 BOULEVARD DU GENERAL | 75015       | PARIS      | FR   | 70.10Z   | 75115   | ouvert |
       | 56208213000021 | SAFRAN       | 18 RUE DES ENTREPRISES | 67000       | STRASBOURG | FR   | 70.10Z   | 67482   | fermé  |
       | 55210055400039 | GLOBEX       | 3 RUE SERVIENT         | 69003       | LYON       | FR   | 47.64Z   | 69383   | ouvert |
+      | 79976916100016 | GOOGLE       | GORDON HOUSE           |             | DUBLIN     | IE   | 73.11Z   |         | ouvert |
 
   Scénario: Les établissements du nom cherché, avec leur adresse et leur SIRET
     Quand je cherche "Safran" dans l'annuaire
@@ -26,6 +27,12 @@ Fonctionnalité: Commencer à prospecter une organisation depuis l'annuaire des 
     Alors l'annuaire me propose :
       | SIRET          | adresse                   | pays |
       | 55210055400039 | 3 RUE SERVIENT 69003 LYON | FR   |
+
+  Scénario: Un établissement à l'étranger garde le pays que l'annuaire lui donne
+    Quand je cherche "Google" dans l'annuaire
+    Alors l'annuaire me propose :
+      | SIRET          | ville  | pays |
+      | 79976916100016 | DUBLIN | IE   |
 
   Scénario: Sans annuaire, je crée l'organisation à la main
     Soit l'annuaire des entreprises ne répond pas
