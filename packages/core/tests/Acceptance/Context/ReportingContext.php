@@ -141,7 +141,7 @@ final class ReportingContext implements Context
     {
         foreach ($table->getColumnsHash() as $row) {
             for ($organization = 1; $organization <= (int) $row['organisations']; ++$organization) {
-                $this->application->publishAgain(new OrganizationFactsChanged($this->scenario->meAsProspector()->accountId->value, $this->application->newIdentity(), 1, true, true, [], $row['commune'], null, $this->application->now()));
+                $this->application->publishAgain(new OrganizationFactsChanged($this->scenario->meAsProspector()->accountId->value, $this->application->newIdentity(), 1, true, true, [], $row['commune'], $row['pays'] ?? null, $this->application->now()));
             }
         }
     }
