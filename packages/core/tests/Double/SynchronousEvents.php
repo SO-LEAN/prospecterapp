@@ -13,14 +13,15 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
  * event's parent classes included. A translator runs at once, inside the command that publishes and its
  * decorators, like the API's event bus. A policy reacts once the command has succeeded, like the worker: each command
  * it returns is sent through its handler's decorators, in its own unit, in the order the policies subscribed. Then
- * the policies react to what those commands published, until nothing is left. A command that fails delivers nothing. A reaction that fails publishes
- * nothing, and its event joins the failures.
+ * the policies react to what those commands published, until nothing is left. A command that fails delivers nothing.
+ * A policy's command that fails publishes nothing, and its event joins the failures. The policy's other commands still
+ * run, each on its own, as the worker runs one command per aggregate (ADR 0243).
  */
 final class SynchronousEvents implements Events
 {
     /** @var list<array{class-string, EventHandler}> each translator with the type of event it takes */
     private array $translators = [];
-    /** @var list<array{list<class-string>, \Closure(object): void}> each policy's reaction with the types of event it takes, in subscription order */
+    /** @var list<array{list<class-string>, \Closure(object): list<\Closure(): void>}> each policy's reaction with the types of event it takes, in subscription order: the sending of each command its policy returns */
     private array $reactions = [];
     /** @var list<class-string<EventHandler|Policy>> */
     private array $subscribers = [];
@@ -45,11 +46,10 @@ final class SynchronousEvents implements Events
      */
     public function subscribePolicy(Policy $policy, \Closure $send): void
     {
-        $this->reactions[] = [$this->eventsOf($policy), static function (object $event) use ($policy, $send): void {
-            foreach (self::commandsOf($policy, $event) as $command) {
-                $send($command);
-            }
-        }];
+        $this->reactions[] = [$this->eventsOf($policy), static fn (object $event): array => array_map(
+            static fn (object $command): \Closure => static fn () => $send($command),
+            self::commandsOf($policy, $event),
+        )];
         $this->subscribers[] = $policy::class;
     }
 
@@ -135,12 +135,25 @@ final class SynchronousEvents implements Events
     }
 
     /**
-     * @param \Closure(object): void $reaction
+     * Sends each command of the reaction on its own, as the worker does: a command that fails keeps its failure, and
+     * the next one still runs.
+     *
+     * @param \Closure(object): list<\Closure(): void> $reaction
      */
     private function react(\Closure $reaction, object $event): void
     {
+        foreach ($reaction($event) as $sending) {
+            $this->sendOnItsOwn($sending, $event);
+        }
+    }
+
+    /**
+     * @param \Closure(): void $sending
+     */
+    private function sendOnItsOwn(\Closure $sending, object $event): void
+    {
         try {
-            $this->withoutWhatFails(static fn () => $reaction($event));
+            $this->withoutWhatFails($sending);
         } catch (\Throwable $failure) {
             $this->failures[] = [$event, $failure];
         }
@@ -198,7 +211,7 @@ final class SynchronousEvents implements Events
      * The reactions to the event's class or to one of its parents, in subscription order. An `OrganizationEvent`
      * handler receives every organization event.
      *
-     * @return list<\Closure(object): void>
+     * @return list<\Closure(object): list<\Closure(): void>>
      */
     private function reactionsTo(object $event): array
     {
