@@ -28,7 +28,7 @@ final readonly class ListOrganizationsToLocateController
 
     #[Route('/api/organizations-to-locate', name: 'api_organizations_to_locate', methods: ['GET'])]
     #[OA\Get(summary: 'List the organizations that my account prospects and that the map cannot place, with how many there are')]
-    #[OA\Response(response: 200, description: 'A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The link next leads to the next slice', content: new Model(type: OrganizationsToLocateResource::class))]
+    #[OA\Response(response: 200, description: 'A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The `next` link leads to the next slice', content: new Model(type: OrganizationsToLocateResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString] OrganizationsToLocateQuery $query = new OrganizationsToLocateQuery()): JsonResponse

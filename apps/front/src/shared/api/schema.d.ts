@@ -4674,7 +4674,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The link next leads to the next slice */
+            /** @description A slice of organizations without a geo point, most recent first, and their count as Reporting keeps it. The `next` link leads to the next slice */
             200: {
                 headers: {
                     [name: string]: unknown;
