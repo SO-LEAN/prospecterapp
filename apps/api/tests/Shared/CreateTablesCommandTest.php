@@ -26,7 +26,7 @@ class CreateTablesCommandTest extends ApiTestCase
     {
         $this->recreateWithTheDemonstration();
 
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 2, exchanges: 2, exchangesThisMonth: 2), $this->figuresOfTheDemonstration());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 2, exchanges: 2, exchangesThisMonth: 2, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
     }
 
     public function testTheFiguresAreCountedWithoutWaitingForTheWorker(): void

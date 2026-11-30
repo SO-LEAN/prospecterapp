@@ -12,7 +12,9 @@ use App\Shared\Typed;
 /**
  * Counts each account's figures again from the Accounts, PersonalData and Prospecting tables, and compares them with
  * the figures that Reporting keeps in its active version. The figures are the account's organizations, those placed on
- * the map, its contacts, and its exchanges that took place, done or missed, overall and by month.
+ * the map, its contacts, and its exchanges that took place, done or missed, overall and by month. It leaves out the
+ * located organizations by region: Reporting derives a region through the core's INSEE geography, which an adapter
+ * outside the ports does not use (ADR 0035, 0244). A rebuild counts them again.
  */
 final readonly class FiguresAgainstTheTables
 {
@@ -94,6 +96,11 @@ final readonly class FiguresAgainstTheTables
 
         foreach ($this->tables->figuresReportedFor($accountId) as $item) {
             $sortKey = Typed::string($item['SK']);
+
+            if (str_starts_with($sortKey, ReportingKeys::REGION)) {
+                continue;
+            }
+
             $reported += ReportingKeys::TOTAL === $sortKey
                 ? array_map(Typed::int(...), array_intersect_key($item, array_flip(self::FIGURES_OF_THE_TOTAL)))
                 : [self::figureOfTheMonth(substr($sortKey, strlen(ReportingKeys::MONTH))) => Typed::int($item[ReportingKeys::EXCHANGES])];

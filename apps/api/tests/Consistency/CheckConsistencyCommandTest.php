@@ -100,6 +100,14 @@ class CheckConsistencyCommandTest extends ApiTestCase
         $this->assertDiscrepancy(DemoData::SOLEAN_IT, 'exchanges of 2026-10', 'Reporting counts 3, the tables 2', 'app:reporting:rebuild');
     }
 
+    public function testTheLocatedOrganizationsByRegionAreLeftOut(): void
+    {
+        $this->reportingTable()->batch([['PK' => 'FIGURES#1#'.DemoData::SOLEAN_IT, 'SK' => 'REGION#'.DemoData::COLMAR_REGION, 'organizations' => 3]]);
+
+        $this->assertSame(Command::SUCCESS, $this->tester->execute([]));
+        $this->assertStringContainsString('No discrepancy', $this->tester->getDisplay());
+    }
+
     public function testFiguresNeverCountedAreShown(): void
     {
         $this->reportingTable()->batch([], [['PROJECTION', 'ACTIVE']]);

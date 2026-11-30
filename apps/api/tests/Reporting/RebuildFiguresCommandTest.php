@@ -35,7 +35,7 @@ class RebuildFiguresCommandTest extends ApiTestCase
         $this->rebuild();
 
         $this->assertSame(1, $this->versions()->active());
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 1, exchanges: 2, exchangesThisMonth: 2), $this->figuresOfTheDemonstration());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 1, exchanges: 2, exchangesThisMonth: 2, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
     }
 
     public function testTheRebuildWaitsTwiceForTheRecordingsOfTheWorker(): void
@@ -59,7 +59,7 @@ class RebuildFiguresCommandTest extends ApiTestCase
         $this->assertSame([2], $this->versions()->live());
         $this->assertSame([], $this->reportingTable()->scan('FACTS#1#'));
         $this->assertSame([], $this->reportingTable()->scan('FIGURES#1#'));
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 2, locatedOrganizations: 1, contacts: 1, exchanges: 2, exchangesThisMonth: 2), $this->figuresOfTheDemonstration());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 2, locatedOrganizations: 1, contacts: 1, exchanges: 2, exchangesThisMonth: 2, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
     }
 
     public function testARebuildCancelledByAConflictStartsAgain(): void
@@ -69,7 +69,7 @@ class RebuildFiguresCommandTest extends ApiTestCase
         $this->rebuild();
 
         $this->assertSame([1], $this->versions()->live());
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 1, exchanges: 2, exchangesThisMonth: 2), $this->figuresOfTheDemonstration());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 1, exchanges: 2, exchangesThisMonth: 2, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
     }
 
     public function testARebuildCancelledBeyondThreeRetriesFails(): void

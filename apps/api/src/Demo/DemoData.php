@@ -78,6 +78,8 @@ final readonly class DemoData
     private const string OPENED_AT = '2026-10-13 09:00';
     /** The INSEE code of Colmar, the municipality where Babbage & Co is (ADR 0142). */
     private const string COLMAR = '68066';
+    /** The INSEE code of Grand Est, Colmar's region, where Reporting counts Babbage & Co (ADR 0244). */
+    public const string COLMAR_REGION = '44';
     /** The Google double's client (docker/nginx/conf.d/google-double.conf), which grants every code (ADR 0125). */
     private const string CLIENT_OF_THE_DOUBLE = 'client-of-the-double';
     private const string SECRET_OF_THE_DOUBLE = 'secret-of-the-double';

@@ -213,7 +213,7 @@ The delivery layer (controllers, inputs, resources, presenters, readers, composi
 
 `bin/console app:consistency:check` checks the outcome of the asynchronous reactions rather than watching their failures (ADR 0105). `--account=<id>` checks one account. Run it with `make console CMD="app:consistency:check"`, adding `INSTANCE=` for an instance. It runs on demand and only reads:
 
-- **the figures**: each account's five figures, against Reporting's active version. The figures are `activeOrganizations`, `locatedOrganizations`, `contacts`, `exchanges`, and each month's exchanges that took place, done or missed. The check counts them again from the Prospecting and PersonalData tables. It uses a `Query` counting on `GSI1`, and reads the items of the organizations placed on the map and of the exchanges, with their status and month;
+- **the figures**: each account's figures, against Reporting's active version. The figures are `activeOrganizations`, `locatedOrganizations`, `contacts`, `exchanges`, and each month's exchanges that took place, done or missed. The check counts them again from the Prospecting and PersonalData tables. It uses a `Query` counting on `GSI1`, and reads the items of the organizations placed on the map and of the exchanges, with their status and month. It leaves out the located organizations by region: Reporting derives a region through the core's INSEE geography, which the check does not use (ADR 0035, 0244);
 - **the reactions between the contexts**:
   - each account has members;
   - each member has their profile in PersonalData;
