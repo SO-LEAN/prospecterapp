@@ -6,7 +6,7 @@ Each member's booking page: when they may be booked, how, and the public link th
 
 ![Booking's event storming wall](../event-storming/booking/wall.svg)
 
-Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Booking page](../event-storming/booking/booking-page.svg), [Public link](../event-storming/booking/public-link.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/booking/`: https://prospecter.localhost/docs/event-storming/booking/ locally, the same path on dev.
+Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Booking page](../event-storming/booking/booking-page.svg), [Public link](../event-storming/booking/public-link.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/booking/`: https://prospecter.localhost/docs/event-storming/booking/ locally, the same path on an instance that serves the documents.
 
 ## Language
 

@@ -37,13 +37,6 @@ describe("the checks a change of the event storming's generator needs", () => {
       'secrets',
     ])
   })
-
-  it("runs the generator's check alone for a wall it wrote, which the SPA does not read", () => {
-    expect(checksOf('apps/front/public/docs/event-storming/accounts/model.json')).toEqual([
-      'event-storming',
-      'secrets',
-    ])
-  })
 })
 
 describe('the checks a change of a file that the SPA and the generator both read needs', () => {

@@ -24,12 +24,17 @@ AWS_CLI = $(AWS_CLI_RUN) $(AWS_CLI_IMAGE)
 
 # the apps deploying the core with their code: those requiring it
 requires-core = $(shell grep -l '"prospecter/core"' $(ROOT)/apps/$(1)/composer.json 2>/dev/null)
-# the version of the code an app deploys (ADR 0063, 0083): a digest of its tracked files, and of the core when it requires
-# it, without its infrastructure, its tests, its scripts and its Makefile, so that only a change of what runs
-# redeploys it
-code-version = $(shell cd $(ROOT) && git ls-files -s -- apps/$(1) $(if $(call requires-core,$(1)),packages/core) \
-	':(exclude,glob)apps/*/infra/**' ':(exclude,glob)apps/*/script/**' ':(exclude,glob)**/tests/**' ':!:packages/core/features' \
-	':(exclude,glob)apps/*/Makefile' ':!:packages/core/Makefile' | sha256sum | cut -c1-64)
+# the sources of the walls of the event storming that the front's release holds (ADR 0238): the core with its
+# features, which title the use cases, the API and the analysis that reads them
+WALL_SOURCES = packages/core apps/api packages/phpstan-rules/EventStorming
+# what an app deploys: its own files, the core when it requires it, and the walls' sources for the front
+deployed-sources = apps/$(1) $(if $(call requires-core,$(1)),packages/core) $(if $(filter front,$(1)),$(WALL_SOURCES))
+# the version of the code an app deploys (ADR 0063, 0083, 0238): a digest of what it deploys, without its
+# infrastructure, its tests, its scripts and its Makefile, and without the core's features unless the front's walls
+# read them, so that only a change of what runs redeploys it
+code-version = $(shell cd $(ROOT) && git ls-files -s -- $(call deployed-sources,$(1)) \
+	':(exclude,glob)apps/*/infra/**' ':(exclude,glob)apps/*/script/**' ':(exclude,glob)**/tests/**' \
+	$(if $(filter front,$(1)),,':!:packages/core/features') ':(exclude,glob)apps/*/Makefile' ':!:packages/core/Makefile' | sha256sum | cut -c1-64)
 
 # Terraform and tflint run in their images, each app keeping its root in apps/<app>/infra
 TERRAFORM_IMAGE = hashicorp/terraform:$(shell cat $(ROOT)/.terraform-version)
