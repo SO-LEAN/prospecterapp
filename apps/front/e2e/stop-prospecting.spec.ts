@@ -40,7 +40,8 @@ test('stopping to prospect an organization of many exchanges erases each in a re
 
   await test.step('stopping to prospect it succeeds, the organization gone', async () => {
     await page.goto(organizationUrl)
-    await page.getByRole('button', { name: 'Arrêter de prospecter' }).click()
+    await page.getByRole('button', { name: 'Autres actions' }).click()
+    await page.getByRole('menuitem', { name: 'Arrêter de prospecter' }).click()
     await page.getByRole('button', { name: 'Arrêter définitivement' }).click()
 
     await expect(page.getByRole('heading', { name: 'Organisations' })).toBeVisible()

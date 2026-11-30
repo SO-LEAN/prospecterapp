@@ -540,6 +540,7 @@ export const fr = {
         'Si ce contact n’est rattaché à aucune autre organisation, sa fiche et ses données personnelles seront effacées.',
       removeConfirm: 'Retirer',
     },
+    menu: 'Autres actions',
     stop: {
       action: 'Arrêter de prospecter',
       title: 'Arrêter de prospecter {{name}} ?',

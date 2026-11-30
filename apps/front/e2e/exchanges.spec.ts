@@ -85,7 +85,8 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
 
   await test.step('stopping to prospect the organization takes the contact and its exchange along', async () => {
     await page.getByRole('link', { name: organization }).click()
-    await page.getByRole('button', { name: 'Arrêter de prospecter' }).click()
+    await page.getByRole('button', { name: 'Autres actions' }).click()
+    await page.getByRole('menuitem', { name: 'Arrêter de prospecter' }).click()
     await page.getByRole('button', { name: 'Arrêter définitivement' }).click()
     await expect(page.getByRole('heading', { name: 'Organisations' })).toBeVisible()
   })

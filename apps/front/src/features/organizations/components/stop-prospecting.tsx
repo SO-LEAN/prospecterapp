@@ -1,5 +1,3 @@
-import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import {
@@ -10,35 +8,30 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/shared/ui/dialog'
 import { useStopProspecting } from '../mutations'
 import type { Organization } from '../queries'
 
 type Props = {
   organization: Organization
+  open: boolean
+  onOpenChange: (open: boolean) => void
   onStopped: () => void
 }
 
 /** Stopping prospecting erases the contacts that no other organization names, so the member confirms it first. */
-export function StopProspecting({ organization, onStopped }: Props) {
+export function StopProspecting({ organization, open, onOpenChange, onStopped }: Props) {
   const { t } = useTranslation()
   const stop = useStopProspecting()
-  const [open, setOpen] = useState(false)
 
   const confirm = async () => {
     await stop.mutateAsync({ params: { path: { id: organization.id } } })
-    setOpen(false)
+    onOpenChange(false)
     onStopped()
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline">
-          <Trash2 /> {t('organizations.stop.action')}
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('organizations.stop.title', { name: organization.name })}</DialogTitle>
