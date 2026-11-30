@@ -19,7 +19,7 @@ final readonly class IntegrationEventTypes extends EventTypes
     protected const array TYPES = [
         'prospecter.accounts' => [
             'AccountOpened.v1' => Accounts\AccountOpened::class,
-            'MemberRegistered.v1' => Accounts\MemberRegistered::class,
+            'MemberRegistered.v2' => Accounts\MemberRegistered::class,
         ],
         'prospecter.booking' => [
             'SlotBooked.v1' => Booking\SlotBooked::class,
@@ -46,6 +46,9 @@ final readonly class IntegrationEventTypes extends EventTypes
     ];
 
     protected const array FORMER_TYPES = [
+        'prospecter.accounts' => [
+            'MemberRegistered.v1' => Accounts\MemberRegistered::class,
+        ],
         'prospecter.connectors' => [
             'EmailExchanged.v1' => Connectors\EmailExchanged::class,
             'EmailExchanged.v2' => Connectors\EmailExchanged::class,
@@ -60,6 +63,12 @@ final readonly class IntegrationEventTypes extends EventTypes
             'ExchangeFactsChanged.v2' => Prospecting\ExchangeFactsChanged::class,
             'ExchangeFactsChanged.v3' => Prospecting\ExchangeFactsChanged::class,
             'ContactLeftUnattached.v1' => Prospecting\UnattachedContactErased::class,
+        ],
+    ];
+
+    protected const array FORMER_FIELDS = [
+        'prospecter.accounts' => [
+            'MemberRegistered.v1' => ['administratorId' => 'registeredBy'],
         ],
     ];
 }

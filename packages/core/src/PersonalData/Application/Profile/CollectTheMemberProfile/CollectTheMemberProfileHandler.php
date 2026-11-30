@@ -30,7 +30,7 @@ final readonly class CollectTheMemberProfileHandler implements CommandHandler
 
     public function __invoke(CollectTheMemberProfile $command): void
     {
-        $profile = Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->administratorId), $command->executedAt), new PersonId($command->profileId), Purpose::Membership);
+        $profile = Person::collect(new Gesture(new AccountId($command->accountId), new MemberId($command->registeredBy), $command->executedAt), new PersonId($command->profileId), Purpose::Membership);
         $this->persons->save($profile);
         $this->publishWhatHappenedTo($profile);
     }

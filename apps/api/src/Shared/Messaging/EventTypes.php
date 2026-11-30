@@ -20,6 +20,13 @@ abstract readonly class EventTypes
     protected const array FORMER_TYPES = [];
 
     /**
+     * @var array<string, array<string, array<string, string>>> the fields a former version named differently, keyed
+     *                                                          by source, then by detail-type: each former name maps
+     *                                                          to its current one
+     */
+    protected const array FORMER_FIELDS = [];
+
+    /**
      * @return array{string, string}|null the source and detail-type of the class's events, or null when the class is not listed here
      */
     public function typeOf(string $class): ?array
@@ -41,5 +48,21 @@ abstract readonly class EventTypes
     public function classOf(string $source, string $detailType): ?string
     {
         return static::TYPES[$source][$detailType] ?? static::FORMER_TYPES[$source][$detailType] ?? null;
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     *
+     * @return array<string, mixed> the payload, its fields under the names the current version gives them
+     */
+    public function currentFieldsOf(string $source, string $detailType, array $payload): array
+    {
+        $current = [];
+
+        foreach ($payload as $field => $value) {
+            $current[static::FORMER_FIELDS[$source][$detailType][$field] ?? $field] = $value;
+        }
+
+        return $current;
     }
 }
