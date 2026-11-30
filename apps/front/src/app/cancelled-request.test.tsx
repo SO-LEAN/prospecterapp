@@ -14,7 +14,7 @@ import { renderTheSpaAt } from '@/test/render-the-spa'
  * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the organizations' and the contacts' first
  * slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
  * do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels the request.
- * A search the next one replaces is not an outage either. A real outage still is.
+ * A search the next one replaces is not an outage either. A real outage still shows the network failure.
  */
 
 const theApi = vi.hoisted(() => {
