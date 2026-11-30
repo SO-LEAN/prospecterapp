@@ -30,7 +30,7 @@ A folder exists only when it holds something.
     - `ExternalReferences` holds each link once, five at most.
     - The refusals are `NotAWebAddress`, `ReferenceOfAnotherKind`, `UnrecognizedPage` and `TooManyLinks`;
   - `Company/`: `LegalIdentity` and its `Siret` (fourteen digits checked by Luhn, or by their sum for La Poste, ADR 0158), refused by `InvalidSiret`;
-  - `Location/`: `GeoPoint`, and `Location`, where the geocoder finds an address: its `GeoPoint` and its municipality's INSEE code (ADR 0142);
+  - `Location/`: `GeoPoint`, and `Location`, where the geocoder finds an address: its `GeoPoint` and its municipality's INSEE code (ADR 0142). `InseeGeography` reads the INSEE tables (`data/insee-geography.php`): a municipality's department, region (`FrenchRegion`) and attraction area (`FrenchMunicipality`). Campaigns derives its geographic tags from it, Reporting its regions (ADR 0244);
   - `Search/`: `SearchKey` and `SearchKeys`, by which an aggregate is found by the start of its name or email, ignoring accents, case, spaces and punctuation (ADR 0071), with `Decomposed`. `Slice` is a list, newest first, with the cursor to what follows (ADR 0049);
   - `File/`: `File`;
   - `Gesture/`: `Gesture`, who acts, in which account, when, and the act's `Origin`. It is the argument object of the aggregates' factories (ADR 0191). The exception is an actor who carries a right that its aggregate checks: PersonalData's `Reader`, the administrator registering a member (ADR 0193). `Origin` says how an organization, a contact or an exchange was created, by hand or by an AI through the MCP server (ADR 0185);
