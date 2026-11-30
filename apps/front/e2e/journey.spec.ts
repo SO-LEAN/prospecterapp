@@ -128,7 +128,7 @@ test('sign in, start prospecting an organization, change it section by section, 
     await page.getByLabel(/^Fonction/).fill('Directrice commerciale')
     await page.getByLabel('E-mail').fill(`ada.${unique()}@acme.test`)
     await page.getByRole('button', { name: 'Enregistrer le contact' }).click()
-    await expect(page.getByRole('link', { name: contact })).toBeVisible()
+    await expect(page.getByRole('link', { name: contact, exact: true })).toBeVisible()
 
     await page
       .getByRole('navigation', { name: 'Navigation principale' })
