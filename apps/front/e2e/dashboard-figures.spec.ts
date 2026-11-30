@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { submitTheSignInScreen } from './sign-in'
 import { unique } from './unique'
@@ -10,13 +10,57 @@ import { unique } from './unique'
  */
 const RUN = process.env.E2E_RUN
 const ACTIVE_ORGANIZATIONS = 'Organisations actives'
+/** The labels of the dashboard's cards, the longest of which wrap onto two lines at 1280 px and on a phone. */
+const FIGURE_LABELS = [
+  ACTIVE_ORGANIZATIONS,
+  'Contacts',
+  'Échanges tenus',
+  'Échanges ce mois-ci',
+  'Rendez-vous à venir',
+]
+/** The widths a member reads the dashboard at: a laptop, a large screen and a phone. */
+const WIDTHS = [
+  { name: 'at 1280 px', width: 1280, height: 800 },
+  { name: 'at 1920 px', width: 1920, height: 1080 },
+  { name: 'on a phone', width: 390, height: 844 },
+]
 const asTheDashboardWritesIt = new Intl.NumberFormat('fr-FR')
 
 test.skip(!RUN, 'make e2e opens the account of a founder by the console first')
 
 /** The figure a card of the dashboard shows under its label, before the line that details it. */
 function figureOf(page: Page, label: string) {
-  return page.getByText(label, { exact: true }).locator('xpath=following-sibling::*[1]')
+  return labelOf(page, label).locator('xpath=following-sibling::*[1]')
+}
+
+/** A card's label, in the page's content: the navigation names some of the same places. */
+function labelOf(page: Page, label: string) {
+  return page.getByRole('main').getByText(label, { exact: true })
+}
+
+/** A label is cut when its text overflows its box, across or down. */
+const isCut = (label: Locator) =>
+  label.evaluate(
+    (element: HTMLElement) =>
+      element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight,
+  )
+
+/** The cards of a row start at the same height, so their labels' tops group them by row. */
+async function expectEachRowsFiguresAligned(page: Page, width: string) {
+  const figureTopsByRow = new Map<number, Map<string, number>>()
+  for (const label of FIGURE_LABELS) {
+    const labelBox = await labelOf(page, label).boundingBox()
+    const figureBox = await figureOf(page, label).boundingBox()
+    if (!labelBox || !figureBox) throw new Error(`${width}: the card « ${label} » is not shown`)
+    const row = figureTopsByRow.get(labelBox.y) ?? new Map<string, number>()
+    figureTopsByRow.set(labelBox.y, row.set(label, figureBox.y))
+  }
+  for (const row of figureTopsByRow.values()) {
+    const [first] = row.values()
+    expect(Object.fromEntries(row), `${width}: the figures of a row share one line`).toEqual(
+      Object.fromEntries([...row.keys()].map((label) => [label, first])),
+    )
+  }
 }
 
 async function countOf(page: Page, label: string): Promise<number> {
@@ -57,4 +101,15 @@ test('the founder the console made, their profile written by the reactions, coun
       asTheDashboardWritesIt.format(before + 1),
     )
   })
+
+  for (const { name, width, height } of WIDTHS) {
+    await test.step(`${name}, the figures of each row of cards line up, and no label is cut`, async () => {
+      await page.setViewportSize({ width, height })
+      await expect(figureOf(page, 'Rendez-vous à venir')).toBeVisible()
+      await expectEachRowsFiguresAligned(page, name)
+      for (const label of FIGURE_LABELS) {
+        expect(await isCut(labelOf(page, label)), `${name}: « ${label} » is cut`).toBe(false)
+      }
+    })
+  }
 })

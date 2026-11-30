@@ -71,7 +71,7 @@ function Today() {
       />
 
       <DashboardFigures stats={dashboard.stats}>
-        <Suspense fallback={<Skeleton className="h-full min-h-20 rounded-card" />}>
+        <Suspense fallback={<Skeleton className="row-span-3 min-h-20 rounded-card" />}>
           <UpcomingFigure />
         </Suspense>
       </DashboardFigures>
