@@ -9,6 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
 use Prospecter\Core\Prospecting\Domain\Model\Establishment;
@@ -48,17 +49,32 @@ final class EstablishmentContext implements Context
         }
     }
 
+    #[When('je cherche :name dans l\'annuaire')]
+    public function iSearchTheDirectoryFor(string $name): void
+    {
+        try {
+            $this->proposed = $this->application->findEstablishments(new FindEstablishments($name));
+        } catch (\RuntimeException) {
+            $this->unanswered = true;
+        }
+    }
+
     #[Then('l\'annuaire me propose :')]
     public function theDirectoryProposes(TableNode $table): void
     {
         $proposed = Expect::present($this->proposed, sprintf('Establishments were expected, got: %s', $this->unanswered ? 'no answer' : $this->application->refusal()?->getMessage()));
-        Expect::same($table->getHash(), array_map(static fn (FoundEstablishment $establishment): array => [
+        $expected = $table->getHash();
+        $columns = array_flip(array_keys($expected[0] ?? []));
+        Expect::same($expected, array_map(static fn (FoundEstablishment $establishment): array => array_intersect_key([
             'SIRET' => $establishment->siret,
             'dénomination' => $establishment->name,
             'adresse' => $establishment->address,
+            'rue' => (string) $establishment->street,
+            'code postal' => (string) $establishment->postalCode,
+            'ville' => (string) $establishment->city,
             'activité' => (string) $establishment->activity,
             'fermé' => $establishment->closed ? 'oui' : 'non',
-        ], $proposed));
+        ], $columns), $proposed));
     }
 
     #[Then('l\'annuaire ne me propose rien')]

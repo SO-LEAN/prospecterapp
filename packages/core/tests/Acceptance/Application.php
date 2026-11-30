@@ -372,6 +372,8 @@ use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\Con
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\KeptOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHoldingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\DiscardRemovedLogoHandler;
+use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishments;
+use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishmentsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgain;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgainHandler;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\RelocateHandler;
@@ -1341,6 +1343,18 @@ final class Application
         $kept = new KeptEstablishments();
 
         return $this->ask(new SearchEstablishmentsHandler($this->organizationSheetRetriever, $this->directory), $query, $kept) ? $kept->establishments : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     *
+     * @return list<FoundEstablishment>|null
+     */
+    public function findEstablishments(FindEstablishments $query): ?array
+    {
+        $kept = new KeptEstablishments();
+
+        return $this->ask(new FindEstablishmentsHandler($this->directory), $query, $kept) ? $kept->establishments : null;
     }
 
     /**
