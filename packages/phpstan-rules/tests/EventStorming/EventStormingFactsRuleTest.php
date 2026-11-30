@@ -30,6 +30,7 @@ use Prospecter\Core\Shop\Application\Cart\ConsultCart\CartView;
 use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCart;
 use Prospecter\Core\Shop\Application\Cart\ConsultCart\ConsultCartOutput;
 use Prospecter\Core\Shop\Application\Policy\AddAgainPolicy;
+use Prospecter\Core\Shop\Application\Policy\AddEachAgainPolicy;
 use Prospecter\Core\Shop\Application\Policy\RefillPolicy;
 use Prospecter\Core\Shop\Domain\Event\CartAbandoned;
 use Prospecter\Core\Shop\Domain\Event\CartClosed;
@@ -276,6 +277,13 @@ final class EventStormingFactsRuleTest extends RuleTestCase
     public function testAPolicyTellsTheCommandItMaySend(): void
     {
         $policy = $this->classFactsOf(AddAgainPolicy::class);
+
+        self::assertSame([[self::ADD_ITEM], true], [$policy['returns'] ?? null, $policy['mayReturnNothing'] ?? null]);
+    }
+
+    public function testAPolicyTellsTheCommandItSendsForEachAggregateItReads(): void
+    {
+        $policy = $this->classFactsOf(AddEachAgainPolicy::class);
 
         self::assertSame([[self::ADD_ITEM], true], [$policy['returns'] ?? null, $policy['mayReturnNothing'] ?? null]);
     }

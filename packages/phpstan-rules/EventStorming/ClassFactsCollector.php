@@ -85,8 +85,8 @@ final readonly class ClassFactsCollector implements Collector
             'name' => $class->getName(),
             'interfaces' => array_keys($class->getInterfaces()),
             'parameters' => $parameters,
-            'returns' => null === $returned ? [] : self::classesOf(TypeCombinator::removeNull($returned)),
-            'mayReturnNothing' => null !== $returned && TypeCombinator::containsNull($returned),
+            'returns' => null === $returned ? [] : self::classesOf(self::eachReturned(TypeCombinator::removeNull($returned))),
+            'mayReturnNothing' => null !== $returned && (TypeCombinator::containsNull($returned) || $returned->isArray()->yes()),
             'dependencies' => self::dependenciesOf($class),
             'roles' => self::rolesRequiredBy($node->getOriginalNode(), $scope),
             'routes' => self::routesDeclaredBy($node->getOriginalNode()),
@@ -357,6 +357,15 @@ final readonly class ClassFactsCollector implements Collector
     private static function dependenciesOf(ClassReflection $class): array
     {
         return $class->hasConstructor() ? array_merge(...self::parametersOf($class->getConstructor())) : [];
+    }
+
+    /**
+     * What a method returns, or each element of the array it returns: a policy may return one command per aggregate,
+     * keyed by the aggregate's identity, and none when no aggregate is concerned.
+     */
+    private static function eachReturned(Type $returned): Type
+    {
+        return $returned->isArray()->yes() ? $returned->getIterableValueType() : $returned;
     }
 
     /**
