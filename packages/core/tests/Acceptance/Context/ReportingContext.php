@@ -30,6 +30,7 @@ final class ReportingContext implements Context
     private const array FIGURES = [
         'organisations prospectées' => 'activeOrganizations',
         'organisations géolocalisées' => 'locatedOrganizations',
+        'organisations non géolocalisées' => 'unlocatedOrganizations',
         'contacts' => 'contacts',
         'échanges' => 'exchanges',
         'échanges du mois' => 'exchangesThisMonth',
