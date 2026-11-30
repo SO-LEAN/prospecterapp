@@ -299,4 +299,59 @@ describe('the shell of a signed-in member', () => {
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/organizations'))
     expect(screen.queryByRole('dialog', { name: 'Navigation principale' })).not.toBeInTheDocument()
   })
+
+  describe('while Google no longer grants me its access', () => {
+    it('shows the reconnection banner with the page, so that it pushes nothing down once the page shows', async () => {
+      answers['/api/me/connections'] = myConnectionToReconnect
+      slowly = '/api/me/connections'
+      await renderTheSpaAt('/')
+
+      await screen.findByRole('heading', { name: 'Bonjour Ada' })
+      expect(screen.getByText(THE_RECONNECTION_BANNER)).toBeInTheDocument()
+    })
+
+    it('shows the suspended booking link banner with the page, so that it pushes nothing down once the page shows', async () => {
+      answers['/api/me/booking-page'] = mySuspendedBookingPage
+      slowly = '/api/me/booking-page'
+      await renderTheSpaAt('/')
+
+      await screen.findByRole('heading', { name: 'Bonjour Ada' })
+      expect(screen.getByText(THE_SUSPENDED_BOOKING_LINK_BANNER)).toBeInTheDocument()
+    })
+  })
 })
+
+const THE_SUSPENDED_BOOKING_LINK_BANNER =
+  'Votre lien de prise de rendez-vous est suspendu : reconnectez Google'
+
+const mySuspendedBookingPage = {
+  open: true,
+  windows: [],
+  timeZone: 'Europe/Paris',
+  inactivePeriods: [],
+  channels: ['call'],
+  code: 'AbCdEfGhIjKlMnOpQrStUv',
+  calendarConnected: false,
+  suspended: true,
+  _links: { self: { href: '/api/me/booking-page', method: 'GET' } },
+}
+
+const THE_RECONNECTION_BANNER =
+  'Google n’accorde plus l’accès à votre agenda : vos échanges planifiés n’y sont plus ajoutés.'
+
+const myConnectionToReconnect = {
+  connections: [
+    {
+      provider: 'google',
+      state: 'toReconnect',
+      account: 'ada@babbage.test',
+      connectedAt: '2026-11-14T09:30:00+00:00',
+      synced: 0,
+      failed: 0,
+      gmailImport: 'off',
+      lastGmailNotificationAt: null,
+      _links: {},
+    },
+  ],
+  _links: { self: { href: '/api/me/connections', method: 'GET' } },
+}
