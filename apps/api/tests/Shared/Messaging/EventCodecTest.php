@@ -234,7 +234,12 @@ class EventCodecTest extends TestCase
     {
         $registered = new MemberRegistered(self::ACCOUNT, self::MEMBER, self::ID, self::PERSON, new \DateTimeImmutable(self::MOMENT));
 
-        $this->assertSame('MemberRegistered.v2', $this->codec()->encode($registered, new Cause(self::ID, null, 0))->detailType);
+        $transported = $this->codec()->encode($registered, new Cause(self::ID, null, 0));
+
+        $this->assertSame(
+            ['MemberRegistered.v2', ['accountId' => self::ACCOUNT, 'registeredBy' => self::MEMBER, 'memberId' => self::ID, 'profileId' => self::PERSON, 'occurredAt' => self::MOMENT_OF_THE_BUS]],
+            [$transported->detailType, $transported->payload],
+        );
     }
 
     public function testARegistrationPublishedWhenItNamedTheAdministratorIsReadWithTheMemberWhoRegistered(): void
