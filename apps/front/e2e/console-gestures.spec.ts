@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { submitTheSignInScreen } from './sign-in'
+import { SIGNED_IN_WITHIN, submitTheSignInScreen } from './sign-in'
 
 /**
  * The run of `make e2e`, which opens an account and registers a member by the console before the journeys; its
@@ -14,5 +14,5 @@ test('the member the console registered signs in, a member with an empty profile
 }) => {
   await submitTheSignInScreen(page, `member-${RUN}@e2e.test`)
 
-  await expect(page.getByRole('heading', { name: 'Complétez votre profil' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Complétez votre profil' })).toBeVisible(SIGNED_IN_WITHIN)
 })

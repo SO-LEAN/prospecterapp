@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { submitTheSignInScreen } from './sign-in'
+import { SIGNED_IN_WITHIN, submitTheSignInScreen } from './sign-in'
 import { unique } from './unique'
 
 /**
@@ -72,7 +72,7 @@ test('the founder the console made, their profile written by the reactions, coun
 }) => {
   await test.step('the founder signs in, a member with an empty profile, written by the reactions', async () => {
     await submitTheSignInScreen(page, `founder-${RUN}@e2e.test`)
-    await expect(page.getByRole('heading', { name: 'Complétez votre profil' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Complétez votre profil' })).toBeVisible(SIGNED_IN_WITHIN)
   })
 
   await test.step('their name given, the dashboard of their account', async () => {
