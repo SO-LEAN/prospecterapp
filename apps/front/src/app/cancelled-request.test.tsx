@@ -1,0 +1,138 @@
+import type { QueryClient } from '@tanstack/react-query'
+import { screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Account } from '@/features/account/mutations'
+import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
+import { type OrganizationInList, organizationSlicesQuery } from '@/features/organizations/queries'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/**
+ * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the organizations' and the contacts' first
+ * slices, as their lists do. When it leaves while the request runs, as StrictMode makes it do, TanStack Query cancels
+ * the request.
+ */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+const me: Account = {
+  name: { firstName: 'Alan', lastName: 'Turing' },
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  _links: { self: { href: '/api/me', method: 'GET' } },
+}
+
+const safran: OrganizationInList = {
+  id: '0190a1c0-0000-7000-8000-00000000a000',
+  name: 'Safran SA',
+  possibleDuplicates: [],
+  tags: { own: [], automatic: [] },
+}
+
+const ada: ContactInList = {
+  id: '0190a1c0-0000-7000-8000-00000000b000',
+  name: { firstName: 'Ada', lastName: 'Lovelace' },
+  title: 'x',
+  jobTitle: null,
+  contactDetails: { links: [] },
+  masked: false,
+  organizations: [],
+  tags: { own: [], inherited: [], automatic: [] },
+  contact: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b000', method: 'GET' },
+}
+
+/** What the shell reads around every page. */
+const THE_SHELLS_READS: Record<string, unknown> = {
+  '/api/me': me,
+  '/api/me/connections': { connections: [], _links: {} },
+  '/api/me/reminders': { enabled: false, minutesBefore: 10, _links: {} },
+  '/api/me/day': { today: [], next: [], upcoming: 0, _links: {} },
+  '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+}
+
+const THE_NETWORK_FAILURE = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+
+/**
+ * The API answers the shell's reads at once. It holds the reads of the given list until the test lets it answer them,
+ * and rejects one with an `AbortError` once the SPA cancels it, as the browser's fetch does.
+ */
+function theApiHoldsTheReadsOf(list: string, slice: unknown) {
+  const held: Array<() => void> = []
+  let answering = false
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const path = new URL(request.url).pathname
+    if (path !== list) {
+      return Response.json(THE_SHELLS_READS[path] ?? { items: [], _links: {} })
+    }
+    if (answering) {
+      return Response.json(slice)
+    }
+    return new Promise<Response>((resolve, reject) => {
+      held.push(() => resolve(Response.json(slice)))
+      request.signal.addEventListener('abort', () =>
+        reject(new DOMException('The user aborted a request.', 'AbortError')),
+      )
+    })
+  })
+  return {
+    asked: () => held.length,
+    answers: () => {
+      answering = true
+      for (const answer of held) {
+        answer()
+      }
+    },
+  }
+}
+
+const queryClientOf = (router: Awaited<ReturnType<typeof renderTheSpaAt>>) =>
+  router.options.context.queryClient as QueryClient
+
+afterEach(() => theApi.mockReset())
+
+describe('a request the SPA cancels while a list loads', () => {
+  it('lets the organizations’ list load, with no network failure', async () => {
+    const theApiFor = theApiHoldsTheReadsOf('/api/organizations', {
+      items: [safran],
+      _links: { self: { href: '/api/organizations', method: 'GET' } },
+    })
+    const router = await renderTheSpaAt('/contacts')
+
+    void router.navigate({ to: '/organizations' })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: organizationSlicesQuery('').queryKey })
+    theApiFor.answers()
+
+    expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+
+  it('lets the contacts’ list load, with no network failure', async () => {
+    const theApiFor = theApiHoldsTheReadsOf('/api/contacts', {
+      items: [ada],
+      _links: { self: { href: '/api/contacts', method: 'GET' } },
+    })
+    const router = await renderTheSpaAt('/campaigns')
+
+    void router.navigate({ to: '/contacts' })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: contactSlicesQuery('').queryKey })
+    theApiFor.answers()
+
+    expect(await screen.findByRole('link', { name: 'Ada Lovelace' })).toBeInTheDocument()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+})

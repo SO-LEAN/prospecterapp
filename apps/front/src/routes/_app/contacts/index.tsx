@@ -10,6 +10,7 @@ import { ContactsTable } from '@/features/contacts/components/contacts-table'
 import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
 import { ExchangesAtAGlance } from '@/features/exchanges/components/exchanges-at-a-glance'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
+import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
@@ -38,7 +39,7 @@ export const Route = createFileRoute('/_app/contacts/')({
   loader: ({ context, deps }) =>
     deps.tags
       ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
-      : context.queryClient.ensureInfiniteQueryData(contactSlicesQuery(deps.q)),
+      : ensureSharedInfiniteQueryData(context.queryClient, contactSlicesQuery(deps.q)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Contacts,
