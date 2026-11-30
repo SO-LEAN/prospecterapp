@@ -27,9 +27,25 @@ final readonly class PolicyReaction implements Reaction
 
         return match (true) {
             null === $returned => [],
-            is_array($returned) => array_map(static fn (object $command, int|string $aggregateId): CommandToSend => new CommandToSend($command, (string) $aggregateId), array_values($returned), array_keys($returned)),
+            is_array($returned) => $this->perAggregate($returned),
             default => [new CommandToSend($returned)],
         };
+    }
+
+    /**
+     * A list would key the inbox items by position: the commands must be keyed by their aggregate's identity.
+     *
+     * @param array<int|string, object> $commands
+     *
+     * @return list<CommandToSend>
+     */
+    private function perAggregate(array $commands): array
+    {
+        if ([] !== $commands && array_is_list($commands)) {
+            throw new \LogicException(sprintf('%s returns a list: it keys each command by the identity of the aggregate it changes', $this->policy::class));
+        }
+
+        return array_map(static fn (object $command, int|string $aggregateId): CommandToSend => new CommandToSend($command, (string) $aggregateId), array_values($commands), array_keys($commands));
     }
 
     public function send(CommandToSend $command): void
