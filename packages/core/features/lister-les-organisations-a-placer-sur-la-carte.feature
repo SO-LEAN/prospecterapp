@@ -35,6 +35,12 @@ Fonctionnalité: Lister les organisations à placer sur la carte
       | nom    |
       | Globex |
 
+  Scénario: Une tranche d'organisations à placer en compte 20
+    Soit 21 organisations font partie de mes organisations
+    Quand je liste mes organisations à placer sur la carte
+    Alors je trouve 20 organisations
+    Et il y a une suite
+
   Scénario: Les organisations à placer arrivent par tranches, chacune après la précédente
     Soit 3 organisations font partie de mes organisations
     Quand je liste mes organisations à placer sur la carte, 2 à la fois
