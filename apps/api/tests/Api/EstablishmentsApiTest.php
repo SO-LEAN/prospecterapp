@@ -38,6 +38,15 @@ class EstablishmentsApiTest extends ApiTestCase
         'address' => '17 RUE DOCTEUR BOUCHUT 69003 LYON',
         'activity' => '62.02A',
         'closed' => true,
+        'street' => '17 RUE DOCTEUR BOUCHUT 69003 LYON',
+        'postalCode' => null,
+        'city' => null,
+    ];
+
+    private const array SAFRAN_COMPANY = [
+        'siren' => '562082130',
+        'nom_complet' => 'SAFRAN',
+        'matching_etablissements' => [['siret' => '56208213000013', 'adresse' => '2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS', 'code_postal' => '75015', 'libelle_commune' => 'PARIS', 'commune' => '75115', 'activite_principale' => '70.10Z', 'etat_administratif' => 'A']],
     ];
 
     protected function setUp(): void
@@ -74,6 +83,34 @@ class EstablishmentsApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(503);
         $this->assertSame('directoryUnreachable', $problem['reason']);
+    }
+
+    public function testTheDirectoryProposesTheEstablishmentsOfTheNameSearched(): void
+    {
+        $this->outsideServices()->directoryLists(self::SAFRAN_COMPANY);
+
+        $proposed = $this->requestJson('GET', '/api/establishments?name=Safran');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['establishments' => [[
+            'siret' => '56208213000013',
+            'name' => 'SAFRAN',
+            'address' => '2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS',
+            'activity' => '70.10Z',
+            'closed' => false,
+            'street' => '2 BOULEVARD DU GENERAL MARTIAL VALIN',
+            'postalCode' => '75015',
+            'city' => 'PARIS',
+        ]]], $proposed);
+        $this->assertSame(['Safran'], $this->outsideServices()->directorySearches);
+    }
+
+    public function testTheDirectoryIsSearchedByAName(): void
+    {
+        $problem = $this->requestJson('GET', '/api/establishments');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['name'], $this->violatedFields($problem));
     }
 
     /**
