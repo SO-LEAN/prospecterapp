@@ -18,6 +18,8 @@ use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Campaigns\Domain\Event\CampaignRecipientsChanged;
 use Prospecter\Core\Campaigns\Domain\Model\CampaignId as CampaignsCampaignId;
 use Prospecter\Core\Connectors\Contract\Event\EmailExchanged;
+use Prospecter\Core\Connectors\Domain\Event\PushRefused;
+use Prospecter\Core\Connectors\Domain\Model\ExchangeId as ConnectorsExchangeId;
 use Prospecter\Core\PersonalData\Contract\Event\ContactFactsChanged;
 use Prospecter\Core\PersonalData\Domain\Event\ContactCollected;
 use Prospecter\Core\PersonalData\Domain\Model\OrganizationId as PersonalDataOrganizationId;
@@ -249,6 +251,22 @@ class EventCodecTest extends TestCase
         ]);
 
         $this->assertEquals(new MemberRegistered(self::ACCOUNT, self::MEMBER, self::ID, self::PERSON, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
+    }
+
+    public function testARefusedPushIsWrittenWithItsReason(): void
+    {
+        $refused = new PushRefused(new AccountId(self::ID), null, new ConnectorsExchangeId(self::ID), 'calendarRefusedThePush', new \DateTimeImmutable(self::MOMENT));
+
+        $this->assertSame('PushRefused.v2', $this->codec()->encode($refused, new Cause(self::ID, null, 0))->detailType);
+    }
+
+    public function testARefusedPushRecordedBeforeItCarriedItsReasonIsReadWithoutIt(): void
+    {
+        $former = new TransportedEvent('prospecter.connectors.internal', 'PushRefused.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ID, 'by' => null, 'exchange' => self::ID, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals(new PushRefused(new AccountId(self::ID), null, new ConnectorsExchangeId(self::ID), null, new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)), $this->codec()->decode($former));
     }
 
     public function testAChangeOfACampaignsRecipientsIsNoLongerWritten(): void
