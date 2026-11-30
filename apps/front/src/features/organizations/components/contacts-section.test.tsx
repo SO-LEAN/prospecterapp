@@ -313,7 +313,7 @@ describe('ContactsSection', () => {
     await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
 
     const adding = await screen.findByRole('dialog', { name: 'Ajouter un contact' })
-    expect(adding).toHaveClass('sm:max-w-2xl')
+    expect(adding).toHaveClass('sm:max-w-3xl')
     expect(within(adding).getByLabelText('Prénom')).toBeInTheDocument()
   })
 

@@ -70,7 +70,7 @@ export function EditableSection({ title, children, editable, editor, id, editInA
       </CardContent>
       {editInADialog && editable && (
         <Dialog open={editing} onOpenChange={(open) => !open && close()}>
-          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-3xl">
             <DialogHeader>
               <DialogTitle>{editInADialog.title}</DialogTitle>
               <DialogDescription>{editInADialog.description}</DialogDescription>
