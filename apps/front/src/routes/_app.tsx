@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { type QueryClient, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,9 @@ import { hasAProfileToComplete, isMyProfileBeingPrepared } from '@/features/acco
 import type { Account } from '@/features/account/mutations'
 import { accountQuery, myAccountBeingPreparedQuery, signInQuery } from '@/features/account/queries'
 import { BookingSuspendedBanner } from '@/features/booking/components/booking-suspended-banner'
+import { myBookingPageQuery } from '@/features/booking/queries'
 import { ReconnectBanner } from '@/features/connectors/components/reconnect-banner'
+import { connectionsQuery } from '@/features/connectors/queries'
 import { ContactSummary } from '@/features/contacts/components/contact-summary'
 import { ErasureReminders } from '@/features/contacts-to-attach/components/erasure-reminders'
 import { NewBookings } from '@/features/exchanges/bookings/new-bookings'
@@ -33,6 +35,19 @@ const noAccountWhileMyProfileIsPrepared = (error: unknown) => {
   throw error
 }
 
+/** A banner whose read fails shows nothing. */
+const nothingToShow = () => undefined
+
+/**
+ * The banners above every page read my connections and my booking page. The page waits for them, so that a banner
+ * shows with it and never pushes it down once shown. Their reads never fail the page.
+ */
+const theBannersReads = (queryClient: QueryClient) =>
+  Promise.all([
+    ensureSharedQueryData(queryClient, connectionsQuery()).catch(nothingToShow),
+    ensureSharedQueryData(queryClient, myBookingPageQuery()).catch(nothingToShow),
+  ])
+
 /**
  * Every page below requires a signed-in member. Anonymous visitors sign in, then come back. A member whose profile
  * is being prepared waits for it. A member whose profile has no name completes it first. Any page opens the exchange
@@ -46,9 +61,10 @@ export const Route = createFileRoute('/_app')({
     }
   },
   loader: async ({ context: { queryClient } }) => {
-    const account = await ensureSharedQueryData(queryClient, accountQuery()).catch(
-      noAccountWhileMyProfileIsPrepared,
-    )
+    const [account] = await Promise.all([
+      ensureSharedQueryData(queryClient, accountQuery()).catch(noAccountWhileMyProfileIsPrepared),
+      theBannersReads(queryClient),
+    ])
     if (account && hasAProfileToComplete(account)) {
       await queryClient.ensureQueryData(signInQuery())
     }

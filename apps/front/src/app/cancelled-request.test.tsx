@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -141,8 +141,19 @@ function theApiIsUnreachableFor(list: string) {
   })
 }
 
+/** The API answers the shell's reads, and the empty list to any other read. */
+function theApiAnswersTheShellsReads() {
+  theApi.mockImplementation(async (input) =>
+    Response.json(THE_SHELLS_READS[new URL((input as Request).url).pathname] ?? { items: [], _links: {} }),
+  )
+}
+
 const queryClientOf = (router: Awaited<ReturnType<typeof renderTheSpaAt>>) =>
   router.options.context.queryClient as QueryClient
+
+/** The shell reads my booking page as the app opens. Forgetting it makes the page that also reads it ask again. */
+const forgetWhatTheShellRead = (router: Awaited<ReturnType<typeof renderTheSpaAt>>, queryKey: QueryKey) =>
+  queryClientOf(router).removeQueries({ queryKey, exact: true })
 
 afterEach(() => theApi.mockReset())
 
@@ -219,8 +230,10 @@ describe('a request the SPA cancels while a page loads', () => {
         open: { href: '/api/me/booking-page/opening', method: 'POST' },
       },
     }
-    const theApiFor = theApiHoldsTheReadsOf('/api/me/booking-page', neverOpened)
+    theApiAnswersTheShellsReads()
     const router = await renderTheSpaAt('/contacts')
+    const theApiFor = theApiHoldsTheReadsOf('/api/me/booking-page', neverOpened)
+    forgetWhatTheShellRead(router, myBookingPageQuery().queryKey)
 
     void router.navigate({ to: '/settings/booking' })
     await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))

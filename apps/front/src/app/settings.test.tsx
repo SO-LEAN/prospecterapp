@@ -73,6 +73,11 @@ const SECTIONS_THAT_LOAD = [
   ['/settings/connectors', '/api/me/connections/checks'],
 ] as const
 
+/** The booking section's data comes with the shell, which reads my booking page before any page opens. */
+const SECTIONS_THAT_LOAD_AFTER_THE_SHELL = SECTIONS_THAT_LOAD.filter(
+  ([address]) => address !== '/settings/booking',
+)
+
 /**
  * The router shows a section's pending state once its loader has run for a second, on the clock it reads. The test's
  * clock stands still, so the test moves it past that second.
@@ -195,7 +200,7 @@ describe('the settings', () => {
     },
   )
 
-  it.each(SECTIONS_THAT_LOAD)(
+  it.each(SECTIONS_THAT_LOAD_AFTER_THE_SHELL)(
     'shows %s loading inside the settings while its data comes',
     async (address, slow) => {
       theApiAnswers({ [slow]: () => new Promise<Response>(() => {}) })

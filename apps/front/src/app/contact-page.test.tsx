@@ -72,12 +72,16 @@ const aVideoCallTomorrowAt9: Exchange = {
 const withItsExchanges = { exchanges: { href: `/api/contacts/${ADA}/exchanges`, method: 'GET' } }
 
 const ADA_ON_LINKEDIN = 'https://www.linkedin.com/in/ada-lovelace'
-/** The API serves my account, the contact and the upcoming exchanges with them. Their other lists are empty. */
+/**
+ * The API serves my account and my connections, the contact and the upcoming exchanges with them. Their other lists
+ * are empty.
+ */
 function theApiAnswers(contact: Contact, upcoming: Exchange[]) {
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
     const answers: Record<string, unknown> = {
       '/api/me': me,
+      '/api/me/connections': { connections: [], _links: { self: { href: pathname, method: 'GET' } } },
       [`/api/contacts/${ADA}`]: contact,
       [`/api/contacts/${ADA}/upcoming-exchanges`]: { items: upcoming, _links: {} },
     }
