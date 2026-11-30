@@ -175,6 +175,41 @@ describe('ContactsSection', () => {
     ).toEqual(['Ada Lovelace'])
   })
 
+  it('links each contact read to its card', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [adaAttached])
+
+    expect(screen.getByRole('link', { name: 'Ada Lovelace' })).toHaveAttribute('href', `/contacts/${ADA}`)
+  })
+
+  it('names a contact read without a name as a contact without a name', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [{ ...adaAttached, name: {} }])
+
+    expect(screen.getByRole('link', { name: 'Contact sans nom' })).toBeInTheDocument()
+  })
+
+  it('shows the job title and the e-mail of a contact read under its name', async () => {
+    const reachable = {
+      ...adaAttached,
+      jobTitle: 'Analyste',
+      contactDetails: { ...adaAttached.contactDetails, email: 'ada@example.com' },
+    }
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [reachable])
+
+    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual(['Analyste', 'ada@example.com'])
+  })
+
+  it('shows no line under the name of a contact read without job title or e-mail', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [adaAttached])
+
+    expect(linesUnderTheNameOf(screen.getByRole('listitem'))).toEqual([])
+  })
+
+  it('marks a masked contact read as masked', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [{ ...adaAttached, masked: true }])
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('Ada LovelaceMasqué')
+  })
+
   it('shows the new contact as soon as it is saved, without waiting for the reaction attaching it', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheApiCollectsAdaAndAttachesHerAfter(Number.POSITIVE_INFINITY)
@@ -283,6 +318,12 @@ describe('ContactsSection', () => {
     expect(screen.queryByRole('button', { name: /Modifier.*Contacts/ })).not.toBeInTheDocument()
   })
 })
+
+/** The lines a contact's item shows under its name. */
+const linesUnderTheNameOf = (contact: HTMLElement) =>
+  within(contact)
+    .queryAllByRole('paragraph')
+    .map((line) => line.textContent)
 
 /** Whether a choice of the editor is pressed, and how it looks. */
 const pressedAndShaped = (button: HTMLElement) => [
