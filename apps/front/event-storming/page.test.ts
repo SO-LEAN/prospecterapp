@@ -134,7 +134,7 @@ describe('the page of a wall', () => {
   it('draws a pictogram of this wall plain, with its arrow, and one away with its own', () => {
     document = accountsPage()
     const on = stickyOf('Account opened', 'button.jump')
-    const away = stickyOf('Account opened', 'a.jump')
+    const away = stickyOf('List accounts', 'a.jump')
 
     expect([
       on?.className,
@@ -172,7 +172,7 @@ describe('the page of a wall', () => {
 })
 
 /** Accounts' published service of the members, whose readers outnumber the room of its post-it. */
-/** The page of Accounts, whose published Account opened a policy of its own wall hears. */
+/** The page of Accounts, whose published Account opened a policy of its own wall hears, and whose List accounts other walls read. */
 function accountsPage(): Document {
   const accounts = JSON.parse(readFileSync('public/docs/event-storming/accounts/model.json', 'utf8')) as Model
   return new DOMParser().parseFromString(pageOf(accounts, ASSETS), 'text/html')
