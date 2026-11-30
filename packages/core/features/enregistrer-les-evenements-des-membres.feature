@@ -1,5 +1,5 @@
 # language: fr
-@RegisterTheFounder @CollectTheFounderProfile @CollectTheMemberProfile
+@RegisterTheFounder @CollectTheMemberProfile
 Fonctionnalité: L'inscription d'un membre et le recueil de son profil enregistrent leur événement
   En tant que mainteneur
   Je veux que l'inscription du fondateur et le recueil du profil d'un membre enregistrent leur événement, même quand aucun contexte ne le lit encore

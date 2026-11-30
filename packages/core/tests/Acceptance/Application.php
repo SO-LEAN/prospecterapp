@@ -231,7 +231,6 @@ use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPerson
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePersonHandler;
 use Prospecter\Core\PersonalData\Application\PersonCard;
-use Prospecter\Core\PersonalData\Application\Policy\CollectTheFounderProfilePolicy;
 use Prospecter\Core\PersonalData\Application\Policy\CollectTheMemberProfilePolicy;
 use Prospecter\Core\PersonalData\Application\Policy\DismissSuspicionInReturnPolicy as DismissContactSuspicionInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\ForgetContactLeftUnattachedPolicy;
@@ -239,7 +238,6 @@ use Prospecter\Core\PersonalData\Application\Policy\ForgetContactsLeftWithoutOrg
 use Prospecter\Core\PersonalData\Application\Policy\IdentifyBookerPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\LiftSuspicionInReturnPolicy as LiftContactSuspicionInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\SuspectDuplicateInReturnPolicy as SuspectContactDuplicateInReturnPolicy;
-use Prospecter\Core\PersonalData\Application\Profile\CollectTheFounderProfile\CollectTheFounderProfileHandler;
 use Prospecter\Core\PersonalData\Application\Profile\CollectTheMemberProfile\CollectTheMemberProfileHandler;
 use Prospecter\Core\PersonalData\Application\Profile\PresentMembers\PresentMembersHandler;
 use Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\KeptContactFacts;
@@ -1557,7 +1555,6 @@ final class Application
             new ForgetContactLeftUnattachedHandler($this->persons, $this->readers, $this->events),
             new ForgetContactsLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
             new CollectTheMemberProfileHandler($this->persons, $this->events),
-            new CollectTheFounderProfileHandler($this->persons, $this->events),
             new ReadMailboxHistoryHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new PushUpcomingExchangesHandler($this->heldExchanges, $this->calendarPusher),
             new ImportMailHandler($this->connections, $this->clients, $this->mailboxes, new PersonalDataContactCorrespondents($this->whichContactsHaveTheseEmailsService), new ProspectingOrganizationCorrespondents($this->whichOrganizationsHaveTheseEmailsService), $this->events),
@@ -1987,7 +1984,6 @@ final class Application
             new IdentifyBookerPolicy(),
             new PlanBookedAppointmentPolicy(),
             new RegisterTheFounderPolicy(),
-            new CollectTheFounderProfilePolicy(),
             new CollectTheMemberProfilePolicy(),
             new StopKeepingExchangesPolicy(),
             new EraseExchangeLeftWithoutOrganizationPolicy(),

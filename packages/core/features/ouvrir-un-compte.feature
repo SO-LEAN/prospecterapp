@@ -1,5 +1,5 @@
 # language: fr
-@OpenAccount @RegisterTheFounder @CollectTheFounderProfile
+@OpenAccount @RegisterTheFounder @CollectTheMemberProfile
 Fonctionnalité: Ouvrir un compte
   En tant qu'organisation qui découvre Prospecter
   Je veux ouvrir mon compte, dont je suis le fondateur
