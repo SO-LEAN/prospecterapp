@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Port;
 
+use Prospecter\Core\Campaigns\Domain\Model\Locality;
+use Prospecter\Core\Campaigns\Domain\Model\Tag;
+
 /** What an organization's tags are derived from, as the table keeps it: its tagging, and where its fact says it is. */
 final readonly class OrganizationTagSources
 {
@@ -17,5 +20,14 @@ final readonly class OrganizationTagSources
         public array $tags,
         public ?array $locality,
     ) {
+    }
+
+    /**
+     * @return list<Tag> the tags put by hand, then the tags for where it is
+     */
+    #[\NoDiscard]
+    public function carried(): array
+    {
+        return [...array_map(Tag::written(...), $this->tags), ...Locality::read($this->locality)->geographicTags()];
     }
 }
