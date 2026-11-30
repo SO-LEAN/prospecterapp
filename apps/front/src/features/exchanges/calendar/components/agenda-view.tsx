@@ -24,16 +24,18 @@ type Props = {
   onOpen: (item: CalendarExchange) => void
   /** Notes an exchange with whoever the member chooses. It is absent when the member may not. */
   onNote?: () => void
+  /** How many times the member asked for today. Each new ask shows the opening day again. */
+  todayAsked: number
 }
 
 /**
  * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, today is marked,
  * and a weekend day says it is not a working day. The month that holds today opens on today, or on the next day that
- * holds something, once the router has scrolled the new page to its top. Another month starts at its first day. Back
- * and forward leave the page where the router puts it back. A phone shows this view first. An empty period offers to
- * note an exchange.
+ * holds something, once the router has scrolled the new page to its top. « Aujourd’hui » shows that day again.
+ * Another month starts at its first day. Back and forward leave the page where the router puts it back. A phone shows
+ * this view first. An empty period offers to note an exchange.
  */
-export function AgendaView({ period, items, toDos, late, now, onOpen, onNote }: Props) {
+export function AgendaView({ period, items, toDos, late, now, onOpen, onNote, todayAsked }: Props) {
   const { t } = useTranslation()
   const exchangesOf = byDay(items)
   const toDosOf = toDosByDay(toDos)
@@ -43,11 +45,15 @@ export function AgendaView({ period, items, toDos, late, now, onOpen, onNote }: 
   const router = useRouter()
   const restoredPosition = useElementScrollRestoration({ getElement: () => window })
 
+  const askAnswered = useRef(todayAsked)
+
   const showTheOpeningDay = useEffectEvent(() => {
-    if (!restoredPosition) openedOn.current?.scrollIntoView({ block: 'start' })
+    const todayIsAsked = todayAsked !== askAnswered.current
+    askAnswered.current = todayAsked
+    if (todayIsAsked || !restoredPosition) openedOn.current?.scrollIntoView({ block: 'start' })
   })
   const shownMonth = period.first.getTime()
-  useEffect(() => onceTheRouterRendered(router, () => showTheOpeningDay()), [router, shownMonth])
+  useEffect(() => onceTheRouterRendered(router, () => showTheOpeningDay()), [router, shownMonth, todayAsked])
 
   if (days.length === 0)
     return (
@@ -127,8 +133,8 @@ function openingOf(days: string[], { first }: Period, now: Date): string | undef
 }
 
 /**
- * Runs once the router has rendered its location, after it scrolled the page. It runs at once when the router already
- * has. Returns what cancels it.
+ * Runs once the router has rendered its location, after it scrolled the page. When the router has already rendered
+ * it, it runs at once. Returns what cancels it.
  */
 function onceTheRouterRendered(router: AnyRouter, then: () => void): () => void {
   if (router.state.resolvedLocation?.href === router.latestLocation.href) {

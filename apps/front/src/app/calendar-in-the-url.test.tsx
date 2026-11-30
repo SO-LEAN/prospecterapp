@@ -111,6 +111,7 @@ function theScreenTop() {
 
 /** The member scrolls the page down. The browser then says so, and the router remembers where the page was. */
 function theMemberScrollsThePageTo(position: number) {
+  window.scrollTo({ top: position })
   window.scrollY = position
   document.dispatchEvent(new Event('scroll'))
 }
@@ -321,6 +322,41 @@ describe('the calendar in the URL', () => {
 
     await theRouterSettles()
     expect(shownFirst()).toBe(THE_PAGE_TOP)
+  })
+
+  it('opens the agenda on today when the member asks for today from the next month', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(
+      new Date(2026, 10, 10, 11, 0),
+      new Date(2026, 10, 18, 11, 0),
+      new Date(2026, 11, 3, 11, 0),
+    )
+    const shownFirst = theScreenTop()
+    await renderTheSpaAt('/calendar?view=agenda&date=2026-12-03')
+    await theAgendaDay('Jeudi 3 décembre 2026')
+    await theRouterSettles()
+    theMemberScrollsThePageTo(300)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+
+    const today = await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    expect(shownFirst()).toBe(today)
+  })
+
+  it('brings today back when the member asks for today after scrolling the agenda of the current month', async () => {
+    vi.setSystemTime(TODAY)
+    theApiAnswersCallsAt(new Date(2026, 10, 10, 11, 0), new Date(2026, 10, 18, 11, 0))
+    const shownFirst = theScreenTop()
+    await renderTheSpaAt('/calendar?view=agenda&date=2026-11-18')
+    const today = await theAgendaDay('Mercredi 18 novembre 2026Aujourd’hui')
+    await theRouterSettles()
+    theMemberScrollsThePageTo(1200)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }))
+
+    await theRouterSettles()
+    expect(shownFirst()).toBe(today)
   })
 
   it('shows every family when the URL hides something the legend does not name', async () => {
