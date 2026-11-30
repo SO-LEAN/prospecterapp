@@ -6,21 +6,23 @@ import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { suggestedTagsQuery } from '../queries'
-import { TagPicker } from './tag-picker'
+import { type Searched, TagPicker } from './tag-picker'
 
 type Props = {
   chosen: string[]
   onChange: (tags: string[]) => void
+  /** What the tags search: the contacts by default. */
+  searching?: Searched
 }
 
 /** The most tags a search takes at once (the API refuses more). */
 const MAX_CHOSEN = 5
 
 /**
- * The tags that the contacts must all carry. Each chosen tag is a chip that its cross takes off. « Filtrer
- * par tag » opens the picker of every account tag, automatic tags included.
+ * The tags that the contacts or the organizations must all carry. Each chosen tag is a chip that its cross takes off.
+ * « Filtrer par tag » opens the picker of every account tag, with the automatic tags the search can find.
  */
-export function TagsFilter({ chosen, onChange }: Props) {
+export function TagsFilter({ chosen, onChange, searching = 'contacts' }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const suggested = useQuery({ ...suggestedTagsQuery(), enabled: open })
@@ -57,7 +59,7 @@ export function TagsFilter({ chosen, onChange }: Props) {
           <PopoverContent align="start" className="w-80">
             {suggested.data && (
               <TagPicker
-                searching
+                searching={searching}
                 suggested={suggested.data}
                 carried={chosen}
                 onPick={(tag) => {

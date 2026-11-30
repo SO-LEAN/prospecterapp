@@ -5,29 +5,34 @@ import { Input } from '@/shared/ui/input'
 import { isTheTag, matches } from '../matching'
 import type { SuggestedTags } from '../queries'
 
+/** What a search finds: the contacts, which carry every automatic tag, or the organizations, which carry only the geographic ones. */
+export type Searched = 'contacts' | 'organizations'
+
 type Props = {
   suggested: SuggestedTags
   carried: string[]
   onPick: (typed: string) => void
-  /** For a contact search: the automatic tags are proposed too, and no tag is created. */
-  searching?: boolean
+  /** For a search: the automatic tags it can find are proposed too, and no tag is created. */
+  searching?: Searched
 }
 
 type Group = { label: string; tags: string[] }
 
 /**
  * Finds a tag among the proposed tags, or creates it as typed. The predefined tags come first, by family,
- * then the account's tags. Tags already carried are not proposed. Enter picks the first option. For a contact
- * search, the automatic tags are proposed last, and nothing is created.
+ * then the account's tags. Tags already carried are not proposed. Enter picks the first option. For a search,
+ * the automatic tags it can find are proposed last, and nothing is created: every automatic tag for the
+ * contacts, the geographic ones for the organizations.
  */
-export function TagPicker({ suggested, carried, onPick, searching = false }: Props) {
+export function TagPicker({ suggested, carried, onPick, searching }: Props) {
   const { t } = useTranslation()
   const [typed, setTyped] = useState('')
   const listId = useId()
   const groups = groupsOf(suggested, searching, t)
     .map((group) => ({ ...group, tags: group.tags.filter((tag) => isOffered(tag, carried, typed)) }))
     .filter((group) => group.tags.length > 0)
-  const toCreate = !searching && typed.trim() !== '' && !proposes(suggested, typed) ? typed.trim() : null
+  const toCreate =
+    searching === undefined && typed.trim() !== '' && !proposes(suggested, typed) ? typed.trim() : null
   const first = groups[0]?.tags[0] ?? toCreate
 
   const pick = (tag: string) => {
@@ -97,13 +102,18 @@ const proposes = (suggested: SuggestedTags, typed: string) =>
     isTheTag(tag, typed),
   )
 
-function groupsOf(suggested: SuggestedTags, searching: boolean, t: TFunction): Group[] {
+function groupsOf(suggested: SuggestedTags, searching: Searched | undefined, t: TFunction): Group[] {
   return [
     ...suggested.families.map((family) => ({
       label: t(`tags.families.${family.family}`),
       tags: family.tags,
     })),
     { label: t('tags.own'), tags: suggested.own },
-    ...(searching ? [{ label: t('tags.automaticOnes'), tags: suggested.automatic }] : []),
+    ...(searching ? [automaticGroupOf(suggested, searching, t)] : []),
   ]
 }
+
+const automaticGroupOf = (suggested: SuggestedTags, searching: Searched, t: TFunction): Group =>
+  searching === 'contacts'
+    ? { label: t('tags.automaticOnes'), tags: suggested.automatic }
+    : { label: t('tags.geographicOnes'), tags: suggested.geographic }

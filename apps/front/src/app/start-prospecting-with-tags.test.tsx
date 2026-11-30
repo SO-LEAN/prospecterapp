@@ -58,6 +58,7 @@ const suggested: SuggestedTags = {
   ],
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
+  geographic: [],
 }
 
 type Call = { method: string; pathname: string; body: unknown }
