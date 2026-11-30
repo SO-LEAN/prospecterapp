@@ -1,4 +1,4 @@
-import { useRouter } from '@tanstack/react-router'
+import { type AnyRouter, useElementScrollRestoration, useRouter } from '@tanstack/react-router'
 import { CalendarDays, MessageSquarePlus } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -29,9 +29,9 @@ type Props = {
 /**
  * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, today is marked,
  * and a weekend day says it is not a working day. The month that holds today opens on today, or on the next day that
- * holds something, and shows that day again each time the router renders a location, after the router's scroll to the
- * top. Another month starts at its first day. A phone shows this view first. An empty period offers to note an
- * exchange.
+ * holds something, once the router has scrolled the new page to its top. Another month starts at its first day. Back
+ * and forward leave the page where the router puts it back. A phone shows this view first. An empty period offers to
+ * note an exchange.
  */
 export function AgendaView({ period, items, toDos, late, now, onOpen, onNote }: Props) {
   const { t } = useTranslation()
@@ -41,12 +41,13 @@ export function AgendaView({ period, items, toDos, late, now, onOpen, onNote }: 
   const opening = openingOf(days, period, now)
   const openedOn = useRef<HTMLLIElement>(null)
   const router = useRouter()
+  const restoredPosition = useElementScrollRestoration({ getElement: () => window })
 
-  const showTheOpeningDay = useEffectEvent(() => openedOn.current?.scrollIntoView({ block: 'start' }))
-  useEffect(() => {
-    showTheOpeningDay()
-    return router.subscribe('onRendered', () => showTheOpeningDay())
-  }, [router])
+  const showTheOpeningDay = useEffectEvent(() => {
+    if (!restoredPosition) openedOn.current?.scrollIntoView({ block: 'start' })
+  })
+  const shownMonth = period.first.getTime()
+  useEffect(() => onceTheRouterRendered(router, () => showTheOpeningDay()), [router, shownMonth])
 
   if (days.length === 0)
     return (
@@ -123,4 +124,20 @@ export function AgendaView({ period, items, toDos, late, now, onOpen, onNote }: 
 function openingOf(days: string[], { first }: Period, now: Date): string | undefined {
   if (first > now) return undefined
   return days.find((written) => written >= dayOf(now))
+}
+
+/**
+ * Runs once the router has rendered its location, after it scrolled the page. It runs at once when the router already
+ * has. Returns what cancels it.
+ */
+function onceTheRouterRendered(router: AnyRouter, then: () => void): () => void {
+  if (router.state.resolvedLocation?.href === router.latestLocation.href) {
+    then()
+    return () => undefined
+  }
+  const unsubscribe = router.subscribe('onRendered', () => {
+    unsubscribe()
+    then()
+  })
+  return unsubscribe
 }
