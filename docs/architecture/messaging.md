@@ -95,7 +95,7 @@ Each exchange is erased by its own reaction, so a gesture never exceeds a transa
 | Term | Meaning |
 |---|---|
 | Unit of work | What a command or a reaction writes, kept in memory and sent in one `TransactWriteItems` (100 writes at most) at the outermost commit. It is the core's `UnitOfWork` port, implemented by `DynamoUnitOfWork` in the API. |
-| Domain event | What happened to an aggregate, in its context's words (`ProspectingStopped`), identities only. It lives in its context's `Domain/Event`, never outside it. |
+| Domain event | What happened to an aggregate, in its context's words (`ProspectingStopped`): identities, and at most the code of the state that its intention sets (core.md). It lives in its context's `Domain/Event`, never outside it. |
 | Integration event | What a context promises the others (`ContactCollected`), plain data from its `Contract/Event`. |
 | Facts | An integration event carrying an aggregate's snapshot and its revision rather than an intent (`OrganizationFactsChanged`). A **terminal** fact (absent, revision 0) ends the aggregate (ADR 0099). |
 | Revision | A counter the repository increments at each `save()`, unknown to the aggregate. The latest snapshot has the highest. A save or a removal holds to the revision its unit of work read: an optimistic lock (ADR 0181, [persistence.md](persistence.md)). |
