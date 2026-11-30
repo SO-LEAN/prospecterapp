@@ -12,6 +12,8 @@ use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
+use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationFact;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationId;
@@ -26,6 +28,8 @@ use Tests\Core\Double\RebuildInterrupted;
 final class ReportingContext implements Context
 {
     use SharesTheScenario;
+
+    private const string ELSEWHERE = 'ailleurs';
 
     private const array FIGURES = [
         'organisations prospectées' => 'activeOrganizations',
@@ -116,11 +120,46 @@ final class ReportingContext implements Context
     #[Then('mes chiffres sont :')]
     public function myFiguresAre(TableNode $table): void
     {
-        $figures = $this->application->consultFigures(new ConsultFigures($this->application->signedIn(), $this->application->now()));
-        $figures = Expect::present($figures, sprintf('The figures were expected, got: %s', $this->application->refusal()?->getMessage()));
+        $figures = $this->myFigures();
         $expected = array_map(intval(...), Vocabulary::rows($table));
 
         Expect::same($expected, array_map(static fn (string $label): int => $figures->{self::FIGURES[$label]}, array_combine(array_keys($expected), array_keys($expected))));
+    }
+
+    #[Given('je prospecte des organisations dans ces villes :')]
+    public function iProspectOrganizationsIn(TableNode $table): void
+    {
+        foreach ($table->getColumnsHash() as $row) {
+            for ($organization = 1; $organization <= (int) $row['organisations']; ++$organization) {
+                $this->startProspectingIn(sprintf('%s %d', $row['ville'], $organization), $row['ville']);
+            }
+        }
+    }
+
+    #[Given('Reporting a reçu les faits d\'organisations placées dans ces communes :')]
+    public function reportingReceivedTheFactsOfOrganizationsLocatedIn(TableNode $table): void
+    {
+        foreach ($table->getColumnsHash() as $row) {
+            for ($organization = 1; $organization <= (int) $row['organisations']; ++$organization) {
+                $this->application->publishAgain(new OrganizationFactsChanged($this->scenario->meAsProspector()->accountId->value, $this->application->newIdentity(), 1, true, true, [], $row['commune'], null, $this->application->now()));
+            }
+        }
+    }
+
+    #[Then('mes organisations placées par région sont :')]
+    public function myLocatedOrganizationsByRegionAre(TableNode $table): void
+    {
+        $figures = $this->myFigures();
+        $byRegion = array_column(array_map(static fn (RegionFigure $region): array => [$region->name, $region->organizations], $figures->leadingRegions), 1, 0);
+
+        Expect::same(array_map(intval(...), Vocabulary::rows($table)), [...$byRegion, self::ELSEWHERE => $figures->otherLocatedOrganizations]);
+    }
+
+    private function myFigures(): FiguresResponse
+    {
+        $figures = $this->application->consultFigures(new ConsultFigures($this->application->signedIn(), $this->application->now()));
+
+        return Expect::present($figures, sprintf('The figures were expected, got: %s', $this->application->refusal()?->getMessage()));
     }
 
     private function factsOf(string $name, string $presence, string $location, int $revision): OrganizationFactsChanged
@@ -136,11 +175,16 @@ final class ReportingContext implements Context
     private function startProspecting(TableNode $table): void
     {
         $values = Vocabulary::values(Vocabulary::rows($table));
+        $this->startProspectingIn($values['raison sociale'], $values['ville']);
+    }
+
+    private function startProspectingIn(?string $corporateName, ?string $city): void
+    {
         $id = $this->application->newIdentity();
         $this->application->dispatch(new StartProspecting(
             prospectorId: $this->application->signedIn(),
             id: $id,
-            corporateName: $values['raison sociale'],
+            corporateName: $corporateName,
             form: null,
             type: null,
             email: null,
@@ -148,12 +192,12 @@ final class ReportingContext implements Context
             language: null,
             street: null,
             postalCode: null,
-            city: $values['ville'],
+            city: $city,
             country: null,
             observations: null,
             holdingId: null,
             executedAt: $this->application->now(),
         ));
-        $this->scenario->remember($values['raison sociale'], $id);
+        $this->scenario->remember((string) $corporateName, $id);
     }
 }

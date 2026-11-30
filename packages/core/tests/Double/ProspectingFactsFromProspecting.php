@@ -39,7 +39,7 @@ final readonly class ProspectingFactsFromProspecting implements ProspectingFacts
             $kept = new KeptOrganizationFacts();
             ($this->listOrganizationFactsService)(new ListOrganizationFacts($accountId->value, $after, self::SLICE), $kept);
 
-            yield from array_map(static fn (OrganizationFactsResponse $facts): OrganizationFact => new OrganizationFact($accountId, new OrganizationId($facts->organizationId), $facts->revision, $facts->present, $facts->located), $kept->facts);
+            yield from array_map(static fn (OrganizationFactsResponse $facts): OrganizationFact => OrganizationFact::locatedIn($accountId, new OrganizationId($facts->organizationId), $facts->revision, $facts->present, $facts->located, $facts->municipalityCode, $facts->country), $kept->facts);
 
             $after = $kept->next;
         } while (null !== $after);

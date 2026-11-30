@@ -25,7 +25,7 @@ class RecordFactsPolicyTest extends TestCase
     {
         $changed = new OrganizationFactsChanged(self::ACCOUNT, self::AGGREGATE, 3, true, false, [], '75056', 'FR', new \DateTimeImmutable(self::AT));
 
-        $this->assertEquals(new RecordOrganizationFacts(self::ACCOUNT, self::AGGREGATE, 3, true, false, new \DateTimeImmutable(self::AT)), new RecordFactsPolicy()($changed));
+        $this->assertEquals(new RecordOrganizationFacts(self::ACCOUNT, self::AGGREGATE, 3, true, false, '75056', 'FR', new \DateTimeImmutable(self::AT)), new RecordFactsPolicy()($changed));
     }
 
     public function testAnExchangesFactIsRecorded(): void
