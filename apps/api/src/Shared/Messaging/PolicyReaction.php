@@ -10,8 +10,10 @@ use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
  * The one adapter of the policies (ADR 0203): it gives the event to the policy, then sends each command the policy
- * returns to the command bus, through the command handlers' decorators. A failure comes back as the handler threw it,
- * so that the worker sorts it: it applies a conflict again, keeps a refusal among the failures, and throws the rest.
+ * returns to the command bus, through the command handlers' decorators. A policy that changes several aggregates
+ * returns one command per aggregate, keyed by the aggregate's identity (ADR 0243). A failure comes back as the handler
+ * threw it, so that the worker sorts it: it applies a conflict again, keeps a refusal among the failures, and throws
+ * the rest.
  */
 final readonly class PolicyReaction implements Reaction
 {
@@ -19,31 +21,21 @@ final readonly class PolicyReaction implements Reaction
     {
     }
 
-    public function __invoke(object $event): void
+    public function commandsFor(object $event): array
     {
-        foreach ($this->commandsFor($event) as $command) {
-            $this->send($command);
-        }
-    }
-
-    /**
-     * @return array<int|string, object> what the policy returns, as commands: keyed by aggregate when several
-     */
-    private function commandsFor(object $event): array
-    {
-        $commands = $this->policy->__invoke($event);
+        $returned = $this->policy->__invoke($event);
 
         return match (true) {
-            null === $commands => [],
-            is_array($commands) => $commands,
-            default => [$commands],
+            null === $returned => [],
+            is_array($returned) => array_map(static fn (object $command, int|string $aggregateId): CommandToSend => new CommandToSend($command, (string) $aggregateId), array_values($returned), array_keys($returned)),
+            default => [new CommandToSend($returned)],
         };
     }
 
-    private function send(object $command): void
+    public function send(CommandToSend $command): void
     {
         try {
-            $this->commandBus->dispatch($command);
+            $this->commandBus->dispatch($command->command);
         } catch (HandlerFailedException $failure) {
             throw $failure->getPrevious() ?? $failure;
         }

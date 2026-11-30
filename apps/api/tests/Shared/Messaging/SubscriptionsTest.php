@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Shared\Messaging;
 
 use App\Shared\DependencyInjection\SubscriptionsPass;
+use App\Shared\Messaging\CommandToSend;
 use App\Shared\Messaging\Reaction;
 use App\Shared\Messaging\Subscriptions;
 use App\Shared\Messaging\TransportedEvent;
@@ -106,7 +107,12 @@ class SubscriptionsTest extends TestCase
             {
             }
 
-            public function __invoke(object $received): void
+            public function commandsFor(object $event): array
+            {
+                return [];
+            }
+
+            public function send(CommandToSend $command): void
             {
             }
         };

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Shared\Messaging;
 
 use App\Shared\CommandBus;
+use App\Shared\Messaging\CommandToSend;
 use App\Shared\Messaging\PolicyReaction;
 use App\Shared\Persistence\ConditionFailed;
 use Aws\Command;
@@ -25,7 +26,8 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Double\FailingCommands;
 
 /**
- * A policy's commands go to the command bus, each through the decorators of its handler (ADR 0203). The tests fail a
+ * A policy's commands go to the command bus, each through the decorators of its handler (ADR 0203). A command per
+ * aggregate names its aggregate, so that the worker keeps it in its own inbox item (ADR 0243). The tests fail a
  * command before its use case runs, to see it sent, or to see what the reaction does with its failure.
  */
 class PolicyReactionTest extends ApiTestCase
@@ -39,13 +41,32 @@ class PolicyReactionTest extends ApiTestCase
         $this->react(new RegisterTheFounderPolicy(), new AccountOpened(new AccountId(self::newIdentity()), new MemberId(self::newIdentity()), new ProfileId(self::newIdentity()), self::now()));
     }
 
-    public function testEachCommandOfAListIsSent(): void
+    public function testEachCommandPerAggregateIsSent(): void
     {
         $sent = $this->failingWhenSent(CloseBooking::class);
 
         $this->expectExceptionObject($sent);
 
-        $this->react(self::policyReturning(self::registration(), self::closing()), new \stdClass());
+        $this->react(self::policyReturning(['an-aggregate' => self::registration(), 'another' => self::closing()]), new \stdClass());
+    }
+
+    public function testEachCommandPerAggregateNamesItsAggregateForItsInbox(): void
+    {
+        $registration = self::registration();
+        $closing = self::closing();
+
+        $commands = $this->reaction(self::policyReturning(['an-aggregate' => $registration, 'another' => $closing]))->commandsFor(new \stdClass());
+
+        $this->assertEquals([new CommandToSend($registration, 'an-aggregate'), new CommandToSend($closing, 'another')], $commands);
+    }
+
+    public function testASingleCommandNamesNoAggregate(): void
+    {
+        $event = new AccountOpened(new AccountId(self::newIdentity()), new MemberId(self::newIdentity()), new ProfileId(self::newIdentity()), self::now());
+
+        $commands = $this->reaction(new RegisterTheFounderPolicy())->commandsFor($event);
+
+        $this->assertEquals([new CommandToSend(new RegisterTheFounderPolicy()($event))], $commands);
     }
 
     public function testNoCommandSendsNothing(): void
@@ -85,24 +106,35 @@ class PolicyReactionTest extends ApiTestCase
 
     private function react(Policy $policy, object $event): void
     {
-        new PolicyReaction($policy, self::service(MessageBusInterface::class, 'command.bus'))($event);
+        $reaction = $this->reaction($policy);
+
+        foreach ($reaction->commandsFor($event) as $command) {
+            $reaction->send($command);
+        }
+    }
+
+    private function reaction(Policy $policy): PolicyReaction
+    {
+        return new PolicyReaction($policy, self::service(MessageBusInterface::class, 'command.bus'));
     }
 
     /**
-     * A policy returning a list, as an event asking for several commands.
+     * A policy returning one command per aggregate, keyed by the aggregate's identity (ADR 0243).
+     *
+     * @param array<string, object> $commands
      */
-    private static function policyReturning(object ...$commands): Policy
+    private static function policyReturning(array $commands): Policy
     {
-        return new readonly class(array_values($commands)) implements Policy {
+        return new readonly class($commands) implements Policy {
             /**
-             * @param list<object> $commands
+             * @param array<string, object> $commands
              */
             public function __construct(private array $commands)
             {
             }
 
             /**
-             * @return list<object>
+             * @return array<string, object>
              */
             public function __invoke(object $event): array
             {
