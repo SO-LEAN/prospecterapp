@@ -6,7 +6,7 @@ namespace Prospecter\Core\Campaigns\Application\Tagging;
 
 /**
  * A slice of the holders a tag search found, newest first, after a cursor (ADR 0049), with how many it found in all
- * (ADR 0143). Ids sort as their holders' age.
+ * (ADR 0143). Ids sort in the order their holders were created.
  */
 final readonly class IdSlice
 {
