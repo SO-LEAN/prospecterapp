@@ -8,7 +8,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 ## Setting up and running the stack
 
-- `make install`: builds the images, installs the Composer and pnpm dependencies, and creates the API's DynamoDB tables and Cognito user pool and the storage's S3 bucket in MiniStack, with the demonstration data and members. It then writes the walls of the event storming, which the dev server serves (`make event-storming`).
+- `make install`: builds the images, installs the Composer and pnpm dependencies, and creates the API's DynamoDB tables and Cognito user pool and the storage's S3 bucket in MiniStack, with the demonstration data and members. It then writes the event storming's walls, which the dev server serves (`make event-storming`).
 - `make hooks`, run by `make install`: installs the repository's Git hooks (`core.hooksPath`). `pre-commit` refuses staged changes that hold a secret or an identifier of an AWS installation (gitleaks, ADR 0059). `commit-msg` refuses a subject without a conventional type (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`, then `: `) or over 72 characters, and says which rule it breaks. It lets through a merge, a revert, and a `fixup!`, `squash!` or `amend!` commit.
 - `make start` / `make stop`: start or stop the checkout's stack. The API and the storage are deployed in their Lambdas on MiniStack (ADR 0055).
   - A worktree runs its own stack, on its own port, which `make start` prints (for instance https://prospecter.localhost:8444). Its containers run within the budget that `make agents-slice` sets.
@@ -64,7 +64,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 
 - `make infra-plan APP=<api|storage|front> INSTANCE=<dev|prod|...>` / `make infra-apply …`: plan or apply an app's Terraform on AWS (`apps/<app>/infra`, ADR 0059, `docs/architecture/infra.md`). The instance's values live in `envs/<instance>.{tfvars,tfbackend,env}` of `INFRA_CONFIG`, outside the repository. `INFRA_CONFIG` defaults to `../prospecterapp-infra` next to the main clone, even from a worktree.
 - `make package-api` / `make package-storage`: package the app for its Lambda (`build/<app>.zip`, ADR 0063). The package is built before an apply.
-- `make package-front`: installs the API's dependencies, writes the walls of the event storming (`make event-storming`), then packages the SPA as a release (`build/front`), the walls' pages in it (ADR 0238). `make release-front INSTANCE=<instance>` uploads it before the apply (ADR 0066).
+- `make package-front`: installs the API's dependencies, writes the event storming's walls (`make event-storming`), then packages the SPA as a release (`build/front`), the walls' pages in it (ADR 0238). `make release-front INSTANCE=<instance>` uploads it before the apply (ADR 0066).
 - `make infra-lint`: lints the Terraform (part of `make lint`).
 
 ## Console commands
