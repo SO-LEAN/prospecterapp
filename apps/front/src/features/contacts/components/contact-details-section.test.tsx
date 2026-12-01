@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
+import { expectTheFieldsInOneColumn } from '@/test/form-columns'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { Contact } from '../queries'
 import { ContactDetailsSection, JobTitleSection } from './contact-sections'
@@ -244,6 +245,19 @@ describe('the contact details of a contact', () => {
       'href',
       `/contacts/${ADA}`,
     )
+  })
+
+  it('lay their fields in one column, to fit the rail', async () => {
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactDetailsSection contact={ada} />
+      </QueryClientProvider>,
+    )
+
+    await edit(user)
+
+    expectTheFieldsInOneColumn()
   })
 })
 

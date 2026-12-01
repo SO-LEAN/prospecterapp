@@ -150,6 +150,7 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
           defaultValues={toPersonContactDetailsValues(details)}
           fields={personContactDetailsFields}
           revision={contact.revision}
+          columns={1}
           save={(values, revision) =>
             change.mutateAsync({
               params: { path: { id: contact.id }, query: { revision } },
