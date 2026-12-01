@@ -7,11 +7,7 @@ import type { BookingPage } from '@/features/booking/mutations'
 import { myBookingPageQuery } from '@/features/booking/queries'
 import { type CampaignList, campaignsQuery } from '@/features/campaigns/queries'
 import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
-import {
-  type OrganizationInList,
-  organizationSlicesQuery,
-  organizationsQuery,
-} from '@/features/organizations/queries'
+import { type OrganizationInList, organizationSlicesQuery } from '@/features/organizations/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
@@ -21,8 +17,7 @@ import { renderTheSpaAt } from '@/test/render-the-spa'
  * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the campaigns' list and the organizations' and
  * the contacts' first slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
  * do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels the request.
- * The home page loads my recent organizations, the unsearched read that an organization's holding section also makes. It
- * prefetches my day and the exchanges to process, which its cards read. A search the next one replaces is not an
+ * The home page prefetches my day and the exchanges to process, which its cards read. A search the next one replaces is not an
  * outage either. A real outage still shows the network failure.
  */
 
@@ -309,11 +304,6 @@ describe('a request the SPA cancels while a page loads', () => {
 })
 
 describe('a read the SPA cancels while the home page loads', () => {
-  const myRecentOrganizations = {
-    items: [safran],
-    _links: { self: { href: '/api/organizations', method: 'GET' } },
-  }
-
   it.each([
     [
       'my day',
@@ -328,13 +318,6 @@ describe('a read the SPA cancels while the home page loads', () => {
       queryKeys.exchangesToProcess,
       THE_SHELLS_READS['/api/me/exchanges-to-process'],
       () => screen.findByText(/Rien à traiter/),
-    ],
-    [
-      'my recent organizations',
-      '/api/organizations',
-      organizationsQuery('').queryKey,
-      myRecentOrganizations,
-      () => screen.findByRole('link', { name: /Safran SA/ }),
     ],
   ] as const)(
     'shows what the home page reads once it cancels %s, with no network failure',
@@ -388,7 +371,7 @@ describe('a real outage while the home page loads', () => {
   it('says the server cannot be reached, and offers to retry', async () => {
     theApiAnswersTheShellsReads()
     const router = await renderTheSpaAt('/contacts')
-    theApiIsUnreachableFor('/api/organizations')
+    theApiIsUnreachableFor('/api/dashboard')
 
     void router.navigate({ to: '/' })
 

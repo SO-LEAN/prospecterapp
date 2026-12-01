@@ -297,7 +297,6 @@ export const fr = {
         calendar: 'le calendrier du mois',
       },
     },
-    recent: { title: 'Dernières organisations', viewAll: 'Tout voir', empty: 'Aucune organisation.' },
     climate: {
       title: 'Climat de vente',
       scope: {

@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { createFileRoute } from '@tanstack/react-router'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddAToDo } from '@/app/layout/to-do-with-someone'
@@ -18,21 +17,14 @@ import { myDayQuery } from '@/features/exchanges/my-day/queries'
 import { DaySummary } from '@/features/exchanges/to-process/components/day-summary'
 import { ExchangesToProcessCard } from '@/features/exchanges/to-process/components/exchanges-to-process-card'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
-import { OrganizationCard } from '@/features/organizations/components/organization-card'
-import { organizationsQuery } from '@/features/organizations/queries'
 import { ToDoLine } from '@/features/to-dos/components/to-do-line'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { formatDayTitleAndWeek } from '@/shared/lib/format'
-import { Button } from '@/shared/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { Skeleton } from '@/shared/ui/skeleton'
-
-const RECENT = 4
-const recentQuery = () => organizationsQuery('')
 
 export const Route = createFileRoute('/_app/')({
   loader: ({ context: { queryClient } }) => {
@@ -41,7 +33,6 @@ export const Route = createFileRoute('/_app/')({
     return Promise.all([
       queryClient.ensureQueryData(dashboardQuery()),
       ensureSharedQueryData(queryClient, accountQuery()),
-      ensureSharedQueryData(queryClient, recentQuery()),
     ])
   },
   pendingComponent: () => <PageSkeleton />,
@@ -57,7 +48,6 @@ function Today() {
   const { t } = useTranslation()
   const { data: dashboard } = useSuspenseQuery(dashboardQuery())
   const { data: account } = useSuspenseQuery(accountQuery())
-  const { data: recent } = useSuspenseQuery(recentQuery())
   const holidayCalendar = useHolidayCalendar()
 
   return (
@@ -103,29 +93,6 @@ function Today() {
         <div className="lg:col-span-2">
           <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('dashboard.recent.title')}</CardTitle>
-            <CardAction>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/organizations">
-                  {t('dashboard.recent.viewAll')} <ArrowRight />
-                </Link>
-              </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {recent.items.length === 0 && (
-              <p className="text-muted-foreground text-sm">{t('dashboard.recent.empty')}</p>
-            )}
-            {recent.items.slice(0, RECENT).map((organization) => (
-              <OrganizationCard key={organization.id} organization={organization} />
-            ))}
-          </CardContent>
-        </Card>
       </div>
     </div>
   )
