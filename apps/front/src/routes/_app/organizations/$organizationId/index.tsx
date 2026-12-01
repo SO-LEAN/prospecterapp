@@ -22,9 +22,9 @@ import { ContactDetailsSection } from '@/features/organizations/components/conta
 import { ContactsSection } from '@/features/organizations/components/contacts-section'
 import { HoldingSection } from '@/features/organizations/components/holding-section'
 import { LegalIdentitySection } from '@/features/organizations/components/legal-identity-section'
-import { LogoSection } from '@/features/organizations/components/logo-section'
 import { ObservationsSection } from '@/features/organizations/components/observations-section'
 import { OrganizationBadges } from '@/features/organizations/components/organization-badges'
+import { OrganizationLogo } from '@/features/organizations/components/organization-logo'
 import { OrganizationMenu } from '@/features/organizations/components/organization-menu'
 import { PossibleDuplicates } from '@/features/organizations/components/possible-duplicates'
 import {
@@ -92,7 +92,6 @@ function OrganizationPage() {
       <AddressSection organization={organization} start={account.organization.location} />
       <HoldingSection organization={organization} />
       <ObservationsSection organization={organization} />
-      <LogoSection organization={organization} />
     </Rail>
   )
 
@@ -101,6 +100,7 @@ function OrganizationPage() {
       <BackButton fallback="/organizations" />
 
       <PageHeader
+        media={<OrganizationLogo organization={organization} />}
         title={name}
         description={<OrganizationBadges organization={organization} />}
         actions={

@@ -514,7 +514,6 @@ export const fr = {
       address: 'Adresse',
       observations: 'Observations',
       holding: 'Holding',
-      logo: 'Logo',
       contacts: 'Contacts',
       tags: 'Tags',
     },
