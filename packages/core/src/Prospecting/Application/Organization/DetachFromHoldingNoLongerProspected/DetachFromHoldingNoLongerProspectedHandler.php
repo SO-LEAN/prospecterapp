@@ -14,7 +14,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * A holding that is no longer prospected leaves its subsidiaries. The policy sends one command per subsidiary
- * (ADR 0243). A subsidiary erased since, or attached to another holding since, is left alone.
+ * (ADR 0243). A subsidiary erased, detached or attached to another holding since is left alone: it is neither saved
+ * nor published.
  */
 final readonly class DetachFromHoldingNoLongerProspectedHandler implements CommandHandler
 {
@@ -32,7 +33,11 @@ final readonly class DetachFromHoldingNoLongerProspectedHandler implements Comma
             return;
         }
 
-        $subsidiary->detachFromHoldingNoLongerProspected(new OrganizationId($command->holdingId), by: new MemberId($command->memberId), at: $command->executedAt);
+        if (!$subsidiary->isSubsidiaryOf(new OrganizationId($command->holdingId))) {
+            return;
+        }
+
+        $subsidiary->detachFromHolding(by: new MemberId($command->memberId), at: $command->executedAt);
         $this->organizations->save($subsidiary);
         $this->publishWhatHappenedTo($subsidiary);
     }
