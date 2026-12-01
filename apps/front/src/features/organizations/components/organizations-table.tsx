@@ -80,6 +80,7 @@ export function OrganizationsTable({ organizations, preview, onGesture }: Props)
   const rows = useActiveRow<HTMLButtonElement>(organizations.length, {
     keys: KEYS,
     focusesTheFirstRow: true,
+    follows: organizations.findIndex((organization) => organization.id === preview.previewed),
     onKey: (key, active) => {
       const move = MOVES[key]
       const gesture = GESTURES[key]
