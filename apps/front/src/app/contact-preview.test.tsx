@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact, ContactInList } from '@/features/contacts/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
+import { onAWideScreen } from '@/test/a-wide-screen'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A contact's preview beside the contacts list, on the SPA's routes. */
@@ -277,6 +278,40 @@ describe("a contact's preview beside the contacts list", () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
     expect(screen.getByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ q: 'bo', tags: '' })
+  })
+})
+
+describe("a contact's preview as a reading pane, on a wide screen", () => {
+  onAWideScreen()
+  afterEach(() => theApi.mockReset())
+
+  it('shows the first contact from the first display', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+
+    expect(await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })).toBeInTheDocument()
+  })
+
+  it('moves along with J', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
+
+    await userEvent.keyboard('j')
+
+    expect(await screen.findByRole('complementary', { name: 'Aperçu de Julie Martin' })).toBeInTheDocument()
+  })
+
+  it('stays closed once Escape closed it, while J moves the active row, until Enter opens it again', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
+
+    await userEvent.keyboard('{Escape}j')
+
+    expect(screen.queryByRole('complementary', { name: /^Aperçu/ })).not.toBeInTheDocument()
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByRole('complementary', { name: 'Aperçu de Julie Martin' })).toBeInTheDocument()
   })
 })
 

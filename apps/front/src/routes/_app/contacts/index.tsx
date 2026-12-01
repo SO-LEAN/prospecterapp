@@ -20,8 +20,10 @@ import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
+import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
+import { BesideTheList } from '@/shared/ui/beside-the-list'
 import { Button } from '@/shared/ui/button'
 import { ContinuousList } from '@/shared/ui/continuous-list'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
@@ -63,8 +65,8 @@ function Contacts() {
   const chosen = chosenTagsIn(search.tags)
   const list = useContactList(search.q, search.tags)
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
-  const [previewedId, setPreviewed] = useState<string | null>(null)
-  const previewed = list.items.find((contact) => contact.id === previewedId)
+  const pane = useReadingPane(list.items)
+  const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
@@ -121,26 +123,25 @@ function Contacts() {
       {list.loaded && list.items.length === 0 ? (
         <NoContact query={search.q} tagged={chosen.length > 0} onClear={() => setQuery('')} />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <BesideTheList
+          preview={previewed && <PreviewBeside contact={previewed} onGesture={start} onClose={pane.close} />}
+        >
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
             <ContinuousList slices={list} loaded={list.items.length}>
               <ContactsTable
                 contacts={list.items}
                 preview={{
                   previewed: previewed?.id ?? null,
-                  onPreview: (contact) => setPreviewed(contact.id),
+                  onPreview: pane.preview,
                   onOpen: (contact) =>
                     navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
-                  onClose: () => setPreviewed(null),
+                  onClose: pane.close,
                 }}
                 onGesture={start}
               />
             </ContinuousList>
           </div>
-          {previewed && (
-            <PreviewBeside contact={previewed} onGesture={start} onClose={() => setPreviewed(null)} />
-          )}
-        </div>
+        </BesideTheList>
       )}
 
       <GestureOnTheResult
@@ -170,24 +171,21 @@ type PreviewBesideProps = {
 
 /**
  * A contact's preview beside the list, with the gestures their answers offer. The list keeps its search. The preview
- * reads the contact's exchanges once it opens. On a narrow screen, it floats over the bottom of the list, above the tab
- * bar of a phone.
+ * reads the contact's exchanges once it opens.
  */
 function PreviewBeside({ contact, onGesture, onClose }: PreviewBesideProps) {
   const { t } = useTranslation()
   const offered = useGesturesOffered(chosenOf(contact, t('contacts.unnamed')))
 
   return (
-    <div className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-[calc(var(--tab-bar,0px)+--spacing(4))] max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-card max-lg:shadow-lift lg:sticky lg:top-17">
-      <ContactPreview
-        contact={contact}
-        gestures={<GestureButtons offered={offered} onStart={(gesture) => onGesture(gesture, contact)} />}
-        exchanges={
-          <ExchangesAtAGlance contactId={contact.id} name={fullNameOf(contact) || t('contacts.unnamed')} />
-        }
-        onClose={onClose}
-      />
-    </div>
+    <ContactPreview
+      contact={contact}
+      gestures={<GestureButtons offered={offered} onStart={(gesture) => onGesture(gesture, contact)} />}
+      exchanges={
+        <ExchangesAtAGlance contactId={contact.id} name={fullNameOf(contact) || t('contacts.unnamed')} />
+      }
+      onClose={onClose}
+    />
   )
 }
 
