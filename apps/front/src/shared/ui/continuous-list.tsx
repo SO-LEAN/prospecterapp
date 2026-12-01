@@ -18,16 +18,22 @@ export function ContinuousList({ slices, loaded, children }: Props) {
       {children}
       <div ref={end} />
       <Status slices={slices} />
-      {slices.hasNextPage && <LoadMore failed={slices.isFetchNextPageError} onLoad={loadNext} />}
+      {slices.hasNextPage && (
+        <LoadMore
+          loading={slices.isFetchingNextPage}
+          failed={slices.isFetchNextPageError}
+          onLoad={loadNext}
+        />
+      )}
     </div>
   )
 }
 
 /**
  * « Charger plus », for a screen reader, hidden from sight until it takes the focus. It shows once a slice failed, since
- * the list then stops reading by itself.
+ * the list then stops reading by itself. It waits while a slice loads, since a second press would restart the read.
  */
-function LoadMore({ failed, onLoad }: { failed: boolean; onLoad: () => void }) {
+function LoadMore({ loading, failed, onLoad }: { loading: boolean; failed: boolean; onLoad: () => void }) {
   const { t } = useTranslation()
 
   return (
@@ -36,6 +42,7 @@ function LoadMore({ failed, onLoad }: { failed: boolean; onLoad: () => void }) {
         variant="outline"
         className={cn(!failed && 'sr-only focus-visible:not-sr-only')}
         onClick={onLoad}
+        disabled={loading}
       >
         {t('common.loadMore')}
       </Button>

@@ -164,6 +164,12 @@ describe('ContinuousList', () => {
       expect(slices.fetchNextPage).toHaveBeenCalledOnce()
       expect(loadMore).toHaveClass('sr-only')
     })
+    it('keeps « Charger plus » disabled while a slice loads, so that a second press does not restart it', () => {
+      renderTheList(someSlices({ isFetchingNextPage: true }))
+
+      expect(screen.getByRole('button', { name: 'Charger plus' })).toBeDisabled()
+    })
+
     it('shows « Charger plus » once a slice failed, so that the member asks again', () => {
       renderTheList(someSlices({ isFetchNextPageError: true }))
 
@@ -216,7 +222,7 @@ describe('ContinuousList', () => {
       ])
     })
 
-    it('leaves still the rows of a list that grew without asking for its next slice, as a new search does', () => {
+    it('leaves the rows still when the list grew without asking for its next slice, as a new search does', () => {
       const slices = someSlices()
       const { rerender } = renderTheList(slices)
 
@@ -225,7 +231,7 @@ describe('ContinuousList', () => {
       expect(animated).not.toHaveBeenCalled()
     })
 
-    it('leaves still the rows that arrive under the system’s « réduire les animations »', () => {
+    it('leaves the arriving rows still under the system’s « réduire les animations »', () => {
       theSystemReducesMotion(true)
       const slices = someSlices()
       const { rerender } = renderTheList(slices)
