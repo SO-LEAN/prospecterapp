@@ -138,13 +138,68 @@ async function organizationsWithALongName(page: Page) {
   )
 }
 
+const A_LONG_EMAIL = 'marie-christine.de-la-rochefoucauld-montbel@compagnie-generale-michelin.example'
+const A_LONG_PERSON_NAME_WRITTEN = `${A_LONG_PERSON_NAME.firstName} ${A_LONG_PERSON_NAME.lastName}`
+
+type Named = { interlocutor: { name: string }; organization?: { name: string } }
+
+/** An item of « À traiter » or of my day, with names too long for a phone. */
+const withLongNames = <Item extends Named>(item: Item): Item => ({
+  ...item,
+  interlocutor: { ...item.interlocutor, name: A_LONG_PERSON_NAME_WRITTEN },
+  organization: item.organization && { ...item.organization, name: A_LONG_NAME },
+})
+
+/** A contact to attach whose name and email are too long for a phone, put at the end of « À traiter ». */
+const aContactToAttachWithALongName = {
+  id: '0190a1c0-0000-7000-8000-0000000e2e00',
+  name: A_LONG_PERSON_NAME,
+  email: A_LONG_EMAIL,
+  lastMeetingAt: '2026-11-02T09:00:00.000Z',
+  erasableFrom: '2099-01-01T00:00:00.000Z',
+  _links: { self: { href: '/api/contacts/0190a1c0-0000-7000-8000-0000000e2e00', method: 'GET' } },
+}
+
+/**
+ * The names « Aujourd’hui » lists are too long for a phone, whatever the local data say: what is to process, with one
+ * more contact to attach, and the exchanges of my day.
+ */
+async function myDayWithLongNames(page: Page) {
+  await page.route(
+    (url) => url.pathname === '/api/me/exchanges-to-process',
+    async (route) => {
+      const response = await route.fetch()
+      const toProcess = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...toProcess,
+          items: toProcess.items.map(withLongNames),
+          contactsToAttach: [...toProcess.contactsToAttach, aContactToAttachWithALongName],
+        },
+      })
+    },
+  )
+  await page.route(
+    (url) => url.pathname === '/api/me/day',
+    async (route) => {
+      const response = await route.fetch()
+      const myDay = await response.json()
+      await route.fulfill({
+        response,
+        json: { ...myDay, today: myDay.today.map(withLongNames), next: myDay.next.map(withLongNames) },
+      })
+    },
+  )
+}
+
 test('on a phone, the dashboard fits the width of the screen, whatever the names listed', async ({
   page,
 }) => {
-  await organizationsWithALongName(page)
+  await myDayWithLongNames(page)
   await openSignedIn(page)
 
-  await expect(page.getByText(A_LONG_NAME).first()).toBeVisible()
+  await expect(page.getByText(A_LONG_EMAIL)).toBeVisible()
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
 })
 
