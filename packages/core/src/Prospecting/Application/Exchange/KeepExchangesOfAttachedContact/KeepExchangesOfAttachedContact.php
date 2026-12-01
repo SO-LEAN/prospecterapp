@@ -10,7 +10,7 @@ final readonly class KeepExchangesOfAttachedContact
         public string $accountId,
         public string $memberId,
         public string $organizationId,
-        public string $contactId,
+        public string $exchangeId,
         public \DateTimeImmutable $executedAt,
     ) {
     }

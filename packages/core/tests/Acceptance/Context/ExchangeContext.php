@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfAttachedContact\KeepExchangesOfAttachedContact;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfForgottenContact\KeepExchangesOfForgottenContact;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
@@ -368,7 +369,7 @@ final class ExchangeContext implements Context
     #[When('la réaction à l\'effacement du contact garde son premier échange noté')]
     public function theReactionToTheErasureKeepsTheFirstExchange(): void
     {
-        $this->keepForgottenContactsExchange(Expect::present($this->arranged[0] ?? null, 'No exchange was arranged'));
+        $this->keepForgottenContactsExchange($this->firstArranged());
     }
 
     #[When('la réaction à l\'effacement du contact garde un échange effacé depuis')]
@@ -380,6 +381,50 @@ final class ExchangeContext implements Context
     private function keepForgottenContactsExchange(string $exchange): void
     {
         $this->application->dispatch(new KeepExchangesOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
+    }
+
+    #[When('la réaction au rattachement à :organization garde son premier échange noté')]
+    public function theReactionToTheAttachmentKeepsTheFirstExchange(string $organization): void
+    {
+        $this->keepAttachedContactsExchange($organization, $this->firstArranged());
+    }
+
+    #[When('la réaction au rattachement à :organization garde un échange effacé depuis')]
+    public function theReactionToTheAttachmentKeepsAnExchangeErasedSince(string $organization): void
+    {
+        $this->keepAttachedContactsExchange($organization, $this->application->newIdentity());
+    }
+
+    private function keepAttachedContactsExchange(string $organization, string $exchange): void
+    {
+        $this->application->dispatch(new KeepExchangesOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
+    }
+
+    #[Then('son premier échange noté est gardé pour :organization')]
+    public function theFirstExchangeIsKeptFor(string $organization): void
+    {
+        Expect::same([$this->scenario->idOf($organization)], $this->keptForOfArranged(0));
+    }
+
+    #[Then('son second échange noté n\'est gardé pour aucune organisation')]
+    public function theSecondExchangeIsKeptForNone(): void
+    {
+        Expect::same([], $this->keptForOfArranged(1));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function keptForOfArranged(int $rank): array
+    {
+        $exchange = Expect::present($this->application->database->exchange(Expect::present($this->arranged[$rank] ?? null, 'Not so many exchanges were arranged')), 'The exchange is gone');
+
+        return array_map(static fn (OrganizationId $organization): string => $organization->value, StateOf::the($exchange)->listOf('keptFor', OrganizationId::class));
+    }
+
+    private function firstArranged(): string
+    {
+        return Expect::present($this->arranged[0] ?? null, 'No exchange was arranged');
     }
 
     #[Then('seul son premier échange noté est à rendre conforme')]

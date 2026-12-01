@@ -2017,7 +2017,7 @@ final class Application
             new ForgetErasedCampaignPolicy(),
             new ForgetCampaignOfExchangePolicy(),
             new AttachContactToAttachPolicy(),
-            new KeepExchangesOfAttachedContactPolicy(),
+            new KeepExchangesOfAttachedContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new KeepToDosOfAttachedContactPolicy(),
             new PushBackErasureOfContactToAttachPolicy(),
             new IdentifyBookerPolicy(),
