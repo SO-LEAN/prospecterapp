@@ -20,8 +20,9 @@ final readonly class Calendar
      * @param list<string>             $late      the ids of the exchanges and to-dos that are late at the reading
      *                                            moment: a planned exchange whose slot has ended, or a to-do not done
      *                                            whose hour or day has passed
+     * @param ?MonthInCalendar         $month     the month the period holds whole, summed up, or none
      */
-    public function __construct(public array $exchanges, public array $movable, public array $toDos, public array $late, public Interlocutors $interlocutors)
+    public function __construct(public array $exchanges, public array $movable, public array $toDos, public array $late, public Interlocutors $interlocutors, public ?MonthInCalendar $month)
     {
     }
 }
