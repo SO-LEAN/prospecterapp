@@ -60,10 +60,10 @@ final readonly class ReferencesOfTheContacts
     /**
      * @param array<string, mixed> $contact
      *
-     * @return list<string> what identifies each link
+     * @return list<string> what identifies each link, once each
      */
     private static function referencesHeldBy(array $contact): array
     {
-        return PersonDocument::referenceKeysHeld($contact);
+        return array_values(array_unique(PersonDocument::referenceKeysHeld($contact)));
     }
 }
