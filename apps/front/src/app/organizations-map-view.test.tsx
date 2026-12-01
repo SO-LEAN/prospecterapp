@@ -100,6 +100,46 @@ function theApiFinds(
   })
 }
 
+/** The API finds these organizations for the query, as it slices them: 20 at a time, each slice after its previous one's last. */
+function theApiFindsInSlices(q: string, found: OrganizationInList[]) {
+  theApiFinds({})
+  const theShell = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) => {
+    const url = new URL((input as Request).url)
+    if (url.pathname !== '/api/organizations' || url.searchParams.get('q') !== q)
+      return theShell?.(input) as Promise<Response>
+    const after = found.findIndex(({ id }) => id === url.searchParams.get('after'))
+    const slice = found.slice(after + 1, after + 1 + SLICE)
+    return Response.json(aSlice(slice, after + 1 + SLICE < found.length ? slice.at(-1)?.id : undefined))
+  })
+}
+
+const SLICE = 20
+
+/** The API fails to read the slices that follow a first one. */
+function theNextSlicesFail() {
+  const theFirstSlices = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) =>
+    new URL((input as Request).url).searchParams.has('after')
+      ? new Response(null, { status: 503 })
+      : (theFirstSlices?.(input) as Promise<Response>),
+  )
+}
+
+/** The API keeps the slices that follow a first one on their way. */
+function theNextSlicesNeverArrive() {
+  const theFirstSlices = theApi.getMockImplementation()
+  theApi.mockImplementation((input) =>
+    new URL((input as Request).url).searchParams.has('after')
+      ? new Promise(() => {})
+      : (theFirstSlices?.(input) as Promise<Response>),
+  )
+}
+
+/** As many located organizations, the newest first. */
+const locatedOrganizations = (count: number) =>
+  Array.from({ length: count }, (_, index) => located(count - index, `Organisation ${count - index}`))
+
 /** Two organizations to locate, the first slice announcing the second. */
 const TWO_TO_LOCATE = {
   count: 2,
@@ -111,6 +151,16 @@ const TWO_TO_LOCATE = {
 }
 
 const theMap = () => screen.findByRole('list', { name: 'Carte' })
+
+/** The organizations' slices asked for after a first one. */
+const theNextSlicesAsked = () =>
+  theApi.mock.calls
+    .map(([input]) => new URL(input instanceof Request ? input.url : String(input), window.location.origin))
+    .filter((url) => url.pathname === '/api/organizations' && url.searchParams.has('after'))
+    .map((url) => url.search)
+
+/** Lets the API's answers already asked for arrive. */
+const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 afterEach(() => theApi.mockReset())
 
@@ -169,14 +219,95 @@ describe('the organizations’ map view', () => {
     ])
   })
 
-  it('places the search’s next organizations on « Charger plus »', async () => {
+  it('places the search’s next organizations by itself, without « Charger plus »', async () => {
     theApiFinds({ '': [safran], a: [safran] }, { a: [acme] })
     await renderTheSpaAt('/organizations?q=a&view=map')
-    expect(await theMap()).toHaveTextContent(/^Safran SA$/)
-
-    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
 
     await vi.waitFor(async () => expect(await theMap()).toHaveTextContent('Safran SAACME'))
+    expect(screen.queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Chargement des organisations trouvées…')).not.toBeInTheDocument()
+  })
+
+  it('reads no slice of the list beyond the first without a search, since the map places none', async () => {
+    theApiFinds({ '': [safran] }, { '': [acme] })
+    await renderTheSpaAt('/organizations?view=map')
+    await theMap()
+
+    await theAnswersRead()
+
+    expect(theNextSlicesAsked()).toEqual([])
+  })
+
+  it('shows that it still loads the search’s next slices', async () => {
+    theApiFinds({ '': [safran], a: [safran] }, { a: [acme] })
+    theNextSlicesNeverArrive()
+    await renderTheSpaAt('/organizations?q=a&view=map')
+
+    expect(await screen.findByText('Chargement des organisations trouvées…')).toBeInTheDocument()
+  })
+
+  it('stops reading the search’s slices once one fails', async () => {
+    theApiFinds({ '': [safran], a: [safran] }, { a: [acme] })
+    theNextSlicesFail()
+    await renderTheSpaAt('/organizations?q=a&view=map')
+    await vi.waitFor(() => expect(theNextSlicesAsked()).toHaveLength(1))
+
+    await theAnswersRead()
+
+    expect(theNextSlicesAsked()).toHaveLength(1)
+    expect(screen.queryByText('Chargement des organisations trouvées…')).not.toBeInTheDocument()
+  })
+
+  it('places a search up to its limit, and says that it leaves out other organizations found', async () => {
+    theApiFindsInSlices('a', locatedOrganizations(520))
+    await renderTheSpaAt('/organizations?q=a&view=map')
+
+    expect(
+      await screen.findByText(
+        'D’autres organisations trouvées ne sont pas sur la carte. Affinez la recherche pour les placer.',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(500)
+    expect(theNextSlicesAsked()).toHaveLength(24)
+    expect(screen.queryByText('Chargement des organisations trouvées…')).not.toBeInTheDocument()
+  })
+
+  it('places a search that reaches its limit whole, without saying that it leaves out some', async () => {
+    theApiFindsInSlices('a', locatedOrganizations(500))
+    await renderTheSpaAt('/organizations?q=a&view=map')
+
+    await vi.waitFor(async () => expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(500), {
+      timeout: 5000,
+    })
+    expect(screen.queryByText(/Affinez la recherche/)).not.toBeInTheDocument()
+  })
+
+  it('keeps to its limit the organizations that « Charger plus » added on the table', async () => {
+    theApiFindsInSlices('a', locatedOrganizations(520))
+    await renderTheSpaAt('/organizations?q=a&view=map')
+    await screen.findByText(/^D’autres organisations trouvées/, {}, { timeout: 5000 })
+    await userEvent.click(screen.getByRole('tab', { name: 'Liste' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
+    await screen.findByRole('link', { name: 'Organisation 1' })
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
+
+    expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(500)
+    expect(screen.getByText(/^D’autres organisations trouvées/)).toBeInTheDocument()
+  })
+
+  it('leaves the search’s next slice to « Charger plus » on the table', async () => {
+    theApiFinds({ '': [safran], a: [safran] }, { a: [acme] })
+    await renderTheSpaAt('/organizations?q=a')
+    const loadMore = await screen.findByRole('button', { name: 'Charger plus' })
+    await theAnswersRead()
+    expect(screen.queryByRole('link', { name: 'ACME' })).not.toBeInTheDocument()
+
+    await userEvent.click(loadMore)
+
+    expect(await screen.findByRole('link', { name: 'ACME' })).toBeInTheDocument()
   })
 
   it('leaves out the table’s keys, which the map does not answer', async () => {

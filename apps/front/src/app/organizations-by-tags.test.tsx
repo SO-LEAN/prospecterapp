@@ -132,6 +132,39 @@ function theApiAnswers() {
   return tagsAsked
 }
 
+/**
+ * The API finds these organizations for the tags, as it slices them: 20 at a time, each slice after its previous one's
+ * last, each counting them all.
+ */
+function theApiFindsTaggedInSlices(tags: string, found: OrganizationInList[]) {
+  theApiAnswers()
+  const theOtherReads = theApi.getMockImplementation()
+  theApi.mockImplementation(async (input) => {
+    const url = new URL(input instanceof Request ? input.url : String(input))
+    if (url.pathname !== '/api/tagged-organizations' || url.searchParams.get('tags') !== tags)
+      return theOtherReads?.(input) as Promise<Response>
+    const after = found.findIndex(({ id }) => id === url.searchParams.get('after'))
+    const slice = found.slice(after + 1, after + 1 + SLICE)
+    const next = after + 1 + SLICE < found.length && slice.at(-1)?.id
+    return Response.json({
+      items: slice,
+      found: found.length,
+      _links: {
+        self: { href: `/api/tagged-organizations?tags=${tags}`, method: 'GET' },
+        ...(next && {
+          next: { href: `/api/tagged-organizations?tags=${tags}&after=${next}`, method: 'GET' },
+        }),
+      },
+    })
+  })
+}
+
+const SLICE = 20
+
+/** As many located organizations carrying #ESN, the newest first. */
+const taggedOrganizations = (count: number) =>
+  Array.from({ length: count }, (_, index) => located(count - index, `Organisation ${count - index}`))
+
 const namesListed = () =>
   screen.getAllByRole('link', { name: /Safran SA|ACME|Globex/ }).map((link) => link.textContent)
 
@@ -204,14 +237,26 @@ describe('my organizations by their tags', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('places the next organizations carrying the chosen tags on « Charger plus »', async () => {
-    theApiAnswers()
-    await renderTheSpaAt('/organizations?tags=SALON_2026&view=map')
-    await waitFor(async () => expect(await theMap()).toHaveTextContent(/^ACME$/))
+  it('places every organization carrying the chosen tags on the map, without « Charger plus »', async () => {
+    theApiFindsTaggedInSlices('ESN', taggedOrganizations(45))
+    await renderTheSpaAt('/organizations?tags=ESN&view=map')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
+    await waitFor(async () => expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(45))
+    expect(screen.queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
+  })
 
-    await waitFor(async () => expect(await theMap()).toHaveTextContent('ACMEGlobex'))
+  it('says how many organizations carrying the chosen tags the map leaves out beyond its limit', async () => {
+    theApiFindsTaggedInSlices('ESN', taggedOrganizations(545))
+    await renderTheSpaAt('/organizations?tags=ESN&view=map')
+
+    expect(
+      await screen.findByText(
+        '45 organisations trouvées ne sont pas sur la carte. Affinez la recherche pour les placer.',
+        {},
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument()
+    expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(500)
   })
 
   it('says when no organization carries every chosen tag', async () => {

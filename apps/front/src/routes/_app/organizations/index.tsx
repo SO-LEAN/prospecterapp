@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Building2, List, Map as MapIcon, Plus, Search, SearchX, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { GestureOnTheResult, type Started } from '@/app/gestures/gesture-on-the-result'
@@ -41,7 +41,8 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 /**
  * The URL holds the search and the view, as a table or a map, so they can be shared and the back button works. The
  * search is by text or by tags, never both at once. The tag search finds the organizations that carry all the tags,
- * and counts them. The list comes one slice after another.
+ * and counts them. The table comes one slice after another, on « Charger plus ». The map of a search reads its slices
+ * by itself, up to its limit.
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
@@ -62,8 +63,9 @@ function Organizations() {
   const chosen = chosenTagsIn(search.tags)
   const list = useOrganizationList(search.q, search.tags)
   const searched = search.q !== '' || chosen.length > 0
-  /** The map places only what a search found: without one, the list's next slice would change nothing on screen. */
-  const offersTheNextSlice = search.view === 'list' || searched
+  const wantedOnTheMap = search.view === 'map' && searched ? PLACED_AT_MOST : 0
+  const placed = list.items.slice(0, PLACED_AT_MOST)
+  const loadingTheMap = useSlicesUpTo(wantedOnTheMap, list)
   const startProspectingButton = list.startsProspecting && (
     <Button asChild>
       <Link to="/organizations/new">
@@ -163,7 +165,12 @@ function Organizations() {
         ) : (
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
             <TabsContent value="map">
-              <OrganizationsMap organizations={list.items} searched={searched} />
+              <OrganizationsMap
+                organizations={placed}
+                searched={searched}
+                loading={loadingTheMap}
+                notShown={notPlacedOf(list)}
+              />
             </TabsContent>
             <TabsContent value="list">
               <OrganizationsTable
@@ -180,7 +187,7 @@ function Organizations() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           {search.view === 'list' && <KeysLegend />}
-          {offersTheNextSlice && list.hasNextPage && (
+          {search.view === 'list' && list.hasNextPage && (
             <Button
               variant="outline"
               onClick={() => void list.fetchNextPage()}
@@ -202,6 +209,19 @@ function Organizations() {
       />
     </div>
   )
+}
+
+/** The most organizations of a search the map places: 25 slices, read one after another. */
+const PLACED_AT_MOST = 500
+
+/**
+ * How many organizations the search found beyond those the map places: none while it found no more, `uncounted` when
+ * the search counts none.
+ */
+function notPlacedOf({ items, hasNextPage, found }: ReturnType<typeof useOrganizationList>) {
+  const leavesOutSome = items.length > PLACED_AT_MOST || (items.length === PLACED_AT_MOST && hasNextPage)
+  if (!leavesOutSome) return 0
+  return found === undefined ? 'uncounted' : found - PLACED_AT_MOST
 }
 
 const chosenOf = ({ id, name }: OrganizationSummary): Chosen => ({ kind: 'organization', id, name })
@@ -233,7 +253,32 @@ function useOrganizationList(q: string, tags: string) {
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,
     isFetchingNextPage: shown.isFetchingNextPage,
+    isFetching: shown.isFetching,
+    isFetchNextPageError: shown.isFetchNextPageError,
   }
+}
+
+/**
+ * Reads the list's next slice, one after another, until it holds as many organizations as wanted, it has no next
+ * slice, or a slice fails. Tells whether it still reads.
+ */
+function useSlicesUpTo(
+  wanted: number,
+  {
+    items,
+    hasNextPage,
+    isFetching,
+    isFetchNextPageError,
+    fetchNextPage,
+  }: ReturnType<typeof useOrganizationList>,
+) {
+  const loaded = items.length
+  const canRead = hasNextPage && !isFetchNextPageError
+  useEffect(() => {
+    if (canRead && loaded < wanted && !isFetching) void fetchNextPage()
+  }, [canRead, loaded, wanted, isFetching, fetchNextPage])
+
+  return canRead && loaded < wanted
 }
 
 /** The keys the table answers to, shown on wide screens. */
