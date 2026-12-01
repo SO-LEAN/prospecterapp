@@ -67,6 +67,7 @@ export const fr = {
       nextLine: 'Ligne suivante',
       previousLine: 'Ligne précédente',
       open: 'Ouvrir la fiche',
+      previewThenOpen: 'Ouvrir l’aperçu, puis la fiche',
       closePreview: 'Fermer l’aperçu',
       exchangeDone: 'Échange fait',
       missed: 'Échange manqué',

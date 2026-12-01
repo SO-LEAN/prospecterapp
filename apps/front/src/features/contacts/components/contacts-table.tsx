@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { PanelRightOpen } from 'lucide-react'
-import { type KeyboardEvent, type MouseEvent, type Ref, useRef } from 'react'
+import type { MouseEvent, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useActiveRow } from '@/shared/hooks/use-active-row'
 import {
   type KeyShortcut,
   NO_SHORTCUTS,
@@ -30,7 +31,12 @@ export type Preview = {
   onClose: () => void
 }
 
-type Props = { contacts: ContactInList[]; preview?: Preview }
+/** What the member does with a contact from their row: note an exchange, plan one, or note a to-do. */
+export type ContactGesture = 'note' | 'plan' | 'toDo'
+
+export type OnContactGesture = (gesture: ContactGesture, contact: ContactInList) => void
+
+type Props = { contacts: ContactInList[]; preview?: Preview; onGesture?: OnContactGesture }
 
 const CELL = 'md:px-3 md:py-2 md:align-middle'
 
@@ -42,17 +48,30 @@ const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
 /** The keys that preview the next or the previous contact. */
 const MOVES: Record<string, { step: number; does: ShortcutAction }> = {
   ArrowDown: { step: 1, does: 'nextLine' },
+  J: { step: 1, does: 'nextLine' },
   ArrowUp: { step: -1, does: 'previousLine' },
+  K: { step: -1, does: 'previousLine' },
 }
 
 const OPEN = 'Enter'
 const CLOSE = 'Escape'
 
+/** The keys of the gestures on the active row. */
+const GESTURES: Record<string, { gesture: ContactGesture; does: ShortcutAction }> = {
+  L: { gesture: 'note', does: 'note' },
+  P: { gesture: 'plan', does: 'plan' },
+  A: { gesture: 'toDo', does: 'toDo' },
+}
+
 /** The keys a row's preview button answers to, as the help lists them: the moves, opening the card, closing the preview. */
 export const CONTACTS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
   ...shortcutsIn(MOVES),
-  ...shortcutsIn({ [OPEN]: { does: 'open' }, [CLOSE]: { does: 'closePreview' } }),
+  ...shortcutsIn({ [OPEN]: { does: 'previewThenOpen' }, [CLOSE]: { does: 'closePreview' } }),
+  ...shortcutsIn(GESTURES),
 ]
+
+/** The keys the table reads. */
+const KEYS = [...Object.keys(MOVES), OPEN, CLOSE, ...Object.keys(GESTURES)]
 
 /** The same keys, as `aria-keyshortcuts` names them. */
 const PREVIEW_KEYS = CONTACTS_TABLE_SHORTCUTS.flatMap(({ keys }) => keys).join(' ')
@@ -61,29 +80,37 @@ const PREVIEW_KEYS = CONTACTS_TABLE_SHORTCUTS.flatMap(({ keys }) => keys).join('
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
  * them in one click.
  */
-export function ContactsTable({ contacts, preview }: Props) {
+export function ContactsTable({ contacts, preview, onGesture }: Props) {
   const { t } = useTranslation()
   useShortcutsShown(preview ? CONTACTS_TABLE_SHORTCUTS : NO_SHORTCUTS)
-  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const rows = useActiveRow<HTMLButtonElement>(contacts.length, {
+    keys: preview ? KEYS : [],
+    onKey: (key, active) => {
+      const move = MOVES[key]
+      const gesture = GESTURES[key]
+      const contact = contacts[active]
+      if (move) moveTo(active + move.step)
+      else if (key === OPEN && contact) openTheActive(contact, active)
+      else if (key === CLOSE) preview?.onClose()
+      else if (gesture && contact) onGesture?.(gesture.gesture, contact)
+    },
+  })
+  /** Previews the active contact, or opens their card once the preview shows them. */
+  const openTheActive = (contact: ContactInList, active: number) => {
+    if (preview?.previewed === contact.id) preview.onOpen(contact)
+    else previewAt(active)
+  }
+  /** Activates another row, whose contact the preview shows while it is open. */
+  const moveTo = (index: number) => {
+    if (preview?.previewed) previewAt(index)
+    else rows.holderAt(index)?.focus()
+  }
   /** Previews the contact of a row, whose button takes the focus, so that the keys act from there. */
   const previewAt = (index: number) => {
     const contact = contacts[index]
     if (!contact) return
-    buttons.current[index]?.focus()
+    rows.holderAt(index)?.focus()
     preview?.onPreview(contact)
-  }
-  const onKeyDown = (event: KeyboardEvent, index: number) => {
-    const move = MOVES[event.key]
-    const contact = contacts[index]
-    if (move) {
-      event.preventDefault()
-      previewAt(index + move.step)
-    } else if (event.key === OPEN && contact) {
-      event.preventDefault()
-      preview?.onOpen(contact)
-    } else if (event.key === CLOSE) {
-      preview?.onClose()
-    }
   }
 
   return (
@@ -103,14 +130,14 @@ export function ContactsTable({ contacts, preview }: Props) {
             <ContactRow
               key={contact.id}
               contact={contact}
+              active={index === rows.active}
+              onActivate={() => rows.activate(index)}
+              onPointerEnter={() => rows.pointAt(index)}
               previewing={
                 preview && {
                   previewed: preview.previewed === contact.id,
-                  buttonRef: (button) => {
-                    buttons.current[index] = button
-                  },
+                  buttonRef: rows.holds(index),
                   onPreview: () => previewAt(index),
-                  onKeyDown: (event) => onKeyDown(event, index),
                 }
               }
             />
@@ -130,20 +157,29 @@ type Previewing = {
   previewed: boolean
   buttonRef: Ref<HTMLButtonElement>
   onPreview: () => void
-  onKeyDown: (event: KeyboardEvent) => void
 }
 
-type RowProps = { contact: ContactInList; previewing?: Previewing }
+type RowProps = {
+  contact: ContactInList
+  /** The row the keys act on. */
+  active: boolean
+  onActivate: () => void
+  onPointerEnter: () => void
+  previewing?: Previewing
+}
 
-function ContactRow({ contact, previewing }: RowProps) {
+function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }: RowProps) {
   const { t } = useTranslation()
   const name = fullNameOf(contact) || t('contacts.unnamed')
 
   return (
     <tr
+      data-active={active || undefined}
       data-previewed={previewing?.previewed || undefined}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 last:border-b-0 hover:bg-muted/50 data-previewed:bg-accent md:table-row md:p-0"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 transition-colors duration-120 last:border-b-0 data-active:bg-accent/60 data-previewed:bg-accent md:table-row md:p-0"
       onClick={(event) => !isOnAControl(event) && previewing?.onPreview()}
+      onFocus={onActivate}
+      onPointerEnter={onPointerEnter}
     >
       <td className={cn(CELL, 'min-w-0 flex-1')}>
         <div className="flex items-center gap-3 md:min-w-48">
@@ -171,7 +207,6 @@ function ContactRow({ contact, previewing }: RowProps) {
                   aria-keyshortcuts={PREVIEW_KEYS}
                   aria-label={t('contacts.preview.label', { name })}
                   onClick={previewing.onPreview}
-                  onKeyDown={previewing.onKeyDown}
                 >
                   <PanelRightOpen aria-hidden />
                 </Button>
