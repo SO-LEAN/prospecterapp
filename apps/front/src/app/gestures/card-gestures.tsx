@@ -45,11 +45,17 @@ type Props = {
  * does nothing when the card does not offer its gesture.
  */
 export function CardGestures({ offered, onStart }: Props) {
-  const { t } = useTranslation()
   useKeysReadBy(gestureOf, (gesture) => {
     if (offered[gesture]) onStart(gesture)
   })
   useShortcutsShown(CARD_GESTURES_SHORTCUTS)
+
+  return <GestureButtons offered={offered} onStart={onStart} />
+}
+
+/** « Noter », « Planifier » and « Action », each only when it is offered, each showing its key. They read no key. */
+export function GestureButtons({ offered, onStart }: Props) {
+  const { t } = useTranslation()
 
   return GESTURES.filter(({ gesture }) => offered[gesture]).map(({ gesture, label, icon: Icon, key }) => (
     <Button
