@@ -21,7 +21,7 @@ The contacts list and the organizations table asked the member to press « Charg
 ## Consequences
 
 - The member scrolls or moves down without stopping at each slice of 20.
-- A list that a member scrolls to its end reads every slice of the account, as « Charger plus » pressed again and again did.
+- A member who scrolls a list to its end reads all of the account's slices, as pressing « Charger plus » again and again did.
 - The focus rule reads the rows as the table's last `tbody > tr`: a list that is not a table would need its own rule.
 
 ## Alternatives considered
