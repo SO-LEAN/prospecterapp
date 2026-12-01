@@ -83,6 +83,14 @@ export function formatRange(start: string, end: string, now = new Date(), timeZo
   })
 }
 
+/** "18h45 à 19h15": a range's hours, beside a day written apart. */
+export function formatHours(start: string, end: string, now = new Date()): string {
+  return i18n.t('dates.range', {
+    start: formatHour(start),
+    end: isSameDay(start, end) ? formatHour(end) : formatMoment(end, now),
+  })
+}
+
 function isSameDay(start: string, end: string, timeZone?: string): boolean {
   const dayOf = (moment: string) => {
     const { day, month, year } = clockOf(new Date(moment), timeZone)
