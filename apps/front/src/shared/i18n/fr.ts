@@ -103,6 +103,8 @@ export const fr = {
       call: 'Appel',
       toDo: 'Action à faire',
       written: 'Écrits',
+      holidays: 'Fériés',
+      schoolHolidays: 'Vacances',
     },
     nobody: 'Interlocuteur inconnu',
     described: '{{hour}}, {{channel}} avec {{name}}, {{status}}',

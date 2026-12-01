@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
-import { LEGEND, type LegendEntry } from '../legend'
+import { CONTEXT, EVENTS, type LegendEntry } from '../legend'
 
-/** Each entry's dot, in its family's tint or the to-dos' amber. */
+/** Each entry's dot: its family's tint, the to-dos' amber, or the colour of the days' context. */
 const DOTS: Record<LegendEntry, string> = {
   meeting: 'bg-event-meeting',
   video: 'bg-event-video',
   call: 'bg-event-call',
   toDo: 'bg-event-todo',
   written: 'bg-event-written',
+  holidays: 'bg-day-holiday',
+  schoolHolidays: 'bg-day-vacation',
 }
 
 type Props = {
@@ -16,7 +18,10 @@ type Props = {
   onFilter: (hidden: LegendEntry[]) => void
 }
 
-/** The calendar's legend: each family of exchanges and the to-dos, by its tint. Pressing one hides it or shows it again. */
+/**
+ * The calendar's legend: each family of exchanges and the to-dos, by its tint, then the public holidays and the school
+ * holidays. Pressing one hides it or shows it again.
+ */
 export function CalendarLegend({ hidden, onFilter }: Props) {
   const { t } = useTranslation()
   const toggled = (entry: LegendEntry) =>
@@ -28,27 +33,48 @@ export function CalendarLegend({ hidden, onFilter }: Props) {
       <span aria-hidden className="me-1 font-medium text-muted-foreground text-xs uppercase tracking-wide">
         {t('calendar.legend.label')}
       </span>
-      {LEGEND.map((entry) => {
-        const shown = !hidden.includes(entry)
-        return (
-          <button
-            key={entry}
-            type="button"
-            aria-pressed={shown}
-            onClick={() => onFilter(toggled(entry))}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50',
-              !shown && 'text-muted-foreground line-through',
-            )}
-          >
-            <span
-              aria-hidden
-              className={cn('size-2 rounded-full', shown ? DOTS[entry] : 'bg-muted-foreground/40')}
-            />
-            {t(`calendar.legend.${entry}`)}
-          </button>
-        )
-      })}
+      {EVENTS.map((entry) => (
+        <Entry
+          key={entry}
+          entry={entry}
+          shown={!hidden.includes(entry)}
+          onPress={() => onFilter(toggled(entry))}
+        />
+      ))}
+      <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+      {CONTEXT.map((entry) => (
+        <Entry
+          key={entry}
+          entry={entry}
+          shown={!hidden.includes(entry)}
+          onPress={() => onFilter(toggled(entry))}
+        />
+      ))}
     </fieldset>
+  )
+}
+
+type EntryProps = { entry: LegendEntry; shown: boolean; onPress: () => void }
+
+/** A legend entry: its dot and its name, struck through and grey while hidden. */
+function Entry({ entry, shown, onPress }: EntryProps) {
+  const { t } = useTranslation()
+
+  return (
+    <button
+      type="button"
+      aria-pressed={shown}
+      onClick={onPress}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50',
+        !shown && 'text-muted-foreground line-through',
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn('size-2 rounded-full', shown ? DOTS[entry] : 'bg-muted-foreground/40')}
+      />
+      {t(`calendar.legend.${entry}`)}
+    </button>
   )
 }

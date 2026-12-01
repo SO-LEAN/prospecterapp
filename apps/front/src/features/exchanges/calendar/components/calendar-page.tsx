@@ -15,7 +15,7 @@ import type { Slot } from '../../planning'
 import { useNow } from '../../use-now'
 import { neighbourOf, type Period, periodOf, startOfDay, VIEWS, type View } from '../dates'
 import { contextOf } from '../days'
-import { type LegendEntry, shownOf } from '../legend'
+import { contextShownOf, type LegendEntry, shownOf } from '../legend'
 import { useMoveInTheCalendar, withdrawTheOfferToMoveBack } from '../mutations'
 import {
   type CalendarExchange,
@@ -87,7 +87,7 @@ export function CalendarPage({
   const now = useNow()
   const holidays = useHolidayCalendar()
   const schoolZones = usePreferences((state) => state.schoolZones)
-  const contextOfDay = (shown: Date) => contextOf(shown, holidays, schoolZones)
+  const contextOfDay = (shown: Date) => contextShownOf(contextOf(shown, holidays, schoolZones), hidden)
   const period = periodOf(view, day)
   const { data } = useSuspenseQuery(calendarQuery(period))
   const [jumping, setJumping] = useState(false)
