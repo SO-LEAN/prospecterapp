@@ -159,6 +159,7 @@ function Lines({ contactId, label, exchanges, notice }: LinesProps) {
             notice={notice?.(exchange)}
             onOpen={() => open(exchange.id)}
             gesturesOnHover
+            onTheTimeline
             actions={
               <ExchangeActions exchange={exchange} onOpen={(startWith) => open(exchange.id, startWith)} />
             }

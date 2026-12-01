@@ -47,6 +47,24 @@ describe('ExchangeLine', () => {
     expect(tile.closest('.rounded-row')?.firstElementChild).toContainElement(tile)
   })
 
+  it('outside a feed’s timeline, sets a cancelled tile on the line itself, without a card-coloured base', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call', status: 'cancelled' })} />)
+
+    const tile = screen.getByRole('img', { name: 'Appel, Annulé' })
+    expect(tile.parentElement).toHaveClass('rounded-row')
+  })
+
+  it('on a feed’s timeline, sets its tile on a card-coloured base that hides the rule', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({ channel: 'call', status: 'cancelled' })} onTheTimeline />,
+    )
+
+    expect(screen.getByRole('img', { name: 'Appel, Annulé' }).parentElement).toHaveClass(
+      'relative',
+      'bg-card',
+    )
+  })
+
   describe('its moment', () => {
     it('writes its day in bold, and its hour below it', async () => {
       await renderInARouter(
