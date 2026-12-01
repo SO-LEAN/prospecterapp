@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { request } from '@playwright/test'
+import { type Page, request } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { signInOnTheSignInScreen } from './sign-in'
 import { unique } from './unique'
@@ -7,12 +7,17 @@ import { unique } from './unique'
 const A_LONG_TEXT =
   'Intéressée par une mission en mars, à recontacter après le salon de novembre pour fixer un rendez-vous'
 const PHONE = { width: 375, height: 800 }
+const A_COMPUTER = { width: 1280, height: 720 }
 /** The link asked of the API, then the file read from the bucket: two requests, a function of the API maybe started. */
 const DOWNLOADED_WITHIN_MS = 15_000
 /** The file is sent once the exchange is noted, while the timeline shows it, which is read again afterwards. */
 const JOINED_WITHIN_MS = 15_000
 /** A dozen screens and files beside the reactions of stopping to prospect, which run together: longer than a journey. */
 const LONGER_THAN_A_JOURNEY_MS = 60_000
+
+function widthBeyondTheScreen(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+}
 
 test('a file joined to an exchange is downloaded as it was sent, never read signed out, then removed', async ({
   page,
@@ -25,11 +30,23 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
   const detail = page.getByRole('dialog', { name: 'Échange' })
   const file = detail.getByRole('link', { name: 'Télécharger cahier-des-charges.txt' })
 
-  await test.step('a contact of a new organization', async () => {
+  await test.step('a new organization', async () => {
     await signInOnTheSignInScreen(page)
     await page.goto('/organizations/new')
     await page.getByLabel('Raison sociale').fill(organization)
     await page.getByRole('button', { name: 'Commencer à prospecter' }).click()
+    await expect(page.getByRole('heading', { name: organization })).toBeVisible()
+  })
+
+  await test.step('on a phone, its card keeps its gestures within the width of the screen', async () => {
+    await page.setViewportSize(PHONE)
+    await expect(page.getByRole('button', { name: /^Action/ })).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Autres actions' })).toBeInViewport()
+    expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
+    await page.setViewportSize(A_COMPUTER)
+  })
+
+  await test.step('a contact of the organization', async () => {
     await page.getByRole('button', { name: 'Modifier : Contacts' }).click()
     await page.getByLabel('Prénom').fill('Test')
     await page.getByLabel('Nom', { exact: true }).fill(lastName)
@@ -58,9 +75,8 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
   await test.step('on a phone, the long text is cut and the card keeps to the width of the screen', async () => {
     await page.setViewportSize(PHONE)
     await expect(timeline.first()).toContainText('E-mail, Reçu')
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(overflow).toBeLessThanOrEqual(0)
-    await page.setViewportSize({ width: 1280, height: 720 })
+    expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
+    await page.setViewportSize(A_COMPUTER)
   })
 
   await test.step('downloaded from its detail as it was sent', async () => {
