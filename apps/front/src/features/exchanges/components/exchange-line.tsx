@@ -48,7 +48,7 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
 /**
  * One exchange, the same in every timeline, read as a sentence: its type tile in its status's material, its day and
  * its hours, then its title, which says what happened and with whom, and its markers. One grey line below says the
- * rest, and the text of an exchange done reads in a tinted box. Once its contact is forgotten, it shows what is to
+ * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed. Once its contact is forgotten, it shows what is to
  * redact. A click on the line opens its detail. Its actions, its campaign and its markers stay outside the button that
  * opens it. Its text keeps a legible width: when the line is too narrow for the text and the actions side by side, the
  * actions go below, to the right.
@@ -112,7 +112,11 @@ export function ExchangeLine({
             text={exchange.text}
             flagged={exchange.textFlagged}
             toMakeConform={exchange.textToRedact}
-            className={cn('line-clamp-2 break-words', isPlain(exchange) && TINTED_BOX)}
+            className={cn(
+              'break-words',
+              onTheTimeline ? WHOLE_TEXT : 'line-clamp-2',
+              isPlain(exchange) && TINTED_BOX,
+            )}
           />
         )}
         {exchange.toRedact && !exchange.textToRedact && <ToMakeConform />}
@@ -240,6 +244,9 @@ const readsInTheGreyLine = (exchange: Pick<Exchange, 'status' | 'textFlagged' | 
 /** Its text needs no yellow ground: it holds no personal data to warn about. */
 const isPlain = (exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>) =>
   !exchange.textFlagged && !exchange.textToRedact
+
+/** A record's feed reads what was said in full, line breaks kept; the other lists keep two lines. */
+const WHOLE_TEXT = 'whitespace-pre-wrap'
 
 /** What was said in an exchange done reads in a box tinted like the page. */
 const TINTED_BOX = 'mt-1 rounded-md bg-muted px-3 py-2 text-sm'

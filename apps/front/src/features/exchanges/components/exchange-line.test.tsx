@@ -197,7 +197,7 @@ describe('ExchangeLine', () => {
     })
   })
 
-  it('shows the text of an exchange done in a tinted box, on two lines at most', async () => {
+  it('shows the text of an exchange done in a tinted box, on two lines at most off a record’s timeline', async () => {
     await renderInARouter(
       <ExchangeLine
         exchange={anExchange({
@@ -212,6 +212,15 @@ describe('ExchangeLine', () => {
       'bg-muted',
       'line-clamp-2',
     )
+  })
+
+  it('shows the whole text of an exchange done on a record’s timeline, its line breaks kept', async () => {
+    const text = 'Besoin d’un renfort TypeScript en janvier.\nBudget à confirmer avec la DSI.'
+    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call', text })} onTheTimeline />)
+
+    const shown = screen.getByText((_, element) => element?.tagName === 'P' && element.textContent === text)
+    expect(shown).toHaveClass('rounded-md', 'bg-muted', 'whitespace-pre-wrap', 'break-words')
+    expect(shown).not.toHaveClass('line-clamp-2')
   })
 
   it('keeps the yellow ground of a text done that may hold personal data, without the tinted box', async () => {
