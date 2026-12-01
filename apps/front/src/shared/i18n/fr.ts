@@ -1105,6 +1105,22 @@ export const fr = {
       other: 'un échange',
     },
     lasting: '{{moment}}, {{duration}}',
+    line: {
+      what: '{{channel}} {{direction}}',
+      directions: {
+        call: { inbound: 'reçu', outbound: 'émis' },
+        message: { inbound: 'reçu', outbound: 'envoyé' },
+      },
+      with: 'avec',
+      to: 'à',
+      missed: '{{what}}, manqué',
+      noAnswer: '{{who}} n’a pas répondu',
+      didNotCome: '{{who}} n’est pas venu',
+      theContact: 'Le contact',
+      link: 'Lien {{service}}',
+      anyLink: 'Lien de visio',
+      campaign: 'Campagne « {{name}} »',
+    },
     atAGlance: {
       next: 'Prochain échange',
       last: 'Derniers échanges',

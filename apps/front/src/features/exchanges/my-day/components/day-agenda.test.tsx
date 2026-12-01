@@ -185,8 +185,8 @@ describe('my day’s agenda', () => {
         .getAllByRole('listitem')
         .map((line) => line.textContent),
     ).toEqual([
-      expect.stringMatching(/^ven\. 20 nov\. · 16h15.*Visio, À venir.*Ada Lovelace · ACME$/),
-      expect.stringMatching(/^dim\. 29 nov\. · 19h45.*Rendez-vous, À venir.*Ada Lovelace · ACME$/),
+      expect.stringMatching(/^ven\. 20 nov\. 16h15.*Visio avec Ada Lovelace.*ACME$/),
+      expect.stringMatching(/^dim\. 29 nov\. 19h45.*Rendez-vous avec Ada Lovelace.*ACME$/),
     ])
   })
 
@@ -195,7 +195,7 @@ describe('my day’s agenda', () => {
     theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call, { text: 'Relance du devis' }) })
     await showMyDay(aDayOf([], [call]))
 
-    await userEvent.click(screen.getByRole('button', { name: /^ven\. 20 nov\. · 9h00/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^ven\. 20 nov\. 9h00/ }))
 
     expect(await within(await screen.findByRole('dialog')).findByText('Relance du devis')).toBeInTheDocument()
   })
@@ -209,8 +209,10 @@ describe('my day’s agenda', () => {
     )
 
     const line = within(screen.getByRole('list', { name: 'À venir' })).getByRole('listitem')
-    expect(within(line).getByText('Rendez-vous, Annulé').closest('button')).toHaveClass('line-through')
-    expect(within(line).getByText('jeu. 26 nov. · 11h00')).toHaveClass('line-through')
+    expect(within(line).getByText('Rendez-vous avec Ada Lovelace').closest('button')).toHaveClass(
+      'line-through',
+    )
+    expect(within(line).getByText('jeu. 26 nov.').closest('time')).toHaveClass('line-through')
   })
 
   it('tells when nothing is planned after today', async () => {

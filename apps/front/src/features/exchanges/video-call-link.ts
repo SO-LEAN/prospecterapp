@@ -3,7 +3,11 @@ import type { ClipboardEvent } from 'react'
 const WEB_SCHEMES = ['http:', 'https:']
 
 /** Where people join Meet, Teams and Zoom calls: their domain or one of its subdomains. */
-const VIDEO_CALL_DOMAINS = ['meet.google.com', 'teams.microsoft.com', 'teams.live.com', 'zoom.us']
+const VIDEO_CALL_DOMAINS: Record<string, string[]> = {
+  Meet: ['meet.google.com'],
+  Teams: ['teams.microsoft.com', 'teams.live.com'],
+  Zoom: ['zoom.us'],
+}
 
 /** A web address in a text. It ends at a space or at a character that usually closes it in an invitation. */
 const WEB_ADDRESS = /https?:\/\/[^\s<>"'()[\]]+/g
@@ -13,10 +17,16 @@ export function isAWebAddress(link: string): boolean {
   return URL.canParse(link) && WEB_SCHEMES.includes(new URL(link).protocol)
 }
 
-const isAVideoCall = (link: string) => {
+/** The service a video call's link joins, « Meet », « Teams » or « Zoom », or none for any other link. */
+export function videoCallServiceOf(link: string): string | null {
+  if (!URL.canParse(link)) return null
+
   const host = new URL(link).hostname
-  return VIDEO_CALL_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`))
+  const isOn = (domain: string) => host === domain || host.endsWith(`.${domain}`)
+  return Object.entries(VIDEO_CALL_DOMAINS).find(([, domains]) => domains.some(isOn))?.[0] ?? null
 }
+
+const isAVideoCall = (link: string) => videoCallServiceOf(link) !== null
 
 /** The first Meet, Teams or Zoom link in a whole pasted invitation, or none when it holds none. */
 export function videoCallLinkIn(invitation: string): string | null {

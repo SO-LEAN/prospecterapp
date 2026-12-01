@@ -193,7 +193,7 @@ describe("a contact's preview beside the contacts list", () => {
 
     const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
     const last = await within(preview).findByRole('region', { name: 'Derniers échanges' })
-    expect(within(last).getByText('lun. 16 nov. · 14h00')).toBeInTheDocument()
+    expect(within(last).getByText('lun. 16 nov.')).toBeInTheDocument()
     expect(screen.getByRole('searchbox')).toHaveValue('bo')
     expect(router.state.location.search).toEqual({ q: 'bo', tags: '' })
     expect(rowOf('Julie Martin')).toBeInTheDocument()
@@ -241,7 +241,7 @@ describe("a contact's preview beside the contacts list", () => {
     const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
     const next = await within(preview).findByRole('region', { name: 'Prochain échange' })
 
-    await userEvent.click(within(next).getByRole('button', { name: /Rendez-vous, À venir/ }))
+    await userEvent.click(within(next).getByRole('button', { name: /Rendez-vous/ }))
 
     const sheet = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(sheet).findByText('Périmètre de la mission')).toBeInTheDocument()
@@ -256,7 +256,7 @@ describe("a contact's preview beside the contacts list", () => {
     const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
     const last = await within(preview).findByRole('region', { name: 'Derniers échanges' })
 
-    await userEvent.click(within(last).getByRole('button', { name: /Appel, Émis/ }))
+    await userEvent.click(within(last).getByRole('button', { name: /Appel émis/ }))
 
     const sheet = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(sheet).findByText('Premier appel')).toBeInTheDocument()
@@ -269,7 +269,7 @@ describe("a contact's preview beside the contacts list", () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Nicolas Bonnet' }))
     const preview = await screen.findByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
     const next = await within(preview).findByRole('region', { name: 'Prochain échange' })
-    await userEvent.click(within(next).getByRole('button', { name: /Rendez-vous, À venir/ }))
+    await userEvent.click(within(next).getByRole('button', { name: /Rendez-vous/ }))
     await screen.findByRole('dialog', { name: 'Échange' })
 
     await userEvent.keyboard('{Escape}')

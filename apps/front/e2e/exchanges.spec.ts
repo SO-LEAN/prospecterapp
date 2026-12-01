@@ -74,7 +74,7 @@ test('a file joined to an exchange is downloaded as it was sent, never read sign
 
   await test.step('on a phone, the long text is cut and the card keeps to the width of the screen', async () => {
     await page.setViewportSize(PHONE)
-    await expect(timeline.first()).toContainText('E-mail, Reçu')
+    await expect(timeline.first()).toContainText('E-mail reçu')
     expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
     await page.setViewportSize(A_COMPUTER)
   })

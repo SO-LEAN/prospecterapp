@@ -154,9 +154,9 @@ describe('ContactActivityFeed', () => {
     })
 
     const [linkedIn, call] = screen.getAllByRole('listitem')
-    expect(linkedIn).toHaveTextContent('LinkedIn, Reçu')
+    expect(linkedIn).toHaveTextContent('LinkedIn reçu')
     expect(linkedIn).toHaveTextContent('Intéressée par une mission en mars')
-    expect(within(call as HTMLElement).getByText('Appel, Manqué')).toBeInTheDocument()
+    expect(within(call as HTMLElement).getByText('Appel émis, manqué')).toBeInTheDocument()
     expect(screen.queryByText('Aucun échange noté.')).not.toBeInTheDocument()
   })
 
@@ -193,7 +193,7 @@ describe('ContactActivityFeed', () => {
     })
 
     const malt = screen.getByRole('listitem')
-    expect(malt).toHaveTextContent('Malt, Envoyé')
+    expect(malt).toHaveTextContent('Malt envoyé')
     expect(malt.querySelector('svg.lucide-handshake')).not.toBeNull()
   })
 
@@ -221,9 +221,9 @@ describe('ContactActivityFeed', () => {
         .map((part) => part.getAttribute('aria-label') ?? part.textContent),
     ).toEqual([expect.stringMatching(/^À venir/), 'À faire', expect.stringMatching(/^Passés/)])
     const upcoming = within(feed).getByRole('list', { name: 'À venir' })
-    expect(within(upcoming).getByText('Visio, À venir')).toBeInTheDocument()
-    expect(within(upcoming).getByText(/^mar\. 17 nov\. 2099 · \d+h00$/)).toBeInTheDocument()
-    expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel, Reçu')
+    expect(within(upcoming).getByText('Visio')).toBeInTheDocument()
+    expect(within(upcoming).getByText('mar. 17 nov. 2099')).toBeInTheDocument()
+    expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel reçu')
   })
 
   it('leaves out what is to come while nothing is', async () => {
@@ -257,7 +257,7 @@ describe('ContactActivityFeed', () => {
 
     await userEvent.click(within(toCome).getByRole('button', { name: 'Voir plus' }))
 
-    expect(await within(toCome).findByText('Visio, À venir')).toBeInTheDocument()
+    expect(await within(toCome).findByText('Visio')).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).pathname).toBe(`/api/contacts/${ADA}/upcoming-exchanges`)
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
@@ -308,7 +308,10 @@ describe('ContactActivityFeed', () => {
       within(line)
         .getAllByRole('button')
         .map((button) => button.textContent?.trim()),
-    ).toEqual(['Appel, À venir', 'Fait', 'Manqué', 'Annulé', 'Déplacer'])
+    ).toEqual(['Appel', 'Fait', 'Manqué', 'Annulé', 'Déplacer'])
+    expect(within(line).getByRole('button', { name: /Fait/ }).closest('.opacity-0')).toHaveClass(
+      'group-hover/line:opacity-100',
+    )
   })
 
   it('shows how many files are joined to an exchange', async () => {
@@ -338,7 +341,7 @@ describe('ContactActivityFeed', () => {
 
     const [line] = screen.getAllByRole('listitem')
     expect(
-      within(line as HTMLElement).getByRole('link', { name: 'Campagne\u00a0: Appels ESN' }),
+      within(line as HTMLElement).getByRole('link', { name: /^Campagne\s«\sAppels ESN\s»$/ }),
     ).toHaveAttribute('href', `/campaigns/${CAMPAIGN}`)
   })
 
@@ -348,8 +351,8 @@ describe('ContactActivityFeed', () => {
       _links: { self: timelineLink },
     })
 
-    expect(screen.getByText('Campagne : Appels ESN')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Campagne\u00a0: Appels ESN' })).not.toBeInTheDocument()
+    expect(screen.getByText('Campagne « Appels ESN »')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Appels ESN/ })).not.toBeInTheDocument()
   })
 
   it('says the campaign an exchange was noted in was erased', async () => {
@@ -403,7 +406,7 @@ describe('ContactActivityFeed', () => {
 
     await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
 
-    expect(await within(past).findByText('SMS, Reçu')).toBeInTheDocument()
+    expect(await within(past).findByText('SMS reçu')).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
     expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()

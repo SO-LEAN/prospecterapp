@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -33,25 +33,281 @@ const anExchange = (exchange: Partial<Exchange>): Exchange => ({
 const PAULINE = '0190a1c0-0000-7000-8000-00000000a000'
 const pauline: Interlocutor = { kind: 'person', id: PAULINE, name: 'Pauline Martin', presence: 'present' }
 
+const theTitle = () => document.querySelector('[data-slot="line-title"]')
+const theDetails = () => document.querySelector('[data-slot="line-details"]')
+
 /** One exchange in a timeline, the same in every one. */
 describe('ExchangeLine', () => {
-  it('shows its full moment, its type tile, its title, who it is with and their organization', async () => {
+  it('starts with its type tile, in its status material, without an arrow', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'videoCall', status: 'planned' })} />)
+
+    const tile = screen.getByRole('img', { name: 'Visio, À venir' })
+    expect(tile).toHaveClass('bg-event-video', 'text-primary-foreground')
+    expect(tile.querySelector('[class*="lucide-arrow"]')).toBeNull()
+    expect(tile.closest('.rounded-row')?.firstElementChild).toBe(tile)
+  })
+
+  describe('its moment', () => {
+    it('writes its day in bold, and its hour below it', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'call', occurredAt: new Date(2026, 10, 16, 15, 0).toISOString() })}
+        />,
+      )
+
+      expect(screen.getByText('lun. 16 nov.')).toHaveClass('font-semibold')
+      expect(screen.getByText('15h00')).toHaveClass('text-xs', 'text-muted-foreground')
+    })
+
+    it('writes when an exchange to come starts and when it ends', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({
+            channel: 'meeting',
+            status: 'planned',
+            durationInMinutes: 30,
+            occurredAt: new Date(2026, 10, 29, 18, 45).toISOString(),
+          })}
+        />,
+      )
+
+      expect(screen.getByText('dim. 29 nov.')).toBeInTheDocument()
+      expect(screen.getByText('18h45 à 19h15')).toBeInTheDocument()
+    })
+
+    it('writes only when a cancelled exchange was to start', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({
+            channel: 'meeting',
+            status: 'cancelled',
+            durationInMinutes: 30,
+            occurredAt: new Date(2026, 10, 29, 18, 45).toISOString(),
+          })}
+        />,
+      )
+
+      expect(screen.getByText('18h45')).toBeInTheDocument()
+    })
+  })
+
+  describe('its title, a sentence', () => {
+    it('says a call made, with whom', async () => {
+      await renderInARouter(
+        <ExchangeLine exchange={anExchange({ channel: 'call' })} interlocutor={pauline} />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^Appel émis avec Pauline Martin$/)
+    })
+
+    it('says a message received, from whom', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'email', direction: 'inbound' })}
+          interlocutor={{ ...pauline, name: 'Anaïs Andre' }}
+        />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^E-mail reçu d’Anaïs Andre$/)
+    })
+
+    it('says a message sent, to whom', async () => {
+      await renderInARouter(
+        <ExchangeLine exchange={anExchange({ channel: 'linkedIn' })} interlocutor={pauline} />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^LinkedIn envoyé à Pauline Martin$/)
+    })
+
+    it.each<[Exchange['status'], Exchange['direction']]>([
+      ['done', 'inbound'],
+      ['planned', 'outbound'],
+    ])('says a meeting %s, with whom, whoever took the initiative', async (status, direction) => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'meeting', status, direction })}
+          interlocutor={pauline}
+        />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^Rendez-vous avec Pauline Martin$/)
+    })
+
+    it('says a missed exchange was missed, and leaves whom to the line below', async () => {
+      await renderInARouter(
+        <ExchangeLine exchange={anExchange({ channel: 'call', status: 'missed' })} interlocutor={pauline} />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^Appel émis, manqué$/)
+    })
+
+    it.each<Exchange['status']>(['planned', 'cancelled'])(
+      'says only the channel of a call that did not happen yet, %s',
+      async (status) => {
+        await renderInARouter(
+          <ExchangeLine exchange={anExchange({ channel: 'call', status })} interlocutor={pauline} />,
+        )
+
+        expect(theTitle()).toHaveTextContent(/^Appel avec Pauline Martin$/)
+      },
+    )
+
+    it('names a forgotten contact « Contact effacé »', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'call' })}
+          interlocutor={{ ...pauline, presence: 'forgotten' }}
+        />,
+      )
+
+      expect(theTitle()).toHaveTextContent(/^Appel émis avec Contact effacé$/)
+    })
+
+    it('strikes through the name of a contact who left the organization', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'call' })}
+          interlocutor={{ ...pauline, presence: 'removed' }}
+          organization="ACME"
+        />,
+      )
+
+      expect(within(theTitle() as HTMLElement).getByText('Pauline Martin')).toHaveClass('line-through')
+      expect(
+        within(theTitle() as HTMLElement).getByText('(ne fait plus partie de l’organisation)'),
+      ).toHaveClass('sr-only')
+    })
+  })
+
+  it('shows the text of an exchange done in a tinted box, on two lines at most', async () => {
     await renderInARouter(
       <ExchangeLine
         exchange={anExchange({
           channel: 'call',
-          status: 'planned',
-          occurredAt: new Date(2026, 10, 16, 14, 30).toISOString(),
+          text: 'Besoin d’un renfort TypeScript en janvier, budget à confirmer.',
         })}
-        interlocutor={pauline}
-        organization="Renault Group"
       />,
     )
 
-    expect(screen.getByText('lun. 16 nov. · 14h30')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Appel, sortant' })).toBeInTheDocument()
-    expect(screen.getByText('Appel, À venir')).toBeInTheDocument()
-    expect(screen.getByText('Pauline Martin · Renault Group')).toBeInTheDocument()
+    expect(screen.getByText('Besoin d’un renfort TypeScript en janvier, budget à confirmer.')).toHaveClass(
+      'rounded-md',
+      'bg-muted',
+      'line-clamp-2',
+    )
+  })
+
+  it('keeps the yellow ground of a text done that may hold personal data, without the tinted box', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({ channel: 'call', text: 'Rappeler Paul', textFlagged: true })} />,
+    )
+
+    expect(screen.getByText('Rappeler Paul')).not.toHaveClass('bg-muted')
+    expect(screen.getByText('Rappeler Paul').parentElement).toHaveClass('bg-warning/15')
+  })
+
+  describe('one grey line for the rest', () => {
+    it('says who did not answer a missed call', async () => {
+      await renderInARouter(
+        <ExchangeLine exchange={anExchange({ channel: 'call', status: 'missed' })} interlocutor={pauline} />,
+      )
+
+      expect(theDetails()).toHaveTextContent(/^Pauline Martin n’a pas répondu$/)
+    })
+
+    it.each<Exchange['channel']>(['meeting', 'videoCall'])(
+      'says who did not come to a missed %s',
+      async (channel) => {
+        await renderInARouter(
+          <ExchangeLine exchange={anExchange({ channel, status: 'missed' })} interlocutor={pauline} />,
+        )
+
+        expect(theDetails()).toHaveTextContent(/^Pauline Martin n’est pas venu$/)
+      },
+    )
+
+    it('says the contact did not answer, on the card of the contact, which names no one', async () => {
+      await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call', status: 'missed' })} />)
+
+      expect(theDetails()).toHaveTextContent(/^Le contact n’a pas répondu$/)
+    })
+
+    it.each([
+      ['https://meet.google.com/abc-defg-hij', 'Lien Meet'],
+      ['https://teams.microsoft.com/l/meetup-join/19%3a', 'Lien Teams'],
+      ['https://us02web.zoom.us/j/123', 'Lien Zoom'],
+      ['https://visio.example.com/salle', 'Lien de visio'],
+    ])('says a video call has its link, %s, by its service', async (link, said) => {
+      await renderInARouter(
+        <ExchangeLine exchange={anExchange({ channel: 'videoCall', status: 'planned', link })} />,
+      )
+
+      expect(theDetails()).toHaveTextContent(new RegExp(`^${said}$`))
+    })
+
+    it('starts with the organization of whom it is with, when the timeline knows it', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'call', attachmentCount: 2 })}
+          interlocutor={pauline}
+          organization="Renault Group"
+        />,
+      )
+
+      expect(theDetails()).toHaveTextContent(/^Renault Group · 2 pièces jointes$/)
+      expect(screen.getAllByText(/Pauline Martin/)).toHaveLength(1)
+    })
+
+    it('says it was imported from Gmail, and how many files are attached to it', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ direction: 'inbound', importedFrom: 'google', attachmentCount: 1 })}
+          interlocutor={pauline}
+        />,
+      )
+
+      expect(theDetails()).toHaveTextContent(/^Importé de Gmail · 1 pièce jointe$/)
+      expect(theDetails()).toHaveClass('truncate', 'text-muted-foreground')
+    })
+
+    it('says Gmail there only, without its logo beside the title', async () => {
+      await renderInARouter(<ExchangeLine exchange={anExchange({ importedFrom: 'google' })} />)
+
+      expect(screen.queryByRole('img', { name: 'Importé de Gmail' })).not.toBeInTheDocument()
+    })
+
+    it('says where an exchange to come is held, then its agenda', async () => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({
+            channel: 'meeting',
+            status: 'planned',
+            place: 'Paris 15e',
+            text: 'ordre du jour : périmètre de la mission',
+          })}
+        />,
+      )
+
+      expect(theDetails()).toHaveTextContent(/^Paris 15e · ordre du jour : périmètre de la mission$/)
+      expect(screen.getAllByText(/ordre du jour/)).toHaveLength(1)
+    })
+
+    it.each<[string, Partial<Exchange>, string]>([
+      ['may hold personal data', { textFlagged: true }, 'Peut contenir des données personnelles'],
+      [
+        'is to make conform',
+        { textToRedact: true, toRedact: true },
+        'Ce contact a été effacé (RGPD) : retouchez ce contenu pour le rendre conforme.',
+      ],
+    ])('keeps the yellow ground of an agenda that %s, out of the grey line', async (_, flags, warning) => {
+      await renderInARouter(
+        <ExchangeLine
+          exchange={anExchange({ channel: 'call', status: 'planned', text: 'Rappeler Paul', ...flags })}
+        />,
+      )
+
+      expect(screen.getByText(warning)).toBeInTheDocument()
+      expect(screen.getByText('Rappeler Paul')).not.toHaveAttribute('data-slot', 'line-details')
+    })
   })
 
   it('leads to the campaign of the exchange when the api links it', async () => {
@@ -64,10 +320,10 @@ describe('ExchangeLine', () => {
       />,
     )
 
-    expect(screen.getByRole('link', { name: 'Campagne : Relance' })).toHaveAttribute(
-      'href',
-      `/campaigns/${CAMPAIGN}`,
-    )
+    expect(theDetails()).toHaveTextContent(/^Campagne « Relance »$/)
+    expect(
+      within(theDetails() as HTMLElement).getByRole('link', { name: /^Campagne\s«\sRelance\s»$/ }),
+    ).toHaveAttribute('href', `/campaigns/${CAMPAIGN}`)
   })
 
   it('carries the markers its fields give', async () => {
@@ -84,7 +340,6 @@ describe('ExchangeLine', () => {
     )
 
     expect(screen.getByTitle('Créé par une IA')).toHaveTextContent('IA')
-    expect(screen.getByRole('img', { name: 'Importé de Gmail' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Réservé par lien' })).toBeInTheDocument()
     expect(screen.getByText('À rattacher')).toBeInTheDocument()
     expect(screen.getByText('À mettre en conformité')).toBeInTheDocument()
@@ -100,7 +355,7 @@ describe('ExchangeLine', () => {
     expect(screen.queryByText('À mettre en conformité')).not.toBeInTheDocument()
   })
 
-  it('opens its detail by a click on the line, named by its moment, its title and who it is with', async () => {
+  it('opens its detail by a click on the line, named by its moment and its title', async () => {
     const onOpen = vi.fn()
     await renderInARouter(
       <ExchangeLine
@@ -116,9 +371,7 @@ describe('ExchangeLine', () => {
     )
 
     await userEvent.click(
-      screen.getByRole('button', {
-        name: /^lun\. 16 nov\. · 14h30 Appel, À venir Contact\s:\s+Pauline Martin · Renault Group$/,
-      }),
+      screen.getByRole('button', { name: 'lun. 16 nov. 14h30 Appel avec Pauline Martin' }),
     )
 
     expect(onOpen).toHaveBeenCalledOnce()
@@ -153,11 +406,38 @@ describe('ExchangeLine', () => {
         actions={<button type="button">Agir</button>}
       />,
     )
-    const line = screen.getByText('Appel, Émis').closest('.rounded-row')
-    const text = screen.getByText('Appel, Émis').closest('p')?.parentElement
+    const line = theTitle()?.closest('.rounded-row')
+    const text = theTitle()?.closest('p')?.parentElement
 
     expect(line).toHaveClass('@container', 'flex-wrap')
     expect(text).toHaveClass('flex-1', '@md:basis-56')
+  })
+
+  it('shows its gestures on hover and on keyboard focus, and always on a touch screen, when asked to', async () => {
+    await renderInARouter(
+      <ExchangeLine
+        exchange={anExchange({})}
+        actions={<button type="button">Agir</button>}
+        gesturesOnHover
+      />,
+    )
+
+    const gestures = screen.getByRole('button', { name: 'Agir' }).parentElement
+    expect(gestures).toHaveClass(
+      'opacity-0',
+      'group-hover/line:opacity-100',
+      'group-focus-within/line:opacity-100',
+      'pointer-coarse:opacity-100',
+    )
+    expect(gestures?.closest('.rounded-row')).toHaveClass('group/line')
+  })
+
+  it('keeps its gestures in sight otherwise', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({})} actions={<button type="button">Agir</button>} />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Agir' }).parentElement).not.toHaveClass('opacity-0')
   })
 
   it('puts its gestures on their own line, to the right, on a narrow line', async () => {
@@ -173,41 +453,6 @@ describe('ExchangeLine', () => {
     )
   })
 
-  it('tells screen readers whether it is with a contact or with the organization itself', async () => {
-    await renderInARouter(
-      <>
-        <ExchangeLine exchange={anExchange({})} interlocutor={pauline} />
-        <ExchangeLine
-          exchange={anExchange({})}
-          interlocutor={{ kind: 'organization', id: PAULINE, name: 'ACME', presence: null }}
-        />
-      </>,
-    )
-
-    expect(screen.getByText('Contact :')).toHaveClass('sr-only')
-    expect(screen.getByText('Organisation :')).toHaveClass('sr-only')
-  })
-
-  it('names a forgotten contact « Contact effacé »', async () => {
-    await renderInARouter(
-      <ExchangeLine exchange={anExchange({})} interlocutor={{ ...pauline, presence: 'forgotten' }} />,
-    )
-
-    expect(screen.getByText('Contact effacé')).toBeInTheDocument()
-  })
-
-  it('strikes through a contact who left the organization', async () => {
-    await renderInARouter(
-      <ExchangeLine
-        exchange={anExchange({})}
-        interlocutor={{ ...pauline, presence: 'removed' }}
-        organization="ACME"
-      />,
-    )
-
-    expect(screen.getByText('Pauline Martin · ACME')).toHaveClass('line-through')
-  })
-
   it('strikes through a cancelled exchange, and says who cancelled it', async () => {
     await renderInARouter(
       <ExchangeLine
@@ -220,9 +465,10 @@ describe('ExchangeLine', () => {
       />,
     )
 
-    expect(screen.getByText('lun. 16 nov. · 14h30')).toHaveClass('line-through')
-    expect(screen.getByText('Appel, Annulé')).toHaveClass('line-through')
-    expect(screen.getByText('Annulé par le contact')).toBeInTheDocument()
+    expect(screen.getByText('lun. 16 nov.').closest('time')).toHaveClass('line-through')
+    expect(theTitle()).toHaveClass('line-through')
+    expect(theDetails()).toHaveTextContent(/^Annulé par le contact$/)
+    expect(screen.getAllByText(/Annulé par le contact/)).toHaveLength(1)
   })
 
   it('strikes through nothing on an exchange done, and names no one who cancelled it', async () => {
@@ -232,25 +478,16 @@ describe('ExchangeLine', () => {
       />,
     )
 
-    expect(screen.getByText('lun. 16 nov. · 14h30')).not.toHaveClass('line-through')
-    expect(screen.getByText('Appel, Émis')).not.toHaveClass('line-through')
+    expect(screen.getByText('lun. 16 nov.').closest('time')).not.toHaveClass('line-through')
+    expect(theTitle()).not.toHaveClass('line-through')
     expect(screen.queryByText(/Annulé par/)).not.toBeInTheDocument()
   })
 
-  it('hatches a missed exchange in red, with a red rule', async () => {
+  it('hatches only the tile of a missed exchange in red', async () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call', status: 'missed' })} />)
 
-    expect(screen.getByText('Appel, Manqué').closest('.missed-hatching')).toHaveClass(
-      'border-l-2',
-      'border-destructive',
-    )
-  })
-
-  it('hatches no exchange that was not missed', async () => {
-    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call' })} />)
-
-    expect(screen.getByText('Appel, Émis').closest('.missed-hatching')).toBeNull()
-    expect(screen.getByText('Appel, Émis').closest('.rounded-row')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Appel, Manqué' })).toHaveClass('missed-hatching')
+    expect(theTitle()?.closest('.rounded-row')).not.toHaveClass('missed-hatching')
   })
 
   it('warns that its files are still to make conform once its contact is forgotten', async () => {

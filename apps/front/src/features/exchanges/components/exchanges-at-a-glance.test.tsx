@@ -75,8 +75,8 @@ describe("a contact's exchanges at a glance", () => {
     await renderAtAGlance(thePast(), toCome(aMeetingOnSunday))
 
     const next = await screen.findByRole('region', { name: 'Prochain échange' })
-    expect(within(next).getByText('dim. 29 nov. · 17h45')).toBeInTheDocument()
-    expect(within(next).getByText('Rendez-vous, À venir')).toBeInTheDocument()
+    expect(within(next).getByRole('time')).toHaveTextContent('dim. 29 nov. 17h45 à 18h45')
+    expect(within(next).getByText('Rendez-vous')).toBeInTheDocument()
     expect(screen.queryByText('Aucun échange n’est encore noté.')).not.toBeInTheDocument()
   })
 
@@ -93,7 +93,7 @@ describe("a contact's exchanges at a glance", () => {
       within(next)
         .getAllByRole('time')
         .map((moment) => moment.textContent),
-    ).toEqual(['dim. 29 nov. · 17h45'])
+    ).toEqual(['dim. 29 nov. 17h45 à 18h45'])
   })
 
   it('shows their last three exchanges, the most recent first, at their moments', async () => {
@@ -115,7 +115,7 @@ describe("a contact's exchanges at a glance", () => {
       within(last)
         .getAllByRole('time')
         .map((moment) => moment.textContent),
-    ).toEqual(['lun. 16 nov. · 14h00', 'mar. 10 nov. · 14h21', 'ven. 2 oct. · 9h00'])
+    ).toEqual(['lun. 16 nov. 14h00', 'mar. 10 nov. 14h21', 'ven. 2 oct. 9h00'])
     expect(screen.queryByRole('region', { name: 'Prochain échange' })).not.toBeInTheDocument()
   })
 

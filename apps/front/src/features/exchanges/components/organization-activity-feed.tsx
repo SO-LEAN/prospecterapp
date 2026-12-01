@@ -185,6 +185,7 @@ function Lines({ label, items, notice }: LinesProps) {
             interlocutor={item.interlocutor}
             notice={notice?.(item)}
             onOpen={() => open(item.exchange.id)}
+            gesturesOnHover
             actions={
               <ExchangeActions
                 exchange={item.exchange}
