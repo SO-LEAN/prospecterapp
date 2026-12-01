@@ -36,7 +36,7 @@ import { PlanInASlot } from './plan-in-a-slot'
 import { TimeGridView } from './time-grid-view'
 import { WatchList } from './watch-list'
 
-/** The exchanges of two periods, those both hold once: the days at the edge of a month's grid are read twice. */
+/** Two periods' exchanges, each one once: a month's grid reads the days at its edges twice. */
 const onceEach = (exchanges: CalendarExchange[]) => [
   ...new Map(exchanges.map((each) => [each.exchange.id, each])).values(),
 ]
@@ -112,10 +112,11 @@ export function CalendarPage({
   const late = new Set(data.late)
   const dropOn = toDoDrop(data.toDos, reviseToDo)
   const move = useMoveInTheCalendar()
-  const open = ({ exchange }: CalendarExchange) => {
+  const openById = (exchangeId: string) => {
     withdrawTheOfferToMoveBack()
-    openTheExchange(exchange.id)
+    openTheExchange(exchangeId)
   }
+  const open = ({ exchange }: CalendarExchange) => openById(exchange.id)
   const gestures = { onOpen: open, onMove: move.mutate }
 
   useEffect(() => {
@@ -207,10 +208,7 @@ export function CalendarPage({
               calendar: holidays,
               zones: schoolZones,
             })}
-            onOpen={(exchangeId) => {
-              withdrawTheOfferToMoveBack()
-              openTheExchange(exchangeId)
-            }}
+            onOpen={openById}
           />
         )}
 
