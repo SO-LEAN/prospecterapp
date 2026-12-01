@@ -124,6 +124,12 @@ function theApiAnswers(answers: Record<string, unknown> = {}, { slowly }: { slow
   })
 }
 
+/** The window scrolls, as far as jsdom can tell: it does not lay the page out. */
+function iScrollTheWindowTo(top: number) {
+  vi.spyOn(window, 'scrollY', 'get').mockReturnValue(top)
+  document.dispatchEvent(new Event('scroll'))
+}
+
 /** A page of the shell, once its navigation shows. */
 async function theShellAt(path: string) {
   const router = await renderTheSpaAt(path)
@@ -145,7 +151,10 @@ beforeAll(() => {
 const anEmptyCalendar = { items: [], toDos: [], late: [], _links: self('/api/me/calendar') }
 
 describe('the global shortcuts', () => {
-  afterEach(() => theApi.mockReset())
+  afterEach(() => {
+    theApi.mockReset()
+    vi.restoreAllMocks()
+  })
 
   it('lead G then A to « Aujourd’hui » from the calendar, whose A would show its agenda', async () => {
     theApiAnswers({ '/api/me/calendar': anEmptyCalendar })
@@ -218,6 +227,56 @@ describe('the global shortcuts', () => {
     expect(await screen.findByRole('menu')).toHaveTextContent('Noter un échange')
   })
 
+  /** user-event reads « [[ » as the key [ alone. */
+  it('goes back on [ to the page I came from', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/settings/reminders')
+    await router.navigate({ to: '/organizations' })
+    await screen.findByRole('searchbox')
+
+    await userEvent.keyboard('[[')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/reminders'))
+  })
+
+  it('goes back on [ to where I left the page I came from', async () => {
+    theApiAnswers()
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    const router = await theShellAt('/settings/reminders')
+    iScrollTheWindowTo(480)
+    await router.navigate({ to: '/organizations' })
+    await screen.findByRole('searchbox')
+    scrollTo.mockClear()
+
+    await userEvent.keyboard('[[')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/reminders'))
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 480 })))
+  })
+
+  it('stays on the page when I type [ in a field', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/settings/reminders')
+    await router.navigate({ to: '/organizations' })
+    const field = await screen.findByRole('searchbox')
+
+    await userEvent.type(field, '[[')
+
+    expect(field).toHaveValue('[')
+    expect(router.state.location.pathname).toBe('/organizations')
+  })
+
+  it('stays in the application on [ when the tab opened on this page', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/organizations')
+    const back = vi.spyOn(router.history, 'back')
+
+    await userEvent.keyboard('[[')
+
+    expect(back).not.toHaveBeenCalled()
+    expect(router.state.location.pathname).toBe('/organizations')
+  })
+
   it('keeps the tags chosen in the URL when I open the help or « Nouveau »', async () => {
     theApiAnswers()
     const router = await theShellAt('/contacts?tags=ESN')
@@ -261,6 +320,7 @@ describe('the help on « ? »', () => {
       'Aller aux réglages G puis R',
       'Ouvrir « Nouveau » N',
       'Afficher les raccourcis ?',
+      'Revenir à la page précédente [',
       'Rechercher, agir… ⌘K',
     ])
     expect(theLinesOf('Sur cette page')).toEqual([

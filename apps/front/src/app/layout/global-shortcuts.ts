@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
+import { useGoBack } from '@/shared/hooks/use-go-back'
 import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 
 /** The pages that G, then their letter, lead to. */
@@ -18,10 +19,10 @@ type Page = (typeof PAGES)[number]
 const GO = 'G'
 
 /** What a key does alone. */
-type Alone = 'new' | 'help'
+type Alone = 'new' | 'help' | 'back'
 
 /** The keys that act alone, with no G before them. */
-const ALONE: Record<string, Alone> = { N: 'new', '?': 'help' }
+const ALONE: Record<string, Alone> = { N: 'new', '?': 'help', '[': 'back' }
 
 /** The palette's shortcut, which the palette reads itself, even in a field. */
 const THE_PALETTE: KeyShortcut = { keys: ['⌘K'], does: 'palette' }
@@ -44,6 +45,7 @@ type Handlers = Record<'onNew' | 'onHelp', () => void>
  */
 export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   const navigate = useNavigate()
+  const goBack = useGoBack(stayOnThePage)
   const read = useGlobalKeyReader()
 
   useKeysReadBy(
@@ -52,10 +54,14 @@ export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
       if (key.kind === 'go') void navigate({ to: key.to })
       if (key.kind === 'new') onNew()
       if (key.kind === 'help') onHelp()
+      if (key.kind === 'back') goBack()
     },
     { beforeThePage: true },
   )
 }
+
+/** The page opened the tab, from a link or a bookmark: going back would leave the application. */
+const stayOnThePage = () => undefined
 
 /** Reads a key, given the key before it: after G, a page's letter leads to the page. */
 function useGlobalKeyReader() {
