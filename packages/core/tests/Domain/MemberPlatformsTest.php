@@ -32,9 +32,19 @@ final class MemberPlatformsTest extends TestCase
         $this->assertEquals([new PlatformsChanged(new AccountId(self::ACCOUNT), new MemberId(self::MEMBER), new \DateTimeImmutable('2026-12-01 10:00'))], $member->releaseEvents());
     }
 
-    public function testThePlatformsKeepTheirOrderAndOpenOverHttpsWithoutAScheme(): void
+    public function testThePlatformsKeepTheirOrder(): void
     {
-        $this->assertSame(['https://www.malt.fr/', 'https://collective.work'], Platforms::at(['  www.malt.fr/ ', 'https://collective.work'])->addresses());
+        $this->assertSame(['https://collective.work', 'https://www.malt.fr/'], Platforms::at(['https://collective.work', 'https://www.malt.fr/'])->addresses());
+    }
+
+    public function testAnAddressWithoutASchemeOpensOverHttps(): void
+    {
+        $this->assertSame('https://www.malt.fr/', Platform::at('www.malt.fr/')->address);
+    }
+
+    public function testAnAddressLosesItsSurroundingSpaces(): void
+    {
+        $this->assertSame('https://www.malt.fr/', Platform::at('  https://www.malt.fr/ ')->address);
     }
 
     public function testAPlatformGivenTwiceIsKeptOnceAtItsFirstPlace(): void
