@@ -163,7 +163,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
 
     public function subsidiariesOf(OrganizationId $holding): array
     {
-        return $this->organizationsOf($this->prospectingTable->query('HOLDING#'.$holding->value, Table::BY_GSI2));
+        return $this->organizationsOf($this->prospectingTable->query(OrganizationKeys::holding($holding->value), Table::BY_GSI2));
     }
 
     public function withContacts(array $contacts, AccountId $accountId): array
@@ -247,7 +247,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
             Revision::ATTRIBUTE => $revision,
             'organization' => $document,
             ...SearchIndexes::of($organization->accountId()->value, $organization->searchKeys(), $organization->contactDetails()->phoneNumber),
-            ...(null === $holdingId ? [] : ['GSI2PK' => 'HOLDING#'.$holdingId, 'GSI2SK' => $id]),
+            ...(null === $holdingId ? [] : ['GSI2PK' => OrganizationKeys::holding($holdingId), 'GSI2SK' => $id]),
         ];
     }
 

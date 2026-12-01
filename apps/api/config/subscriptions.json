@@ -13,6 +13,13 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangesPolicy",
     "inbox": true
   },
+  "prospecting-detach-from-holding-no-longer-prospected": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ProspectingStopped.v1"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DetachFromHoldingNoLongerProspectedPolicy",
+    "inbox": true
+  },
   "prospecting-erase-exchange": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],

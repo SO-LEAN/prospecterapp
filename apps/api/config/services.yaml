@@ -212,6 +212,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\ExchangeFactsRetriever: '@App\Prospecting\Persistence\DynamoExchangeFactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoHeldExchangeRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever: '@App\Prospecting\Persistence\DynamoExchangeIdsRetriever'
+    Prospecter\Core\Prospecting\Application\Port\SubsidiaryIdsRetriever: '@App\Prospecting\Persistence\DynamoSubsidiaryIdsRetriever'
     Prospecter\Core\Reporting\Domain\Repository\FactRepository: '@App\Reporting\Persistence\DynamoFactRepository'
     Prospecter\Core\Reporting\Application\Port\FiguresRetriever: '@App\Reporting\Persistence\DynamoFiguresRetriever'
     Prospecter\Core\Reporting\Application\Port\ProjectionVersions: '@App\Reporting\Persistence\DynamoProjectionVersions'

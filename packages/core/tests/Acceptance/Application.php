@@ -411,6 +411,7 @@ use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\Policy\AttachCollectedContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\AttachContactToAttachPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\DetachForgottenContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\DetachFromHoldingNoLongerProspectedPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\DiscardAttachmentsOfErasedExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\DiscardRemovedAttachmentPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\DiscardRemovedLogoPolicy;
@@ -599,6 +600,7 @@ use Tests\Core\Double\InMemoryProviderClientRepository;
 use Tests\Core\Double\InMemoryProviderMailbox;
 use Tests\Core\Double\InMemoryPublicBookingPageRetriever;
 use Tests\Core\Double\InMemoryStorage;
+use Tests\Core\Double\InMemorySubsidiaryIdsRetriever;
 use Tests\Core\Double\InMemoryTaggedContactsRetriever;
 use Tests\Core\Double\InMemoryTaggedOrganizationsRetriever;
 use Tests\Core\Double\InMemoryTaggingRepository;
@@ -2026,6 +2028,7 @@ final class Application
             new PlanBookedAppointmentPolicy(),
             new RegisterTheFounderPolicy(),
             new CollectTheMemberProfilePolicy(),
+            new DetachFromHoldingNoLongerProspectedPolicy(new InMemorySubsidiaryIdsRetriever($this->database)),
             new StopKeepingExchangesPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new EraseExchangeLeftWithoutOrganizationPolicy(),
             new StopKeepingToDosPolicy($this->toDoListRetriever),

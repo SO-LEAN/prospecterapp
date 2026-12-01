@@ -30,6 +30,14 @@ final class OrganizationKeys
     }
 
     /**
+     * The subsidiaries of a holding, in `GSI2`, by their ids.
+     */
+    public static function holding(string $id): string
+    {
+        return 'HOLDING#'.$id;
+    }
+
+    /**
      * The links to the organizations that name a contact.
      */
     public static function contact(string $person): string
