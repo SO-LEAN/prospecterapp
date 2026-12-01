@@ -129,6 +129,14 @@ describe('the sales climate', () => {
     ])
   })
 
+  it('lays each week on the rows its weeks share, so that dates on two lines move no other row', () => {
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+
+    const week = screen.getByRole('listitem', { name: /^S49/ })
+    expect(week).toHaveClass('row-span-6', 'grid', 'grid-rows-subgrid')
+    expect(week.children).toHaveLength(6)
+  })
+
   it('shows each weekday by its initial', () => {
     render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
 
