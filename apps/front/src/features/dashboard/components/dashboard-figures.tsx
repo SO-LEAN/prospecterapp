@@ -8,7 +8,7 @@ type Props = { stats: DashboardStats }
 
 /**
  * The figures the API counts, on one discreet line under what I have to do: each count before what it counts. A figure
- * that a list holds leads to it. The active organizations lead to their map.
+ * that a list or a map holds leads to it: the active organizations lead to their map.
  */
 export function DashboardFigures({ stats }: Props) {
   const { t } = useTranslation()
