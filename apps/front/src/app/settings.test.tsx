@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { BookingPage } from '@/features/booking/mutations'
@@ -59,7 +60,7 @@ const myReminders = { enabled: false, minutesBefore: 15, _links: { self: link('/
 
 const myPlatforms = {
   platforms: [{ address: 'https://www.malt.fr/', host: 'malt.fr' }],
-  _links: { self: link('/api/me/platforms', 'GET') },
+  _links: { self: link('/api/me/platforms', 'GET'), changeMyPlatforms: link('/api/me/platforms', 'PATCH') },
 }
 
 const noConnection: Connections = {
@@ -198,6 +199,27 @@ describe('the settings', () => {
     )
     expect(theSectionShown()).toBe('Plateformes')
     expect(theCardsShown()).toEqual(['Mes plateformes'])
+  })
+
+  it('says a refused platform on its field only, without a toast', async () => {
+    theApiAnswers()
+    const answerAsBefore = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input, init) =>
+      (input as Request).method === 'PATCH'
+        ? Response.json(
+            { title: 'Validation failed', status: 422, reason: 'notAWebAddress', violations: [] },
+            { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+          )
+        : (answerAsBefore?.(input, init) ?? Response.error()),
+    )
+    await renderTheSpaAt('/settings/platforms')
+    const address = await screen.findByRole('textbox', { name: 'Adresse de la plateforme' })
+
+    await userEvent.type(address, 'malt')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+    await waitFor(() => expect(address).toHaveAccessibleDescription('Ce n’est pas l’adresse d’une page web.'))
+    expect(screen.getAllByText('Ce n’est pas l’adresse d’une page web.')).toHaveLength(1)
   })
 
   it('shows the school holidays zones in « Réglages › Calendrier »', async () => {

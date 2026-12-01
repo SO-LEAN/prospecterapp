@@ -265,7 +265,9 @@ describe('the shell of a signed-in member', () => {
     await renderTheSpaAt('/')
     await screen.findByRole('heading', { name: 'Bonjour Ada' })
 
-    const shown = within(screen.getByRole('navigation', { name: 'Mes plateformes' })).getAllByRole('link')
+    const platformsEntries = screen.getByRole('navigation', { name: 'Mes plateformes' })
+    expect(within(platformsEntries).getByText('Mes plateformes')).toBeInTheDocument()
+    const shown = within(platformsEntries).getAllByRole('link')
     expect(shown).toEqual([
       within(theSidebar()).getByRole('link', { name: 'Malt' }),
       within(theSidebar()).getByRole('link', { name: 'annuaire-xyz.com' }),
@@ -287,6 +289,9 @@ describe('the shell of a signed-in member', () => {
     await userEvent.hover(within(theSidebar()).getByRole('link', { name: 'Malt' }))
 
     expect(await screen.findByRole('tooltip', { name: 'Malt' })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('navigation', { name: 'Mes plateformes' })).queryByText('Mes plateformes'),
+    ).not.toBeInTheDocument()
   })
 
   it('shows no platforms in the sidebar when I have none', async () => {

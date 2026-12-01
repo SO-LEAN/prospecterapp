@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -74,6 +74,56 @@ describe('PlatformsSection', () => {
     )
 
     expect(within(theList()).getByRole('link', { name: 'annuaire-xyz.com' })).toBeInTheDocument()
+  })
+
+  it('says what the platforms are for, and how an address reads', () => {
+    renderTheSection(platforms())
+
+    expect(
+      screen.getByText(/à ouvrir en un clic depuis la barre latérale\. Vous seul les voyez\.$/),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Adresse de la plateforme' })).toHaveAttribute(
+      'placeholder',
+      'https://www.malt.fr/',
+    )
+  })
+
+  it('says the list is saved', async () => {
+    theApi.mockResolvedValue(Response.json(platforms()))
+    const { user } = renderTheSection(platforms(MALT))
+
+    await user.click(screen.getByRole('button', { name: 'Retirer Malt' }))
+
+    expect(await screen.findByText('Modification enregistrée')).toBeInTheDocument()
+  })
+
+  it('stays on the page when I add a platform: the form does not submit', () => {
+    renderTheSection(platforms())
+    const form = screen.getByRole('button', { name: 'Ajouter' }).closest('form') as HTMLFormElement
+
+    expect(fireEvent.submit(form)).toBe(false)
+  })
+
+  it('no longer says the address was refused once a new one is added', async () => {
+    theApi.mockResolvedValueOnce(
+      Response.json(
+        { title: 'Validation failed', status: 422, reason: 'notAWebAddress', violations: [] },
+        { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    theApi.mockResolvedValueOnce(Response.json(platforms(MALT)))
+    const { user } = renderTheSection(platforms())
+    const address = screen.getByRole('textbox', { name: 'Adresse de la plateforme' })
+    await user.type(address, 'malt')
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await waitFor(() => expect(address).toHaveAccessibleDescription('Ce n’est pas l’adresse d’une page web.'))
+
+    await user.clear(address)
+    await user.type(address, MALT.address)
+    await user.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+    await waitFor(() => expect(address).toHaveValue(''))
+    expect(address).not.toHaveAccessibleDescription()
   })
 
   it('says I have no platform yet', () => {
