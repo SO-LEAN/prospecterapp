@@ -1,6 +1,6 @@
 import type { HolidayCalendar } from './public-holidays'
 import { isWorkingDay, workingDayAfter } from './sales-calendar'
-import { schoolHolidaysOn } from './school-holidays'
+import { DEFAULT_SCHOOL_ZONE, schoolHolidaysOn } from './school-holidays'
 
 /** What a week is worth for selling. A restart is the week after a slow one. */
 export type Verdict = 'full' | 'slow' | 'restart'
@@ -54,7 +54,7 @@ const weekdaysFrom = (monday: Date) => Array.from({ length: WEEKDAYS }, (_, inde
 const workingDaysAmong = (weekdays: Date[], calendar: HolidayCalendar) =>
   weekdays.filter((day) => isWorkingDay(day, calendar)).length
 
-const isInSchoolHolidays = (day: Date) => schoolHolidaysOn(day) !== null
+const isInSchoolHolidays = (day: Date) => schoolHolidaysOn(day, DEFAULT_SCHOOL_ZONE) !== null
 
 /**
  * The next slow weeks: the first slow week after the current one that does not follow a slow week, how many weeks away it is,

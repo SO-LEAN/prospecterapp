@@ -24,35 +24,85 @@ const ZONE_B = [
   ['ascensionBridge', '2028-05-25', '2028-05-28', '2028-05-29'],
 ] as const
 
+/** Zone A's and zone C's own winter and spring holidays, read like zone B's. They share zone B's other holidays. */
+const OWN_HOLIDAYS = [
+  ['A', 'winter', '2026-02-07', '2026-02-22', '2026-02-23'],
+  ['A', 'spring', '2026-04-04', '2026-04-19', '2026-04-20'],
+  ['A', 'winter', '2027-02-13', '2027-02-28', '2027-03-01'],
+  ['A', 'spring', '2027-04-10', '2027-04-25', '2027-04-26'],
+  ['A', 'winter', '2028-02-19', '2028-03-05', '2028-03-06'],
+  ['A', 'spring', '2028-04-22', '2028-05-08', '2028-05-09'],
+  ['C', 'winter', '2026-02-21', '2026-03-08', '2026-03-09'],
+  ['C', 'spring', '2026-04-18', '2026-05-03', '2026-05-04'],
+  ['C', 'winter', '2027-02-06', '2027-02-21', '2027-02-22'],
+  ['C', 'spring', '2027-04-03', '2027-04-18', '2027-04-19'],
+  ['C', 'winter', '2028-02-12', '2028-02-27', '2028-02-28'],
+  ['C', 'spring', '2028-04-15', '2028-05-01', '2028-05-02'],
+] as const
+
+/** The holidays every zone shares, by their first day. */
+const SHARED = ZONE_B.filter(([holidays]) => holidays !== 'winter' && holidays !== 'spring')
+
 describe('schoolHolidaysOn', () => {
   it('names the school holidays a day falls in', () => {
-    expect(schoolHolidaysOn(day('2026-12-21'))).toBe('christmas')
+    expect(schoolHolidaysOn(day('2026-12-21'), 'B')).toBe('christmas')
   })
 
   it('starts the school holidays on their first day', () => {
-    expect(schoolHolidaysOn(day('2026-12-19'))).toBe('christmas')
+    expect(schoolHolidaysOn(day('2026-12-19'), 'B')).toBe('christmas')
   })
 
   it('ends the school holidays before the day school starts again', () => {
-    expect(schoolHolidaysOn(day('2027-01-04'))).toBeNull()
+    expect(schoolHolidaysOn(day('2027-01-04'), 'B')).toBeNull()
   })
 
   it.each(ZONE_B)('names the %s holidays from %s', (holidays, first) => {
-    expect(schoolHolidaysOn(day(first))).toBe(holidays)
+    expect(schoolHolidaysOn(day(first), 'B')).toBe(holidays)
   })
 
   it.each(ZONE_B)('names the %s holidays until %s', (holidays, _first, last) => {
-    expect(schoolHolidaysOn(day(last))).toBe(holidays)
+    expect(schoolHolidaysOn(day(last), 'B')).toBe(holidays)
   })
 
   it.each(ZONE_B)(
     'names no school holidays once the %s holidays from %s end',
     (_holidays, _first, _last, back) => {
-      expect(schoolHolidaysOn(day(back))).toBeNull()
+      expect(schoolHolidaysOn(day(back), 'B')).toBeNull()
     },
   )
 
+  it('names the school holidays of the zone asked, zone A on holiday while zone B is not', () => {
+    expect(schoolHolidaysOn(day('2027-02-15'), 'A')).toBe('winter')
+  })
+
+  it('names zone C’s school holidays, zone C on holiday while zones A and B are not', () => {
+    expect(schoolHolidaysOn(day('2027-02-08'), 'C')).toBe('winter')
+  })
+
+  it.each(OWN_HOLIDAYS)('names zone %s’s %s holidays from %s until %s', (zone, holidays, first, last) => {
+    expect([schoolHolidaysOn(day(first), zone), schoolHolidaysOn(day(last), zone)]).toEqual([
+      holidays,
+      holidays,
+    ])
+  })
+
+  it.each(OWN_HOLIDAYS)(
+    'names no school holidays for zone %s once its %s holidays from %s end',
+    (zone, _holidays, _first, _last, back) => {
+      expect(schoolHolidaysOn(day(back), zone)).toBeNull()
+    },
+  )
+
+  it.each(SHARED)('gives zones A and C zone B’s %s holidays from %s', (holidays, first, last) => {
+    expect(
+      [first, last].flatMap((written) => [
+        schoolHolidaysOn(day(written), 'A'),
+        schoolHolidaysOn(day(written), 'C'),
+      ]),
+    ).toEqual([holidays, holidays, holidays, holidays])
+  })
+
   it('names no school holidays before the first ones it knows', () => {
-    expect(schoolHolidaysOn(day('2025-10-17'))).toBeNull()
+    expect(schoolHolidaysOn(day('2025-10-17'), 'B')).toBeNull()
   })
 })
