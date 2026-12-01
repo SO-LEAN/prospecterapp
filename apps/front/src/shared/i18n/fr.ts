@@ -128,6 +128,8 @@ export const fr = {
         ascensionBridge: 'pont de l’Ascension',
         summer: 'vacances d’été',
       },
+      zones_one: 'zone {{zones}}',
+      zones_other: 'zones {{zones}}',
     },
   },
   theme: { label: 'Thème', light: 'Clair', dark: 'Sombre', system: 'Système' },

@@ -1,11 +1,10 @@
 import { type CSSProperties, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDay, formatFullDay } from '@/shared/lib/format'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { cn } from '@/shared/lib/utils'
 import type { Slot } from '../../planning'
-import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
-import { contextOf, type DayContext } from '../days'
+import { addDays, byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
+import { bandsOf, type DayContext } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -15,7 +14,7 @@ import { useGestures } from '../use-gestures'
 import { useLanesThatFit } from '../use-lanes-that-fit'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
-import { backgroundOf, HolidayName, SchoolHolidaysBand, useDescribeDay } from './day-context'
+import { backgroundOf, HolidayName, SchoolHolidaysBands, useDescribeDay } from './day-context'
 import { TheWholeDay } from './the-whole-day'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
@@ -43,8 +42,8 @@ type Props = {
   /** Where a to-do is dropped to change its day. */
   dropOn: ReturnType<typeof toDoDrop>
   now: Date
-  /** The public holidays of the account's region. */
-  holidays: HolidayCalendar
+  /** What a day's background shows. */
+  contextOfDay: (day: Date) => DayContext
   onOpenDay?: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
@@ -72,7 +71,7 @@ export function TimeGridView({
   late,
   dropOn,
   now,
-  holidays,
+  contextOfDay,
   onOpenDay,
   onOpen,
   onMove,
@@ -81,9 +80,10 @@ export function TimeGridView({
 }: Props) {
   const { t } = useTranslation()
   const describe = useDescribeDay()
-  const days = daysOf(period).map((day, _, all) => {
-    const context = contextOf(day, holidays)
-    return { day, context, column: columnOf(context, all.length) }
+  const days = daysOf(period).map((day, index, all) => {
+    const context = contextOfDay(day)
+    const bands = bandsOf(context, contextOfDay(addDays(day, -1)), index === 0)
+    return { day, context, bands, column: columnOf(context, all.length) }
   })
   const gestures = useGestures({ items, onMove, onChooseSlot })
   const exchangesOf = byDay(gestures.shown)
@@ -110,7 +110,7 @@ export function TimeGridView({
     <div className="overflow-hidden rounded-xl border bg-card [--hour:3rem]">
       <div className="flex overflow-hidden border-b bg-muted/40 [scrollbar-gutter:stable]">
         <div className="w-12 shrink-0" aria-hidden />
-        {days.map(({ day, context, column }) => (
+        {days.map(({ day, context, bands, column }) => (
           <div
             key={dayOf(day)}
             className={cn(
@@ -136,7 +136,7 @@ export function TimeGridView({
                 <HolidayName holiday={context.holiday} />
               </span>
             )}
-            <SchoolHolidaysBand context={context} className="-mb-1.5" />
+            <SchoolHolidaysBands bands={bands} className="-mb-1.5" />
           </div>
         ))}
       </div>

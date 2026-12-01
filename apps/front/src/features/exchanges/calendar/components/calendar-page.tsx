@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { formatDayTitle, formatMonthTitle, formatWeekTitle } from '@/shared/lib/format'
+import { usePreferences } from '@/shared/stores/preferences'
 import { Button } from '@/shared/ui/button'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
@@ -13,6 +14,7 @@ import type { InterlocutorSearch } from '../../components/with-the-chosen'
 import type { Slot } from '../../planning'
 import { useNow } from '../../use-now'
 import { neighbourOf, type Period, periodOf, startOfDay, VIEWS, type View } from '../dates'
+import { contextOf } from '../days'
 import { type LegendEntry, shownOf } from '../legend'
 import { useMoveInTheCalendar, withdrawTheOfferToMoveBack } from '../mutations'
 import {
@@ -84,6 +86,8 @@ export function CalendarPage({
   const queryClient = useQueryClient()
   const now = useNow()
   const holidays = useHolidayCalendar()
+  const schoolZones = usePreferences((state) => state.schoolZones)
+  const contextOfDay = (shown: Date) => contextOf(shown, holidays, schoolZones)
   const period = periodOf(view, day)
   const { data } = useSuspenseQuery(calendarQuery(period))
   const [jumping, setJumping] = useState(false)
@@ -187,7 +191,7 @@ export function CalendarPage({
             late={late}
             dropOn={dropOn}
             now={now}
-            holidays={holidays}
+            contextOfDay={contextOfDay}
             onOpenDay={openDay}
             {...gestures}
           />
@@ -201,7 +205,7 @@ export function CalendarPage({
             late={late}
             dropOn={dropOn}
             now={now}
-            holidays={holidays}
+            contextOfDay={contextOfDay}
             onOpenDay={view === 'week' ? openDay : undefined}
             onChooseSlot={data._links.searchContacts ? setSlot : undefined}
             todayAsked={todayAsked}

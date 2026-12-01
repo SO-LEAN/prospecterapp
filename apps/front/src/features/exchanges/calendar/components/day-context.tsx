@@ -2,10 +2,11 @@ import type { TFunction } from 'i18next'
 import { Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatFullDay } from '@/shared/lib/format'
+import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
-import type { DayContext } from '../days'
+import type { DayContext, SchoolHolidaysBand, ZonesOnHoliday } from '../days'
 
-/** "mercredi 11 novembre 2026, férié, Armistice 1918": a day, then what its background shows. */
+/** "mercredi 11 novembre 2026, férié, Armistice 1918": a day, then what its background shows, its school holidays by zone. */
 export function useDescribeDay(): (day: Date, context: DayContext) => string {
   const { t } = useTranslation()
 
@@ -14,9 +15,21 @@ export function useDescribeDay(): (day: Date, context: DayContext) => string {
       formatFullDay(day),
       ...(weekend ? [t('calendar.dayContext.weekend')] : []),
       ...(holiday ? [t('calendar.dayContext.holiday'), ...namesOf(holiday, t)] : []),
-      ...(schoolHolidays ? [t(`calendar.dayContext.schoolHolidays.${schoolHolidays}`)] : []),
+      ...schoolHolidays.map((band) => namesOfTheBand(band, t).join(', ')),
     ].join(', ')
 }
+
+/** "vacances de Noël" and "zone B", "vacances d’hiver" and "zones A et C". */
+const namesOfTheBand = ({ holidays, zones }: ZonesOnHoliday, t: TFunction) => [
+  t(`calendar.dayContext.schoolHolidays.${holidays}`),
+  zonesOf(zones, t),
+]
+
+const ZONES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
+
+/** "zone B", "zones A, B et C". */
+const zonesOf = (zones: SchoolZone[], t: TFunction) =>
+  t('calendar.dayContext.zones', { count: zones.length, zones: ZONES_LIST.format(zones) })
 
 type Holiday = NonNullable<DayContext['holiday']>
 
@@ -59,18 +72,35 @@ export function HolidayName({ holiday }: { holiday: Holiday }) {
   )
 }
 
-/** Zone B's school holidays, as a sand band at the foot of a day's box. The class offsets the box's padding. */
-export function SchoolHolidaysBand({ context, className }: { context: DayContext; className: string }) {
+/**
+ * The school holidays of the zones shown, as sand bands at the foot of a day's box, one for each holidays. A band
+ * names its holidays and its zones where it starts, on one line that runs over the next days. The class offsets the
+ * box's padding.
+ */
+export function SchoolHolidaysBands({
+  bands,
+  className,
+}: {
+  bands: SchoolHolidaysBand[]
+  className: string
+}) {
+  const { t } = useTranslation()
+
   return (
-    context.schoolHolidays && (
-      <span
-        aria-hidden
-        data-slot="school-holidays"
-        className={cn(
-          'mt-auto block h-1.5 self-stretch border-day-vacation border-t bg-day-vacation-soft',
-          className,
-        )}
-      />
+    bands.length > 0 && (
+      <span aria-hidden className={cn('mt-auto flex flex-col self-stretch', className)}>
+        {bands.map((band) => (
+          <span
+            key={band.holidays}
+            data-slot="school-holidays"
+            className="relative z-10 block h-4 whitespace-nowrap border-day-vacation border-t bg-day-vacation-soft px-1 text-[10px] text-foreground leading-[15px]"
+          >
+            {band.named && capitalized(namesOfTheBand(band, t).join(' · '))}
+          </span>
+        ))}
+      </span>
     )
   )
 }
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
