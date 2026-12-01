@@ -29,6 +29,8 @@ final readonly class CalendarResource
         public array $toDos,
         #[OA\Property(description: 'The ids of the exchanges and to-dos that are late when read, on the reader\'s clock. A planned exchange is late when its slot has ended. A to-do is late when it is not done and its hour, or day, has passed')]
         public array $late,
+        #[OA\Property(description: 'The month the period holds whole, from its first day to its last, summed up. A month view\'s grid and an agenda\'s month hold one. A week or a day holds none')]
+        public ?CalendarMonthResource $month,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         public CalendarLinksResource $links,

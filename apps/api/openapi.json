@@ -11881,6 +11881,29 @@
                 },
                 "type": "object"
             },
+            "CalendarMonthResource": {
+                "required": [
+                    "month",
+                    "exchanges",
+                    "upcoming"
+                ],
+                "properties": {
+                    "month": {
+                        "description": "The month, on the reader's clock",
+                        "type": "string",
+                        "example": "2026-11"
+                    },
+                    "exchanges": {
+                        "description": "The exchanges the member holds in the month, whatever their status but cancelled",
+                        "type": "integer"
+                    },
+                    "upcoming": {
+                        "description": "Those of them still to come on the reader's clock",
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "CalendarLinksResource": {
                 "required": [
                     "self"
@@ -11922,6 +11945,15 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "month": {
+                        "description": "The month the period holds whole, from its first day to its last, summed up. A month view's grid and an agenda's month hold one. A week or a day holds none",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/CalendarMonthResource"
+                            }
+                        ]
                     },
                     "_links": {
                         "$ref": "#/components/schemas/CalendarLinksResource"

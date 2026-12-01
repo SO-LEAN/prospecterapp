@@ -3195,6 +3195,17 @@ export interface components {
             contact?: components["schemas"]["ToDoContactResource"] | null;
             _links: components["schemas"]["ToDoLinksResource"];
         };
+        CalendarMonthResource: {
+            /**
+             * @description The month, on the reader's clock
+             * @example 2026-11
+             */
+            month: string;
+            /** @description The exchanges the member holds in the month, whatever their status but cancelled */
+            exchanges: number;
+            /** @description Those of them still to come on the reader's clock */
+            upcoming: number;
+        };
         CalendarLinksResource: {
             self: components["schemas"]["LinkResource"];
             searchContacts?: components["schemas"]["LinkResource"];
@@ -3205,6 +3216,8 @@ export interface components {
             toDos: components["schemas"]["ToDoResource"][];
             /** @description The ids of the exchanges and to-dos that are late when read, on the reader's clock. A planned exchange is late when its slot has ended. A to-do is late when it is not done and its hour, or day, has passed */
             late: string[];
+            /** @description The month the period holds whole, from its first day to its last, summed up. A month view's grid and an agenda's month hold one. A week or a day holds none */
+            month?: components["schemas"]["CalendarMonthResource"] | null;
             _links: components["schemas"]["CalendarLinksResource"];
         };
         ToDoToProcessResource: {

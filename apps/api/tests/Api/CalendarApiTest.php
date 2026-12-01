@@ -38,6 +38,7 @@ class CalendarApiTest extends ApiTestCase
     use ReadsResources;
 
     private const string WEEK_OF_THE_DEMONSTRATION = '/api/me/calendar?from=2026-10-12T00:00:00%2B02:00&to=2026-10-19T00:00:00%2B02:00';
+    private const string GRID_OF_OCTOBER = '/api/me/calendar?from=2026-09-28T00:00:00%2B02:00&to=2026-11-09T00:00:00%2B01:00&timeZone=Europe/Paris';
     private const string NEXT_WEEK = '/api/me/calendar?from=2026-10-19T00:00:00%2B02:00&to=2026-10-26T00:00:00%2B01:00';
 
     protected function setUp(): void
@@ -62,6 +63,26 @@ class CalendarApiTest extends ApiTestCase
             ['ACME', 'meeting', '2026-10-19T08:00:00+00:00', 'cancelled', 30],
             ['Ada Lovelace', 'videoCall', '2026-10-20T12:00:00+00:00', 'planned', 30],
         ], array_map(self::described(...), self::recordsAt($calendar, 'items')));
+    }
+
+    /**
+     * The grid of October holds the month whole: the demonstration's two exchanges, a planned one, not the cancelled one.
+     */
+    public function testTheMonthShownWholeIsSummedUp(): void
+    {
+        $organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/upcoming-exchanges', ['exchange' => ['channel' => 'call', 'occurredAt' => '2026-10-20T12:00:00+00:00']]);
+        $cancelled = self::stringAt($this->requestJson('POST', '/api/organizations/'.$organization.'/upcoming-exchanges', ['exchange' => ['channel' => 'meeting', 'occurredAt' => '2026-10-19T08:00:00+00:00']]), 'items', 0, 'exchange', 'id');
+        $this->requestJson('POST', '/api/exchanges/'.$cancelled.'/cancellation', []);
+
+        $calendar = $this->requestJson('GET', self::GRID_OF_OCTOBER);
+
+        $this->assertSame(['month' => '2026-10', 'exchanges' => 3, 'upcoming' => 1], self::valueAt($calendar, 'month'));
+    }
+
+    public function testAWeekSumsUpNoMonth(): void
+    {
+        $this->assertNull(self::valueAt($this->requestJson('GET', self::WEEK_OF_THE_DEMONSTRATION), 'month'));
     }
 
     /**
