@@ -107,6 +107,18 @@ describe('the contacts as a table', () => {
     expect(within(item).queryByText('SS')).not.toBeInTheDocument()
   })
 
+  it("shows the contact's picture in place of their initials", async () => {
+    const picture = {
+      url: 'https://static.test/persons/nicolas.png',
+      smallUrl: 'https://static.test/small/persons/nicolas.png',
+      mediumUrl: 'https://static.test/medium/persons/nicolas.png',
+    }
+    await renderTheTable([{ ...nicolas, picture }])
+
+    expect(document.querySelector(`img[src="${picture.smallUrl}"]`)).toBeInTheDocument()
+    expect(screen.queryByText('NB')).not.toBeInTheDocument()
+  })
+
   it('says a contact read masked is masked, and offers no way to reach them', async () => {
     await renderTheTable([
       {
