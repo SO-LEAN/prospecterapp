@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PlanAnExchange } from '@/app/layout/plan-an-exchange'
 import { AddAToDo } from '@/app/layout/to-do-with-someone'
 import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
@@ -80,7 +81,7 @@ function Today() {
               <UpcomingFigure />
             </Suspense>
             <Suspense fallback={<DayAgendaSkeleton />}>
-              <DayAgenda />
+              <DayAgenda plan={<PlanAnExchange />} />
             </Suspense>
           </div>
         </div>

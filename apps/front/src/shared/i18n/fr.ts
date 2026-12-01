@@ -383,7 +383,9 @@ export const fr = {
   myDay: {
     today: 'Aujourd’hui',
     upcoming: 'À venir',
-    nothingUpcoming: 'Rien de prévu les jours suivants',
+    nothingToCome: 'Aucun rendez-vous à venir',
+    nothingAfter: 'Rien de prévu ensuite',
+    nothingToday: 'Rien de prévu aujourd’hui',
     openTheDay: 'Ouvrir le jour',
     figure: {
       label: 'Rendez-vous à venir',

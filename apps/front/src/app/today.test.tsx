@@ -91,7 +91,7 @@ const myAnswers: Record<string, unknown> = {
   '/api/me/day': {
     today: [
       planned('meeting-at-11', 'meeting', new Date(2026, 10, 13, 11, 0)),
-      planned('visio-at-15', 'videoCall', new Date(2026, 10, 13, 15, 0)),
+      planned('visio-at-13', 'videoCall', new Date(2026, 10, 13, 13, 0)),
     ],
     next: [],
     upcoming: 2,
@@ -156,7 +156,7 @@ describe('« Aujourd’hui »', () => {
       within(agenda).getByRole('button', { name: /^11h00, Rendez-vous avec Ada Lovelace/ }),
     ).toBeInTheDocument()
     expect(
-      within(agenda).getByRole('button', { name: /^15h00, Visio avec Ada Lovelace/ }),
+      within(agenda).getByRole('button', { name: /^13h00, Visio avec Ada Lovelace/ }),
     ).toBeInTheDocument()
     expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
   })
@@ -247,5 +247,28 @@ describe('« Aujourd’hui »', () => {
     expect(screen.queryByText('Dernières organisations')).not.toBeInTheDocument()
     const queryClient = router.options.context.queryClient as QueryClient
     expect(queryClient.getQueryState(organizationsQuery('').queryKey)).toBeUndefined()
+  })
+
+  it('offers to plan an exchange once no appointment is to come, with someone I choose first', async () => {
+    theApiAnswersMyDay({ '/api/me/day': { today: [], next: [], upcoming: 0, _links: self('/api/me/day') } })
+    await renderTheSpaAt('/')
+
+    expect(await screen.findByText('Aucun rendez-vous à venir')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Planifier' }))
+
+    const planning = await screen.findByRole('dialog', { name: 'Planifier un échange' })
+    expect(
+      within(planning).getByText('Avec un contact ou une organisation, à choisir d’abord.'),
+    ).toBeInTheDocument()
+  })
+
+  it('opens the planning on P', async () => {
+    theApiAnswersMyDay({ '/api/me/day': { today: [], next: [], upcoming: 0, _links: self('/api/me/day') } })
+    await renderTheSpaAt('/')
+    expect(await screen.findByRole('button', { name: 'Planifier' })).toHaveAttribute('aria-keyshortcuts', 'P')
+
+    await userEvent.keyboard('p')
+
+    expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
   })
 })
