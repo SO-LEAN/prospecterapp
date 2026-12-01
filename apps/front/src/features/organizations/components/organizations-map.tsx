@@ -143,6 +143,7 @@ function UnlocatedOrganizations({
             >
               <span aria-hidden>
                 <OrganizationAvatar
+                  id={organization.id}
                   name={organization.name}
                   logoUrl={organization.logo?.smallUrl}
                   className="size-7 rounded-chip"
