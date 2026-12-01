@@ -5,6 +5,10 @@ export type ToDo = components['schemas']['ToDoResource']
 export type ToDoList = components['schemas']['ToDoListResource']
 export type ToDoInput = components['schemas']['ToDoInput']
 
+/** "Nicolas Bonnet": the name of the contact a to-do is for. */
+export const contactNameOf = ({ name }: NonNullable<ToDo['contact']>) =>
+  [name.firstName, name.lastName].filter(Boolean).join(' ')
+
 /** A contact's to-dos, read in full. A contact has only a handful (ADR 0113). */
 export const contactToDosQuery = (contactId: string) =>
   api.queryOptions('get', '/api/contacts/{id}/to-dos', { params: { path: { id: contactId } } })

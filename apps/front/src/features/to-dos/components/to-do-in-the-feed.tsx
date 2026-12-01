@@ -12,7 +12,7 @@ import { LATE_EDGE } from '@/shared/ui/event/family'
 import { LateMarker } from '@/shared/ui/event/markers'
 import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
 import { dayOf, isOverdue } from '../due'
-import type { ToDo } from '../queries'
+import { contactNameOf, type ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
 import { FoldsOnceTicked } from './folds-once-ticked'
 import { ReviseToDoDialog } from './revise-to-do-dialog'
@@ -25,9 +25,6 @@ type Props = {
   /** Leaves out its contact, on the contact's own card. */
   withoutItsContact?: boolean
 }
-
-const nameOf = ({ name }: NonNullable<ToDo['contact']>) =>
-  [name.firstName, name.lastName].filter(Boolean).join(' ')
 
 /**
  * The name of the member who holds the to-do, unless it is mine: the account shows its members by their names, as I am
@@ -56,7 +53,7 @@ export function ToDoInTheFeed({ toDo, onTickedOff, withoutItsContact = false }: 
   const now = new Date()
   const late = isOverdue(toDo, now)
   const details = [
-    !withoutItsContact && toDo.contact && nameOf(toDo.contact),
+    !withoutItsContact && toDo.contact && contactNameOf(toDo.contact),
     holder && t('toDos.heldBy', { name: holder }),
   ].filter(Boolean)
 
