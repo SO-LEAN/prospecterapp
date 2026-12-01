@@ -101,7 +101,12 @@ function Exchanges({ title, seen }: { title: string; seen: Seen[] }) {
       <ul>
         {seen.map(({ exchange, interlocutor }) => (
           <li key={exchange.id}>
-            <ExchangeLine exchange={exchange} interlocutor={interlocutor} onOpen={() => open(exchange.id)} />
+            <ExchangeLine
+              exchange={exchange}
+              interlocutor={interlocutor}
+              onOpen={() => open(exchange.id)}
+              atAGlance
+            />
           </li>
         ))}
       </ul>
