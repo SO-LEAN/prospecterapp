@@ -17,6 +17,7 @@ final readonly class CalendarPeriod
     public const int LONGEST_IN_DAYS = 6 * 7;
     private const int SECONDS_IN_A_DAY = 24 * 60 * 60;
     private const string DAY = 'Y-m-d';
+    private const string MONTH = 'Y-m';
 
     /**
      * @throws CalendarPeriodReversed
@@ -49,6 +50,18 @@ final readonly class CalendarPeriod
     public function lastDay(): string
     {
         return $this->until->modify('-1 second')->format(self::DAY);
+    }
+
+    /**
+     * The month, `Y-m`, whose every day the period holds, on the reader's clock. Six weeks hold one at most.
+     */
+    #[\NoDiscard]
+    public function wholeMonth(): ?string
+    {
+        $firstOfTheMonth = new \DateTimeImmutable($this->firstDay())->modify('-1 day')->modify('first day of next month');
+        $lastOfTheMonth = $firstOfTheMonth->modify('last day of this month');
+
+        return $lastOfTheMonth->format(self::DAY) <= $this->lastDay() ? $firstOfTheMonth->format(self::MONTH) : null;
     }
 
     private static function onTheClockOfItsReader(\DateTimeImmutable $moment): int
