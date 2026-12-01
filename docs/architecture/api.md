@@ -218,6 +218,7 @@ The delivery layer (controllers, inputs, resources, presenters, readers, composi
   - each account has members;
   - each member has their profile in PersonalData;
   - each collected contact is attached to organizations of its account, and no forgotten contact still is;
+  - no subsidiary is still attached to a holding no longer prospected (ADR 0243);
   - no exchange is kept for an organization no longer prospected, or for none;
   - no tags are kept for an organization no longer prospected or for a forgotten contact (ADR 0138);
   - a frozen campaign keeps no recipient for a forgotten contact, while a started campaign keeps it as erased (ADR 0144);

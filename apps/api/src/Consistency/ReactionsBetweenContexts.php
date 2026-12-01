@@ -11,8 +11,8 @@ use Symfony\Component\Clock\ClockInterface;
 /**
  * What the reactions between the contexts should have written, read in the tables. Each account has at least one
  * member, its registered founder. Each member has their profile in PersonalData. Each collected contact is attached to
- * organizations, and no forgotten contact still is. No organization that is no longer prospected keeps exchanges or
- * tags. No campaign keeps a forgotten contact among its recipients. A contact to attach is attached to no organization,
+ * organizations, and no forgotten contact still is. No organization that is no longer prospected keeps subsidiaries,
+ * exchanges or tags. No campaign keeps a forgotten contact among its recipients. A contact to attach is attached to no organization,
  * and their exchanges are kept for none, until the day of their erasure (ADR 0146).
  */
 final readonly class ReactionsBetweenContexts
@@ -88,6 +88,7 @@ final readonly class ReactionsBetweenContexts
         return [
             ...$this->contactsNotAttached($accountId, array_values(array_diff($contacts, $contactsToAttach)), $organizations),
             ...$this->forgottenContactsAttached($accountId, $contacts, $organizations),
+            ...$this->subsidiariesOfHoldingsGone($accountId, $organizations),
             ...$this->exchangesOfOrganizationsGone($accountId, $organizations, $contactsToAttach),
             ...$this->contactsToAttachPastTheirDay($accountId, $toAttach),
             ...$this->tagsOfWhatIsGone($accountId, $contacts, $organizations),
@@ -138,6 +139,27 @@ final readonly class ReactionsBetweenContexts
         $past = array_filter($toAttach, static fn (array $document): bool => ContactToAttachDocument::erasableFrom($document) <= $now);
 
         return array_values(array_map(static fn (array $document): Discrepancy => new Discrepancy($accountId, Typed::string($document['id']), 'contact to attach past the day of their erasure, not erased', Correction::EraseTheUnattached), $past));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $organizations
+     *
+     * @return list<Discrepancy>
+     */
+    private function subsidiariesOfHoldingsGone(string $accountId, array $organizations): array
+    {
+        $prospected = Typed::strings(array_column($organizations, 'id'));
+        $discrepancies = [];
+
+        foreach ($organizations as $organization) {
+            $holding = Typed::stringOrNull($organization['holdingId'] ?? null);
+
+            if (null !== $holding && !in_array($holding, $prospected, true)) {
+                $discrepancies[] = new Discrepancy($accountId, Typed::string($organization['id']), sprintf('subsidiary of %s, no longer prospected', $holding), Correction::GiveTheReactionAgain);
+            }
+        }
+
+        return $discrepancies;
     }
 
     /**
