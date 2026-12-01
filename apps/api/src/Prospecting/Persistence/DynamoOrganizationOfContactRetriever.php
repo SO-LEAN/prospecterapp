@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
+use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -45,7 +46,7 @@ final readonly class DynamoOrganizationOfContactRetriever implements Organizatio
      */
     private static function organizationOf(array $document, string $person): OrganizationOfContact
     {
-        return new OrganizationOfContact(Typed::string($document['id']), Documents::legalIdentityOf($document['legalIdentity'])->fullName(), OrganizationDocument::attachedAtOf($document)[$person] ?? null, null);
+        return new OrganizationOfContact(Typed::string($document['id']), Documents::legalIdentityOf($document['legalIdentity'])->fullName(), OrganizationDocument::attachedAtOf($document)[$person] ?? null, FileResponse::orNone(Documents::fileOf($document['logo'])));
     }
 
     /**

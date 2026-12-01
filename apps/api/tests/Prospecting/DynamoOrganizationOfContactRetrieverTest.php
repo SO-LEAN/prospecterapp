@@ -16,6 +16,7 @@ use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
+use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -28,6 +29,7 @@ use Tests\App\Base\ApiTestCase;
 class DynamoOrganizationOfContactRetrieverTest extends ApiTestCase
 {
     private const string ATTACHED_AT = '2026-11-24 09:00 UTC';
+    private const string LOGO = 'https://static.prospecter.localhost/organizations/acme.png';
 
     public function testEachContactComesWithTheOrganizationsOfTheAccountNamingThem(): void
     {
@@ -58,6 +60,20 @@ class DynamoOrganizationOfContactRetrieverTest extends ApiTestCase
         $organizations = self::service(OrganizationOfContactRetriever::class)->ofContacts([$ada], $prospector->accountId);
 
         $this->assertEquals(new \DateTimeImmutable(self::ATTACHED_AT), $organizations[$ada->value][0]->attachedAt);
+    }
+
+    public function testEachOrganizationComesWithItsLogo(): void
+    {
+        $prospector = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
+        $ada = new ContactId(self::newIdentity());
+        $acme = $this->prospect($prospector, 'ACME', $ada);
+        $acme->changeLogo(new File(self::LOGO, 'png', 2048), $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(OrganizationRepository::class)->save($acme);
+        $this->prospect($prospector, 'Globex', $ada);
+
+        $organizations = self::service(OrganizationOfContactRetriever::class)->ofContacts([$ada], $prospector->accountId);
+
+        $this->assertEqualsCanonicalizing([['ACME', self::LOGO, 'png', 2048], ['Globex', null, null, null]], array_map(static fn (OrganizationOfContact $organization): array => [$organization->fullName, $organization->logo?->url, $organization->logo?->extension, $organization->logo?->size], $organizations[$ada->value]));
     }
 
     public function testAnAttachmentWrittenBeforeTheMomentWasKeptHasNone(): void
