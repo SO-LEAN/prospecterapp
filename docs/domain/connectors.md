@@ -66,7 +66,7 @@ Each lane alone: [Calendar](../event-storming/connectors/calendar.svg), [Client]
   - An access refused at the provider connects nothing.
   - A provider may not answer the code exchange. Then nothing is written, and the authorization waits until it expires. The member goes through the provider again, because a code serves only once.
 - Connecting again replaces the connection's account and token, and the connection is connected again. The former access is revoked at the provider when it was to another account. It is not revoked when it was to the same account, because Google revokes the account's whole grant with one token (`Connection::renew()`). A first connection records `Connected`, and a reconnection records `Reconnected`.
-- A connection is checked with its provider through the account's client (`CheckMyConnections`). The check runs when the connectors page opens.
+- A connection is checked with its provider through the account's client (`CheckMyConnection`). The check runs when the connectors page opens. The API sends one command per provider, so that each check changes one connection (ADR 0243). Without a connection at a provider, there is nothing to check.
   - A token that the provider refuses makes the connection **to reconnect**, once (`Connection::check()`). So does a token granted to another client than the account's. That happens when the administrator changed the client.
   - A new secret for the same client keeps the connection connected.
   - Without a client on the account, the connection is not checked. It stays as it was last seen.
@@ -192,7 +192,7 @@ It reacts to the exchanges' facts (`ExchangeFactsChanged`) and to forgotten cont
     - `ProviderMailbox`: watch a mailbox through a topic, and stop its watch. List the messages added since a history point (`HistoryExpired` once the history is no longer kept). List the messages received or sent after a moment, or exchanged with an address after a moment. Read a message. Send one of its attachments to the private storage;
     - `ContactCorrespondents`, `OrganizationCorrespondents`, `ContactAddresses`, `OrganizationAddresses`, `AccountMembers`, `MemberFirstNames`, `HeldExchanges` and `ContactNames`, one context each (ADR 0223). The domain service `Members` puts a member and their first name together.
 - `src/Connectors/Application`, in four modules (ADR 0206):
-  - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnections`, `Disconnect`, `ConsultMyConnections` (`MyConnection`, the port `MyConnectionsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148);
+  - `Connection`, a member's connection at a provider: `AskForAuthorization`, `Connect`, `CheckMyConnection`, `Disconnect`, `ConsultMyConnections` (`MyConnection`, the port `MyConnectionsRetriever`), and `WhichHaveAConnectedCalendar` (the service it publishes, ADR 0148);
   - `Client`, the account's client at the provider and its mailbox notifications: `ConfigureClient`, `RemoveClient`, `ConsultMyAccountClients` (the port `AccountClientsRetriever`), and, for ADR 0154, `ConfigureMailboxNotifications`, `RemoveMailboxNotifications` and `ConsultMailboxPusher`;
   - `Calendar`, the exchanges pushed into the holders' calendars, through `CalendarPusher`:
     - `PushExchange`, which its policy sends for `ExchangeFactsChanged` (the subscription `connectors-push-exchange`);

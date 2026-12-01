@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Core\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnectionsHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Tests\Core\Architecture\Fixture\RemovesEachOrganizationThroughAMethodHandler;
 use Tests\Core\Architecture\Fixture\SavesEachOrganizationHandler;
@@ -13,24 +12,18 @@ use Tests\Core\Architecture\Fixture\SavesOneOrganizationHandler;
 
 /**
  * A use case changes one aggregate (ADR 0023, 0243). So a command handler never saves or removes an aggregate in a
- * loop: a reaction that changes several aggregates sends one command per aggregate. The test reads each handler's
- * code: a `foreach` whose body, or a method of the handler that the body calls, saves or removes through one of the
- * handler's repositories. A stored file is not an aggregate.
- *
- * The handlers not split yet are listed. A listed handler that no longer breaks the rule fails the test too, so the
- * list only shrinks.
+ * loop: a gesture or a reaction that changes several aggregates sends one command per aggregate. The test reads each
+ * handler's code: a `foreach` whose body, or a method of the handler that the body calls, saves or removes through one
+ * of the handler's repositories. A stored file is not an aggregate.
  */
 class CommandHandlersChangeOneAggregateTest extends TestCase
 {
     private const string REPOSITORY = '\\Domain\\Repository\\';
     private const string SHARED_KERNEL = 'SharedKernel/';
-    private const array NOT_SPLIT_YET = [
-        CheckMyConnectionsHandler::class,
-    ];
 
-    public function testOnlyTheHandlersNotSplitYetChangeSeveralAggregates(): void
+    public function testNoCommandHandlerChangesSeveralAggregates(): void
     {
-        $this->assertSame(self::NOT_SPLIT_YET, self::handlersChangingSeveralAggregates());
+        $this->assertSame([], self::handlersChangingSeveralAggregates());
     }
 
     public function testAHandlerThatSavesInALoopChangesSeveralAggregates(): void

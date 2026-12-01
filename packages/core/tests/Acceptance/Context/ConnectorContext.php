@@ -11,7 +11,7 @@ use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Connection\AskForAuthorization\AskForAuthorization;
-use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnections;
+use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnection;
 use Prospecter\Core\Connectors\Application\Connection\Connect\Connect;
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\KeptConnections;
 use Prospecter\Core\Connectors\Application\Connection\Disconnect\Disconnect;
@@ -157,7 +157,7 @@ final class ConnectorContext implements Context
     #[When('mes connexions sont vérifiées')]
     public function myConnectionsAreChecked(): void
     {
-        $this->application->dispatch(new CheckMyConnections($this->application->signedIn(), $this->application->now()));
+        $this->application->dispatch(new CheckMyConnection($this->application->signedIn(), self::GOOGLE, $this->application->now()));
     }
 
     #[When('je le déconnecte')]
@@ -287,7 +287,7 @@ final class ConnectorContext implements Context
     #[When('les connexions du prospecteur de :account sont vérifiées')]
     public function theConnectionsOfTheProspectorAreChecked(string $account): void
     {
-        $this->application->dispatch(new CheckMyConnections($this->prospectorOf($account), $this->application->now()));
+        $this->application->dispatch(new CheckMyConnection($this->prospectorOf($account), self::GOOGLE, $this->application->now()));
     }
 
     #[Then('la connexion Google du prospecteur de :account est :state')]

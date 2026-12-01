@@ -1,5 +1,5 @@
 # language: fr
-@AskForAuthorization @Connect @CheckMyConnections @ConsultMyConnections @Disconnect
+@AskForAuthorization @Connect @CheckMyConnection @ConsultMyConnections @Disconnect
 Fonctionnalité: Connecter mon compte Google
   En tant que membre
   Je veux connecter mon compte Google à Prospecter, voir l'état de la connexion et la couper quand je veux
@@ -62,6 +62,11 @@ Fonctionnalité: Connecter mon compte Google
     Et les événements publiés comprennent :
       | événement      | compte    | membre | moment             |
       | ConnectionLost | SOLEAN IT | moi    | 14/11/2026 à 10h00 |
+
+  Scénario: Sans connexion Google, il n'y a rien à vérifier
+    Quand mes connexions sont vérifiées
+    Alors ce n'est pas refusé
+    Et je n'ai pas de connexion Google
 
   Scénario: Un jeton toujours accepté garde la connexion
     Soit mon compte Google est connecté

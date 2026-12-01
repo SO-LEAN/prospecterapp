@@ -11,7 +11,7 @@ use App\Shared\Mcp\Adapts;
 use App\Shared\Mcp\ToolResults;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
-use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnections;
+use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnection;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -37,7 +37,9 @@ final readonly class CheckMyConnectionsTool
     {
         $this->access->denyUnlessGranted('ROLE_USER');
         $memberId = $this->access->member()->memberId();
-        $this->commandBus->dispatch(new CheckMyConnections($memberId, $this->clock->now()));
+        foreach ($this->myConnectionsReader->read($memberId)->connections as $connection) {
+            $this->commandBus->dispatch(new CheckMyConnection($memberId, $connection->provider, $this->clock->now()));
+        }
 
         return $this->results->of($this->myConnectionsReader->read($memberId));
     }
