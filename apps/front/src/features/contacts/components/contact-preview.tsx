@@ -2,13 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { Mail, Phone, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { initials, telUrl } from '@/shared/lib/format'
-import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
+import { telUrl } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
 import { LinkedInLogo } from '@/shared/ui/linkedin-logo'
 import { type ContactInList, fullNameOf } from '../queries'
+import { ContactAvatar } from './contact-avatar'
 import { LINKEDIN_PROFILE } from './contact-reach'
 
 type Props = {
@@ -36,9 +36,7 @@ export function ContactPreview({ contact, gestures, exchanges, onClose }: Props)
       className="space-y-4 rounded-card border bg-card p-4 shadow-rest"
     >
       <header className="flex items-center gap-3">
-        <Avatar size="lg">
-          <AvatarFallback className="bg-primary/10 font-medium text-primary">{initials(name)}</AvatarFallback>
-        </Avatar>
+        <ContactAvatar id={contact.id} name={name} size="lg" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-card-title">{name}</h2>
           {!contact.masked && contact.jobTitle && (

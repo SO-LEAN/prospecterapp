@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Mail, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { initials, telUrl } from '@/shared/lib/format'
-import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
+import { telUrl } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { contactQuery, fullNameOf, organizationsOfContactQuery } from '../queries'
+import { ContactAvatar } from './contact-avatar'
 
 /**
  * A short summary of a contact, beside one of their exchanges. It shows who they are, what they do and where. One
@@ -28,9 +28,7 @@ export function ContactSummary({ contactId }: { contactId: string }) {
   return (
     <div className="space-y-2 text-sm">
       <div className="flex items-center gap-3">
-        <Avatar size="lg">
-          <AvatarFallback className="bg-primary/10 font-medium text-primary">{initials(name)}</AvatarFallback>
-        </Avatar>
+        <ContactAvatar id={contactId} name={name} size="lg" />
         <div className="min-w-0">
           <p className="truncate font-medium">{name}</p>
           {!masked && contact.data.jobTitle && (
