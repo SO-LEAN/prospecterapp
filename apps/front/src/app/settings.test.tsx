@@ -180,6 +180,15 @@ describe('the settings', () => {
     expect(theCardsShown()).toEqual(['Rappels'])
   })
 
+  it('shows the school holidays zones in « Réglages › Calendrier »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/calendar')
+
+    expect(await screen.findByRole('checkbox', { name: 'Zone B' })).toBeChecked()
+    expect(theSectionShown()).toBe('Calendrier')
+    expect(theCardsShown()).toEqual(['Vacances scolaires'])
+  })
+
   it('leads back from a section to the settings by the breadcrumb', async () => {
     theApiAnswers()
     await renderTheSpaAt('/settings/booking')
@@ -234,6 +243,7 @@ describe('the settings', () => {
       ['Société', '/settings/organization'],
       ['Connexion', '/settings/sign-in'],
       ['Rappels', '/settings/reminders'],
+      ['Calendrier', '/settings/calendar'],
       ['Prise de rendez-vous', '/settings/booking'],
       ['Connecteurs', '/settings/connectors'],
     ])

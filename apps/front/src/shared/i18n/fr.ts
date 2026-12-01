@@ -694,8 +694,20 @@ export const fr = {
       organization: 'Société',
       'sign-in': 'Connexion',
       reminders: 'Rappels',
+      calendar: 'Calendrier',
       booking: 'Prise de rendez-vous',
       connectors: 'Connecteurs',
+    },
+    schoolZones: {
+      title: 'Vacances scolaires',
+      description:
+        'Les zones dont le calendrier et le climat de vente montrent les vacances. Gardées sur cet appareil.',
+      zone: 'Zone {{zone}}',
+      academies: {
+        A: 'Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon, Poitiers',
+        B: 'Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims, Rennes, Strasbourg',
+        C: 'Créteil, Montpellier, Paris, Toulouse, Versailles',
+      },
     },
     administration: {
       title: 'Administration',

@@ -27,6 +27,7 @@ import { Route as AppOrganizationsIndexRouteImport } from './../routes/_app/orga
 import { Route as AppOrganizationsNewRouteImport } from './../routes/_app/organizations/new'
 import { Route as AppSettingsIndexRouteImport } from './../routes/_app/settings/index'
 import { Route as AppSettingsBookingRouteImport } from './../routes/_app/settings/booking'
+import { Route as AppSettingsCalendarRouteImport } from './../routes/_app/settings/calendar'
 import { Route as AppSettingsConnectorsRouteImport } from './../routes/_app/settings/connectors'
 import { Route as AppSettingsOrganizationRouteImport } from './../routes/_app/settings/organization'
 import { Route as AppSettingsProfileRouteImport } from './../routes/_app/settings/profile'
@@ -125,6 +126,11 @@ const AppSettingsBookingRoute = AppSettingsBookingRouteImport.update({
   path: '/booking',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsCalendarRoute = AppSettingsCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsConnectorsRoute = AppSettingsConnectorsRouteImport.update({
   id: '/connectors',
   path: '/connectors',
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/contacts/new': typeof AppContactsNewRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
   '/settings/booking': typeof AppSettingsBookingRoute
+  '/settings/calendar': typeof AppSettingsCalendarRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
   '/settings/organization': typeof AppSettingsOrganizationRoute
   '/settings/profile': typeof AppSettingsProfileRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/contacts/new': typeof AppContactsNewRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
   '/settings/booking': typeof AppSettingsBookingRoute
+  '/settings/calendar': typeof AppSettingsCalendarRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
   '/settings/organization': typeof AppSettingsOrganizationRoute
   '/settings/profile': typeof AppSettingsProfileRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/_app/contacts/new': typeof AppContactsNewRoute
   '/_app/organizations/new': typeof AppOrganizationsNewRoute
   '/_app/settings/booking': typeof AppSettingsBookingRoute
+  '/_app/settings/calendar': typeof AppSettingsCalendarRoute
   '/_app/settings/connectors': typeof AppSettingsConnectorsRoute
   '/_app/settings/organization': typeof AppSettingsOrganizationRoute
   '/_app/settings/profile': typeof AppSettingsProfileRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/contacts/new'
     | '/organizations/new'
     | '/settings/booking'
+    | '/settings/calendar'
     | '/settings/connectors'
     | '/settings/organization'
     | '/settings/profile'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/contacts/new'
     | '/organizations/new'
     | '/settings/booking'
+    | '/settings/calendar'
     | '/settings/connectors'
     | '/settings/organization'
     | '/settings/profile'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/_app/contacts/new'
     | '/_app/organizations/new'
     | '/_app/settings/booking'
+    | '/_app/settings/calendar'
     | '/_app/settings/connectors'
     | '/_app/settings/organization'
     | '/_app/settings/profile'
@@ -470,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsBookingRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/calendar': {
+      id: '/_app/settings/calendar'
+      path: '/calendar'
+      fullPath: '/settings/calendar'
+      preLoaderRoute: typeof AppSettingsCalendarRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/connectors': {
       id: '/_app/settings/connectors'
       path: '/connectors'
@@ -531,6 +550,7 @@ declare module '@tanstack/react-router' {
 
 interface AppSettingsRouteChildren {
   AppSettingsBookingRoute: typeof AppSettingsBookingRoute
+  AppSettingsCalendarRoute: typeof AppSettingsCalendarRoute
   AppSettingsConnectorsRoute: typeof AppSettingsConnectorsRoute
   AppSettingsOrganizationRoute: typeof AppSettingsOrganizationRoute
   AppSettingsProfileRoute: typeof AppSettingsProfileRoute
@@ -541,6 +561,7 @@ interface AppSettingsRouteChildren {
 
 const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsBookingRoute: AppSettingsBookingRoute,
+  AppSettingsCalendarRoute: AppSettingsCalendarRoute,
   AppSettingsConnectorsRoute: AppSettingsConnectorsRoute,
   AppSettingsOrganizationRoute: AppSettingsOrganizationRoute,
   AppSettingsProfileRoute: AppSettingsProfileRoute,
