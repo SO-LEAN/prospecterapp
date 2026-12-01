@@ -120,7 +120,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
     - `IdentifyBooker` and its translator `PublishBookerIdentified` (ADR 0164);
   - at the application's root, `PersonCard` and its `PossibleDuplicate`, which several modules read, the policies in `Policy/` and the ports in `Port/`.
 - Policies, in `Application/Policy`, turn the other contexts' events and PersonalData's own into commands (ADR 0203):
-  - Prospecting's `ContactsLeftWithoutOrganization` sends `ForgetContactsLeftWithoutOrganization`. Its `UnattachedContactErased` sends `ForgetContactLeftUnattached`.
+  - Prospecting's `ContactsLeftWithoutOrganization` sends one `ForgetContactsLeftWithoutOrganization` per contact (ADR 0243). Its `UnattachedContactErased` sends `ForgetContactLeftUnattached`.
   - A member's registration, the founder's included, sends `CollectTheMemberProfile`, which collects the member's own empty profile, as the member who registered them (ADR 0075, 0239).
   - A booked slot sends `IdentifyBooker` (ADR 0164).
   - A suspected duplicate sends `SuspectDuplicateInReturn` to the other contact. A lifted suspicion sends `LiftSuspicionInReturn`. A dismissed suspicion sends `DismissSuspicionInReturn`.

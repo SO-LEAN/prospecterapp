@@ -138,7 +138,7 @@ A subscription that listens to some payloads only names them in `payload` (ADR 0
   - a core event handler is not a translator;
   - a subscription lists an event none of its sources publishes;
   - a subscription to a `.internal` source belongs to a different context than the event: a domain event never leaves its context (ADR 0046).
-- `StopKeepingExchanges` publishes one `ExchangeLeftWithoutOrganization` per exchange to erase. `prospecting-erase-exchange` erases each one, so that each erasure fits in its own transaction (`persistence.md`). When the event is delivered again for an exchange already erased, its command writes nothing.
+- `ProspectingStopped` sends one `StopKeepingExchanges` per exchange the organization keeps (ADR 0243). Each exchange that no organization keeps any more publishes `ExchangeLeftWithoutOrganization`. `prospecting-erase-exchange` erases each one, so that each erasure fits in its own transaction (`persistence.md`). When the event is delivered again for an exchange already erased, its command writes nothing.
 - A removed file leaves the storage through a Prospecting command, which a policy sends for the event naming it (`prospecting-discard-removed-logo`, `prospecting-discard-removed-attachment`, `prospecting-discard-attachments-of-erased-exchange`), once its removal is written.
 - The order of the reactions is not guaranteed.
 
