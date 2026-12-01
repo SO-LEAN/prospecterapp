@@ -1,7 +1,9 @@
-import { Link } from '@tanstack/react-router'
+import { Link, type LinkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/shared/lib/format'
-import type { Destination } from '@/shared/ui/stat-card'
+
+/** Where a figure leads, and that place's name in the figure's accessible label. */
+export type Destination = { link: LinkOptions; name: string }
 
 type FigureProps = { count: number; label: string; destination?: Destination }
 

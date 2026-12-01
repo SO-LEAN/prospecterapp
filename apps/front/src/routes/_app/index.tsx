@@ -25,7 +25,6 @@ import { formatDayTitleAndWeek } from '@/shared/lib/format'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
-import { Skeleton } from '@/shared/ui/skeleton'
 
 export const Route = createFileRoute('/_app/')({
   loader: ({ context: { queryClient } }) => {
@@ -42,9 +41,9 @@ export const Route = createFileRoute('/_app/')({
 })
 
 /**
- * « Aujourd’hui », the home page: the greeting and my day in a sentence, then what I have to process beside my day's
- * agenda, under the appointments to come. My other figures follow on one discreet line. The sales climate of the next
- * weeks comes last, beside where my organizations stand.
+ * « Aujourd’hui », the home page: the greeting and my day in a sentence, then a grid whose blocks keep their place,
+ * full or empty. What I have to process takes two thirds beside my day's agenda. The sales climate of the next weeks
+ * takes two thirds below, beside where my organizations stand. My figures close the page on one discreet line.
  */
 function Today() {
   const { t } = useTranslation()
@@ -63,39 +62,34 @@ function Today() {
         }
       />
 
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <Suspense>
-              <ExchangesToProcessCard
-                toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
-                  <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
-                )}
-                contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
-                addAToDo={<AddAToDo />}
-              />
-            </Suspense>
-          </div>
-          <div className="grid gap-4 lg:col-span-2">
-            <Suspense fallback={<Skeleton className="h-24 rounded-card" />}>
-              <UpcomingFigure />
-            </Suspense>
-            <Suspense fallback={<DayAgendaSkeleton />}>
-              <DayAgenda plan={<PlanAnExchange />} />
-            </Suspense>
-          </div>
+      <div data-testid="today-grid" className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2 [&>[data-slot=card]]:h-full">
+          <Suspense>
+            <ExchangesToProcessCard
+              toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
+                <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
+              )}
+              contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
+              addAToDo={<AddAToDo />}
+            />
+          </Suspense>
         </div>
-        <DashboardFigures stats={dashboard.stats} />
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
-        <div className="lg:col-span-3">
+        <div className="[&>[data-slot=card]]:h-full">
+          <Suspense fallback={<DayAgendaSkeleton />}>
+            <DayAgenda plan={<PlanAnExchange />} />
+          </Suspense>
+        </div>
+        <div className="xl:col-span-2">
           <SalesClimate today={new Date()} calendar={holidayCalendar} />
         </div>
-        <div className="lg:col-span-2">
-          <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
-        </div>
+        <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
       </div>
+
+      <DashboardFigures stats={dashboard.stats}>
+        <Suspense>
+          <UpcomingFigure />
+        </Suspense>
+      </DashboardFigures>
     </div>
   )
 }

@@ -44,6 +44,16 @@ describe('the figures of the dashboard', () => {
     ])
   })
 
+  it('writes the figures the page gives after its own', async () => {
+    await renderInARouter(
+      <DashboardFigures stats={myStats}>
+        <li>2 rendez-vous à venir</li>
+      </DashboardFigures>,
+    )
+
+    expect(theFigures().at(-1)).toBe('2 rendez-vous à venir')
+  })
+
   it('writes a figure of one in the singular', async () => {
     await renderInARouter(<DashboardFigures stats={oneOfEach} />)
 
