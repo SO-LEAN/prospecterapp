@@ -7,6 +7,7 @@ namespace App\Contacts\Controller;
 use App\Contacts\OrganizationsOfContactPresenter;
 use App\Contacts\Resource\OrganizationsOfContactResource;
 use App\Security\User;
+use App\Shared\ImageResourceFactory;
 use App\Shared\JsonResponses;
 use App\Shared\Links;
 use App\Shared\Resource\ProblemResource;
@@ -24,7 +25,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class ShowOrganizationsOfContactController
 {
-    public function __construct(private QueryHandler $consultOrganizationsOfContacts, private Links $links, private JsonResponses $jsonResponses)
+    public function __construct(private QueryHandler $consultOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private JsonResponses $jsonResponses)
     {
     }
 
@@ -35,7 +36,7 @@ final readonly class ShowOrganizationsOfContactController
     #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
     public function __invoke(string $id, #[CurrentUser] User $user): JsonResponse
     {
-        $presenter = new OrganizationsOfContactPresenter($id, $this->links);
+        $presenter = new OrganizationsOfContactPresenter($id, $this->links, $this->images);
         $this->consultOrganizationsOfContacts->__invoke(new ConsultOrganizationsOfContacts($user->memberId(), [$id]), $presenter);
 
         return $this->jsonResponses->of($presenter->resource);

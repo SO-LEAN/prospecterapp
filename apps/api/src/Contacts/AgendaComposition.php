@@ -21,6 +21,7 @@ use App\Prospecting\Resource\ExchangeResource;
 use App\Prospecting\TimelineResourceFactory;
 use App\Security\IntentLinks;
 use App\Security\User;
+use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
 use App\ToDos\Resource\ToDoResource;
@@ -52,6 +53,7 @@ final readonly class AgendaComposition
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,
         private IntentLinks $intentLinks,
+        private ImageResourceFactory $images,
     ) {
     }
 
@@ -146,7 +148,7 @@ final readonly class AgendaComposition
         return array_map(fn (ExchangeInTimeline $exchange): DayExchangeResource => new DayExchangeResource(
             $resources[$exchange->id],
             InterlocutorResource::of($exchange, $interlocutors, $persons),
-            OrganizationOfContactResource::keptFor($exchange, $interlocutors->organizationsOfContacts, $this->links),
+            OrganizationOfContactResource::keptFor($exchange, $interlocutors->organizationsOfContacts, $this->links, $this->images),
         ), $exchanges);
     }
 

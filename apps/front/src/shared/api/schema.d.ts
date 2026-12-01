@@ -3054,6 +3054,8 @@ export interface components {
         OrganizationOfContactResource: {
             id: string;
             name: string;
+            /** @description Its logo, to recognize it at a glance. None when it has no logo */
+            logo?: components["schemas"]["ImageResource"] | null;
             organization: components["schemas"]["LinkResource"];
         };
         InheritedTagResource: {

@@ -11428,6 +11428,15 @@
                     "name": {
                         "type": "string"
                     },
+                    "logo": {
+                        "description": "Its logo, to recognize it at a glance. None when it has no logo",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
+                    },
                     "organization": {
                         "$ref": "#/components/schemas/LinkResource"
                     }

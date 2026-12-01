@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Contacts\Resource;
 
+use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
+use App\Shared\Resource\ImageResource;
 use App\Shared\Resource\LinkResource;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
@@ -15,6 +17,8 @@ final readonly class OrganizationOfContactResource
     public function __construct(
         public string $id,
         public string $name,
+        #[OA\Property(description: 'Its logo, to recognize it at a glance. None when it has no logo')]
+        public ?ImageResource $logo,
         #[OA\Property(description: 'The organization, GET /api/organizations/{id}')]
         public LinkResource $organization,
     ) {
@@ -26,15 +30,15 @@ final readonly class OrganizationOfContactResource
      *
      * @param array<string, list<OrganizationOfContact>> $organizationsOfContacts by contact id
      */
-    public static function keptFor(ExchangeInTimeline $exchange, array $organizationsOfContacts, Links $links): ?self
+    public static function keptFor(ExchangeInTimeline $exchange, array $organizationsOfContacts, Links $links, ImageResourceFactory $images): ?self
     {
         $kept = null === $exchange->personId ? null : array_find($organizationsOfContacts[$exchange->personId] ?? [], static fn (OrganizationOfContact $organization): bool => in_array($organization->id, $exchange->organizationIds, true));
 
-        return null === $kept ? null : self::of($kept, $links);
+        return null === $kept ? null : self::of($kept, $links, $images);
     }
 
-    public static function of(OrganizationOfContact $organization, Links $links): self
+    public static function of(OrganizationOfContact $organization, Links $links, ImageResourceFactory $images): self
     {
-        return new self($organization->id, $organization->fullName, $links->to('api_organizations_show', ['id' => $organization->id]));
+        return new self($organization->id, $organization->fullName, $images->create($organization->logo?->url), $links->to('api_organizations_show', ['id' => $organization->id]));
     }
 }

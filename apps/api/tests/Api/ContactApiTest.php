@@ -155,8 +155,20 @@ class ContactApiTest extends ApiTestCase
 
         $this->assertCount(1, self::recordsAt($page, 'items'));
         $this->assertSame('Grace', self::valueAt($page, 'items', 0, 'name', 'firstName'));
-        $this->assertSame([['id' => $organization, 'name' => 'Navy', 'organization' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]], self::valueAt($page, 'items', 0, 'organizations'));
+        $this->assertSame([['id' => $organization, 'name' => 'Navy', 'logo' => null, 'organization' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]], self::valueAt($page, 'items', 0, 'organizations'));
         $this->assertSame(['self', 'search', 'collect', 'recognizeCaller', 'searchByTags'], array_keys(self::recordAt($page, '_links')));
+    }
+
+    public function testTheListShowsTheLogoOfEachContactsOrganizationInTheSizesOfTheScreens(): void
+    {
+        $organization = $this->anOrganization('Navy');
+        $logo = self::recordAt($this->uploadImage('/api/organizations/'.$organization.'/logo'), 'logo');
+        $this->collect(['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'contactDetails' => ['email' => 'grace@navy.test']], $organization);
+
+        $page = $this->requestJson('GET', '/api/contacts?q=hop');
+
+        $this->assertSame($logo, self::valueAt($page, 'items', 0, 'organizations', 0, 'logo'));
+        $this->assertStringContainsString('/small/', self::stringAt($logo, 'smallUrl'));
     }
 
     #[DataProvider('collectors')]
