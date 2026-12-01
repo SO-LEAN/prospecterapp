@@ -28,6 +28,12 @@ const VIOLET_AND_MAGENTA = { from: 250, to: 330 }
 
 const EVENT_FAMILIES = ['call', 'meeting', 'video', 'written', 'todo']
 
+/** The tiles that tell an organization or a contact at a glance, as `:root` declares them. */
+const TILES = Array.from(LIGHT_THEME.keys()).filter((token) => /^--tile-\d+$/.test(token))
+
+/** Each tile's initials on the tile. */
+const INITIALS_ON_THE_TILES = TILES.map((tile) => [`${tile}-foreground`, tile])
+
 /** A comma between two layers of a shadow: the next layer starts with its offset. */
 const SHADOW_LAYERS = /,\s*(?=-?\d)/
 
@@ -210,6 +216,29 @@ describe('the « Le Filon » dark theme', () => {
     expect(luminanceOf(channelsOf(DARK_THEME, tint))).toBeGreaterThan(
       luminanceOf(channelsOf(LIGHT_THEME, tint)),
     )
+  })
+})
+
+describe('the « Le Filon » tiles', () => {
+  it('offers between 8 and 12 tiles, enough to tell the organizations of a list apart', () => {
+    expect(TILES.length).toBeGreaterThanOrEqual(8)
+    expect(TILES.length).toBeLessThanOrEqual(12)
+  })
+
+  it.each(INITIALS_ON_THE_TILES)('keeps %s readable on %s in the light theme', (text, surface) => {
+    expectReadable(LIGHT_THEME, text, surface)
+  })
+
+  it.each(INITIALS_ON_THE_TILES)('keeps %s readable on %s in the dark theme', (text, surface) => {
+    expectReadable(DARK_THEME, text, surface)
+  })
+
+  it.each(INITIALS_ON_THE_TILES)('darkens the tile %s in the dark theme', (_, tile) => {
+    expect(luminanceOf(channelsOf(DARK_THEME, tile))).toBeLessThan(luminanceOf(channelsOf(LIGHT_THEME, tile)))
+  })
+
+  it.each(INITIALS_ON_THE_TILES.flat())('gives Tailwind %s as a color', (token) => {
+    expect(TAILWIND_THEME.get(`--color-${token.slice(2)}`)).toBe(`var(${token})`)
   })
 })
 
