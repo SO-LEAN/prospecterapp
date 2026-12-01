@@ -17,6 +17,9 @@ import { useTranslation } from 'react-i18next'
 import type { Account } from '@/features/account/mutations'
 import { accountQuery } from '@/features/account/queries'
 import { ToProcessCount } from '@/features/exchanges/to-process/components/to-process-count'
+import { PlatformMark } from '@/features/platforms/components/platform-mark'
+import { platformNameOf } from '@/features/platforms/known-platforms'
+import { myPlatformsQuery } from '@/features/platforms/queries'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
 import { Kbd } from '@/shared/ui/kbd'
@@ -124,6 +127,8 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
         ))}
       </nav>
 
+      <MyPlatforms collapsed={collapsed} />
+
       <div className="flex flex-col gap-1">
         <Explained collapsed={collapsed} label={t('nav.settings')}>
           <Link to="/settings" onClick={onNavigate} className={cn(ENTRY, collapsed && 'justify-center px-0')}>
@@ -151,6 +156,42 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
         )}
       </div>
     </div>
+  )
+}
+
+/** My prospecting platforms, each opening in a new tab. A member without any sees nothing, nor when they fail to load. */
+function MyPlatforms({ collapsed }: { collapsed: boolean }) {
+  const { t } = useTranslation()
+  const { data } = useQuery({ ...myPlatformsQuery(), retry: false })
+  const platforms = data?.platforms ?? []
+
+  if (platforms.length === 0) return null
+
+  return (
+    <nav aria-label={t('nav.platforms')} className="flex flex-col gap-1">
+      {!collapsed && (
+        <p className="px-2.5 font-medium text-sidebar-muted-foreground text-xs uppercase tracking-wide">
+          {t('nav.platforms')}
+        </p>
+      )}
+      {platforms.map(({ address, host }) => {
+        const name = platformNameOf(host)
+
+        return (
+          <Explained key={address} collapsed={collapsed} label={name}>
+            <a
+              href={address}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(ENTRY, 'font-normal', collapsed && 'justify-center px-0')}
+            >
+              <PlatformMark host={host} />
+              <span className={cn('min-w-0 truncate', collapsed && 'sr-only')}>{name}</span>
+            </a>
+          </Explained>
+        )
+      })}
+    </nav>
   )
 }
 

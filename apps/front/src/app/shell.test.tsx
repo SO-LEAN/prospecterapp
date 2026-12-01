@@ -86,6 +86,14 @@ const threeThingsToProcess = {
 
 let answers: Record<string, unknown> = {}
 
+const myPlatforms = {
+  platforms: [
+    { address: 'https://www.malt.fr/', host: 'malt.fr' },
+    { address: 'https://www.annuaire-xyz.com/missions', host: 'annuaire-xyz.com' },
+  ],
+  _links: { self: { href: '/api/me/platforms', method: 'GET' } },
+}
+
 const myPages: Record<string, unknown> = {
   '/api/me': myAccount,
   '/api/dashboard': aDashboard,
@@ -250,6 +258,50 @@ describe('the shell of a signed-in member', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Déplier la barre latérale' }))
 
     expect(within(theSidebar()).getByText('Babbage & Co')).toBeInTheDocument()
+  })
+
+  it('opens my platforms from the sidebar, each in a new tab', async () => {
+    answers['/api/me/platforms'] = myPlatforms
+    await renderTheSpaAt('/')
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+
+    const shown = within(screen.getByRole('navigation', { name: 'Mes plateformes' })).getAllByRole('link')
+    expect(shown).toEqual([
+      within(theSidebar()).getByRole('link', { name: 'Malt' }),
+      within(theSidebar()).getByRole('link', { name: 'annuaire-xyz.com' }),
+    ])
+    expect(
+      shown.map((link) => [link.getAttribute('href'), link.getAttribute('target'), link.getAttribute('rel')]),
+    ).toEqual([
+      ['https://www.malt.fr/', '_blank', 'noopener noreferrer'],
+      ['https://www.annuaire-xyz.com/missions', '_blank', 'noopener noreferrer'],
+    ])
+  })
+
+  it('explains each platform by a tooltip in the folded sidebar', async () => {
+    usePreferences.setState({ sidebarCollapsed: true })
+    answers['/api/me/platforms'] = myPlatforms
+    await renderTheSpaAt('/')
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+
+    await userEvent.hover(within(theSidebar()).getByRole('link', { name: 'Malt' }))
+
+    expect(await screen.findByRole('tooltip', { name: 'Malt' })).toBeInTheDocument()
+  })
+
+  it('shows no platforms in the sidebar when I have none', async () => {
+    answers['/api/me/platforms'] = { platforms: [], _links: {} }
+    await renderTheSpaAt('/')
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+
+    expect(screen.queryByRole('navigation', { name: 'Mes plateformes' })).not.toBeInTheDocument()
+  })
+
+  it('opens the page without my platforms when they fail to load', async () => {
+    await renderTheSpaAt('/')
+
+    expect(await screen.findByRole('heading', { name: 'Bonjour Ada' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Mes plateformes' })).not.toBeInTheDocument()
   })
 
   it("leads from the sidebar's foot to the settings", async () => {

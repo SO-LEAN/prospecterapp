@@ -20,11 +20,15 @@ import { OpenedExchange } from '@/features/exchanges/components/opened-exchange'
 import { ExchangeReminders } from '@/features/exchanges/reminders/components/exchange-reminders'
 import { ToDoReminders } from '@/features/exchanges/reminders/components/to-do-reminders'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
+import { myPlatformsQuery } from '@/features/platforms/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { session } from '@/shared/auth/session'
 import { openedExchangeSearch } from '@/shared/lib/route-params'
 import { PageError } from '@/shared/ui/feedback/page-error'
+
+/** The sidebar shows no platform when they fail to load. */
+const noPlatformToShow = () => undefined
 
 /** There is no account yet while the member's profile is being prepared. The page waits for it. */
 const noAccountWhileMyProfileIsPrepared = (error: unknown) => {
@@ -50,6 +54,7 @@ export const Route = createFileRoute('/_app')({
     const [account] = await Promise.all([
       ensureSharedQueryData(queryClient, accountQuery()).catch(noAccountWhileMyProfileIsPrepared),
       theBannersReads(queryClient),
+      ensureSharedQueryData(queryClient, { ...myPlatformsQuery(), retry: false }).catch(noPlatformToShow),
     ])
     if (account && hasAProfileToComplete(account)) {
       await queryClient.ensureQueryData(signInQuery())
