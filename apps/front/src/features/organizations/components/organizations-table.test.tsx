@@ -2,9 +2,10 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { OrganizationInList } from '../queries'
-import { type OnGesture, OrganizationsTable } from './organizations-table'
+import { type OnGesture, OrganizationsTable, type Preview } from './organizations-table'
 
 const SAFRAN = '0190a1c0-0000-7000-8000-000000000001'
 const LOVELACE = '0190a1c0-0000-7000-8000-000000000002'
@@ -19,9 +20,27 @@ const aSummary = (organization: Partial<OrganizationInList>): OrganizationInList
   ...organization,
 })
 
+/** A preview that shows no organization. */
+const CLOSED: Preview = { previewed: null, onPreview: () => {}, onOpen: () => {}, onClose: () => {} }
+
+/** The table, its preview closed. */
+function TheTable({
+  organizations,
+  onGesture,
+}: {
+  organizations: OrganizationInList[]
+  onGesture: OnGesture
+}) {
+  return (
+    <TooltipProvider>
+      <OrganizationsTable organizations={organizations} preview={CLOSED} onGesture={onGesture} />
+    </TooltipProvider>
+  )
+}
+
 async function renderTheTable(...organizations: OrganizationInList[]) {
   const onGesture = vi.fn<OnGesture>()
-  await renderInARouter(<OrganizationsTable organizations={organizations} onGesture={onGesture} />)
+  await renderInARouter(<TheTable organizations={organizations} onGesture={onGesture} />)
   return onGesture
 }
 
@@ -40,7 +59,7 @@ function TheSearchNarrows({ onGesture }: { onGesture: OnGesture }) {
       <button type="button" onClick={() => setOrganizations(organizations.slice(0, 1))}>
         Narrow
       </button>
-      <OrganizationsTable organizations={organizations} onGesture={onGesture} />
+      <TheTable organizations={organizations} onGesture={onGesture} />
     </>
   )
 }
@@ -52,10 +71,13 @@ function TheListOpensWhileTyping() {
   return (
     <>
       <input aria-label="Rechercher" value={query} onChange={(event) => setQuery(event.target.value)} />
-      {query && <OrganizationsTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />}
+      {query && <TheTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />}
     </>
   )
 }
+
+const previewButtonOf = (name: string) =>
+  screen.getByRole('button', { name: new RegExp(`^Aperçu d(e |’)${name}$`) })
 
 const rowOf = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
 
@@ -69,6 +91,14 @@ describe('OrganizationsTable', () => {
       `/organizations/${SAFRAN}`,
     )
     expect(row).toHaveTextContent('75015 Paris, France')
+  })
+
+  it('draws the name in ink, underlined on hover, as the other lists do', async () => {
+    await renderTheTable(aSummary({}))
+
+    const name = screen.getByRole('link', { name: 'Safran SA' })
+    expect(name).toHaveClass('hover:underline')
+    expect(name.className).not.toMatch(/text-(primary|link)/)
   })
 
   it('shows the organization’s logo in its small size', async () => {
@@ -205,7 +235,7 @@ describe('OrganizationsTable', () => {
 
       await renderTheTable(...threeOrganizations())
 
-      expect(screen.getByRole('link', { name: 'Acme SAS' })).toHaveFocus()
+      expect(previewButtonOf('Acme SAS')).toHaveFocus()
       expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
       focus.mockRestore()
     })
@@ -247,7 +277,7 @@ describe('OrganizationsTable', () => {
       await renderInARouter(
         <>
           <input aria-label="Rechercher" />
-          <OrganizationsTable organizations={threeOrganizations()} onGesture={onGesture} />
+          <TheTable organizations={threeOrganizations()} onGesture={onGesture} />
         </>,
       )
 
@@ -261,7 +291,7 @@ describe('OrganizationsTable', () => {
       const onGesture = vi.fn<OnGesture>()
       await renderInARouter(
         <>
-          <OrganizationsTable organizations={threeOrganizations()} onGesture={onGesture} />
+          <TheTable organizations={threeOrganizations()} onGesture={onGesture} />
           <div data-slot="dialog-content">
             <button type="button">Dans le dialogue</button>
           </div>
@@ -280,7 +310,7 @@ describe('OrganizationsTable', () => {
       await userEvent.hover(rowOf('Lovelace SA'))
       await userEvent.keyboard('p')
 
-      expect(screen.getByRole('link', { name: 'Lovelace SA' })).toHaveFocus()
+      expect(previewButtonOf('Lovelace SA')).toHaveFocus()
       expect(onGesture).toHaveBeenCalledExactlyOnceWith(
         'plan',
         expect.objectContaining({ name: 'Lovelace SA' }),
@@ -291,7 +321,7 @@ describe('OrganizationsTable', () => {
       await renderInARouter(
         <>
           <input aria-label="Rechercher" />
-          <OrganizationsTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />
+          <TheTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />
         </>,
       )
       await userEvent.click(screen.getByRole('textbox', { name: 'Rechercher' }))
@@ -299,7 +329,7 @@ describe('OrganizationsTable', () => {
       await userEvent.hover(rowOf('Lovelace SA'))
 
       expect(screen.getByRole('textbox', { name: 'Rechercher' })).toHaveFocus()
-      expect(within(rowOf('Lovelace SA')).getByRole('button', { name: 'Planifier' })).toBeInTheDocument()
+      expect(rowOf('Lovelace SA')).toHaveAttribute('data-active', 'true')
     })
 
     it('plans an exchange with the row reached by the arrows', async () => {
@@ -327,41 +357,34 @@ describe('OrganizationsTable', () => {
       )
     })
 
-    it.each([
-      ['Noter', 'note', 'L'],
-      ['Planifier', 'plan', 'P'],
-      ['Action', 'toDo', 'A'],
-    ])('offers « %s » on the row the pointer is over, and only there', async (label, gesture, key) => {
-      const onGesture = await renderTheTable(...threeOrganizations())
+    it('offers no gesture button on its rows: the preview offers them', async () => {
+      await renderTheTable(...threeOrganizations())
 
       await userEvent.hover(rowOf('Safran SA'))
-      const button = within(rowOf('Safran SA')).getByRole('button', { name: label })
-      await userEvent.click(button)
 
-      expect(button).toHaveAttribute('aria-keyshortcuts', key)
-      expect(within(rowOf('Acme SAS')).queryByRole('button', { name: label })).not.toBeInTheDocument()
-      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
-        gesture,
-        expect.objectContaining({ name: 'Safran SA' }),
-      )
+      expect(
+        within(rowOf('Safran SA'))
+          .queryAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual([''])
     })
 
-    it('keeps a single row in the tab order, the active one, then its gestures', async () => {
+    it('keeps a single row in the tab order, the active one, then its preview button', async () => {
       await renderTheTable(...threeOrganizations())
 
       await userEvent.keyboard('{ArrowDown}')
-      await userEvent.tab({ shift: true })
+      act(() => previewButtonOf('Safran SA').blur())
       await userEvent.tab()
       expect(screen.getByRole('link', { name: 'Safran SA' })).toHaveFocus()
 
       await userEvent.tab()
-      expect(within(rowOf('Safran SA')).getByRole('button', { name: 'Noter' })).toHaveFocus()
+      expect(previewButtonOf('Safran SA')).toHaveFocus()
     })
 
     it.each(['ArrowDown', 'p'])('keeps %s from scrolling the page or typing elsewhere', async (key) => {
       await renderTheTable(...threeOrganizations())
 
-      const handled = fireEvent.keyDown(screen.getByRole('link', { name: 'Acme SAS' }), { key })
+      const handled = fireEvent.keyDown(previewButtonOf('Acme SAS'), { key })
 
       expect(handled).toBe(false)
     })
@@ -372,7 +395,7 @@ describe('OrganizationsTable', () => {
         await renderInARouter(
           <>
             <button type="button">Charger plus</button>
-            <OrganizationsTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />
+            <TheTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />
           </>,
         )
         const button = screen.getByRole('button', { name: 'Charger plus' })
@@ -390,7 +413,7 @@ describe('OrganizationsTable', () => {
       await renderInARouter(
         <>
           <button type="button">Charger plus</button>
-          <OrganizationsTable organizations={threeOrganizations()} onGesture={onGesture} />
+          <TheTable organizations={threeOrganizations()} onGesture={onGesture} />
         </>,
       )
       act(() => screen.getByRole('button', { name: 'Charger plus' }).focus())
@@ -406,7 +429,7 @@ describe('OrganizationsTable', () => {
     it('leaves the other keys to the browser', async () => {
       await renderTheTable(...threeOrganizations())
 
-      const handled = fireEvent.keyDown(screen.getByRole('link', { name: 'Acme SAS' }), { key: 'x' })
+      const handled = fireEvent.keyDown(previewButtonOf('Acme SAS'), { key: 'x' })
 
       expect(handled).toBe(true)
     })
@@ -417,7 +440,7 @@ describe('OrganizationsTable', () => {
 
       await userEvent.hover(rowOf('Lovelace SA'))
       await userEvent.click(screen.getByRole('button', { name: 'Narrow' }))
-      await userEvent.click(within(rowOf('Acme SAS')).getByRole('button', { name: 'Planifier' }))
+      await userEvent.keyboard('p')
 
       expect(onGesture).toHaveBeenCalledExactlyOnceWith('plan', expect.objectContaining({ name: 'Acme SAS' }))
     })
@@ -438,7 +461,7 @@ describe('OrganizationsTable', () => {
 
       await userEvent.keyboard(`${keys}p`)
 
-      expect(screen.getByRole('link', { name })).toHaveFocus()
+      expect(previewButtonOf(name)).toHaveFocus()
       expect(onGesture).toHaveBeenCalledExactlyOnceWith('plan', expect.objectContaining({ name }))
     })
 
