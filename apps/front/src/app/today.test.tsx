@@ -105,12 +105,29 @@ const myAnswers: Record<string, unknown> = {
   },
 }
 
-/** The API serves my account, my dashboard, my day and nothing to process. It serves nothing else. */
-function theApiAnswersMyDay() {
+/** The API serves my account, my dashboard, my day and nothing to process, then the given reads. It serves nothing else. */
+function theApiAnswersMyDay(otherAnswers: Record<string, unknown> = {}) {
+  const answers = { ...myAnswers, ...otherAnswers }
   theApi.mockImplementation(async (input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input))
-    return pathname in myAnswers ? json(myAnswers[pathname]) : notFound()
+    return pathname in answers ? json(answers[pathname]) : notFound()
   })
+}
+
+/** My one organization: with none, the organizations' page shows its empty state instead of its views. */
+const MY_ORGANIZATION = {
+  '/api/organizations': {
+    items: [
+      {
+        id: '0190a1c0-0000-7000-8000-000000000001',
+        name: 'Safran SA',
+        location: { latitude: 48.85, longitude: 2.35 },
+        possibleDuplicates: [],
+        tags: { own: [], automatic: [] },
+      },
+    ],
+    _links: self('/api/organizations'),
+  },
 }
 
 /** Whether the page shows the first element before the second. */
@@ -159,6 +176,20 @@ describe('« Aujourd’hui »', () => {
     expect(comesBefore(toProcess, figures)).toBe(true)
     expect(comesBefore(agenda, figures)).toBe(true)
     expect(comesBefore(figures, screen.getByRole('region', { name: 'Climat de vente' }))).toBe(true)
+  })
+
+  it('opens the organizations’ map from my active organizations, inviting me to search as its tab does', async () => {
+    theApiAnswersMyDay(MY_ORGANIZATION)
+    const router = await renderTheSpaAt('/')
+
+    await userEvent.click(await screen.findByRole('link', { name: /^66 organisations actives/ }))
+
+    expect(
+      await screen.findByText('Cherchez une organisation pour la placer sur la carte.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Carte', selected: true })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/organizations')
+    expect(router.state.location.search).toMatchObject({ view: 'map' })
   })
 
   it('shows the sales climate of my account’s region, then where my organizations stand', async () => {
