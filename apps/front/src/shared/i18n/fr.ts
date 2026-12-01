@@ -465,7 +465,12 @@ export const fr = {
       title: 'Aucune organisation',
       description: 'Aucune organisation ne porte tous les tags choisis.',
     },
-    preview: { open: 'Voir la fiche' },
+    preview: {
+      open: 'Voir la fiche',
+      label: 'Aperçu {{name, de}}',
+      close: 'Fermer l’aperçu',
+      openTheCard: 'Ouvrir la fiche',
+    },
     views: { title: 'Vue', list: 'Liste', map: 'Carte' },
     map: {
       unlocated_one: '{{count}} organisation non géolocalisée',
