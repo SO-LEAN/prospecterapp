@@ -48,10 +48,11 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
   const leaving = useLeavingLines()
   const processed = useEverythingProcessedTold(countOf(toProcess) === 0)
   const queue = queueOf(toProcess)
-  const present = queue.filter((line) => !leaving.has(line.key))
-  const left = present.length
+  const isPresent = (line: QueueLine) => !leaving.has(line.key)
+  const left = queue.filter(isPresent).length
+  const shown = mostUrgentOf(queue, isPresent)
   const list = useRef<HTMLUListElement>(null)
-  const active = useKeysOnTheQueue(present, list)
+  const active = useKeysOnTheQueue(shown.filter(isPresent), list)
 
   const open = ({ exchange }: ExchangeToProcess, startWith?: StartWith) => {
     processed.started()
@@ -102,7 +103,7 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
       </CardHeader>
       <CardContent>
         <ul ref={list} aria-label={t('toProcess.title')} className="space-y-2">
-          {queue.map(lineOf)}
+          {shown.map(lineOf)}
         </ul>
       </CardContent>
     </Card>
@@ -124,6 +125,21 @@ function NothingToProcessCard({ addAToDo }: { addAToDo: ReactNode }) {
       </CardContent>
     </Card>
   )
+}
+
+/** How many lines « À traiter » shows, so that its height stays the same however much is left. */
+const MOST_URGENT = 5
+
+/** The first lines of the queue, up to the most urgent ones still present. The lines leaving stay while they fade out. */
+function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolean): QueueLine[] {
+  const shown: QueueLine[] = []
+  let presentShown = 0
+  for (const line of queue) {
+    if (presentShown === MOST_URGENT) break
+    shown.push(line)
+    if (isPresent(line)) presentShown += 1
+  }
+  return shown
 }
 
 const NONE = -1

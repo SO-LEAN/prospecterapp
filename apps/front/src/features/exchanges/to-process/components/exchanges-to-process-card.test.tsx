@@ -262,6 +262,25 @@ describe('the exchanges to process on the dashboard', () => {
     ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé', 'Déplacer D']))
   })
 
+  it('shows the five most urgent lines, and counts them all', async () => {
+    await showTheCard(
+      Array.from({ length: 12 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))),
+    )
+
+    expect(
+      within(theCard())
+        .getAllByRole('listitem')
+        .map((line) => line.textContent),
+    ).toEqual([
+      expect.stringMatching(/^dim\. 1 nov\. 9h00/),
+      expect.stringMatching(/^lun\. 2 nov\. 9h00/),
+      expect.stringMatching(/^mar\. 3 nov\. 9h00/),
+      expect.stringMatching(/^mer\. 4 nov\. 9h00/),
+      expect.stringMatching(/^jeu\. 5 nov\. 9h00/),
+    ])
+    expect(within(theCard()).getByText('12 éléments à traiter')).toHaveClass('sr-only')
+  })
+
   it('stays in place when nothing is to process, says so and offers to add a to-do', async () => {
     await showTheCard([])
 
@@ -413,6 +432,19 @@ describe('the queue of what is to process', () => {
     expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
   })
 
+  it('brings the sixth line in at once when a gesture takes one of the five away', async () => {
+    const user = letTimeRun()
+    await showTheCard(Array.from({ length: 6 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))))
+
+    await user.click(within(theCard()).getAllByRole('button', { name: 'Manqué' })[0] as HTMLElement)
+
+    expect(
+      within(theCard())
+        .getAllByRole('listitem')
+        .map((line) => line.textContent?.slice(0, 12)),
+    ).toEqual(['lun. 2 nov. ', 'mar. 3 nov. ', 'mer. 4 nov. ', 'jeu. 5 nov. ', 'ven. 6 nov. '])
+  })
+
   it('takes a call away and counts one less once it is marked done from its report', async () => {
     const call = ended('call', new Date(2026, 10, 12, 14, 30))
     const other = ended('videoCall', new Date(2026, 10, 13, 9, 0))
@@ -485,6 +517,14 @@ describe('the queue from the keyboard', () => {
 
     await userEvent.keyboard('kkk')
     expect(theActiveLines()).toEqual([theLines()[0]])
+  })
+
+  it('stays on the fifth line on J, the last one shown', async () => {
+    await showTheCard(Array.from({ length: 6 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))))
+
+    await userEvent.keyboard('jjjjjj')
+
+    expect(theActiveLines()).toEqual([theLines()[4]])
   })
 
   it('opens the active call on its report on F', async () => {
