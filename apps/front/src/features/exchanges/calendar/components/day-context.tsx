@@ -64,7 +64,7 @@ export function HolidayName({ holiday }: { holiday: Holiday }) {
 }
 
 /**
- * The school holidays of the zones shown, as sand bands at the foot of a day's box, one for each holidays. A band
+ * The school holidays of the zones shown, as sand bands at the foot of a day's box, one band for each holiday period. A band
  * names its holidays and its zones where it starts, on one line that runs over the next days. The class offsets the
  * box's padding.
  */

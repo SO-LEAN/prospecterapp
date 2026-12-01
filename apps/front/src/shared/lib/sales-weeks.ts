@@ -43,7 +43,7 @@ function verdictOf(monday: Date, calendar: HolidayCalendar, zones: readonly Scho
   return isSlow(dayAfter(monday, -DAYS_IN_A_WEEK), calendar, zones) ? 'restart' : 'full'
 }
 
-/** Fewer than four working days, or every weekday in the school holidays of every zone shown. */
+/** Fewer than four working days, or every weekday in each shown zone's school holidays. */
 function isSlow(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZone[]): boolean {
   const weekdays = weekdaysFrom(monday)
 
