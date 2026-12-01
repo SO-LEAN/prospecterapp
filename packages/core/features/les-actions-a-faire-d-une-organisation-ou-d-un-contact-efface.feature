@@ -28,6 +28,7 @@ Fonctionnalité: Les actions à faire d'une organisation qu'on ne prospecte plus
     Et j'ai noté à faire pour "Ada Lovelace" "Envoyer mon CV" pour le 14/11/2026
     Quand j'arrête de prospecter "ACME"
     Alors elle est dans les actions à faire de "Groupe ACME"
+    Et elle n'est gardée que pour "Groupe ACME"
 
   Scénario: Une action à faire déjà supprimée ne fait pas échouer la réaction
     Soit j'ai noté à faire pour "ACME" "Préparer la proposition" pour le 20/11/2026

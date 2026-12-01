@@ -18,6 +18,7 @@ Fonctionnalité: Enregistrer un contact
       | e-mail   | ada@acme.test          |
     Alors les contacts de "ACME" sont :
       | Ada Lovelace |
+    Et les événements de "ACME" sont "ContactAdded"
     Quand je consulte la fiche de "Ada Lovelace"
     Alors je vois la fiche :
       | prénom   | Ada                    |
