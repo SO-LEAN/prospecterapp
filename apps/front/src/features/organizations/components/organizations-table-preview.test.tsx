@@ -91,6 +91,13 @@ describe('previewing an organization from the table', () => {
     expect(rowOf('Acme SAS')).not.toHaveAttribute('data-previewed')
   })
 
+  it('makes the previewed row the active one, so that the keys go on from it', async () => {
+    await renderTheTable(SAFRAN)
+
+    expect(rowOf('Safran SA')).toHaveAttribute('data-active', 'true')
+    expect(rowOf('Acme SAS')).not.toHaveAttribute('data-active')
+  })
+
   it("previews a row's organization from its button", async () => {
     const onPreview = await renderTheTable(ACME)
 
