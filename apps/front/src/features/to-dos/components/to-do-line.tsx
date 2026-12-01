@@ -120,7 +120,7 @@ export function ToDoLine({
 }
 
 /** The menu that erases the to-do. */
-function EraseMenu({ toDo }: { toDo: ToDo }) {
+export function EraseMenu({ toDo }: { toDo: ToDo }) {
   const { t } = useTranslation()
   const erase = useEraseToDo()
 
