@@ -135,6 +135,23 @@
   );
 }
 
+/* The calendar's context: weekend days and public holidays are hatched over their background, as the audit draws them. */
+@utility weekend-hatching {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--muted-foreground) 12%, transparent) 0 1px,
+    transparent 1px 7px
+  );
+}
+
+@utility holiday-hatching {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--day-holiday) 18%, transparent) 0 1px,
+    transparent 1px 7px
+  );
+}
+
 /* What is late pulses once when shown, never on and on (WCAG 2.2.2), and not at all under prefers-reduced-motion (ADR 0134). */
 @theme {
   --animate-late-once: late-once 0.9s ease-out 1;
