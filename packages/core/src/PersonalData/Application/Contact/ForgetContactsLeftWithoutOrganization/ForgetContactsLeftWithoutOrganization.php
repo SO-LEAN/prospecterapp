@@ -7,12 +7,11 @@ namespace Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWit
 final readonly class ForgetContactsLeftWithoutOrganization
 {
     /**
-     * @param string       $readerId   the member whose gesture left the contacts alone
-     * @param list<string> $contactIds
+     * @param string $readerId the member whose gesture left the contact alone
      */
     public function __construct(
         public string $readerId,
-        public array $contactIds,
+        public string $contactId,
         public \DateTimeImmutable $executedAt,
     ) {
     }

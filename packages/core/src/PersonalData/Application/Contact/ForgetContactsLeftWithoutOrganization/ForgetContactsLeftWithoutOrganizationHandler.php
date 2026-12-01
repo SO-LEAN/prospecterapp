@@ -13,8 +13,9 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * A contact is never alone (ADR 0042). So the handler erases the persons that no organization names any more. The
- * member whose gesture left them alone erases them.
+ * A contact is never alone (ADR 0042). So the handler erases a person that no organization names any more. The member
+ * whose gesture left them alone erases them. The policy sends one command per person (ADR 0243). A person erased since
+ * is left alone.
  */
 final readonly class ForgetContactsLeftWithoutOrganizationHandler implements CommandHandler
 {
@@ -27,15 +28,14 @@ final readonly class ForgetContactsLeftWithoutOrganizationHandler implements Com
     public function __invoke(ForgetContactsLeftWithoutOrganization $command): void
     {
         $reader = $this->readers->readerFrom(new MemberId($command->readerId));
-        $alone = $this->persons->ofIds(array_map(static fn (string $contact): PersonId => new PersonId($contact), $command->contactIds));
+        $contact = $this->persons->ofIds([new PersonId($command->contactId)])[0] ?? null;
 
-        foreach ($alone as $contact) {
-            $contact->forget(by: $reader, at: $command->executedAt);
+        if (null === $contact) {
+            return;
         }
 
-        foreach ($alone as $contact) {
-            $this->persons->remove($contact);
-            $this->publishWhatHappenedTo($contact);
-        }
+        $contact->forget(by: $reader, at: $command->executedAt);
+        $this->persons->remove($contact);
+        $this->publishWhatHappenedTo($contact);
     }
 }

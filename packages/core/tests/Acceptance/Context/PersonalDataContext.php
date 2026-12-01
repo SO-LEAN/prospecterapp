@@ -14,6 +14,7 @@ use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchCon
 use Prospecter\Core\PersonalData\Application\Contact\CollectContact\CollectContact;
 use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContact;
+use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganization;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
@@ -216,6 +217,23 @@ final class PersonalDataContext implements Context
         $personId = $this->scenario->personIdOf($name);
         $collected = array_filter($this->application->events->published(ContactCollected::class), static fn (ContactCollected $event): bool => $event->personId === $personId);
         $this->application->publishAgain(Expect::present(array_last($collected), sprintf('%s was not collected', $name)));
+    }
+
+    #[When('la réaction aux contacts laissés sans organisation efface :name')]
+    public function theReactionToTheContactsLeftAloneForgets(string $name): void
+    {
+        $this->forgetLeftAlone($this->scenario->personIdOf($name));
+    }
+
+    #[When('la réaction aux contacts laissés sans organisation efface un contact effacé depuis')]
+    public function theReactionToTheContactsLeftAloneForgetsAContactErasedSince(): void
+    {
+        $this->forgetLeftAlone($this->application->newIdentity());
+    }
+
+    private function forgetLeftAlone(string $contact): void
+    {
+        $this->application->dispatch(new ForgetContactsLeftWithoutOrganization($this->application->signedIn(), $contact, $this->application->now()));
     }
 
     #[Then('aucun rattachement de contact collecté n\'a échoué')]

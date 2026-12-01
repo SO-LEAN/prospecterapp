@@ -7,7 +7,6 @@ namespace Tests\Core\Architecture;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnectionsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattachedHandler;
-use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 
@@ -27,7 +26,6 @@ class CommandHandlersChangeOneAggregateTest extends TestCase
     private const array NOT_SPLIT_YET = [
         CheckMyConnectionsHandler::class,
         ForgetContactLeftUnattachedHandler::class,
-        ForgetContactsLeftWithoutOrganizationHandler::class,
         StopProspectingHandler::class,
     ];
 
