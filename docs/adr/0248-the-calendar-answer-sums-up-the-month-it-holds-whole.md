@@ -1,0 +1,40 @@
+# 0248. The calendar's answer sums up the month it holds whole
+
+- Date: 2026-12-01
+- Type: architecture
+- Status: Accepted
+- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`)
+
+## Context
+
+The calendar shows a summary of the shown month at the top right of its grid: « 11 échanges · 2 à venir · 1 jour férié ». The front never counts a list it loaded: a figure comes from the back end. The ticket asked the architect how the month's numbers reach the screen.
+
+Two facts constrain the answer:
+
+- The month view reads a grid of six weeks, from the Monday before the month's first day to the Sunday after its last. Counting the grid would add the days of the months around it.
+- The core knows no public holiday yet. The public holidays and the school holidays live in the front's tables until the core holds the sales calendar, which is a later ticket.
+
+## Decision
+
+- `ConsultCalendar` gives the month its period holds whole, from its first day to its last on the reader's clock, with two numbers. Six weeks hold one whole month at most, since two months take 59 days at least. A month view's grid and an agenda's month hold one. A week or a day holds none. `GET /api/me/calendar` gives it as `month`, or `null`.
+- The query counts the month's exchanges among those it already read for the period. It counts no sliced list and calls no repository to count.
+- A cancelled exchange did not take place: the month's exchanges leave it out, as Reporting does. Done, missed and planned ones count. Those to come are the month's exchanges after the moment of reading. None is noted ahead, so all of them are planned.
+- The summary's number of public holidays comes from the front's table (`publicHolidaysOnWorkdaysIn`): the month's public holidays that fall on a weekday. The maintainer chose this until the core holds the sales calendar. The front reads its own calendar there, the same way the sales climate does: it counts no list it loaded.
+
+## Consequences
+
+- The month view and the agenda read their summary in the answer they already ask for: no new request, no new parameter.
+- The front still holds one number of the summary, the public holidays. It moves to the API when the core holds the sales calendar.
+- An MCP client reads the same month in the calendar's tool.
+
+## Alternatives considered
+
+For the public holidays' number, the architect laid out three options, and the maintainer chose the first:
+
+- The front reads the number from its holiday table until the core holds the sales calendar.
+- The summary leaves the public holidays out until then. The ticket's rule and the mock-up would only be partly delivered.
+- The core gets the public holidays now. That is the sales calendar's ticket, outside this one's scope, and it makes this ticket much bigger.
+
+## Revisit when
+
+The core holds the sales calendar: the calendar's answer then gives the month's public holidays too, and the front stops reading its own table for them.
