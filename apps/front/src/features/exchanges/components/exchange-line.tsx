@@ -83,7 +83,9 @@ export function ExchangeLine({
 
   return (
     <div className="group/line @container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50">
-      <TypeTile channel={exchange.channel} status={exchange.status} />
+      <OverTheRule>
+        <TypeTile channel={exchange.channel} status={exchange.status} />
+      </OverTheRule>
       <When id={parts.when} exchange={exchange} />
       <div className="min-w-0 flex-1 @md:basis-56">
         <p className="flex flex-wrap items-center gap-1.5">
@@ -123,6 +125,14 @@ export function ExchangeLine({
       )}
     </div>
   )
+}
+
+/**
+ * The tile hides the timeline's rule behind it, even a tile without a fill (missed, cancelled). It takes the line's
+ * colour on hover.
+ */
+function OverTheRule({ children }: { children: ReactNode }) {
+  return <span className="relative flex rounded-md bg-card group-hover/line:bg-accent">{children}</span>
 }
 
 /** Its channel and how it went: its direction once done, or its status. */

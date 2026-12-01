@@ -110,7 +110,11 @@ function expectTheFeedUnderItsSkeleton() {
   const feed = screen.getByRole('region', { name: 'Fil d’activité' })
   expect(feed).toHaveAttribute('aria-busy', 'true')
   expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
+  expect(feed.querySelector('[data-timeline]')).toBeInTheDocument()
 }
+
+/** A part's title starts where the lines' days start, beside the rule that links their tiles. */
+const ON_THE_RULE = 'ps-11.5'
 
 const PLAN_LINK = { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'POST' }
 
@@ -154,6 +158,51 @@ describe('OrganizationActivityFeed', () => {
     }
   })
 
+  it('reads as a timeline: one rule links the tiles, the parts’ titles set on it, no rule between the lines', () => {
+    renderTheSection(
+      {
+        items: [{ exchange: anExchange({}), interlocutor: itself }],
+        toRedact: 0,
+        _links: { self: timelineLink },
+      },
+      undefined,
+      {
+        upcoming: [
+          {
+            exchange: anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' }),
+            interlocutor: itself,
+          },
+        ],
+      },
+    )
+
+    const timeline = screen.getByRole('region', { name: 'Fil d’activité' }).querySelector('[data-timeline]')
+    expect(timeline).toHaveClass(
+      'relative',
+      'before:absolute',
+      'before:inset-y-0',
+      'before:w-0.5',
+      'before:bg-border',
+    )
+    for (const part of ['À venir', 'Passés']) {
+      expect(timeline).toContainElement(screen.getByRole('region', { name: part }))
+      expect(screen.getByRole('heading', { name: part })).toHaveClass(ON_THE_RULE)
+      expect(screen.getByRole('list', { name: part })).not.toHaveClass('divide-y')
+    }
+    for (const line of screen.getAllByRole('listitem')) {
+      expect(line).not.toHaveClass('-mx-2')
+    }
+    for (const tile of screen.getAllByRole('img', { name: /^Appel/ })) {
+      expect(tile.parentElement).toHaveClass('relative', 'bg-card')
+    }
+  })
+
+  it('says on the rule that nothing is past yet', () => {
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } })
+
+    expect(screen.getByText('Aucun échange noté.')).toHaveClass(ON_THE_RULE)
+  })
+
   it('warns in context about an exchange planned on a day off', () => {
     renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } }, undefined, {
       upcoming: [
@@ -186,6 +235,7 @@ describe('OrganizationActivityFeed', () => {
     })
     const past = screen.getByRole('region', { name: 'Passés' })
     expect(theApi).not.toHaveBeenCalled()
+    expect(within(past).getByRole('button', { name: 'Voir plus' }).parentElement).toHaveClass(ON_THE_RULE)
 
     await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
 

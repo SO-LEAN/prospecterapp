@@ -227,6 +227,20 @@ describe('ContactActivityFeed', () => {
     expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel reçu')
   })
 
+  it('reads as a timeline: no rule between the lines, the empty past said on the rule', async () => {
+    const planned = anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' })
+    await renderTheSection(
+      { items: [], _links: { self: timelineLink } },
+      { upcoming: { items: [planned], _links: { self: upcomingLink } } },
+    )
+
+    const timeline = screen.getByRole('region', { name: 'Fil d’activité' }).querySelector('[data-timeline]')
+    expect(timeline).toContainElement(screen.getByRole('region', { name: 'À venir' }))
+    expect(screen.getByRole('list', { name: 'À venir' })).not.toHaveClass('divide-y')
+    expect(screen.getByRole('listitem')).not.toHaveClass('-mx-2')
+    expect(screen.getByText('Aucun échange noté.')).toHaveClass('ps-11.5')
+  })
+
   it('warns in context about an exchange planned on a day off', async () => {
     const onASunday = anExchange({ status: 'planned', occurredAt: new Date(2026, 10, 29, 9).toISOString() })
     await renderTheSection(

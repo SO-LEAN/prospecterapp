@@ -44,7 +44,7 @@ describe('ExchangeLine', () => {
     const tile = screen.getByRole('img', { name: 'Visio, À venir' })
     expect(tile).toHaveClass('bg-event-video', 'text-primary-foreground')
     expect(tile.querySelector('[class*="lucide-arrow"]')).toBeNull()
-    expect(tile.closest('.rounded-row')?.firstElementChild).toBe(tile)
+    expect(tile.closest('.rounded-row')?.firstElementChild).toContainElement(tile)
   })
 
   describe('its moment', () => {

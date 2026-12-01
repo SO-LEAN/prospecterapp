@@ -1,8 +1,10 @@
 import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { ON_THE_RULE, Timeline } from '@/shared/ui/feed-section'
 import { Skeleton } from '@/shared/ui/skeleton'
 
 type Props = {
@@ -30,12 +32,17 @@ export function ActivityFeedCard({ actions, className, children }: Props) {
           {actions}
         </CardAction>
       </CardHeader>
-      <CardContent className="space-y-6 text-sm">{children}</CardContent>
+      <CardContent className="text-sm">
+        <Timeline>{children}</Timeline>
+      </CardContent>
     </Card>
   )
 }
 
-/** Holds the feed's place while its content loads, so that the card below it does not move when the feed arrives. */
+/**
+ * Holds the feed's place while its content loads, in the timeline's shape, so that the card below it does not move when
+ * the feed arrives.
+ */
 export function FeedSkeleton({ className }: { className?: string }) {
   const { t } = useTranslation()
   const titleId = useId()
@@ -45,27 +52,40 @@ export function FeedSkeleton({ className }: { className?: string }) {
       <CardHeader>
         <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <PartSkeleton>
-          <Skeleton className="h-5 w-48" />
-        </PartSkeleton>
-        <PartSkeleton>
-          <Skeleton className="h-14 w-full" />
-          <Skeleton className="h-14 w-full" />
-        </PartSkeleton>
+      <CardContent>
+        <Timeline>
+          <PartSkeleton>
+            <LineSkeleton />
+          </PartSkeleton>
+          <PartSkeleton>
+            <LineSkeleton />
+            <LineSkeleton />
+          </PartSkeleton>
+        </Timeline>
       </CardContent>
     </Card>
   )
 }
 
-/** A part of the feed while it loads: its title, then its lines. */
+/** A part of the feed while it loads: its title on the rule, then its lines. */
 function PartSkeleton({ children }: { children: ReactNode }) {
   return (
-    <div className="space-y-1">
-      <div className="flex min-h-8 items-center">
+    <div>
+      <div className={cn('flex min-h-8 items-center', ON_THE_RULE)}>
         <Skeleton className="h-3 w-20" />
       </div>
       {children}
+    </div>
+  )
+}
+
+/** A line while it loads: its tile over the rule, its day and its title. */
+function LineSkeleton() {
+  return (
+    <div className="flex items-start gap-3 px-2 py-2">
+      <Skeleton className="relative size-6.5 shrink-0 rounded-md" />
+      <Skeleton className="h-9 w-24 shrink-0" />
+      <Skeleton className="h-5 flex-1" />
     </div>
   )
 }
@@ -76,7 +96,7 @@ export function SeeMore({ slices }: { slices: UseInfiniteQueryResult }) {
 
   if (!slices.hasNextPage) return null
   return (
-    <div className="flex justify-center pt-2">
+    <div className={cn('pt-2', ON_THE_RULE)}>
       <Button
         variant="outline"
         size="sm"
