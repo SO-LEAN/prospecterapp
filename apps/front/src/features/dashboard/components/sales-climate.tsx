@@ -180,12 +180,12 @@ function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
 }
 
 /** « zone A en vacances », « zones A et B en vacances »: the zones on holiday every weekday, or none. */
-const zonesOnHolidayOf = ({ zonesOnHoliday }: SalesWeek, t: TFunction): string | null =>
-  zonesOnHoliday.length === 0
+const zonesOnHolidayOf = ({ zonesOnHolidayAllWeek: zones }: SalesWeek, t: TFunction): string | null =>
+  zones.length === 0
     ? null
     : t('dashboard.climate.zonesOnHoliday', {
-        count: zonesOnHoliday.length,
-        zones: listOfZones(zonesOnHoliday),
+        count: zones.length,
+        zones: listOfZones(zones),
       })
 
 /**
