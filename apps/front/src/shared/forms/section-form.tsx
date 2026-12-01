@@ -11,10 +11,18 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
-import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useOpening } from '@/shared/ui/editable-section'
+
+/**
+ * One column is a flex column, not a grid: a field that spans two columns of a grid, such as the links, would add a
+ * second one.
+ */
+const LAYOUT_OF_THE_FIELDS = {
+  1: 'flex flex-col gap-5',
+  2: 'grid grid-cols-1 gap-5 sm:grid-cols-2',
+} as const
 
 type Props<Values extends FieldValues> = {
   schema: z.ZodType<Values, Values>
@@ -84,7 +92,7 @@ export function SectionForm<Values extends FieldValues>({
           <AlertDescription>{globalErrors.join(' ')}</AlertDescription>
         </Alert>
       )}
-      <div className={cn('grid grid-cols-1 gap-5', columns === 2 && 'sm:grid-cols-2')}>{children(form)}</div>
+      <div className={LAYOUT_OF_THE_FIELDS[columns]}>{children(form)}</div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onDone}>
           {t('common.cancel')}

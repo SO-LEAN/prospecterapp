@@ -1,12 +1,10 @@
 import { screen } from '@testing-library/react'
 import { expect } from 'vitest'
 
-const ONE_COLUMN = 'grid-cols-1'
-
-/** The grid that lays out the open form's fields, under its refusals and above its buttons. */
+/** What lays out the open form's fields, under its refusals and above its buttons. */
 function theFieldsOfTheOpenForm(): HTMLElement | null {
   const form = screen.getByRole('button', { name: 'Enregistrer' }).closest('form')
-  return form?.querySelector<HTMLElement>(':scope > .grid') ?? null
+  return form?.querySelector('label')?.closest<HTMLElement>('form > *') ?? null
 }
 
 function columnClassesOf(element: HTMLElement | null): string[] {
@@ -14,9 +12,14 @@ function columnClassesOf(element: HTMLElement | null): string[] {
 }
 
 export function expectTheFieldsInTwoColumnsFromASmallScreen() {
-  expect(columnClassesOf(theFieldsOfTheOpenForm())).toEqual([ONE_COLUMN, 'sm:grid-cols-2'])
+  const fields = theFieldsOfTheOpenForm()
+  expect(fields).toHaveClass('grid')
+  expect(columnClassesOf(fields)).toEqual(['grid-cols-1', 'sm:grid-cols-2'])
 }
 
+/** A column of fields, not a grid: a field that spans two columns of a grid would add a second one. */
 export function expectTheFieldsInOneColumn() {
-  expect(columnClassesOf(theFieldsOfTheOpenForm())).toEqual([ONE_COLUMN])
+  const fields = theFieldsOfTheOpenForm()
+  expect(fields).toHaveClass('flex', 'flex-col')
+  expect(fields).not.toHaveClass('grid')
 }
