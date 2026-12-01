@@ -232,6 +232,92 @@
                 }
             }
         },
+        "/api/me/platforms": {
+            "get": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Get my prospecting platforms, in my order. I alone read them.",
+                "operationId": "get_api_me_platforms",
+                "responses": {
+                    "200": {
+                        "description": "My platforms",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlatformsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Replace my prospecting platforms with the given addresses, in their order: add, order or remove them. Each address is kept once.",
+                "operationId": "patch_api_me_change_platforms",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PlatformsInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "My platforms",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlatformsResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An address is not a web page's",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/reminders": {
             "get": {
                 "tags": [
@@ -8537,6 +8623,23 @@
                 },
                 "type": "object"
             },
+            "PlatformsInput": {
+                "properties": {
+                    "platforms": {
+                        "description": "The addresses of my platforms, in my order. An empty list removes them all.",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "https://www.malt.fr/"
+                        ],
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "RemindersInput": {
                 "properties": {
                     "enabled": {
@@ -10112,6 +10215,58 @@
                         "example": "unknownOrganization",
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "PlatformResource": {
+                "required": [
+                    "address",
+                    "host"
+                ],
+                "properties": {
+                    "address": {
+                        "description": "The address that opens the platform",
+                        "type": "string",
+                        "example": "https://www.malt.fr/"
+                    },
+                    "host": {
+                        "description": "The domain name without www., shown when no mark is known for it",
+                        "type": "string",
+                        "example": "malt.fr"
+                    }
+                },
+                "type": "object"
+            },
+            "PlatformsLinksResource": {
+                "required": [
+                    "self",
+                    "changeMyPlatforms"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "changeMyPlatforms": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PlatformsResource": {
+                "required": [
+                    "platforms",
+                    "_links"
+                ],
+                "properties": {
+                    "platforms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlatformResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/PlatformsLinksResource"
                     }
                 },
                 "type": "object"

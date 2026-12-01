@@ -23,6 +23,7 @@ final readonly class DomainEventTypes extends EventTypes
             'AccountOpened.v1' => Accounts\AccountOpened::class,
             'AccountRelocated.v1' => Accounts\AccountRelocated::class,
             'MemberRegistered.v1' => Accounts\MemberRegistered::class,
+            'PlatformsChanged.v1' => Accounts\PlatformsChanged::class,
             'RemindersChanged.v1' => Accounts\RemindersChanged::class,
         ],
         'prospecter.booking.internal' => [

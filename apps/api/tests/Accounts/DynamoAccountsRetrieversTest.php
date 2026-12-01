@@ -8,13 +8,16 @@ use App\Accounts\Persistence\AccountsKeys;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Prospecter\Core\Accounts\Application\Platforms\MyPlatform;
 use Prospecter\Core\Accounts\Application\Port\MemberRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
+use Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyRemindersRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
 use Prospecter\Core\Accounts\Domain\Model\Member;
+use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\ReminderDelay;
 use Prospecter\Core\Accounts\Domain\Model\Reminders;
@@ -103,12 +106,35 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
     public function testAMemberWrittenBeforeTheRemindersHasThoseByDefault(): void
     {
         $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
-        $this->forgetTheRemindersOf($member);
+        $this->forgetThe('reminders', $member);
 
         $reminders = self::service(MyRemindersRetriever::class)->of($member->id());
 
         $this->assertSame([true, 10], [$reminders->enabled, $reminders->minutesBefore]);
         $this->assertEquals(Reminders::byDefault(), Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['reminders']);
+    }
+
+    public function testThePlatformsOfAMemberAreReadAsTheyWereChanged(): void
+    {
+        $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $member->changePlatforms(Platforms::at(['https://www.malt.fr/', 'collective.work']), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(MemberRepository::class)->save($member);
+
+        $platforms = self::service(MyPlatformsRetriever::class)->of($member->id());
+
+        $this->assertEquals([new MyPlatform('https://www.malt.fr/', 'malt.fr'), new MyPlatform('https://collective.work', 'collective.work')], $platforms->platforms);
+        $this->assertEquals(Platforms::at(['https://www.malt.fr/', 'collective.work']), Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['platforms']);
+    }
+
+    public function testAMemberWrittenBeforeThePlatformsHasNone(): void
+    {
+        $member = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $this->forgetThe('platforms', $member);
+
+        $platforms = self::service(MyPlatformsRetriever::class)->of($member->id());
+
+        $this->assertSame([], $platforms->platforms);
+        $this->assertEquals(Platforms::none(), Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['platforms']);
     }
 
     /**
@@ -138,12 +164,12 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         return $member;
     }
 
-    private function forgetTheRemindersOf(Member $member): void
+    private function forgetThe(string $field, Member $member): void
     {
         $table = self::tableOf('accounts');
         $item = self::storedItem($table, AccountsKeys::member($member->id()->value), AccountsKeys::MEMBER);
         $document = Typed::document($item['member']);
-        unset($document['reminders']);
+        unset($document[$field]);
         $table->transact([$table->putting(['PK' => AccountsKeys::member($member->id()->value), 'SK' => AccountsKeys::MEMBER, 'member' => $document] + $item)]);
     }
 }
