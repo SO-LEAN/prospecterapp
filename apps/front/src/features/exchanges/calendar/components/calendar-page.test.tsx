@@ -321,6 +321,13 @@ describe('CalendarPage', () => {
     expect(thePillOf(statuses[2] as HTMLElement)).toHaveClass('missed-hatching')
   })
 
+  it('keys a cancelled exchange to its dashed outline', async () => {
+    await showTheCalendar('month', TODAY)
+
+    const cancelled = within(screen.getByRole('list', { name: 'Statut' })).getAllByRole('listitem')[3]
+    expect(thePillOf(cancelled as HTMLElement)).toHaveClass('border-dashed', 'line-through')
+  })
+
   it('leaves the bands of the school holidays out when the legend hides them', async () => {
     await showTheCalendar('month', parseDay('2026-12-10'), [], ['schoolHolidays'])
 
@@ -742,26 +749,36 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     )
   })
 
-  it('hatches the weekend days and the public holidays, a working day left plain', async () => {
+  it('hatches the weekend days of the month, a working day left plain', async () => {
     await showTheCalendar('month', TODAY)
 
     expect(screen.getByRole('listitem', { name: 'samedi 21 novembre 2026, week-end' })).toHaveClass(
       'weekend-hatching',
     )
-    expect(
-      screen.getByRole('listitem', { name: 'mercredi 11 novembre 2026, férié, Armistice 1918' }),
-    ).toHaveClass('holiday-hatching')
     expect(screen.getByRole('listitem', { name: 'vendredi 20 novembre 2026' }).className).not.toMatch(
       /hatching/,
     )
   })
 
-  it('hatches the weekend and the public holidays in the columns of the week', async () => {
+  it('hatches the public holidays of the month', async () => {
+    await showTheCalendar('month', TODAY)
+
+    expect(
+      screen.getByRole('listitem', { name: 'mercredi 11 novembre 2026, férié, Armistice 1918' }),
+    ).toHaveClass('holiday-hatching')
+  })
+
+  it('hatches the weekend in the columns of the week', async () => {
     await showTheCalendar('week', TODAY)
 
     expect(screen.getByRole('list', { name: 'samedi 14 novembre 2026, week-end' })).toHaveClass(
       'weekend-hatching',
     )
+  })
+
+  it('hatches the public holidays in the columns of the week', async () => {
+    await showTheCalendar('week', TODAY)
+
     expect(
       screen.getByRole('list', { name: 'mercredi 11 novembre 2026, férié, Armistice 1918' }),
     ).toHaveClass('holiday-hatching')

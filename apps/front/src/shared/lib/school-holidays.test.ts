@@ -43,6 +43,11 @@ const OWN_HOLIDAYS = [
 /** The holidays every zone shares, by their first day. */
 const SHARED = ZONE_B.filter(([holidays]) => holidays !== 'winter' && holidays !== 'spring')
 
+/** The holidays every zone shares, for zone A and for zone C. */
+const SHARED_BY_ZONE = (['A', 'C'] as const).flatMap((zone) =>
+  SHARED.map(([holidays, first, last]) => [zone, holidays, first, last] as const),
+)
+
 describe('schoolHolidaysOn', () => {
   it('names the school holidays a day falls in', () => {
     expect(schoolHolidaysOn(day('2026-12-21'), 'B')).toBe('christmas')
@@ -79,11 +84,12 @@ describe('schoolHolidaysOn', () => {
     expect(schoolHolidaysOn(day('2027-02-08'), 'C')).toBe('winter')
   })
 
-  it.each(OWN_HOLIDAYS)('names zone %s’s %s holidays from %s until %s', (zone, holidays, first, last) => {
-    expect([schoolHolidaysOn(day(first), zone), schoolHolidaysOn(day(last), zone)]).toEqual([
-      holidays,
-      holidays,
-    ])
+  it.each(OWN_HOLIDAYS)('names zone %s’s %s holidays from %s', (zone, holidays, first) => {
+    expect(schoolHolidaysOn(day(first), zone)).toBe(holidays)
+  })
+
+  it.each(OWN_HOLIDAYS)('names zone %s’s %s holidays from %s until %s', (zone, holidays, _first, last) => {
+    expect(schoolHolidaysOn(day(last), zone)).toBe(holidays)
   })
 
   it.each(OWN_HOLIDAYS)(
@@ -93,14 +99,16 @@ describe('schoolHolidaysOn', () => {
     },
   )
 
-  it.each(SHARED)('gives zones A and C zone B’s %s holidays from %s', (holidays, first, last) => {
-    expect(
-      [first, last].flatMap((written) => [
-        schoolHolidaysOn(day(written), 'A'),
-        schoolHolidaysOn(day(written), 'C'),
-      ]),
-    ).toEqual([holidays, holidays, holidays, holidays])
+  it.each(SHARED_BY_ZONE)('gives zone %s zone B’s %s holidays from %s', (zone, holidays, first) => {
+    expect(schoolHolidaysOn(day(first), zone)).toBe(holidays)
   })
+
+  it.each(SHARED_BY_ZONE)(
+    'gives zone %s zone B’s %s holidays from %s until %s',
+    (zone, holidays, _first, last) => {
+      expect(schoolHolidaysOn(day(last), zone)).toBe(holidays)
+    },
+  )
 
   it('names no school holidays before the first ones it knows', () => {
     expect(schoolHolidaysOn(day('2025-10-17'), 'B')).toBeNull()
