@@ -14,6 +14,7 @@ use Prospecter\Core\Prospecting\Application\ToDo\ConsultOrganizationToDos\Consul
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\EraseToDosOfForgottenContact\EraseToDosOfForgottenContact;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteOrganizationToDo\NoteOrganizationToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteToDo\NoteToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDo;
@@ -121,6 +122,28 @@ final class ToDoContext implements Context
     {
         $published = $this->application->events->published(ToDoLeftWithoutOrganization::class);
         $this->application->publishAgain(Expect::present(array_last($published), 'No to-do to erase was published'));
+    }
+
+    #[When('la réaction à l\'effacement du contact efface l\'action à faire :text')]
+    public function theReactionToTheErasureErasesTheToDo(string $text): void
+    {
+        $this->eraseForgottenContactsToDo($this->notedAs($text));
+    }
+
+    #[When('la réaction à l\'effacement du contact efface une action à faire effacée depuis')]
+    public function theReactionToTheErasureErasesAToDoErasedSince(): void
+    {
+        $this->eraseForgottenContactsToDo($this->application->newIdentity());
+    }
+
+    private function eraseForgottenContactsToDo(string $toDo): void
+    {
+        $this->application->dispatch(new EraseToDosOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $toDo, $this->application->now()));
+    }
+
+    private function notedAs(string $text): string
+    {
+        return Expect::present($this->noted[$text] ?? null, sprintf('No to-do "%s" was noted', $text));
     }
 
     #[Then('les actions à faire de :name sont :')]

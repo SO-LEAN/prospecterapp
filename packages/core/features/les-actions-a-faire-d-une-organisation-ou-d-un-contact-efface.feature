@@ -45,3 +45,15 @@ Fonctionnalité: Les actions à faire d'une organisation qu'on ne prospecte plus
     Et les actions à faire de "ACME" sont :
       | texte                   |
       | Préparer la proposition |
+
+  Scénario: La réaction à l'effacement efface une action à faire à la fois
+    Soit j'ai noté à faire pour "Ada Lovelace" "Envoyer mon CV" pour le 14/11/2026
+    Et j'ai noté à faire pour "Ada Lovelace" "Relancer" pour le 15/11/2026
+    Quand la réaction à l'effacement du contact efface l'action à faire "Envoyer mon CV"
+    Alors les actions à faire de "Ada Lovelace" sont :
+      | texte    |
+      | Relancer |
+
+  Scénario: La réaction à l'effacement ne fait rien pour une action à faire effacée depuis
+    Quand la réaction à l'effacement du contact efface une action à faire effacée depuis
+    Alors la réaction aboutit

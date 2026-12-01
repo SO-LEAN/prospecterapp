@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\ToDo\EraseToDosOfForgottenContact;
 
-use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
+use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
 use Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
-use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Erases an erased contact's to-dos, by the member who erased the contact. Unlike the exchanges, they are no
- * commercial history to keep. Their text may also hold the contact's personal data (ADR 0113).
+ * Erases an erased contact's to-do, by the member who erased the contact. Unlike an exchange, it is no commercial
+ * history to keep. Its text may also hold the contact's personal data (ADR 0113). The policy sends one command per
+ * to-do (ADR 0243). A to-do erased since is left alone.
  */
 final readonly class EraseToDosOfForgottenContactHandler implements CommandHandler
 {
@@ -28,12 +29,14 @@ final readonly class EraseToDosOfForgottenContactHandler implements CommandHandl
 
     public function __invoke(EraseToDosOfForgottenContact $command): void
     {
-        $author = new MemberId($command->memberId);
-
-        foreach ($this->toDos->forContact(new ContactId($command->contactId), new AccountId($command->accountId)) as $toDo) {
-            $toDo->erase(by: $author, at: $command->executedAt);
-            $this->toDos->remove($toDo);
-            $this->publishWhatHappenedTo($toDo);
+        try {
+            $toDo = $this->toDos->get(new ToDoId($command->toDoId));
+        } catch (UnknownToDo) {
+            return;
         }
+
+        $toDo->erase(by: new MemberId($command->memberId), at: $command->executedAt);
+        $this->toDos->remove($toDo);
+        $this->publishWhatHappenedTo($toDo);
     }
 }

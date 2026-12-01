@@ -2028,7 +2028,7 @@ final class Application
             new EraseExchangeLeftWithoutOrganizationPolicy(),
             new StopKeepingToDosPolicy(),
             new EraseToDoLeftWithoutOrganizationPolicy(),
-            new EraseToDosOfForgottenContactPolicy(),
+            new EraseToDosOfForgottenContactPolicy($this->toDoListRetriever),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAttachmentPolicy(),
             new KeepImportedAttachmentPolicy(),
