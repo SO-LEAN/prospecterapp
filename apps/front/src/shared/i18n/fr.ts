@@ -301,7 +301,7 @@ export const fr = {
       exchangesThisMonth_other: 'échanges ce mois-ci',
       leadsTo: '{{figure}} {{label}} : voir {{destination}}',
       destination: {
-        organizations: 'la liste des organisations',
+        organizationsMap: 'la carte des organisations',
         contacts: 'la liste des contacts',
         calendar: 'le calendrier du mois',
       },

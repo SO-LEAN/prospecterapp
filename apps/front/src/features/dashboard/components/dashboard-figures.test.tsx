@@ -55,14 +55,14 @@ describe('the figures of the dashboard', () => {
     ])
   })
 
-  it('leads from the active organizations to their list, its name saying so', async () => {
+  it('leads from the active organizations to their map, its name saying so', async () => {
     await renderInARouter(<DashboardFigures stats={myStats} />)
 
     expect(
       screen.getByRole('link', {
-        name: `1${NARROW_NO_BREAK_SPACE}200 organisations actives${NO_BREAK_SPACE}: voir la liste des organisations`,
+        name: `1${NARROW_NO_BREAK_SPACE}200 organisations actives${NO_BREAK_SPACE}: voir la carte des organisations`,
       }),
-    ).toHaveAttribute('href', '/organizations')
+    ).toHaveAttribute('href', '/organizations?view=map')
   })
 
   it('leads from the contacts to their list', async () => {
