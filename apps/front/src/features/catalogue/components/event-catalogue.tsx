@@ -99,6 +99,9 @@ function TypeTiles() {
         <span key={channel} className="flex gap-1">
           <TypeTile channel={channel} direction="inbound" />
           <TypeTile channel={channel} direction="outbound" />
+          {STATUSES.map((status) => (
+            <TypeTile key={status} channel={channel} status={status} />
+          ))}
         </span>
       ))}
     </Section>

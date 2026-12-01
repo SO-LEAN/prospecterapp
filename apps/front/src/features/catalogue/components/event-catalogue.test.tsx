@@ -45,7 +45,16 @@ describe('EventCatalogue', () => {
     const tiles = within(screen.getByRole('region', { name: 'Tuiles de type' }))
     expect(tiles.getByRole('img', { name: 'Appel, entrant' })).toBeInTheDocument()
     expect(tiles.getByRole('img', { name: 'Autre, sortant' })).toBeInTheDocument()
-    expect(tiles.getAllByRole('img')).toHaveLength(16)
+    expect(tiles.getAllByRole('img')).toHaveLength(48)
+  })
+
+  it('shows each channel tile in each status', () => {
+    render(<EventCatalogue />)
+
+    const tiles = within(screen.getByRole('region', { name: 'Tuiles de type' }))
+    expect(tiles.getByRole('img', { name: 'Appel, À venir' })).toHaveClass('bg-event-call')
+    expect(tiles.getByRole('img', { name: 'Visio, Manqué' })).toHaveClass('missed-hatching')
+    expect(tiles.getByRole('img', { name: 'Autre, Annulé' })).toHaveClass('border-dashed')
   })
 
   it('shows a to-do to do, done and late', () => {
