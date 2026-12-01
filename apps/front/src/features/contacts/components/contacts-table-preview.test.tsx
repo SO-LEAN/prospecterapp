@@ -80,6 +80,13 @@ describe('previewing a contact from the table', () => {
     expect(rowOf('Julie Martin')).not.toHaveAttribute('data-previewed')
   })
 
+  it('makes the previewed row the active one, so that the keys go on from it', async () => {
+    await renderTheTable(JULIE)
+
+    expect(rowOf('Julie Martin')).toHaveAttribute('data-active', 'true')
+    expect(rowOf('Nicolas Bonnet')).not.toHaveAttribute('data-active')
+  })
+
   it("previews a row's contact from its button", async () => {
     const onPreview = await renderTheTable(NICOLAS)
 

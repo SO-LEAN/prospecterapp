@@ -31,6 +31,8 @@ type Keys = {
   onKey: (key: string, active: number) => void
   /** Gives the first row's holder the focus once the list opens, so that the keys act at once. */
   focusesTheFirstRow?: boolean
+  /** The row the list shows elsewhere, as its preview does, which the active row becomes; -1 for none. */
+  follows?: number
 }
 
 /**
@@ -40,7 +42,7 @@ type Keys = {
  */
 export function useActiveRow<Holder extends HTMLElement>(
   rows: number,
-  { keys, onKey, focusesTheFirstRow = false }: Keys,
+  { keys, onKey, focusesTheFirstRow = false, follows = -1 }: Keys,
 ) {
   const [activated, setActivated] = useState(0)
   const active = Math.min(activated, rows - 1)
@@ -49,6 +51,9 @@ export function useActiveRow<Holder extends HTMLElement>(
     if (focusesTheFirstRow && !isTyping(document.activeElement))
       holders.current[0]?.focus({ preventScroll: true })
   }, [focusesTheFirstRow])
+  useEffect(() => {
+    if (follows >= 0) setActivated(follows)
+  }, [follows])
   useKeysReadBy(
     (event) => keyOfTheList(event, keys, holders.current),
     (key) => onKey(key, active),
