@@ -310,4 +310,29 @@ describe('the gestures on the contacts list', () => {
       )
     },
   )
+
+  it('offers in the preview the gestures the contact’s answers carry, and no other', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Julie Martin' }))
+    const preview = await screen.findByRole('complementary', { name: 'Aperçu de Julie Martin' })
+
+    expect(await within(preview).findByRole('button', { name: 'Noter' })).toBeInTheDocument()
+    expect(within(preview).getByRole('button', { name: 'Planifier' })).toBeInTheDocument()
+    expect(within(preview).queryByRole('button', { name: 'Action' })).not.toBeInTheDocument()
+  })
+
+  it('notes an exchange with the previewed contact from the preview’s « Noter »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Julie Martin' }))
+    const preview = await screen.findByRole('complementary', { name: 'Aperçu de Julie Martin' })
+
+    await userEvent.click(await within(preview).findByRole('button', { name: 'Noter' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(
+      within(dialog).getByText('Un appel, un message ou un rendez-vous avec Julie Martin.'),
+    ).toBeInTheDocument()
+  })
 })

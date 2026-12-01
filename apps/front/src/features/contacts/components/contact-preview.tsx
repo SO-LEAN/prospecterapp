@@ -13,6 +13,8 @@ import { LINKEDIN_PROFILE } from './contact-reach'
 
 type Props = {
   contact: ContactInList
+  /** What the member can do with the contact. The page that composes the contacts with their gestures gives them. */
+  gestures: ReactNode
   /** Where the member stands with the contact. The page that composes the contacts with their exchanges gives it. */
   exchanges: ReactNode
   onClose: () => void
@@ -21,10 +23,10 @@ type Props = {
 const LINK = 'flex min-w-0 items-center gap-2 text-link hover:underline'
 
 /**
- * A contact's preview beside the list, read from the list's row: who they are, the organizations they work for, and
- * the means to reach them, then where the member stands with them.
+ * A contact's preview beside the list, read from the list's row: who they are, what the member can do with them, the
+ * organizations they work for, and the means to reach them, then where the member stands with them.
  */
-export function ContactPreview({ contact, exchanges, onClose }: Props) {
+export function ContactPreview({ contact, gestures, exchanges, onClose }: Props) {
   const { t } = useTranslation()
   const name = fullNameOf(contact) || t('contacts.unnamed')
 
@@ -47,6 +49,7 @@ export function ContactPreview({ contact, exchanges, onClose }: Props) {
           <X aria-hidden />
         </Button>
       </header>
+      <div className="flex flex-wrap gap-2 empty:hidden">{gestures}</div>
       <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={t('contacts.organizationsOf', { name })}>
         {contact.organizations.map((organization) => (
           <li key={organization.id}>

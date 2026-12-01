@@ -5,11 +5,18 @@ import { Plus, Search, SearchX, UsersRound, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { GestureOnTheResult, type Started } from '@/app/gestures/gesture-on-the-result'
+import { GestureButtons } from '@/app/gestures/card-gestures'
+import {
+  GestureOnTheResult,
+  type ResultGesture,
+  type Started,
+  useGesturesOffered,
+} from '@/app/gestures/gesture-on-the-result'
 import { ContactPreview } from '@/features/contacts/components/contact-preview'
 import { ContactsTable } from '@/features/contacts/components/contacts-table'
 import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
 import { ExchangesAtAGlance } from '@/features/exchanges/components/exchanges-at-a-glance'
+import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
@@ -32,7 +39,8 @@ const searchSchema = z.object({
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
- * a contact. A row opens its contact's preview beside the list, with their exchanges.
+ * a contact. A row opens its contact's preview beside the list, with their exchanges. The keys act on the active
+ * row: L, P and A start a gesture on its contact.
  */
 export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
@@ -58,6 +66,11 @@ function Contacts() {
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
+  /** Opens a gesture's dialog for a contact, and keeps what had the focus. */
+  const start = (gesture: ResultGesture, contact: ContactInList) => {
+    startedFrom.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setStarted({ gesture, chosen: chosenOf(contact, t('contacts.unnamed')) })
+  }
 
   return (
     <div className="space-y-6">
@@ -117,15 +130,12 @@ function Contacts() {
                   navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
                 onClose: () => setPreviewed(null),
               }}
-              onGesture={(gesture, contact) => {
-                startedFrom.current =
-                  document.activeElement instanceof HTMLElement ? document.activeElement : null
-                const name = fullNameOf(contact) || t('contacts.unnamed')
-                setStarted({ gesture, chosen: { kind: 'person', id: contact.id, name } })
-              }}
+              onGesture={start}
             />
           </div>
-          {previewed && <PreviewBeside contact={previewed} onClose={() => setPreviewed(null)} />}
+          {previewed && (
+            <PreviewBeside contact={previewed} onGesture={start} onClose={() => setPreviewed(null)} />
+          )}
         </div>
       )}
 
@@ -153,17 +163,33 @@ function Contacts() {
   )
 }
 
+/** The contact a gesture starts on, named as the list names them. */
+const chosenOf = (contact: ContactInList, unnamed: string): Chosen => ({
+  kind: 'person',
+  id: contact.id,
+  name: fullNameOf(contact) || unnamed,
+})
+
+type PreviewBesideProps = {
+  contact: ContactInList
+  onGesture: (gesture: ResultGesture, contact: ContactInList) => void
+  onClose: () => void
+}
+
 /**
- * A contact's preview beside the list. The list keeps its search. The preview reads the contact's exchanges once it
- * opens. On a narrow screen, it floats over the bottom of the list, above the tab bar of a phone.
+ * A contact's preview beside the list, with the gestures their answers offer. The list keeps its search. The preview
+ * reads the contact's exchanges once it opens. On a narrow screen, it floats over the bottom of the list, above the tab
+ * bar of a phone.
  */
-function PreviewBeside({ contact, onClose }: { contact: ContactInList; onClose: () => void }) {
+function PreviewBeside({ contact, onGesture, onClose }: PreviewBesideProps) {
   const { t } = useTranslation()
+  const offered = useGesturesOffered(chosenOf(contact, t('contacts.unnamed')))
 
   return (
     <div className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-[calc(var(--tab-bar,0px)+--spacing(4))] max-lg:z-40 max-lg:max-h-[70dvh] max-lg:overflow-y-auto max-lg:rounded-card max-lg:shadow-lift lg:sticky lg:top-17">
       <ContactPreview
         contact={contact}
+        gestures={<GestureButtons offered={offered} onStart={(gesture) => onGesture(gesture, contact)} />}
         exchanges={
           <ExchangesAtAGlance contactId={contact.id} name={fullNameOf(contact) || t('contacts.unnamed')} />
         }

@@ -30,7 +30,12 @@ const nicolas: ContactInList = {
 
 async function renderThePreview(contact: ContactInList, onClose = () => {}) {
   await renderInARouter(
-    <ContactPreview contact={contact} exchanges={<p>Ses échanges</p>} onClose={onClose} />,
+    <ContactPreview
+      contact={contact}
+      gestures={<button type="button">Noter</button>}
+      exchanges={<p>Ses échanges</p>}
+      onClose={onClose}
+    />,
   )
   return screen.getByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })
 }
@@ -58,6 +63,12 @@ describe("a contact's preview", () => {
       'https://www.linkedin.com/in/nbonnet',
     )
     expect(within(preview).getByText('Ses échanges')).toBeInTheDocument()
+  })
+
+  it('offers the gestures the page gives it', async () => {
+    const preview = await renderThePreview(nicolas)
+
+    expect(within(preview).getByRole('button', { name: 'Noter' })).toBeInTheDocument()
   })
 
   it('shows nothing that is masked to a member without the right to personal data, and says it is masked', async () => {
