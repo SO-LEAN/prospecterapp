@@ -113,7 +113,7 @@ class ExternalReferenceTest extends TestCase
     #[DataProvider('notWebAddresses')]
     public function testWhatIsNoAddressOfAWebPageIsRefusedOnTheLinks(string $notAnAddress): void
     {
-        $this->expectExceptionObject(NotAWebAddress::of($notAnAddress));
+        $this->expectExceptionObject(NotAWebAddress::of($notAnAddress, 'links'));
 
         ExternalReference::designating($notAnAddress, Designated::Organization);
     }
