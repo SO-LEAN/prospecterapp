@@ -11,7 +11,7 @@ type Props = {
   children: ReactNode
   editable: boolean
   editor: (close: () => void) => ReactNode
-  /** The anchor a link lands on. The browser then scrolls the section into view. */
+  /** The anchor a link lands on. The page then scrolls the section into view. */
   id?: string
   /** The editor opens in a dialog with this heading, for a form too wide for the section's column. */
   editInADialog?: Heading

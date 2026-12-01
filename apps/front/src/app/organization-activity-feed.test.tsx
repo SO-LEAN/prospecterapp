@@ -239,7 +239,10 @@ function theApiAnswersThePathWith(path: string, answer: () => Promise<Response>)
 }
 
 describe('an organization’s activity feed', () => {
-  afterEach(() => theApi.mockReset())
+  afterEach(() => {
+    theApi.mockReset()
+    vi.restoreAllMocks()
+  })
 
   it('comes first on the card, and tells what is to come, then what is to do, then what is past', async () => {
     theApiAnswers()
@@ -364,6 +367,17 @@ describe('an organization’s activity feed', () => {
     expect(screen.queryByRole('region', { name: 'Fil d’activité' })).not.toBeInTheDocument()
   })
 
+  it('lands on the section its link names once the rail shows it', async () => {
+    const theSectionInView = theSectionScrolledIntoView()
+    theApiAnswers()
+    await renderTheSpaAt(`/organizations/${SAFRAN}#address`)
+
+    await screen.findByRole('complementary', { name: 'L’organisation et ses contacts' })
+
+    await vi.waitFor(() => expect(theSectionInView()).toHaveAttribute('id', 'address'))
+    expect(theSectionInView()).toHaveTextContent(/^Adresse/)
+  })
+
   it('keeps on each line the gestures its links offer', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
@@ -406,6 +420,15 @@ describe('an organization’s activity feed', () => {
 
 /** Leaves the page the time to act on the answers it was given. */
 const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
+
+/** The element the page last scrolled into view, or null. The test's document lays nothing out. */
+function theSectionScrolledIntoView() {
+  let inView: Element | null = null
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+    inView = this
+  })
+  return () => inView
+}
 
 /** The rail beside the feed, or null while it is held back. */
 const theRail = () => screen.queryByRole('complementary', { name: 'L’organisation et ses contacts' })
