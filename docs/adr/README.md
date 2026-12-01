@@ -249,3 +249,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0244](0244-reporting-derives-an-organizations-region-from-the-insee-tables-in-the-shared-kernel.md) | Reporting derives an organization's region from the INSEE tables in the shared kernel | architecture | Accepted | 2026-11-30 |
 | [0245](0245-a-member-goes-back-to-a-card-through-recent-cards-and-a-back-key-not-in-app-tabs.md) | A member goes back to a card through recent cards and a back key, not in-app tabs | architecture | Accepted | 2026-12-01 |
 | [0246](0246-the-contacts-and-organizations-lists-load-their-next-slice-at-their-end.md) | The contacts and organizations lists load their next slice at their end | architecture | Accepted | 2026-12-01 |
+| [0247](0247-a-members-prospecting-platforms-are-a-private-list-on-the-member-in-accounts.md) | A member's prospecting platforms are a private list on the member in Accounts | domain | Accepted | 2026-12-01 |
