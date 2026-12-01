@@ -1,14 +1,18 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { DEFAULT_SCHOOL_ZONE, type SchoolZone } from '@/shared/lib/school-holidays'
 
 export type Theme = 'light' | 'dark' | 'system'
 
 type PreferencesState = {
   theme: Theme
   sidebarCollapsed: boolean
+  /** The zones whose school holidays the calendar and the sales climate show. */
+  schoolZones: SchoolZone[]
   setTheme: (theme: Theme) => void
   toggleSidebar: () => void
+  setSchoolZones: (schoolZones: SchoolZone[]) => void
 }
 
 /**
@@ -20,12 +24,14 @@ export const usePreferences = create<PreferencesState>()(
     (set) => ({
       theme: 'system',
       sidebarCollapsed: false,
+      schoolZones: [DEFAULT_SCHOOL_ZONE],
       setTheme: (theme) => set({ theme }),
       toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+      setSchoolZones: (schoolZones) => set({ schoolZones }),
     }),
     {
       name: 'prospecter-preferences',
-      partialize: ({ theme, sidebarCollapsed }) => ({ theme, sidebarCollapsed }),
+      partialize: ({ theme, sidebarCollapsed, schoolZones }) => ({ theme, sidebarCollapsed, schoolZones }),
     },
   ),
 )
