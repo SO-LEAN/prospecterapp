@@ -1,4 +1,5 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -47,6 +48,7 @@ describe('the contacts as a table', () => {
       'Organisation',
       'Tags',
       'Joindre',
+      'Aperçu',
     ])
   })
 
@@ -95,6 +97,32 @@ describe('the contacts as a table', () => {
     const reach = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')[3] as HTMLElement
     expect(reach).toHaveTextContent('Données masquées')
     expect(within(reach).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('gives the preview button a column of its own, after « Joindre », whatever the length of the name', async () => {
+    await renderTheTable([nicolas])
+
+    const cells = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')
+    expect(cells).toHaveLength(5)
+    expect(
+      within(cells[4] as HTMLElement).getByRole('button', { name: 'Aperçu de Nicolas Bonnet' }),
+    ).toBeInTheDocument()
+  })
+
+  it('names the preview button in a tooltip on hover', async () => {
+    await renderTheTable([nicolas])
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Aperçu de Nicolas Bonnet' }))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/^Aperçu$/)
+  })
+
+  it('shows no tooltip when the keys bring the focus to the preview button', async () => {
+    await renderTheTable([nicolas])
+
+    act(() => screen.getByRole('button', { name: 'Aperçu de Nicolas Bonnet' }).focus())
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
   it('names a contact without a name as such', async () => {

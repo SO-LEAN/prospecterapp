@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { PanelRightOpen } from 'lucide-react'
-import type { MouseEvent, Ref } from 'react'
+import type { FocusEvent, MouseEvent, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useActiveRow } from '@/shared/hooks/use-active-row'
 import {
@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback } from '@/shared/ui/avatar'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { CivilityMark } from '@/shared/ui/civility-mark'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
@@ -131,6 +132,9 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
                 {t(`contacts.columns.${column}`)}
               </th>
             ))}
+            <th scope="col" className={CELL}>
+              <span className="sr-only">{t('contacts.columns.preview')}</span>
+            </th>
           </tr>
         </thead>
         <tbody className="block md:table-row-group">
@@ -153,6 +157,12 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
     </div>
   )
 }
+
+/**
+ * The preview button's tooltip shows on hover only. The keys move the focus from row to row, where a tooltip would
+ * cover the next rows and take Escape from the preview. Its name already says what it does to a screen reader.
+ */
+const keepTheTooltipClosed = (event: FocusEvent) => event.preventDefault()
 
 /** A click on a link or a button of a row does what that control does, and opens no preview. */
 const isOnAControl = (event: MouseEvent) =>
@@ -204,17 +214,6 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
                 {name}
               </Link>
               <CivilityMark civility={contact.title} />
-              <Button
-                ref={previewing.buttonRef}
-                variant="ghost"
-                size="icon-sm"
-                aria-pressed={previewing.previewed}
-                aria-keyshortcuts={PREVIEW_KEYS}
-                aria-label={t('contacts.preview.label', { name })}
-                onClick={previewing.onPreview}
-              >
-                <PanelRightOpen aria-hidden />
-              </Button>
             </div>
             {contact.jobTitle && <p className="truncate text-muted-foreground text-xs">{contact.jobTitle}</p>}
           </div>
@@ -244,6 +243,24 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
         ) : (
           <ContactReach contact={contact} />
         )}
+      </td>
+      <td className={CELL}>
+        <Tooltip>
+          <TooltipTrigger asChild onFocus={keepTheTooltipClosed}>
+            <Button
+              ref={previewing.buttonRef}
+              variant="ghost"
+              size="icon-sm"
+              aria-pressed={previewing.previewed}
+              aria-keyshortcuts={PREVIEW_KEYS}
+              aria-label={t('contacts.preview.label', { name })}
+              onClick={previewing.onPreview}
+            >
+              <PanelRightOpen aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="left">{t('contacts.columns.preview')}</TooltipContent>
+        </Tooltip>
       </td>
     </tr>
   )
