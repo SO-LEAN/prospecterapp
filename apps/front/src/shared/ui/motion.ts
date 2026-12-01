@@ -11,3 +11,12 @@ export const PANEL_MOTION =
 
 /** Behind a dialog or a panel, the page fades under a 3 px blur, at the panel's pace. */
 export const BACKDROP = `${PANEL_MOTION} fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px]`
+
+/** The rows a list's next slice adds fade in as they rise 4 px, in 220 ms on the enter curve (`ease-enter`). */
+export const ARRIVAL_MOTION = {
+  keyframes: [
+    { opacity: 0, transform: 'translateY(4px)' },
+    { opacity: 1, transform: 'none' },
+  ],
+  options: { duration: 220, easing: 'cubic-bezier(0, 0, 0.2, 1)' },
+} as const satisfies { keyframes: Keyframe[]; options: KeyframeAnimationOptions }

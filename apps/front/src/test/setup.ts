@@ -18,6 +18,36 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 }
 
+// nor the Web Animations API, with which the rows of a list's next slice arrive
+Element.prototype.animate ??= () => new EventTarget() as Animation
+
+// nor media queries: a test that needs one to match stubs matchMedia itself
+window.matchMedia ??= (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList
+
+// nor IntersectionObserver, which tells a list that the member reached its end
+globalThis.IntersectionObserver ??= class {
+  readonly root = null
+  readonly rootMargin = ''
+  readonly scrollMargin = ''
+  readonly thresholds = []
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return []
+  }
+}
+
 // the date of every test fixed: a test moves it by vi.setSystemTime; its timers stay real unless it fakes them
 beforeEach(() => {
   vi.setSystemTime(THE_MOMENT_OF_THE_TESTS)
