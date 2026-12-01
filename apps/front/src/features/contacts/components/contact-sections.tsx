@@ -112,6 +112,7 @@ export function JobTitleSection({ contact }: { contact: Contact }) {
           defaultValues={{ jobTitle: contact.jobTitle ?? '' }}
           fields={['jobTitle']}
           revision={contact.revision}
+          columns={1}
           save={(values, revision) =>
             change.mutateAsync({
               params: { path: { id: contact.id }, query: { revision } },
