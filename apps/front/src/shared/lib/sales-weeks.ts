@@ -5,8 +5,17 @@ import { type SchoolZone, schoolHolidaysOn } from './school-holidays'
 /** What a week is worth for selling. A restart is the week after a slow one. */
 export type Verdict = 'full' | 'slow' | 'restart'
 
-/** A week seen for selling: its weekdays, Monday to Friday, how many of them are working days, and its verdict. */
-export type SalesWeek = { monday: Date; weekdays: Date[]; workingDays: number; verdict: Verdict }
+/**
+ * A week seen for selling: its weekdays, Monday to Friday, how many of them are working days, the zones shown that are on
+ * holiday every weekday, and its verdict.
+ */
+export type SalesWeek = {
+  monday: Date
+  weekdays: Date[]
+  workingDays: number
+  zonesOnHoliday: SchoolZone[]
+  verdict: Verdict
+}
 
 const WEEKS_SHOWN = 8
 const DAYS_IN_A_WEEK = 7
@@ -33,6 +42,7 @@ function salesWeekOf(monday: Date, calendar: HolidayCalendar, zones: readonly Sc
     monday,
     weekdays,
     workingDays: workingDaysAmong(weekdays, calendar),
+    zonesOnHoliday: zonesOnHolidayAllWeek(weekdays, zones),
     verdict: verdictOf(monday, calendar, zones),
   }
 }
@@ -49,7 +59,7 @@ function isSlow(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZ
 
   return (
     workingDaysAmong(weekdays, calendar) < FEWEST_WORKING_DAYS_OF_A_FULL_WEEK ||
-    zones.some((zone) => isOnHolidayAllWeek(zone, weekdays))
+    zonesOnHolidayAllWeek(weekdays, zones).length > 0
   )
 }
 
@@ -58,8 +68,8 @@ const weekdaysFrom = (monday: Date) => Array.from({ length: WEEKDAYS }, (_, inde
 const workingDaysAmong = (weekdays: Date[], calendar: HolidayCalendar) =>
   weekdays.filter((day) => isWorkingDay(day, calendar)).length
 
-const isOnHolidayAllWeek = (zone: SchoolZone, weekdays: Date[]) =>
-  weekdays.every((day) => schoolHolidaysOn(day, zone) !== null)
+const zonesOnHolidayAllWeek = (weekdays: Date[], zones: readonly SchoolZone[]) =>
+  zones.filter((zone) => weekdays.every((day) => schoolHolidaysOn(day, zone) !== null))
 
 /**
  * The next slow weeks: the first slow week after the current one that does not follow a slow week, how many weeks away it is,
