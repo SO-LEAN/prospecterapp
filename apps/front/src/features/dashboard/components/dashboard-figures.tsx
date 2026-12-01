@@ -1,61 +1,78 @@
-import { linkOptions } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { Link, type LinkOptions, linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { formatMonthTitle, formatNumber } from '@/shared/lib/format'
-import { StatCard } from '@/shared/ui/stat-card'
+import { formatNumber } from '@/shared/lib/format'
 import type { DashboardStats } from '../queries'
 
-type Props = {
-  stats: DashboardStats
-  /** The figures another feature counts, shown after these. */
-  children?: ReactNode
-}
+type Props = { stats: DashboardStats }
+
+type Destination = { link: LinkOptions; name: string }
 
 /**
- * The figures the API counts, compact, each with the line that details it. The located organizations detail the
- * active ones. The figures given come after them.
+ * The figures the API counts, on one discreet line under what I have to do: each count before what it counts. A figure
+ * that a list holds leads to it.
  */
-export function DashboardFigures({ stats, children }: Props) {
+export function DashboardFigures({ stats }: Props) {
   const { t } = useTranslation()
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      <StatCard
-        label={t('dashboard.stats.activeOrganizations')}
-        value={stats.activeOrganizations}
-        detail={t('dashboard.stats.located', {
-          count: stats.locatedOrganizations,
-          figure: formatNumber(stats.locatedOrganizations),
-        })}
+    <ul
+      aria-label={t('dashboard.figures.title')}
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground text-sm"
+    >
+      <Figure
+        count={stats.activeOrganizations}
+        label={t('dashboard.figures.activeOrganizations', { count: stats.activeOrganizations })}
         destination={{
           link: linkOptions({ to: '/organizations' }),
-          name: t('dashboard.stats.destination.organizations'),
+          name: t('dashboard.figures.destination.organizations'),
         }}
       />
-      <StatCard
-        label={t('dashboard.stats.contacts')}
-        value={stats.contacts}
-        detail={t('dashboard.stats.followed')}
+      <Figure
+        count={stats.contacts}
+        label={t('dashboard.figures.contacts', { count: stats.contacts })}
         destination={{
           link: linkOptions({ to: '/contacts' }),
-          name: t('dashboard.stats.destination.contacts'),
+          name: t('dashboard.figures.destination.contacts'),
         }}
       />
-      <StatCard
-        label={t('dashboard.stats.exchanges')}
-        value={stats.exchanges}
-        detail={t('dashboard.stats.doneOrMissed')}
-      />
-      <StatCard
-        label={t('dashboard.stats.exchangesThisMonth')}
-        value={stats.exchangesThisMonth}
-        detail={formatMonthTitle(new Date())}
+      <Figure count={stats.exchanges} label={t('dashboard.figures.exchanges', { count: stats.exchanges })} />
+      <Figure
+        count={stats.exchangesThisMonth}
+        label={t('dashboard.figures.exchangesThisMonth', { count: stats.exchangesThisMonth })}
         destination={{
           link: linkOptions({ to: '/calendar', search: { view: 'month' } }),
-          name: t('dashboard.stats.destination.calendar'),
+          name: t('dashboard.figures.destination.calendar'),
         }}
       />
-      {children}
-    </div>
+    </ul>
+  )
+}
+
+type FigureProps = { count: number; label: string; destination?: Destination }
+
+/** A count and what it counts. With a destination, it is a link whose name says where it leads. */
+function Figure({ count, label, destination }: FigureProps) {
+  const { t } = useTranslation()
+  const figure = formatNumber(count)
+  const written = (
+    <>
+      <span className="font-semibold text-foreground tabular-nums">{figure}</span> <span>{label}</span>
+    </>
+  )
+
+  return (
+    <li className="whitespace-nowrap">
+      {destination ? (
+        <Link
+          {...destination.link}
+          aria-label={t('dashboard.figures.leadsTo', { figure, label, destination: destination.name })}
+          className="rounded-sm underline-offset-4 ring-offset-background hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          {written}
+        </Link>
+      ) : (
+        written
+      )}
+    </li>
   )
 }

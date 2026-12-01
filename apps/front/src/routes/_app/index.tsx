@@ -41,8 +41,9 @@ export const Route = createFileRoute('/_app/')({
 })
 
 /**
- * « Aujourd’hui », the home page: the greeting and my day in a sentence, then the figures. What I have to process
- * comes next, beside my day's agenda. The sales climate of the next weeks follows, beside where my organizations stand.
+ * « Aujourd’hui », the home page: the greeting and my day in a sentence, then what I have to process beside my day's
+ * agenda, under the appointments to come. My other figures follow on one discreet line. The sales climate of the next
+ * weeks comes last, beside where my organizations stand.
  */
 function Today() {
   const { t } = useTranslation()
@@ -61,29 +62,29 @@ function Today() {
         }
       />
 
-      <DashboardFigures stats={dashboard.stats}>
-        <Suspense fallback={<Skeleton className="row-span-3 min-h-20 rounded-card" />}>
-          <UpcomingFigure />
-        </Suspense>
-      </DashboardFigures>
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <Suspense>
-            <ExchangesToProcessCard
-              toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
-                <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
-              )}
-              contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
-              addAToDo={<AddAToDo />}
-            />
-          </Suspense>
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <Suspense>
+              <ExchangesToProcessCard
+                toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
+                  <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
+                )}
+                contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
+                addAToDo={<AddAToDo />}
+              />
+            </Suspense>
+          </div>
+          <div className="grid gap-4 lg:col-span-2">
+            <Suspense fallback={<Skeleton className="h-24 rounded-card" />}>
+              <UpcomingFigure />
+            </Suspense>
+            <Suspense fallback={<DayAgendaSkeleton />}>
+              <DayAgenda />
+            </Suspense>
+          </div>
         </div>
-        <div className="lg:col-span-2">
-          <Suspense fallback={<DayAgendaSkeleton />}>
-            <DayAgenda />
-          </Suspense>
-        </div>
+        <DashboardFigures stats={dashboard.stats} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">

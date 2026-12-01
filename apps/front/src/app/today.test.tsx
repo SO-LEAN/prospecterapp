@@ -110,22 +110,28 @@ function theApiAnswersMyDay() {
   })
 }
 
+/** Whether the page shows the first element before the second. */
+const comesBefore = (first: Node, second: Node) =>
+  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
 beforeEach(() => {
   vi.setSystemTime(NOW)
 })
 
 describe('« Aujourd’hui »', () => {
-  it('shows the figures, with the appointments to come my day holds, and today’s agenda', async () => {
+  it('shows today’s agenda, the appointments to come my day holds above it', async () => {
     theApiAnswersMyDay()
     await renderTheSpaAt('/')
 
-    expect(
-      await screen.findByRole('link', { name: `2 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
-    ).toHaveTextContent('prochain ven. 13 nov.')
-    expect(screen.getByText('49 placées sur la carte')).toBeInTheDocument()
+    const upcoming = await screen.findByRole('link', {
+      name: `2 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda`,
+    })
+    expect(upcoming).toHaveTextContent('prochain ven. 13 nov.')
     const agenda = screen
       .getByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })
       .closest('[data-slot="card"]') as HTMLElement
+    expect(agenda.parentElement).toContainElement(upcoming)
+    expect(comesBefore(upcoming, agenda)).toBe(true)
     expect(
       within(agenda).getByRole('button', { name: /^11h00, Rendez-vous avec Ada Lovelace/ }),
     ).toBeInTheDocument()
@@ -133,6 +139,23 @@ describe('« Aujourd’hui »', () => {
       within(agenda).getByRole('button', { name: /^15h00, Visio avec Ada Lovelace/ }),
     ).toBeInTheDocument()
     expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
+  })
+
+  it('writes my other figures on one line under what I have to process and my agenda, before the sales climate', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+
+    const figures = await screen.findByRole('list', { name: 'Mes chiffres' })
+    expect(
+      within(figures)
+        .getAllByRole('listitem')
+        .map((figure) => figure.textContent),
+    ).toEqual(['66 organisations actives', '97 contacts', '34 échanges tenus', '26 échanges ce mois-ci'])
+    const toProcess = screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement
+    const agenda = screen.getByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })
+    expect(comesBefore(toProcess, figures)).toBe(true)
+    expect(comesBefore(agenda, figures)).toBe(true)
+    expect(comesBefore(figures, screen.getByRole('region', { name: 'Climat de vente' }))).toBe(true)
   })
 
   it('shows the sales climate of my account’s region, then where my organizations stand', async () => {
