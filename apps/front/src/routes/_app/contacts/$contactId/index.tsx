@@ -6,6 +6,7 @@ import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
 import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { ContactMenu } from '@/features/contacts/components/contact-menu'
+import { ContactPicture } from '@/features/contacts/components/contact-picture'
 import {
   ContactDetailsSection,
   JobTitleSection,
@@ -82,6 +83,7 @@ function ContactPage() {
       <BackButton fallback="/contacts" />
 
       <PageHeader
+        media={<ContactPicture contact={contact} name={name} />}
         title={
           <span className="inline-flex max-w-full items-center gap-2">
             <span className="truncate">{name}</span>
