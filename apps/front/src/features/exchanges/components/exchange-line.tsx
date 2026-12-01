@@ -48,10 +48,10 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
 /**
  * One exchange, the same in every timeline, read as a sentence: its type tile in its status's material, its day and
  * its hours, then its title, which says what happened and with whom, and its markers. One grey line below says the
- * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed. Once its contact is forgotten, it shows what is to
- * redact. A click on the line opens its detail. Its actions, its campaign and its markers stay outside the button that
- * opens it. Its text keeps a legible width: when the line is too narrow for the text and the actions side by side, the
- * actions go below, to the right.
+ * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed. Once its contact is
+ * forgotten, it shows what is to redact. A click on the line opens its detail. Its actions, its campaign and its
+ * markers stay outside the button that opens it. Its text keeps a legible width: when the line is too narrow for the
+ * text and the actions side by side, the actions go below, to the right.
  */
 export function ExchangeLine({
   exchange,
