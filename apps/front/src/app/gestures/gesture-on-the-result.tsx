@@ -47,7 +47,7 @@ export const NOTHING_OFFERED: Offered = { note: false, plan: false, toDo: false 
 type Props = {
   started: Started | null
   onClose: () => void
-  /** Where the focus goes once the exchange dialog or the organization's to-do dialog closes, when nothing triggered it. */
+  /** Where the focus goes once the gesture's dialog closes, when nothing triggered it. */
   onCloseAutoFocus?: (event: Event) => void
 }
 
@@ -67,7 +67,11 @@ export function GestureOnTheResult({ started, onClose, onCloseAutoFocus }: Props
         onClose={onClose}
         onCloseAutoFocus={onCloseAutoFocus}
       />
-      <ToDoForTheContact contact={toDoFor?.kind === 'person' ? toDoFor : null} onClose={onClose} />
+      <ToDoForTheContact
+        contact={toDoFor?.kind === 'person' ? toDoFor : null}
+        onClose={onClose}
+        onCloseAutoFocus={onCloseAutoFocus}
+      />
       <ToDoForAnOrganization
         organization={toDoFor?.kind === 'organization' ? toDoFor : null}
         onClose={onClose}

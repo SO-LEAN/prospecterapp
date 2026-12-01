@@ -111,6 +111,17 @@ const inDetail = (exchange: Exchange, text: string): ExchangeDetail => ({
   campaign: null,
 })
 
+/** A contact's timeline, which offers to note and to plan. */
+const aTimelineOffering = (path: string) => ({
+  items: [],
+  toRedact: 0,
+  _links: {
+    self: { href: path, method: 'GET' },
+    noteExchange: { href: path, method: 'POST' },
+    planExchange: { href: path, method: 'POST' },
+  },
+})
+
 /** The paths the SPA asked the API for. */
 function theApiAnswers() {
   const asked: string[] = []
@@ -151,6 +162,7 @@ function theApiAnswers() {
         _links: { self: { href: `/api/contacts/${NICOLAS}/upcoming-exchanges`, method: 'GET' } },
       },
       [`/api/contacts/${NICOLAS}`]: nicolasCard,
+      [`/api/contacts/${JULIE}/exchanges`]: aTimelineOffering(`/api/contacts/${JULIE}/exchanges`),
       [`/api/exchanges/${A_MEETING}`]: inDetail(aMeetingWithNicolas, 'Périmètre de la mission'),
       [`/api/exchanges/${aCallWithNicolas.id}`]: inDetail(aCallWithNicolas, 'Premier appel'),
     }
@@ -259,4 +271,43 @@ describe("a contact's preview beside the contacts list", () => {
     expect(screen.getByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ q: 'bo', tags: '' })
   })
+})
+
+describe('the gestures on the contacts list', () => {
+  afterEach(() => theApi.mockReset())
+
+  it('plans an exchange with the contact of the row the pointer moved over, on P', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Julie Martin' })
+
+    await userEvent.hover(rowOf('Julie Martin'))
+    await userEvent.keyboard('p')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Planifier un échange' })
+    expect(
+      within(dialog).getByText('Un appel, un rendez-vous ou une visio à venir avec Julie Martin.'),
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['p', 'Planifier un échange'],
+    ['a', 'Nouvelle action à faire'],
+  ])(
+    'gives the focus back to the row once the dialog of %s closes, for its keys to go on',
+    async (key, dialog) => {
+      theApiAnswers()
+      await renderTheSpaAt('/contacts')
+      await screen.findByRole('link', { name: 'Julie Martin' })
+      await userEvent.hover(rowOf('Julie Martin'))
+      await userEvent.keyboard(key)
+      await screen.findByRole('dialog', { name: dialog })
+
+      await userEvent.keyboard('{Escape}')
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Aperçu de Julie Martin' })).toHaveFocus(),
+      )
+    },
+  )
 })
