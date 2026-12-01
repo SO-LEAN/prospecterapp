@@ -48,4 +48,12 @@ final readonly class Platforms
     {
         return array_map(static fn (Platform $platform): string => $platform->address, $this->platforms);
     }
+
+    /**
+     * @return list<Platform>
+     */
+    public function all(): array
+    {
+        return $this->platforms;
+    }
 }
