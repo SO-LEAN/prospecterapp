@@ -100,6 +100,14 @@ describe('PlatformsSection', () => {
     expect(screen.getByRole('textbox', { name: 'Adresse de la plateforme' })).toHaveValue('')
   })
 
+  it('adds nothing while the address is blank', async () => {
+    const { user } = renderTheSection(platforms(MALT))
+
+    await user.type(screen.getByRole('textbox', { name: 'Adresse de la plateforme' }), '   ')
+
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
+  })
+
   it('says on the address why the API refused it, and keeps what I typed', async () => {
     theApi.mockResolvedValue(
       Response.json(
