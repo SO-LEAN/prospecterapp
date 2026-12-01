@@ -129,6 +129,16 @@ class ExternalReferenceTest extends TestCase
         yield 'nothing' => ['  '];
     }
 
+    public function testARefusalOfWhatIsNoWebAddressNamesTheLinksAndTheTextGiven(): void
+    {
+        try {
+            ExternalReference::designating('ACME sur LinkedIn', Designated::Organization);
+            $this->fail('The link should have been refused');
+        } catch (NotAWebAddress $refusal) {
+            $this->assertSame(['links', ['link' => 'ACME sur LinkedIn']], [$refusal->field, $refusal->context]);
+        }
+    }
+
     public function testAReferenceStoredIsRecognizedAgainByItsAddressUnderASourceKnownSince(): void
     {
         $stored = ExternalReference::restored('linkedin.com', 'linkedin.com/company/acme', 'https://www.linkedin.com/company/acme');
