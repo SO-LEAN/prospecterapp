@@ -1,7 +1,6 @@
 import { CircleCheck, EllipsisVertical, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { memberName } from '@/shared/lib/member-name'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -11,9 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import { LateMarker } from '@/shared/ui/event/markers'
 import { KbdOf } from '@/shared/ui/kbd'
-import { formatDue, isOverdue } from '../due'
+import { formatDue } from '../due'
 import { useEraseToDo } from '../mutations'
 import type { ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
@@ -22,47 +20,30 @@ import { ReviseToDoDialog } from './revise-to-do-dialog'
 
 type Props = {
   toDo: ToDo
-  /**
-   * How many days ago it was due, zero for a to-do due today, as « À traiter » reads it. A card does not know it: the
-   * line then finds whether it is late, on the browser's clock.
-   */
-  daysOverdue?: number
+  /** How many days ago it was due, zero for a to-do due today, as « À traiter » reads it. */
+  daysOverdue: number
   /** Called once the to-do is ticked off. */
   onTickedOff?: () => void
-  /** Names the member who holds it, on a card the whole account reads. */
-  withItsHolder?: boolean
-  /** Leaves out its contact, on the contact's own card. */
-  withoutItsContact?: boolean
 }
 
 const nameOf = ({ name }: NonNullable<ToDo['contact']>) =>
   [name.firstName, name.lastName].filter(Boolean).join(' ')
 
 /**
- * One to-do, the same in every list: its box, the to-do's tile, its text, when it is due and for whom, then how long it
- * has waited in « À traiter ». A late one has a stripe, and says « En retard » on a card. Once the to-do is ticked off,
- * its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its toast offers
- * to take the tick back. In « À traiter », « Fait » ticks it off as its box does. « Reporter » opens its revision,
- * where a shortcut sets its new day. In « À traiter », they show their keys, E and R, which the queue handles. Its links
- * decide which gestures it offers.
+ * One to-do in « À traiter »: its box, the to-do's tile, its text, when it is due and for whom, then how long it has
+ * waited. A late one has a stripe. Once the to-do is ticked off, its text is struck through and the line folds away.
+ * Under reduced motion, the line only fades out. Its toast offers to take the tick back. « Fait » ticks it off as its
+ * box does. « Reporter » opens its revision, where a shortcut sets its new day. They show their keys, E and R, which
+ * the queue handles. Its links decide which gestures it offers. A record's feed shows a to-do its own way
+ * (`ToDoInTheFeed`).
  */
-export function ToDoLine({
-  toDo,
-  daysOverdue,
-  onTickedOff,
-  withItsHolder = false,
-  withoutItsContact = false,
-}: Props) {
+export function ToDoLine({ toDo, daysOverdue, onTickedOff }: Props) {
   const { t } = useTranslation()
   const toggle = useToggle(toDo, { onTickedOff, undoable: true })
   const [postponing, setPostponing] = useState(false)
   const ticked = toggle.checked
-  const late = daysOverdue === undefined ? isOverdue(toDo, new Date()) : daysOverdue > 0
-  const forWhom = !withoutItsContact && toDo.contact && nameOf(toDo.contact)
-  const heldBy = withItsHolder && t('toDos.heldBy', { name: memberName(toDo.heldBy) })
-  const dueAndForWhom = [formatDue(toDo), forWhom, heldBy].filter(Boolean).join(' · ')
-  const inTheQueue = daysOverdue !== undefined
-  const keyOf = (key: string) => (inTheQueue ? key : undefined)
+  const late = daysOverdue > 0
+  const dueAndForWhom = [formatDue(toDo), toDo.contact && nameOf(toDo.contact)].filter(Boolean).join(' · ')
 
   return (
     <FoldsOnceTicked folded={ticked && !toDo.doneAt}>
@@ -90,25 +71,15 @@ export function ToDoLine({
           <p className="text-muted-foreground text-xs">{dueAndForWhom}</p>
         </div>
         <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
-          {inTheQueue ? <SinceWhenItWaits daysOverdue={daysOverdue} /> : late && <LateMarker />}
-          {inTheQueue && toDo._links.tickOff && (
-            <Button
-              size="sm"
-              aria-keyshortcuts={keyOf('E')}
-              disabled={toggle.disabled}
-              onClick={toggle.onChange}
-            >
-              <CircleCheck aria-hidden /> {t('toDos.markDone')} <KbdOf shortcut={keyOf('E')} />
+          <SinceWhenItWaits daysOverdue={daysOverdue} />
+          {toDo._links.tickOff && (
+            <Button size="sm" aria-keyshortcuts="E" disabled={toggle.disabled} onClick={toggle.onChange}>
+              <CircleCheck aria-hidden /> {t('toDos.markDone')} <KbdOf shortcut="E" />
             </Button>
           )}
           {toDo._links.revise && (
-            <Button
-              variant="outline"
-              size="sm"
-              aria-keyshortcuts={keyOf('R')}
-              onClick={() => setPostponing(true)}
-            >
-              {t('toDos.postpone')} <KbdOf shortcut={keyOf('R')} />
+            <Button variant="outline" size="sm" aria-keyshortcuts="R" onClick={() => setPostponing(true)}>
+              {t('toDos.postpone')} <KbdOf shortcut="R" />
             </Button>
           )}
           {toDo._links.erase && <EraseMenu toDo={toDo} />}
