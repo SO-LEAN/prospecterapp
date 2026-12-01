@@ -13,7 +13,8 @@ type Props = {
 }
 
 /**
- * The card that tells a relation's activity: what is to come, what is to do, then what is past. Until all of it has
+ * The card that tells a relation's activity: what is to come, what is to do, then what is past, as its title's legend
+ * says, ahead of the gestures of its header. Until all of it has
  * loaded, `FeedSkeleton` holds its place, so that nothing below it moves when it arrives.
  */
 export function ActivityFeedCard({ actions, className, children }: Props) {
@@ -24,7 +25,10 @@ export function ActivityFeedCard({ actions, className, children }: Props) {
     <Card role="region" aria-labelledby={titleId} className={className}>
       <CardHeader>
         <CardTitle id={titleId}>{t('exchanges.feed.title')}</CardTitle>
-        <CardAction className="flex flex-wrap justify-end gap-2">{actions}</CardAction>
+        <CardAction className="flex flex-wrap items-center justify-end gap-2">
+          <span className="text-muted-foreground text-sm">{t('exchanges.feed.legend')}</span>
+          {actions}
+        </CardAction>
       </CardHeader>
       <CardContent className="space-y-6 text-sm">{children}</CardContent>
     </Card>
