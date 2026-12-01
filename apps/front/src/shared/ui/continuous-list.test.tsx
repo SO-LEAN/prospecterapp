@@ -1,58 +1,12 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { scrollingTheListsByHand, theEndIsInView, theObserversOptions } from '@/test/the-end-of-a-list'
 import { ContinuousList, type Slices } from './continuous-list'
 
 /** A list that loads its next slice by itself once the member reaches its end. */
 
-/** The observers the list started, whose watched element the test brings into view or out of it. */
-type Observed = {
-  callback: IntersectionObserverCallback
-  options: IntersectionObserverInit | undefined
-  watched: Element[]
-}
-
-const observers: Observed[] = []
-
-class AnObserver {
-  readonly entry: Observed
-
-  constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-    this.entry = { callback, options, watched: [] }
-    observers.push(this.entry)
-  }
-
-  observe(element: Element) {
-    this.entry.watched.push(element)
-  }
-
-  unobserve() {}
-
-  disconnect() {
-    this.entry.watched = []
-  }
-}
-
-/** Brings the end of the list into view, or out of it. */
-function theEndIsInView(inView: boolean) {
-  act(() => {
-    for (const { callback, watched } of observers) {
-      const entries = watched.map(
-        (target) => ({ target, isIntersecting: inView }) as IntersectionObserverEntry,
-      )
-      if (entries.length > 0) callback(entries, {} as IntersectionObserver)
-    }
-  })
-}
-
-beforeEach(() => {
-  observers.length = 0
-  vi.stubGlobal('IntersectionObserver', AnObserver)
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-})
+scrollingTheListsByHand()
 
 const someSlices = (overrides: Partial<Slices> = {}): Slices => ({
   hasNextPage: true,
@@ -151,7 +105,7 @@ describe('ContinuousList', () => {
   it('counts the end as reached 200 px before it shows, so that the next slice arrives in time', () => {
     renderTheList(someSlices())
 
-    expect(observers.map(({ options }) => options)).toEqual([{ rootMargin: '0px 0px 200px 0px' }])
+    expect(theObserversOptions()).toEqual([{ rootMargin: '0px 0px 200px 0px' }])
   })
 
   describe('at the keyboard', () => {
