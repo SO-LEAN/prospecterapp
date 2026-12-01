@@ -45,6 +45,18 @@ function TheSearchNarrows({ onGesture }: { onGesture: OnGesture }) {
   )
 }
 
+/** A search box, whose first letter makes the table appear. */
+function TheListOpensWhileTyping() {
+  const [query, setQuery] = useState('')
+
+  return (
+    <>
+      <input aria-label="Rechercher" value={query} onChange={(event) => setQuery(event.target.value)} />
+      {query && <OrganizationsTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />}
+    </>
+  )
+}
+
 const rowOf = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
 
 describe('OrganizationsTable', () => {
@@ -187,6 +199,26 @@ describe('OrganizationsTable', () => {
     expect(rowOf('Safran SA')).not.toHaveTextContent(UNLOCATED)
   })
 
+  describe('the focus on opening', () => {
+    it('gives the focus to the first row once the list opens, without scrolling', async () => {
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+
+      await renderTheTable(...threeOrganizations())
+
+      expect(screen.getByRole('link', { name: 'Acme SAS' })).toHaveFocus()
+      expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+      focus.mockRestore()
+    })
+
+    it('leaves the focus in the field the member types in when the list opens', async () => {
+      await renderInARouter(<TheListOpensWhileTyping />)
+      await userEvent.type(screen.getByRole('textbox', { name: 'Rechercher' }), 's')
+
+      expect(await screen.findByRole('link', { name: 'Acme SAS' })).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Rechercher' })).toHaveFocus()
+    })
+  })
+
   describe('the gestures on the row', () => {
     it('answers the keys before anything holds the focus', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
@@ -244,7 +276,6 @@ describe('OrganizationsTable', () => {
 
     it('gives the focus to the row the pointer moves over, whose gestures the keys then start', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
-      await userEvent.tab()
 
       await userEvent.hover(rowOf('Lovelace SA'))
       await userEvent.keyboard('p')
@@ -274,7 +305,6 @@ describe('OrganizationsTable', () => {
     it('plans an exchange with the row reached by the arrows', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard('{ArrowDown}p')
 
       expect(onGesture).toHaveBeenCalledExactlyOnceWith(
@@ -289,7 +319,6 @@ describe('OrganizationsTable', () => {
     ])('answers %s with the gesture %s on the active row', async (key, gesture) => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard(`{ArrowDown}${key}`)
 
       expect(onGesture).toHaveBeenCalledExactlyOnceWith(
@@ -320,7 +349,6 @@ describe('OrganizationsTable', () => {
     it('keeps a single row in the tab order, the active one, then its gestures', async () => {
       await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard('{ArrowDown}')
       await userEvent.tab({ shift: true })
       await userEvent.tab()
@@ -397,7 +425,6 @@ describe('OrganizationsTable', () => {
     it.each(['Control', 'Meta', 'Alt'])('leaves a key pressed with %s to the browser', async (modifier) => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard(`{${modifier}>}a{/${modifier}}`)
 
       expect(onGesture).not.toHaveBeenCalled()
@@ -409,7 +436,6 @@ describe('OrganizationsTable', () => {
     ])('stays on its row when the keys go %s', async (_where, keys, name) => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard(`${keys}p`)
 
       expect(screen.getByRole('link', { name })).toHaveFocus()
@@ -437,7 +463,6 @@ describe('OrganizationsTable', () => {
     it('answers the keys in capitals too, as the buttons show them', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard('JP')
 
       expect(onGesture).toHaveBeenCalledExactlyOnceWith(
@@ -449,7 +474,6 @@ describe('OrganizationsTable', () => {
     it('moves down with J and up with K as well', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard('jjkp')
 
       expect(onGesture).toHaveBeenCalledExactlyOnceWith(
@@ -461,7 +485,6 @@ describe('OrganizationsTable', () => {
     it('goes back up with the up arrow', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
-      await userEvent.tab()
       await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}p')
 
       expect(onGesture).toHaveBeenCalledExactlyOnceWith(

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { inADialog, isTyping, keyNamed, useKeysReadBy } from './use-shortcuts'
 
 /** The keys a focused link or button answers itself. A list reads them only from the page or from one of its rows. */
@@ -29,17 +29,26 @@ type Keys = {
   keys: readonly string[]
   /** Acts on the active row with a key the list reads. */
   onKey: (key: string, active: number) => void
+  /** Gives the first row's holder the focus once the list opens, so that the keys act at once. */
+  focusesTheFirstRow?: boolean
 }
 
 /**
  * A list's active row, the one its keys act on: the first row until another one is activated. Each row has a holder,
  * the control that takes the focus for it. The list reads its keys on the whole page, so they act before anything
- * holds the focus.
+ * holds the focus. A list may give its first row the focus once it opens, unless the member types in a field.
  */
-export function useActiveRow<Holder extends HTMLElement>(rows: number, { keys, onKey }: Keys) {
+export function useActiveRow<Holder extends HTMLElement>(
+  rows: number,
+  { keys, onKey, focusesTheFirstRow = false }: Keys,
+) {
   const [activated, setActivated] = useState(0)
   const active = Math.min(activated, rows - 1)
   const holders = useRef<(Holder | null)[]>([])
+  useEffect(() => {
+    if (focusesTheFirstRow && !isTyping(document.activeElement))
+      holders.current[0]?.focus({ preventScroll: true })
+  }, [focusesTheFirstRow])
   useKeysReadBy(
     (event) => keyOfTheList(event, keys, holders.current),
     (key) => onKey(key, active),

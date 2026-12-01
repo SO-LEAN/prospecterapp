@@ -59,6 +59,7 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
   useShortcutsShown(ORGANIZATIONS_TABLE_SHORTCUTS)
   const rows = useActiveRow<HTMLAnchorElement>(organizations.length, {
     keys: KEYS,
+    focusesTheFirstRow: true,
     onKey: (key, active) => {
       const move = MOVES[key]
       const gesture = GESTURES[key]
