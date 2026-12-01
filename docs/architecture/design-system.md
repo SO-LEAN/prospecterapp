@@ -24,7 +24,7 @@ The tokens are defined in OKLCH in `apps/front/src/app/styles.css` (`:root` and 
 | `background` (paper) / `foreground` (ink) | page |
 | `card`, `popover` (white) | raised surfaces |
 | `primary` (petrol) | main actions, active navigation, selection |
-| `link` (the primary) | links and e-mail addresses |
+| `link` (the primary) | links and e-mail addresses. In a list, the name that leads to a contact's or an organization's card stays in `foreground` and is underlined on hover, as in Campaigns |
 | `secondary`, `muted`, `accent` | quiet surfaces, hints, icon backgrounds |
 | `destructive`, `success`, `warning` | outcomes |
 | `border`, `input`, `ring` | strokes and focus |
