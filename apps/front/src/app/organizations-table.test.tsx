@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
-import type { OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
+import type { Organization, OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
@@ -48,6 +48,21 @@ const safran: OrganizationInList = {
   tags: NO_TAG,
 }
 const acme = anOrganization(1)
+
+/** Safran's record, which the preview reads for the means to reach it. */
+const SAFRANS_RECORD: Organization = {
+  id: SAFRAN,
+  revision: 1,
+  name: 'Safran SA',
+  legalIdentity: { corporateName: 'Safran SA' },
+  contactDetails: { phoneNumber: '+33 1 40 00 00 00', links: [] },
+  contactIds: [],
+  possibleDuplicates: [],
+  createdByAnAI: false,
+  createdAt: '2026-10-15T12:30:00+00:00',
+  modifiedAt: '2026-10-15T12:30:00+00:00',
+  _links: { self: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+}
 
 const NICOLAS = '0190a1c0-0000-7000-8000-00000000b000'
 const nicolas: OrganizationContact = {
@@ -191,7 +206,10 @@ describe('the organizations’ table', () => {
   })
 
   it('opens the card of the row previewed on Enter, once Enter previewed it', async () => {
-    theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
+    theApiAnswers({
+      '/api/organizations?q=': aSlice([acme, safran]),
+      [`/api/organizations/${SAFRAN}`]: SAFRANS_RECORD,
+    })
     const router = await renderTheSpaAt('/organizations')
     await screen.findByRole('link', { name: 'Safran SA' })
 
@@ -200,6 +218,85 @@ describe('the organizations’ table', () => {
     await userEvent.keyboard('{Enter}')
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`))
+  })
+
+  describe('its preview', () => {
+    const safranPreviewed = () =>
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        [`/api/organizations/${SAFRAN}`]: SAFRANS_RECORD,
+      })
+
+    it('previews the organization J and Enter reach, as soon as the list opens', async () => {
+      safranPreviewed()
+      await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Safran SA' })
+
+      await userEvent.keyboard('j{Enter}')
+
+      const preview = await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })
+      expect(within(preview).getByRole('heading', { name: 'Safran SA' })).toBeInTheDocument()
+      expect(await within(preview).findByRole('link', { name: '+33 1 40 00 00 00' })).toBeInTheDocument()
+    })
+
+    it('previews the organization of the row clicked, and keeps the list', async () => {
+      safranPreviewed()
+      await renderTheSpaAt('/organizations')
+
+      await userEvent.click(within(await rowOf('Safran SA')).getByText('Paris'))
+
+      expect(await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Organisation 1' })).toBeInTheDocument()
+    })
+
+    it('offers the gestures its timeline offers, which open their dialog', async () => {
+      safranPreviewed()
+      await renderTheSpaAt('/organizations')
+      await userEvent.click(within(await rowOf('Safran SA')).getByText('Paris'))
+      const preview = await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })
+
+      await userEvent.click(await within(preview).findByRole('button', { name: /Planifier/ }))
+
+      const dialog = await screen.findByRole('dialog', { name: 'Planifier un échange' })
+      expect(
+        within(dialog).getByText('Un appel, un rendez-vous ou une visio à venir avec Safran SA.'),
+      ).toBeInTheDocument()
+    })
+
+    it('shows its exchanges at a glance', async () => {
+      safranPreviewed()
+      await renderTheSpaAt('/organizations')
+      await userEvent.click(within(await rowOf('Safran SA')).getByText('Paris'))
+      const preview = await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })
+
+      expect(await within(preview).findByText('Aucun échange n’est encore noté.')).toBeInTheDocument()
+    })
+
+    it('closes on Escape', async () => {
+      safranPreviewed()
+      await renderTheSpaAt('/organizations')
+      await userEvent.click(within(await rowOf('Safran SA')).getByText('Paris'))
+      await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })
+
+      await userEvent.keyboard('{Escape}')
+
+      await waitFor(() =>
+        expect(screen.queryByRole('complementary', { name: 'Aperçu de Safran SA' })).not.toBeInTheDocument(),
+      )
+    })
+
+    it('closes with its button', async () => {
+      safranPreviewed()
+      await renderTheSpaAt('/organizations')
+      await userEvent.click(within(await rowOf('Safran SA')).getByText('Paris'))
+      const preview = await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })
+
+      await userEvent.click(within(preview).getByRole('button', { name: 'Fermer l’aperçu' }))
+
+      await waitFor(() =>
+        expect(screen.queryByRole('complementary', { name: 'Aperçu de Safran SA' })).not.toBeInTheDocument(),
+      )
+    })
   })
 
   describe('one slice after another', () => {
@@ -375,6 +472,10 @@ describe('the organizations’ table', () => {
     ])
   })
 })
+
+async function rowOf(name: string) {
+  return (await screen.findByRole('link', { name })).closest('tr') as HTMLElement
+}
 
 /** A row's preview button, which holds the row's focus. */
 const previewButtonOf = (name: string) =>

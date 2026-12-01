@@ -5,8 +5,16 @@ import { Building2, List, Map as MapIcon, Plus, Search, SearchX, X } from 'lucid
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { GestureOnTheResult, type Started } from '@/app/gestures/gesture-on-the-result'
+import { GestureButtons } from '@/app/gestures/card-gestures'
+import {
+  GestureOnTheResult,
+  type ResultGesture,
+  type Started,
+  useGesturesOffered,
+} from '@/app/gestures/gesture-on-the-result'
+import { OrganizationExchangesAtAGlance } from '@/features/exchanges/components/exchanges-at-a-glance'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
+import { OrganizationListPreview } from '@/features/organizations/components/organization-list-preview'
 import { OrganizationsMap } from '@/features/organizations/components/organizations-map'
 import { OrganizationsTable } from '@/features/organizations/components/organizations-table'
 import {
@@ -20,6 +28,7 @@ import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-
 import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
+import { BesideTheList } from '@/shared/ui/beside-the-list'
 import { Button } from '@/shared/ui/button'
 import { ContinuousList } from '@/shared/ui/continuous-list'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
@@ -82,6 +91,11 @@ function Organizations() {
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
+  /** Opens a gesture's dialog for an organization, and keeps what had the focus. */
+  const start = (gesture: ResultGesture, organization: OrganizationInList) => {
+    startedFrom.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setStarted({ gesture, chosen: chosenOf(organization) })
+  }
 
   return (
     <div className="space-y-6">
@@ -176,26 +190,34 @@ function Organizations() {
               />
             </TabsContent>
             <TabsContent value="list">
-              <ContinuousList slices={list} loaded={list.items.length}>
-                <OrganizationsTable
-                  organizations={list.items}
-                  preview={{
-                    previewed: previewed?.id ?? null,
-                    onPreview: (organization) => setPreviewed(organization.id),
-                    onOpen: (organization) =>
-                      navigate({
-                        to: '/organizations/$organizationId',
-                        params: { organizationId: organization.id },
-                      }),
-                    onClose: () => setPreviewed(null),
-                  }}
-                  onGesture={(gesture, organization) => {
-                    startedFrom.current =
-                      document.activeElement instanceof HTMLElement ? document.activeElement : null
-                    setStarted({ gesture, chosen: chosenOf(organization) })
-                  }}
-                />
-              </ContinuousList>
+              <BesideTheList
+                preview={
+                  previewed && (
+                    <PreviewBeside
+                      organization={previewed}
+                      onGesture={start}
+                      onClose={() => setPreviewed(null)}
+                    />
+                  )
+                }
+              >
+                <ContinuousList slices={list} loaded={list.items.length}>
+                  <OrganizationsTable
+                    organizations={list.items}
+                    preview={{
+                      previewed: previewed?.id ?? null,
+                      onPreview: (organization) => setPreviewed(organization.id),
+                      onOpen: (organization) =>
+                        navigate({
+                          to: '/organizations/$organizationId',
+                          params: { organizationId: organization.id },
+                        }),
+                      onClose: () => setPreviewed(null),
+                    }}
+                    onGesture={start}
+                  />
+                </ContinuousList>
+              </BesideTheList>
             </TabsContent>
           </div>
         )}
@@ -229,6 +251,29 @@ function notPlacedOf({ items, hasNextPage, found }: ReturnType<typeof useOrganiz
 }
 
 const chosenOf = ({ id, name }: OrganizationSummary): Chosen => ({ kind: 'organization', id, name })
+
+type PreviewBesideProps = {
+  organization: OrganizationInList
+  onGesture: (gesture: ResultGesture, organization: OrganizationInList) => void
+  onClose: () => void
+}
+
+/**
+ * An organization's preview beside the list, with the gestures its answers offer and its exchanges, which it reads once
+ * it opens. The list keeps its search.
+ */
+function PreviewBeside({ organization, onGesture, onClose }: PreviewBesideProps) {
+  const offered = useGesturesOffered(chosenOf(organization))
+
+  return (
+    <OrganizationListPreview
+      organization={organization}
+      gestures={<GestureButtons offered={offered} onStart={(gesture) => onGesture(gesture, organization)} />}
+      exchanges={<OrganizationExchangesAtAGlance organizationId={organization.id} name={organization.name} />}
+      onClose={onClose}
+    />
+  )
+}
 
 /**
  * The organizations found by text, or, once a tag is chosen, the organizations that carry every chosen tag, with their
