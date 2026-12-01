@@ -65,6 +65,18 @@ describe("a contact's preview", () => {
     expect(within(preview).getByText('Ses échanges')).toBeInTheDocument()
   })
 
+  it('shows their picture in place of their initials', async () => {
+    const picture = {
+      url: 'https://static.test/persons/nicolas.png',
+      smallUrl: 'https://static.test/small/persons/nicolas.png',
+      mediumUrl: 'https://static.test/medium/persons/nicolas.png',
+    }
+    const preview = await renderThePreview({ ...nicolas, picture })
+
+    expect(preview.querySelector('img')).toHaveAttribute('src', picture.smallUrl)
+    expect(within(preview).queryByText('NB')).not.toBeInTheDocument()
+  })
+
   it('offers the gestures the page gives it', async () => {
     const preview = await renderThePreview(nicolas)
 
