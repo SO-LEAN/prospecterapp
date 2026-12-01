@@ -139,9 +139,21 @@ class ContactApiTest extends ApiTestCase
         $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
         $this->login($this->aMemberOfAnotherAccount('stranger'));
 
-        $this->uploadImage('/api/contacts/'.$id.'/picture');
+        $problem = $this->uploadImage('/api/contacts/'.$id.'/picture');
 
         $this->assertResponseStatusCodeSame(404);
+        $this->assertSame(['unknownPerson', 'Person '.$id.' not found'], [$problem['reason'], $problem['detail']]);
+    }
+
+    public function testOnlyAProspectorChangesAContactsPicture(): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+        $this->login($this->aMemberOfTheFixtures('assistant', Role::User));
+
+        $problem = $this->uploadImage('/api/contacts/'.$id.'/picture');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('roleNotAllowed', $problem['reason']);
     }
 
     public function testTheCivilityIsNotedChangedAndRemovedAndShownInTheLists(): void
