@@ -6,7 +6,6 @@ namespace Tests\Core\Architecture;
 
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnectionsHandler;
-use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 
 /**
@@ -24,7 +23,6 @@ class CommandHandlersChangeOneAggregateTest extends TestCase
     private const string SHARED_KERNEL = 'SharedKernel/';
     private const array NOT_SPLIT_YET = [
         CheckMyConnectionsHandler::class,
-        StopProspectingHandler::class,
     ];
 
     public function testOnlyTheHandlersNotSplitYetChangeSeveralAggregates(): void
