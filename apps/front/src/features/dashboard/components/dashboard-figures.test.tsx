@@ -4,8 +4,8 @@ import { renderInARouter } from '@/test/render-in-a-router'
 import type { DashboardStats } from '../queries'
 import { DashboardFigures } from './dashboard-figures'
 
-const NARROW_NO_BREAK_SPACE = ' '
-const NO_BREAK_SPACE = ' '
+const NARROW_NO_BREAK_SPACE = '\u202f'
+const NO_BREAK_SPACE = '\u00a0'
 
 const myStats: DashboardStats = {
   activeOrganizations: 1200,

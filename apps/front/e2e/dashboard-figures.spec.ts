@@ -41,13 +41,21 @@ const isCut = (label: Locator) =>
 /** Each figure of the line stays whole, inside the screen's width. */
 async function expectEachFigureInside(page: Page, width: number, name: string) {
   for (const figure of await myFigures(page).getByRole('listitem').all()) {
+    const written = await figure.textContent()
     const box = await figure.boundingBox()
-    if (!box) throw new Error(`${name}: « ${await figure.textContent()} » is not shown`)
-    expect(box.x + box.width, `${name}: « ${await figure.textContent()} » overflows`).toBeLessThanOrEqual(
-      width,
-    )
+    if (!box) throw new Error(`${name}: « ${written} » is not shown`)
+    expect(box.x + box.width, `${name}: « ${written} » overflows`).toBeLessThanOrEqual(width)
+    expect(await linesOf(figure), `${name}: « ${written} » breaks across lines`).toBe(1)
   }
 }
+
+/** How many lines a figure's text takes on the screen. */
+const linesOf = (figure: Locator) =>
+  figure.evaluate((element: HTMLElement) => {
+    const text = document.createRange()
+    text.selectNodeContents(element)
+    return new Set([...text.getClientRects()].map((line) => Math.round(line.top))).size
+  })
 
 async function countOf(page: Page, label: RegExp): Promise<number> {
   return Number(((await figureOf(page, label).textContent()) ?? '').replace(/\D/g, ''))

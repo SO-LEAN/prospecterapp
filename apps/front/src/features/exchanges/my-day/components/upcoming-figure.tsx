@@ -9,7 +9,7 @@ import { soonestToComeOf } from '../moments'
 import { myDayQuery } from '../queries'
 
 /**
- * The appointments-to-come figure, beside the figures the API counts: the only one read from my day, which counts
+ * The appointments-to-come figure, on a card above my day's agenda: the only figure read from my day, which counts
  * them. It names the soonest one's day, and leads to the agenda.
  */
 export function UpcomingFigure() {

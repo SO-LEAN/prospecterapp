@@ -1,11 +1,10 @@
-import { Link, type LinkOptions, linkOptions } from '@tanstack/react-router'
+import { Link, linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/shared/lib/format'
+import type { Destination } from '@/shared/ui/stat-card'
 import type { DashboardStats } from '../queries'
 
 type Props = { stats: DashboardStats }
-
-type Destination = { link: LinkOptions; name: string }
 
 /**
  * The figures the API counts, on one discreet line under what I have to do: each count before what it counts. A figure
@@ -61,7 +60,7 @@ function Figure({ count, label, destination }: FigureProps) {
   )
 
   return (
-    <li className="whitespace-nowrap">
+    <li>
       {destination ? (
         <Link
           {...destination.link}
