@@ -280,6 +280,18 @@ describe('the card of a contact', () => {
     expect(screen.getByRole('link', { name: 'ada LOVELACE' })).toHaveAttribute('href', `/contacts/${other}`)
   })
 
+  it('shows the contact’s picture left of their name in its header', async () => {
+    const picture = 'https://static.test/medium/persons/ada.png'
+    theApiAnswers(theContact({ picture: { url: picture, smallUrl: picture, mediumUrl: picture } }), [])
+
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Ada Lovelace' })
+    const image = within(title.closest('header') as HTMLElement).getByRole('presentation')
+    expect(image).toHaveAttribute('src', picture)
+    expect(image.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('says its data are masked to a reader without the right to manage personal data', async () => {
     theApiAnswers(theContact({ masked: true }), [])
 
