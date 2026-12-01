@@ -7,37 +7,50 @@ import { Button } from '@/shared/ui/button'
 
 export type { Slices }
 
-type Props = { slices: Slices; loaded: number; children: ReactNode }
+type Props = {
+  slices: Slices
+  loaded: number
+  /** Selects the list's rows within it, a table's by default. */
+  rows?: string
+  /** It says « Fin de la liste » once nothing follows, unless it is one part of a longer whole. */
+  saysItsEnd?: boolean
+  /** Where its status and its « Charger plus » sit, such as a feed's rule. */
+  className?: string
+  children: ReactNode
+}
 
-/** A list that continues by itself once the member reaches its end (ADR 0246). */
-export function ContinuousList({ slices, loaded, children }: Props) {
-  const { list, end, loadNext } = useNextSlices(slices, loaded)
+/** A list that continues by itself once the member reaches its end (ADR 0246): a table, or a feed's part (ADR 0249). */
+export function ContinuousList({ slices, loaded, rows, saysItsEnd = true, className, children }: Props) {
+  const { list, end, loadNext } = useNextSlices(slices, loaded, rows)
 
   return (
     <div ref={list}>
       {children}
       <div ref={end} />
-      <Status slices={slices} />
+      <Status slices={slices} saysItsEnd={saysItsEnd} className={className} />
       {slices.hasNextPage && (
         <LoadMore
           loading={slices.isFetchingNextPage}
           failed={slices.isFetchNextPageError}
           onLoad={loadNext}
+          className={className}
         />
       )}
     </div>
   )
 }
 
+type LoadMoreProps = { loading: boolean; failed: boolean; onLoad: () => void; className?: string }
+
 /**
  * « Charger plus », for a screen reader, hidden from sight until it takes the focus. It shows once a slice failed, since
  * the list then stops reading by itself. It waits while a slice loads, since a second press would restart the read.
  */
-function LoadMore({ loading, failed, onLoad }: { loading: boolean; failed: boolean; onLoad: () => void }) {
+function LoadMore({ loading, failed, onLoad, className }: LoadMoreProps) {
   const { t } = useTranslation()
 
   return (
-    <div className="flex justify-center">
+    <div className={cn('flex justify-center', className)}>
       <Button
         variant="outline"
         className={cn(!failed && 'sr-only focus-visible:not-sr-only')}
@@ -50,18 +63,23 @@ function LoadMore({ loading, failed, onLoad }: { loading: boolean; failed: boole
   )
 }
 
-/** Says, politely, that the next slice loads, or that nothing follows once everything is loaded. */
-function Status({ slices }: { slices: Slices }) {
+type StatusProps = { slices: Slices; saysItsEnd: boolean; className?: string }
+
+/** Says, politely, that the next slice loads, or, when asked to, that nothing follows once everything is loaded. */
+function Status({ slices, saysItsEnd, className }: StatusProps) {
   const { t } = useTranslation()
 
   return (
-    <p role="status" className="flex items-center justify-center gap-2 py-3 text-muted-foreground text-sm">
+    <p
+      role="status"
+      className={cn('flex items-center justify-center gap-2 py-3 text-muted-foreground text-sm', className)}
+    >
       {slices.isFetchingNextPage && (
         <>
           <Loader2 aria-hidden className="size-4 animate-spin" /> {t('common.loading')}
         </>
       )}
-      {!slices.hasNextPage && t('common.endOfList')}
+      {saysItsEnd && !slices.hasNextPage && t('common.endOfList')}
     </p>
   )
 }

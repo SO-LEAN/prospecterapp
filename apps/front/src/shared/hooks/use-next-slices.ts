@@ -9,45 +9,53 @@ export type Slices = {
   fetchNextPage: () => unknown
 }
 
+/** A table's rows, the rows a list holds unless it says otherwise. */
+export const TABLE_ROWS = 'tbody > tr'
+
 /**
  * Loads a list's next slice by itself while the element that marks the list's end is in view (ADR 0246). It reads one
- * slice at a time, and stops once a slice fails. The rows a slice adds arrive with a short animation.
+ * slice at a time, and stops once a slice fails. The rows a slice adds arrive with a short animation. `rows` selects
+ * the list's rows within it: a table's by default, a feed's part passes its own ordered list's items (ADR 0249).
  */
-export function useNextSlices(slices: Slices, loaded: number) {
+export function useNextSlices(slices: Slices, loaded: number, rows = TABLE_ROWS) {
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = slices
   const [endInView, setEndInView] = useState(false)
   const end = useEndInView(setEndInView)
   const list = useRef<HTMLDivElement>(null)
-  const loadNext = useArrivals(list, loaded, fetchNextPage)
+  const loadNext = useArrivals(list, loaded, fetchNextPage, rows)
   const readable = hasNextPage && !isFetchingNextPage && !isFetchNextPageError
   const readsNext = endInView && readable
 
   useEffect(() => {
     if (readsNext) loadNext()
   }, [readsNext, loadNext])
-  useLastRowFocused(list, readable ? loadNext : undefined)
+  useLastRowFocused(list, rows, readable ? loadNext : undefined)
 
   return { list, end, loadNext }
 }
 
 /** Asks for the next slice once the focus reaches the list's last row, as the keyboard moves it there. */
-function useLastRowFocused(list: { current: HTMLElement | null }, loadNext: (() => void) | undefined) {
+function useLastRowFocused(
+  list: { current: HTMLElement | null },
+  rows: string,
+  loadNext: (() => void) | undefined,
+) {
   useEffect(() => {
     const element = list.current
     if (!element || !loadNext) return
     const onFocusIn = (event: FocusEvent) => {
-      if (event.target instanceof Element && isInTheLastRow(event.target, element)) loadNext()
+      if (event.target instanceof Element && isInTheLastRow(event.target, element, rows)) loadNext()
     }
     element.addEventListener('focusin', onFocusIn)
     return () => element.removeEventListener('focusin', onFocusIn)
-  }, [list, loadNext])
+  }, [list, rows, loadNext])
 }
 
-const rowsOf = (list: HTMLElement) => [...list.querySelectorAll<HTMLElement>('tbody > tr')]
+const rowsOf = (list: HTMLElement, rows: string) => [...list.querySelectorAll<HTMLElement>(rows)]
 
 /** Whether an element sits in the last row of the list that holds it. */
-function isInTheLastRow(element: Element, list: HTMLElement) {
-  return rowsOf(list).at(-1)?.contains(element) ?? false
+function isInTheLastRow(element: Element, list: HTMLElement, rows: string) {
+  return rowsOf(list, rows).at(-1)?.contains(element) ?? false
 }
 
 /** The system's « réduire les animations »: the rows then arrive still, which the stylesheet cannot do for a script. */
@@ -57,7 +65,12 @@ const motionIsReduced = () => window.matchMedia('(prefers-reduced-motion: reduce
  * Asks for the next slice, and animates the rows it adds once they show. Neither the first slice nor a new search
  * animates: only the rows that follow those loaded when the next slice was asked for.
  */
-function useArrivals(list: { current: HTMLElement | null }, loaded: number, fetchNextPage: () => unknown) {
+function useArrivals(
+  list: { current: HTMLElement | null },
+  loaded: number,
+  fetchNextPage: () => unknown,
+  rows: string,
+) {
   const askedAt = useRef<number | null>(null)
 
   useLayoutEffect(() => {
@@ -65,9 +78,9 @@ function useArrivals(list: { current: HTMLElement | null }, loaded: number, fetc
     if (from === null || !list.current) return
     askedAt.current = null
     if (motionIsReduced()) return
-    for (const row of rowsOf(list.current).slice(from, loaded))
+    for (const row of rowsOf(list.current, rows).slice(from, loaded))
       row.animate(ARRIVAL_MOTION.keyframes, ARRIVAL_MOTION.options)
-  }, [list, loaded])
+  }, [list, loaded, rows])
 
   return useCallback(() => {
     askedAt.current = loaded
