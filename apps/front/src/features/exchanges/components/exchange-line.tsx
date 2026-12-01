@@ -60,6 +60,7 @@ export function ExchangeLine({
   onOpen,
   actions,
   gesturesOnHover = false,
+  onTheTimeline = false,
   notice,
 }: {
   exchange: Exchange
@@ -73,6 +74,8 @@ export function ExchangeLine({
   actions?: ReactNode
   /** Its actions show on hover and on keyboard focus only, and always on a touch screen: a record's feed. */
   gesturesOnHover?: boolean
+  /** Its tile sits on the rule of a record's feed, and hides it. */
+  onTheTimeline?: boolean
 }) {
   const id = useId()
   const parts = { when: `${id}-when`, title: `${id}-title` }
@@ -80,9 +83,13 @@ export function ExchangeLine({
 
   return (
     <div className="group/line @container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50">
-      <OverTheRule>
+      {onTheTimeline ? (
+        <OverTheRule>
+          <TypeTile channel={exchange.channel} status={exchange.status} />
+        </OverTheRule>
+      ) : (
         <TypeTile channel={exchange.channel} status={exchange.status} />
-      </OverTheRule>
+      )}
       <When id={parts.when} exchange={exchange} />
       <div className="min-w-0 flex-1 @md:basis-56">
         <p className="flex flex-wrap items-center gap-1.5">
