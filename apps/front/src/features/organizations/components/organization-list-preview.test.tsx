@@ -76,6 +76,14 @@ describe("an organization's preview beside the list", () => {
     expect(preview).toHaveTextContent('75015 Paris, France')
   })
 
+  it('shows where the means to reach it go while its record is read', async () => {
+    theApiNeverAnswers()
+    const preview = await renderThePreview()
+
+    expect(preview.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(2)
+    expect(within(preview).queryByRole('list')).not.toBeInTheDocument()
+  })
+
   it('writes out the means to reach it that its record holds', async () => {
     const preview = await renderThePreview(
       itsRecord({
