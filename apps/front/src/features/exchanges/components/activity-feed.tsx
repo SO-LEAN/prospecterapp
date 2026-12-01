@@ -16,8 +16,8 @@ type Props = {
 
 /**
  * The card that tells a relation's activity: what is to come, what is to do, then what is past, as its title's legend
- * says, ahead of the gestures of its header. Until all of it has
- * loaded, `FeedSkeleton` holds its place, so that nothing below it moves when it arrives.
+ * says, ahead of its header's gestures. Until all of it has loaded, `FeedSkeleton` holds its place, so that nothing
+ * below it moves when it arrives.
  */
 export function ActivityFeedCard({ actions, className, children }: Props) {
   const { t } = useTranslation()
