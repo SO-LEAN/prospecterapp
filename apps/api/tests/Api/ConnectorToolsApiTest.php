@@ -8,6 +8,7 @@ use App\Shared\CommandBus;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Connectors\Application\Client\ConfigureMailboxNotifications\ConfigureMailboxNotifications;
+use Prospecter\Core\Connectors\Application\Connection\AskForAuthorization\AskForAuthorization;
 use Prospecter\Core\Connectors\Application\Connection\Connect\Connect;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMail;
 use Tests\App\Base\ActsAsItsEndpoint;
@@ -28,6 +29,23 @@ class ConnectorToolsApiTest extends ApiTestCase
         $connections = $this->assertTheToolActsAsItsEndpoint('check-my-connections', []);
 
         $this->assertArrayHasKey('_links', $connections);
+    }
+
+    public function testTheAiFindsTheConnectionGoogleRefusesToReconnect(): void
+    {
+        $this->keepTheKernel();
+        $prospector = $this->memberIdOf('prospector-user');
+        $commands = self::service(CommandBus::class);
+        $at = new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS);
+        $commands->dispatch(new AskForAuthorization($prospector, 'google', 'a-state', 'a-verifier', $at));
+        $this->google()->grants('a-code', 'michel@exemple.fr', 'a-refresh-token');
+        $commands->dispatch(new Connect($prospector, 'a-state', 'a-code', $at));
+        $this->google()->refusesTheTokens();
+        $this->login();
+
+        $connections = $this->answerOf($this->callWithoutHandshake('check-my-connections', []));
+
+        $this->assertSame([['google', 'toReconnect']], array_map(static fn (array $connection): array => [self::stringAt($connection, 'provider'), self::stringAt($connection, 'state')], self::recordsAt($connections, 'connections')));
     }
 
     public function testTheAiCatchesUpTheEMailsExchangedWithAContact(): void
