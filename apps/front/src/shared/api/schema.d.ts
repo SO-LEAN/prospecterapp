@@ -2738,6 +2738,8 @@ export interface components {
             jobTitle?: string | null;
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
             masked: boolean;
+            /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
+            picture?: components["schemas"]["ImageResource"] | null;
             _links: components["schemas"]["OrganizationContactLinksResource"];
         };
         OrganizationContactsResource: {
@@ -3108,6 +3110,8 @@ export interface components {
             jobTitle?: string | null;
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
             masked: boolean;
+            /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
+            picture?: components["schemas"]["ImageResource"] | null;
             organizations: components["schemas"]["OrganizationOfContactResource"][];
             tags: components["schemas"]["TagsOfContactResource"];
             contact: components["schemas"]["LinkResource"];

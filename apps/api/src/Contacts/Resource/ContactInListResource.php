@@ -6,6 +6,7 @@ namespace App\Contacts\Resource;
 
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
+use App\Shared\Resource\ImageResource;
 use App\Shared\Resource\LinkResource;
 use OpenApi\Attributes as OA;
 
@@ -25,6 +26,8 @@ final readonly class ContactInListResource
         public ?string $jobTitle,
         public PersonContactDetailsResource $contactDetails,
         public bool $masked,
+        #[OA\Property(description: 'The contact\'s picture. It is personal data: a reader without the right to read it unmasked gets none')]
+        public ?ImageResource $picture,
         public array $organizations,
         public TagsOfContactResource $tags,
         #[OA\Property(description: 'The contact, GET /api/contacts/{id}')]
