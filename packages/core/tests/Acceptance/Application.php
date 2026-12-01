@@ -2026,7 +2026,7 @@ final class Application
             new CollectTheMemberProfilePolicy(),
             new StopKeepingExchangesPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new EraseExchangeLeftWithoutOrganizationPolicy(),
-            new StopKeepingToDosPolicy(),
+            new StopKeepingToDosPolicy($this->toDoListRetriever),
             new EraseToDoLeftWithoutOrganizationPolicy(),
             new EraseToDosOfForgottenContactPolicy($this->toDoListRetriever),
             new DiscardRemovedLogoPolicy(),

@@ -11,7 +11,6 @@ use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDos\StopKeepingToDosHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 
 /**
@@ -34,7 +33,6 @@ class CommandHandlersChangeOneAggregateTest extends TestCase
         ForgetContactsLeftWithoutOrganizationHandler::class,
         AttachCollectedContactHandler::class,
         StopProspectingHandler::class,
-        StopKeepingToDosHandler::class,
     ];
 
     public function testOnlyTheHandlersNotSplitYetChangeSeveralAggregates(): void
