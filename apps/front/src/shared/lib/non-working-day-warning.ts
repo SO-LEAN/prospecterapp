@@ -1,6 +1,6 @@
 import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from './public-holidays'
 import { type SalesDay, salesDayOf, workingDayAfter } from './sales-calendar'
-import { type SchoolHolidays, schoolHolidaysOn } from './school-holidays'
+import { DEFAULT_SCHOOL_ZONE, type SchoolHolidays, schoolHolidaysOn } from './school-holidays'
 
 /**
  * Why a day chosen to sell on deserves a warning. A regional public holiday is one that only the account's region
@@ -53,7 +53,7 @@ const alternativeTo = (day: Date, reason: WarningReason, calendar: HolidayCalend
 
 function workingDayOutOfSchoolHolidays(day: Date, calendar: HolidayCalendar, direction: 1 | -1): Date {
   let next = workingDayAfter(day, calendar, direction)
-  while (schoolHolidaysOn(next)) next = workingDayAfter(next, calendar, direction)
+  while (schoolHolidaysOn(next, DEFAULT_SCHOOL_ZONE)) next = workingDayAfter(next, calendar, direction)
 
   return next
 }

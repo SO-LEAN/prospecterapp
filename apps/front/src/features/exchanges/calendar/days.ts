@@ -1,6 +1,6 @@
 import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from '@/shared/lib/public-holidays'
 import { isWeekend } from '@/shared/lib/sales-calendar'
-import { type SchoolHolidays, schoolHolidaysOn } from '@/shared/lib/school-holidays'
+import { DEFAULT_SCHOOL_ZONE, type SchoolHolidays, schoolHolidaysOn } from '@/shared/lib/school-holidays'
 
 /**
  * What the calendar's background says about a day. Unlike the sales calendar, it keeps every fact: a public holiday
@@ -17,7 +17,7 @@ export function contextOf(day: Date, calendar: HolidayCalendar): DayContext {
   return {
     weekend: isWeekend(day),
     holiday: holidayOn(day, calendar),
-    schoolHolidays: schoolHolidaysOn(day),
+    schoolHolidays: schoolHolidaysOn(day, DEFAULT_SCHOOL_ZONE),
   }
 }
 

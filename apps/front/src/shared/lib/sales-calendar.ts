@@ -1,6 +1,6 @@
 import type { components } from '@/shared/api/schema'
 import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from './public-holidays'
-import { type SchoolHolidays, schoolHolidaysOn } from './school-holidays'
+import { DEFAULT_SCHOOL_ZONE, type SchoolHolidays, schoolHolidaysOn } from './school-holidays'
 
 type Address = components['schemas']['AddressResource']
 
@@ -59,7 +59,7 @@ const dayAfter = (day: Date, days: number) =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
 
 function workdayOrSchoolHolidays(day: Date): SalesDay {
-  const holidays = schoolHolidaysOn(day)
+  const holidays = schoolHolidaysOn(day, DEFAULT_SCHOOL_ZONE)
 
   return holidays ? { nature: 'schoolHolidays', holidays } : { nature: 'workday' }
 }
