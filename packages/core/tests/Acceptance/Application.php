@@ -194,7 +194,7 @@ use Prospecter\Core\PersonalData\Application\Contact\CompleteContact\CompleteCon
 use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContactHandler;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattachedHandler;
-use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganizationHandler;
+use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftWithoutOrganization\ForgetContactLeftWithoutOrganizationHandler;
 use Prospecter\Core\PersonalData\Application\Contact\NameContacts\NameContactsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\PublishContactCollected\PublishContactCollectedHandler;
 use Prospecter\Core\PersonalData\Application\Contact\PublishContactForgotten\PublishContactForgottenHandler;
@@ -238,7 +238,7 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Policy\CollectTheMemberProfilePolicy;
 use Prospecter\Core\PersonalData\Application\Policy\DismissSuspicionInReturnPolicy as DismissContactSuspicionInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\ForgetContactLeftUnattachedPolicy;
-use Prospecter\Core\PersonalData\Application\Policy\ForgetContactsLeftWithoutOrganizationPolicy;
+use Prospecter\Core\PersonalData\Application\Policy\ForgetContactLeftWithoutOrganizationPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\IdentifyBookerPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\LiftSuspicionInReturnPolicy as LiftContactSuspicionInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\SuspectDuplicateInReturnPolicy as SuspectContactDuplicateInReturnPolicy;
@@ -332,13 +332,13 @@ use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeText\Correct
 use Prospecter\Core\Prospecting\Application\Exchange\CorrectExchangeVenue\CorrectExchangeVenueHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchange\EraseExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeLeftWithoutOrganization\EraseExchangeLeftWithoutOrganizationHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattachedHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeOfContactLeftUnattached\EraseExchangeOfContactLeftUnattachedHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\ForgetCampaignOfExchange\ForgetCampaignOfExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\ForgetErasedCampaign\ForgetErasedCampaignHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\ForgetFingerprintsOfForgottenContact\ForgetFingerprintsOfForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepCreatedVideoCallLink\KeepCreatedVideoCallLinkHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfAttachedContact\KeepExchangesOfAttachedContactHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfForgottenContact\KeepExchangesOfForgottenContactHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfAttachedContact\KeepExchangeOfAttachedContactHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfForgottenContact\KeepExchangeOfForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\MarkExchangeDone\MarkExchangeDoneHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\MarkExchangeMissed\MarkExchangeMissedHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\MoveExchange\MoveExchangeHandler;
@@ -356,7 +356,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\Propose
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\KeptSendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNotedHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchanges\StopKeepingExchangesHandler;
+use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler;
 use Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler;
 use Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler;
@@ -417,23 +417,23 @@ use Prospecter\Core\Prospecting\Application\Policy\DiscardRemovedAttachmentPolic
 use Prospecter\Core\Prospecting\Application\Policy\DiscardRemovedLogoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\DismissSuspicionInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\EraseExchangeLeftWithoutOrganizationPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\EraseExchangesOfContactLeftUnattachedPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\EraseExchangeOfContactLeftUnattachedPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\EraseToDoLeftWithoutOrganizationPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\EraseToDosOfForgottenContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\EraseToDoOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetCampaignOfExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetErasedCampaignPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\ForgetFingerprintsOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepCreatedVideoCallLinkPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\KeepExchangesOfAttachedContactPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\KeepExchangesOfForgottenContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfAttachedContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\KeepExchangeOfForgottenContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\KeepImportedAttachmentPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\KeepToDosOfAttachedContactPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\KeepToDoOfAttachedContactPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\LiftSuspicionInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\NoteImportedEmailPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\PlanBookedAppointmentPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\PushBackErasureOfContactToAttachPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\StopKeepingExchangesPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDosPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\StopKeepingExchangePolicy;
+use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
@@ -465,13 +465,13 @@ use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDosHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDoLeftWithoutOrganization\EraseToDoLeftWithoutOrganizationHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\EraseToDosOfForgottenContact\EraseToDosOfForgottenContactHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\KeepToDosOfAttachedContact\KeepToDosOfAttachedContactHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\EraseToDoOfForgottenContact\EraseToDoOfForgottenContactHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\KeepToDoOfAttachedContact\KeepToDoOfAttachedContactHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\KeptToDoList;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteOrganizationToDo\NoteOrganizationToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteToDo\NoteToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDoHandler;
-use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDos\StopKeepingToDosHandler;
+use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDo\StopKeepingToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDoHandler;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
@@ -1567,22 +1567,22 @@ final class Application
             new NoteImportedEmailHandler($this->exchanges, $this->organizations, $this->prospectors, $this->contactOrganizations, new NotedOnce($this->exchanges), $this->privateStorage, $this->events),
             new PlanBookedAppointmentHandler($this->exchanges, $this->contactsToAttach, $this->contactOrganizations, new BookingBookedAppointments($this->consultAppointmentsService), $this->prospectors, $this->events),
             new PushBackErasureOfContactToAttachHandler($this->exchanges, $this->contactsToAttach, $this->events),
-            new KeepToDosOfAttachedContactHandler($this->toDos, $this->events),
-            new KeepExchangesOfAttachedContactHandler($this->exchanges, $this->events),
+            new KeepToDoOfAttachedContactHandler($this->toDos, $this->events),
+            new KeepExchangeOfAttachedContactHandler($this->exchanges, $this->events),
             new AttachContactToAttachHandler($this->contactsToAttach, $this->events),
-            new EraseExchangesOfContactLeftUnattachedHandler($this->exchanges, $this->events),
+            new EraseExchangeOfContactLeftUnattachedHandler($this->exchanges, $this->events),
             new ForgetErasedCampaignHandler($this->exchanges, $this->events),
             new ForgetCampaignOfExchangeHandler($this->exchanges, $this->events),
             new AttachCollectedContactHandler($this->organizations, $this->events),
-            new EraseToDosOfForgottenContactHandler($this->toDos, $this->events),
+            new EraseToDoOfForgottenContactHandler($this->toDos, $this->events),
             new ForgetFingerprintsOfForgottenContactHandler($this->exchanges),
-            new KeepExchangesOfForgottenContactHandler($this->exchanges, $this->events),
+            new KeepExchangeOfForgottenContactHandler($this->exchanges, $this->events),
             new DetachForgottenContactHandler($this->organizations, $this->events, $this->orphans),
             new KeepCreatedVideoCallLinkHandler($this->exchanges, $this->events),
             new EraseToDoLeftWithoutOrganizationHandler($this->toDos, $this->events),
-            new StopKeepingToDosHandler($this->toDos, $this->events),
+            new StopKeepingToDoHandler($this->toDos, $this->events),
             new EraseExchangeLeftWithoutOrganizationHandler($this->exchanges, $this->events),
-            new StopKeepingExchangesHandler($this->exchanges, $this->events),
+            new StopKeepingExchangeHandler($this->exchanges, $this->events),
             new DismissSuspicionInReturnHandler($this->organizations, $this->events),
             new LiftSuspicionInReturnHandler($this->organizations, $this->events),
             new SuspectDuplicateInReturnHandler($this->organizations, $this->events),
@@ -1595,7 +1595,7 @@ final class Application
             new SuspectContactDuplicateInReturnHandler($this->persons, $this->events),
             new IdentifyBookerHandler($this->persons, new BookingBookers($this->consultAppointmentsService), $this->readers, $this->events),
             new ForgetContactLeftUnattachedHandler($this->persons, $this->readers, $this->events),
-            new ForgetContactsLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
+            new ForgetContactLeftWithoutOrganizationHandler($this->persons, $this->readers, $this->events),
             new CollectTheMemberProfileHandler($this->persons, $this->events),
             new ReadMailboxHistoryHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new PushUpcomingExchangesHandler($this->heldExchanges, $this->calendarPusher),
@@ -2005,7 +2005,7 @@ final class Application
         return [
             new AttachCollectedContactPolicy(),
             new DetachForgottenContactPolicy(new InMemoryOrganizationOfContactRetriever($this->database)),
-            new KeepExchangesOfForgottenContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
+            new KeepExchangeOfForgottenContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new ForgetFingerprintsOfForgottenContactPolicy(),
             new KeepCreatedVideoCallLinkPolicy(),
             new SuspectDuplicateInReturnPolicy(),
@@ -2015,25 +2015,25 @@ final class Application
             new DismissContactSuspicionInReturnPolicy(),
             new DismissSuspicionInReturnPolicy(),
             new NoteImportedEmailPolicy(),
-            new ForgetContactsLeftWithoutOrganizationPolicy(),
+            new ForgetContactLeftWithoutOrganizationPolicy(),
             new ForgetContactLeftUnattachedPolicy(),
-            new EraseExchangesOfContactLeftUnattachedPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
+            new EraseExchangeOfContactLeftUnattachedPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new ForgetErasedCampaignPolicy(),
             new ForgetCampaignOfExchangePolicy(),
             new AttachContactToAttachPolicy(),
-            new KeepExchangesOfAttachedContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
-            new KeepToDosOfAttachedContactPolicy($this->toDoListRetriever),
+            new KeepExchangeOfAttachedContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
+            new KeepToDoOfAttachedContactPolicy($this->toDoListRetriever),
             new PushBackErasureOfContactToAttachPolicy(),
             new IdentifyBookerPolicy(),
             new PlanBookedAppointmentPolicy(),
             new RegisterTheFounderPolicy(),
             new CollectTheMemberProfilePolicy(),
             new DetachFromHoldingNoLongerProspectedPolicy(new InMemorySubsidiaryIdsRetriever($this->database)),
-            new StopKeepingExchangesPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
+            new StopKeepingExchangePolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new EraseExchangeLeftWithoutOrganizationPolicy(),
-            new StopKeepingToDosPolicy($this->toDoListRetriever),
+            new StopKeepingToDoPolicy($this->toDoListRetriever),
             new EraseToDoLeftWithoutOrganizationPolicy(),
-            new EraseToDosOfForgottenContactPolicy($this->toDoListRetriever),
+            new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAttachmentPolicy(),
             new KeepImportedAttachmentPolicy(),

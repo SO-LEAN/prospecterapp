@@ -15,7 +15,7 @@ use Prospecter\Core\PersonalData\Application\Contact\CollectContact\CollectConta
 use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContact;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
-use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganization;
+use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftWithoutOrganization\ForgetContactLeftWithoutOrganization;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
@@ -240,7 +240,7 @@ final class PersonalDataContext implements Context
 
     private function forgetLeftAlone(string $contact): void
     {
-        $this->application->dispatch(new ForgetContactsLeftWithoutOrganization($this->application->signedIn(), $contact, $this->application->now()));
+        $this->application->dispatch(new ForgetContactLeftWithoutOrganization($this->application->signedIn(), $contact, $this->application->now()));
     }
 
     #[Then('aucun rattachement de contact collecté n\'a échoué')]

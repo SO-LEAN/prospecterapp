@@ -10,7 +10,7 @@
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
     "events": ["ProspectingStopped.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangesPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingExchangePolicy",
     "inbox": true
   },
   "prospecting-detach-from-holding-no-longer-prospected": {
@@ -38,7 +38,7 @@
     "context": "personal-data",
     "sources": ["prospecter.prospecting"],
     "events": ["ContactsLeftWithoutOrganization.v1"],
-    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactsLeftWithoutOrganizationPolicy",
+    "policy": "Prospecter\\Core\\PersonalData\\Application\\Policy\\ForgetContactLeftWithoutOrganizationPolicy",
     "inbox": true
   },
   "personal-data-suspect-duplicate-in-return": {
@@ -80,7 +80,7 @@
     "context": "prospecting",
     "sources": ["prospecter.personal-data"],
     "events": ["ContactForgotten.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfForgottenContactPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangeOfForgottenContactPolicy",
     "inbox": true
   },
   "prospecting-forget-fingerprints-of-forgotten-contact": {
@@ -136,7 +136,7 @@
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
     "events": ["ProspectingStopped.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingToDosPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingToDoPolicy",
     "inbox": true
   },
   "prospecting-erase-to-do": {
@@ -150,7 +150,7 @@
     "context": "prospecting",
     "sources": ["prospecter.personal-data"],
     "events": ["ContactForgotten.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDosOfForgottenContactPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseToDoOfForgottenContactPolicy",
     "inbox": true
   },
   "prospecting-discard-removed-logo": {
@@ -295,7 +295,7 @@
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
     "events": ["UnattachedContactErased.v1", "ContactLeftUnattached.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangesOfContactLeftUnattachedPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\EraseExchangeOfContactLeftUnattachedPolicy",
     "inbox": true
   },
   "prospecting-forget-erased-campaign": {
@@ -323,14 +323,14 @@
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
     "events": ["ContactAdded.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangesOfAttachedContactPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepExchangeOfAttachedContactPolicy",
     "inbox": true
   },
   "prospecting-keep-to-dos-of-attached-contact": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
     "events": ["ContactAdded.v1"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepToDosOfAttachedContactPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\KeepToDoOfAttachedContactPolicy",
     "inbox": true
   },
   "prospecting-push-back-erasure-of-contact-to-attach": {
