@@ -164,6 +164,12 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
  */
 const keepTheTooltipClosed = (event: FocusEvent) => event.preventDefault()
 
+/**
+ * The tooltip's trigger would give its own slot to the button. The button keeps its slot, which the phone's rule reads
+ * to make it a touch target (`app/styles.css`).
+ */
+const THE_BUTTON_SLOT = { 'data-slot': 'button' }
+
 /** A click on a link or a button of a row does what that control does, and opens no preview. */
 const isOnAControl = (event: MouseEvent) =>
   event.target instanceof Element && event.target.closest('a, button') !== null
@@ -246,7 +252,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
       </td>
       <td className={CELL}>
         <Tooltip>
-          <TooltipTrigger asChild onFocus={keepTheTooltipClosed}>
+          <TooltipTrigger asChild {...THE_BUTTON_SLOT} onFocus={keepTheTooltipClosed}>
             <Button
               ref={previewing.buttonRef}
               variant="ghost"

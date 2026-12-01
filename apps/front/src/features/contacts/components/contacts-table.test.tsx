@@ -117,6 +117,15 @@ describe('the contacts as a table', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(/^Aperçu$/)
   })
 
+  it("keeps the preview button a button for the phone's rule, which makes it a touch target", async () => {
+    await renderTheTable([nicolas])
+
+    expect(screen.getByRole('button', { name: 'Aperçu de Nicolas Bonnet' })).toHaveAttribute(
+      'data-slot',
+      'button',
+    )
+  })
+
   it('shows no tooltip when the keys bring the focus to the preview button', async () => {
     await renderTheTable([nicolas])
 
