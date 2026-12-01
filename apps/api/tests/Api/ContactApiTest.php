@@ -9,6 +9,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
+use Tests\App\Double\InMemoryStorage;
 
 /**
  * The persons my organization prospects: never without an organization (ADR 0042).
@@ -85,6 +86,19 @@ class ContactApiTest extends ApiTestCase
         $this->assertStringEndsWith('.png', self::stringAt($changed, 'picture', 'url'));
         $this->assertStringContainsString('/medium/', self::stringAt($changed, 'picture', 'mediumUrl'));
         $this->assertSame($changed['picture'], $this->requestJson('GET', '/api/contacts/'.$id)['picture']);
+    }
+
+    public function testForgettingAContactRemovesTheirPictureFromTheStorage(): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+        $this->keepTheKernel();
+        $this->login();
+        $picture = self::stringAt($this->uploadImage('/api/contacts/'.$id.'/picture'), 'picture', 'url');
+        $this->assertTrue(self::service(InMemoryStorage::class)->has($picture), 'sent to the storage');
+
+        $this->requestJson('DELETE', '/api/contacts/'.$id);
+
+        $this->assertFalse(self::service(InMemoryStorage::class)->has($picture), 'removed from the storage');
     }
 
     public function testTheContactsListShowsEachContactsPicture(): void
