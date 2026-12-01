@@ -1,9 +1,9 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { ContactInList } from '../queries'
-import { ContactsTable } from './contacts-table'
+import { ContactsTable, type OnContactGesture } from './contacts-table'
 
 const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
 const SAFRAN = '0190a1c0-0000-7000-8000-000000000101'
@@ -29,7 +29,11 @@ const nicolas: ContactInList = {
 async function renderTheTable(contacts: ContactInList[]) {
   await renderInARouter(
     <TooltipProvider>
-      <ContactsTable contacts={contacts} />
+      <ContactsTable
+        contacts={contacts}
+        preview={{ previewed: null, onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }}
+        onGesture={vi.fn<OnContactGesture>()}
+      />
     </TooltipProvider>,
   )
 }
