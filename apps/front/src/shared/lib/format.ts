@@ -200,6 +200,17 @@ export function formatNearDay(day: Date): string {
   return `${weekday} ${dayOfMonth} ${month}`
 }
 
+const DAYS_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
+
+/** "ven. 25 et sam. 26 déc.": days of the next few weeks, their month said once when they share it */
+export function formatNearDays(days: Date[]): string {
+  const clocks = days.map((day) => clockOf(day))
+  const months = new Set(clocks.map(({ month }) => month))
+  if (months.size > 1) return DAYS_LIST.format(days.map(formatNearDay))
+
+  return `${DAYS_LIST.format(clocks.map(({ weekday, day }) => `${weekday} ${day}`))} ${[...months].join('')}`
+}
+
 /** "Mardi 17 novembre 2026, semaine 47": the day a page is about, and where it falls in the year */
 export function formatDayTitleAndWeek(day: Date): string {
   return i18n.t('dates.dayTitleAndWeek', { day: formatDayTitle(day), number: isoWeekOf(day) })
