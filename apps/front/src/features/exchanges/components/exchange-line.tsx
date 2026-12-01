@@ -18,6 +18,7 @@ import { cn } from '@/shared/lib/utils'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
+import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
 import { endOf } from '../planning'
 import { directionWordsOf, type Exchange, type Interlocutor } from '../queries'
 import { videoCallServiceOf } from '../video-call-link'
@@ -38,10 +39,6 @@ const STATUS_ICONS: Partial<Record<Exchange['status'], LucideIcon>> = {
 
 const iconOf = (exchange: Summarized) =>
   STATUS_ICONS[exchange.status] ?? (exchange.direction === 'inbound' ? ArrowDownLeft : ArrowUpRight)
-
-/** Hidden until the line is hovered or holds the keyboard focus. A touch screen, which cannot hover, always shows it. */
-const SHOWN_ON_HOVER =
-  'opacity-0 transition-opacity group-focus-within/line:opacity-100 group-hover/line:opacity-100 pointer-coarse:opacity-100'
 
 export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
   organization: Building2,
