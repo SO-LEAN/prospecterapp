@@ -10,6 +10,7 @@ import { useLiveTarget } from '@/features/campaigns/use-live-target'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useGoBack } from '@/shared/hooks/use-go-back'
+import { Card, CardContent } from '@/shared/ui/card'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
@@ -42,7 +43,7 @@ function NewCampaign() {
 }
 
 /**
- * A campaign prepared as a draft. Its form is on the left. On the right, the page shows the contacts it targets as the
+ * A campaign prepared as a draft. Its form sits on a card, on the left. On the right, the page shows the contacts it targets as the
  * member types. The message's preview comes once the campaign is prepared, on its own page: the core renders the
  * saved message, never the screen.
  */
@@ -59,23 +60,27 @@ function CampaignPreparation() {
     <div className="space-y-6">
       <PageHeader title={t('campaigns.new.title')} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <CampaignForm
-          values={empty}
-          messageVariables={campaigns.messageVariables}
-          submitLabel={t('campaigns.new.submit')}
-          withDailyCap
-          onCancel={cancel}
-          tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
-          onTargetingChange={target.follow}
-          onSubmit={async (body) => {
-            const campaign = await prepare.mutateAsync({ body })
-            await navigate({
-              to: '/campaigns/$campaignId',
-              params: { campaignId: campaign.id },
-              replace: true,
-            })
-          }}
-        />
+        <Card>
+          <CardContent>
+            <CampaignForm
+              values={empty}
+              messageVariables={campaigns.messageVariables}
+              submitLabel={t('campaigns.new.submit')}
+              withDailyCap
+              onCancel={cancel}
+              tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
+              onTargetingChange={target.follow}
+              onSubmit={async (body) => {
+                const campaign = await prepare.mutateAsync({ body })
+                await navigate({
+                  to: '/campaigns/$campaignId',
+                  params: { campaignId: campaign.id },
+                  replace: true,
+                })
+              }}
+            />
+          </CardContent>
+        </Card>
         <div className="space-y-2">
           <CampaignTarget target={target} changed={false} />
           <p className="text-muted-foreground text-sm">{t('campaigns.target.beforePreparing')}</p>
