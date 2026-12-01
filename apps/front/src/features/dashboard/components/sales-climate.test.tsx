@@ -39,12 +39,12 @@ describe('the sales climate', () => {
     ).toBeInTheDocument()
   })
 
-  it('finds a week full while one of the zones I chose is at school', () => {
-    act(() => usePreferences.setState({ schoolZones: ['B', 'C'] }))
+  it('finds a week slow while one of the zones I chose is on holiday all week, another at school', () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
     render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
 
     expect(screen.getByRole('listitem', { name: /^S8,/ })).toHaveAccessibleName(
-      'S8, 22 – 26 févr., 5 jours ouvrés, Pleine',
+      'S8, 22 – 26 févr., 5 jours ouvrés, Creuse',
     )
   })
 
