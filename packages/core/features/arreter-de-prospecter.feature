@@ -74,3 +74,19 @@ Fonctionnalité: Arrêter de prospecter une organisation
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand la réaction à l'arrêt de "ACME" cesse de garder un échange effacé depuis
     Alors la réaction aboutit
+
+  Scénario: La réaction efface un contact laissé sans organisation à la fois
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
+    Et le contact "Grace Hopper" de "ACME" a l'adresse e-mail "grace@navy.test"
+    Quand la réaction aux contacts laissés sans organisation efface "Ada Lovelace"
+    Et je consulte la fiche de "Ada Lovelace"
+    Alors c'est introuvable
+    Quand je consulte la fiche de "Grace Hopper"
+    Alors je vois la fiche :
+      | e-mail | grace@navy.test |
+
+  Scénario: La réaction ne fait rien pour un contact laissé sans organisation effacé depuis
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction aux contacts laissés sans organisation efface un contact effacé depuis
+    Alors la réaction aboutit
