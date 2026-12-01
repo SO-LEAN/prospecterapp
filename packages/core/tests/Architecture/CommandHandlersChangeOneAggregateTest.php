@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Core\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use Prospecter\Core\Campaigns\Application\Recipient\ForgetRecipientOfForgottenContact\ForgetRecipientOfForgottenContactHandler;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnectionsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattachedHandler;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganizationHandler;
@@ -27,7 +26,6 @@ class CommandHandlersChangeOneAggregateTest extends TestCase
     private const string REPOSITORY = '\\Domain\\Repository\\';
     private const string SHARED_KERNEL = 'SharedKernel/';
     private const array NOT_SPLIT_YET = [
-        ForgetRecipientOfForgottenContactHandler::class,
         CheckMyConnectionsHandler::class,
         ForgetContactLeftUnattachedHandler::class,
         ForgetContactsLeftWithoutOrganizationHandler::class,

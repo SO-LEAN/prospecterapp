@@ -2041,7 +2041,7 @@ final class Application
             new UnnameForgottenContactPolicy(),
             new ForgetTagsOfUnprospectedOrganizationPolicy(),
             new ForgetTagsOfForgottenContactPolicy(),
-            new ForgetRecipientOfForgottenContactPolicy(),
+            new ForgetRecipientOfForgottenContactPolicy($this->campaignSheetRetriever),
             new ProcessRecipientOfCampaignExchangePolicy(),
             new ReopenRecipientOfErasedExchangePolicy(),
             new ForgetAppointmentOfErasedExchangePolicy(),

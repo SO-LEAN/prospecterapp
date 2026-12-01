@@ -27,6 +27,7 @@ use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipient;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTags;
 use Prospecter\Core\Campaigns\Application\Recipient\DismissRecipient\DismissRecipient;
+use Prospecter\Core\Campaigns\Application\Recipient\ForgetRecipientOfForgottenContact\ForgetRecipientOfForgottenContact;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\CampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipients;
 use Prospecter\Core\Campaigns\Application\Recipient\NextRecipient\NextRecipient;
@@ -622,6 +623,32 @@ final class CampaignContext implements Context
     public function iEraseTheExchangeOf(string $contact): void
     {
         $this->application->dispatch(new EraseExchange($this->application->signedIn(), $this->notedIdWith($contact), $this->application->now()));
+    }
+
+    #[When('la réaction à l\'effacement de :contact la retire de la campagne :name')]
+    public function theReactionToTheErasureRemovesTheContactFromTheCampaign(string $contact, string $name): void
+    {
+        $this->forgetRecipient($contact, $this->campaignIdOf($name));
+    }
+
+    #[When('la réaction à l\'effacement de :contact la retire d\'une campagne effacée depuis')]
+    public function theReactionToTheErasureRemovesTheContactFromACampaignErasedSince(string $contact): void
+    {
+        $this->forgetRecipient($contact, $this->application->newIdentity());
+    }
+
+    private function forgetRecipient(string $contact, string $campaign): void
+    {
+        $this->application->dispatch(new ForgetRecipientOfForgottenContact($this->scenario->me()->accountId()->value, $campaign, $this->scenario->personIdOf($contact), $this->application->now()));
+    }
+
+    #[Then(':contact est effacée de la campagne :name, plus à traiter')]
+    public function theRecipientIsErased(string $contact, string $name): void
+    {
+        $this->current = $name;
+        $recipient = $this->recipient($contact);
+
+        Expect::same([true, 'plus à traiter'], [$recipient->erased, self::RECIPIENT_STATUSES[$recipient->status]]);
     }
 
     #[Then(':contact est à traiter dans la campagne :name')]
