@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { ContactInList } from '@/features/contacts/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
 /** The contacts list on the SPA's routes: a table whose rows fold the tags that Prospecter sets by itself. */
 
@@ -47,11 +48,18 @@ const nicolas: ContactInList = {
   contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
 }
 
-/** The contacts the API finds for each text searched. Any other text finds Nicolas. */
-function theApiAnswers(found: Record<string, ContactInList[]> = {}) {
+/** The contacts the API finds for each text searched. Any other text finds Nicolas. Each slice follows the cursor `after`. */
+function theApiAnswers(
+  found: Record<string, ContactInList[]> = {},
+  after: Record<string, ContactInList[]> = {},
+) {
   theApi.mockImplementation(async (input) => {
     const url = new URL(input instanceof Request ? input.url : String(input))
-    const searched = url.searchParams.get('q') ?? ''
+    const cursor = url.searchParams.get('after')
+    const searched = cursor === null ? (url.searchParams.get('q') ?? '') : cursor
+    const slices = cursor === null ? found : after
+    const items = slices[searched] ?? [nicolas]
+    const next = after[items.at(-1)?.id ?? ''] && items.at(-1)?.id
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -71,9 +79,10 @@ function theApiAnswers(found: Record<string, ContactInList[]> = {}) {
       },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/contacts': {
-        items: found[searched] ?? [nicolas],
+        items,
         _links: {
           self: { href: '/api/contacts', method: 'GET' },
+          ...(next && { next: { href: `/api/contacts?after=${next}`, method: 'GET' } }),
           search: { href: '/api/contacts', method: 'GET' },
           searchByTags: { href: '/api/tagged-contacts', method: 'GET' },
         },
@@ -109,5 +118,40 @@ describe('my contacts as a table', () => {
 
     expect(await screen.findByRole('link', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+
+  describe('one slice after another', () => {
+    scrollingTheListsByHand()
+
+    const aContact = (index: number): ContactInList => ({
+      ...nicolas,
+      id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+      name: { firstName: 'Contact', lastName: String(index) },
+    })
+    const first = Array.from({ length: 20 }, (_, index) => aContact(index + 1))
+    const next = Array.from({ length: 20 }, (_, index) => aContact(index + 21))
+    const twoSlices = () => theApiAnswers({ '': first }, { [first[19]?.id ?? '']: next })
+
+    it('shows 20 contacts, then the next 20 once the member reaches the end, until the end of the list', async () => {
+      twoSlices()
+      await renderTheSpaAt('/contacts')
+      await screen.findByRole('link', { name: 'Contact 20' })
+
+      theEndIsInView(true)
+
+      expect(await screen.findByRole('link', { name: 'Contact 40' })).toBeInTheDocument()
+      expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 40)
+      expect(screen.getByRole('status')).toHaveTextContent('Fin de la liste')
+    })
+
+    it('loads the next 20 once the keyboard moves down to the last loaded row', async () => {
+      twoSlices()
+      await renderTheSpaAt('/contacts')
+      await screen.findByRole('link', { name: 'Contact 20' })
+
+      await userEvent.keyboard('{ArrowDown>19/}')
+
+      expect(await screen.findByRole('link', { name: 'Contact 40' })).toBeInTheDocument()
+    })
   })
 })
