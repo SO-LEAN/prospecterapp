@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { TriangleAlert } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +20,9 @@ import {
   salesWeeksFrom,
   type Verdict,
 } from '@/shared/lib/sales-weeks'
+import { type SchoolZone, schoolHolidaysOn, zonesOnHoliday } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
+import { listOfZones, namesOfZonesOnHoliday } from '@/shared/lib/zones-on-holiday-names'
 import { usePreferences } from '@/shared/stores/preferences'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 
@@ -44,12 +47,18 @@ export function SalesClimate({ today, calendar }: Props) {
     <Card role="region" aria-labelledby={title}>
       <CardHeader>
         <CardTitle id={title}>{t('dashboard.climate.title')}</CardTitle>
-        <CardDescription>{t(`dashboard.climate.scope.${calendar}`)}</CardDescription>
+        <CardDescription>{scopeOf(calendar, schoolZones, t)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <ol aria-label={t('dashboard.climate.weeks')} className="grid grid-cols-4 gap-2 sm:grid-cols-8">
           {weeks.map((week, index) => (
-            <WeekTile key={week.monday.getTime()} week={week} calendar={calendar} current={index === 0} />
+            <WeekTile
+              key={week.monday.getTime()}
+              week={week}
+              calendar={calendar}
+              zones={schoolZones}
+              current={index === 0}
+            />
           ))}
         </ol>
         {spell ? (
@@ -60,6 +69,18 @@ export function SalesClimate({ today, calendar }: Props) {
       </CardContent>
     </Card>
   )
+}
+
+/** « 8 semaines · fériés nationaux et vacances scolaires de la zone B »: the public holidays and the zones it reads. */
+function scopeOf(calendar: HolidayCalendar, zones: readonly SchoolZone[], t: TFunction): string {
+  const scope = t(`dashboard.climate.scope.${calendar}`)
+  if (zones.length === 0) return scope
+
+  return t('dashboard.climate.scopeAndSchoolHolidays', {
+    scope,
+    count: zones.length,
+    zones: listOfZones(zones),
+  })
 }
 
 function NextSlowSpell({ spell }: { spell: SlowSpell }) {
@@ -89,9 +110,14 @@ function NextSlowSpell({ spell }: { spell: SlowSpell }) {
 const asSentences = (parts: string[]) =>
   parts.map((part) => (part.endsWith('.') ? part : `${part}.`)).join(' ')
 
-type WeekTileProps = { week: SalesWeek; calendar: HolidayCalendar; current: boolean }
+type WeekTileProps = {
+  week: SalesWeek
+  calendar: HolidayCalendar
+  zones: readonly SchoolZone[]
+  current: boolean
+}
 
-function WeekTile({ week, calendar, current }: WeekTileProps) {
+function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
   const { t } = useTranslation()
   const number = formatWeekNumber(week.monday)
   const range = formatWorkweek(week.monday, week.weekdays.at(-1) ?? week.monday)
@@ -116,7 +142,12 @@ function WeekTile({ week, calendar, current }: WeekTileProps) {
       </span>
       <span aria-hidden className="flex gap-0.5">
         {week.weekdays.map((day) => (
-          <Weekday key={day.getTime()} day={day} calendar={calendar} />
+          <Weekday key={day.getTime()} day={day} calendar={calendar} zones={zones} />
+        ))}
+      </span>
+      <span aria-hidden className="flex flex-col gap-0.5">
+        {zones.map((zone) => (
+          <ZoneRow key={zone} zone={zone} weekdays={week.weekdays} />
         ))}
       </span>
       <span aria-hidden className="text-muted-foreground text-xs">
@@ -130,15 +161,29 @@ function WeekTile({ week, calendar, current }: WeekTileProps) {
   )
 }
 
-/** A weekday's initial, coloured by what it is worth for selling, which its title says in words. */
-function Weekday({ day, calendar }: { day: Date; calendar: HolidayCalendar }) {
+/**
+ * A weekday's initial, coloured by what it is worth for selling, which its title says in words. The school holidays of
+ * the zones shown are named in its title too: the zones' rows below the weekdays draw them.
+ */
+function Weekday({
+  day,
+  calendar,
+  zones,
+}: {
+  day: Date
+  calendar: HolidayCalendar
+  zones: readonly SchoolZone[]
+}) {
   const { t } = useTranslation()
-  const salesDay = salesDayOf(day, calendar)
+  const salesDay = withoutSchoolHolidays(salesDayOf(day, calendar))
   const note = noteOf(salesDay, t)
+  const holidays = zonesOnHoliday(day, zones).map((onHoliday) =>
+    namesOfZonesOnHoliday(onHoliday, t).join(', '),
+  )
 
   return (
     <span
-      title={note ? t('dates.picker.dayWithItsNote', { day: formatFullDay(day), note }) : formatFullDay(day)}
+      title={[formatFullDay(day), ...(note ? [note] : []), ...holidays].join(', ')}
       className={cn(
         'flex h-5 flex-1 items-center justify-center rounded-chip text-[10px]',
         LOOKS[salesDay.nature],
@@ -149,13 +194,36 @@ function Weekday({ day, calendar }: { day: Date; calendar: HolidayCalendar }) {
   )
 }
 
-/** How each kind of weekday looks, as in the sales date picker. */
+/** A zone's letter, then a segment for each weekday, in sand when the zone is on holiday that day. */
+function ZoneRow({ zone, weekdays }: { zone: SchoolZone; weekdays: Date[] }) {
+  return (
+    <span data-slot="school-zone" className="flex items-center gap-0.5">
+      <span className="w-2.5 shrink-0 font-medium text-[9px] text-muted-foreground leading-none">{zone}</span>
+      {weekdays.map((day) => {
+        const onHoliday = schoolHolidaysOn(day, zone) !== null
+        return (
+          <span
+            key={day.getTime()}
+            data-on-holiday={onHoliday}
+            className={cn('h-1.5 flex-1 rounded-full', onHoliday ? 'bg-day-vacation' : 'bg-secondary')}
+          />
+        )
+      })}
+    </span>
+  )
+}
+
+/** A day as it is worth for selling, its school holidays left to the zones' rows. */
+const withoutSchoolHolidays = (salesDay: SalesDay): SalesDay =>
+  salesDay.nature === 'schoolHolidays' ? { nature: 'workday' } : salesDay
+
+/** How each kind of weekday looks, as in the sales date picker, and a public holiday hatched as in the calendar. */
 const LOOKS: Record<SalesDay['nature'], string> = {
   workday: 'bg-secondary',
-  weekend: 'bg-day-weekend text-muted-foreground',
-  publicHoliday: 'bg-day-holiday-soft text-day-holiday',
+  weekend: 'bg-day-weekend weekend-hatching text-muted-foreground',
+  publicHoliday: 'bg-day-holiday-soft holiday-hatching text-day-holiday',
   bridge: 'border border-dashed border-day-holiday',
-  schoolHolidays: 'bg-day-vacation-soft underline decoration-2 decoration-day-vacation underline-offset-2',
+  schoolHolidays: 'bg-secondary',
 }
 
 /** The dot beside a verdict. Its word always says the verdict too. */
