@@ -49,17 +49,20 @@ Fonctionnalité: Arrêter de prospecter une organisation
     Et l'organisation "ACME" est enregistrée avec :
       | holding | Holding Bis |
     Et aucun événement « DetachedFromHolding » n'est publié
+    Et la réaction n'a pas réécrit "ACME"
 
   Scénario: La réaction à l'arrêt laisse une filiale détachée depuis
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand la réaction à l'arrêt de "Groupe ACME" détache "ACME"
     Alors la réaction aboutit
     Et aucun événement « DetachedFromHolding » n'est publié
+    Et la réaction n'a pas réécrit "ACME"
 
   Scénario: La réaction à l'arrêt ne fait rien pour une filiale effacée depuis
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand la réaction à l'arrêt de "Groupe ACME" détache une filiale effacée depuis
     Alors la réaction aboutit
+    Et aucun événement « DetachedFromHolding » n'est publié
 
   Scénario: Ses contacts sans autre organisation sont effacés, les autres restent
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"

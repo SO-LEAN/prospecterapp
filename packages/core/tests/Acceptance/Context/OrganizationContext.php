@@ -65,6 +65,7 @@ final class OrganizationContext implements Context
     private ?SearchOrganizationsByTags $searchedByTags = null;
     private ?int $foundByTags = null;
     private int $max = 20;
+    private int $revisionBeforeTheReaction = 0;
 
     #[Given('l\'organisation :name fait partie de mes organisations')]
     public function anOrganizationOfMine(string $name): Organization
@@ -323,12 +324,19 @@ final class OrganizationContext implements Context
 
     private function detachFromHoldingNoLongerProspected(string $holding, string $subsidiary): void
     {
+        $this->revisionBeforeTheReaction = $this->application->database->revisionOf($subsidiary);
         $this->application->dispatch(new DetachFromHoldingNoLongerProspected(
             memberId: $this->me(),
             holdingId: $this->scenario->idOf($holding),
             organizationId: $subsidiary,
             executedAt: $this->application->now(),
         ));
+    }
+
+    #[Then('la réaction n\'a pas réécrit :subsidiary')]
+    public function theReactionDidNotRewrite(string $subsidiary): void
+    {
+        Expect::same($this->revisionBeforeTheReaction, $this->application->database->revisionOf($this->scenario->idOf($subsidiary)));
     }
 
     #[Then('les contacts de :organization sont :')]
