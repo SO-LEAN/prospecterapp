@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { scrollingTheListsByHand, theEndIsInView, theObserversOptions } from '@/test/the-end-of-a-list'
 import { ContinuousList, type Slices } from './continuous-list'
 
@@ -159,6 +159,46 @@ describe('ContinuousList', () => {
     })
   })
 
+  describe('a list whose rows are the items of its own ordered list, as a feed’s part', () => {
+    const FEED_ROWS = ':scope > ol > li'
+
+    const aFeedPart = (slices: Slices, count: number) => (
+      <ContinuousList slices={slices} loaded={count} rows={FEED_ROWS}>
+        <ol>
+          {Array.from({ length: count }, (_, index) => `Ligne ${index + 1}`).map((row) => (
+            <li key={row}>
+              <button type="button">{row}</button>
+            </li>
+          ))}
+        </ol>
+      </ContinuousList>
+    )
+
+    it('asks for the next slice once the focus reaches its last item', () => {
+      const slices = someSlices()
+      render(aFeedPart(slices, 3))
+
+      act(() => screen.getByRole('button', { name: 'Ligne 3' }).focus())
+
+      expect(slices.fetchNextPage).toHaveBeenCalledOnce()
+    })
+
+    it('makes the items of the next slice arrive with a short animation', () => {
+      const animated = vi.spyOn(Element.prototype, 'animate').mockReturnValue(new EventTarget() as Animation)
+      onTestFinished(() => {
+        vi.restoreAllMocks()
+      })
+      theSystemReducesMotion(false)
+      const slices = someSlices()
+      const { rerender } = render(aFeedPart(slices, 3))
+      theEndIsInView(true)
+
+      rerender(aFeedPart(slices, 4))
+
+      expect(animated.mock.contexts.map((item) => (item as Element).textContent)).toEqual(['Ligne 4'])
+    })
+  })
+
   describe('what it says', () => {
     it('says that the next slice loads', () => {
       renderTheList(someSlices({ isFetchingNextPage: true }))
@@ -169,6 +209,31 @@ describe('ContinuousList', () => {
       renderTheList(someSlices({ hasNextPage: false }))
 
       expect(screen.getByRole('status')).toHaveTextContent('Fin de la liste')
+    })
+
+    it('keeps quiet at its end when it is one part of a longer whole, as a feed’s part', () => {
+      render(
+        <ContinuousList slices={someSlices({ hasNextPage: false })} loaded={3} saysItsEnd={false}>
+          <Rows count={3} />
+        </ContinuousList>,
+      )
+
+      expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    })
+
+    it('sets what it says and « Charger plus » where its holder places them, as a feed on its rule', () => {
+      render(
+        <ContinuousList slices={someSlices()} loaded={3} className="justify-start ps-11.5">
+          <Rows count={3} />
+        </ContinuousList>,
+      )
+
+      expect(screen.getByRole('status')).toHaveClass('justify-start', 'ps-11.5')
+      expect(screen.getByRole('status')).not.toHaveClass('justify-center')
+      expect(screen.getByRole('button', { name: 'Charger plus' }).parentElement).toHaveClass(
+        'justify-start',
+        'ps-11.5',
+      )
     })
   })
 
