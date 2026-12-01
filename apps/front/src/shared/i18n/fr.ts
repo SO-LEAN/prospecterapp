@@ -55,6 +55,7 @@ export const fr = {
       new: 'Ouvrir « Nouveau »',
       help: 'Afficher les raccourcis',
       back: 'Revenir à la page précédente',
+      browserBack: 'Revenir à la page précédente, avec le navigateur',
       palette: 'Rechercher, agir…',
       note: 'Noter un échange',
       plan: 'Planifier un échange',

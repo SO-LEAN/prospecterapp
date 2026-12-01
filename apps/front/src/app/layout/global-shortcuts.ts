@@ -24,6 +24,9 @@ type Alone = 'new' | 'help' | 'back'
 /** The keys that act alone, with no G before them. */
 const ALONE: Record<string, Alone> = { N: 'new', '?': 'help', '[': 'back' }
 
+/** The browser's own key to go back, which the help recalls beside [. */
+const THE_BROWSERS_BACK: KeyShortcut = { keys: ['Alt ←'], does: 'browserBack' }
+
 /** The palette's shortcut, which the palette reads itself, even in a field. */
 const THE_PALETTE: KeyShortcut = { keys: ['⌘K'], does: 'palette' }
 
@@ -31,6 +34,7 @@ const THE_PALETTE: KeyShortcut = { keys: ['⌘K'], does: 'palette' }
 export const GLOBAL_SHORTCUTS: readonly KeyShortcut[] = [
   ...PAGES.map(({ letter, does }) => ({ keys: [GO, letter], does })),
   ...Object.entries(ALONE).map(([key, does]) => ({ keys: [key], does })),
+  THE_BROWSERS_BACK,
   THE_PALETTE,
 ]
 
