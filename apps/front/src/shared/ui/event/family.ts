@@ -1,4 +1,6 @@
+import { cn } from '@/shared/lib/utils'
 import type { Channel } from './channel'
+import type { ExchangeStatus } from './status-mark'
 
 /** The tint an exchange takes from its channel. The written channels share one tint and differ by their icon. */
 export type ExchangeFamily = 'call' | 'meeting' | 'video' | 'written'
@@ -39,4 +41,12 @@ export const SOFT_TINTS: Record<ExchangeFamily, string> = {
   meeting: 'bg-event-meeting-soft text-event-meeting',
   video: 'bg-event-video-soft text-event-video',
   written: 'bg-event-written-soft text-event-written',
+}
+
+/** Each status's material, on its family's tint: the colour says the channel, the material says the status. */
+export const STATUS_MATERIALS: Record<ExchangeStatus, (family: ExchangeFamily) => string> = {
+  planned: (family) => SOLID_TINTS[family],
+  done: (family) => SOFT_TINTS[family],
+  missed: (family) => cn('missed-hatching border-l-2 border-destructive', TEXT_TINTS[family]),
+  cancelled: () => 'border border-dashed border-muted-foreground/60 text-muted-foreground line-through',
 }
