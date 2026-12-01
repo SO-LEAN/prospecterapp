@@ -723,6 +723,31 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     )
   })
 
+  it('hatches the weekend days and the public holidays, a working day left plain', async () => {
+    await showTheCalendar('month', TODAY)
+
+    expect(screen.getByRole('listitem', { name: 'samedi 21 novembre 2026, week-end' })).toHaveClass(
+      'weekend-hatching',
+    )
+    expect(
+      screen.getByRole('listitem', { name: 'mercredi 11 novembre 2026, férié, Armistice 1918' }),
+    ).toHaveClass('holiday-hatching')
+    expect(screen.getByRole('listitem', { name: 'vendredi 20 novembre 2026' }).className).not.toMatch(
+      /hatching/,
+    )
+  })
+
+  it('hatches the weekend and the public holidays in the columns of the week', async () => {
+    await showTheCalendar('week', TODAY)
+
+    expect(screen.getByRole('list', { name: 'samedi 14 novembre 2026, week-end' })).toHaveClass(
+      'weekend-hatching',
+    )
+    expect(
+      screen.getByRole('list', { name: 'mercredi 11 novembre 2026, férié, Armistice 1918' }),
+    ).toHaveClass('holiday-hatching')
+  })
+
   it('narrows the weekend columns of the month, an exchange planned there still shown', async () => {
     await showTheCalendar('month', TODAY, [anExchange(new Date(2026, 10, 21, 10, 0))])
 

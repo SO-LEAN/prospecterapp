@@ -39,11 +39,14 @@ const namesOf = ({ name, regional }: Holiday, t: TFunction) => [
   ...(regional ? [t('calendar.dayContext.regional')] : []),
 ]
 
-/** The background of a day's box: a public holiday's, even on a weekend day. It never carries an event on its own. */
+/**
+ * The background of a day's box: a public holiday's, even on a weekend day, hatched as a weekend day's is. It never
+ * carries an event on its own.
+ */
 export function backgroundOf({ weekend, holiday }: DayContext): string {
-  if (holiday) return 'bg-day-holiday-soft'
+  if (holiday) return 'bg-day-holiday-soft holiday-hatching'
 
-  return weekend ? 'bg-day-weekend' : ''
+  return weekend ? 'bg-day-weekend weekend-hatching' : ''
 }
 
 /**
