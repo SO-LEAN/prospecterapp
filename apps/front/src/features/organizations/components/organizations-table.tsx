@@ -1,15 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { CopyCheck } from 'lucide-react'
-import { Fragment, type Ref, useRef, useState } from 'react'
+import { Fragment, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useActiveRow } from '@/shared/hooks/use-active-row'
 import {
-  inADialog,
-  isTyping,
   type KeyShortcut,
-  keyNamed,
   type ShortcutAction,
   shortcutsIn,
-  useKeysReadBy,
   useShortcutsShown,
 } from '@/shared/hooks/use-shortcuts'
 import { Badge } from '@/shared/ui/badge'
@@ -51,23 +48,8 @@ export const ORGANIZATIONS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
   ...shortcutsIn(GESTURES),
 ]
 
-/**
- * Reads a key of the table, whatever its case. It reads no key pressed with a modifier, typed in a field, or pressed in
- * a dialog or a panel over the table. It reads a key that a link or a button answers itself, an arrow or Enter, only
- * from the page or from a row's link.
- */
-function keyOfTheTable(event: KeyboardEvent, rowLinks: readonly (HTMLElement | null)[]): string | undefined {
-  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
-    return undefined
-  const key = keyNamed(event.key)
-  if (!MOVES[key] && !OPEN[key] && !GESTURES[key]) return undefined
-  return isALetter(key) || isThePageOrOneOf(event.target, rowLinks) ? key : undefined
-}
-
-const isALetter = (key: string) => key.length === 1
-
-const isThePageOrOneOf = (target: EventTarget | null, rowLinks: readonly (HTMLElement | null)[]) =>
-  target === document.body || rowLinks.some((link) => link === target)
+/** The keys the table reads. */
+const KEYS = Object.keys({ ...MOVES, ...OPEN, ...GESTURES })
 
 type Props = { organizations: OrganizationInList[]; onGesture: OnGesture }
 
@@ -75,26 +57,17 @@ type Props = { organizations: OrganizationInList[]; onGesture: OnGesture }
 export function OrganizationsTable({ organizations, onGesture }: Props) {
   const { t } = useTranslation()
   useShortcutsShown(ORGANIZATIONS_TABLE_SHORTCUTS)
-  const [activated, setActivated] = useState(0)
-  const active = Math.min(activated, organizations.length - 1)
-  const links = useRef<(HTMLAnchorElement | null)[]>([])
-  /** Activates the row the pointer moves over, and gives it the focus, unless the member types in a field. */
-  const pointAt = (index: number) => {
-    setActivated(index)
-    if (!isTyping(document.activeElement)) links.current[index]?.focus({ preventScroll: true })
-  }
-  /** Acts on the active row. The focus activates the row it enters. */
-  useKeysReadBy(
-    (event) => keyOfTheTable(event, links.current),
-    (key) => {
+  const rows = useActiveRow<HTMLAnchorElement>(organizations.length, {
+    keys: KEYS,
+    onKey: (key, active) => {
       const move = MOVES[key]
       const gesture = GESTURES[key]
       const organization = organizations[active]
-      if (move) links.current[active + move.step]?.focus()
-      else if (OPEN[key]) links.current[active]?.click()
+      if (move) rows.holderAt(active + move.step)?.focus()
+      else if (OPEN[key]) rows.holderAt(active)?.click()
       else if (gesture && organization) onGesture(gesture.gesture, organization)
     },
-  )
+  })
 
   return (
     <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
@@ -122,12 +95,10 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
           <OrganizationRow
             key={organization.id}
             organization={organization}
-            linkRef={(link) => {
-              links.current[index] = link
-            }}
-            active={index === active}
-            onActivate={() => setActivated(index)}
-            onPointerEnter={() => pointAt(index)}
+            linkRef={rows.holds(index)}
+            active={index === rows.active}
+            onActivate={() => rows.activate(index)}
+            onPointerEnter={() => rows.pointAt(index)}
             onGesture={(gesture) => onGesture(gesture, organization)}
           />
         ))}
