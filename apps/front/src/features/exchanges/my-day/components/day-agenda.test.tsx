@@ -236,7 +236,11 @@ describe('my day’s agenda', () => {
 
     const hours = screen.getByRole('list', { name: 'Heures' }).parentElement as HTMLElement
     expect(within(hours).getByText('Rien de prévu aujourd’hui')).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'À venir' })).getAllByRole('listitem')).toHaveLength(1)
+    expect(
+      within(screen.getByRole('list', { name: 'À venir' }))
+        .getAllByRole('listitem')
+        .map((line) => line.textContent),
+    ).toEqual([expect.stringMatching(/^ven\. 20 nov\. 9h00.*Rendez-vous avec Ada Lovelace.*ACME$/)])
   })
 
   it('says nothing of an empty day when today holds an exchange', async () => {

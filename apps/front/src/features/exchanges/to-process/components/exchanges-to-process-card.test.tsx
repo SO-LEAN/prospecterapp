@@ -300,6 +300,24 @@ describe('the exchanges to process on the dashboard', () => {
     expect(within(theCard()).queryByRole('button', { name: /^Voir tout/ })).not.toBeInTheDocument()
   })
 
+  it('puts each line on a row the list divides, without a frame of its own', async () => {
+    await showTheCard(
+      [ended('call', new Date(2026, 10, 13, 9, 0))],
+      [aToDoToProcess('Relancer', '2026-11-09', 4)],
+    )
+
+    const list = screen.getByRole('list', { name: 'À traiter' })
+    expect(list).toHaveClass(
+      'divide-y',
+      '[&_[data-to-do]]:border-0',
+      '[&_[data-to-do][data-late]]:border-l-4',
+    )
+    const theCall = within(list)
+      .getAllByRole('listitem')
+      .find((line) => line.textContent?.includes('Appel'))
+    expect(theCall).not.toHaveClass('border')
+  })
+
   it('stays in place when nothing is to process, says so and offers to add a to-do', async () => {
     await showTheCard([])
 
