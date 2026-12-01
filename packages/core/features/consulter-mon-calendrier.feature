@@ -96,6 +96,29 @@ Fonctionnalité: Consulter mon calendrier
     Quand je consulte mon calendrier du 01/11/2026 au 31/12/2026
     Alors c'est refusé : "A calendar period can last at most six weeks"
 
+  Scénario: Le calendrier résume le mois qu'il montre en entier : ses échanges, et ceux à venir
+    Soit j'ai noté un appel avec "Ada Lovelace" le 03/11/2026 à 9h00
+    Et j'ai planifié une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Et j'ai planifié un appel avec "Ada Lovelace" le 01/12/2026 à 9h00
+    Quand je consulte mon calendrier du 26/10/2026 au 06/12/2026
+    Alors il résume le mois 11/2026 : 2 échanges, dont 1 à venir
+
+  Scénario: Un échange annulé ne compte pas dans le résumé du mois
+    Soit j'ai annulé un rendez-vous avec "Ada Lovelace" le 20/11/2026 à 10h00
+    Quand je consulte mon calendrier du 26/10/2026 au 06/12/2026
+    Alors il résume le mois 11/2026 : 0 échanges, dont 0 à venir
+
+  Scénario: Le résumé du mois compte chaque échange dans le mois de mon fuseau
+    Soit j'ai planifié un appel avec "Ada Lovelace" le 01/12/2026 à 3h00
+    Et je lis l'heure de "America/New_York"
+    Quand je consulte mon calendrier du 26/10/2026 au 06/12/2026
+    Alors il résume le mois 11/2026 : 1 échange, dont 1 à venir
+
+  Scénario: Une semaine ne résume aucun mois
+    Soit j'ai planifié une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Quand je consulte mon calendrier du 16/11/2026 au 22/11/2026
+    Alors il ne résume aucun mois
+
   Scénario: Le calendrier montre mes actions à faire à leur échéance
     Soit j'ai noté à faire pour "Ada Lovelace" "Envoyer mon CV" pour le 14/11/2026
     Quand je consulte mon calendrier du 09/11/2026 au 15/11/2026

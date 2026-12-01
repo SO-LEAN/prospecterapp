@@ -110,6 +110,20 @@ final class CalendarContext implements Context
         Expect::same(str_starts_with($origin, 'réservé'), $shown->bookedByLink);
     }
 
+    #[Then('/^il résume le mois (?<month>\\d{2}\\/\\d{4}) : (?<exchanges>\\d+) échanges?, dont (?<upcoming>\\d+) à venir$/')]
+    public function itSumsUpTheMonth(string $month, string $exchanges, string $upcoming): void
+    {
+        $summed = Expect::present($this->calendar()->month, 'The calendar sums up no month');
+
+        Expect::same([self::monthOf($month), (int) $exchanges, (int) $upcoming], [$summed->month, $summed->exchanges, $summed->upcoming]);
+    }
+
+    #[Then('il ne résume aucun mois')]
+    public function itSumsUpNoMonth(): void
+    {
+        Expect::same(null, $this->calendar()->month);
+    }
+
     private function calendar(): Calendar
     {
         return Expect::present($this->calendar, sprintf('A calendar was expected, got: %s', $this->application->refusal()?->getMessage()));
@@ -140,6 +154,11 @@ final class CalendarContext implements Context
     private static function dayOf(string $frenchDay): string
     {
         return self::moment($frenchDay, '0h00')->format('Y-m-d');
+    }
+
+    private static function monthOf(string $frenchMonth): string
+    {
+        return self::dayOf('01/'.$frenchMonth) |> (static fn (string $day): string => substr($day, 0, 7));
     }
 
     private static function timeOf(string $frenchTime): string

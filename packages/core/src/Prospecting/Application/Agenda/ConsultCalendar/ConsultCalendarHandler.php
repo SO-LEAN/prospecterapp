@@ -7,6 +7,7 @@ namespace Prospecter\Core\Prospecting\Application\Agenda\ConsultCalendar;
 use Prospecter\Core\Prospecting\Application\Agenda\AgendaInterlocutors;
 use Prospecter\Core\Prospecting\Application\Agenda\HolderIntents;
 use Prospecter\Core\Prospecting\Application\Agenda\Overdue;
+use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Port\CalendarRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
@@ -45,6 +46,17 @@ final readonly class ConsultCalendarHandler implements QueryHandler
             $toDos,
             Overdue::among($exchanges, $toDos, $query->at),
             $interlocutors,
+            self::monthOf($period, $exchanges, $query->at),
         ));
+    }
+
+    /**
+     * @param list<ExchangeInTimeline> $exchanges
+     */
+    private static function monthOf(CalendarPeriod $period, array $exchanges, \DateTimeImmutable $at): ?MonthInCalendar
+    {
+        $month = $period->wholeMonth();
+
+        return null === $month ? null : MonthInCalendar::of($month, $exchanges, $at);
     }
 }
