@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
+use Prospecter\Core\Accounts\Domain\Event\PlatformsChanged;
 use Prospecter\Core\Accounts\Domain\Event\RemindersChanged;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
@@ -25,6 +26,7 @@ final class Member implements ReleasesEvents
     /** @var list<Role> */
     private readonly array $roles;
     private Reminders $reminders;
+    private Platforms $platforms;
 
     private function __construct(
         private readonly MemberId $id,
@@ -34,6 +36,7 @@ final class Member implements ReleasesEvents
     ) {
         $this->roles = array_values($roles);
         $this->reminders = Reminders::byDefault();
+        $this->platforms = Platforms::none();
     }
 
     public static function register(MemberId $id, AccountId $accountId, ProfileId $personId, Role ...$roles): self
@@ -97,6 +100,15 @@ final class Member implements ReleasesEvents
     {
         $this->reminders = $reminders;
         $this->recordThat(new RemindersChanged($this->accountId, $this->id, $at));
+    }
+
+    /**
+     * The member adds, orders or removes the prospecting platforms they open from the application.
+     */
+    public function changePlatforms(Platforms $platforms, \DateTimeImmutable $at): void
+    {
+        $this->platforms = $platforms;
+        $this->recordThat(new PlatformsChanged($this->accountId, $this->id, $at));
     }
 
     public function id(): MemberId
