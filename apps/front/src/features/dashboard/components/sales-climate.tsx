@@ -50,7 +50,10 @@ export function SalesClimate({ today, calendar }: Props) {
         <CardDescription>{scopeOf(calendar, schoolZones, t)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <ol aria-label={t('dashboard.climate.weeks')} className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+        <ol
+          aria-label={t('dashboard.climate.weeks')}
+          className="grid grid-cols-4 gap-x-2 gap-y-2 sm:grid-cols-8"
+        >
           {weeks.map((week, index) => (
             <WeekTile
               key={week.monday.getTime()}
@@ -110,6 +113,12 @@ function NextSlowSpell({ spell }: { spell: SlowSpell }) {
 const asSentences = (parts: string[]) =>
   parts.map((part) => (part.endsWith('.') ? part : `${part}.`)).join(' ')
 
+/**
+ * A week's number, dates, weekdays, zones, working days and verdict, each on a row that every week shares (a subgrid).
+ * Dates that wrap onto two lines move the rows below them in every week, so the weeks stay aligned.
+ */
+const ON_THE_ROWS_OF_THE_WEEKS = 'row-span-6 grid grid-rows-subgrid'
+
 type WeekTileProps = {
   week: SalesWeek
   calendar: HolidayCalendar
@@ -129,7 +138,8 @@ function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
       aria-label={t('dashboard.climate.week', { number, range, workingDays, verdict })}
       aria-current={current ? 'date' : undefined}
       className={cn(
-        'flex flex-col gap-1 rounded-row border p-2',
+        ON_THE_ROWS_OF_THE_WEEKS,
+        'gap-y-1 rounded-row border p-2',
         week.verdict === 'slow' && 'bg-muted',
         current && 'border-primary',
       )}
