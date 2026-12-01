@@ -37,9 +37,11 @@ final readonly class StopKeepingToDosHandler implements CommandHandler
         }
 
         $toDo->stopKeepingFor(new OrganizationId($command->organizationId), by: new MemberId($command->memberId), at: $command->executedAt);
+
         if ($toDo->isKeptForAnOrganization()) {
             $this->toDos->save($toDo);
         }
+
         $this->publishWhatHappenedTo($toDo);
     }
 }

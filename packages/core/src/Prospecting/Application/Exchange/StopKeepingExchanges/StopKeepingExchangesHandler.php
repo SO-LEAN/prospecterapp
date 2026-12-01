@@ -37,9 +37,11 @@ final readonly class StopKeepingExchangesHandler implements CommandHandler
         }
 
         $exchange->stopKeepingFor(new OrganizationId($command->organizationId), by: new MemberId($command->memberId), at: $command->executedAt);
+
         if ($exchange->isKeptForAnOrganization()) {
             $this->exchanges->save($exchange);
         }
+
         $this->publishWhatHappenedTo($exchange);
     }
 }

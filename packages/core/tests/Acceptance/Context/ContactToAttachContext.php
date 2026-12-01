@@ -135,8 +135,8 @@ final class ContactToAttachContext implements Context
     }
 
     /**
-     * Prospecting publishes the erasure of a contact nobody attached, whatever the contact's organizations, as a
-     * delivery of an erasure that the contact's attachment overtook would.
+     * Publishes the erasure of a contact nobody attached, even when the contact has an organization since. This happens
+     * when the contact's attachment overtakes the erasure's delivery.
      */
     #[When('l\'effacement sans rattachement de :name est publié')]
     public function theErasureWithoutAttachmentIsPublished(string $name): void

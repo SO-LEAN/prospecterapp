@@ -28,7 +28,7 @@ final readonly class ForgetRecipientOfForgottenContactPolicy implements Policy
     {
         $commands = [];
 
-        foreach ($this->campaignsListing($event) as $campaign) {
+        foreach ($this->campaignsKeeping($event) as $campaign) {
             $commands[$campaign->id] = new ForgetRecipientOfForgottenContact(
                 accountId: $event->accountId,
                 campaignId: $campaign->id,
@@ -43,7 +43,7 @@ final readonly class ForgetRecipientOfForgottenContactPolicy implements Policy
     /**
      * @return list<CampaignSheet> the account's campaigns that list the contact among their recipients
      */
-    private function campaignsListing(ContactForgotten $event): array
+    private function campaignsKeeping(ContactForgotten $event): array
     {
         $campaigns = $this->campaigns->ofAccount(new AccountId($event->accountId));
 
