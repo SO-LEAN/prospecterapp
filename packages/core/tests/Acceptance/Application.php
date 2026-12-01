@@ -18,6 +18,10 @@ use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHan
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
+use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatforms;
+use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsHandler;
+use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\KeptPlatforms;
+use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
 use Prospecter\Core\Accounts\Application\Policy\RegisterTheFounderPolicy;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyReminders;
@@ -583,6 +587,7 @@ use Tests\Core\Double\InMemoryMemberRetriever;
 use Tests\Core\Double\InMemoryMyAccountRetriever;
 use Tests\Core\Double\InMemoryMyBookingPageRetriever;
 use Tests\Core\Double\InMemoryMyConnectionsRetriever;
+use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
@@ -660,6 +665,7 @@ final class Application
     private readonly InMemoryCalendarRetriever $calendarRetriever;
     private readonly InMemoryMyAccountRetriever $myAccountRetriever;
     private readonly InMemoryMyRemindersRetriever $myRemindersRetriever;
+    private readonly InMemoryMyPlatformsRetriever $myPlatformsRetriever;
     private readonly InMemoryMemberRetriever $memberRetriever;
     private readonly InMemoryPersonCardRetriever $personCardRetriever;
     private readonly InMemoryDesignatedOrganizationRetriever $designatedOrganizationRetriever;
@@ -802,6 +808,7 @@ final class Application
         $this->members = new InMemoryMemberRepository($database);
         $this->myAccountRetriever = new InMemoryMyAccountRetriever($database);
         $this->myRemindersRetriever = new InMemoryMyRemindersRetriever($database);
+        $this->myPlatformsRetriever = new InMemoryMyPlatformsRetriever($database);
         $this->memberRetriever = new InMemoryMemberRetriever($database);
         $this->persons = new InMemoryPersonRepository($database);
         $this->personCardRetriever = new InMemoryPersonCardRetriever($database);
@@ -1084,6 +1091,13 @@ final class Application
         $kept = new KeptReminders();
 
         return $this->ask(new ConsultMyRemindersHandler($this->myRemindersRetriever), new ConsultMyReminders($this->signedIn()), $kept) ? $kept->reminders : null;
+    }
+
+    public function consultMyPlatforms(): ?MyPlatforms
+    {
+        $kept = new KeptPlatforms();
+
+        return $this->ask(new ConsultMyPlatformsHandler($this->myPlatformsRetriever), new ConsultMyPlatforms($this->signedIn()), $kept) ? $kept->platforms : null;
     }
 
     public function consultMyConnections(?string $member = null): ?KeptConnections
