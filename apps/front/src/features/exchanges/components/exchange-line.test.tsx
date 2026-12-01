@@ -253,6 +253,24 @@ describe('ExchangeLine', () => {
     expect(screen.getByText('Appel, Émis').closest('.rounded-row')).toBeInTheDocument()
   })
 
+  it('warns that its files are still to make conform once its contact is forgotten', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({ toRedact: true, attachmentCount: 1 })} />)
+
+    expect(
+      screen.getByText('Ce contact a été effacé (RGPD) : retouchez ce contenu pour le rendre conforme.'),
+    ).toBeInTheDocument()
+  })
+
+  it('warns once only when its text is the one to make conform', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({ toRedact: true, textToRedact: true, text: 'Rappeler Paul' })} />,
+    )
+
+    expect(
+      screen.getAllByText('Ce contact a été effacé (RGPD) : retouchez ce contenu pour le rendre conforme.'),
+    ).toHaveLength(1)
+  })
+
   it('says the campaign of the exchange was erased', async () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: null } })} />)
 
