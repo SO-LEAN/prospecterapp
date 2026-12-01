@@ -59,13 +59,13 @@ describe('salesWeeksFrom', () => {
   it('names the zones shown that are on holiday all week, not one at school', () => {
     const [winter] = salesWeeksFrom(dayOfIso('2027-02-22'), 'alsaceMoselle', ['A', 'B', 'C'])
 
-    expect(winter?.zonesOnHoliday).toEqual(['A', 'B'])
+    expect(winter?.zonesOnHolidayAllWeek).toEqual(['A', 'B'])
   })
 
   it('finds a week full when every zone shown is at school', () => {
     const [march] = salesWeeksFrom(dayOfIso('2027-03-15'), 'alsaceMoselle', ['A', 'B', 'C'])
 
-    expect(march).toMatchObject({ workingDays: 5, zonesOnHoliday: [], verdict: 'full' })
+    expect(march).toMatchObject({ workingDays: 5, zonesOnHolidayAllWeek: [], verdict: 'full' })
   })
 
   it('finds no week slow for its school holidays when no zone is shown', () => {

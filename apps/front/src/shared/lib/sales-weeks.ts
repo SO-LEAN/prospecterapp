@@ -13,7 +13,7 @@ export type SalesWeek = {
   monday: Date
   weekdays: Date[]
   workingDays: number
-  zonesOnHoliday: SchoolZone[]
+  zonesOnHolidayAllWeek: SchoolZone[]
   verdict: Verdict
 }
 
@@ -42,7 +42,7 @@ function salesWeekOf(monday: Date, calendar: HolidayCalendar, zones: readonly Sc
     monday,
     weekdays,
     workingDays: workingDaysAmong(weekdays, calendar),
-    zonesOnHoliday: zonesOnHolidayAllWeek(weekdays, zones),
+    zonesOnHolidayAllWeek: zonesOnHolidayThrough(weekdays, zones),
     verdict: verdictOf(monday, calendar, zones),
   }
 }
@@ -59,7 +59,7 @@ function isSlow(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZ
 
   return (
     workingDaysAmong(weekdays, calendar) < FEWEST_WORKING_DAYS_OF_A_FULL_WEEK ||
-    zonesOnHolidayAllWeek(weekdays, zones).length > 0
+    zonesOnHolidayThrough(weekdays, zones).length > 0
   )
 }
 
@@ -68,7 +68,7 @@ const weekdaysFrom = (monday: Date) => Array.from({ length: WEEKDAYS }, (_, inde
 const workingDaysAmong = (weekdays: Date[], calendar: HolidayCalendar) =>
   weekdays.filter((day) => isWorkingDay(day, calendar)).length
 
-const zonesOnHolidayAllWeek = (weekdays: Date[], zones: readonly SchoolZone[]) =>
+const zonesOnHolidayThrough = (weekdays: Date[], zones: readonly SchoolZone[]) =>
   zones.filter((zone) => weekdays.every((day) => schoolHolidaysOn(day, zone) !== null))
 
 /**
