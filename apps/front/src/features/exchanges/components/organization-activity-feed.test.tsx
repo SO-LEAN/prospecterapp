@@ -111,6 +111,7 @@ function expectTheFeedUnderItsSkeleton() {
   expect(feed).toHaveAttribute('aria-busy', 'true')
   expect(within(feed).queryByRole('region')).not.toBeInTheDocument()
   expect(feed.querySelector('[data-timeline]')).toBeInTheDocument()
+  expect(feed.querySelectorAll('[data-timeline] [data-slot="skeleton"].size-6\\.5')).toHaveLength(3)
 }
 
 /** A part's title starts where the lines' days start, beside the rule that links their tiles. */
@@ -557,7 +558,7 @@ describe('OrganizationActivityFeed', () => {
     expect(screen.getByRole('button', { name: 'Rattraper Gmail' })).toBeInTheDocument()
   })
 
-  it('says beside its title what it holds, ahead of the gestures of its header', () => {
+  it('says beside its title what it holds, ahead of its header’s gestures', () => {
     renderTheSection({
       items: [],
       toRedact: 0,
