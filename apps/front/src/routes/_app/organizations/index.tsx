@@ -77,6 +77,8 @@ function Organizations() {
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
+  const [previewedId, setPreviewed] = useState<string | null>(null)
+  const previewed = list.items.find((organization) => organization.id === previewedId)
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
@@ -177,6 +179,16 @@ function Organizations() {
               <ContinuousList slices={list} loaded={list.items.length}>
                 <OrganizationsTable
                   organizations={list.items}
+                  preview={{
+                    previewed: previewed?.id ?? null,
+                    onPreview: (organization) => setPreviewed(organization.id),
+                    onOpen: (organization) =>
+                      navigate({
+                        to: '/organizations/$organizationId',
+                        params: { organizationId: organization.id },
+                      }),
+                    onClose: () => setPreviewed(null),
+                  }}
                   onGesture={(gesture, organization) => {
                     startedFrom.current =
                       document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -293,7 +305,8 @@ function KeysLegend() {
 
 const KEYS = [
   { keys: ['↑', '↓'], label: 'organizations.table.keys.move' },
-  { keys: ['↵'], label: 'organizations.table.keys.open' },
+  { keys: ['↵'], label: 'organizations.table.keys.previewThenOpen' },
+  { keys: ['Échap'], label: 'organizations.table.keys.close' },
   { keys: ['L'], label: 'organizations.table.keys.note' },
   { keys: ['P'], label: 'organizations.table.keys.plan' },
   { keys: ['A'], label: 'organizations.table.keys.toDo' },

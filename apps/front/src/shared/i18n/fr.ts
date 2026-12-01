@@ -511,8 +511,16 @@ export const fr = {
       locality: 'Localité',
       tags: 'Tags',
       flags: 'Signalements',
-      gestures: { title: 'Gestes', note: 'Noter', plan: 'Planifier', toDo: 'Action' },
-      keys: { move: 'naviguer', open: 'ouvrir', note: 'noter', plan: 'planifier', toDo: 'action' },
+      preview: 'Aperçu',
+      previewOf: 'Aperçu {{name, de}}',
+      keys: {
+        move: 'naviguer',
+        previewThenOpen: 'aperçu, puis fiche',
+        close: 'fermer',
+        note: 'noter',
+        plan: 'planifier',
+        toDo: 'action',
+      },
     },
     tagsOf: 'Tags {{name, de}}',
     automaticTags: {

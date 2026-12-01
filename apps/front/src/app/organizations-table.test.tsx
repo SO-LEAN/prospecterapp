@@ -143,9 +143,8 @@ describe('the organizations’ table', () => {
   it('plans an exchange with the row the arrows reach, on P', async () => {
     theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
     await renderTheSpaAt('/organizations')
-    await screen.findByRole('link', { name: 'Organisation 1' })
+    await focusTheRowOf('Organisation 1')
 
-    act(() => screen.getByRole('link', { name: 'Organisation 1' }).focus())
     await userEvent.keyboard('{ArrowDown}p')
 
     const dialog = await screen.findByRole('dialog', { name: 'Planifier un échange' })
@@ -191,24 +190,16 @@ describe('the organizations’ table', () => {
     expect(await within(dialog).findByRole('radio', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
   })
 
-  it('opens the card of the row on Enter', async () => {
-    theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
-    const router = await renderTheSpaAt('/organizations')
-    await focusTheRowOf('Organisation 1')
-
-    await userEvent.keyboard('{ArrowDown}{Enter}')
-
-    await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`))
-  })
-
-  it('opens the card of the active row on Enter, before anything holds the focus', async () => {
+  it('opens the card of the row previewed on Enter, once Enter previewed it', async () => {
     theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
     const router = await renderTheSpaAt('/organizations')
     await screen.findByRole('link', { name: 'Safran SA' })
 
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(router.state.location.pathname).toBe('/organizations')
     await userEvent.keyboard('{Enter}')
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${acme.id}`))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`))
   })
 
   describe('one slice after another', () => {
@@ -242,7 +233,7 @@ describe('the organizations’ table', () => {
 
       await userEvent.keyboard('{ArrowDown>19/}')
 
-      expect(screen.getByRole('link', { name: 'Organisation 20' })).toHaveFocus()
+      expect(previewButtonOf('Organisation 20')).toHaveFocus()
       expect(await screen.findByRole('link', { name: 'Organisation 40' })).toBeInTheDocument()
     })
   })
@@ -315,7 +306,7 @@ describe('the organizations’ table', () => {
     await renderTheSpaAt('/organizations')
 
     const legend = (await screen.findByText('naviguer')).parentElement
-    expect(legend).toHaveTextContent('↑↓naviguer↵ouvrirLnoterPplanifierAaction')
+    expect(legend).toHaveTextContent('↑↓naviguer↵aperçu, puis ficheÉchapfermerLnoterPplanifierAaction')
   })
 
   it('closes the dialog of the row’s gesture on Escape', async () => {
@@ -344,7 +335,7 @@ describe('the organizations’ table', () => {
 
       await userEvent.keyboard('{Escape}')
 
-      await waitFor(() => expect(screen.getByRole('link', { name: 'Safran SA' })).toHaveFocus())
+      await waitFor(() => expect(previewButtonOf('Safran SA')).toHaveFocus())
     },
   )
 
@@ -376,7 +367,8 @@ describe('the organizations’ table', () => {
       'Ligne suivante J',
       'Ligne précédente ↑',
       'Ligne précédente K',
-      'Ouvrir la fiche ↵',
+      'Ouvrir l’aperçu, puis la fiche ↵',
+      'Fermer l’aperçu Échap',
       'Noter un échange L',
       'Planifier un échange P',
       'Noter une action à faire A',
@@ -384,9 +376,13 @@ describe('the organizations’ table', () => {
   })
 })
 
+/** A row's preview button, which holds the row's focus. */
+const previewButtonOf = (name: string) =>
+  screen.getByRole('button', { name: new RegExp(`^Aperçu d(e |’)${name}$`) })
+
 async function focusTheRowOf(name: string) {
-  const link = await screen.findByRole('link', { name })
-  act(() => link.focus())
+  await screen.findByRole('link', { name })
+  act(() => previewButtonOf(name).focus())
 }
 
 /** An entry of the main navigation, by the name it starts with: its count follows it. */
