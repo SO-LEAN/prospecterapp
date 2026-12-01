@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfForgottenContact\KeepExchangesOfForgottenContact;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
@@ -64,6 +65,8 @@ final class ExchangeContext implements Context
     private ?MeetingPlace $proposedPlace = null;
     /** @var list<string> */
     private array $notedWithTheOrganization = [];
+    /** @var list<string> the exchanges with a contact the scenario arranged, oldest first */
+    private array $arranged = [];
     private ?InMemoryDatabase $databaseBeforeDeliveredAgain = null;
     private ?InMemoryPrivateStorage $privateStorageBeforeDeliveredAgain = null;
     private string $timelineOf = '';
@@ -362,6 +365,29 @@ final class ExchangeContext implements Context
         $this->application->publishAgain(Expect::present(array_last($published), 'No exchange to erase was published'));
     }
 
+    #[When('la réaction à l\'effacement du contact garde son premier échange noté')]
+    public function theReactionToTheErasureKeepsTheFirstExchange(): void
+    {
+        $this->keepForgottenContactsExchange(Expect::present($this->arranged[0] ?? null, 'No exchange was arranged'));
+    }
+
+    #[When('la réaction à l\'effacement du contact garde un échange effacé depuis')]
+    public function theReactionToTheErasureKeepsAnExchangeErasedSince(): void
+    {
+        $this->keepForgottenContactsExchange($this->application->newIdentity());
+    }
+
+    private function keepForgottenContactsExchange(string $exchange): void
+    {
+        $this->application->dispatch(new KeepExchangesOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
+    }
+
+    #[Then('seul son premier échange noté est à rendre conforme')]
+    public function onlyTheFirstExchangeIsToRedact(): void
+    {
+        Expect::same([true, false], array_map(fn (string $id): bool => Expect::present($this->application->database->exchange($id), 'The exchange is gone')->isToMakeConform(), $this->arranged));
+    }
+
     #[Then('rien de plus n\'est écrit')]
     public function nothingMoreIsWritten(): void
     {
@@ -513,6 +539,7 @@ final class ExchangeContext implements Context
         $correspondent = new ContactCorrespondent($this->scenario->contactIdOf($contact), $keptFor);
         $exchange = Exchange::noted(new Gesture($me->accountId, $me->id, $this->application->now()), new ExchangeId($this->application->newIdentity()), $correspondent, Noting::of($facts, ExchangeStatus::Done));
         $this->application->exchanges->save($exchange);
+        $this->arranged[] = $exchange->id()->value;
     }
 
     private function consultTimelineOf(string $name, ?string $after = null): ?Timeline

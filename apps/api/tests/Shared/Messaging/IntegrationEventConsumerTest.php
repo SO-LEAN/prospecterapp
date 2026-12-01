@@ -34,6 +34,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Psr\Log\LogLevel;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\DeliversThroughTheOutbox;
+use Tests\App\Base\ReadsResources;
 use Tests\App\Double\ConcernedOrganizations;
 use Tests\App\Double\InMemoryLogger;
 
@@ -46,11 +47,13 @@ class IntegrationEventConsumerTest extends ApiTestCase
 {
     use DeliversThroughTheOutbox;
     use InvokesTheWorker;
+    use ReadsResources;
 
     private const string ONE_COMMAND_PER_ORGANIZATION = 'prospecting-failing-reactions';
 
     private string $organization;
     private string $contact;
+    private string $exchange;
 
     protected function setUp(): void
     {
@@ -58,7 +61,7 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->login();
         $this->organization = Typed::string($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']])['id']);
         $this->contact = Typed::string($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Ada'], 'organizationIds' => [$this->organization]])['id']);
-        $this->requestJson('POST', '/api/contacts/'.$this->contact.'/exchanges', ['channel' => 'call', 'direction' => 'inbound', 'occurredAt' => '2026-10-10T09:00:00+00:00']);
+        $this->exchange = self::stringAt($this->requestJson('POST', '/api/contacts/'.$this->contact.'/exchanges', ['channel' => 'call', 'direction' => 'inbound', 'occurredAt' => '2026-10-10T09:00:00+00:00']), 'items', 0, 'id');
         $this->deliverThroughTheOutbox();
     }
 
@@ -113,7 +116,7 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->consume($keep);
 
         $this->assertSame([Typed::string($detach['detail']['eventId']).'#'.$this->organization], array_column($this->inboxOf('prospecting', 'prospecting-detach-forgotten-contact'), 'SK'));
-        $this->assertSame([$detach['detail']['eventId']], array_column($this->inboxOf('prospecting', 'prospecting-keep-exchanges-of-forgotten-contact'), 'SK'));
+        $this->assertSame([Typed::string($detach['detail']['eventId']).'#'.$this->exchange], array_column($this->inboxOf('prospecting', 'prospecting-keep-exchanges-of-forgotten-contact'), 'SK'));
     }
 
     public function testARefusedEventGoesToTheFailuresWithoutARetry(): void
