@@ -610,7 +610,13 @@ export const fr = {
     rail: 'Le contact et ses coordonnées',
     organizationsOf: 'Organisations {{name, de}}',
     tagsOf: 'Tags {{name, de}}',
-    columns: { contact: 'Contact', organization: 'Organisation', tags: 'Tags', reach: 'Joindre' },
+    columns: {
+      contact: 'Contact',
+      organization: 'Organisation',
+      tags: 'Tags',
+      reach: 'Joindre',
+      preview: 'Aperçu',
+    },
     automaticTags: {
       unfold_one: 'Voir le tag automatique',
       unfold_other: 'Voir les {{count}} tags automatiques',
