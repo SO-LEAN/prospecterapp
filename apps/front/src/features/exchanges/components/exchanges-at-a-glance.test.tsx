@@ -3,8 +3,16 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
-import { type Exchange, type Timeline, timelineQuery, upcomingQuery } from '../queries'
-import { ExchangesAtAGlance } from './exchanges-at-a-glance'
+import {
+  type Exchange,
+  type OrganizationTimeline,
+  organizationTimelineQuery,
+  organizationUpcomingQuery,
+  type Timeline,
+  timelineQuery,
+  upcomingQuery,
+} from '../queries'
+import { ExchangesAtAGlance, OrganizationExchangesAtAGlance } from './exchanges-at-a-glance'
 
 const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
 const timelineLink = { href: `/api/contacts/${NICOLAS}/exchanges`, method: 'GET' }
@@ -153,6 +161,103 @@ describe("a contact's exchanges at a glance", () => {
 
   it('offers no exchange to note when their timeline does not offer it', async () => {
     await renderAtAGlance({ ...thePast(), _links: { self: timelineLink } }, toCome())
+
+    expect(await screen.findByText('Aucun échange n’est encore noté.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
+  })
+})
+
+const SAFRAN = '0190a1c0-0000-7000-8000-00000000a000'
+const organizationTimelineLink = { href: `/api/organizations/${SAFRAN}/exchanges`, method: 'GET' }
+
+/** An organization's exchanges, each with Nicolas Bonnet, in a timeline that offers to note one. */
+const itsPast = (...exchanges: Exchange[]): OrganizationTimeline => ({
+  items: exchanges.map(withNicolas),
+  toRedact: 0,
+  _links: {
+    self: organizationTimelineLink,
+    noteExchange: { href: `/api/organizations/${SAFRAN}/exchanges`, method: 'POST' },
+  },
+})
+const itsFuture = (...exchanges: Exchange[]): OrganizationTimeline => ({
+  items: exchanges.map(withNicolas),
+  toRedact: 0,
+  _links: { self: { href: `/api/organizations/${SAFRAN}/upcoming-exchanges`, method: 'GET' } },
+})
+const withNicolas = (exchange: Exchange) => ({
+  exchange,
+  interlocutor: {
+    kind: 'person' as const,
+    id: NICOLAS,
+    name: 'Nicolas Bonnet',
+    presence: 'present' as const,
+  },
+})
+
+async function renderItsExchangesAtAGlance(past: OrganizationTimeline, upcoming: OrganizationTimeline) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+  })
+  queryClient.setQueryData(organizationTimelineQuery(SAFRAN).queryKey, {
+    pages: [past],
+    pageParams: [undefined],
+  })
+  queryClient.setQueryData(organizationUpcomingQuery(SAFRAN).queryKey, {
+    pages: [upcoming],
+    pageParams: [undefined],
+  })
+  await renderInARouter(
+    <QueryClientProvider client={queryClient}>
+      <OrganizationExchangesAtAGlance organizationId={SAFRAN} name="Safran SA" />
+    </QueryClientProvider>,
+  )
+}
+
+describe("an organization's exchanges at a glance", () => {
+  it('shows the next exchange planned with it, at its moment, with whom', async () => {
+    await renderItsExchangesAtAGlance(itsPast(), itsFuture(aMeetingOnSunday))
+
+    const next = await screen.findByRole('region', { name: 'Prochain échange' })
+    expect(within(next).getByRole('time')).toHaveTextContent('dim. 29 nov. 17h45 à 18h45')
+    expect(next).toHaveTextContent('Nicolas Bonnet')
+  })
+
+  it('shows its last three exchanges, the most recent first', async () => {
+    const exchangeOn = (id: string, occurredAt: string) =>
+      anExchange(`0190a1c0-0000-7000-8000-00000000003${id}`, { occurredAt })
+
+    await renderItsExchangesAtAGlance(
+      itsPast(
+        exchangeOn('1', '2026-11-16T14:00:00+00:00'),
+        exchangeOn('2', '2026-11-10T14:21:00+00:00'),
+        exchangeOn('3', '2026-10-02T09:00:00+00:00'),
+        exchangeOn('4', '2026-09-01T09:00:00+00:00'),
+      ),
+      itsFuture(),
+    )
+
+    const last = await screen.findByRole('region', { name: 'Derniers échanges' })
+    expect(
+      within(last)
+        .getAllByRole('time')
+        .map((moment) => moment.textContent),
+    ).toEqual(['lun. 16 nov. 14h00', 'mar. 10 nov. 14h21', 'ven. 2 oct. 9h00'])
+  })
+
+  it('says that no exchange is noted yet, and offers to note one with it', async () => {
+    await renderItsExchangesAtAGlance(itsPast(), itsFuture())
+
+    expect(await screen.findByText('Aucun échange n’est encore noté.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Noter un échange' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(dialog).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Safran SA.')
+  })
+
+  it('offers no exchange to note when its timeline does not offer it', async () => {
+    await renderItsExchangesAtAGlance(
+      { ...itsPast(), _links: { self: organizationTimelineLink } },
+      itsFuture(),
+    )
 
     expect(await screen.findByText('Aucun échange n’est encore noté.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Noter un échange' })).not.toBeInTheDocument()
