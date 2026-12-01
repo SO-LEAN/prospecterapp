@@ -176,6 +176,16 @@ class CheckConsistencyCommandTest extends ApiTestCase
         $this->assertDiscrepancy(DemoData::SOLEAN_IT, $this->anExchange(), 'exchange kept for '.$babbage.', no longer prospected', 'app:integration:redrive');
     }
 
+    public function testASubsidiaryStillAttachedToAHoldingNoLongerProspectedIsShown(): void
+    {
+        $gone = self::newIdentity();
+        $babbage = $this->babbage();
+        $babbage['organization'] = ['holdingId' => $gone] + Typed::document($babbage['organization']);
+        $this->prospectingTable()->batch([$babbage]);
+
+        $this->assertDiscrepancy(DemoData::SOLEAN_IT, $this->babbageId(), 'subsidiary of '.$gone.', no longer prospected', 'app:integration:redrive');
+    }
+
     public function testTheTagsOfAnOrganizationNoLongerProspectedAreShown(): void
     {
         $gone = self::newIdentity();
