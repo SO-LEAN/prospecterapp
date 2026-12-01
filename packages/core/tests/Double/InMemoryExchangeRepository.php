@@ -47,11 +47,21 @@ final readonly class InMemoryExchangeRepository implements ExchangeRepository
         $this->database->forgetFingerprintsOf($accountId, $contact);
     }
 
+    /**
+     * The exchanges kept for this organization, for the scenarios and the other doubles.
+     *
+     * @return list<Exchange>
+     */
     public function keptFor(OrganizationId $organization): array
     {
         return array_values(array_filter($this->database->exchanges(), static fn (Exchange $exchange): bool => array_any(StateOf::the($exchange)->listOf('keptFor', OrganizationId::class), $organization->equals(...))));
     }
 
+    /**
+     * The account's exchanges with the contact, for the scenarios and the other doubles.
+     *
+     * @return list<Exchange>
+     */
     public function withContact(ContactId $contact, AccountId $accountId): array
     {
         return array_values(array_filter($this->database->exchanges(), static fn (Exchange $exchange): bool => true === StateOf::the($exchange)->objectOrNull('contact', ContactId::class)?->equals($contact) && $exchange->accountId()->equals($accountId)));

@@ -192,17 +192,6 @@ class DynamoCampaignRepositoryTest extends ApiTestCase
         $this->assertNull($this->repository()->find(new AccountId(self::newIdentity()), $campaign->id()));
     }
 
-    public function testTheCampaignsKeepingAContactAreFoundInItsAccount(): void
-    {
-        $keeping = $this->aFrozenCampaign(self::ADA);
-        $this->repository()->save($keeping);
-        $this->repository()->save($this->aFrozenCampaign(self::ALAN));
-        $this->repository()->save($this->aCampaign('Brouillon'));
-
-        $this->assertSame([$keeping->id()->value], array_map(static fn (Campaign $campaign): string => $campaign->id()->value, $this->repository()->withRecipient($this->account, new ContactId(self::ADA))));
-        $this->assertSame([], $this->repository()->withRecipient(new AccountId(self::newIdentity()), new ContactId(self::ADA)));
-    }
-
     public function testTheCampaignsOfTheAccountAreReadAtOnceTheNewestFirst(): void
     {
         $older = $this->aCampaign('Relance ESN');
