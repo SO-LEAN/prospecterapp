@@ -2,9 +2,9 @@ import type { TFunction } from 'i18next'
 import { Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatFullDay } from '@/shared/lib/format'
-import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
-import type { DayContext, SchoolHolidaysBand, ZonesOnHoliday } from '../days'
+import { namesOfZonesOnHoliday } from '@/shared/lib/zones-on-holiday-names'
+import type { DayContext, SchoolHolidaysBand } from '../days'
 
 /** "mercredi 11 novembre 2026, férié, Armistice 1918": a day, then what its background shows, its school holidays by zone. */
 export function useDescribeDay(): (day: Date, context: DayContext) => string {
@@ -15,21 +15,9 @@ export function useDescribeDay(): (day: Date, context: DayContext) => string {
       formatFullDay(day),
       ...(weekend ? [t('calendar.dayContext.weekend')] : []),
       ...(holiday ? [t('calendar.dayContext.holiday'), ...namesOf(holiday, t)] : []),
-      ...schoolHolidays.map((band) => namesOfTheBand(band, t).join(', ')),
+      ...schoolHolidays.map((band) => namesOfZonesOnHoliday(band, t).join(', ')),
     ].join(', ')
 }
-
-/** "vacances de Noël" and "zone B", "vacances d’hiver" and "zones A et C". */
-const namesOfTheBand = ({ holidays, zones }: ZonesOnHoliday, t: TFunction) => [
-  t(`calendar.dayContext.schoolHolidays.${holidays}`),
-  zonesOf(zones, t),
-]
-
-const ZONES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
-
-/** "zone B", "zones A, B et C". */
-const zonesOf = (zones: SchoolZone[], t: TFunction) =>
-  t('calendar.dayContext.zones', { count: zones.length, zones: ZONES_LIST.format(zones) })
 
 type Holiday = NonNullable<DayContext['holiday']>
 
@@ -98,7 +86,7 @@ export function SchoolHolidaysBands({
             data-slot="school-holidays"
             className="relative z-10 block h-4 whitespace-nowrap border-day-vacation border-t bg-day-vacation-soft px-1 text-[10px] text-foreground leading-[15px]"
           >
-            {band.named && capitalized(namesOfTheBand(band, t).join(' · '))}
+            {band.named && capitalized(namesOfZonesOnHoliday(band, t).join(' · '))}
           </span>
         ))}
       </span>
