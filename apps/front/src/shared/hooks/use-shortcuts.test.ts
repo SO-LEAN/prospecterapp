@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   conflictsIn,
   type KeyShortcut,
+  readsAPageKey,
   useKeysReadBy,
   useShortcutsOnThePage,
   useShortcutsShown,
@@ -85,5 +86,47 @@ describe('conflictsIn', () => {
         { keys: ['A'], does: 'agenda' },
       ]),
     ).toEqual([])
+  })
+})
+
+describe('readsAPageKey', () => {
+  /** A key pressed on the given element, with the given modifiers. */
+  function aKeyOn(target: Element, modifiers: KeyboardEventInit = {}): KeyboardEvent {
+    let pressed: KeyboardEvent | undefined
+    target.addEventListener('keydown', (event) => {
+      pressed = event as KeyboardEvent
+    })
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true, ...modifiers }))
+    return pressed as KeyboardEvent
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('reads a key pressed on the page', () => {
+    expect(readsAPageKey(aKeyOn(document.body))).toBe(true)
+  })
+
+  it.each([
+    ['Alt', { altKey: true }],
+    ['Ctrl', { ctrlKey: true }],
+    ['Meta', { metaKey: true }],
+  ])('leaves a key held with %s to the browser', (_, modifiers) => {
+    expect(readsAPageKey(aKeyOn(document.body, modifiers))).toBe(false)
+  })
+
+  it('leaves a key typed in a field to the field', () => {
+    const field = document.body.appendChild(document.createElement('input'))
+
+    expect(readsAPageKey(aKeyOn(field))).toBe(false)
+  })
+
+  it('leaves a key pressed in a dialog to the dialog', () => {
+    const dialog = document.body.appendChild(document.createElement('div'))
+    dialog.dataset.slot = 'dialog-content'
+    const button = dialog.appendChild(document.createElement('button'))
+
+    expect(readsAPageKey(aKeyOn(button))).toBe(false)
   })
 })

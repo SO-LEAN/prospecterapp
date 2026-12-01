@@ -82,6 +82,20 @@ export function useKeysReadBy<Key>(
   }, [beforeThePage])
 }
 
+/**
+ * Whether a page may read the key: not while the member types in a field or holds a modifier, nor in a dialog or a
+ * panel open over the page. Those keys belong to the field, the browser or the dialog.
+ */
+export function readsAPageKey(event: KeyboardEvent): boolean {
+  return !(
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    isTyping(event.target) ||
+    inADialog(event.target)
+  )
+}
+
 export function inADialog(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(A_DIALOG) !== null
 }
