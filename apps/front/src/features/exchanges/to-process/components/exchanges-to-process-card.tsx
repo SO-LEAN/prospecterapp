@@ -29,17 +29,19 @@ type Props = {
   toDoLine: ToDoLineOf
   /** A contact I hold to attach, on its line. The page that composes the contacts to attach gives it (ADR 0146). */
   contactToAttachLine: (contact: ContactsToAttach[number]) => ReactNode
+  /** What lets me note a to-do once nothing is left to process. The page that composes the to-dos gives it. */
+  addAToDo: ReactNode
 }
 
 /**
- * On « Aujourd’hui », while there is anything, one queue of what I have to process: the exchanges I planned whose end
+ * On « Aujourd’hui », one queue of what I have to process: the exchanges I planned whose end
  * has passed and that I have not handled yet, my to-dos due today and the late ones, then the contacts I hold to
  * attach. I mark each exchange done from its report, or missed or cancelled at once, which its toast can take back. I
  * can also move it. I tick each to-do off in place. An exchange's panel outlives the card, so I can plan what follows
  * its report once the last exchange is done. J and K move from line to line, and each gesture's key acts on the
- * active line.
+ * active line. Once nothing is left, the card stays in its place: it says so and offers to note a to-do.
  */
-export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props) {
+export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo }: Props) {
   const { t } = useTranslation()
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
   const openTheExchange = useOpenTheExchange()
@@ -85,7 +87,7 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props)
     )
   }
 
-  if (queue.length === 0) return null
+  if (queue.length === 0) return <NothingToProcessCard addAToDo={addAToDo} />
 
   return (
     <Card className="border-warning">
@@ -102,6 +104,23 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine }: Props)
         <ul ref={list} aria-label={t('toProcess.title')} className="space-y-2">
           {queue.map(lineOf)}
         </ul>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** « À traiter » once everything is processed, calm: no count and no warning edge. */
+function NothingToProcessCard({ addAToDo }: { addAToDo: ReactNode }) {
+  const { t } = useTranslation()
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('toProcess.title')}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted-foreground text-sm">{t('toProcess.nothingLeft')}</p>
+        {addAToDo}
       </CardContent>
     </Card>
   )

@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -150,5 +151,19 @@ describe('« Aujourd’hui »', () => {
       'href',
       '/organizations?view=map',
     )
+  })
+
+  it('keeps « À traiter » once everything is processed, where I note a to-do for someone I choose first', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+
+    const toProcess = (await screen.findByText('À traiter')).closest('[data-slot="card"]') as HTMLElement
+    expect(within(toProcess).getByText('Tout est traité.')).toBeInTheDocument()
+    await userEvent.click(within(toProcess).getByRole('button', { name: 'Ajouter une action' }))
+
+    const noting = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(
+      within(noting).getByText('Avec un contact ou une organisation, à choisir d’abord.'),
+    ).toBeInTheDocument()
   })
 })

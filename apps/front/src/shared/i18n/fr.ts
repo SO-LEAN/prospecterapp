@@ -364,6 +364,8 @@ export const fr = {
     title: 'À traiter',
     cancelled: 'Annulé',
     allDone: 'Tout est à jour 🎉',
+    nothingLeft: 'Tout est traité.',
+    addAToDo: 'Ajouter une action',
     count_one: '{{count}} élément à traiter',
     count_other: '{{count}} éléments à traiter',
     forToday: 'Pour aujourd’hui',

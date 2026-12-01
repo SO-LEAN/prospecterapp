@@ -3,6 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AddAToDo } from '@/app/layout/to-do-with-someone'
 import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
 import { ContactToAttachLine } from '@/features/contacts-to-attach/components/contact-to-attach-line'
@@ -84,6 +85,7 @@ function Today() {
                 <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
               )}
               contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
+              addAToDo={<AddAToDo />}
             />
           </Suspense>
         </div>

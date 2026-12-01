@@ -209,6 +209,7 @@ async function showTheCard(
             </>
           )}
           contactToAttachLine={(contact) => <p>{`${contact.name.firstName} à rattacher`}</p>}
+          addAToDo={<button type="button">Ajouter une action</button>}
         />
       </Suspense>
       <OpenedExchange contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
@@ -261,10 +262,14 @@ describe('the exchanges to process on the dashboard', () => {
     ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé', 'Déplacer D']))
   })
 
-  it('is not shown when nothing is to process', async () => {
+  it('stays in place when nothing is to process, says so and offers to add a to-do', async () => {
     await showTheCard([])
 
-    expect(screen.queryByText('À traiter')).not.toBeInTheDocument()
+    expect(within(theCard()).getByText('Tout est traité.')).toBeInTheDocument()
+    expect(within(theCard()).getByRole('button', { name: 'Ajouter une action' })).toBeInTheDocument()
+    expect(within(theCard()).queryByRole('list')).not.toBeInTheDocument()
+    expect(theCard().querySelector('[data-slot="badge"]')).toBeNull()
+    expect(theCard()).not.toHaveClass('border-warning')
   })
 
   it('marks one done from its report', async () => {
@@ -360,7 +365,7 @@ describe('the exchanges to process on the dashboard', () => {
     await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
 
     expect(await screen.findByText('Tout est à jour 🎉')).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByText('À traiter')).not.toBeInTheDocument())
+    await waitFor(() => expect(within(theCard()).getByText('Tout est traité.')).toBeInTheDocument())
   })
 })
 

@@ -1,8 +1,10 @@
+import { ListTodo } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GestureOnTheResult } from '@/app/gestures/gesture-on-the-result'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
+import { Button } from '@/shared/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 
 type Props = { open: boolean; onClose: () => void }
@@ -31,6 +33,22 @@ export function ToDoWithSomeone({ open, onClose }: Props) {
         </DialogContent>
       </Dialog>
       <GestureOnTheResult started={chosen && { gesture: 'toDo', chosen }} onClose={() => setChosen(null)} />
+    </>
+  )
+}
+
+/** « Ajouter une action », which notes a to-do for the contact or the organization the member chooses first. */
+export function AddAToDo() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <ListTodo aria-hidden />
+        {t('toProcess.addAToDo')}
+      </Button>
+      <ToDoWithSomeone open={open} onClose={() => setOpen(false)} />
     </>
   )
 }
