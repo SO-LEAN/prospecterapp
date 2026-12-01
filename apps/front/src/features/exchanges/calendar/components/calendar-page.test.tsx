@@ -8,7 +8,7 @@ import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { dayOf, parseDay, periodOf, type View } from '../dates'
 import type { LegendEntry } from '../legend'
-import { type CalendarExchange, calendarQuery } from '../queries'
+import { type Calendar, type CalendarExchange, calendarQuery } from '../queries'
 import { CalendarPage } from './calendar-page'
 
 const theApi = vi.hoisted(() => {
@@ -166,6 +166,8 @@ async function showTheCalendar(
   day: Date,
   items: CalendarExchange[] = [],
   hidden: LegendEntry[] = [],
+  answer: Partial<Calendar> = {},
+  nextMonth?: CalendarExchange[],
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
@@ -175,7 +177,14 @@ async function showTheCalendar(
     toDos: [],
     late: [],
     _links: CALENDAR_LINKS,
+    ...answer,
   })
+  if (nextMonth) {
+    queryClient.setQueryData(
+      calendarQuery(periodOf('month', new Date(day.getFullYear(), day.getMonth() + 1, 1))).queryKey,
+      { items: nextMonth, toDos: [], late: [], _links: CALENDAR_LINKS },
+    )
+  }
   myAccountIs(queryClient)
   const onShow = vi.fn()
   await renderInARouter(
@@ -1226,5 +1235,31 @@ describe('scrolling to now', () => {
 
     await screen.findByText('9 au 15 nov. 2026 · S46')
     expect((await theScrolledHours()).scrollTop).toBe(IN_THE_EVENING)
+  })
+})
+
+describe('the month’s summary and « À surveiller »', () => {
+  it('sums up the month with the numbers of the calendar’s answer, not the exchanges it shows', async () => {
+    await showTheCalendar('month', TODAY, [anExchange(new Date(2026, 10, 17, 9, 0))], [], {
+      month: { month: '2026-11', exchanges: 11, upcoming: 2 },
+    })
+
+    expect(screen.getByText('11 échanges · 2 à venir · 1 jour férié')).toBeInTheDocument()
+  })
+
+  it('flags once an exchange on a Sunday that the shown month and the next both read', async () => {
+    const onSunday6 = anExchange(new Date(2026, 11, 6, 10, 0), { channel: 'meeting' })
+    await showTheCalendar('month', TODAY, [onSunday6], [], {}, [onSunday6])
+    const watched = screen.getByRole('region', { name: 'À surveiller' })
+
+    expect(
+      within(watched).getAllByRole('button', { name: 'dim. 6 déc. un rendez-vous tombe un dimanche.' }),
+    ).toHaveLength(1)
+  })
+
+  it('watches over nothing in a week', async () => {
+    await showTheCalendar('week', TODAY)
+
+    expect(screen.queryByRole('region', { name: 'À surveiller' })).not.toBeInTheDocument()
   })
 })

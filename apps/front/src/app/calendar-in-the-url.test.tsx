@@ -33,6 +33,9 @@ const me: Account = {
 
 const A_DAY = '2026-11-16'
 
+/** A call planned on a Sunday, which the panel of the exchange opens by its id. */
+const SUNDAY_CALL = '0190a1c0-0000-7000-8000-000000000013'
+
 /** The API serves my account, no connection, and an empty calendar for any period. */
 function theApiAnswersAnEmptyCalendar() {
   theApi.mockImplementation(async (input) => {
@@ -389,5 +392,38 @@ describe('the calendar in the URL', () => {
     const legend = await screen.findByRole('group', { name: 'Afficher' })
 
     expect(within(legend).getAllByRole('button', { pressed: true })).toHaveLength(7)
+  })
+
+  it('opens from « À surveiller » a call that falls on a Sunday of the next month', async () => {
+    vi.setSystemTime(TODAY)
+    const onASunday = new Date(2026, 11, 13, 10, 0)
+    const call = aCallAt(onASunday)
+    call.exchange.id = SUNDAY_CALL
+    const answerOtherwise = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input, init) => {
+      const { searchParams } = new URL(input instanceof Request ? input.url : String(input))
+      const holdsTheSunday = new Date(searchParams.get('to') ?? '') > onASunday
+      if (!holdsTheSunday) return answerOtherwise?.(input, init) ?? Response.json({})
+      return Response.json({
+        items: [call],
+        toDos: [],
+        late: [],
+        _links: { self: { href: '/', method: 'GET' } },
+      })
+    })
+    const router = await renderTheSpaAt(`/calendar?view=month&date=${A_DAY}`)
+    const watched = await screen.findByRole('region', { name: 'À surveiller' })
+
+    await userEvent.click(
+      await within(watched).findByRole('button', { name: 'dim. 13 déc. un appel tombe un dimanche.' }),
+    )
+
+    await vi.waitFor(() =>
+      expect(router.state.location.search).toEqual({
+        view: 'month',
+        date: A_DAY,
+        exchange: SUNDAY_CALL,
+      }),
+    )
   })
 })

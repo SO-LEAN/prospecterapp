@@ -1,4 +1,4 @@
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { CalendarSearch, ChevronLeft, ChevronRight } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +13,7 @@ import { useOpenTheExchange } from '../../components/opened-exchange'
 import type { InterlocutorSearch } from '../../components/with-the-chosen'
 import type { Slot } from '../../planning'
 import { useNow } from '../../use-now'
-import { neighbourOf, type Period, periodOf, startOfDay, VIEWS, type View } from '../dates'
+import { firstOfTheMonth, neighbourOf, type Period, periodOf, startOfDay, VIEWS, type View } from '../dates'
 import { contextOf } from '../days'
 import { contextShownOf, type LegendEntry, shownOf } from '../legend'
 import { useMoveInTheCalendar, withdrawTheOfferToMoveBack } from '../mutations'
@@ -25,13 +25,23 @@ import {
   readTheNeighbourAhead,
 } from '../queries'
 import { type Shortcut, useCalendarShortcuts } from '../shortcuts'
+import { watchListOf } from '../watch-list'
 import { AgendaView } from './agenda-view'
 import { CalendarLegend, StatusKey } from './calendar-legend'
 import { type ReviseToDo, ToDoBoxOf, toDoDrop } from './calendar-to-do'
 import { MiniMonth } from './mini-month'
+import { MonthSummary } from './month-summary'
 import { MonthView } from './month-view'
 import { PlanInASlot } from './plan-in-a-slot'
 import { TimeGridView } from './time-grid-view'
+import { WatchList } from './watch-list'
+
+/** The exchanges of two periods, those both hold once: the days at the edge of a month's grid are read twice. */
+const onceEach = (exchanges: CalendarExchange[]) => [
+  ...new Map(exchanges.map((each) => [each.exchange.id, each])).values(),
+]
+
+const addMonth = (month: Date) => new Date(month.getFullYear(), month.getMonth() + 1, 1)
 
 /** "Novembre 2026", "9 au 15 nov. 2026 · S46", "Mardi 17 novembre 2026" */
 function titleOf(view: View, day: Date, period: Period): string {
@@ -90,6 +100,9 @@ export function CalendarPage({
   const contextOfDay = (shown: Date) => contextShownOf(contextOf(shown, holidays, schoolZones), hidden)
   const period = periodOf(view, day)
   const { data } = useSuspenseQuery(calendarQuery(period))
+  const showsAMonth = view === 'month' || view === 'agenda'
+  const month = firstOfTheMonth(day)
+  const nextMonth = useQuery({ ...calendarQuery(periodOf('month', addMonth(month))), enabled: showsAMonth })
   const [jumping, setJumping] = useState(false)
   const openTheExchange = useOpenTheExchange()
   const [slot, setSlot] = useState<Slot | null>(null)
@@ -183,7 +196,23 @@ export function CalendarPage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CalendarLegend hidden={hidden} onFilter={onFilter} />
           <StatusKey />
+          {showsAMonth && <MonthSummary summed={data.month} month={month} calendar={holidays} />}
         </div>
+        {showsAMonth && (
+          <WatchList
+            lines={watchListOf({
+              month,
+              now,
+              exchanges: onceEach([...data.items, ...(nextMonth.data?.items ?? [])]),
+              calendar: holidays,
+              zones: schoolZones,
+            })}
+            onOpen={(exchangeId) => {
+              withdrawTheOfferToMoveBack()
+              openTheExchange(exchangeId)
+            }}
+          />
+        )}
 
         {view === 'month' && (
           <MonthView
