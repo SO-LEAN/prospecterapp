@@ -8,7 +8,7 @@ export type Destination = { link: LinkOptions; name: string }
 type FigureProps = { count: number; label: string; destination?: Destination }
 
 /**
- * A count and what it counts, as an item of a discreet line of figures. With a destination, it is a link whose name
+ * A count and what it counts, as an item on a discreet figures line. With a destination, it is a link whose name
  * says where it leads.
  */
 export function Figure({ count, label, destination }: FigureProps) {

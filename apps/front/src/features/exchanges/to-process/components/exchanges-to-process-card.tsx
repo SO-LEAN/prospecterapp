@@ -137,7 +137,7 @@ function NothingToProcessCard({ addAToDo }: { addAToDo: ReactNode }) {
 /** How many lines « À traiter » shows, so that its height stays the same however much is left. */
 const MOST_URGENT = 5
 
-/** The first lines of the queue, up to the most urgent ones still present. The lines leaving stay while they fade out. */
+/** The queue's first lines, up to the most urgent ones still present. The lines leaving stay while they fade out. */
 function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolean): QueueLine[] {
   const shown: QueueLine[] = []
   let presentShown = 0
@@ -184,7 +184,7 @@ function QueueItem({ active, children }: { active: boolean; children: ReactNode 
 const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
 
 /**
- * The lines of the queue on rows the list divides, without the frame a to-do's line has elsewhere. A late to-do keeps
+ * The queue's lines, on rows the list divides, without the frame a to-do's line has elsewhere. A late to-do keeps
  * its stripe.
  */
 const ONE_ROW_PER_LINE = cn(
