@@ -92,6 +92,7 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
   const rows = useActiveRow<HTMLButtonElement>(contacts.length, {
     keys: KEYS,
     focusesTheFirstRow: true,
+    follows: contacts.findIndex((contact) => contact.id === preview.previewed),
     onKey: (key, active) => {
       const move = MOVES[key]
       const gesture = GESTURES[key]
