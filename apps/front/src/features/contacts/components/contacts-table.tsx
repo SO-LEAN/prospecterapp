@@ -1,21 +1,20 @@
 import { Link } from '@tanstack/react-router'
-import { PanelRightOpen } from 'lucide-react'
-import type { FocusEvent, MouseEvent, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActiveRow } from '@/shared/hooks/use-active-row'
 import {
-  type KeyShortcut,
-  type ShortcutAction,
-  shortcutsIn,
-  useShortcutsShown,
-} from '@/shared/hooks/use-shortcuts'
+  isOnAControl,
+  type OnRowGesture,
+  PREVIEWED_ROWS_SHORTCUTS,
+  type Previewing,
+  type Preview as PreviewOfARow,
+  type RowGesture,
+  usePreviewedRows,
+} from '@/shared/hooks/use-previewed-rows'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import { CivilityMark } from '@/shared/ui/civility-mark'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { PreviewButton } from '@/shared/ui/preview-button'
 import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
@@ -24,17 +23,12 @@ import { ContactTags } from './contact-tags'
  * The contact the preview shows, and the handlers that preview another contact, open the previewed contact's card, and
  * close the preview.
  */
-export type Preview = {
-  previewed: string | null
-  onPreview: (contact: ContactInList) => void
-  onOpen: (contact: ContactInList) => void
-  onClose: () => void
-}
+export type Preview = PreviewOfARow<ContactInList>
 
 /** What the member does with a contact from their row: note an exchange, plan one, or note a to-do. */
-export type ContactGesture = 'note' | 'plan' | 'toDo'
+export type ContactGesture = RowGesture
 
-export type OnContactGesture = (gesture: ContactGesture, contact: ContactInList) => void
+export type OnContactGesture = OnRowGesture<ContactInList>
 
 type Props = { contacts: ContactInList[]; preview: Preview; onGesture: OnContactGesture }
 
@@ -45,42 +39,8 @@ const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:
 
 const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
 
-/** The keys that preview the next or the previous contact. */
-const MOVES: Record<string, { step: number; does: ShortcutAction }> = {
-  ArrowDown: { step: 1, does: 'nextLine' },
-  J: { step: 1, does: 'nextLine' },
-  ArrowUp: { step: -1, does: 'previousLine' },
-  K: { step: -1, does: 'previousLine' },
-}
-
-const OPEN = 'Enter'
-const CLOSE = 'Escape'
-
-/** The keys of the gestures on the active row. */
-const GESTURES: Record<string, { gesture: ContactGesture; does: ShortcutAction }> = {
-  L: { gesture: 'note', does: 'note' },
-  P: { gesture: 'plan', does: 'plan' },
-  A: { gesture: 'toDo', does: 'toDo' },
-}
-
 /** The keys a row's preview button answers to, as the help lists them: the moves, opening the card, closing the preview. */
-export const CONTACTS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
-  ...shortcutsIn(MOVES),
-  ...shortcutsIn({ [OPEN]: { does: 'previewThenOpen' }, [CLOSE]: { does: 'closePreview' } }),
-  ...shortcutsIn(GESTURES),
-]
-
-/**
- * A click previews a row the member sees, even partly: the list stays where it is. A key brings the row it moves to
- * into view instead.
- */
-const WHERE_THE_LIST_IS: FocusOptions = { preventScroll: true }
-
-/** The keys the table reads. */
-const KEYS = [...Object.keys(MOVES), OPEN, CLOSE, ...Object.keys(GESTURES)]
-
-/** The same keys, as `aria-keyshortcuts` names them. */
-const PREVIEW_KEYS = CONTACTS_TABLE_SHORTCUTS.flatMap(({ keys }) => keys).join(' ')
+export const CONTACTS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
 /**
  * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
@@ -88,41 +48,7 @@ const PREVIEW_KEYS = CONTACTS_TABLE_SHORTCUTS.flatMap(({ keys }) => keys).join('
  */
 export function ContactsTable({ contacts, preview, onGesture }: Props) {
   const { t } = useTranslation()
-  useShortcutsShown(CONTACTS_TABLE_SHORTCUTS)
-  const rows = useActiveRow<HTMLButtonElement>(contacts.length, {
-    keys: KEYS,
-    focusesTheFirstRow: true,
-    follows: contacts.findIndex((contact) => contact.id === preview.previewed),
-    onKey: (key, active) => {
-      const move = MOVES[key]
-      const gesture = GESTURES[key]
-      const contact = contacts[active]
-      if (move) moveTo(active + move.step)
-      else if (key === OPEN && contact) openTheActive(contact, active)
-      else if (key === CLOSE) preview.onClose()
-      else if (gesture && contact) onGesture(gesture.gesture, contact)
-    },
-  })
-  /** Previews the active contact, or opens their card once the preview shows them. */
-  const openTheActive = (contact: ContactInList, active: number) => {
-    if (preview.previewed === contact.id) preview.onOpen(contact)
-    else previewAt(active)
-  }
-  /** Activates another row, whose contact the preview shows while it is open. */
-  const moveTo = (index: number) => {
-    if (preview.previewed) previewAt(index)
-    else rows.holderAt(index)?.focus()
-  }
-  /**
-   * Previews the contact of a row, whose button takes the focus, so that the keys act from there. The browser scrolls
-   * the button into view, unless the focus options prevent it.
-   */
-  const previewAt = (index: number, focus?: FocusOptions) => {
-    const contact = contacts[index]
-    if (!contact) return
-    rows.holderAt(index)?.focus(focus)
-    preview.onPreview(contact)
-  }
+  const rows = usePreviewedRows(contacts, { preview, onGesture })
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
@@ -141,46 +67,12 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
         </thead>
         <tbody className="block md:table-row-group">
           {contacts.map((contact, index) => (
-            <ContactRow
-              key={contact.id}
-              contact={contact}
-              active={index === rows.active}
-              onActivate={() => rows.activate(index)}
-              onPointerEnter={() => rows.pointAt(index)}
-              previewing={{
-                previewed: preview.previewed === contact.id,
-                buttonRef: rows.holds(index),
-                onPreview: () => previewAt(index, WHERE_THE_LIST_IS),
-              }}
-            />
+            <ContactRow key={contact.id} contact={contact} {...rows.rowAt(index)} />
           ))}
         </tbody>
       </table>
     </div>
   )
-}
-
-/**
- * The preview button's tooltip shows on hover only. The keys move the focus from row to row, where a tooltip would
- * cover the next rows and take Escape from the preview. Its name already says what it does to a screen reader.
- */
-const keepTheTooltipClosed = (event: FocusEvent) => event.preventDefault()
-
-/**
- * The tooltip's trigger would give its own slot to the button. The button keeps its slot, which the phone's rule reads
- * to make it a touch target (`app/styles.css`).
- */
-const THE_BUTTON_SLOT = { 'data-slot': 'button' }
-
-/** A click on a link or a button of a row does what that control does, and opens no preview. */
-const isOnAControl = (event: MouseEvent) =>
-  event.target instanceof Element && event.target.closest('a, button') !== null
-
-/** How a row previews its contact: from a click on it, or from its button, which answers the keys. */
-type Previewing = {
-  previewed: boolean
-  buttonRef: Ref<HTMLButtonElement>
-  onPreview: () => void
 }
 
 type RowProps = {
@@ -255,22 +147,11 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
         )}
       </td>
       <td className={CELL}>
-        <Tooltip>
-          <TooltipTrigger asChild {...THE_BUTTON_SLOT} onFocus={keepTheTooltipClosed}>
-            <Button
-              ref={previewing.buttonRef}
-              variant="ghost"
-              size="icon-sm"
-              aria-pressed={previewing.previewed}
-              aria-keyshortcuts={PREVIEW_KEYS}
-              aria-label={t('contacts.preview.label', { name })}
-              onClick={previewing.onPreview}
-            >
-              <PanelRightOpen aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="left">{t('contacts.columns.preview')}</TooltipContent>
-        </Tooltip>
+        <PreviewButton
+          previewing={previewing}
+          label={t('contacts.preview.label', { name })}
+          tooltip={t('contacts.columns.preview')}
+        />
       </td>
     </tr>
   )

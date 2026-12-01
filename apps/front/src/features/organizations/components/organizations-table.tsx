@@ -1,18 +1,19 @@
 import { Link } from '@tanstack/react-router'
-import { CopyCheck, PanelRightOpen } from 'lucide-react'
-import { type FocusEvent, Fragment, type MouseEvent, type Ref } from 'react'
+import { CopyCheck } from 'lucide-react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActiveRow } from '@/shared/hooks/use-active-row'
 import {
-  type KeyShortcut,
-  type ShortcutAction,
-  shortcutsIn,
-  useShortcutsShown,
-} from '@/shared/hooks/use-shortcuts'
+  type RowGesture as AnyRowGesture,
+  isOnAControl,
+  type OnRowGesture,
+  PREVIEWED_ROWS_SHORTCUTS,
+  type Previewing,
+  type Preview as PreviewOfARow,
+  usePreviewedRows,
+} from '@/shared/hooks/use-previewed-rows'
 import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { PreviewButton } from '@/shared/ui/preview-button'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
@@ -22,95 +23,22 @@ import { OrganizationTags } from './organization-tags'
  * The organization the preview shows, and the handlers that preview another organization, open the previewed
  * organization's card, and close the preview.
  */
-export type Preview = {
-  previewed: string | null
-  onPreview: (organization: OrganizationInList) => void
-  onOpen: (organization: OrganizationInList) => void
-  onClose: () => void
-}
+export type Preview = PreviewOfARow<OrganizationInList>
 
 /** What the member does with an organization from its row: note an exchange, plan one, or note a to-do. */
-export type RowGesture = 'note' | 'plan' | 'toDo'
+export type RowGesture = AnyRowGesture
 
-export type OnGesture = (gesture: RowGesture, organization: OrganizationInList) => void
-
-/** The keys that move from row to row. */
-const MOVES: Record<string, { step: number; does: ShortcutAction }> = {
-  ArrowDown: { step: 1, does: 'nextLine' },
-  J: { step: 1, does: 'nextLine' },
-  ArrowUp: { step: -1, does: 'previousLine' },
-  K: { step: -1, does: 'previousLine' },
-}
-
-const OPEN = 'Enter'
-const CLOSE = 'Escape'
-
-/** The keys of the gestures on the active row. */
-const GESTURES: Record<string, { gesture: RowGesture; does: ShortcutAction }> = {
-  L: { gesture: 'note', does: 'note' },
-  P: { gesture: 'plan', does: 'plan' },
-  A: { gesture: 'toDo', does: 'toDo' },
-}
+export type OnGesture = OnRowGesture<OrganizationInList>
 
 /** The keys a row's preview button answers to, as the help lists them: the moves, opening, closing the preview. */
-export const ORGANIZATIONS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
-  ...shortcutsIn(MOVES),
-  ...shortcutsIn({ [OPEN]: { does: 'previewThenOpen' }, [CLOSE]: { does: 'closePreview' } }),
-  ...shortcutsIn(GESTURES),
-]
-
-/** The keys the table reads. */
-const KEYS = [...Object.keys(MOVES), OPEN, CLOSE, ...Object.keys(GESTURES)]
-
-/** The same keys, as `aria-keyshortcuts` names them. */
-const PREVIEW_KEYS = ORGANIZATIONS_TABLE_SHORTCUTS.flatMap(({ keys }) => keys).join(' ')
+export const ORGANIZATIONS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
 type Props = { organizations: OrganizationInList[]; preview: Preview; onGesture: OnGesture }
-
-/**
- * A click previews a row the member sees, even partly: the list stays where it is. A key brings the row it moves to
- * into view instead.
- */
-const WHERE_THE_LIST_IS: FocusOptions = { preventScroll: true }
 
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
 export function OrganizationsTable({ organizations, preview, onGesture }: Props) {
   const { t } = useTranslation()
-  useShortcutsShown(ORGANIZATIONS_TABLE_SHORTCUTS)
-  const rows = useActiveRow<HTMLButtonElement>(organizations.length, {
-    keys: KEYS,
-    focusesTheFirstRow: true,
-    follows: organizations.findIndex((organization) => organization.id === preview.previewed),
-    onKey: (key, active) => {
-      const move = MOVES[key]
-      const gesture = GESTURES[key]
-      const organization = organizations[active]
-      if (move) moveTo(active + move.step)
-      else if (key === OPEN && organization) openTheActive(organization, active)
-      else if (key === CLOSE) preview.onClose()
-      else if (gesture && organization) onGesture(gesture.gesture, organization)
-    },
-  })
-  /** Previews the active organization, or opens its card once the preview shows it. */
-  const openTheActive = (organization: OrganizationInList, active: number) => {
-    if (preview.previewed === organization.id) preview.onOpen(organization)
-    else previewAt(active)
-  }
-  /** Activates another row, whose organization the preview shows while it is open. */
-  const moveTo = (index: number) => {
-    if (preview.previewed) previewAt(index)
-    else rows.holderAt(index)?.focus()
-  }
-  /**
-   * Previews the organization of a row, whose button takes the focus, so that the keys act from there. The browser
-   * scrolls the button into view, unless the focus options prevent it.
-   */
-  const previewAt = (index: number, focus?: FocusOptions) => {
-    const organization = organizations[index]
-    if (!organization) return
-    rows.holderAt(index)?.focus(focus)
-    preview.onPreview(organization)
-  }
+  const rows = usePreviewedRows(organizations, { preview, onGesture })
 
   return (
     <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
@@ -135,45 +63,11 @@ export function OrganizationsTable({ organizations, preview, onGesture }: Props)
       </thead>
       <tbody className="block md:table-row-group">
         {organizations.map((organization, index) => (
-          <OrganizationRow
-            key={organization.id}
-            organization={organization}
-            active={index === rows.active}
-            onActivate={() => rows.activate(index)}
-            onPointerEnter={() => rows.pointAt(index)}
-            previewing={{
-              previewed: preview.previewed === organization.id,
-              buttonRef: rows.holds(index),
-              onPreview: () => previewAt(index, WHERE_THE_LIST_IS),
-            }}
-          />
+          <OrganizationRow key={organization.id} organization={organization} {...rows.rowAt(index)} />
         ))}
       </tbody>
     </table>
   )
-}
-
-/**
- * The preview button's tooltip shows on hover only. The keys move the focus from row to row, where a tooltip would
- * cover the next rows and take Escape from the preview. Its name already says what it does to a screen reader.
- */
-const keepTheTooltipClosed = (event: FocusEvent) => event.preventDefault()
-
-/**
- * The tooltip's trigger would give its own slot to the button. The button keeps its slot, which the phone's rule reads
- * to make it a touch target (`app/styles.css`).
- */
-const THE_BUTTON_SLOT = { 'data-slot': 'button' }
-
-/** A click on a link or a button of a row does what that control does, and opens no preview. */
-const isOnAControl = (event: MouseEvent) =>
-  event.target instanceof Element && event.target.closest('a, button') !== null
-
-/** How a row previews its organization: from a click on it, or from its button, which answers the keys. */
-type Previewing = {
-  previewed: boolean
-  buttonRef: Ref<HTMLButtonElement>
-  onPreview: () => void
 }
 
 type RowProps = {
@@ -228,23 +122,12 @@ function OrganizationRow({ organization, active, onActivate, onPointerEnter, pre
         </span>
       </td>
       <td className="md:px-4 md:py-1.5">
-        <Tooltip>
-          <TooltipTrigger asChild {...THE_BUTTON_SLOT} onFocus={keepTheTooltipClosed}>
-            <Button
-              ref={previewing.buttonRef}
-              variant="ghost"
-              size="icon-sm"
-              tabIndex={active ? 0 : -1}
-              aria-pressed={previewing.previewed}
-              aria-keyshortcuts={PREVIEW_KEYS}
-              aria-label={t('organizations.table.previewOf', { name: organization.name })}
-              onClick={previewing.onPreview}
-            >
-              <PanelRightOpen aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="left">{t('organizations.table.preview')}</TooltipContent>
-        </Tooltip>
+        <PreviewButton
+          previewing={previewing}
+          label={t('organizations.table.previewOf', { name: organization.name })}
+          tooltip={t('organizations.table.preview')}
+          tabIndex={active ? 0 : -1}
+        />
       </td>
     </tr>
   )
