@@ -12,8 +12,8 @@ use Symfony\Component\Clock\ClockInterface;
  * What the reactions between the contexts should have written, read in the tables. Each account has at least one
  * member, its registered founder. Each member has their profile in PersonalData. Each collected contact is attached to
  * organizations, and no forgotten contact still is. No organization that is no longer prospected keeps subsidiaries,
- * exchanges or tags. No campaign keeps a forgotten contact among its recipients. A contact to attach is attached to no organization,
- * and their exchanges are kept for none, until the day of their erasure (ADR 0146).
+ * exchanges or tags. No campaign keeps a forgotten contact among its recipients. A contact to attach is attached to no
+ * organization, and their exchanges are kept for none, until the day of their erasure (ADR 0146).
  */
 final readonly class ReactionsBetweenContexts
 {
