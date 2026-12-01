@@ -47,7 +47,7 @@ export function ContactPreview({ contact, gestures, exchanges, onClose }: Props)
           <X aria-hidden />
         </Button>
       </header>
-      <div className="flex flex-wrap gap-2 empty:hidden">{gestures}</div>
+      <div className="flex flex-nowrap gap-2 empty:hidden">{gestures}</div>
       <ul className="flex flex-wrap gap-x-3 gap-y-1" aria-label={t('contacts.organizationsOf', { name })}>
         {contact.organizations.map((organization) => (
           <li key={organization.id}>

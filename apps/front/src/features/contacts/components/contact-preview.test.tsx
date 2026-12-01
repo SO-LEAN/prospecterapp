@@ -65,6 +65,12 @@ describe("a contact's preview", () => {
     expect(within(preview).getByText('Ses échanges')).toBeInTheDocument()
   })
 
+  it('keeps the gestures it offers on one line', async () => {
+    await renderThePreview(nicolas)
+
+    expect(screen.getByRole('button', { name: 'Noter' }).parentElement).toHaveClass('flex-nowrap')
+  })
+
   it('shows their picture in place of their initials', async () => {
     const picture = {
       url: 'https://static.test/persons/nicolas.png',
