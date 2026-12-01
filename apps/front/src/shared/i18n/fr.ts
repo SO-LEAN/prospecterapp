@@ -1388,6 +1388,8 @@ export const fr = {
     doneCount_one: '{{count}} faite',
     doneCount_other: '{{count}} faites',
     heldBy: 'par {{name}}',
+    heldByAnother: 'Tenue par {{name}}',
+    dueToday: 'aujourd’hui',
     tickOff: 'Cocher « {{text}} »',
     untick: 'Décocher « {{text}} »',
     menu: 'Actions sur « {{text}} »',
