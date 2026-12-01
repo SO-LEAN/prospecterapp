@@ -7,8 +7,11 @@ export const namesOfZonesOnHoliday = (
   t: TFunction,
 ): [string, string] => [t(`dates.schoolHolidays.${holidays}`), zonesOf(zones, t)]
 
-const ZONES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
-
 /** "zone B", "zones A, B et C". */
 const zonesOf = (zones: SchoolZone[], t: TFunction) =>
-  t('dates.schoolZones', { count: zones.length, zones: ZONES_LIST.format(zones) })
+  t('dates.schoolZones', { count: zones.length, zones: listOfZones(zones) })
+
+const ZONES_LIST = new Intl.ListFormat('fr', { type: 'conjunction' })
+
+/** "B", "A, B et C". */
+export const listOfZones = (zones: readonly SchoolZone[]) => ZONES_LIST.format(zones)

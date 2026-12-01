@@ -62,6 +62,22 @@ describe('the sales climate', () => {
     ).toBeInTheDocument()
   })
 
+  it('names the zones whose school holidays it reads', () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+
+    expect(
+      screen.getByText('8 semaines · fériés d’Alsace-Moselle et vacances scolaires des zones A et C'),
+    ).toBeInTheDocument()
+  })
+
+  it('names only the public holidays it reads when I chose no zone', () => {
+    act(() => usePreferences.setState({ schoolZones: [] }))
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="national" />)
+
+    expect(screen.getByText('8 semaines · fériés nationaux')).toBeInTheDocument()
+  })
+
   it('marks the current week', () => {
     render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
 
@@ -79,11 +95,37 @@ describe('the sales climate', () => {
         .getAllByTitle(/2026/)
         .map((day) => day.title),
     ).toEqual([
-      'lundi 21 décembre 2026, vacances scolaires',
-      'mardi 22 décembre 2026, vacances scolaires',
-      'mercredi 23 décembre 2026, vacances scolaires',
-      'jeudi 24 décembre 2026, vacances scolaires',
-      'vendredi 25 décembre 2026, Noël',
+      'lundi 21 décembre 2026, vacances de Noël, zone B',
+      'mardi 22 décembre 2026, vacances de Noël, zone B',
+      'mercredi 23 décembre 2026, vacances de Noël, zone B',
+      'jeudi 24 décembre 2026, vacances de Noël, zone B',
+      'vendredi 25 décembre 2026, Noël, vacances de Noël, zone B',
+    ])
+  })
+
+  it('hatches a public holiday among the weekdays, an ordinary weekday left plain', () => {
+    render(<SalesClimate today={TUESDAY_17_NOVEMBER_2026} calendar="alsaceMoselle" />)
+
+    expect(screen.getByTitle('vendredi 25 décembre 2026, Noël, vacances de Noël, zone B')).toHaveClass(
+      'holiday-hatching',
+    )
+    expect(screen.getByTitle('lundi 16 novembre 2026').className).not.toMatch(/hatching/)
+  })
+
+  it('draws a row of each zone I chose under the weekdays, its days on holiday in sand', () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+
+    const week = screen.getByRole('listitem', { current: 'date' })
+    expect(
+      Array.from(week.querySelectorAll('[data-slot="school-zone"]'), (zone) => [
+        zone.textContent,
+        Array.from(zone.querySelectorAll('[data-on-holiday]'), (day) => day.getAttribute('data-on-holiday')),
+      ]),
+    ).toEqual([
+      ['A', ['true', 'true', 'true', 'true', 'true']],
+      ['B', ['false', 'false', 'false', 'false', 'false']],
+      ['C', ['true', 'true', 'true', 'true', 'true']],
     ])
   })
 

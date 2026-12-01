@@ -308,9 +308,11 @@ export const fr = {
     climate: {
       title: 'Climat de vente',
       scope: {
-        national: '8 semaines · fériés nationaux et vacances scolaires de la zone B',
-        alsaceMoselle: '8 semaines · fériés d’Alsace-Moselle et vacances scolaires de la zone B',
+        national: '8 semaines · fériés nationaux',
+        alsaceMoselle: '8 semaines · fériés d’Alsace-Moselle',
       },
+      scopeAndSchoolHolidays_one: '{{scope}} et vacances scolaires de la zone {{zones}}',
+      scopeAndSchoolHolidays_other: '{{scope}} et vacances scolaires des zones {{zones}}',
       weeks: 'Huit semaines',
       week: '{{number}}, {{range}}, {{workingDays}}, {{verdict}}',
       workingDays_one: '{{count}} jour ouvré',
