@@ -20,7 +20,6 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
-use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -75,16 +74,6 @@ final class ExchangeChangedMeanwhile implements ExchangeRepository
     public function forgetFingerprintsOf(AccountId $accountId, ContactId $contact): void
     {
         $this->exchanges->forgetFingerprintsOf($accountId, $contact);
-    }
-
-    public function keptFor(OrganizationId $organization): array
-    {
-        return $this->exchanges->keptFor($organization);
-    }
-
-    public function withContact(ContactId $contact, AccountId $accountId): array
-    {
-        return $this->exchanges->withContact($contact, $accountId);
     }
 
     /**

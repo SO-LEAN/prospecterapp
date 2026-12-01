@@ -20,7 +20,6 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
-use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -177,18 +176,6 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
     {
         $registrations = $this->prospectingTable->query(ExchangeKeys::fingerprintsOf($accountId->value, $contact->value), Table::BY_GSI1);
         $this->prospectingTable->transact(array_map(fn (array $registration): Write => $this->prospectingTable->deleting(Typed::string($registration['PK']), Typed::string($registration['SK'])), $registrations));
-    }
-
-    public function keptFor(OrganizationId $organization): array
-    {
-        $links = $this->prospectingTable->query(ExchangeKeys::keptFor($organization->value));
-
-        return $this->exchangesOf($this->prospectingTable->items(array_map(static fn (string $exchange): array => [$exchange, ExchangeKeys::EXCHANGE], Typed::strings(array_column($links, 'SK')))));
-    }
-
-    public function withContact(ContactId $contact, AccountId $accountId): array
-    {
-        return $this->exchangesOf($this->prospectingTable->query(ExchangeKeys::timeline($accountId->value, $contact->value), Table::BY_GSI1));
     }
 
     /**

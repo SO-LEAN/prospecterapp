@@ -8,7 +8,6 @@ use App\Shared\Persistence\Table;
 use Prospecter\Core\Campaigns\Domain\Exception\UnknownCampaign;
 use Prospecter\Core\Campaigns\Domain\Model\Campaign;
 use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
-use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -29,15 +28,6 @@ final readonly class DynamoCampaignRepository implements CampaignRepository
         $document = $this->campaignsTable->item(CampaignsKeys::account($accountId->value), CampaignsKeys::campaign($id->value))['campaign'] ?? null;
 
         return null === $document ? null : CampaignDocument::campaign($document);
-    }
-
-    /** Reads every campaign of the account at once, because an account has tens of them (ADR 0144). */
-    public function withRecipient(AccountId $accountId, ContactId $contact): array
-    {
-        $items = $this->campaignsTable->queryBetween(CampaignsKeys::account($accountId->value), null, ...CampaignsKeys::campaigns());
-        $campaigns = array_map(static fn (array $item): Campaign => CampaignDocument::campaign($item['campaign']), $items);
-
-        return array_values(array_filter($campaigns, static fn (Campaign $campaign): bool => $campaign->hasRecipient($contact)));
     }
 
     public function save(Campaign $campaign): void

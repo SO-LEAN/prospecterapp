@@ -13,6 +13,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonName;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\PersonalData\Domain\Repository\PersonRepository;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
+use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -51,7 +52,7 @@ class EraseContactsLeftUnattachedTest extends ApiTestCase
         $this->assertStringContainsString('1 contact(s) left unattached erased', $this->erase());
 
         $this->assertSame([], self::service(PersonRepository::class)->ofIds([new PersonId($left)]));
-        $this->assertSame([], self::service(ExchangeRepository::class)->withContact(new ContactId($left), $this->accountOfTheFixtures()));
+        $this->assertSame([], self::service(ExchangeIdsRetriever::class)->withContact(new ContactId($left), $this->accountOfTheFixtures()));
         $this->assertNull(self::service(ContactToAttachRepository::class)->find(new ContactId($left)));
         $this->assertNotNull(self::service(ContactToAttachRepository::class)->find(new ContactId($waiting)));
         $this->assertStringContainsString('0 contact(s) left unattached erased', $this->erase());

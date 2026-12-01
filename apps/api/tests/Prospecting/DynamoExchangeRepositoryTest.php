@@ -10,6 +10,7 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeNotedMeanwhile;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
@@ -74,9 +75,9 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $exchange->stopKeepingFor($this->acme, by: $this->prospector->id, at: new \DateTimeImmutable(self::NOW));
         $exchanges->save($exchange);
 
-        $this->assertSame([], $exchanges->keptFor($this->acme));
-        $this->assertEquals([$exchange->id()], array_map(static fn (Exchange $kept): ExchangeId => $kept->id(), $exchanges->keptFor($this->group)));
-        $this->assertEquals([$this->group], Hydrator::stateOf($exchanges->keptFor($this->group)[0])['keptFor']);
+        $this->assertSame([], $this->ids()->keptFor($this->acme));
+        $this->assertSame([$exchange->id()->value], $this->ids()->keptFor($this->group));
+        $this->assertEquals([$this->group], Hydrator::stateOf($exchanges->get($exchange->id()))['keptFor']);
     }
 
     public function testARemovedExchangeIsFoundNowhere(): void
@@ -87,9 +88,9 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
 
         $exchanges->remove($exchange);
 
-        $this->assertSame([], $exchanges->keptFor($this->acme));
-        $this->assertSame([], $exchanges->keptFor($this->group));
-        $this->assertSame([], $exchanges->withContact($this->contact, $this->prospector->accountId));
+        $this->assertSame([], $this->ids()->keptFor($this->acme));
+        $this->assertSame([], $this->ids()->keptFor($this->group));
+        $this->assertSame([], $this->ids()->withContact($this->contact, $this->prospector->accountId));
     }
 
     private function notedWithTheOrganization(string $occurredAt): Exchange
@@ -121,9 +122,9 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $second = $this->noted('2026-10-11 09:00 UTC');
         array_map($exchanges->save(...), [$first, $second, $this->notedWithTheOrganization('2026-10-12 09:00 UTC')]);
 
-        $found = $exchanges->withContact($this->contact, $this->prospector->accountId);
+        $found = $this->ids()->withContact($this->contact, $this->prospector->accountId);
 
-        $this->assertEquals([$second->id(), $first->id()], array_map(static fn (Exchange $exchange): ExchangeId => $exchange->id(), $found));
+        $this->assertSame([$second->id()->value, $first->id()->value], $found);
     }
 
     public function testTheContactsWithAnExchangeOfACampaignAreThoseOneOfWhoseExchangesIsOfIt(): void
@@ -396,5 +397,10 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
     private function exchanges(): ExchangeRepository
     {
         return self::service(ExchangeRepository::class);
+    }
+
+    private function ids(): ExchangeIdsRetriever
+    {
+        return self::service(ExchangeIdsRetriever::class);
     }
 }
