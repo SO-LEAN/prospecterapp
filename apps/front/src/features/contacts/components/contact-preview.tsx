@@ -36,7 +36,7 @@ export function ContactPreview({ contact, gestures, exchanges, onClose }: Props)
       className="space-y-4 rounded-card border bg-card p-4 shadow-rest"
     >
       <header className="flex items-center gap-3">
-        <ContactAvatar id={contact.id} name={name} size="lg" />
+        <ContactAvatar id={contact.id} name={name} pictureUrl={contact.picture?.smallUrl} size="lg" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-card-title">{name}</h2>
           {!contact.masked && contact.jobTitle && (
