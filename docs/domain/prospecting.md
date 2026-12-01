@@ -31,7 +31,8 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - the to-dos they still have to do, due on the reading day at any hour, or on earlier days. The most overdue comes first. Each shows the number of days since its day, read on the member's clock (ADR 0134).
 - **Calendar**: a member reads it one period at a time, six weeks at most (`CalendarPeriod`, ADR 0115). It shows:
   - the exchanges the member holds, planned or logged by them, whatever their status, each at the moment it happens;
-  - the to-dos they hold that are due on a day of the period, done or not. Each one shows on its day and at its written hour, never converted to an instant (ADR 0134).
+  - the to-dos they hold that are due on a day of the period, done or not. Each one shows on its day and at its written hour, never converted to an instant (ADR 0134);
+  - the **month** the period holds whole, from its first day to its last on the reader's clock, summed up: its exchanges, cancelled ones left out, and how many of them are still to come at the moment of reading. A month view's grid and an agenda's month hold one; a week or a day holds none. Six weeks never hold two (ADR 0248).
 - **Late**: Prospecter reads lateness at the moment of reading, on the member's clock. Late means:
   - a planned exchange whose slot has ended and that the holder has not marked done, missed or cancelled yet;
   - a to-do that is not done once its hour has passed, or its day when it has no hour.
@@ -246,6 +247,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
     - the ones they may move at the moment of reading;
     - their to-dos due on a day of the period, read through `ToDoListRetriever::dueIn()`;
     - what is late: `Lateness`, through `Overdue`;
+    - the month the period holds whole (`CalendarPeriod::wholeMonth()`), summed up from the exchanges already read (`MonthInCalendar`, ADR 0248);
   - `ConsultMyDay` reads, through the `AgendaRetriever` port, the exchanges a prospector still has planned on a day. It gives those to mark done or missed at the moment of reading, then the first five after it, and counts every exchange planned after the reading moment (`AgendaRetriever::countPlannedAfter`). `HolderIntents` says what an exchange offers its holder, for the calendar, the day and those to process;
   - `ConsultWhatIsToProcess`:
     - the exchanges a prospector planned whose `Slot` has ended at the moment of reading and that are still planned. They are late, as `Lateness` says. They come oldest first, with what each offers, read through the `AgendaRetriever` port;
