@@ -21,6 +21,7 @@ use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\Ch
 use Prospecter\Core\Prospecting\Application\Organization\ChangeLogo\ChangeLogo;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHolding;
+use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLongerProspected\DetachFromHoldingNoLongerProspected;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\Relocate;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogo;
@@ -306,6 +307,28 @@ final class OrganizationContext implements Context
     public function iStopProspecting(string $name): void
     {
         $this->application->dispatch(new StopProspecting($this->me(), $this->scenario->idOf($name), $this->application->now()));
+    }
+
+    #[When('la réaction à l\'arrêt de :holding détache :subsidiary')]
+    public function theReactionToTheStopDetaches(string $holding, string $subsidiary): void
+    {
+        $this->detachFromHoldingNoLongerProspected($holding, $this->scenario->idOf($subsidiary));
+    }
+
+    #[When('la réaction à l\'arrêt de :holding détache une filiale effacée depuis')]
+    public function theReactionToTheStopDetachesASubsidiaryErasedSince(string $holding): void
+    {
+        $this->detachFromHoldingNoLongerProspected($holding, $this->application->newIdentity());
+    }
+
+    private function detachFromHoldingNoLongerProspected(string $holding, string $subsidiary): void
+    {
+        $this->application->dispatch(new DetachFromHoldingNoLongerProspected(
+            memberId: $this->me(),
+            holdingId: $this->scenario->idOf($holding),
+            organizationId: $subsidiary,
+            executedAt: $this->application->now(),
+        ));
     }
 
     #[Then('les contacts de :organization sont :')]

@@ -377,6 +377,7 @@ use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\Con
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\KeptOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHoldingHandler;
+use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLongerProspected\DetachFromHoldingNoLongerProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\DiscardRemovedLogoHandler;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishmentsHandler;
@@ -1620,6 +1621,7 @@ final class Application
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
             new DetachFromHoldingHandler($this->organizations, $this->events),
+            new DetachFromHoldingNoLongerProspectedHandler($this->organizations, $this->events),
             new ChangeLogoHandler($this->organizations, $this->events, $this->files),
             new RemoveLogoHandler($this->organizations, $this->events),
             new RenamePersonHandler($this->persons, $this->readers, $this->events, $this->contactDuplicateSuspicion),
