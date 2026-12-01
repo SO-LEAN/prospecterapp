@@ -73,7 +73,7 @@ final readonly class AgendaComposition
         $persons = $this->personsOfAView->shownTo($holder, [...self::contactsOf($calendar->exchanges), ...self::contactsOfToDos($presenter->toDos)], self::holdersOf($presenter->toDos));
 
         return new CalendarResource(
-            self::withTheirInterlocutors($calendar->exchanges, $presenter->exchanges, $calendar->interlocutors, $persons),
+            $this->ofTheDay($calendar->exchanges, $presenter->exchanges, $calendar->interlocutors, $persons),
             array_map(fn (ToDoInList $toDo): ToDoResource => $this->toDoResourceFactory->of($toDo, $presenter->toDoLinks[$toDo->id], $persons), $presenter->toDos),
             $presenter->late,
             $presenter->links,
@@ -133,7 +133,8 @@ final readonly class AgendaComposition
     }
 
     /**
-     * Each exchange of a day names who it is with: the person and their organization, or the organization itself.
+     * Each exchange of a day or a calendar names who it is with: the person and their organization, or the organization
+     * itself.
      *
      * @param list<ExchangeInTimeline>        $exchanges
      * @param array<string, ExchangeResource> $resources by exchange id

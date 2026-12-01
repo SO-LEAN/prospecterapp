@@ -12,16 +12,16 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 /**
  * The exchanges the signed-in member holds in a period, planned or logged by them, whatever their status. They come
- * by their moment, each with who it is with. The calendar also holds the member's to-dos due on a day of the period,
- * done or not, by their due date (ADR 0134). It says what is late. When the member may plan, it links to the search
- * for contacts to plan an exchange with in a free slot.
+ * by their moment, each with who it is with and that contact's organization. The calendar also holds the member's
+ * to-dos due on a day of the period, done or not, by their due date (ADR 0134). It says what is late. When the member
+ * may plan, it links to the search for contacts to plan an exchange with in a free slot.
  */
 final readonly class CalendarResource
 {
     /**
-     * @param list<OrganizationExchangeResource> $items
-     * @param list<ToDoResource>                 $toDos
-     * @param list<string>                       $late
+     * @param list<DayExchangeResource> $items
+     * @param list<ToDoResource>        $toDos
+     * @param list<string>              $late
      */
     public function __construct(
         public array $items,
