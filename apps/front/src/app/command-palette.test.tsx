@@ -1042,6 +1042,14 @@ describe('the ⌘K palette', () => {
       expect(within(thePalette()).getAllByRole('group')[0]).toHaveAccessibleName('Consultées récemment')
     })
 
+    it('hold two organizations viewed one after the other', async () => {
+      theApiAnswers(theThreeCards)
+
+      await iViewThenOpenThePalette(`/organizations/${SAFRAN}`, `/organizations/${KIABI}`)
+
+      expect(await theOptionsOf('Consultées récemment')).toEqual(['Kiabi SAS', 'Safran SA'])
+    })
+
     it('reopens with Enter the card I choose, and closes', async () => {
       theApiAnswers(theThreeCards)
       const router = await iViewThenOpenThePalette(
