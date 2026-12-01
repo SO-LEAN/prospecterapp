@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Campaigns\Application\Recipient\ForgetRecipientOfForgottenContact;
 
+use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
@@ -12,9 +13,9 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * A contact that PersonalData forgot leaves the frozen campaigns that keep it, even as their last recipient. When the
- * command comes again, no campaign keeps the contact any more. A started campaign keeps the contact as erased, and
- * ends once nobody is left to handle.
+ * A contact that PersonalData forgot leaves a frozen campaign that keeps it, even as its last recipient. A started
+ * campaign keeps the contact as erased, and ends once nobody is left to handle. The policy sends one command per
+ * campaign (ADR 0243). A campaign erased since, or that no longer keeps the contact, is left as it is.
  */
 final readonly class ForgetRecipientOfForgottenContactHandler implements CommandHandler
 {
@@ -29,8 +30,9 @@ final readonly class ForgetRecipientOfForgottenContactHandler implements Command
     public function __invoke(ForgetRecipientOfForgottenContact $command): void
     {
         $contact = new ContactId($command->contactId);
+        $campaign = $this->campaigns->find(new AccountId($command->accountId), new CampaignId($command->campaignId));
 
-        foreach ($this->campaigns->withRecipient(new AccountId($command->accountId), $contact) as $campaign) {
+        if (true === $campaign?->hasRecipient($contact)) {
             $campaign->forget($contact, $command->executedAt);
             $this->campaigns->save($campaign);
             $this->publishWhatHappenedTo($campaign);

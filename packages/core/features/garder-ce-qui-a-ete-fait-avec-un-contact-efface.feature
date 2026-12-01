@@ -38,3 +38,21 @@ Fonctionnalité: Une campagne garde ce que l'équipe a fait avec un contact effa
     Et "Alan Turing" est écarté de la campagne "Appels ESN"
     Quand j'efface les contacts "Ada Lovelace" et "Alan Turing"
     Alors l'avancement de la campagne "Appels ESN" est 1 traité sur 3, 1 écarté
+
+  Scénario: La réaction à l'effacement retire le contact d'une campagne à la fois
+    Soit la campagne "Relance" démarrée, canal "Appel", avec "Ada Lovelace", "Alan Turing" et "Grace Hopper"
+    Quand la réaction à l'effacement de "Grace Hopper" la retire de la campagne "Appels ESN"
+    Alors "Grace Hopper" est effacée de la campagne "Appels ESN", plus à traiter
+    Et "Grace Hopper" est à traiter dans la campagne "Relance"
+
+  Scénario: La réaction à l'effacement ne change pas une campagne qui ne garde plus le contact
+    Soit la campagne "Relance" en brouillon, canal "Appel", tags "#ESN"
+    Et la campagne "Relance" est figée
+    Et j'en retire "Grace Hopper"
+    Quand la réaction à l'effacement de "Grace Hopper" la retire de la campagne "Relance"
+    Alors la réaction aboutit
+    Et aucun événement « RecipientForgotten » n'est publié
+
+  Scénario: La réaction à l'effacement ne fait rien pour une campagne effacée depuis
+    Quand la réaction à l'effacement de "Grace Hopper" la retire d'une campagne effacée depuis
+    Alors la réaction aboutit
