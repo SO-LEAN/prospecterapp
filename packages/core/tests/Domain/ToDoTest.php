@@ -127,6 +127,18 @@ final class ToDoTest extends TestCase
         $this->assertEquals([new ToDoNoLongerKeptFor(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ToDoId(self::TO_DO), new OrganizationId(self::ACME), $this->now())], $toDo->releaseEvents());
     }
 
+    public function testAnOrganizationThatNoLongerKeepsItChangesNothing(): void
+    {
+        $toDo = $this->noted();
+        $toDo->stopKeepingFor(new OrganizationId(self::ACME), new MemberId(self::ME), $this->now());
+        $toDo->releaseEvents();
+
+        $toDo->stopKeepingFor(new OrganizationId(self::ACME), new MemberId(self::ME), $this->now());
+
+        $this->assertEquals([new OrganizationId(self::GROUP)], StateOf::the($toDo)->listOf('keptFor', OrganizationId::class));
+        $this->assertSame([], $toDo->releaseEvents());
+    }
+
     public function testItsContactToAttachAttachedItIsKeptForTheirOrganization(): void
     {
         $toDo = ToDo::noted(new Gesture(new AccountId(self::ACCOUNT), new MemberId(self::ME), $this->now()), new ToDoId(self::TO_DO), new ContactCorrespondent(new ContactId(self::CONTACT), []), new Task('Envoyer mon CV', new Due('2026-11-20')));
