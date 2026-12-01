@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Channel } from '@/shared/ui/event/channel'
-import { parseDay } from './dates'
+import { dayOf, parseDay } from './dates'
 import { type ExchangeToWatch, type WatchLine, watchListOf } from './watch-list'
 
 const NOVEMBER = parseDay('2026-11-01')
@@ -169,10 +169,18 @@ describe('what the calendar watches over in the shown month and the next', () =>
     ])
   })
 
-  it('lists five lines at most', () => {
+  it('lists the five soonest lines', () => {
     const sundays = ['2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27']
 
-    expect(watched(sundays.map((sunday) => planned(sunday, `${sunday}T10:00:00+01:00`)))).toHaveLength(5)
+    const lines = watched(sundays.toReversed().map((sunday) => planned(sunday, `${sunday}T10:00:00+01:00`)))
+
+    expect(lines.map(({ day }) => dayOf(day))).toEqual([
+      '2026-11-22',
+      '2026-11-29',
+      '2026-12-06',
+      '2026-12-13',
+      '2026-12-20',
+    ])
   })
 
   it('leaves out an exchange no longer planned', () => {

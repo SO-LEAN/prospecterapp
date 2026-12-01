@@ -1257,6 +1257,13 @@ describe('the month’s summary and « À surveiller »', () => {
     ).toHaveLength(1)
   })
 
+  it('sums up the month and watches over it in the agenda too', async () => {
+    await showTheCalendar('agenda', TODAY, [], [], { month: { month: '2026-11', exchanges: 3, upcoming: 1 } })
+
+    expect(screen.getByText('3 échanges · 1 à venir · 1 jour férié')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'À surveiller' })).toBeInTheDocument()
+  })
+
   it('watches over nothing in a week', async () => {
     await showTheCalendar('week', TODAY)
 
