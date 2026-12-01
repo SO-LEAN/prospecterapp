@@ -350,6 +350,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('get-my-reminders', [], '/api/me/reminders');
     }
 
+    public function testTheAiReadsThePlatformsOfItsMember(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('get-my-platforms', [], '/api/me/platforms');
+    }
+
     public function testTheAiReadsTheBookingPageOfItsMember(): void
     {
         $this->assertTheToolAnswersAsItsEndpoint('get-my-booking-page', ['timeZone' => 'Europe/Paris'], '/api/me/booking-page?timeZone=Europe/Paris');

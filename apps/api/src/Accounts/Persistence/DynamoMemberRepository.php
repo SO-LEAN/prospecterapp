@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Member;
+use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Reminders;
 use Prospecter\Core\Accounts\Domain\Model\Role;
@@ -36,6 +37,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
             'personId' => new ProfileId(Typed::string($document['personId'])),
             'roles' => array_map(Role::from(...), Typed::strings($document['roles'])),
             'reminders' => RemindersDocument::restore($document['reminders'] ?? null),
+            'platforms' => PlatformsDocument::restore($document['platforms'] ?? null),
         ]);
     }
 
@@ -49,6 +51,7 @@ final readonly class DynamoMemberRepository implements MemberRepository
             'personId' => Typed::object($state['personId'], ProfileId::class)->value,
             'roles' => array_map(static fn (Role $role): string => $role->value, Typed::objects($state['roles'], Role::class)),
             'reminders' => RemindersDocument::of(Typed::object($state['reminders'], Reminders::class)),
+            'platforms' => PlatformsDocument::of(Typed::object($state['platforms'], Platforms::class)),
         ]])]);
     }
 }

@@ -72,6 +72,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my prospecting platforms, in my order. I alone read them. */
+        get: operations["get_api_me_platforms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Replace my prospecting platforms with the given addresses, in their order: add, order or remove them. Each address is kept once. */
+        patch: operations["patch_api_me_change_platforms"];
+        trace?: never;
+    };
     "/api/me/reminders": {
         parameters: {
             query?: never;
@@ -1849,6 +1867,16 @@ export interface components {
             /** @default null */
             lastName: string | null;
         };
+        PlatformsInput: {
+            /**
+             * @description The addresses of my platforms, in my order. An empty list removes them all.
+             * @default null
+             * @example [
+             *       "https://www.malt.fr/"
+             *     ]
+             */
+            platforms: string[] | null;
+        };
         RemindersInput: {
             /** @default null */
             enabled: boolean | null;
@@ -2646,6 +2674,26 @@ export interface components {
              * @example unknownOrganization
              */
             reason: string | null;
+        };
+        PlatformResource: {
+            /**
+             * @description The address that opens the platform
+             * @example https://www.malt.fr/
+             */
+            address: string;
+            /**
+             * @description The domain name without www., shown when no mark is known for it
+             * @example malt.fr
+             */
+            host: string;
+        };
+        PlatformsLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            changeMyPlatforms: components["schemas"]["LinkResource"];
+        };
+        PlatformsResource: {
+            platforms: components["schemas"]["PlatformResource"][];
+            _links: components["schemas"]["PlatformsLinksResource"];
         };
         RemindersLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -3946,6 +3994,91 @@ export interface operations {
                 };
             };
             /** @description Invalid image */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_platforms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My platforms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_me_change_platforms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformsInput"];
+            };
+        };
+        responses: {
+            /** @description My platforms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformsResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An address is not a web page's */
             422: {
                 headers: {
                     [name: string]: unknown;
