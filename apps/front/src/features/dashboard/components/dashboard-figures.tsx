@@ -8,7 +8,7 @@ type Props = { stats: DashboardStats }
 
 /**
  * The figures the API counts, on one discreet line under what I have to do: each count before what it counts. A figure
- * that a list holds leads to it.
+ * that a list holds leads to it. The active organizations lead to their map.
  */
 export function DashboardFigures({ stats }: Props) {
   const { t } = useTranslation()
@@ -22,8 +22,8 @@ export function DashboardFigures({ stats }: Props) {
         count={stats.activeOrganizations}
         label={t('dashboard.figures.activeOrganizations', { count: stats.activeOrganizations })}
         destination={{
-          link: linkOptions({ to: '/organizations' }),
-          name: t('dashboard.figures.destination.organizations'),
+          link: linkOptions({ to: '/organizations', search: { view: 'map' } }),
+          name: t('dashboard.figures.destination.organizationsMap'),
         }}
       />
       <Figure
