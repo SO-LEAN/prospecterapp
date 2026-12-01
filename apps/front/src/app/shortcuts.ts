@@ -5,6 +5,7 @@ import { QUEUE_SHORTCUTS } from '@/features/exchanges/to-process/keys'
 import { ORGANIZATIONS_TABLE_SHORTCUTS } from '@/features/organizations/components/organizations-table'
 import type { KeyShortcut } from '@/shared/hooks/use-shortcuts'
 import { CARD_GESTURES_SHORTCUTS } from './gestures/card-gestures'
+import { PLANNING_SHORTCUTS } from './layout/plan-an-exchange'
 import type { FileRoutesById } from './routeTree.gen'
 
 /**
@@ -13,7 +14,7 @@ import type { FileRoutesById } from './routeTree.gen'
  * mounted (`useShortcutsShown`).
  */
 export const SHORTCUTS_OF_THE_PAGES: Partial<Record<keyof FileRoutesById, readonly KeyShortcut[]>> = {
-  '/_app/': QUEUE_SHORTCUTS,
+  '/_app/': [...QUEUE_SHORTCUTS, ...PLANNING_SHORTCUTS],
   '/_app/calendar': CALENDAR_SHORTCUTS,
   '/_app/organizations/': ORGANIZATIONS_TABLE_SHORTCUTS,
   '/_app/contacts/': CONTACTS_TABLE_SHORTCUTS,

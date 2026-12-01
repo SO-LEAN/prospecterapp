@@ -363,6 +363,7 @@ describe('the help on « ? »', () => {
         'Déplacer l’échange D',
         'Action faite E',
         'Reporter l’action R',
+        'Planifier un échange P',
       ],
     ],
     [

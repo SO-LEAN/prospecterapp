@@ -18,6 +18,10 @@ describe('the shortcuts of the pages', () => {
     ])
   })
 
+  it('count « Planifier » among the keys of « Aujourd’hui »', () => {
+    expect(SHORTCUTS_OF_THE_PAGES['/_app/']).toContainEqual({ keys: ['P'], does: 'plan' })
+  })
+
   it('give no key two meanings on the pages without keys of their own', () => {
     expect(conflictsIn(GLOBAL_SHORTCUTS)).toEqual([])
   })
