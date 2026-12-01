@@ -253,6 +253,15 @@ describe("an organization's exchanges at a glance", () => {
     expect(dialog).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Safran SA.')
   })
 
+  it('notes the exchange with the organization itself, as its timeline offers', async () => {
+    await renderItsExchangesAtAGlance(itsPast(), itsFuture())
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Noter un échange' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+    expect(await within(dialog).findByRole('button', { name: /Enregistrer/ })).toBeInTheDocument()
+  })
+
   it('offers no exchange to note when its timeline does not offer it', async () => {
     await renderItsExchangesAtAGlance(
       { ...itsPast(), _links: { self: organizationTimelineLink } },
