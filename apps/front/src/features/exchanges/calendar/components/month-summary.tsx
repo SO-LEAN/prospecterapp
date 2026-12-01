@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * "11 échanges · 2 à venir · 1 jour férié": the shown month's exchanges and those to come, as the calendar's answer
- * counts them, and the public holidays off a working day. The front holds the public holidays until the core holds
+ * counts them, and the public holidays that fall on a working day. The front holds the public holidays until the core holds
  * the sales calendar, so it reads their number from its own table.
  */
 export function MonthSummary({ summed, month, calendar }: Props) {

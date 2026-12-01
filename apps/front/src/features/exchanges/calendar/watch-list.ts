@@ -14,7 +14,7 @@ export type WatchLine =
   | { kind: 'exchange'; day: Date; id: string; channel: Channel; holiday: PublicHoliday | null }
   /** School holidays that start on a day in some of the chosen zones. */
   | { kind: 'schoolHolidays'; day: Date; holidays: SchoolHolidays; zones: SchoolZone[] }
-  /** Public holidays in a row from a day. They are regional when one of them only Alsace-Moselle keeps. */
+  /** Public holidays in a row from a day. They are regional when Alsace-Moselle alone keeps one of them. */
   | { kind: 'publicHolidays'; day: Date; holidays: PublicHoliday[]; regional: boolean }
 
 type Watched = {

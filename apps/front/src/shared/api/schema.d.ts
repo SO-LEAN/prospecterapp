@@ -3201,7 +3201,7 @@ export interface components {
              * @example 2026-11
              */
             month: string;
-            /** @description The exchanges the member holds in the month, whatever their status but cancelled */
+            /** @description The member's exchanges in the month, in any status except cancelled */
             exchanges: number;
             /** @description Those of them still to come on the reader's clock */
             upcoming: number;
