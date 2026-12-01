@@ -195,13 +195,32 @@ describe('previewing organizations with the keyboard', () => {
     expect(onPreview).not.toHaveBeenCalled()
   })
 
-  it('closes the preview with Escape wherever the focus is, but in a field', async () => {
+  it('closes the preview with Escape from a link of the table', async () => {
     const { onClose } = await renderTheTableWithItsHandlers(SAFRAN)
     act(() => screen.getByRole('link', { name: 'Safran SA' }).focus())
 
     await userEvent.keyboard('{Escape}')
 
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('leaves Escape to the field the member types in', async () => {
+    const handlers = { onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
+    await renderInARouter(
+      <TooltipProvider>
+        <input aria-label="Rechercher" />
+        <OrganizationsTable
+          organizations={[acme, safran]}
+          preview={{ previewed: SAFRAN, ...handlers }}
+          onGesture={vi.fn<OnGesture>()}
+        />
+      </TooltipProvider>,
+    )
+    await userEvent.click(screen.getByRole('textbox', { name: 'Rechercher' }))
+
+    await userEvent.keyboard('{Escape}')
+
+    expect(handlers.onClose).not.toHaveBeenCalled()
   })
 
   it('names the keys it answers to on the button that answers them', async () => {
