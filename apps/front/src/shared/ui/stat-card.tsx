@@ -44,7 +44,7 @@ export function StatCard({ label, value, detail, destination }: Props) {
   return (
     <Link
       {...destination.link}
-      aria-label={t('dashboard.stats.leadsTo', {
+      aria-label={t('dashboard.figures.leadsTo', {
         figure,
         label,
         destination: destination.name,

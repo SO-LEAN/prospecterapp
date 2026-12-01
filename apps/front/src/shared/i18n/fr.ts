@@ -280,16 +280,16 @@ export const fr = {
   },
   dashboard: {
     greeting: 'Bonjour {{name}}',
-    stats: {
-      activeOrganizations: 'Organisations actives',
-      located_zero: 'aucune placée sur la carte',
-      located_one: '{{figure}} placée sur la carte',
-      located_other: '{{figure}} placées sur la carte',
-      contacts: 'Contacts',
-      followed: 'personnes suivies',
-      exchanges: 'Échanges tenus',
-      doneOrMissed: 'faits ou manqués',
-      exchangesThisMonth: 'Échanges ce mois-ci',
+    figures: {
+      title: 'Mes chiffres',
+      activeOrganizations_one: 'organisation active',
+      activeOrganizations_other: 'organisations actives',
+      contacts_one: 'contact',
+      contacts_other: 'contacts',
+      exchanges_one: 'échange tenu',
+      exchanges_other: 'échanges tenus',
+      exchangesThisMonth_one: 'échange ce mois-ci',
+      exchangesThisMonth_other: 'échanges ce mois-ci',
       leadsTo: '{{figure}} {{label}} : voir {{destination}}',
       destination: {
         organizations: 'la liste des organisations',
