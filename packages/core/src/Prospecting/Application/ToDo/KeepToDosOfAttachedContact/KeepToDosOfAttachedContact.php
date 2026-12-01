@@ -10,7 +10,7 @@ final readonly class KeepToDosOfAttachedContact
         public string $accountId,
         public string $memberId,
         public string $organizationId,
-        public string $contactId,
+        public string $toDoId,
         public \DateTimeImmutable $executedAt,
     ) {
     }
