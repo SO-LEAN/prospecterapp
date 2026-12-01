@@ -40,7 +40,7 @@ export function isSameDay(one: Date, other: Date): boolean {
 }
 
 const mondayOf = (day: Date) => addDays(day, -((day.getDay() - MONDAY + DAYS_IN_A_WEEK) % DAYS_IN_A_WEEK))
-const firstOfTheMonth = (day: Date) => new Date(day.getFullYear(), day.getMonth(), 1)
+export const firstOfTheMonth = (day: Date) => new Date(day.getFullYear(), day.getMonth(), 1)
 const firstOfTheNextMonth = (day: Date) => new Date(day.getFullYear(), day.getMonth() + 1, 1)
 
 /**

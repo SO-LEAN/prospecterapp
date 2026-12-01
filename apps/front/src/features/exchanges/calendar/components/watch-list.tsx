@@ -23,9 +23,9 @@ export function WatchList({ lines, onOpen }: Props) {
 
   return (
     <section aria-labelledby="watch-list" className="space-y-1 rounded-lg border bg-muted/40 p-3 text-xs">
-      <h2 id="watch-list" className="font-medium text-muted-foreground uppercase tracking-wide">
+      <p id="watch-list" className="font-medium text-muted-foreground uppercase tracking-wide">
         {t('calendar.watch.title')}
-      </h2>
+      </p>
       {lines.length === 0 ? (
         <p>{t('calendar.watch.nothing')}</p>
       ) : (
