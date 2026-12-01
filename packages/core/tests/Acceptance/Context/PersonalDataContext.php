@@ -20,6 +20,7 @@ use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContac
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
 use Prospecter\Core\PersonalData\Application\Person\ChangeCivility\ChangeCivility;
 use Prospecter\Core\PersonalData\Application\Person\ChangeJobTitle\ChangeJobTitle;
+use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
@@ -38,6 +39,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
+use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Link\Designated;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReferences;
@@ -130,6 +132,16 @@ final class PersonalDataContext implements Context
     {
         $person = $this->scenario->personNamed($name);
         $person->changeCivility(Civility::from(Vocabulary::civility($civility)), by: $this->scenario->managerOfPersonalDataOf($person->accountId()), at: $this->application->now());
+        $this->application->persons->save($person);
+    }
+
+    #[Given(':name a la photo :fileName')]
+    public function aPersonWithThePicture(string $name, string $fileName): void
+    {
+        $this->scenario->iHaveAnImage($fileName, 1024);
+        $person = $this->scenario->personNamed($name);
+        $picture = new File($this->application->storage->add($this->scenario->upload($fileName)), 'jpg', 1024);
+        $person->changePicture($picture, by: $this->scenario->managerOfPersonalDataOf($person->accountId()), at: $this->application->now());
         $this->application->persons->save($person);
     }
 
@@ -308,6 +320,12 @@ final class PersonalDataContext implements Context
     public function iChangeTheJobTitle(string $name, string $jobTitle): void
     {
         $this->application->dispatch(new ChangeJobTitle($this->application->signedIn(), $this->scenario->personIdOf($name), $jobTitle, $this->application->now()));
+    }
+
+    #[When('je change la photo de :name avec :fileName')]
+    public function iChangeThePicture(string $name, string $fileName): void
+    {
+        $this->application->dispatch(new ChangePersonPicture($this->application->signedIn(), $this->scenario->personIdOf($name), $this->scenario->upload($fileName), $this->application->now()));
     }
 
     #[When('je change la civilité de :name en :civility')]
