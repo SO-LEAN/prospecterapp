@@ -167,6 +167,14 @@ describe('OrganizationsTable', () => {
     expect(within(tags()).getByText('#PME')).not.toHaveClass('text-muted-foreground')
   })
 
+  it('draws the count of its automatic tags as a dashed chip, its edge in line with the column', async () => {
+    await renderTheTable(aSummary({ tags: { own: [], automatic: ['#STRASBOURG', '#67', '#GRAND_EST'] } }))
+
+    const count = screen.getByRole('button', { name: 'Voir les 3 tags automatiques' })
+    expect(count).toHaveAttribute('data-variant', 'outline')
+    expect(count).toHaveClass('border-dashed', 'text-muted-foreground')
+  })
+
   it('flags no possible duplicate when the organization resembles none', async () => {
     await renderTheTable(aSummary({}))
 

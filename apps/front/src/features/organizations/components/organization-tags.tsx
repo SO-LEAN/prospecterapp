@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import type { TagsOfOrganization } from '../queries'
 
 type Props = { name: string; tags: TagsOfOrganization }
+
+/**
+ * The count of the folded tags is a dashed chip, as the tags it folds: its edge lines up with the column's chips. It
+ * sits above the row's link, which covers the row.
+ */
+const FOLDED_COUNT =
+  'relative cursor-pointer border-dashed text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 
 /**
  * An organization's tags in the list: the tags put by hand, as chips, then the automatic ones for where it is. These
@@ -31,16 +37,15 @@ export function OrganizationTags({ name, tags }: Props) {
         ))}
       {!unfolded && tags.automatic.length > 0 && (
         <li>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="relative"
-            aria-label={t('organizations.automaticTags.unfold', { count: tags.automatic.length })}
-            onClick={() => setUnfolded(true)}
-          >
-            +{tags.automatic.length}
-          </Button>
+          <Badge variant="outline" className={FOLDED_COUNT} asChild>
+            <button
+              type="button"
+              aria-label={t('organizations.automaticTags.unfold', { count: tags.automatic.length })}
+              onClick={() => setUnfolded(true)}
+            >
+              +{tags.automatic.length}
+            </button>
+          </Badge>
         </li>
       )}
     </ul>
