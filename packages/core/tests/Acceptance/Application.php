@@ -18,6 +18,7 @@ use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHan
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
+use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatforms;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\KeptPlatforms;
@@ -1649,6 +1650,7 @@ final class Application
             new OpenAccountHandler($this->accounts, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
+            new ChangeMyPlatformsHandler($this->members, $this->events),
             new CollectContactHandler($this->persons, $this->readers, $this->prospectedOrganizations, $this->events, $this->personEmails, $this->personReferences, $this->contactDuplicateSuspicion),
             new ChangeJobTitleHandler($this->persons, $this->readers, $this->events),
             new CompleteContactHandler($this->persons, $this->readers, $this->events, $this->personEmails, $this->personReferences),
