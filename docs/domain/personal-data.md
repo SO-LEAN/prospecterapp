@@ -35,7 +35,8 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
 - No other context keeps personal data, only an identity of its own for the person (ADR 0197). The exceptions:
   - the text and attachments of Prospecting's exchanges, which may hold some (ADR 0031, 0074, 0077). A meeting's place and a video call's link are not personal data (ADR 0114);
   - the address of the account a member connects at a provider. Connectors keeps it for that member alone, and forgets it when they disconnect (ADR 0120);
-  - the person who booked an appointment through a public link, as they described themselves. Booking keeps them for 16 days at most, until PersonalData identifies them (ADR 0164).
+  - the person who booked an appointment through a public link, as they described themselves. Booking keeps them for 16 days at most, until PersonalData identifies them (ADR 0164);
+  - a member's prospecting platforms, even when one is the member's own profile page. Accounts keeps them on the member, for that member alone (ADR 0247).
 - Another account does not even learn that a person exists. The person themself reads their data unmasked, and so does a member of the account with the right. Other members read the data masked (`PersonReading`, `Masking`; ADR 0031, ADR 0165):
   - a fixed number of stars, so that the length of a name or an address does not leak;
   - their links as a single link of stars, whatever their number.
@@ -124,4 +125,4 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - A member's registration, the founder's included, sends `CollectTheMemberProfile`, which collects the member's own empty profile, as the member who registered them (ADR 0075, 0239).
   - A booked slot sends `IdentifyBooker` (ADR 0164).
   - A suspected duplicate sends `SuspectDuplicateInReturn` to the other contact. A lifted suspicion sends `LiftSuspicionInReturn`. A dismissed suspicion sends `DismissSuspicionInReturn`.
-- No other context keeps personal data, only an identity of its own for the person (ADR 0197). There are three exceptions. The first is the text of Prospecting's exchanges (ADR 0074), which is to be redacted (ADR 0079), and their attachments (ADR 0077). The second is the address of a Connectors connection's external account (ADR 0120). The third is the booker of a Booking appointment (ADR 0164).
+- No other context keeps personal data, only an identity of its own for the person (ADR 0197). There are four exceptions. The first is the text of Prospecting's exchanges (ADR 0074), which is to be redacted (ADR 0079), and their attachments (ADR 0077). The second is the address of a Connectors connection's external account (ADR 0120). The third is the booker of a Booking appointment (ADR 0164). The fourth is a member's prospecting platforms in Accounts (ADR 0247).

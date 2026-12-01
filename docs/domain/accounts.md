@@ -6,7 +6,7 @@ An organization using Prospecter, and the members working in it. Code: `packages
 
 ![Accounts' event storming wall](../event-storming/accounts/wall.svg)
 
-Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../event-storming/accounts/member.svg), [Reminders](../event-storming/accounts/reminders.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/accounts/`: https://prospecter.localhost/docs/event-storming/accounts/ locally, the same path on an instance that serves the documents.
+Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../event-storming/accounts/member.svg), [Platforms](../event-storming/accounts/platforms.svg), [Reminders](../event-storming/accounts/reminders.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/accounts/`: https://prospecter.localhost/docs/event-storming/accounts/ locally, the same path on an instance that serves the documents.
 
 ## Language
 
@@ -18,6 +18,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - `ROLE_PERSONAL_DATA`: the right to manage personal data;
   - `ROLE_ADMIN`: the right to administer the account; it holds all the others.
 - **Founder**: the member who opens an account.
+- **Platforms** (`Platforms`, `Platform`): the web addresses of the platforms a member prospects on (LinkedIn, Malt, Collective.work, Free-Work…), in the member's order. The member alone reads them, and opens each one from the sidebar (ADR 0247).
 - **Reminders** (`Reminders`): whether a member is reminded of the exchanges they planned, and how long before (`ReminderDelay`: on time, 5, 10, 15, 30 or 60 minutes). They belong to the member, whatever the device, and the application shows them while it is open (`docs/architecture/front.md`).
 
 ## Rules
@@ -33,6 +34,13 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - turned off without losing the chosen delay.
 
   `ChangeMyReminders` and `Member::changeReminders()` change them; `ConsultMyReminders` reads them.
+- A member keeps their prospecting platforms (ADR 0247):
+  - none by default;
+  - any web address, a site's home page or a search included. An address without a scheme opens over `https://`. Anything else is refused (`NotAWebAddress`, on `platforms`);
+  - each address once, at its first place;
+  - in the member's order, with no maximum.
+
+  `ChangeMyPlatforms` and `Member::changePlatforms()` replace the whole list, so adding, ordering and removing are one intent (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, with each platform's domain name. The member's contact details' links are not their platforms: other members read those (ADR 0247).
 
 ## What it publishes
 
@@ -47,7 +55,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -58,8 +66,10 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `OpenAccount` opens an account with its founder. When an account opens, `RegisterTheFounderPolicy` sends `RegisterTheFounder`, which registers the founder with every role (`Member::registerTheFounder()`, ADR 0203). The founder's member records `MemberRegistered`, by the founder, as a colleague's registration does (ADR 0239). The integration event `AccountOpened` announces the account to the other contexts (ADR 0064).
 - `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075). `PublishMemberRegistered` publishes every `MemberRegistered`, the founder's included, with the member who registered them (`registeredBy`, ADR 0239).
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
-- `src/Accounts/Application` groups its use cases in three modules (ADR 0206):
+- `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
+- `src/Accounts/Application` groups its use cases in four modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
   - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
+  - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
   - at the application's root, the ports (`Port/`) and the policy (`Policy/RegisterTheFounderPolicy`).

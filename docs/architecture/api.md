@@ -8,7 +8,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
 
 - Routes, fields, links and enum values are English words, never calques of French (ADR 0190): a contact's `title`, the exchanges `toRedact`, a Gmail `reimport`, `POST /api/campaigns/{id}/start`. Fields and enum values are lower camelCase (`videoCall`). A refusal's `reason` is its exception's short name (`nothingToRedact`).
 - Each endpoint has one business intent (ADR 0025) and one invokable controller. The controller lives in its bounded context's folder: `src/<Context>/Controller/<Intent>Controller.php` (`Prospecting/Controller/RelocateController`, ADR 0087). `src/Me`, `src/Connectors`, `src/Dashboard` and `src/Contacts` compose contexts:
-  - `src/Me`: the `/api/me` endpoints: membership, profile, reminders (`/api/me/reminders`).
+  - `src/Me`: the `/api/me` endpoints: membership, profile, reminders (`/api/me/reminders`), prospecting platforms (`GET` and `PATCH /api/me/platforms`, the whole list at once, ADR 0247).
   - `src/Connectors`: the member's connections (ADR 0120).
     - `GET /api/me/connections` returns them in their last known state. `POST /api/me/connections/checks` asks their providers.
     - `POST /api/me/connections/google/authorizations` returns the Google address for the Google client of the member's account. It also returns the `state` and the verifier that `Connectors\Google\GoogleAuthorization` generates. It is refused while the account has no client (`providerUnavailable`, 409). The `connectGoogle` and `reconnect` links are then missing. `POST /api/me/connections/google` passes it the code that Google sent the SPA back with. `DELETE /api/me/connections/google` disconnects.

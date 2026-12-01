@@ -13,7 +13,7 @@ Status:
   - It manages the organizations and the contacts as the screens do, except forgetting them.
   - It plans, handles, corrects and erases the exchanges. It attaches files to them by their web address (ADR 0172).
   - It manages the to-dos, the tags and the campaigns. It also leads the campaigns, and sends each message itself (ADR 0186).
-  - It manages its member's booking page, reminders and profile. It checks their connections and catches up their Gmail e-mails.
+  - It manages its member's booking page, reminders, platforms and profile. It checks their connections and catches up their Gmail e-mails.
 - What stays on the screen only is listed below.
 
 ```
@@ -148,7 +148,7 @@ AI (Claude)                         API (api.<domain>)                          
       - or `toConfirm`.
     - When a step fails after the organization was created, the organization stops being prospected (`StopProspecting`) before the failure is answered.
     - Only prospectors with the right to manage personal data call it, as for `create-contact`.
-  - One per read endpoint: `search-organizations`, `list-organizations-to-locate`, `get-organization`, `search-company-directory`, `search-establishments-by-name`, `list-contact-exchanges`, `list-contact-upcoming-exchanges`, `get-meeting-place`, `search-contacts`, `search-contacts-by-tags`, `search-organizations-by-tags`, `get-contact`, `list-contact-organizations`, `get-proposed-organization`, `list-organization-contacts`, `list-organization-exchanges`, `list-organization-upcoming-exchanges`, `list-exchanges-pending-redaction`, `get-caller`, `get-calendar`, `get-my-day`, `list-exchanges-to-handle`, `list-overlapping-exchanges`, `get-exchange`, `get-attachment-link`, `get-exchange-google-sync`, `list-my-connections`, `get-google-client`, `list-my-todos`, `get-todo`, `list-contact-todos`, `list-organization-todos`, `list-contact-tags`, `list-organization-tags`, `list-suggested-tags`, `list-campaigns`, `get-campaign`, `list-campaign-recipients`, `get-campaign-message`, `get-next-recipient`, `get-dashboard`, `get-my-account`, `get-my-reminders`, `get-my-booking-page`.
+  - One per read endpoint: `search-organizations`, `list-organizations-to-locate`, `get-organization`, `search-company-directory`, `search-establishments-by-name`, `list-contact-exchanges`, `list-contact-upcoming-exchanges`, `get-meeting-place`, `search-contacts`, `search-contacts-by-tags`, `search-organizations-by-tags`, `get-contact`, `list-contact-organizations`, `get-proposed-organization`, `list-organization-contacts`, `list-organization-exchanges`, `list-organization-upcoming-exchanges`, `list-exchanges-pending-redaction`, `get-caller`, `get-calendar`, `get-my-day`, `list-exchanges-to-handle`, `list-overlapping-exchanges`, `get-exchange`, `get-attachment-link`, `get-exchange-google-sync`, `list-my-connections`, `get-google-client`, `list-my-todos`, `get-todo`, `list-contact-todos`, `list-organization-todos`, `list-contact-tags`, `list-organization-tags`, `list-suggested-tags`, `list-campaigns`, `get-campaign`, `list-campaign-recipients`, `get-campaign-message`, `get-next-recipient`, `get-dashboard`, `get-my-account`, `get-my-reminders`, `get-my-platforms`, `get-my-booking-page`.
     - `get-next-recipient` (`Campaigning\Mcp\NextRecipientTool`, no endpoint, ADR 0186) returns the next recipient of a campaign being led.
       - It returns how PersonalData says the recipient is reached, the message rendered for them, and its mode. It returns its `instruction`, which `Campaigning\NextRecipientPresenter` words for the AI (send as is or adapt). It also returns how many recipients are left.
       - Its access is that of `get-campaign-message`.
@@ -164,7 +164,7 @@ AI (Claude)                         API (api.<domain>)                          
     - on the tags: `tag-contact`, `tag-organization`, and, destructive, `untag-contact`, `untag-organization`;
     - on the campaigns: `create-campaign`, `update-campaign`, `freeze-campaign`, `add-campaign-recipient`, `add-recipients-by-tags`, `start-campaign`, `set-campaign-daily-cap`, and, destructive, `stop-campaign`, `dismiss-campaign-recipient`, `remove-campaign-recipient`, `delete-campaign` (the last three answering nothing);
     - on the member's booking page: `set-booking-slots`, `set-booking-channels`, `open-booking`, `set-booking-link`, `add-inactive-period`, and, destructive, `close-booking`, `remove-inactive-period`;
-    - on their settings: `update-my-reminders`, `set-my-name`, `update-my-contact-details`, `set-my-picture` (above), `check-my-connections`, `catch-up-contact-emails` and `catch-up-organization-emails` (answering nothing; the e-mails arrive afterwards);
+    - on their settings: `update-my-reminders`, `set-my-platforms` (the whole list), `set-my-name`, `update-my-contact-details`, `set-my-picture` (above), `check-my-connections`, `catch-up-contact-emails` and `catch-up-organization-emails` (answering nothing; the e-mails arrive afterwards);
     - and, destructive, `dismiss-possible-duplicate-contact`.
 
   Each tool's `#[Adapts]` names the route it adapts.
@@ -178,7 +178,7 @@ AI (Claude)                         API (api.<domain>)                          
     - `tests/Api/TagToolsApiTest` for the tags;
     - `tests/Api/CampaignToolsApiTest` for the campaigns: a draft prepared, frozen, started then stopped; the next recipient as is and adapted, and refused to an assistant, a member who is not a prospector and another account; the sending logged, then logged again; and the `run-campaign` prompt;
     - `tests/Api/BookingPageToolsApiTest` for the booking page;
-    - `tests/Api/MySettingsToolsApiTest` for the reminders and the profile (a picture from the web);
+    - `tests/Api/MySettingsToolsApiTest` for the reminders, the platforms and the profile (a picture from the web);
     - `tests/Api/ConnectorToolsApiTest` for the connections and the Gmail catch-ups (the Google double).
   - `tests/Shared/UploadsSentByTheApiTest`: the form that the API sends.
   - `tests/Api/IdentifyToolApiTest` identifies persons and organizations together. Its schema refuses more than a hundred. `tests/Api/IdentificationApiTest` proves its endpoint.
