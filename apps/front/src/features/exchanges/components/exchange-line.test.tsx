@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { Exchange, Interlocutor } from '../queries'
 import { ExchangeLine } from './exchange-line'
@@ -545,5 +546,76 @@ describe('ExchangeLine', () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: null } })} />)
 
     expect(screen.getByText('Campagne effacée')).toBeInTheDocument()
+  })
+
+  describe('at a glance', () => {
+    const SAID = 'Besoin d’un renfort TypeScript en janvier, budget à confirmer.'
+
+    const renderAtAGlance = (exchange: Exchange) =>
+      renderInARouter(
+        <TooltipProvider>
+          <ExchangeLine exchange={exchange} atAGlance />
+        </TooltipProvider>,
+      )
+
+    it('keeps the text of an exchange done out of the line', async () => {
+      await renderAtAGlance(anExchange({ channel: 'call', text: SAID }))
+
+      expect(screen.queryByText(SAID)).not.toBeInTheDocument()
+    })
+
+    it('says nothing more on a grey line, not even the agenda of an exchange called off', async () => {
+      await renderAtAGlance(
+        anExchange({ status: 'cancelled', canceller: 'contact', place: 'Lyon', text: SAID }),
+      )
+
+      expect(theDetails()).toBeNull()
+    })
+
+    it('carries no marker', async () => {
+      await renderAtAGlance(anExchange({ createdByAnAI: true, contactToAttach: true }))
+
+      expect(screen.queryByTitle('Créé par une IA')).not.toBeInTheDocument()
+      expect(screen.queryByText('À rattacher')).not.toBeInTheDocument()
+    })
+    it('shows the text of an exchange in a tooltip, once the pointer is over its icon', async () => {
+      await renderAtAGlance(anExchange({ channel: 'call', text: SAID }))
+
+      await userEvent.hover(screen.getByRole('button', { name: 'Texte de l’échange' }))
+
+      expect((await screen.findByRole('tooltip')).textContent).toBe(SAID)
+    })
+    it('shows the text of an exchange in a tooltip, once its icon takes the focus', async () => {
+      await renderAtAGlance(anExchange({ channel: 'call', text: SAID }))
+
+      await userEvent.tab()
+
+      expect(screen.getByRole('button', { name: 'Texte de l’échange' })).toHaveFocus()
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(SAID)
+    })
+
+    it('shows no text icon for an exchange without a text', async () => {
+      await renderAtAGlance(anExchange({ channel: 'call', text: null }))
+
+      expect(screen.queryByRole('button', { name: 'Texte de l’échange' })).not.toBeInTheDocument()
+    })
+    it('names the warning of a text that may hold personal data before the text, in its tooltip', async () => {
+      await renderAtAGlance(anExchange({ channel: 'call', text: 'Rappeler Paul', textFlagged: true }))
+
+      await userEvent.hover(screen.getByRole('button', { name: 'Texte de l’échange' }))
+
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        /^Peut contenir des données personnelles.*Rappeler Paul$/,
+      )
+    })
+    it('names the warning of a text still to redact before the text, in its tooltip', async () => {
+      await renderAtAGlance(anExchange({ channel: 'call', text: 'Rappeler Paul', textToRedact: true }))
+
+      await userEvent.hover(screen.getByRole('button', { name: 'Texte de l’échange' }))
+
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        /^Ce contact a été effacé \(RGPD\) : retouchez ce contenu pour le rendre conforme\.Rappeler Paul$/,
+      )
+    })
   })
 })

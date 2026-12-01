@@ -1188,6 +1188,7 @@ export const fr = {
       next: 'Prochain échange',
       last: 'Derniers échanges',
       none: 'Aucun échange n’est encore noté.',
+      text: 'Texte de l’échange',
     },
     nextExchange: 'Prochain échange : {{channel}} {{moment}}',
     catchUpGmail: {

@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarClock,
   CalendarX2,
+  FileText,
   type LucideIcon,
   PhoneMissed,
   UserRound,
@@ -15,10 +16,12 @@ import { useTranslation } from 'react-i18next'
 import { de } from '@/shared/i18n/de'
 import { formatDay, formatHour, formatHours, formatMoment, formatUpcoming } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
+import { Button } from '@/shared/ui/button'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
 import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { endOf } from '../planning'
 import { directionWordsOf, type Exchange, type Interlocutor } from '../queries'
 import { videoCallServiceOf } from '../video-call-link'
@@ -51,7 +54,8 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
  * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed. Once its contact is
  * forgotten, it shows what is to redact. A click on the line opens its detail. Its actions, its campaign and its
  * markers stay outside the button that opens it. Its text keeps a legible width: when the line is too narrow for the
- * text and the actions side by side, the actions go below, to the right.
+ * text and the actions side by side, the actions go below, to the right. At a glance, in a list's preview, it keeps its
+ * tile, its day and hours and its title, and its text hides behind an icon.
  */
 export function ExchangeLine({
   exchange,
@@ -61,6 +65,7 @@ export function ExchangeLine({
   actions,
   gesturesOnHover = false,
   onTheTimeline = false,
+  atAGlance = false,
   notice,
 }: {
   exchange: Exchange
@@ -76,6 +81,8 @@ export function ExchangeLine({
   gesturesOnHover?: boolean
   /** Its tile sits on the rule of a record's feed, and hides it. */
   onTheTimeline?: boolean
+  /** A preview's line: its tile, its day and hours, and its title, nothing more. */
+  atAGlance?: boolean
 }) {
   const id = useId()
   const parts = { when: `${id}-when`, title: `${id}-title` }
@@ -101,13 +108,18 @@ export function ExchangeLine({
           >
             <Sentence exchange={exchange} interlocutor={interlocutor} />
           </LineTitle>
-          <span className="relative z-10 inline-flex flex-wrap items-center gap-1.5">
-            <ExchangeMarkers exchange={withoutWhatItsGreyLineSays(exchange)} />
-            {notice}
-          </span>
+          {atAGlance && exchange.text && <TextTip exchange={{ ...exchange, text: exchange.text }} />}
+          {!atAGlance && (
+            <span className="relative z-10 inline-flex flex-wrap items-center gap-1.5">
+              <ExchangeMarkers exchange={withoutWhatItsGreyLineSays(exchange)} />
+              {notice}
+            </span>
+          )}
         </p>
-        <Details exchange={exchange} interlocutor={interlocutor} organization={organization} />
-        {exchange.text && !readsInTheGreyLine(exchange) && (
+        {!atAGlance && (
+          <Details exchange={exchange} interlocutor={interlocutor} organization={organization} />
+        )}
+        {exchange.text && !atAGlance && !readsInTheGreyLine(exchange) && (
           <ExchangeText
             text={exchange.text}
             flagged={exchange.textFlagged}
@@ -501,6 +513,41 @@ function CardLink({ interlocutor, className, children }: CardLinkProps) {
       {children}
     </Link>
   )
+}
+
+/** At a glance, what was said hides behind a small icon, whose hover or focus shows it in a tooltip. */
+function TextTip({
+  exchange,
+}: {
+  exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'> & { text: string }
+}) {
+  const { t } = useTranslation()
+  const warning = warningOf(exchange, t)
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('exchanges.atAGlance.text')}
+          className="relative z-10 text-muted-foreground"
+        >
+          <FileText aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs whitespace-pre-wrap text-left">
+        {warning && <p className="font-medium">{warning}</p>}
+        <p>{exchange.text}</p>
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** What the reader should know about a text before reading it: it is still to redact, or it may hold personal data. */
+function warningOf(exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>, t: TFunction) {
+  if (exchange.textToRedact) return t('exchanges.toMakeConform')
+  return exchange.textFlagged ? t('exchanges.mayHoldPersonalData') : null
 }
 
 /** The exchange's files are still to redact, while its text is redacted or empty. */
