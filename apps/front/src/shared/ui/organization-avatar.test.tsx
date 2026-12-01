@@ -40,4 +40,13 @@ describe('OrganizationAvatar', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', 'https://static.test/small/acme.png')
     expect(screen.queryByText('AC')).not.toBeInTheDocument()
   })
+
+  it('shows the logo on the accent, never on the tile, which would show behind a transparent logo', () => {
+    const { container } = render(
+      <OrganizationAvatar id={ACME} name="Acme Corp" logoUrl="https://static.test/small/acme.png" />,
+    )
+
+    expect(container.firstElementChild).toHaveClass('bg-accent')
+    expect(container.firstElementChild).not.toHaveClass(...tileOf(ACME).split(' '))
+  })
 })
