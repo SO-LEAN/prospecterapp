@@ -442,6 +442,19 @@ final class Organization implements ReleasesEvents
         $this->recordThat(new DetachedFromHolding($this->accountId, $by, $this->id, $at));
     }
 
+    /**
+     * The account no longer prospects this holding. An organization attached to another holding since, or to none,
+     * stays as it is.
+     */
+    public function detachFromHoldingNoLongerProspected(OrganizationId $holding, MemberId $by, \DateTimeImmutable $at): void
+    {
+        if (null === $this->holdingId || !$this->holdingId->equals($holding)) {
+            return;
+        }
+
+        $this->detachFromHolding($by, $at);
+    }
+
     public function changeLogo(File $logo, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OrganizationIntent::ChangeLogo);

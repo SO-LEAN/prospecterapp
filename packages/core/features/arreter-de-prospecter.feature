@@ -1,5 +1,5 @@
 # language: fr
-@StopProspecting @ForgetContactsLeftWithoutOrganization @StopKeepingExchanges @EraseExchangeLeftWithoutOrganization
+@StopProspecting @DetachFromHoldingNoLongerProspected @ForgetContactsLeftWithoutOrganization @StopKeepingExchanges @EraseExchangeLeftWithoutOrganization
 Fonctionnalité: Arrêter de prospecter une organisation
   En tant que prospecteur
   Je veux retirer une organisation de la base de prospection de mon compte
@@ -27,6 +27,39 @@ Fonctionnalité: Arrêter de prospecter une organisation
     Et les événements publiés comprennent :
       | événement           | compte    | membre | moment             |
       | DetachedFromHolding | SOLEAN IT | moi    | 14/11/2026 à 10h00 |
+
+  Scénario: La réaction à l'arrêt détache une filiale à la fois
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "ACME Alsace" appartient à "SOLEAN IT"
+    Et "ACME" est rattachée à la holding "Groupe ACME"
+    Et "ACME Alsace" est rattachée à la holding "Groupe ACME"
+    Quand la réaction à l'arrêt de "Groupe ACME" détache "ACME"
+    Alors l'organisation "ACME" est enregistrée avec :
+      | holding | |
+    Et l'organisation "ACME Alsace" est enregistrée avec :
+      | holding | Groupe ACME |
+    Et les événements de "ACME" sont "DetachedFromHolding"
+
+  Scénario: La réaction à l'arrêt laisse une filiale rattachée depuis à une autre holding
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "Holding Bis" appartient à "SOLEAN IT"
+    Et "ACME" est rattachée à la holding "Holding Bis"
+    Quand la réaction à l'arrêt de "Groupe ACME" détache "ACME"
+    Alors la réaction aboutit
+    Et l'organisation "ACME" est enregistrée avec :
+      | holding | Holding Bis |
+    Et aucun événement « DetachedFromHolding » n'est publié
+
+  Scénario: La réaction à l'arrêt laisse une filiale détachée depuis
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'arrêt de "Groupe ACME" détache "ACME"
+    Alors la réaction aboutit
+    Et aucun événement « DetachedFromHolding » n'est publié
+
+  Scénario: La réaction à l'arrêt ne fait rien pour une filiale effacée depuis
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'arrêt de "Groupe ACME" détache une filiale effacée depuis
+    Alors la réaction aboutit
 
   Scénario: Ses contacts sans autre organisation sont effacés, les autres restent
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
