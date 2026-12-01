@@ -338,9 +338,14 @@ describe('the help on « ? »', () => {
     ])
     expect(theLinesOf('Sur cette page')).toEqual([
       'Ligne suivante ↓',
+      'Ligne suivante J',
       'Ligne précédente ↑',
-      'Ouvrir la fiche ↵',
+      'Ligne précédente K',
+      'Ouvrir l’aperçu, puis la fiche ↵',
       'Fermer l’aperçu Échap',
+      'Noter un échange L',
+      'Planifier un échange P',
+      'Noter une action à faire A',
     ])
   })
 
