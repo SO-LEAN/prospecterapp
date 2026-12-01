@@ -19,6 +19,7 @@ use Prospecter\Core\Prospecting\Application\ToDo\KeepToDosOfAttachedContact\Keep
 use Prospecter\Core\Prospecting\Application\ToDo\NoteOrganizationToDo\NoteOrganizationToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteToDo\NoteToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDo;
+use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDos\StopKeepingToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
@@ -157,6 +158,23 @@ final class ToDoContext implements Context
     private function keepAttachedContactsToDo(string $organization, string $toDo): void
     {
         $this->application->dispatch(new KeepToDosOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
+    }
+
+    #[When('la réaction à l\'arrêt de :organization cesse de garder l\'action à faire :text')]
+    public function theReactionToTheStopStopsKeepingTheToDo(string $organization, string $text): void
+    {
+        $this->stopKeepingToDo($organization, $this->notedAs($text));
+    }
+
+    #[When('la réaction à l\'arrêt de :organization cesse de garder une action à faire effacée depuis')]
+    public function theReactionToTheStopStopsKeepingAToDoErasedSince(string $organization): void
+    {
+        $this->stopKeepingToDo($organization, $this->application->newIdentity());
+    }
+
+    private function stopKeepingToDo(string $organization, string $toDo): void
+    {
+        $this->application->dispatch(new StopKeepingToDos($this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
     }
 
     private function notedAs(string $text): string

@@ -58,3 +58,29 @@ Fonctionnalité: Les actions à faire d'une organisation qu'on ne prospecte plus
   Scénario: La réaction à l'effacement ne fait rien pour une action à faire effacée depuis
     Quand la réaction à l'effacement du contact efface une action à faire effacée depuis
     Alors la réaction aboutit
+
+  Scénario: La réaction à l'arrêt cesse de garder une action à faire à la fois
+    Soit l'organisation "Groupe ACME" appartient à "SOLEAN IT"
+    Et "Ada Lovelace" est un contact de "Groupe ACME"
+    Et j'ai noté à faire pour "Ada Lovelace" "Envoyer mon CV" pour le 14/11/2026
+    Et j'ai noté à faire pour "Ada Lovelace" "Relancer" pour le 15/11/2026
+    Quand la réaction à l'arrêt de "ACME" cesse de garder l'action à faire "Envoyer mon CV"
+    Alors les actions à faire de "ACME" sont :
+      | texte    |
+      | Relancer |
+    Et les actions à faire de "Groupe ACME" sont :
+      | texte          |
+      | Envoyer mon CV |
+      | Relancer       |
+
+  Scénario: La réaction à l'arrêt efface l'action à faire que plus aucune organisation ne garde
+    Soit j'ai noté à faire pour "ACME" "Préparer la proposition" pour le 20/11/2026
+    Et j'ai noté à faire pour "ACME" "Relancer" pour le 21/11/2026
+    Quand la réaction à l'arrêt de "ACME" cesse de garder l'action à faire "Préparer la proposition"
+    Alors les actions à faire de "ACME" sont :
+      | texte    |
+      | Relancer |
+
+  Scénario: La réaction à l'arrêt ne fait rien pour une action à faire effacée depuis
+    Quand la réaction à l'arrêt de "ACME" cesse de garder une action à faire effacée depuis
+    Alors la réaction aboutit
