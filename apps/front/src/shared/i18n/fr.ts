@@ -612,6 +612,7 @@ export const fr = {
     title: 'Contacts',
     subtitle: 'Les personnes que vous prospectez, les plus récentes d’abord.',
     new: 'Nouveau contact',
+    picture: { change: 'Changer la photo', add: 'Ajouter une photo' },
     searchPlaceholder: 'Rechercher par nom ou e-mail…',
     alreadyKnown: {
       known: 'Cette personne est déjà dans votre base :',

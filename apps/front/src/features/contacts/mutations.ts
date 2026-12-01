@@ -1,10 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api } from '@/shared/api/client'
+import { api, fetchClient } from '@/shared/api/client'
 import { readTheExchangesAgain } from '@/shared/api/exchanges'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
+import { fileBody } from '@/shared/api/upload'
 import { type Contact, contactQuery } from './queries'
 
 /** The contacts listed elsewhere (the list, the organizations' contacts) show what changed. */
@@ -80,6 +81,22 @@ export function useDismissPossibleDuplicateOfContact() {
       store(contact)
       readAgainAfterTheReactions(queryClient, queryKeys.contact)
     },
+  })
+}
+
+export function useChangeContactPicture(id: string) {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const { data, error } = await fetchClient.POST('/api/contacts/{id}/picture', {
+        params: { path: { id } },
+        ...fileBody(file),
+      })
+      if (error || !data) {
+        throw error
+      }
+      return data
+    },
+    onSuccess: useStoreContact(),
   })
 }
 
