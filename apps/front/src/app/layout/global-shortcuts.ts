@@ -64,7 +64,7 @@ export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   )
 }
 
-/** The page opened the tab, from a link or a bookmark: going back would leave the application. */
+/** The tab opened on this page, from a link or a bookmark: going back would leave the application. */
 const stayOnThePage = () => undefined
 
 /** Reads a key, given the key before it: after G, a page's letter leads to the page. */
