@@ -4,10 +4,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchOfTags } from '@/shared/api/tagged-contacts'
 import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
 import type { TagsOfContact } from '../queries'
 
 type Props = { name: string; tags: TagsOfContact; organizations: { id: string; name: string }[] }
+
+/** The count of the folded tags is a dashed chip, as the tags it folds: its edge lines up with the column's chips. */
+const FOLDED_COUNT =
+  'cursor-pointer border-dashed text-muted-foreground hover:bg-accent hover:text-accent-foreground'
 
 /**
  * A contact's tags in the list: their own tags, then the inherited ones, then the automatic ones. Each one opens the
@@ -47,15 +50,15 @@ export function ContactTags({ name, tags, organizations }: Props) {
         ))}
       {!unfolded && folded.length > 0 && (
         <li>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            aria-label={t('contacts.automaticTags.unfold', { count: folded.length })}
-            onClick={() => setUnfolded(true)}
-          >
-            +{folded.length}
-          </Button>
+          <Badge variant="outline" className={FOLDED_COUNT} asChild>
+            <button
+              type="button"
+              aria-label={t('contacts.automaticTags.unfold', { count: folded.length })}
+              onClick={() => setUnfolded(true)}
+            >
+              +{folded.length}
+            </button>
+          </Badge>
         </li>
       )}
     </ul>
