@@ -34,7 +34,7 @@ export function OrganizationPreview({ id, name, logoUrl }: Props) {
   return (
     <div className="w-64 space-y-3 p-4">
       <div className="flex items-center gap-3">
-        <OrganizationAvatar name={name} logoUrl={logoUrl} className="size-10" />
+        <OrganizationAvatar id={id} name={name} logoUrl={logoUrl} className="size-10" />
         <div className="min-w-0">
           <p className="truncate font-medium">{name}</p>
           {organization?.legalIdentity.type && (

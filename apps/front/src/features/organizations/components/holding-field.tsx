@@ -18,8 +18,10 @@ type Props = {
   'aria-describedby'?: string
 }
 
-const TILE_IN_THE_FIELD =
-  'size-6 rounded-full border-0 bg-primary text-[0.625rem] text-primary-foreground [&_svg]:size-3.5'
+const TILE_IN_THE_FIELD = 'size-6 rounded-full border-0 text-[0.625rem] [&_svg]:size-3.5'
+
+/** The search's icon, before a holding is chosen. */
+const ICON_IN_THE_FIELD = 'bg-primary text-primary-foreground'
 
 /** A new organization's holding, searched among the account's organizations. */
 export function HoldingField({ value, onChange, ...control }: Props) {
@@ -29,7 +31,12 @@ export function HoldingField({ value, onChange, ...control }: Props) {
     return (
       <div className="flex h-9 items-center justify-between gap-2 rounded-md border pr-1 pl-2">
         <span className="flex min-w-0 items-center gap-2">
-          <OrganizationAvatar name={value.name} logoUrl={value.logoUrl} className={TILE_IN_THE_FIELD} />
+          <OrganizationAvatar
+            id={value.id}
+            name={value.name}
+            logoUrl={value.logoUrl}
+            className={TILE_IN_THE_FIELD}
+          />
           <output className="truncate" {...control}>
             {value.name}
           </output>
@@ -60,7 +67,7 @@ function HoldingSearch({
     <div className="relative">
       <OrganizationAvatar
         name={null}
-        className={cn('pointer-events-none absolute top-1.5 left-2', TILE_IN_THE_FIELD)}
+        className={cn('pointer-events-none absolute top-1.5 left-2', TILE_IN_THE_FIELD, ICON_IN_THE_FIELD)}
       />
       <Input
         type="search"
@@ -99,6 +106,7 @@ function Candidate({ organization, onClick }: { organization: OrganizationSummar
     >
       <span aria-hidden>
         <OrganizationAvatar
+          id={organization.id}
           name={organization.name}
           logoUrl={organization.logo?.smallUrl}
           className="size-8 rounded-lg text-xs"

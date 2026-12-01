@@ -22,7 +22,11 @@ export function OrganizationCard({ organization }: { organization: OrganizationS
         params={{ organizationId: organization.id }}
         className="flex items-center gap-4 p-4 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none"
       >
-        <OrganizationAvatar name={organization.name} logoUrl={organization.logo?.smallUrl} />
+        <OrganizationAvatar
+          id={organization.id}
+          name={organization.name}
+          logoUrl={organization.logo?.smallUrl}
+        />
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{organization.name}</p>
           {(place || country) && (

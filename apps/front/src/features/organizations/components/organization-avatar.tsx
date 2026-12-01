@@ -1,14 +1,20 @@
 import { Building2 } from 'lucide-react'
 import { initials } from '@/shared/lib/format'
+import { tileOf } from '@/shared/lib/tile'
 import { cn } from '@/shared/lib/utils'
 
-type Props = { name: string | null | undefined; logoUrl?: string | null; className?: string }
+/** An organization not chosen yet has no id: its icon takes the accent. */
+type Props = { id?: string; name: string | null | undefined; logoUrl?: string | null; className?: string }
 
-export function OrganizationAvatar({ name, logoUrl, className }: Props) {
+/** An organization at a glance: its logo, or else its initials on its own tile. */
+export function OrganizationAvatar({ id, name, logoUrl, className }: Props) {
+  const tile = !logoUrl && name && id ? tileOf(id) : 'bg-accent text-accent-foreground'
+
   return (
     <div
       className={cn(
-        'grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border bg-accent text-accent-foreground',
+        'grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border',
+        tile,
         className,
       )}
     >

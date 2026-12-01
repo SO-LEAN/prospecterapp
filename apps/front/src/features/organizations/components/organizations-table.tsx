@@ -128,6 +128,7 @@ function OrganizationRow({ organization, linkRef, active, onActivate, onPointerE
       <td className="w-full min-w-0 md:w-2/5 md:max-w-0 md:px-4 md:py-1.5">
         <span className="flex min-w-0 items-center gap-3">
           <OrganizationAvatar
+            id={organization.id}
             name={organization.name}
             logoUrl={organization.logo?.smallUrl}
             className="size-7 rounded-chip"
