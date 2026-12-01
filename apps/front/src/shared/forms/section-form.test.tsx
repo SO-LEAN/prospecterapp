@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Detail } from '@/shared/ui/detail'
 import { EditableSection } from '@/shared/ui/editable-section'
+import { expectTheFieldsInOneColumn, expectTheFieldsInTwoColumnsFromASmallScreen } from '@/test/form-columns'
 import {
   ContactDetailsFields,
   contactDetailsFields,
@@ -179,5 +180,30 @@ describe('an editable section', () => {
 
     expect(screen.queryByRole('button', { name: 'Enregistrer' })).not.toBeInTheDocument()
     expect(screen.getByText('contact@acme.test')).toBeInTheDocument()
+  })
+
+  it('lays its fields side by side from a small screen up', async () => {
+    const { user } = renderSection()
+
+    await user.click(screen.getByRole('button', { name: /^Modifier.*Coordonnées$/ }))
+
+    expectTheFieldsInTwoColumnsFromASmallScreen()
+  })
+
+  it('lays its fields in one column where its place is narrow', () => {
+    render(
+      <SectionForm
+        schema={contactDetailsSchema}
+        defaultValues={{ email: '', phoneNumber: '', language: null }}
+        fields={contactDetailsFields}
+        columns={1}
+        save={vi.fn()}
+        onDone={vi.fn()}
+      >
+        {(form) => <ContactDetailsFields form={form} />}
+      </SectionForm>,
+    )
+
+    expectTheFieldsInOneColumn()
   })
 })

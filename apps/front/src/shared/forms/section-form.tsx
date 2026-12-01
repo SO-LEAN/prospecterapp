@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
+import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useOpening } from '@/shared/ui/editable-section'
@@ -22,6 +23,8 @@ type Props<Values extends FieldValues> = {
   fields: readonly [Path<Values>, ...Path<Values>[]]
   /** The read record's revision, sent back with the change (ADR 0187). */
   revision?: number
+  /** One column where its place is narrow, such as a card's rail. Otherwise two from a small screen up. */
+  columns?: 1 | 2
   save: (values: Values, revision: number | undefined) => Promise<unknown>
   onDone: () => void
   /**
@@ -42,6 +45,7 @@ export function SectionForm<Values extends FieldValues>({
   defaultValues,
   fields,
   revision,
+  columns = 2,
   save,
   onDone,
   refusalOf = (error, setError) => applyViolations(error, setError, fields),
@@ -77,7 +81,7 @@ export function SectionForm<Values extends FieldValues>({
           <AlertDescription>{globalErrors.join(' ')}</AlertDescription>
         </Alert>
       )}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">{children(form)}</div>
+      <div className={cn('grid grid-cols-1 gap-5', columns === 2 && 'sm:grid-cols-2')}>{children(form)}</div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onDone}>
           {t('common.cancel')}
