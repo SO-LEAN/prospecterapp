@@ -1,5 +1,5 @@
 # language: fr
-@ChangePersonPicture
+@ChangePersonPicture @DiscardRemovedPicture
 Fonctionnalité: Changer la photo d'un contact
   En tant que prospecteur
   Je veux mettre un visage sur un nom
@@ -38,3 +38,9 @@ Fonctionnalité: Changer la photo d'un contact
     Et j'ai une image "linus.jpg" de 4096 octets
     Quand je change la photo de "Linus Torvalds" avec "linus.jpg"
     Alors c'est introuvable
+
+  Scénario: Effacer un contact retire sa photo du stockage
+    Soit "Nicolas Bonnet" a la photo "nicolas.jpg"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand j'efface la fiche de "Nicolas Bonnet"
+    Alors le stockage ne contient plus "nicolas.jpg"

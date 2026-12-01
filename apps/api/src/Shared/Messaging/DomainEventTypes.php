@@ -100,6 +100,7 @@ final readonly class DomainEventTypes extends EventTypes
             'JobTitleChanged.v1' => PersonalData\JobTitleChanged::class,
             'PersonContactDetailsChanged.v1' => PersonalData\PersonContactDetailsChanged::class,
             'PersonPictureChanged.v1' => PersonalData\PersonPictureChanged::class,
+            'PersonPictureRemoved.v1' => PersonalData\PersonPictureRemoved::class,
             'PersonRenamed.v1' => PersonalData\PersonRenamed::class,
             'ProfileCollected.v1' => PersonalData\ProfileCollected::class,
         ],
