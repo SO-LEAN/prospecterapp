@@ -5,6 +5,7 @@ import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
+import { expectTheFieldsInOneColumn } from '@/test/form-columns'
 import { type Organization, organizationQuery } from '../queries'
 import { ContactDetailsSection } from './contact-details-section'
 
@@ -254,5 +255,13 @@ describe('the contact details of an organization', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 
     expect(await screen.findByText('Ce n’est pas l’adresse d’un site web.')).toBeInTheDocument()
+  })
+
+  it('lays its fields in one column, to fit the rail', async () => {
+    const user = renderTheSection(anOrganization())
+
+    await openTheContactDetails(user)
+
+    expectTheFieldsInOneColumn()
   })
 })

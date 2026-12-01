@@ -31,6 +31,7 @@ export function ContactDetailsSection({ organization }: { organization: Organiza
           defaultValues={toOrganizationContactDetailsValues(contact)}
           fields={organizationContactDetailsFields}
           revision={organization.revision}
+          columns={1}
           save={(values, revision) =>
             change.mutateAsync({
               params: { path: { id: organization.id }, query: { revision } },
