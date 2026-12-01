@@ -27,11 +27,14 @@ final readonly class ForgetContactLeftUnattachedHandler implements CommandHandle
     public function __invoke(ForgetContactLeftUnattached $command): void
     {
         $holder = $this->readers->readerFrom(new MemberId($command->holderId));
+        $contact = $this->persons->ofIds([new PersonId($command->contactId)])[0] ?? null;
 
-        foreach ($this->persons->ofIds([new PersonId($command->contactId)]) as $contact) {
-            $contact->forget(by: $holder, at: $command->executedAt);
-            $this->persons->remove($contact);
-            $this->publishWhatHappenedTo($contact);
+        if (null === $contact) {
+            return;
         }
+
+        $contact->forget(by: $holder, at: $command->executedAt);
+        $this->persons->remove($contact);
+        $this->publishWhatHappenedTo($contact);
     }
 }
