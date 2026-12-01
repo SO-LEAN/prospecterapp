@@ -24,8 +24,8 @@ type Props = {
 const LINK = 'flex min-w-0 items-center gap-2 text-link hover:underline'
 
 /**
- * An organization's preview beside the list: who it is and where, read from the list's row, what the member can do
- * with it, the means to reach it, read from its record, then where the member stands with it.
+ * An organization's preview beside the list. It reads who the organization is and where from the list's row, and the
+ * means to reach it from its record. The page gives what the member can do with it and where the member stands with it.
  */
 export function OrganizationListPreview({ organization, gestures, exchanges, onClose }: Props) {
   const { t } = useTranslation()
