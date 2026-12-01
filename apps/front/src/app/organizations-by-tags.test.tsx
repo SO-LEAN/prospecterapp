@@ -58,7 +58,15 @@ const suggested: SuggestedTags = {
 }
 
 /** Who carries which tags. The API returns the organizations that carry every requested tag, newest first, with their count. */
-const TAGGED: Record<string, OrganizationInList[]> = { ESN: [acme, safran], 'ESN,67': [acme], '67': [acme] }
+const TAGGED: Record<string, OrganizationInList[]> = {
+  ESN: [acme, safran],
+  'ESN,67': [acme],
+  '67': [acme],
+  SALON_2026: [acme],
+}
+
+/** The slice that follows the first one, for the tags whose organizations come in two slices. */
+const NEXT_TAGGED: Record<string, OrganizationInList[]> = { SALON_2026: [globex] }
 
 /** What the shell reads around every page. */
 const THE_SHELLS_READS: Record<string, unknown> = {
@@ -95,13 +103,21 @@ function theApiAnswers() {
     if (url.pathname === '/api/tagged-organizations') {
       const tags = url.searchParams.get('tags') ?? ''
       tagsAsked.push(tags)
-      const found = TAGGED[tags] ?? []
+      const next = NEXT_TAGGED[tags]
+      const found = (url.searchParams.has('after') ? next : TAGGED[tags]) ?? []
       return Response.json({
         items: found,
         found: found.length,
         _links: {
           self: { href: `/api/tagged-organizations?tags=${tags}`, method: 'GET' },
           startProspecting: { href: '/api/organizations', method: 'POST' },
+          ...(next &&
+            !url.searchParams.has('after') && {
+              next: {
+                href: `/api/tagged-organizations?tags=${tags}&after=${found.at(-1)?.id}`,
+                method: 'GET',
+              },
+            }),
         },
       })
     }
@@ -186,6 +202,16 @@ describe('my organizations by their tags', () => {
     expect(
       screen.queryByText('Cherchez une organisation pour la placer sur la carte.'),
     ).not.toBeInTheDocument()
+  })
+
+  it('places the next organizations carrying the chosen tags on « Charger plus »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/organizations?tags=SALON_2026&view=map')
+    await waitFor(async () => expect(await theMap()).toHaveTextContent(/^ACME$/))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
+
+    await waitFor(async () => expect(await theMap()).toHaveTextContent('ACMEGlobex'))
   })
 
   it('says when no organization carries every chosen tag', async () => {

@@ -45,9 +45,12 @@ const located = (index: number, name: string): OrganizationInList => ({
 const safran = located(1, 'Safran SA')
 const acme = located(2, 'ACME')
 
-const aSlice = (items: OrganizationInList[]) => ({
+const aSlice = (items: OrganizationInList[], next?: string) => ({
   items,
-  _links: { self: { href: '/api/organizations', method: 'GET' } },
+  _links: {
+    self: { href: '/api/organizations', method: 'GET' },
+    ...(next && { next: { href: `/api/organizations?after=${next}`, method: 'GET' } }),
+  },
 })
 
 /** What the shell reads around every page. */
@@ -76,12 +79,20 @@ const THE_SHELLS_READS: Record<string, unknown> = {
   '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
 }
 
-/** The API serves the shell's reads and the searches given by their query. Any other read finds nothing. */
-function theApiFinds(searches: Record<string, OrganizationInList[]>) {
+/**
+ * The API serves the shell's reads and the searches given by their query. A search given its next slice announces it,
+ * then serves it after its first one. Any other read finds nothing.
+ */
+function theApiFinds(
+  searches: Record<string, OrganizationInList[]>,
+  nextSlices: Record<string, OrganizationInList[]> = {},
+) {
   theApi.mockImplementation(async (input) => {
     const url = new URL((input as Request).url)
     if (url.pathname === '/api/organizations') {
-      return Response.json(aSlice(searches[url.searchParams.get('q') ?? ''] ?? []))
+      const q = url.searchParams.get('q') ?? ''
+      if (url.searchParams.has('after')) return Response.json(aSlice(nextSlices[q] ?? []))
+      return Response.json(aSlice(searches[q] ?? [], nextSlices[q] && searches[q]?.at(-1)?.id))
     }
     return Response.json(THE_SHELLS_READS[url.pathname] ?? { items: [], _links: {} })
   })
@@ -134,6 +145,24 @@ describe('the organizations’ map view', () => {
 
     await vi.waitFor(() => expect(router.state.location.search).toEqual({ q: 'saf', tags: '', view: 'map' }))
     await vi.waitFor(async () => expect(await theMap()).toHaveTextContent(/^Safran SA$/))
+  })
+
+  it('leaves out the list’s « Charger plus » without a search, since the map places none of its organizations', async () => {
+    theApiFinds({ '': [safran] }, { '': [acme] })
+    await renderTheSpaAt('/organizations?view=map')
+    await theMap()
+
+    expect(screen.queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
+  })
+
+  it('places the search’s next organizations on « Charger plus »', async () => {
+    theApiFinds({ '': [safran], a: [safran] }, { a: [acme] })
+    await renderTheSpaAt('/organizations?q=a&view=map')
+    expect(await theMap()).toHaveTextContent(/^Safran SA$/)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
+
+    await vi.waitFor(async () => expect(await theMap()).toHaveTextContent('Safran SAACME'))
   })
 
   it('leaves out the table’s keys, which the map does not answer', async () => {

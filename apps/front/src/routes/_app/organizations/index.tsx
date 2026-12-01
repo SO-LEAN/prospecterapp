@@ -61,6 +61,9 @@ function Organizations() {
   const navigate = useNavigate({ from: Route.fullPath })
   const chosen = chosenTagsIn(search.tags)
   const list = useOrganizationList(search.q, search.tags)
+  const searched = search.q !== '' || chosen.length > 0
+  /** The map places only what a search found: without one, the list's next slice would change nothing on screen. */
+  const offersTheNextSlice = search.view === 'list' || searched
   const startProspectingButton = list.startsProspecting && (
     <Button asChild>
       <Link to="/organizations/new">
@@ -160,7 +163,7 @@ function Organizations() {
         ) : (
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
             <TabsContent value="map">
-              <OrganizationsMap organizations={list.items} searched={search.q !== '' || chosen.length > 0} />
+              <OrganizationsMap organizations={list.items} searched={searched} />
             </TabsContent>
             <TabsContent value="list">
               <OrganizationsTable
@@ -177,7 +180,7 @@ function Organizations() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           {search.view === 'list' && <KeysLegend />}
-          {list.hasNextPage && (
+          {offersTheNextSlice && list.hasNextPage && (
             <Button
               variant="outline"
               onClick={() => void list.fetchNextPage()}
