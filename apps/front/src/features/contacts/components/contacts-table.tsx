@@ -13,6 +13,7 @@ import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { CivilityMark } from '@/shared/ui/civility-mark'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { type ContactInList, fullNameOf } from '../queries'
 import { ContactAvatar } from './contact-avatar'
@@ -223,11 +224,17 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
       <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <ul className="space-y-0.5" aria-label={t('contacts.organizationsOf', { name })}>
           {contact.organizations.map((organization) => (
-            <li key={organization.id}>
+            <li key={organization.id} className="flex min-w-0 items-center gap-2">
+              <OrganizationAvatar
+                id={organization.id}
+                name={organization.name}
+                logoUrl={organization.logo?.smallUrl}
+                className="size-5 rounded-chip border-0 text-[0.5625rem]"
+              />
               <Link
                 to="/organizations/$organizationId"
                 params={{ organizationId: organization.id }}
-                className="hover:underline"
+                className="truncate hover:underline"
               >
                 {organization.name}
               </Link>
