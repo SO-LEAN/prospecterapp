@@ -1,11 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { organizationsQuery } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
-/** « Aujourd’hui » on the SPA's routes (`routes/_app/index.tsx`): the figures, then my day's agenda beside the queue. */
+/**
+ * « Aujourd’hui » on the SPA's routes (`routes/_app/index.tsx`): the queue beside my day's agenda, under the
+ * appointments to come, then my other figures on one line.
+ */
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -189,6 +192,20 @@ describe('« Aujourd’hui »', () => {
     expect(
       within(noting).getByText('Avec un contact ou une organisation, à choisir d’abord.'),
     ).toBeInTheDocument()
+  })
+
+  it('closes the to-do dialog when I leave it, back on « À traiter »', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter une action' }))
+    await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Nouvelle action à faire' })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole('button', { name: 'Ajouter une action' })).toBeInTheDocument()
   })
 
   it('no longer shows my last organizations, nor reads them', async () => {
