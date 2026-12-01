@@ -23,7 +23,10 @@ type Props<Values extends FieldValues> = {
   fields: readonly [Path<Values>, ...Path<Values>[]]
   /** The read record's revision, sent back with the change (ADR 0187). */
   revision?: number
-  /** One column where its place is narrow, such as a card's rail. Otherwise two from a small screen up. */
+  /**
+   * Pass 1 when the form sits in a narrow place, such as a card's rail. By default, the form lays its fields in two
+   * columns from a small screen up.
+   */
   columns?: 1 | 2
   save: (values: Values, revision: number | undefined) => Promise<unknown>
   onDone: () => void
