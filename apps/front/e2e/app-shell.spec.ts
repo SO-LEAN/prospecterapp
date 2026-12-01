@@ -84,12 +84,17 @@ test('signed in, the shell keeps its logo, takes the screen’s width and keeps 
   await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeHidden()
   const content = page.getByRole('main').locator(':scope > *')
 
-  await test.step('on a large screen, the organizations’ table spreads to the widest content', async () => {
+  await test.step('on a large screen, the organizations’ table and its reading pane spread to the widest content', async () => {
     await page.setViewportSize({ width: 1920, height: 1080 })
     await page.goto('/organizations')
     const table = page.getByRole('table')
+    const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
     await expect(table).toBeVisible()
-    expect((await table.boundingBox())?.width).toBe(WIDEST_CONTENT)
+    await expect(readingPane).toBeVisible()
+    const list = await table.boundingBox()
+    const pane = await readingPane.boundingBox()
+    if (!list || !pane) throw new Error('The page shows no list or no reading pane.')
+    expect(pane.x + pane.width - list.x).toBe(WIDEST_CONTENT)
   })
 
   await test.step('on a very large screen, an organization’s card stops at the widest content, centred', async () => {

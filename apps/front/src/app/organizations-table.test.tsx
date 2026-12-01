@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization, OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
+import { onAWideScreen } from '@/test/a-wide-screen'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
@@ -296,6 +297,48 @@ describe('the organizations’ table', () => {
       await waitFor(() =>
         expect(screen.queryByRole('complementary', { name: 'Aperçu de Safran SA' })).not.toBeInTheDocument(),
       )
+    })
+  })
+
+  describe('its preview as a reading pane, on a wide screen', () => {
+    onAWideScreen()
+
+    const twoOrganizations = () =>
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        [`/api/organizations/${acme.id}`]: { ...SAFRANS_RECORD, id: acme.id, name: acme.name },
+        [`/api/organizations/${SAFRAN}`]: SAFRANS_RECORD,
+      })
+
+    it('shows the first organization from the first display', async () => {
+      twoOrganizations()
+      await renderTheSpaAt('/organizations')
+
+      expect(
+        await screen.findByRole('complementary', { name: 'Aperçu d’Organisation 1' }),
+      ).toBeInTheDocument()
+    })
+
+    it('moves along with J', async () => {
+      twoOrganizations()
+      await renderTheSpaAt('/organizations')
+      await screen.findByRole('complementary', { name: 'Aperçu d’Organisation 1' })
+
+      await userEvent.keyboard('j')
+
+      expect(await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })).toBeInTheDocument()
+    })
+
+    it('stays closed once Escape closed it, until Enter opens it again', async () => {
+      twoOrganizations()
+      await renderTheSpaAt('/organizations')
+      await screen.findByRole('complementary', { name: 'Aperçu d’Organisation 1' })
+
+      await userEvent.keyboard('{Escape}j')
+
+      expect(screen.queryByRole('complementary', { name: /^Aperçu/ })).not.toBeInTheDocument()
+      await userEvent.keyboard('{Enter}')
+      expect(await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })).toBeInTheDocument()
     })
   })
 

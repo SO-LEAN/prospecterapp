@@ -26,6 +26,7 @@ import {
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
+import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { BesideTheList } from '@/shared/ui/beside-the-list'
@@ -86,8 +87,8 @@ function Organizations() {
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
-  const [previewedId, setPreviewed] = useState<string | null>(null)
-  const previewed = list.items.find((organization) => organization.id === previewedId)
+  const pane = useReadingPane(list.items)
+  const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
   const startedFrom = useRef<HTMLElement | null>(null)
@@ -193,11 +194,7 @@ function Organizations() {
               <BesideTheList
                 preview={
                   previewed && (
-                    <PreviewBeside
-                      organization={previewed}
-                      onGesture={start}
-                      onClose={() => setPreviewed(null)}
-                    />
+                    <PreviewBeside organization={previewed} onGesture={start} onClose={pane.close} />
                   )
                 }
               >
@@ -206,13 +203,13 @@ function Organizations() {
                     organizations={list.items}
                     preview={{
                       previewed: previewed?.id ?? null,
-                      onPreview: (organization) => setPreviewed(organization.id),
+                      onPreview: pane.preview,
                       onOpen: (organization) =>
                         navigate({
                           to: '/organizations/$organizationId',
                           params: { organizationId: organization.id },
                         }),
-                      onClose: () => setPreviewed(null),
+                      onClose: pane.close,
                     }}
                     onGesture={start}
                   />
