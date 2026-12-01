@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached;
 
-use Prospecter\Core\Prospecting\Domain\Model\ContactId;
-use Prospecter\Core\Prospecting\Domain\Model\Exchange;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownExchange;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
-use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * Erases the exchanges of a contact left unattached. They were kept for no organization, so nothing needs them and
- * nothing is left to redact. They go with the contact (ADR 0146). The policy of their erasure removes their files.
+ * Erases an exchange of a contact left unattached. It was kept for no organization, so nothing needs it and nothing is
+ * left to redact. It goes with the contact (ADR 0146). The policy of its erasure removes its files. The policy sends one
+ * command per exchange with the contact (ADR 0243). An exchange kept for an organization stays, and so does an exchange
+ * erased since.
  */
 final readonly class EraseExchangesOfContactLeftUnattachedHandler implements CommandHandler
 {
@@ -27,13 +28,12 @@ final readonly class EraseExchangesOfContactLeftUnattachedHandler implements Com
 
     public function __invoke(EraseExchangesOfContactLeftUnattached $command): void
     {
-        foreach ($this->exchanges->withContact(new ContactId($command->contactId), new AccountId($command->accountId)) as $exchange) {
-            $this->eraseKeptForNone($exchange, $command);
+        try {
+            $exchange = $this->exchanges->get(new ExchangeId($command->exchangeId));
+        } catch (UnknownExchange) {
+            return;
         }
-    }
 
-    private function eraseKeptForNone(Exchange $exchange, EraseExchangesOfContactLeftUnattached $command): void
-    {
         if ($exchange->isKeptForAnOrganization()) {
             return;
         }

@@ -9,7 +9,7 @@ final readonly class EraseExchangesOfContactLeftUnattached
     public function __construct(
         public string $accountId,
         public string $holderId,
-        public string $contactId,
+        public string $exchangeId,
         public \DateTimeImmutable $executedAt,
     ) {
     }

@@ -29,6 +29,21 @@ Fonctionnalité: Effacer les contacts jamais rattachés
     Quand l'effacement sans rattachement de "Ada Lovelace" est publié
     Alors la visio avec "Ada Lovelace" est gardée pour "ACME"
 
+  Scénario: La réaction à l'effacement sans rattachement efface un échange à la fois
+    Soit j'ai noté 2 échanges avec "Ada Lovelace"
+    Quand la réaction à l'effacement sans rattachement efface son premier échange noté
+    Alors seul son premier échange noté est effacé
+
+  Scénario: La réaction à l'effacement sans rattachement laisse un échange gardé pour une organisation
+    Soit je rattache le contact "Ada Lovelace" à "ACME"
+    Et j'ai noté 2 échanges avec "Ada Lovelace"
+    Quand la réaction à l'effacement sans rattachement efface son premier échange noté
+    Alors son premier échange noté est gardé pour "ACME"
+
+  Scénario: La réaction à l'effacement sans rattachement ne fait rien pour un échange effacé depuis
+    Quand la réaction à l'effacement sans rattachement efface un échange effacé depuis
+    Alors la réaction aboutit
+
   Scénario: Un contact à rattacher n'est pas effacé avant son jour
     Quand nous sommes le 19/12/2026 à 23h00
     Et les contacts jamais rattachés sont effacés

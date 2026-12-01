@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
+use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfAttachedContact\KeepExchangesOfAttachedContact;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfForgottenContact\KeepExchangesOfForgottenContact;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
@@ -398,6 +399,29 @@ final class ExchangeContext implements Context
     private function keepAttachedContactsExchange(string $organization, string $exchange): void
     {
         $this->application->dispatch(new KeepExchangesOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
+    }
+
+    #[When('la réaction à l\'effacement sans rattachement efface son premier échange noté')]
+    public function theReactionToTheErasureWithoutAttachmentErasesTheFirstExchange(): void
+    {
+        $this->eraseUnattachedContactsExchange($this->firstArranged());
+    }
+
+    #[When('la réaction à l\'effacement sans rattachement efface un échange effacé depuis')]
+    public function theReactionToTheErasureWithoutAttachmentErasesAnExchangeErasedSince(): void
+    {
+        $this->eraseUnattachedContactsExchange($this->application->newIdentity());
+    }
+
+    private function eraseUnattachedContactsExchange(string $exchange): void
+    {
+        $this->application->dispatch(new EraseExchangesOfContactLeftUnattached($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
+    }
+
+    #[Then('seul son premier échange noté est effacé')]
+    public function onlyTheFirstExchangeIsErased(): void
+    {
+        Expect::same([false, true], array_map(fn (string $id): bool => null !== $this->application->database->exchange($id), $this->arranged));
     }
 
     #[Then('son premier échange noté est gardé pour :organization')]
