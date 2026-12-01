@@ -23,6 +23,7 @@ import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/a
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { ContinuousList } from '@/shared/ui/continuous-list'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { Input } from '@/shared/ui/input'
@@ -35,7 +36,8 @@ const searchSchema = z.object({
 })
 
 /**
- * The persons my organization prospects, in a table, one slice after another. The URL holds the search.
+ * The persons my organization prospects, in a table that loads its next slice by itself once the member reaches its end
+ * (ADR 0246). The URL holds the search.
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
@@ -121,33 +123,23 @@ function Contacts() {
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
-            <ContactsTable
-              contacts={list.items}
-              preview={{
-                previewed: previewed?.id ?? null,
-                onPreview: (contact) => setPreviewed(contact.id),
-                onOpen: (contact) =>
-                  navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
-                onClose: () => setPreviewed(null),
-              }}
-              onGesture={start}
-            />
+            <ContinuousList slices={list} loaded={list.items.length}>
+              <ContactsTable
+                contacts={list.items}
+                preview={{
+                  previewed: previewed?.id ?? null,
+                  onPreview: (contact) => setPreviewed(contact.id),
+                  onOpen: (contact) =>
+                    navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
+                  onClose: () => setPreviewed(null),
+                }}
+                onGesture={start}
+              />
+            </ContinuousList>
           </div>
           {previewed && (
             <PreviewBeside contact={previewed} onGesture={start} onClose={() => setPreviewed(null)} />
           )}
-        </div>
-      )}
-
-      {list.hasNextPage && (
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => void list.fetchNextPage()}
-            disabled={list.isFetchingNextPage}
-          >
-            {t('common.loadMore')}
-          </Button>
         </div>
       )}
 
@@ -229,6 +221,7 @@ function useContactList(q: string, tags: string) {
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,
     isFetchingNextPage: shown.isFetchingNextPage,
+    isFetchNextPageError: shown.isFetchNextPageError,
   }
 }
 
