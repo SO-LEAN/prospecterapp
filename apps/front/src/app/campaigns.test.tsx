@@ -385,6 +385,15 @@ describe('the campaigns of the team', () => {
     expect(await screen.findByRole('heading', { name: 'Relance ESN' })).toBeInTheDocument()
   })
 
+  it('lays the form of a new campaign on its own card, beside the card of the contacts it targets', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/campaigns/new')
+
+    const card = (await screen.findByLabelText('Nom')).closest('[data-slot="card"]')
+    expect(card).toContainElement(screen.getByRole('button', { name: 'Préparer la campagne' }))
+    expect(card).not.toHaveTextContent('Contacts ciblés')
+  })
+
   it('prepares a draft with its daily cap', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/campaigns/new')
