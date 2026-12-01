@@ -238,6 +238,17 @@ class OrganizationAndContactToolsApiTest extends ApiTestCase
         $this->assertSame($this->requestJson('GET', '/api/organizations/'.$babbage), $changed);
     }
 
+    public function testTheAiGivesTheContactsPictureByItsAddressOnTheWeb(): void
+    {
+        $ada = $this->ada();
+        $this->keepTheKernel();
+        self::service(TheWeb::class)->publish(self::LOGO_ON_THE_WEB, (string) file_get_contents(__DIR__.'/../Fixtures/logo.png'));
+
+        $changed = $this->assertTheToolActsAsItsEndpoint('set-contact-picture', ['id' => $ada, 'url' => self::LOGO_ON_THE_WEB]);
+
+        $this->assertStringEndsWith('.png', self::stringAt($changed, 'picture', 'url'));
+    }
+
     public function testTheImageDownloadedIsRemovedOnceTheLogoKept(): void
     {
         $babbage = $this->babbage();

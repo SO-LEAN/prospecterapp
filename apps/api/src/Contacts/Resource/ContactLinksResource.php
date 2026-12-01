@@ -25,6 +25,9 @@ final readonly class ContactLinksResource
         #[Offers('api_contacts_change_contact_details')]
         public ?LinkResource $changeContactDetails = null,
         #[OA\Property(nullable: false)]
+        #[Offers('api_contacts_change_picture')]
+        public ?LinkResource $changePicture = null,
+        #[OA\Property(nullable: false)]
         #[Offers('api_contacts_forget')]
         public ?LinkResource $forget = null,
         #[OA\Property(description: 'The exchanges with the contact, the most recent first (ADR 0074)', nullable: false)]

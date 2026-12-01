@@ -506,6 +506,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contacts/{id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a contact's new picture (multipart, field "file"). The picture is personal data */
+        post: operations["post_api_contacts_change_picture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contacts/{id}": {
         parameters: {
             query?: never;
@@ -3003,6 +3020,7 @@ export interface components {
             changeJobTitle?: components["schemas"]["LinkResource"];
             changeTitle?: components["schemas"]["LinkResource"];
             changeContactDetails?: components["schemas"]["LinkResource"];
+            changePicture?: components["schemas"]["LinkResource"];
             forget?: components["schemas"]["LinkResource"];
             exchanges?: components["schemas"]["LinkResource"];
             toDos?: components["schemas"]["LinkResource"];
@@ -3043,6 +3061,8 @@ export interface components {
             contactDetails: components["schemas"]["PersonContactDetailsResource"];
             /** @description The data are masked, except the contact's name, because the reader has no right to read personal data unmasked */
             masked: boolean;
+            /** @description The contact's picture. It is personal data: a reader without the right to read it unmasked gets none */
+            picture?: components["schemas"]["ImageResource"] | null;
             _links: components["schemas"]["ContactLinksResource"];
             possibleDuplicates: components["schemas"]["PossibleDuplicateOfContactResource"][];
             /** @description An AI created it, acting as its member through the MCP server, never named */
@@ -5831,6 +5851,69 @@ export interface operations {
             };
             /** @description The signed-in user is not a prospector */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_contacts_change_picture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The contact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector, or no right to manage personal data */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The contact is unknown or belongs to another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid image */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
