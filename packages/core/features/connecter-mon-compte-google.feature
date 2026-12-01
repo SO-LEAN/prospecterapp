@@ -55,9 +55,13 @@ Fonctionnalité: Connecter mon compte Google
     Et je n'ai pas de connexion Google
 
   Scénario: Un jeton refusé par Google demande de reconnecter
-    Soit mon compte Google est connecté
+    Soit nous sommes le 14/11/2026 à 10h00
+    Et mon compte Google est connecté
     Quand Google refuse mon jeton
     Alors ma connexion Google est "à reconnecter"
+    Et les événements publiés comprennent :
+      | événement      | compte    | membre | moment             |
+      | ConnectionLost | SOLEAN IT | moi    | 14/11/2026 à 10h00 |
 
   Scénario: Un jeton toujours accepté garde la connexion
     Soit mon compte Google est connecté

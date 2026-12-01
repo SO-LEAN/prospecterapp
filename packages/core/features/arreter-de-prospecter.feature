@@ -17,11 +17,16 @@ Fonctionnalité: Arrêter de prospecter une organisation
     Alors c'est introuvable
 
   Scénario: Ses filiales n'ont plus de holding
-    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Soit nous sommes le 14/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et "ACME" est rattachée à la holding "Groupe ACME"
     Quand j'arrête de prospecter "Groupe ACME"
     Alors l'organisation "ACME" est enregistrée avec :
       | holding | |
+    Et les événements de "ACME" sont "DetachedFromHolding"
+    Et les événements publiés comprennent :
+      | événement           | compte    | membre | moment             |
+      | DetachedFromHolding | SOLEAN IT | moi    | 14/11/2026 à 10h00 |
 
   Scénario: Ses contacts sans autre organisation sont effacés, les autres restent
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
