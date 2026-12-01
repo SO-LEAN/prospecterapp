@@ -17,6 +17,7 @@ import { formatDue, isOverdue } from '../due'
 import { useEraseToDo } from '../mutations'
 import type { ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
+import { FoldsOnceTicked } from './folds-once-ticked'
 import { ReviseToDoDialog } from './revise-to-do-dialog'
 
 type Props = {
@@ -64,68 +65,57 @@ export function ToDoLine({
   const keyOf = (key: string) => (inTheQueue ? key : undefined)
 
   return (
-    <div
-      data-fold
-      className={cn(
-        'grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-opacity',
-        ticked && !toDo.doneAt && 'grid-rows-[0fr] opacity-0 motion-reduce:grid-rows-[1fr]',
-      )}
-    >
-      <div className="min-h-0 overflow-hidden">
-        <div
-          data-to-do
-          data-late={late ? '' : undefined}
-          className={cn(
-            'flex flex-wrap items-center gap-3 rounded-lg border p-3',
-            late && 'border-l-4 border-l-warning',
-          )}
+    <FoldsOnceTicked folded={ticked && !toDo.doneAt}>
+      <div
+        data-to-do
+        data-late={late ? '' : undefined}
+        className={cn(
+          'flex flex-wrap items-center gap-3 rounded-lg border p-3',
+          late && 'border-l-4 border-l-warning',
+        )}
+      >
+        <input type="checkbox" className="size-4 shrink-0 accent-event-todo" {...toggle} />
+        <span
+          data-tile
+          className="grid size-6.5 shrink-0 place-items-center rounded-md bg-event-todo-soft text-event-todo"
         >
-          <input type="checkbox" className="size-4 shrink-0 accent-event-todo" {...toggle} />
-          <span
-            data-tile
-            className="grid size-6.5 shrink-0 place-items-center rounded-md bg-event-todo-soft text-event-todo"
+          <CircleCheck aria-hidden className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1 basis-40">
+          <p
+            className={cn('break-words font-medium text-sm', ticked && 'text-muted-foreground line-through')}
           >
-            <CircleCheck aria-hidden className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1 basis-40">
-            <p
-              className={cn(
-                'break-words font-medium text-sm',
-                ticked && 'text-muted-foreground line-through',
-              )}
+            {toDo.text}
+          </p>
+          <p className="text-muted-foreground text-xs">{dueAndForWhom}</p>
+        </div>
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+          {inTheQueue ? <SinceWhenItWaits daysOverdue={daysOverdue} /> : late && <LateMarker />}
+          {inTheQueue && toDo._links.tickOff && (
+            <Button
+              size="sm"
+              aria-keyshortcuts={keyOf('E')}
+              disabled={toggle.disabled}
+              onClick={toggle.onChange}
             >
-              {toDo.text}
-            </p>
-            <p className="text-muted-foreground text-xs">{dueAndForWhom}</p>
-          </div>
-          <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
-            {inTheQueue ? <SinceWhenItWaits daysOverdue={daysOverdue} /> : late && <LateMarker />}
-            {inTheQueue && toDo._links.tickOff && (
-              <Button
-                size="sm"
-                aria-keyshortcuts={keyOf('E')}
-                disabled={toggle.disabled}
-                onClick={toggle.onChange}
-              >
-                <CircleCheck aria-hidden /> {t('toDos.markDone')} <KbdOf shortcut={keyOf('E')} />
-              </Button>
-            )}
-            {toDo._links.revise && (
-              <Button
-                variant="outline"
-                size="sm"
-                aria-keyshortcuts={keyOf('R')}
-                onClick={() => setPostponing(true)}
-              >
-                {t('toDos.postpone')} <KbdOf shortcut={keyOf('R')} />
-              </Button>
-            )}
-            {toDo._links.erase && <EraseMenu toDo={toDo} />}
-          </div>
+              <CircleCheck aria-hidden /> {t('toDos.markDone')} <KbdOf shortcut={keyOf('E')} />
+            </Button>
+          )}
+          {toDo._links.revise && (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-keyshortcuts={keyOf('R')}
+              onClick={() => setPostponing(true)}
+            >
+              {t('toDos.postpone')} <KbdOf shortcut={keyOf('R')} />
+            </Button>
+          )}
+          {toDo._links.erase && <EraseMenu toDo={toDo} />}
         </div>
       </div>
       {toDo._links.revise && <ReviseToDoDialog toDo={toDo} open={postponing} onOpenChange={setPostponing} />}
-    </div>
+    </FoldsOnceTicked>
   )
 }
 
