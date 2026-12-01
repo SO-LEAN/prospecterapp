@@ -17,7 +17,7 @@ final readonly class MonthInCalendar
     /**
      * @param string $month     `Y-m`, on the reader's clock
      * @param int    $exchanges the exchanges the prospector holds in the month, cancelled ones left out
-     * @param int    $upcoming  those of them after the reading moment, all planned since none is noted ahead
+     * @param int    $upcoming  those of them after the reading moment. They are all planned, since no exchange is logged ahead.
      */
     private function __construct(public string $month, public int $exchanges, public int $upcoming)
     {

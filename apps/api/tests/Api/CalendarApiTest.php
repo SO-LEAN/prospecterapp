@@ -66,7 +66,7 @@ class CalendarApiTest extends ApiTestCase
     }
 
     /**
-     * The grid of October holds the month whole: the demonstration's two exchanges, a planned one, not the cancelled one.
+     * October's grid holds the month whole: the demonstration's two exchanges, a planned one, not the cancelled one.
      */
     public function testTheMonthShownWholeIsSummedUp(): void
     {

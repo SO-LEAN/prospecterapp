@@ -33,7 +33,7 @@ const me: Account = {
 
 const A_DAY = '2026-11-16'
 
-/** A call planned on a Sunday, which the panel of the exchange opens by its id. */
+/** A call planned on a Sunday, which the exchange's panel opens by its id. */
 const SUNDAY_CALL = '0190a1c0-0000-7000-8000-000000000013'
 
 /** The API serves my account, no connection, and an empty calendar for any period. */

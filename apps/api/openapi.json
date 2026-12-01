@@ -11894,7 +11894,7 @@
                         "example": "2026-11"
                     },
                     "exchanges": {
-                        "description": "The exchanges the member holds in the month, whatever their status but cancelled",
+                        "description": "The member's exchanges in the month, in any status except cancelled",
                         "type": "integer"
                     },
                     "upcoming": {
