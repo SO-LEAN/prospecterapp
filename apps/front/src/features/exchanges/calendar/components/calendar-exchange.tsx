@@ -36,7 +36,8 @@ const WHEN_NARROW: Record<WhenNarrow, { pill?: string; marks?: string; name?: st
  * A calendar exchange: its hour and who it is with, on a pill of its channel's tint in its status's material. One to
  * handle or late has a red edge and an icon, and a late one pulses once when shown. A click opens it. When the API
  * lets it move, the member can grab it to drag it. The class names style the pill, which fills the button. A pill
- * too narrow for its « À rattacher » drops its hour, which its place and its name for screen readers still give.
+ * too narrow for its « À rattacher » drops its hour, which its place and its name for screen readers still give. Its
+ * tooltip repeats that name: its hour, its channel, who it is with and that contact's organization, and its status.
  */
 export function CalendarExchangeChip({
   item,
@@ -50,9 +51,12 @@ export function CalendarExchangeChip({
   ...button
 }: Props) {
   const { t } = useTranslation()
-  const { exchange, interlocutor } = item
+  const { exchange, interlocutor, organization } = item
   const toHandle = isToHandle(exchange, now)
   const name = interlocutor.name ?? t('calendar.nobody')
+  const withWhom = organization
+    ? t('calendar.ofTheOrganization', { name, organization: organization.name })
+    : name
   const status = late
     ? t('calendar.late')
     : toHandle
@@ -62,7 +66,7 @@ export function CalendarExchangeChip({
   const label = t('calendar.described', {
     hour: formatHour(exchange.occurredAt),
     channel: t(`exchanges.channels.${exchange.channel}`),
-    name,
+    name: withWhom,
     status,
   })
 
@@ -70,6 +74,7 @@ export function CalendarExchangeChip({
     <button
       type="button"
       aria-label={label}
+      title={label}
       data-movable={movable && exchange._links.move ? '' : undefined}
       data-late={late ? '' : undefined}
       className={cn(
@@ -89,9 +94,7 @@ export function CalendarExchangeChip({
         <span className={cn('shrink-0 tabular-nums', exchange.contactToAttach && '@max-[9rem]:hidden')}>
           {formatHour(exchange.occurredAt)}
         </span>
-        <span title={name} className={cn('truncate font-medium', narrow.name)}>
-          {name}
-        </span>
+        <span className={cn('truncate font-medium', narrow.name)}>{name}</span>
         <ToAttachMarker exchange={exchange} className="text-current" />
       </EventPill>
       {children}
