@@ -5,6 +5,7 @@ import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ToProcessCount } from '@/features/exchanges/to-process/components/to-process-count'
 import { formatCalendarDay } from '@/shared/lib/format'
+import { ON_THE_RULE } from '@/shared/ui/feed-section'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
@@ -513,7 +514,7 @@ describe('OrganizationToDosSection', () => {
     expect(within(section).getByRole('button', { name: 'Ajouter' })).toBeInTheDocument()
     expect(section).not.toHaveTextContent('Aucune action à faire')
     expect(section.closest('[data-slot="card"]')).toBeNull()
-    expect(section).toHaveClass('space-y-1')
+    expect(within(section).getByRole('heading', { name: 'À faire' })).toHaveClass(ON_THE_RULE)
   })
 
   async function renderTheSection(list: ToDoList) {

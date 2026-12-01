@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { placeOf } from '@/shared/lib/address'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import { cn } from '@/shared/lib/utils'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
-import { FeedSection } from '@/shared/ui/feed-section'
+import { FeedSection, ON_THE_RULE } from '@/shared/ui/feed-section'
 import { attachTheFiles, useAttachFiles, useNoteExchange, usePlanExchange } from '../mutations'
 import type { Slot } from '../planning'
 import {
@@ -125,7 +126,9 @@ export function ContactActivityFeed({
       )}
       {toDos}
       <FeedSection title={t('exchanges.past')}>
-        {past.length === 0 && <p className="text-muted-foreground">{t('exchanges.none')}</p>}
+        {past.length === 0 && (
+          <p className={cn('text-muted-foreground', ON_THE_RULE)}>{t('exchanges.none')}</p>
+        )}
         <Lines contactId={contactId} label={t('exchanges.past')} exchanges={past} />
         <SeeMore slices={timeline} />
       </FeedSection>
@@ -147,9 +150,9 @@ function Lines({ contactId, label, exchanges, notice }: LinesProps) {
   const organizations = useQuery(organizationsOfContactQuery(contactId)).data?.items ?? []
 
   return (
-    <ol className="divide-y" aria-label={label}>
+    <ol aria-label={label}>
       {exchanges.map((exchange) => (
-        <li key={exchange.id} className="-mx-2 py-1 first:pt-0 last:pb-0">
+        <li key={exchange.id}>
           <ExchangeLine
             exchange={exchange}
             organization={organizationKeptFor(exchange, organizations)}

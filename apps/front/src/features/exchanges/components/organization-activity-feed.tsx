@@ -3,9 +3,10 @@ import { ShieldAlert } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
-import { FeedSection } from '@/shared/ui/feed-section'
+import { FeedSection, ON_THE_RULE } from '@/shared/ui/feed-section'
 import {
   attachTheFiles,
   useAttachFiles,
@@ -157,7 +158,9 @@ export function OrganizationActivityFeed({
       )}
       {!onlyToMakeConform && toDos}
       <FeedSection title={t('exchanges.past')}>
-        {past.length === 0 && <p className="text-muted-foreground">{t('exchanges.none')}</p>}
+        {past.length === 0 && (
+          <p className={cn('text-muted-foreground', ON_THE_RULE)}>{t('exchanges.none')}</p>
+        )}
         <Lines label={t('exchanges.past')} items={past} />
         <SeeMore slices={timeline} />
       </FeedSection>
@@ -177,9 +180,9 @@ function Lines({ label, items, notice }: LinesProps) {
   const open = useOpenTheExchange()
 
   return (
-    <ol className="divide-y" aria-label={label}>
+    <ol aria-label={label}>
       {items.map((item) => (
-        <li key={item.exchange.id} className="-mx-2 py-1 first:pt-0 last:pb-0">
+        <li key={item.exchange.id}>
           <ExchangeLine
             exchange={item.exchange}
             interlocutor={item.interlocutor}
