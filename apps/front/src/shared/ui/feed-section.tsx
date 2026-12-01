@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/utils'
 
 /**
  * Where a feed's line starts its day: after its padding, its 26 px tile and the gap beside it. A part's title, a note
- * saying a part is empty and « Voir plus » start there too, set on the rule that links the tiles.
+ * saying a part is empty and the status of a part that loads start there too, set on the rule that links the tiles.
  */
 export const ON_THE_RULE = 'ps-11.5'
 
