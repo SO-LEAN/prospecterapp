@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
 import { placeOf } from '@/shared/lib/address'
+import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import { NonWorkingDayMarker } from '@/shared/ui/event/non-working-day-marker'
 import { FeedSection } from '@/shared/ui/feed-section'
 import { attachTheFiles, useAttachFiles, useNoteExchange, usePlanExchange } from '../mutations'
 import type { Slot } from '../planning'
@@ -68,6 +70,8 @@ type FeedProps = {
   contactId: string
   /** The contact gives the link to catch up the e-mails exchanged with them. */
   mayCatchUpGmail: boolean
+  /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
+  holidayCalendar: HolidayCalendar
   /** The contact's to-dos, between what is to come and what is past. */
   toDos?: ReactNode
   /** The page is still reading what it passes in, such as its to-dos. The feed keeps its skeleton until it is done. */
@@ -84,10 +88,16 @@ export function useContactFeedStillReading(contactId: string): boolean {
 
 /**
  * The contact's activity, told in one feed: the exchanges to come, the soonest first, then their to-dos, then the past
- * exchanges, the most recent first. Each part loads more on demand, by « Voir plus ». Until all of it has loaded, a
- * skeleton holds its place.
+ * exchanges, the most recent first. An exchange planned on a day off says so. Each part loads more on demand, by « Voir
+ * plus ». Until all of it has loaded, a skeleton holds its place.
  */
-export function ContactActivityFeed({ contactId, mayCatchUpGmail, toDos, stillReading }: FeedProps) {
+export function ContactActivityFeed({
+  contactId,
+  mayCatchUpGmail,
+  holidayCalendar,
+  toDos,
+  stillReading,
+}: FeedProps) {
   const { t } = useTranslation()
   const timeline = useInfiniteQuery(timelineQuery(contactId))
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))
@@ -102,7 +112,14 @@ export function ContactActivityFeed({ contactId, mayCatchUpGmail, toDos, stillRe
     <ActivityFeedCard actions={mayCatchUpGmail && <CatchUpGmail contactId={contactId} />}>
       {toCome.length > 0 && (
         <FeedSection title={t('exchanges.upcoming')}>
-          <Lines contactId={contactId} label={t('exchanges.upcoming')} exchanges={toCome} />
+          <Lines
+            contactId={contactId}
+            label={t('exchanges.upcoming')}
+            exchanges={toCome}
+            notice={(exchange) => (
+              <NonWorkingDayMarker moment={exchange.occurredAt} calendar={holidayCalendar} />
+            )}
+          />
           <SeeMore slices={upcoming} />
         </FeedSection>
       )}
@@ -116,10 +133,16 @@ export function ContactActivityFeed({ contactId, mayCatchUpGmail, toDos, stillRe
   )
 }
 
-type LinesProps = { contactId: string; label: string; exchanges: Exchange[] }
+type LinesProps = {
+  contactId: string
+  label: string
+  exchanges: Exchange[]
+  /** What the line warns about, beside its markers. */
+  notice?: (exchange: Exchange) => ReactNode
+}
 
 /** Each exchange on the line every timeline shares, with the gestures its links offer. A click opens its panel. */
-function Lines({ contactId, label, exchanges }: LinesProps) {
+function Lines({ contactId, label, exchanges, notice }: LinesProps) {
   const open = useOpenTheExchange()
   const organizations = useQuery(organizationsOfContactQuery(contactId)).data?.items ?? []
 
@@ -130,6 +153,7 @@ function Lines({ contactId, label, exchanges }: LinesProps) {
           <ExchangeLine
             exchange={exchange}
             organization={organizationKeptFor(exchange, organizations)}
+            notice={notice?.(exchange)}
             onOpen={() => open(exchange.id)}
             gesturesOnHover
             actions={

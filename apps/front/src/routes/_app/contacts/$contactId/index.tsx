@@ -36,6 +36,7 @@ import { ToDoForTheContact } from '@/features/to-dos/components/to-do-for-the-co
 import { ContactToDosSection } from '@/features/to-dos/components/to-dos-section'
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { contactToDosQuery } from '@/features/to-dos/queries'
+import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { BackButton } from '@/shared/ui/back-button'
 import { Badge } from '@/shared/ui/badge'
@@ -223,12 +224,14 @@ function ActivityFeed({ contact, name }: OfTheContact) {
   const proposal = useNoteTheExchangeProposal()
   const mayNote = useMayNoteWithTheContact(contact.id)
   const toDosStillReading = useToDosStillReading(contact)
+  const holidayCalendar = useHolidayCalendar()
 
   return (
     <>
       <ContactActivityFeed
         contactId={contact.id}
         mayCatchUpGmail={Boolean(contact._links.reimportGmail)}
+        holidayCalendar={holidayCalendar}
         stillReading={toDosStillReading}
         toDos={
           contact._links.toDos && (

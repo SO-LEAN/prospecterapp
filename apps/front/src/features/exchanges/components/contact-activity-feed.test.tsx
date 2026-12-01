@@ -120,6 +120,7 @@ async function renderTheSection(
       <ContactActivityFeed
         contactId={ADA}
         mayCatchUpGmail={mayCatchUpGmail}
+        holidayCalendar="national"
         toDos={toDos}
         stillReading={stillReading}
       />
@@ -224,6 +225,16 @@ describe('ContactActivityFeed', () => {
     expect(within(upcoming).getByText('Visio')).toBeInTheDocument()
     expect(within(upcoming).getByText('mar. 17 nov. 2099')).toBeInTheDocument()
     expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel reçu')
+  })
+
+  it('warns in context about an exchange planned on a day off', async () => {
+    const onASunday = anExchange({ status: 'planned', occurredAt: new Date(2026, 10, 29, 9).toISOString() })
+    await renderTheSection(
+      { items: [], _links: { self: timelineLink } },
+      { upcoming: { items: [onASunday], _links: { self: upcomingLink } } },
+    )
+
+    expect(screen.getByRole('region', { name: 'À venir' })).toHaveTextContent('dimanche, jour non ouvré')
   })
 
   it('leaves out what is to come while nothing is', async () => {
@@ -416,7 +427,7 @@ describe('ContactActivityFeed', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await renderInARouter(
       <QueryClientProvider client={new QueryClient()}>
-        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} />
+        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} holidayCalendar="national" />
       </QueryClientProvider>,
     )
 
@@ -434,7 +445,7 @@ describe('ContactActivityFeed', () => {
     })
     await renderInARouter(
       <QueryClientProvider client={queryClient}>
-        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} />
+        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} holidayCalendar="national" />
       </QueryClientProvider>,
     )
 
