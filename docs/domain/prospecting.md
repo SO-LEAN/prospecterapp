@@ -72,7 +72,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - The empty fields get filled: the SIRET, links while there is room among the five, the website, the email and the phone number.
   - A recorded value is never replaced. Nothing changes when there is nothing to fill. Each value stays unique among the account's organizations.
   - Beforehand, `CompareWithOrganization` applies the same rule. It says which fields the completion would fill and which ones the client gives differently.
-  - A collected contact joins its organizations. An organization that already names them is skipped, because a member attached them meanwhile (`AttachCollectedContact`).
+  - A collected contact joins its organizations, one command per organization (`AttachCollectedContact`, ADR 0243). An organization that already names them is skipped, because a member attached them meanwhile.
 - A client can identify organizations from the clues it gives about them (`IdentifyOrganizations`, ADR 0173). This only reads. It takes a whole list at once and keeps its order:
   - It looks by the organization's keys, the surest first: the SIRET, each link, the website's domain, and each email. Then it takes each email's domain as a website's domain, except a public mailbox (`OrganizationKeys`, `PublicMailDomains`).
   - When the keys designate one organization, the organization is **known**. When they designate several, they are **to confirm**, never known.
@@ -90,13 +90,13 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - Only its holder plans an exchange, logs an exchange, in a campaign or not, or logs a to-do with it (`ContactToAttachOfAnother`). Each one is kept for no organization (`ContactOrganizations::keepersOf()`).
   - Members read its page and its timeline like any contact's.
   - Each meeting later than its last one pushes its erasure back (`PushBackErasureOfContactToAttach`).
-  - Once a member adds it to an organization (`AddContact`), its exchanges and to-dos are kept for that organization (`KeepExchangesOfAttachedContact`, `KeepToDosOfAttachedContact`). It is no longer to attach (`AttachContactToAttach`).
+  - Once a member adds it to an organization (`AddContact`), its exchanges and to-dos are kept for that organization, one command per exchange or to-do (`KeepExchangesOfAttachedContact`, `KeepToDosOfAttachedContact`, ADR 0243). It is no longer to attach (`AttachContactToAttach`).
   - Prospecter proposes to attach it to the account's organization whose email has the contact's email domain. It proposes none for a public mailbox (`ProposeOrganizationToAttach`, `PublicMailDomains`). It reads the contact's e-mail from PersonalData, in clear, through the port `ContactEmailRetriever`, and keeps none (ADR 0217).
   - A person can book a slot through a member's public link. That member then meets them (`PlanBookedAppointment`, ADR 0164):
     - the person becomes a contact to attach when nobody holds them yet and no organization names them;
     - a contact to attach that another member holds passes to this member (`ContactToAttach::handOverTo()`, `ContactToAttachHandedOver`). The new meeting pushes their erasure back if it is later. What the former holder logged with them stays the former holder's;
     - the member plans and holds the booked exchange, under the appointment's identity. Its text is the subject. For a video call, the exchange requests its link from the member's calendar. The exchange is booked by its contact (`Exchange::bookedByAContact()`). Its timeline, its calendar and its detail say so.
-  - The platform's daily schedule erases a contact that is never attached (`EraseContactLeftUnattached`, ADR 0147, 0161). It does so within the 24 hours after the start of the contact's 30th day. Prospecting publishes `UnattachedContactErased`. On it, its holder forgets its person in PersonalData, and its exchanges are erased (`EraseExchangesOfContactLeftUnattached`). Its to-dos go with its person.
+  - The platform's daily schedule erases a contact that is never attached (`EraseContactLeftUnattached`, ADR 0147, 0161). It does so within the 24 hours after the start of the contact's 30th day. Prospecting publishes `UnattachedContactErased`. On it, its holder forgets its person in PersonalData, and its exchanges kept for no organization are erased, one command per exchange (`EraseExchangesOfContactLeftUnattached`, ADR 0243). Its to-dos go with its person.
 - A rule says what an organization's state offers (`OrganizationPossibilities`, ADR 0088): a logo to remove, a holding to detach from, and a contact to remove.
 - Exchanges and their status (ADR 0111):
   - A member logs an exchange once it has happened, never in the future. It is done or missed.
@@ -164,11 +164,11 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - Nothing changes it afterwards: neither a correction by hand nor a completion by an AI.
   - The sheet, the timelines and an exchange's detail say it (`createdByAnAI`). An imported exchange keeps its own mark (`importedFrom`).
 - An exchange holds 10 files at most, of 10 MB each at most (`ExchangePossibilities`, ADR 0077). An erased exchange takes its files with it.
-- An exchange is kept for the organizations its contact was part of when it was logged. It is erased with the last of them (ADR 0074). `StopKeepingExchanges` saves the exchanges still kept. `EraseExchangeLeftWithoutOrganization` erases each of the others in its own command, which its policy sends for each `ExchangeLeftWithoutOrganization`. Nothing is left to do for an exchange already gone.
+- An exchange is kept for the organizations its contact was part of when it was logged. It is erased with the last of them (ADR 0074). `StopKeepingExchanges` stops keeping one exchange, which its policy sends for each exchange the organization keeps (ADR 0243). It saves an exchange still kept. `EraseExchangeLeftWithoutOrganization` erases each of the others in its own command, which its policy sends for each `ExchangeLeftWithoutOrganization`. Nothing is left to do for an exchange already gone.
 - A forgotten contact's exchanges stay in their organizations' timelines, to redact. A timeline counts the exchanges to redact (`ExchangeConformity`, ADR 0079).
 - To-dos (ADR 0113):
   - A to-do has a text. Like an exchange, it is kept for the organizations its contact is part of when it is logged, or for the organization itself. It goes with the last of them (`StopKeepingToDos`, then `EraseToDoLeftWithoutOrganization`).
-  - A forgotten contact's to-dos are erased (`EraseToDosOfForgottenContact`).
+  - A forgotten contact's to-dos are erased, one command per to-do (`EraseToDosOfForgottenContact`, ADR 0243).
   - A done to-do is not ticked off again. Only a done to-do is unticked (`ToDoPossibilities`).
   - Members read its lists whole: a contact's, an organization's (its own and its contacts'), and a member's (those still to do). The to-dos to do come first, soonest due first. On a day, a to-do without an hour comes before those with an hour. The done to-dos follow, last done first.
 - In an organization's timeline, an exchange's contact is present, removed from it, or forgotten (`ContactPresence`, ADR 0076, 0079).
@@ -267,10 +267,10 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - `RemoveAttachment`, and `DownloadAttachment`: a link signed for a moment, with the right to manage personal data;
   - an imported e-mail's files, attached by `NoteImportedEmail` and kept by `KeepImportedAttachment` (ADR 0182);
   - an erased exchange takes its files with it. A removed attachment or logo takes its file. A command, which a policy sends, removes each file from the storage once the removal is written (`DiscardAttachmentsOfErasedExchange`, `DiscardRemovedAttachment`, `DiscardRemovedLogo`, ADR 0101).
-- A forgotten contact's exchanges stay, to redact. `ContactForgotten` sends `KeepExchangesOfForgottenContact` (`Exchange::forgetItsContact()`, ADR 0079). It cancels an exchange still to come (ADR 0112):
+- A forgotten contact's exchanges stay, to redact. `ContactForgotten` sends one `KeepExchangesOfForgottenContact` per exchange with the contact (`Exchange::forgetItsContact()`, ADR 0079, 0243). It cancels an exchange still to come (ADR 0112):
   - their text stays until a correction declares it redacted (`madeConform` of `CorrectExchangeText` and `CorrectExchange`, the intent `MakeConform`). Their files stay until a member removes them;
   - in an organization's timeline, an exchange's contact is present, removed from it or forgotten (`ContactPresence`). The timeline counts those to redact. `ConsultExchangesToMakeConform` lists them alone.
 - To-dos (`ToDo`, `Due`, ADR 0113). `ToDo::noted()` creates one from the member's `Gesture`, a contact or organization correspondent, and a `Task` (its text and when it is due):
   - `NoteToDo` for a contact, kept for its organizations, and `NoteOrganizationToDo` for the organization itself. Then `ReviseToDo`, `TickOffToDo`, `UntickToDo` and `EraseToDo`;
   - `ConsultToDo`, `ConsultToDos` (a contact), `ConsultOrganizationToDos` (an organization and its contacts) and `ConsultMyToDos` (those a member still has to do). `ToDoList` orders them, read through the `ToDoListRetriever` port;
-  - they are erased with their last organization (`StopKeepingToDos`, `ToDoLeftWithoutOrganization`, `EraseToDoLeftWithoutOrganization`). They are also erased with their contact (`ContactForgotten` sends `EraseToDosOfForgottenContact`).
+  - they are erased with their last organization (`StopKeepingToDos`, `ToDoLeftWithoutOrganization`, `EraseToDoLeftWithoutOrganization`). They are also erased with their contact (`ContactForgotten` sends one `EraseToDosOfForgottenContact` per to-do).

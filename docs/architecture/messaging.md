@@ -138,15 +138,15 @@ Every event, domain or integration, travels as an EventBridge event:
 |---|---|---|---|
 | `accounts-register-the-founder` | `AccountOpened` (.internal) | yes | the founder becomes a member |
 | `personal-data-collect-member-profile` | `MemberRegistered` (.v1, .v2) | yes | a member's empty profile, the founder's included (ADR 0239) |
-| `personal-data-forget-contacts-left-without-organization` | `ContactsLeftWithoutOrganization` | yes | a contact no organization names is erased |
-| `prospecting-attach-collected-contact` | `ContactCollected` | yes | the contact is attached to its organizations |
+| `personal-data-forget-contacts-left-without-organization` | `ContactsLeftWithoutOrganization` | yes | each contact no organization names is erased, one command per contact (ADR 0243) |
+| `prospecting-attach-collected-contact` | `ContactCollected` | yes | the contact is attached to its organizations, one command per organization (ADR 0243) |
 | `prospecting-detach-forgotten-contact` | `ContactForgotten` | yes | the contact is detached from each organization that names it, one command per organization (ADR 0243) |
-| `prospecting-keep-exchanges-of-forgotten-contact` | `ContactForgotten` | yes | its exchanges are kept, to be redacted |
+| `prospecting-keep-exchanges-of-forgotten-contact` | `ContactForgotten` | yes | its exchanges are kept, to be redacted, one command per exchange (ADR 0243) |
 | `prospecting-forget-fingerprints-of-forgotten-contact` | `ContactForgotten` | yes | its exchanges' fingerprints are forgotten (ADR 0166) |
 | `personal-data-identify-booker` | `SlotBooked` (Booking) | yes | the booker is identified: the contact who has their e-mail, or a new contact to attach, collected for the host from what they typed (ADR 0164, 0199) |
 | `prospecting-plan-booked-appointment` | `BookerIdentified` (PersonalData) | yes | the host's exchange with the booker is planned. The booker met is to be attached when nobody holds them, or handed over to the host when another member does (ADR 0164) |
 | `prospecting-keep-created-video-call-link` | `VideoCallLinkCreated` (Connectors) | yes | the link Google created is kept on the video call still asking for one, which is pushed again (ADR 0137) |
-| `prospecting-stop-keeping-exchanges` | `ProspectingStopped` (.internal) | yes | one `ExchangeLeftWithoutOrganization` per exchange |
+| `prospecting-stop-keeping-exchanges` | `ProspectingStopped` (.internal) | yes | the organization stops keeping its exchanges, one command per exchange (ADR 0243). Each exchange no organization keeps any more publishes `ExchangeLeftWithoutOrganization` |
 | `prospecting-erase-exchange` | `ExchangeLeftWithoutOrganization` (.internal) | yes | the exchange is erased |
 | `prospecting-forget-erased-campaign` | `CampaignErased` (Campaigns) | yes | one `ExchangeCampaignErased` per exchange logged for the campaign (ADR 0235) |
 | `prospecting-forget-campaign-of-exchange` | `ExchangeCampaignErased` (.internal) | yes | the exchange forgets the campaign and stays in its timelines (ADR 0235) |
@@ -154,14 +154,14 @@ Every event, domain or integration, travels as an EventBridge event:
 | `prospecting-keep-imported-attachment` | `AttachmentImported` (.internal) | no | the upload of an imported e-mail's file is kept once its exchange is written. An upload already kept needs nothing (ADR 0182) |
 | `prospecting-discard-removed-attachment` | `AttachmentRemoved` (.internal) | no | the file leaves the storage |
 | `personal-data-forget-contact-left-unattached` | `UnattachedContactErased`, `ContactLeftUnattached` (.v1) | yes | the person of a contact nobody attached in time is forgotten by their holder (ADR 0146) |
-| `prospecting-erase-exchanges-of-contact-left-unattached` | `UnattachedContactErased`, `ContactLeftUnattached` (.internal, .v1) | yes | the exchanges kept for no organization go with that contact (ADR 0146) |
+| `prospecting-erase-exchanges-of-contact-left-unattached` | `UnattachedContactErased`, `ContactLeftUnattached` (.internal, .v1) | yes | the exchanges kept for no organization go with that contact (ADR 0146), one command per exchange (ADR 0243) |
 | `prospecting-discard-attachments-of-erased-exchange` | `ExchangeErased` (.internal, .v1, .v2, .v3) | no | its files leave the storage |
 | `reporting-figures` | `OrganizationFactsChanged`, `ExchangeFactsChanged`, `ContactFactsChanged` | no | Reporting's facts and figures, one command per kind of fact (`RecordFactsPolicy`) |
 | `connectors-unname-forgotten-contact` | `ContactForgotten` | yes | the events of the exchanges done or missed with the contact are pushed again without their name (ADR 0127) |
 | `connectors-push-upcoming-exchanges` | `Connected`, `Reconnected`, `CalendarRecreated` (.internal) | yes | the exchanges the member still has planned are pushed into their « Prospecter » calendar at Google, the 40 soonest (ADR 0133) |
 | `campaigns-forget-tags-of-unprospected-organization` | `OrganizationFactsChanged`, terminal ones only (`payload`) | no | the tags of an organization no longer prospected are forgotten (ADR 0138) |
 | `campaigns-forget-tags-of-forgotten-contact` | `ContactForgotten` | no | the forgotten contact's tags are forgotten (ADR 0138) |
-| `campaigns-forget-recipient-of-forgotten-contact` | `ContactForgotten` | no | the forgotten contact leaves the recipients of the frozen campaigns that keep it. A started campaign keeps it as an erased recipient, without its name |
+| `campaigns-forget-recipient-of-forgotten-contact` | `ContactForgotten` | no | the forgotten contact leaves the recipients of the frozen campaigns that keep it, one command per campaign (ADR 0243). A started campaign keeps it as an erased recipient, without its name |
 | `campaigns-process-recipient` | `ExchangeFactsChanged` (.v3, .v4), only for an exchange that is present, done or missed (`payload`) | no | the recipient of the campaign the exchange was logged in is processed, done or missed. The campaign ends once nobody is left to handle. Nothing happens for an exchange outside any campaign, or for a recipient already handled (ADR 0145) |
 | `campaigns-reopen-recipient` | `ExchangeFactsChanged` (.v3, .v4), only for an absent exchange (`payload`) | no | the recipient processed by the exchange a member erased is to be handled again. An ended campaign starts again, and a stopped one stays stopped. Nothing happens for an exchange outside any campaign, an erased campaign, a recipient processed by another exchange (ADR 0152), or an exchange gone with its organization (ADR 0155) |
 | `booking-forget-appointment-of-erased-exchange` | `ExchangeFactsChanged` (.v4), only for an absent exchange (`payload`) | no | the appointment the exchange was booked as is forgotten: its slot is free again and its booker has no upcoming appointment. Nothing happens for an exchange that did not come from a booking (ADR 0171) |
