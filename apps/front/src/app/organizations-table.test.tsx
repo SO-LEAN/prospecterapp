@@ -200,6 +200,16 @@ describe('the organizations’ table', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`))
   })
 
+  it('opens the card of the active row on Enter, before anything holds the focus', async () => {
+    theApiAnswers({ '/api/organizations?q=': aSlice([acme, safran]) })
+    const router = await renderTheSpaAt('/organizations')
+    await screen.findByRole('link', { name: 'Safran SA' })
+
+    await userEvent.keyboard('{Enter}')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${acme.id}`))
+  })
+
   it('shows 20 organizations, then the next 20 on « Charger plus »', async () => {
     const first = Array.from({ length: 20 }, (_, index) => anOrganization(index + 1))
     const next = Array.from({ length: 20 }, (_, index) => anOrganization(index + 21))
