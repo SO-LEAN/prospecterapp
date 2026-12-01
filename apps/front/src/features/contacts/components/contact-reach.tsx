@@ -19,7 +19,8 @@ const ICON = 'size-4'
 
 /**
  * Each means keeps its column, so that the rows' means line up. An absent means leaves its place empty. Each column
- * is as wide as an icon button.
+ * is as wide as an icon button. On a phone, the rows are blocks with no columns to line up: the means sit side by
+ * side, and leave room for the name.
  */
 const COLUMN_OF: Record<Kind, string> = { call: 'col-start-1', write: 'col-start-2', linkedIn: 'col-start-3' }
 
@@ -60,7 +61,7 @@ export function ContactReach({ contact }: { contact: Reachable }) {
   const name = fullNameOf(contact)
 
   return (
-    <ul className="grid grid-cols-[repeat(3,--spacing(8))] gap-1">
+    <ul className="grid grid-cols-[repeat(3,--spacing(8))] gap-1 max-md:flex">
       {meansOf(contact).map(({ kind, href, icon, external }) => (
         <li key={kind} className={COLUMN_OF[kind]}>
           <Button variant="outline" size="icon-sm" asChild>

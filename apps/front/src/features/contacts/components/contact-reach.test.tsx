@@ -12,8 +12,12 @@ const nicolas = (
   masked,
 })
 
-/** The means' three columns, one per means, each as wide as its button. jsdom lays nothing out, so the test reads the classes. */
-const THREE_COLUMNS = ['grid', 'grid-cols-[repeat(3,--spacing(8))]']
+/**
+ * The means' three columns in the table, one per means, each as wide as its button. On a phone, the rows are blocks
+ * with no columns to line up, so the means sit side by side and leave room for the name. jsdom lays nothing out, so
+ * the test reads the classes.
+ */
+const THREE_COLUMNS = ['grid', 'grid-cols-[repeat(3,--spacing(8))]', 'max-md:flex']
 
 /** The list item that places a means in its column. */
 const placeOf = (name: string) => screen.getByRole('link', { name }).closest('li')
