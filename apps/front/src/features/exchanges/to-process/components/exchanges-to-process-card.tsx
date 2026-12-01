@@ -104,7 +104,7 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <ul ref={list} aria-label={t('toProcess.title')} className="space-y-2">
+        <ul ref={list} aria-label={t('toProcess.title')} className={cn('divide-y', ONE_ROW_PER_LINE)}>
           {shown.map(lineOf)}
         </ul>
         {left > MOST_URGENT && (
@@ -183,6 +183,15 @@ function QueueItem({ active, children }: { active: boolean; children: ReactNode 
 
 const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
 
+/**
+ * The lines of the queue on rows the list divides, without the frame a to-do's line has elsewhere. A late to-do keeps
+ * its stripe.
+ */
+const ONE_ROW_PER_LINE = cn(
+  '[&_[data-to-do]]:rounded-none [&_[data-to-do]]:border-0 [&_[data-to-do]]:px-2 [&_[data-to-do]]:py-2',
+  '[&_[data-to-do][data-late]]:border-l-4',
+)
+
 /** The handled lines, taken away at once while their gesture can still be taken back. */
 function useLeavingLines() {
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
@@ -235,7 +244,7 @@ function ExchangeToProcessLine({ item, active, leaving, onOpen, onLeave }: LineP
       aria-hidden={leaving || undefined}
       inert={leaving}
       className={cn(
-        'rounded-lg border',
+        'rounded-lg',
         active && activeOutline,
         leaving && 'fade-out-0 slide-out-to-right-4 animate-out fill-mode-forwards duration-300',
       )}

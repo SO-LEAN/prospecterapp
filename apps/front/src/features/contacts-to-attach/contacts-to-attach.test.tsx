@@ -139,7 +139,7 @@ describe('the days before the erasure', () => {
 })
 
 describe('a contact to attach, as a line to process', () => {
-  it('shows each with their email and the days left before their erasure, orange from a week, red the day before', async () => {
+  it('shows each with their email and last meeting on one line, and the days left before their erasure, orange from a week, red the day before', async () => {
     await showTheLine(ada(new Date(2026, 10, 25)))
 
     const line = theLine()
@@ -147,7 +147,9 @@ describe('a contact to attach, as a line to process', () => {
       'href',
       `/contacts/${ADA}`,
     )
-    expect(within(line).getByText('ada@acme.fr')).toBeInTheDocument()
+    expect(line.querySelector('[data-slot="line-details"]')).toHaveTextContent(
+      'ada@acme.fr · ven. 20 nov. · 14h00',
+    )
     expect(within(line).getByTitle('Effacé dans 7 jours')).toHaveAttribute('data-urgency', 'soon')
   })
 
@@ -199,7 +201,7 @@ describe('a contact to attach, as a line to process', () => {
       await showTheLine(ada(new Date(2026, 11, 20)))
 
       expect(theLine()).not.toHaveClass('flex-wrap')
-      expect(screen.getByText('ven. 20 nov. · 14h00').parentElement).toHaveClass('min-w-0', 'flex-1')
+      expect(screen.getByText('ven. 20 nov. · 14h00').closest('.flex-1')).toHaveClass('min-w-0')
     })
 
     it('stacks the days left above the attachment, side by side on a wider screen', async () => {

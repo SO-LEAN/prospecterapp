@@ -16,10 +16,10 @@ const URGENCY_LOOKS: Record<Urgency, string> = {
 }
 
 /**
- * A contact who waits for me to attach them, as a line of what I have to process. It shows their name, their email,
- * their last meeting and the days left before their erasure. The days turn orange a week before and red the day
- * before. With the right to manage personal data, I attach them from here, in a dialog (ADR 0146). On a phone, the days
- * sit above the attachment, so that the name and the date keep a line each.
+ * A contact who waits for me to attach them, as a line of what I have to process. It shows their name, then their
+ * email and their last meeting on one line, and the days left before their erasure. The days turn orange a week before
+ * and red the day before. With the right to manage personal data, I attach them from here, in a dialog (ADR 0146). On
+ * a phone, the days sit above the attachment.
  */
 export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
   const { t } = useTranslation()
@@ -28,7 +28,7 @@ export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
   const urgency = urgencyOf(days)
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border p-3">
+    <div className="flex items-center gap-3 px-2 py-2">
       <span
         aria-hidden
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
@@ -43,9 +43,10 @@ export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
         >
           {nameOf(contact)}
         </Link>
-        {contact.email && <p className="truncate text-muted-foreground text-sm">{contact.email}</p>}
-        <p className="whitespace-nowrap text-muted-foreground text-xs">
-          {formatMoment(contact.lastMeetingAt)}
+        <p data-slot="line-details" className="flex min-w-0 text-muted-foreground text-xs">
+          {contact.email && <span className="truncate">{contact.email}</span>}
+          {contact.email && <span className="shrink-0 whitespace-pre"> · </span>}
+          <span className="shrink-0 whitespace-nowrap">{formatMoment(contact.lastMeetingAt)}</span>
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
