@@ -112,6 +112,13 @@ export const fr = {
       schoolHolidays: 'Vacances',
       statuses: 'Statut',
     },
+    summary: {
+      exchanges_one: '{{count}} échange',
+      exchanges_other: '{{count}} échanges',
+      upcoming: '{{count}} à venir',
+      publicHolidays_one: '{{count}} jour férié',
+      publicHolidays_other: '{{count}} jours fériés',
+    },
     nobody: 'Interlocuteur inconnu',
     described: '{{hour}}, {{channel}} avec {{name}}, {{status}}',
     ofTheOrganization: '{{name}} ({{organization}})',

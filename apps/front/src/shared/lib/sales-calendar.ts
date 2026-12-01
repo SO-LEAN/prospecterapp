@@ -75,6 +75,16 @@ export function workingDayAfter(day: Date, calendar: HolidayCalendar, direction:
   return next
 }
 
+/** How many public holidays of a month fall on a weekday, a working day lost. */
+export function publicHolidaysOnWorkdaysIn(month: Date, calendar: HolidayCalendar): number {
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+
+  return Array.from(
+    { length: days },
+    (_, index) => new Date(month.getFullYear(), month.getMonth(), index + 1),
+  ).filter((day) => salesDayOf(day, calendar).nature === 'publicHoliday').length
+}
+
 /** A day the member can sell on: neither a weekend day nor a public holiday. */
 export const isWorkingDay = (day: Date, calendar: HolidayCalendar) =>
   !NOT_WORKING.includes(salesDayOf(day, calendar).nature)
