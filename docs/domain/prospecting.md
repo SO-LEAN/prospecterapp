@@ -79,7 +79,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - When the keys designate none, it looks by the name without the legal form (`CorporateNameKey`). It searches the account's first 50 organizations whose name begins the same way, those of the same city first. What it finds is to confirm.
   - Otherwise the organization is **new**.
   - A clue that is no key of its kind designates nothing. It does not refuse the list.
-- A holding is an organization of the same account (`AttachToHolding`). When the account stops prospecting a holding, its subsidiaries leave it, one command per subsidiary (`DetachFromHoldingNoLongerProspected`, ADR 0243). A subsidiary erased since, or attached to another holding since, is left alone.
+- A holding is an organization of the same account (`AttachToHolding`). When the account stops prospecting a holding, its subsidiaries leave it, one command per subsidiary (`DetachFromHoldingNoLongerProspected`, ADR 0243). A subsidiary erased, detached or attached to another holding since is left alone.
 - Geocoding (ADR 0142):
   - When an organization moves, Prospecter geocodes it. It gets its position and its municipality. It gets none when the geocoder does not find its address.
   - An organization located before Prospecter kept municipalities gets its municipality once. Its address is geocoded again (`LocateAgain`). The event `LocatedAgain` is by the member who started prospecting it. The organization keeps its modification moment. Nothing happens for an organization that already has a municipality.
