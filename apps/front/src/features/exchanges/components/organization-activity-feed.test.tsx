@@ -3,6 +3,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
   type Exchange,
   exchangesToMakeConformQuery,
@@ -121,6 +122,7 @@ const PLAN_LINK = { href: `/api/organizations/${ACME}/upcoming-exchanges`, metho
 
 describe('OrganizationActivityFeed', () => {
   afterEach(() => theApi.mockReset())
+  scrollingTheListsByHand()
 
   it('tells the relation in one feed: what is to come, what is to do, then what is past', () => {
     renderTheSection(
@@ -217,7 +219,7 @@ describe('OrganizationActivityFeed', () => {
     expect(screen.getByRole('region', { name: 'À venir' })).toHaveTextContent('dimanche, jour non ouvré')
   })
 
-  it('shows the most recent past exchanges, and loads what follows only when « Voir plus » is pressed', async () => {
+  it('shows the most recent past exchanges, and loads what follows by itself once the member reaches their end', async () => {
     const older = anExchange({ id: '0190a1c0-0000-7000-8000-000000000030', channel: 'sms' })
     theApi.mockResolvedValue(
       Response.json({
@@ -236,33 +238,13 @@ describe('OrganizationActivityFeed', () => {
     })
     const past = screen.getByRole('region', { name: 'Passés' })
     expect(theApi).not.toHaveBeenCalled()
-    expect(within(past).getByRole('button', { name: 'Voir plus' }).parentElement).toHaveClass(ON_THE_RULE)
+    expect(screen.queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
 
-    await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
+    theEndIsInView(true)
 
     expect(await within(past).findByText(/^SMS reçu/)).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
-    expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
-  })
-
-  it('keeps « Voir plus » from being pressed again while what follows loads', async () => {
-    theApi.mockReturnValue(new Promise(() => {}))
-    renderTheSection({
-      items: [{ exchange: anExchange({}), interlocutor: itself }],
-      toRedact: 0,
-      _links: {
-        self: timelineLink,
-        next: { href: `/api/organizations/${ACME}/exchanges?after=the-cursor`, method: 'GET' },
-      },
-    })
-    const seeMore = within(screen.getByRole('region', { name: 'Passés' })).getByRole('button', {
-      name: 'Voir plus',
-    })
-
-    await userEvent.click(seeMore)
-
-    expect(seeMore).toBeDisabled()
   })
 
   it('shows the gestures of a line to come on hover and on keyboard focus', () => {
@@ -288,7 +270,7 @@ describe('OrganizationActivityFeed', () => {
     )
   })
 
-  it('loads the next exchanges to come only when « Voir plus » is pressed in « À venir »', async () => {
+  it('loads the next exchanges to come by itself once the member reaches the end of « À venir »', async () => {
     const later = anExchange({
       id: '0190a1c0-0000-7000-8000-000000000031',
       channel: 'videoCall',
@@ -307,7 +289,7 @@ describe('OrganizationActivityFeed', () => {
     })
     const toCome = screen.getByRole('region', { name: 'À venir' })
 
-    await userEvent.click(within(toCome).getByRole('button', { name: 'Voir plus' }))
+    theEndIsInView(true)
 
     expect(await within(toCome).findByText(/^Visio avec/)).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
@@ -337,6 +319,28 @@ describe('OrganizationActivityFeed', () => {
 
     expect(screen.queryByRole('region', { name: 'À venir' })).not.toBeInTheDocument()
     expect(screen.queryByText('Envoyer le CV')).not.toBeInTheDocument()
+  })
+
+  it('loads the next exchanges to redact by itself once the member reaches their end', async () => {
+    const forgotten = { kind: 'person', id: ROBERT, name: null, presence: 'forgotten' } as const
+    const all = { items: [], toRedact: 2, _links: { self: timelineLink } }
+    const firstToRedact = {
+      items: [{ exchange: anExchange({ toRedact: true }), interlocutor: forgotten }],
+      toRedact: 2,
+      _links: {
+        self: timelineLink,
+        next: { href: `/api/organizations/${ACME}/exchanges-to-redact?after=the-cursor`, method: 'GET' },
+      },
+    }
+    theApi.mockReturnValue(new Promise(() => {}))
+    renderTheSection(all, firstToRedact)
+    await userEvent.click(screen.getByRole('button', { name: '2 à rendre conformes' }))
+
+    theEndIsInView(true)
+
+    await vi.waitFor(() => expect(theApi).toHaveBeenCalledOnce())
+    const request = theApi.mock.calls[0]?.[0] as Request
+    expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
   })
 
   it('names in each title who communicated: the organization itself or one of its contacts', () => {

@@ -1,8 +1,6 @@
-import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ContinuousList, type Slices } from '@/shared/ui/continuous-list'
 import { ON_THE_RULE, Timeline } from '@/shared/ui/feed-section'
@@ -114,24 +112,5 @@ export function ContinuedPart({ slices, loaded, children }: ContinuedPartProps) 
     >
       {children}
     </ContinuousList>
-  )
-}
-
-/** « Voir plus » loads the next slice, only when the member asks for it. */
-export function SeeMore({ slices }: { slices: UseInfiniteQueryResult }) {
-  const { t } = useTranslation()
-
-  if (!slices.hasNextPage) return null
-  return (
-    <div className={cn('pt-2', ON_THE_RULE)}>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => void slices.fetchNextPage()}
-        disabled={slices.isFetchingNextPage}
-      >
-        {t('exchanges.feed.seeMore')}
-      </Button>
-    </div>
   )
 }

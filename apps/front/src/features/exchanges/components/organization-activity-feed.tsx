@@ -19,7 +19,7 @@ import {
   organizationTimelineQuery,
   organizationUpcomingQuery,
 } from '../queries'
-import { ActivityFeedCard, FeedSkeleton, SeeMore } from './activity-feed'
+import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import {
@@ -103,7 +103,8 @@ export function NoteTheExchangeWithTheOrganization({
 /**
  * The organization's activity, told in one feed: the exchanges to come, the soonest first, then its to-dos, then the
  * past exchanges, the most recent first (ADR 0076). Each exchange is with the organization or one of its contacts,
- * and says who communicated. An exchange planned on a day off says so. The past loads on demand, by « Voir plus ».
+ * and says who communicated. An exchange planned on a day off says so. Each part loads its next slice by itself once
+ * the member reaches its end (ADR 0249).
  * The badge that counts the exchanges to redact, because their contact was forgotten, narrows the feed to them
  * (ADR 0079). Until all of it has loaded, a skeleton holds its place, so that nothing below it moves when it arrives.
  */
@@ -146,14 +147,15 @@ export function OrganizationActivityFeed({
     >
       {toCome.length > 0 && (
         <FeedSection title={t('exchanges.upcoming')}>
-          <Lines
-            label={t('exchanges.upcoming')}
-            items={toCome}
-            notice={(item) => (
-              <NonWorkingDayMarker moment={item.exchange.occurredAt} calendar={holidayCalendar} />
-            )}
-          />
-          <SeeMore slices={upcoming} />
+          <ContinuedPart slices={upcoming} loaded={toCome.length}>
+            <Lines
+              label={t('exchanges.upcoming')}
+              items={toCome}
+              notice={(item) => (
+                <NonWorkingDayMarker moment={item.exchange.occurredAt} calendar={holidayCalendar} />
+              )}
+            />
+          </ContinuedPart>
         </FeedSection>
       )}
       {!onlyToMakeConform && toDos}
@@ -161,8 +163,9 @@ export function OrganizationActivityFeed({
         {past.length === 0 && (
           <p className={cn('text-muted-foreground', ON_THE_RULE)}>{t('exchanges.none')}</p>
         )}
-        <Lines label={t('exchanges.past')} items={past} />
-        <SeeMore slices={timeline} />
+        <ContinuedPart slices={timeline} loaded={past.length}>
+          <Lines label={t('exchanges.past')} items={past} />
+        </ContinuedPart>
       </FeedSection>
     </ActivityFeedCard>
   )
