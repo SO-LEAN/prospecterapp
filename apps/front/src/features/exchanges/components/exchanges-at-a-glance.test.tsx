@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import {
   type Exchange,
@@ -63,7 +64,9 @@ async function renderAtAGlance(past: Timeline, upcoming: Timeline) {
   queryClient.setQueryData(upcomingQuery(NICOLAS).queryKey, { pages: [upcoming], pageParams: [undefined] })
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <ExchangesAtAGlance contactId={NICOLAS} name="Nicolas Bonnet" />
+      <TooltipProvider>
+        <ExchangesAtAGlance contactId={NICOLAS} name="Nicolas Bonnet" />
+      </TooltipProvider>
     </QueryClientProvider>,
   )
 }
@@ -125,6 +128,19 @@ describe("a contact's exchanges at a glance", () => {
         .map((moment) => moment.textContent),
     ).toEqual(['lun. 16 nov. 14h00', 'mar. 10 nov. 14h21', 'ven. 2 oct. 9h00'])
     expect(screen.queryByRole('region', { name: 'Prochain échange' })).not.toBeInTheDocument()
+  })
+
+  it('shows their last exchanges at a glance, each text behind its icon', async () => {
+    const said = 'Besoin d’un renfort TypeScript en janvier.'
+
+    await renderAtAGlance(
+      thePast(anExchange('0190a1c0-0000-7000-8000-000000000031', { text: said })),
+      toCome(),
+    )
+
+    const last = await screen.findByRole('region', { name: 'Derniers échanges' })
+    expect(within(last).getByRole('button', { name: 'Texte de l’échange' })).toBeInTheDocument()
+    expect(screen.queryByText(said)).not.toBeInTheDocument()
   })
 
   it('says that no exchange is noted yet, and offers to note one with them', async () => {
