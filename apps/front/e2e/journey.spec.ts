@@ -18,8 +18,11 @@ async function disconnectGoogle(page: Page) {
   await expect(theConnectButton(page)).toBeVisible()
 }
 
-/** Fifteen steps, some thirty screens, a reaction and the sign-out: some 25 seconds, longer than a journey. */
-const LONGER_THAN_A_JOURNEY_MS = 60_000
+/**
+ * Fifteen steps, some thirty screens, a reaction and the sign-out: about 60 seconds on the CI's runner. The budget
+ * doubles that until the journey is split.
+ */
+const LONGER_THAN_A_JOURNEY_MS = 120_000
 
 test('sign in, start prospecting an organization, change it section by section, find it and sign out', async ({
   page,
