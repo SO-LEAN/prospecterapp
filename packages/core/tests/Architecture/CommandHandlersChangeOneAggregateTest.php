@@ -12,7 +12,6 @@ use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOr
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattachedHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfAttachedContact\KeepExchangesOfAttachedContactHandler;
-use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfForgottenContact\KeepExchangesOfForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchanges\StopKeepingExchangesHandler;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspectingHandler;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDosOfForgottenContact\EraseToDosOfForgottenContactHandler;
@@ -41,7 +40,6 @@ class CommandHandlersChangeOneAggregateTest extends TestCase
         AttachCollectedContactHandler::class,
         EraseExchangesOfContactLeftUnattachedHandler::class,
         KeepExchangesOfAttachedContactHandler::class,
-        KeepExchangesOfForgottenContactHandler::class,
         StopKeepingExchangesHandler::class,
         StopProspectingHandler::class,
         EraseToDosOfForgottenContactHandler::class,

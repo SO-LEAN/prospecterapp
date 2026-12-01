@@ -42,6 +42,15 @@ Fonctionnalité: Les échanges d'un contact retiré ou effacé
       | joindre un fichier       |
       | retirer une pièce jointe |
 
+  Scénario: La réaction à l'effacement garde un échange à la fois, à rendre conforme
+    Soit j'ai noté 2 échanges avec "Ada Lovelace"
+    Quand la réaction à l'effacement du contact garde son premier échange noté
+    Alors seul son premier échange noté est à rendre conforme
+
+  Scénario: La réaction à l'effacement ne fait rien pour un échange effacé depuis
+    Quand la réaction à l'effacement du contact garde un échange effacé depuis
+    Alors la réaction aboutit
+
   Scénario: Je rends conforme un échange en retouchant son texte
     Soit j'efface la fiche de "Ada Lovelace"
     Et nous sommes le 21/10/2026 à 11h00

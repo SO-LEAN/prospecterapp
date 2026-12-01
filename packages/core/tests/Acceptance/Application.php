@@ -567,6 +567,7 @@ use Tests\Core\Double\InMemoryDesignatedContactRetriever;
 use Tests\Core\Double\InMemoryDesignatedOrganizationRetriever;
 use Tests\Core\Double\InMemoryExchangeDetailRetriever;
 use Tests\Core\Double\InMemoryExchangeFactsRetriever;
+use Tests\Core\Double\InMemoryExchangeIdsRetriever;
 use Tests\Core\Double\InMemoryExchangeRepository;
 use Tests\Core\Double\InMemoryExchangeSyncRetriever;
 use Tests\Core\Double\InMemoryFactRepository;
@@ -2000,7 +2001,7 @@ final class Application
         return [
             new AttachCollectedContactPolicy(),
             new DetachForgottenContactPolicy(new InMemoryOrganizationOfContactRetriever($this->database)),
-            new KeepExchangesOfForgottenContactPolicy(),
+            new KeepExchangesOfForgottenContactPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new ForgetFingerprintsOfForgottenContactPolicy(),
             new KeepCreatedVideoCallLinkPolicy(),
             new SuspectDuplicateInReturnPolicy(),

@@ -9,7 +9,7 @@ final readonly class KeepExchangesOfForgottenContact
     public function __construct(
         public string $accountId,
         public string $memberId,
-        public string $contactId,
+        public string $exchangeId,
         public \DateTimeImmutable $executedAt,
     ) {
     }
