@@ -2013,7 +2013,7 @@ final class Application
             new NoteImportedEmailPolicy(),
             new ForgetContactsLeftWithoutOrganizationPolicy(),
             new ForgetContactLeftUnattachedPolicy(),
-            new EraseExchangesOfContactLeftUnattachedPolicy(),
+            new EraseExchangesOfContactLeftUnattachedPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new ForgetErasedCampaignPolicy(),
             new ForgetCampaignOfExchangePolicy(),
             new AttachContactToAttachPolicy(),
