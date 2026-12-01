@@ -10,8 +10,8 @@ import { contactQuery, fullNameOf, organizationsOfContactQuery } from '../querie
 
 /**
  * A short summary of a contact, beside one of their exchanges. It shows who they are, what they do and where. One
- * click calls them or writes to them. A contact has no picture, so their initials stand in for it. A member without the
- * right to personal data reads only their name and organizations. The rest comes masked.
+ * click calls them or writes to them. Their picture shows who they are, or their initials without one. A member without
+ * the right to personal data reads only their name and organizations. The rest comes masked, without a picture.
  */
 export function ContactSummary({ contactId }: { contactId: string }) {
   const { t } = useTranslation()
@@ -28,7 +28,7 @@ export function ContactSummary({ contactId }: { contactId: string }) {
   return (
     <div className="space-y-2 text-sm">
       <div className="flex items-center gap-3">
-        <ContactAvatar id={contactId} name={name} size="lg" />
+        <ContactAvatar id={contactId} name={name} pictureUrl={contact.data.picture?.smallUrl} size="lg" />
         <div className="min-w-0">
           <p className="truncate font-medium">{name}</p>
           {!masked && contact.data.jobTitle && (

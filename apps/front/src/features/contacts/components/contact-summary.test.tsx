@@ -51,6 +51,35 @@ describe('ContactSummary', () => {
     )
   })
 
+  it('shows their picture in place of their initials', async () => {
+    const picture = {
+      url: 'https://static.test/persons/ada.png',
+      smallUrl: 'https://static.test/small/persons/ada.png',
+      mediumUrl: 'https://static.test/medium/persons/ada.png',
+    }
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    })
+    queryClient.setQueryData(contactQuery(ADA).queryKey, {
+      id: ADA,
+      name: { firstName: 'Ada', lastName: 'Lovelace' },
+      contactDetails: {},
+      masked: false,
+      picture,
+      _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
+    })
+    queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, { items: [] })
+
+    await renderInARouter(
+      <QueryClientProvider client={queryClient}>
+        <ContactSummary contactId={ADA} />
+      </QueryClientProvider>,
+    )
+
+    expect(document.querySelector('img')).toHaveAttribute('src', picture.smallUrl)
+    expect(screen.queryByText('AL')).not.toBeInTheDocument()
+  })
+
   it('names a contact read without the right to their personal data, nothing else of them', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
