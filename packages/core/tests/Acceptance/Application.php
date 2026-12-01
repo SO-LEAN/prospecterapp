@@ -2024,7 +2024,7 @@ final class Application
             new PlanBookedAppointmentPolicy(),
             new RegisterTheFounderPolicy(),
             new CollectTheMemberProfilePolicy(),
-            new StopKeepingExchangesPolicy(),
+            new StopKeepingExchangesPolicy(new InMemoryExchangeIdsRetriever($this->exchanges)),
             new EraseExchangeLeftWithoutOrganizationPolicy(),
             new StopKeepingToDosPolicy(),
             new EraseToDoLeftWithoutOrganizationPolicy(),
