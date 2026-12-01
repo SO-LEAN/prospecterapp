@@ -74,4 +74,15 @@ final class OrganizationsOfContactsContext implements Context
 
         Expect::same($expected->getColumnsHash(), $seen);
     }
+
+    #[Then('leurs organisations ont pour logos :')]
+    public function theirOrganizationsHaveTheLogos(TableNode $expected): void
+    {
+        $seen = array_map(static fn (OrganizationOfContact $organization): array => [
+            'organisation' => $organization->fullName,
+            'logo' => null === $organization->logo ? 'aucun' : basename($organization->logo->url),
+        ], array_merge(...array_values($this->organizations)));
+
+        Expect::same($expected->getColumnsHash(), $seen);
+    }
 }

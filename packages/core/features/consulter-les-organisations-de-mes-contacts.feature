@@ -31,3 +31,15 @@ Fonctionnalité: Consulter les organisations de mes contacts
     Alors je vois les organisations de mes contacts :
       | contact      | organisations |
       | Grace Hopper |               |
+
+  Scénario: Chaque organisation vient avec son logo, pour qu'une liste la reconnaisse d'un coup d'œil
+    Soit l'organisation "Initech" fait partie de mes organisations avec :
+      | logo | initech.png |
+    Et le contact "Grace Hopper" de "Initech"
+    Quand je consulte les organisations de mes contacts :
+      | Grace Hopper |
+      | Ada Lovelace |
+    Alors leurs organisations ont pour logos :
+      | organisation | logo        |
+      | Initech      | initech.png |
+      | ACME         | aucun       |
