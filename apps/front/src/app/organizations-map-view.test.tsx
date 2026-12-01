@@ -89,7 +89,7 @@ function theApiFinds(
   toLocate: unknown = { count: 0, items: [], _links: {} },
 ) {
   theApi.mockImplementation(async (input) => {
-    const url = new URL((input as Request).url)
+    const url = requestedUrlOf(input)
     if (url.pathname === '/api/organizations') {
       const q = url.searchParams.get('q') ?? ''
       if (url.searchParams.has('after')) return Response.json(aSlice(nextSlices[q] ?? []))
@@ -105,7 +105,7 @@ function theApiFindsInSlices(q: string, found: OrganizationInList[]) {
   theApiFinds({})
   const theShell = theApi.getMockImplementation()
   theApi.mockImplementation(async (input) => {
-    const url = new URL((input as Request).url)
+    const url = requestedUrlOf(input)
     if (url.pathname !== '/api/organizations' || url.searchParams.get('q') !== q)
       return theShell?.(input) as Promise<Response>
     const after = found.findIndex(({ id }) => id === url.searchParams.get('after'))
@@ -120,17 +120,17 @@ const SLICE = 20
 function theNextSlicesFail() {
   const theFirstSlices = theApi.getMockImplementation()
   theApi.mockImplementation(async (input) =>
-    new URL((input as Request).url).searchParams.has('after')
+    requestedUrlOf(input).searchParams.has('after')
       ? new Response(null, { status: 503 })
       : (theFirstSlices?.(input) as Promise<Response>),
   )
 }
 
-/** The API keeps the slices that follow a first one on their way. */
+/** The API never answers for the slices after the first one. */
 function theNextSlicesNeverArrive() {
   const theFirstSlices = theApi.getMockImplementation()
   theApi.mockImplementation((input) =>
-    new URL((input as Request).url).searchParams.has('after')
+    requestedUrlOf(input).searchParams.has('after')
       ? new Promise(() => {})
       : (theFirstSlices?.(input) as Promise<Response>),
   )
@@ -152,14 +152,18 @@ const TWO_TO_LOCATE = {
 
 const theMap = () => screen.findByRole('list', { name: 'Carte' })
 
+/** The URL a request asks for, given as a request or as text. */
+const requestedUrlOf = (input: RequestInfo | URL) =>
+  new URL(input instanceof Request ? input.url : String(input), window.location.origin)
+
 /** The organizations' slices asked for after a first one. */
 const theNextSlicesAsked = () =>
   theApi.mock.calls
-    .map(([input]) => new URL(input instanceof Request ? input.url : String(input), window.location.origin))
+    .map(([input]) => requestedUrlOf(input))
     .filter((url) => url.pathname === '/api/organizations' && url.searchParams.has('after'))
     .map((url) => url.search)
 
-/** Lets the API's answers already asked for arrive. */
+/** Waits for the answers to the requests already sent to the API. */
 const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 afterEach(() => theApi.mockReset())
@@ -284,17 +288,18 @@ describe('the organizations’ map view', () => {
     expect(screen.queryByText(/Affinez la recherche/)).not.toBeInTheDocument()
   })
 
-  it('keeps to its limit the organizations that « Charger plus » added on the table', async () => {
+  /** Its queries read text rather than roles: roles take seconds to compute over 500 rows. */
+  it('keeps the map to its limit when « Charger plus » added more organizations on the table', async () => {
     theApiFindsInSlices('a', locatedOrganizations(520))
     await renderTheSpaAt('/organizations?q=a&view=map')
     await screen.findByText(/^D’autres organisations trouvées/, {}, { timeout: 5000 })
-    await userEvent.click(screen.getByRole('tab', { name: 'Liste' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
-    await screen.findByRole('link', { name: 'Organisation 1' })
+    await userEvent.click(screen.getByText('Liste', { selector: 'button' }))
+    await userEvent.click(screen.getByText('Charger plus', { selector: 'button' }))
+    await screen.findByText('Organisation 1', {}, { timeout: 5000 })
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Carte' }))
+    await userEvent.click(screen.getByText('Carte', { selector: 'button' }))
 
-    expect(within(await theMap()).getAllByRole('listitem')).toHaveLength(500)
+    expect(screen.getByLabelText('Carte', { selector: 'ul' }).children).toHaveLength(500)
     expect(screen.getByText(/^D’autres organisations trouvées/)).toBeInTheDocument()
   })
 
