@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { ContinuousList, type Slices } from '@/shared/ui/continuous-list'
 import { ON_THE_RULE, Timeline } from '@/shared/ui/feed-section'
 import { Skeleton } from '@/shared/ui/skeleton'
 
@@ -87,6 +88,32 @@ function LineSkeleton() {
       <Skeleton className="h-9 w-24 shrink-0" />
       <Skeleton className="h-5 flex-1" />
     </div>
+  )
+}
+
+/** A part's rows: the items of its own ordered list, never those of a list nested in a line. */
+const PART_ROWS = ':scope > ol > li'
+
+/** Its status starts on the rule, right below the part's last line. */
+const STATUS_ON_THE_RULE = cn(ON_THE_RULE, 'justify-start py-0')
+
+type ContinuedPartProps = { slices: Slices; loaded: number; children: ReactNode }
+
+/**
+ * A part of the feed that loads its next slice by itself once the member reaches its end, as the lists do (ADR 0249).
+ * Other parts follow it, so it does not say « Fin de la liste ».
+ */
+export function ContinuedPart({ slices, loaded, children }: ContinuedPartProps) {
+  return (
+    <ContinuousList
+      slices={slices}
+      loaded={loaded}
+      rows={PART_ROWS}
+      saysItsEnd={false}
+      className={STATUS_ON_THE_RULE}
+    >
+      {children}
+    </ContinuousList>
   )
 }
 

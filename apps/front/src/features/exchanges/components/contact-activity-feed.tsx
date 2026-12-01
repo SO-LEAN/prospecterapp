@@ -16,7 +16,7 @@ import {
   timelineQuery,
   upcomingQuery,
 } from '../queries'
-import { ActivityFeedCard, FeedSkeleton, SeeMore } from './activity-feed'
+import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
 import {
@@ -89,8 +89,8 @@ export function useContactFeedStillReading(contactId: string): boolean {
 
 /**
  * The contact's activity, told in one feed: the exchanges to come, the soonest first, then their to-dos, then the past
- * exchanges, the most recent first. An exchange planned on a day off says so. Each part loads more on demand, by « Voir
- * plus ». Until all of it has loaded, a skeleton holds its place.
+ * exchanges, the most recent first. An exchange planned on a day off says so. Each part loads its next slice by itself
+ * once the member reaches its end (ADR 0249). Until all of it has loaded, a skeleton holds its place.
  */
 export function ContactActivityFeed({
   contactId,
@@ -113,15 +113,16 @@ export function ContactActivityFeed({
     <ActivityFeedCard actions={mayCatchUpGmail && <CatchUpGmail contactId={contactId} />}>
       {toCome.length > 0 && (
         <FeedSection title={t('exchanges.upcoming')}>
-          <Lines
-            contactId={contactId}
-            label={t('exchanges.upcoming')}
-            exchanges={toCome}
-            notice={(exchange) => (
-              <NonWorkingDayMarker moment={exchange.occurredAt} calendar={holidayCalendar} />
-            )}
-          />
-          <SeeMore slices={upcoming} />
+          <ContinuedPart slices={upcoming} loaded={toCome.length}>
+            <Lines
+              contactId={contactId}
+              label={t('exchanges.upcoming')}
+              exchanges={toCome}
+              notice={(exchange) => (
+                <NonWorkingDayMarker moment={exchange.occurredAt} calendar={holidayCalendar} />
+              )}
+            />
+          </ContinuedPart>
         </FeedSection>
       )}
       {toDos}
@@ -129,8 +130,9 @@ export function ContactActivityFeed({
         {past.length === 0 && (
           <p className={cn('text-muted-foreground', ON_THE_RULE)}>{t('exchanges.none')}</p>
         )}
-        <Lines contactId={contactId} label={t('exchanges.past')} exchanges={past} />
-        <SeeMore slices={timeline} />
+        <ContinuedPart slices={timeline} loaded={past.length}>
+          <Lines contactId={contactId} label={t('exchanges.past')} exchanges={past} />
+        </ContinuedPart>
       </FeedSection>
     </ActivityFeedCard>
   )
