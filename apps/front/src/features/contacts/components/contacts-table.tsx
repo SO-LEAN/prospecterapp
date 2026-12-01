@@ -91,6 +91,7 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
   useShortcutsShown(CONTACTS_TABLE_SHORTCUTS)
   const rows = useActiveRow<HTMLButtonElement>(contacts.length, {
     keys: KEYS,
+    focusesTheFirstRow: true,
     onKey: (key, active) => {
       const move = MOVES[key]
       const gesture = GESTURES[key]
@@ -211,7 +212,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
               <Link
                 to="/contacts/$contactId"
                 params={{ contactId: contact.id }}
-                className="font-medium text-primary hover:underline md:truncate"
+                className="font-medium underline-offset-4 hover:underline md:truncate"
               >
                 {name}
               </Link>
