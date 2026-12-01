@@ -8,6 +8,7 @@ export const SETTINGS_SECTIONS = [
   'organization',
   'sign-in',
   'reminders',
+  'platforms',
   'calendar',
   'booking',
   'connectors',
