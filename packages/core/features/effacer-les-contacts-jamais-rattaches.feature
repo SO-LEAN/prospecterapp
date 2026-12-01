@@ -19,6 +19,15 @@ Fonctionnalité: Effacer les contacts jamais rattachés
     Alors "Ada Lovelace" est effacée
     Et l'effacement de "Ada Lovelace" est publié aux autres contextes
     Et ses échanges et ses actions à faire sont effacés
+    Et les événements publiés comprennent :
+      | événement      | compte    | membre | moment             |
+      | ExchangeErased | SOLEAN IT | moi    | 20/12/2026 à 10h00 |
+      | ToDoErased     | SOLEAN IT | moi    | 20/12/2026 à 10h00 |
+
+  Scénario: L'effacement d'un contact jamais rattaché laisse un échange gardé pour une organisation
+    Soit je rattache le contact "Ada Lovelace" à "ACME"
+    Quand l'effacement sans rattachement de "Ada Lovelace" est publié
+    Alors la visio avec "Ada Lovelace" est gardée pour "ACME"
 
   Scénario: Un contact à rattacher n'est pas effacé avant son jour
     Quand nous sommes le 19/12/2026 à 23h00
