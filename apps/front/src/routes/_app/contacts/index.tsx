@@ -2,9 +2,10 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
 import { Plus, Search, SearchX, UsersRound, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { GestureOnTheResult, type Started } from '@/app/gestures/gesture-on-the-result'
 import { ContactPreview } from '@/features/contacts/components/contact-preview'
 import { ContactsTable } from '@/features/contacts/components/contacts-table'
 import { type ContactInList, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
@@ -54,6 +55,9 @@ function Contacts() {
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
   const [previewedId, setPreviewed] = useState<string | null>(null)
   const previewed = list.items.find((contact) => contact.id === previewedId)
+  const [started, setStarted] = useState<Started | null>(null)
+  /** What had the focus when the gesture started, which gets it back once the dialog closes. */
+  const startedFrom = useRef<HTMLElement | null>(null)
 
   return (
     <div className="space-y-6">
@@ -113,6 +117,12 @@ function Contacts() {
                   navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
                 onClose: () => setPreviewed(null),
               }}
+              onGesture={(gesture, contact) => {
+                startedFrom.current =
+                  document.activeElement instanceof HTMLElement ? document.activeElement : null
+                const name = fullNameOf(contact) || t('contacts.unnamed')
+                setStarted({ gesture, chosen: { kind: 'person', id: contact.id, name } })
+              }}
             />
           </div>
           {previewed && <PreviewBeside contact={previewed} onClose={() => setPreviewed(null)} />}
@@ -130,6 +140,15 @@ function Contacts() {
           </Button>
         </div>
       )}
+
+      <GestureOnTheResult
+        started={started}
+        onClose={() => setStarted(null)}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          startedFrom.current?.focus()
+        }}
+      />
     </div>
   )
 }
