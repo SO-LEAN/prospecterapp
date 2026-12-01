@@ -49,6 +49,7 @@ import { holidayCalendarOf } from '@/shared/lib/sales-calendar'
 import { BackButton } from '@/shared/ui/back-button'
 import { FeedAndRail, Rail } from '@/shared/ui/feed-and-rail'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
+import { LandOnTheLinkedSection } from '@/shared/ui/land-on-the-linked-section'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
@@ -140,11 +141,18 @@ function OrganizationPage() {
 }
 
 /**
- * Shows what it holds once the feed is read. A skeleton cannot know the feed's height, so what sits under the feed, as
- * the rail does on a narrow screen, would move when the feed arrives.
+ * Shows what it holds once the feed is read, then lands on the section its link names. A skeleton cannot know the
+ * feed's height, so what sits under the feed, as the rail does on a narrow screen, would move when the feed arrives.
  */
 function AfterTheFeed({ organization, children }: { organization: Organization; children: ReactNode }) {
-  return !useFeedStillReading(organization) && children
+  return (
+    !useFeedStillReading(organization) && (
+      <>
+        {children}
+        <LandOnTheLinkedSection />
+      </>
+    )
+  )
 }
 
 /** The feed is still reading its exchanges, or the to-dos it shows. */
