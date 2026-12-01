@@ -7,6 +7,9 @@ namespace Tests\Core\Architecture;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnectionsHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
+use Tests\Core\Architecture\Fixture\RemovesEachOrganizationThroughAMethodHandler;
+use Tests\Core\Architecture\Fixture\SavesEachOrganizationHandler;
+use Tests\Core\Architecture\Fixture\SavesOneOrganizationHandler;
 
 /**
  * A use case changes one aggregate (ADR 0023, 0243). So a command handler never saves or removes an aggregate in a
@@ -28,6 +31,21 @@ class CommandHandlersChangeOneAggregateTest extends TestCase
     public function testOnlyTheHandlersNotSplitYetChangeSeveralAggregates(): void
     {
         $this->assertSame(self::NOT_SPLIT_YET, self::handlersChangingSeveralAggregates());
+    }
+
+    public function testAHandlerThatSavesInALoopChangesSeveralAggregates(): void
+    {
+        $this->assertTrue(self::changesSeveralAggregates(SavesEachOrganizationHandler::class));
+    }
+
+    public function testAHandlerWhoseLoopCallsAMethodThatRemovesChangesSeveralAggregates(): void
+    {
+        $this->assertTrue(self::changesSeveralAggregates(RemovesEachOrganizationThroughAMethodHandler::class));
+    }
+
+    public function testAHandlerThatSavesAfterItsLoopChangesOneAggregate(): void
+    {
+        $this->assertFalse(self::changesSeveralAggregates(SavesOneOrganizationHandler::class));
     }
 
     /**
