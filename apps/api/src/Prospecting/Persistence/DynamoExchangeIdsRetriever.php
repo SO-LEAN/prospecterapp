@@ -12,7 +12,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Reads the ids of the exchanges from the items `DynamoExchangeRepository` writes: the contact's timeline (`GSI1`) and
+ * Reads the exchanges' ids from the items `DynamoExchangeRepository` writes: the contact's timeline (`GSI1`) and
  * the links `EXCHANGES#<organization>` / `EXCHANGE#<id>`. It restores no exchange (ADR 0088).
  */
 final readonly class DynamoExchangeIdsRetriever implements ExchangeIdsRetriever
