@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MapMarker } from '@/shared/ui/map/geo-map'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -80,10 +80,13 @@ const aSliceToLocate = (
   },
 })
 
-const renderTheMapOf = (organizations: OrganizationSummary[], { searched = true } = {}) =>
+const renderTheMapOf = (
+  organizations: OrganizationSummary[],
+  { searched = true, ...search }: Partial<ComponentProps<typeof OrganizationsMap>> = {},
+) =>
   renderInARouter(
     <QueryClientProvider client={new QueryClient()}>
-      <OrganizationsMap organizations={organizations} searched={searched} />
+      <OrganizationsMap organizations={organizations} searched={searched} {...search} />
     </QueryClientProvider>,
   )
 
@@ -197,5 +200,51 @@ describe('the organizations’ map', () => {
     await renderTheMapOf([safran])
 
     expect(screen.queryByRole('region')).not.toBeInTheDocument()
+  })
+
+  it('shows that it still loads the search’s next organizations', async () => {
+    await renderTheMapOf([safran], { loading: true })
+
+    expect(screen.getByRole('status')).toHaveTextContent('Chargement des organisations trouvées…')
+  })
+
+  it('shows no loading once the search’s organizations are all there', async () => {
+    await renderTheMapOf([safran])
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('waits for the whole search before saying that none of its organizations is located', async () => {
+    await renderTheMapOf([acme], { loading: true })
+
+    expect(
+      screen.queryByText('Aucune des organisations trouvées n’est placée sur la carte.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('says how many organizations found it leaves out beyond its limit, and invites the member to narrow the search', async () => {
+    await renderTheMapOf([safran], { notShown: 25 })
+
+    expect(
+      screen.getByText(
+        '25 organisations trouvées ne sont pas sur la carte. Affinez la recherche pour les placer.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says nothing of organizations left out while it places them all', async () => {
+    await renderTheMapOf([safran])
+
+    expect(screen.queryByText(/Affinez la recherche/)).not.toBeInTheDocument()
+  })
+
+  it('says that it leaves out organizations found beyond its limit when the search does not count them', async () => {
+    await renderTheMapOf([safran], { notShown: 'uncounted' })
+
+    expect(
+      screen.getByText(
+        'D’autres organisations trouvées ne sont pas sur la carte. Affinez la recherche pour les placer.',
+      ),
+    ).toBeInTheDocument()
   })
 })

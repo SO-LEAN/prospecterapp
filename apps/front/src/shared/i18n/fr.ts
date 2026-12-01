@@ -460,6 +460,13 @@ export const fr = {
       noAddress: 'Sans adresse',
       searchToPlace: 'Cherchez une organisation pour la placer sur la carte.',
       noneLocated: 'Aucune des organisations trouvées n’est placée sur la carte.',
+      loading: 'Chargement des organisations trouvées…',
+      notShown_one:
+        '{{count}} organisation trouvée n’est pas sur la carte. Affinez la recherche pour la placer.',
+      notShown_other:
+        '{{count}} organisations trouvées ne sont pas sur la carte. Affinez la recherche pour les placer.',
+      othersNotShown:
+        'D’autres organisations trouvées ne sont pas sur la carte. Affinez la recherche pour les placer.',
     },
     table: {
       organization: 'Organisation',
