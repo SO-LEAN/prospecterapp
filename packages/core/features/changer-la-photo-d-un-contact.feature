@@ -37,7 +37,7 @@ Fonctionnalité: Changer la photo d'un contact
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et j'ai une image "linus.jpg" de 4096 octets
     Quand je change la photo de "Linus Torvalds" avec "linus.jpg"
-    Alors c'est introuvable
+    Alors c'est introuvable, pour la raison "unknownPerson"
 
   Scénario: Effacer un contact retire sa photo du stockage
     Soit "Nicolas Bonnet" a la photo "nicolas.jpg"
