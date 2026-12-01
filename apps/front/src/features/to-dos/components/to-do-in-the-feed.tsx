@@ -57,7 +57,7 @@ export function ToDoInTheFeed({ toDo, onTickedOff, withoutItsContact = false }: 
   const late = isOverdue(toDo, now)
   const details = [
     !withoutItsContact && toDo.contact && nameOf(toDo.contact),
-    holder && t('toDos.heldByAnother', { name: holder }),
+    holder && t('toDos.heldBy', { name: holder }),
   ].filter(Boolean)
 
   return (
