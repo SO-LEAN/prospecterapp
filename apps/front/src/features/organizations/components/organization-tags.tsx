@@ -6,8 +6,8 @@ import type { TagsOfOrganization } from '../queries'
 type Props = { name: string; tags: TagsOfOrganization }
 
 /**
- * The count of the folded tags is a dashed chip, as the tags it folds: its edge lines up with the column's chips. It
- * sits above the row's link, which covers the row.
+ * The folded tags' count is a dashed chip, like the tags it folds. Its edge lines up with the column's chips. It sits
+ * above the row's link, which covers the row.
  */
 const FOLDED_COUNT =
   'relative cursor-pointer border-dashed text-muted-foreground hover:bg-accent hover:text-accent-foreground'
