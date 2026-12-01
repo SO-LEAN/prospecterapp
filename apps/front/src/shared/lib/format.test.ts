@@ -8,6 +8,7 @@ import {
   formatFullDay,
   formatFullMoment,
   formatHour,
+  formatHours,
   formatMoment,
   formatMonthName,
   formatMonthTitle,
@@ -39,6 +40,20 @@ describe('formatMoment', () => {
 
   it('reads the moment on the clock of a given time zone', () => {
     expect(formatMoment('2026-11-24T00:05:00+01:00', NOW, 'America/New_York')).toBe('lun. 23 nov. · 18h05')
+  })
+})
+
+describe('formatHours', () => {
+  const at = (moment: string) => new Date(moment).toISOString()
+
+  it('writes only the hours when the range ends on the day it starts', () => {
+    expect(formatHours(at('2026-11-29T18:45'), at('2026-11-29T19:15'), NOW)).toBe('18h45 à 19h15')
+  })
+
+  it('writes the day it ends on when it is another one', () => {
+    expect(formatHours(at('2026-11-29T23:30'), at('2026-11-30T00:30'), NOW)).toBe(
+      '23h30 à lun. 30 nov. · 0h30',
+    )
   })
 })
 
