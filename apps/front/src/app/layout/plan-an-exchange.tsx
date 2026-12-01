@@ -4,10 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { ExchangeWithSomeone } from '@/features/exchanges/components/exchange-with-someone'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
 import {
-  inADialog,
-  isTyping,
   type KeyShortcut,
   keyNamed,
+  readsAPageKey,
   useKeysReadBy,
   useShortcutsShown,
 } from '@/shared/hooks/use-shortcuts'
@@ -19,11 +18,9 @@ const PLAN = 'P'
 /** « Planifier »'s key, as the help lists it. */
 export const PLANNING_SHORTCUTS: readonly KeyShortcut[] = [{ keys: [PLAN], does: 'plan' }]
 
-/** Reads P, whatever its case. It reads no key while the member types or holds a modifier, or in a dialog or a panel. */
+/** Reads P, whatever its case, when the page may read it (`readsAPageKey`). */
 function planningOf(event: KeyboardEvent): true | undefined {
-  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
-    return undefined
-  return keyNamed(event.key) === PLAN || undefined
+  return (readsAPageKey(event) && keyNamed(event.key) === PLAN) || undefined
 }
 
 /**

@@ -294,4 +294,14 @@ describe('« Aujourd’hui »', () => {
 
     expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
   })
+
+  it('leaves Ctrl P to the browser', async () => {
+    theApiAnswersMyDay({ '/api/me/day': { today: [], next: [], upcoming: 0, _links: self('/api/me/day') } })
+    await renderTheSpaAt('/')
+    await screen.findByRole('button', { name: 'Planifier' })
+
+    await userEvent.keyboard('{Control>}p{/Control}')
+
+    expect(screen.queryByRole('dialog', { name: 'Planifier un échange' })).not.toBeInTheDocument()
+  })
 })
