@@ -74,3 +74,26 @@ Fonctionnalité: Rattacher un contact existant à une organisation
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Quand la réaction au rattachement à "ACME" garde un échange effacé depuis
     Alors la réaction aboutit
+
+  Scénario: La réaction au rattachement garde une action à faire à la fois pour l'organisation
+    Soit nous sommes le 18/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Grace Hopper" (grace@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et j'ai noté à faire pour "Grace Hopper" "Envoyer la proposition" pour le 25/11/2026
+    Et j'ai noté à faire pour "Grace Hopper" "Relancer" pour le 27/11/2026
+    Quand la réaction au rattachement à "ACME" garde l'action à faire "Envoyer la proposition"
+    Alors les actions à faire de "ACME" sont :
+      | texte                  |
+      | Envoyer la proposition |
+
+  Scénario: La réaction au rattachement laisse une action à faire déjà gardée pour une organisation
+    Soit nous sommes le 18/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et j'ai noté à faire pour "Ada Lovelace" "Envoyer mon CV" pour le 25/11/2026
+    Quand la réaction au rattachement à "ACME" garde l'action à faire "Envoyer mon CV"
+    Alors "ACME" n'a plus d'action à faire
+
+  Scénario: La réaction au rattachement ne fait rien pour une action à faire effacée depuis
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction au rattachement à "ACME" garde une action à faire effacée depuis
+    Alors la réaction aboutit
