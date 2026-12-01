@@ -4,9 +4,9 @@ import { Mail, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { telUrl } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
+import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { contactQuery, fullNameOf, organizationsOfContactQuery } from '../queries'
-import { ContactAvatar } from './contact-avatar'
 
 /**
  * A short summary of a contact, beside one of their exchanges. It shows who they are, what they do and where. One

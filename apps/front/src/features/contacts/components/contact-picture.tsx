@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
+import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { useChangeContactPicture } from '../mutations'
 import type { Contact } from '../queries'
-import { ContactAvatar } from './contact-avatar'
 
 const IN_THE_HEADER = 'size-14 text-lg'
 

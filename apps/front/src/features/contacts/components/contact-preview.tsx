@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { telUrl } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { Kbd } from '@/shared/ui/kbd'
 import { LinkedInLogo } from '@/shared/ui/linkedin-logo'
 import { type ContactInList, fullNameOf } from '../queries'
-import { ContactAvatar } from './contact-avatar'
 import { LINKEDIN_PROFILE } from './contact-reach'
 
 type Props = {
