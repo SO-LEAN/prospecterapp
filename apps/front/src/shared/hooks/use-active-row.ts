@@ -1,0 +1,64 @@
+import { useRef, useState } from 'react'
+import { inADialog, isTyping, keyNamed, useKeysReadBy } from './use-shortcuts'
+
+/** The keys a focused link or button answers itself. A list reads them only from the page or from one of its rows. */
+const A_CONTROLS_OWN_KEYS = ['ArrowDown', 'ArrowUp', 'Enter']
+
+/**
+ * Reads a key of the list, whatever its case. It reads no key pressed with a modifier, typed in a field, or pressed in
+ * a dialog or a panel over the list. It reads a key that a link or a button answers itself only from the page or from
+ * a row's holder.
+ */
+function keyOfTheList(
+  event: KeyboardEvent,
+  keys: readonly string[],
+  holders: readonly (HTMLElement | null)[],
+): string | undefined {
+  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+    return undefined
+  const key = keyNamed(event.key)
+  if (!keys.includes(key)) return undefined
+  return !A_CONTROLS_OWN_KEYS.includes(key) || isThePageOrOneOf(event.target, holders) ? key : undefined
+}
+
+const isThePageOrOneOf = (target: EventTarget | null, holders: readonly (HTMLElement | null)[]) =>
+  target === document.body || holders.some((holder) => holder === target)
+
+type Keys = {
+  /** The keys the list reads, as `keyNamed` names them. */
+  keys: readonly string[]
+  /** Acts on the active row with a key the list reads. */
+  onKey: (key: string, active: number) => void
+}
+
+/**
+ * A list's active row, the one its keys act on: the first row until another one is activated. Each row has a holder,
+ * the control that takes the focus for it. The list reads its keys on the whole page, so they act before anything
+ * holds the focus.
+ */
+export function useActiveRow<Holder extends HTMLElement>(rows: number, { keys, onKey }: Keys) {
+  const [activated, setActivated] = useState(0)
+  const active = Math.min(activated, rows - 1)
+  const holders = useRef<(Holder | null)[]>([])
+  useKeysReadBy(
+    (event) => keyOfTheList(event, keys, holders.current),
+    (key) => onKey(key, active),
+  )
+
+  return {
+    active,
+    /** Activates a row, as the focus does when it enters it. */
+    activate: setActivated,
+    /** Activates the row the pointer moves over, and gives it the focus, unless the member types in a field. */
+    pointAt: (index: number) => {
+      setActivated(index)
+      if (!isTyping(document.activeElement)) holders.current[index]?.focus({ preventScroll: true })
+    },
+    /** The control that takes the focus for a row, once it is rendered. */
+    holderAt: (index: number) => holders.current[index] ?? null,
+    /** Keeps a row's holder. */
+    holds: (index: number) => (holder: Holder | null) => {
+      holders.current[index] = holder
+    },
+  }
+}
