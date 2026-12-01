@@ -81,4 +81,25 @@ final class CalendarPeriodTest extends TestCase
         yield 'a week read in New York' => ['2026-11-09T00:00:00-05:00', '2026-11-16T00:00:00-05:00', '2026-11-09', '2026-11-15'];
         yield 'over a change of time' => ['2026-10-19T00:00:00+02:00', '2026-11-02T00:00:00+01:00', '2026-10-19', '2026-11-01'];
     }
+
+    #[DataProvider('wholeMonths')]
+    public function testTheMonthItHoldsWhole(string $from, string $until, ?string $month): void
+    {
+        $period = new CalendarPeriod(new \DateTimeImmutable($from), new \DateTimeImmutable($until));
+
+        $this->assertSame($month, $period->wholeMonth());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, ?string}>
+     */
+    public static function wholeMonths(): iterable
+    {
+        yield 'a month\'s grid' => ['2026-10-26T00:00:00+01:00', '2026-12-07T00:00:00+01:00', '2026-11'];
+        yield 'the month itself' => ['2026-11-01T00:00:00+01:00', '2026-12-01T00:00:00+01:00', '2026-11'];
+        yield 'a month but its last day' => ['2026-11-01T00:00:00+01:00', '2026-11-30T00:00:00+01:00', null];
+        yield 'a week' => ['2026-11-16T00:00:00+01:00', '2026-11-23T00:00:00+01:00', null];
+        yield 'a month read in New York' => ['2026-11-01T00:00:00-04:00', '2026-12-01T00:00:00-05:00', '2026-11'];
+        yield 'a month over a change of time' => ['2026-03-30T00:00:00+02:00', '2026-05-11T00:00:00+02:00', '2026-04'];
+    }
 }
