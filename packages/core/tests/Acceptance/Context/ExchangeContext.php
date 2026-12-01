@@ -20,6 +20,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlace;
+use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchanges\StopKeepingExchanges;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline\ConsultOrganizationTimeline;
@@ -424,10 +425,29 @@ final class ExchangeContext implements Context
         Expect::same([false, true], array_map(fn (string $id): bool => null !== $this->application->database->exchange($id), $this->arranged));
     }
 
-    #[Then('son premier échange noté est gardé pour :organization')]
-    public function theFirstExchangeIsKeptFor(string $organization): void
+    #[When('la réaction à l\'arrêt de :organization cesse de garder son premier échange noté')]
+    public function theReactionToTheStopStopsKeepingTheFirstExchange(string $organization): void
     {
-        Expect::same([$this->scenario->idOf($organization)], $this->keptForOfArranged(0));
+        $this->stopKeepingExchange($organization, $this->firstArranged());
+    }
+
+    #[When('la réaction à l\'arrêt de :organization cesse de garder un échange effacé depuis')]
+    public function theReactionToTheStopStopsKeepingAnExchangeErasedSince(string $organization): void
+    {
+        $this->stopKeepingExchange($organization, $this->application->newIdentity());
+    }
+
+    private function stopKeepingExchange(string $organization, string $exchange): void
+    {
+        $this->application->dispatch(new StopKeepingExchanges($this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
+    }
+
+    #[Then('/^son (?<rank>premier|second) échange noté est gardé pour (?<organizations>".+")$/')]
+    public function theArrangedExchangeIsKeptFor(string $rank, string $organizations): void
+    {
+        preg_match_all('/"([^"]+)"/', $organizations, $names);
+
+        Expect::same(array_map($this->scenario->idOf(...), $names[1]), $this->keptForOfArranged('premier' === $rank ? 0 : 1));
     }
 
     #[Then('son second échange noté n\'est gardé pour aucune organisation')]

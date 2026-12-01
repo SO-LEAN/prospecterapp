@@ -54,3 +54,23 @@ Fonctionnalité: Arrêter de prospecter une organisation
     Quand l'échange à effacer est publié de nouveau
     Alors ce n'est pas refusé
     Et rien de plus n'est écrit
+
+  Scénario: La réaction à l'arrêt cesse de garder un échange à la fois
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et le contact "Ada Lovelace" de "ACME" est aussi contact de "Groupe ACME"
+    Et j'ai noté 2 échanges avec "Ada Lovelace"
+    Quand la réaction à l'arrêt de "ACME" cesse de garder son premier échange noté
+    Alors son premier échange noté est gardé pour "Groupe ACME"
+    Et son second échange noté est gardé pour "ACME" et "Groupe ACME"
+
+  Scénario: La réaction à l'arrêt efface l'échange que plus aucune organisation ne garde
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et le contact "Ada Lovelace" de "ACME"
+    Et j'ai noté 2 échanges avec "Ada Lovelace"
+    Quand la réaction à l'arrêt de "ACME" cesse de garder son premier échange noté
+    Alors seul son premier échange noté est effacé
+
+  Scénario: La réaction à l'arrêt ne fait rien pour un échange effacé depuis
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à l'arrêt de "ACME" cesse de garder un échange effacé depuis
+    Alors la réaction aboutit
