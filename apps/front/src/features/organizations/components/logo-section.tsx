@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { useChangeLogo, useRemoveLogo } from '../mutations'
 import type { Organization } from '../queries'
-import { OrganizationAvatar } from './organization-avatar'
 
 export function LogoSection({ organization }: { organization: Organization }) {
   const { t } = useTranslation()

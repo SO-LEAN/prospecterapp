@@ -5,8 +5,8 @@ import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { type OrganizationSummary, organizationsQuery } from '../queries'
-import { OrganizationAvatar } from './organization-avatar'
 
 export type ChosenHolding = { id: string; name: string; logoUrl?: string | null }
 

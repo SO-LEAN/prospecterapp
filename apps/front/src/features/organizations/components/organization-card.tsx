@@ -2,9 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, CopyCheck, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { countryName } from '@/shared/lib/countries'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import type { OrganizationSummary } from '../queries'
-import { OrganizationAvatar } from './organization-avatar'
 
 /**
  * The whole card opens the organization: its link stretches over it. The organizations it may duplicate have their own

@@ -7,9 +7,9 @@ import { countryName } from '@/shared/lib/countries'
 import { telUrl } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { organizationQuery } from '../queries'
-import { OrganizationAvatar } from './organization-avatar'
 
 type Props = { id: string; name: string; logoUrl?: string | null }
 
