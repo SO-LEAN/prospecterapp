@@ -30,7 +30,9 @@ async function showTheFigureOf(myDay: MyDay) {
   queryClient.setQueryData(myDayQuery(startOfDay(NOW)).queryKey, myDay)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <UpcomingFigure />
+      <ul>
+        <UpcomingFigure />
+      </ul>
     </QueryClientProvider>,
   )
 }
@@ -40,20 +42,14 @@ beforeEach(() => {
 })
 
 describe('the figure of the appointments to come', () => {
-  it('shows the count my day gives, names the soonest’s day, and leads to the agenda', async () => {
-    await showTheFigureOf(
-      aDayOf(
-        [planned(new Date(2026, 10, 13, 9, 0))],
-        [planned(new Date(2026, 10, 20, 16, 15)), planned(new Date(2026, 10, 29, 19, 45))],
-        2,
-      ),
-    )
+  it('writes the count my day gives on the line of figures, and leads to the agenda', async () => {
+    await showTheFigureOf(aDayOf([planned(new Date(2026, 10, 13, 11, 0))], [], 2))
 
     const figure = screen.getByRole('link', {
-      name: `2 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda`,
+      name: `2 rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda`,
     })
     expect(figure).toHaveAttribute('href', '/calendar?view=agenda')
-    expect(figure).toHaveTextContent('prochain ven. 20 nov.')
+    expect(screen.getByRole('listitem')).toHaveTextContent(/^2 rendez-vous à venir$/)
   })
 
   it('shows every exchange my day counts to come, beyond the next ones it lists', async () => {
@@ -61,15 +57,7 @@ describe('the figure of the appointments to come', () => {
     await showTheFigureOf(aDayOf([], fiveNext, 12))
 
     expect(
-      screen.getByRole('link', { name: `12 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
+      screen.getByRole('link', { name: `12 rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
     ).toBeInTheDocument()
-  })
-
-  it('says nothing is planned when my day holds nothing to come', async () => {
-    await showTheFigureOf(aDayOf([planned(new Date(2026, 10, 13, 9, 0))], [], 0))
-
-    expect(
-      screen.getByRole('link', { name: `0 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
-    ).toHaveTextContent('rien de prévu')
   })
 })

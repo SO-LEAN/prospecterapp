@@ -139,19 +139,15 @@ beforeEach(() => {
 })
 
 describe('« Aujourd’hui »', () => {
-  it('shows today’s agenda, the appointments to come my day holds above it', async () => {
+  it('shows today’s agenda beside what I have to process', async () => {
     theApiAnswersMyDay()
     await renderTheSpaAt('/')
 
-    const upcoming = await screen.findByRole('link', {
-      name: `2 Rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda`,
-    })
-    expect(upcoming).toHaveTextContent('prochain ven. 13 nov.')
-    const agenda = screen
-      .getByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })
-      .closest('[data-slot="card"]') as HTMLElement
-    expect(agenda.parentElement).toContainElement(upcoming)
-    expect(comesBefore(upcoming, agenda)).toBe(true)
+    const agenda = (await screen.findByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })).closest(
+      '[data-slot="card"]',
+    ) as HTMLElement
+    const toProcess = screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement
+    expect(comesBefore(toProcess, agenda)).toBe(true)
     expect(
       within(agenda).getByRole('button', { name: /^11h00, Rendez-vous avec Ada Lovelace/ }),
     ).toBeInTheDocument()
@@ -161,21 +157,48 @@ describe('« Aujourd’hui »', () => {
     expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
   })
 
-  it('writes my other figures on one line under what I have to process and my agenda, before the sales climate', async () => {
+  it('lays « À traiter », my day’s agenda, the sales climate and « Terrain » out on one grid, in that order', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+
+    const agenda = (await screen.findByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })).closest(
+      '[data-slot="card"]',
+    ) as HTMLElement
+    const blocks = [
+      screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement,
+      agenda,
+      screen.getByRole('region', { name: 'Climat de vente' }),
+      screen.getByRole('region', { name: 'Terrain' }),
+    ]
+    const grid = screen.getByTestId('today-grid')
+    expect(blocks.map((block) => grid.contains(block))).toEqual([true, true, true, true])
+    expect(blocks.every((block, index) => index === 0 || comesBefore(blocks[index - 1] as Node, block))).toBe(
+      true,
+    )
+  })
+
+  it('writes my figures on one line at the foot of the page, the appointments to come last', async () => {
     theApiAnswersMyDay()
     await renderTheSpaAt('/')
 
     const figures = await screen.findByRole('list', { name: 'Mes chiffres' })
+    await waitFor(() =>
+      expect(
+        within(figures)
+          .getAllByRole('listitem')
+          .map((figure) => figure.textContent),
+      ).toEqual([
+        '66 organisations actives',
+        '97 contacts',
+        '34 échanges tenus',
+        '26 échanges ce mois-ci',
+        '2 rendez-vous à venir',
+      ]),
+    )
+    expect(comesBefore(screen.getByRole('region', { name: 'Terrain' }), figures)).toBe(true)
     expect(
-      within(figures)
-        .getAllByRole('listitem')
-        .map((figure) => figure.textContent),
-    ).toEqual(['66 organisations actives', '97 contacts', '34 échanges tenus', '26 échanges ce mois-ci'])
-    const toProcess = screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement
-    const agenda = screen.getByRole('heading', { name: 'Aujourd’hui ven. 13 nov.' })
-    expect(comesBefore(toProcess, figures)).toBe(true)
-    expect(comesBefore(agenda, figures)).toBe(true)
-    expect(comesBefore(figures, screen.getByRole('region', { name: 'Climat de vente' }))).toBe(true)
+      screen.getByRole('link', { name: `2 rendez-vous à venir${NO_BREAK_SPACE}: voir l’agenda` }),
+    ).toHaveAttribute('href', '/calendar?view=agenda')
   })
 
   it('opens the organizations’ map from my active organizations, inviting me to search as its tab does', async () => {

@@ -387,12 +387,7 @@ export const fr = {
     nothingAfter: 'Rien de prévu ensuite',
     nothingToday: 'Rien de prévu aujourd’hui',
     openTheDay: 'Ouvrir le jour',
-    figure: {
-      label: 'Rendez-vous à venir',
-      soonest: 'prochain {{day}}',
-      none: 'rien de prévu',
-      destination: 'l’agenda',
-    },
+    figure: { label: 'rendez-vous à venir', destination: 'l’agenda' },
   },
   today: {
     summary: '{{day}}. {{toProcess}}, {{exchanges}}.',

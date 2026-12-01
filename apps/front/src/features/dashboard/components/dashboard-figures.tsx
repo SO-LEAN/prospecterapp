@@ -1,15 +1,20 @@
 import { linkOptions } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Figure } from '@/shared/ui/figure'
 import type { DashboardStats } from '../queries'
 
-type Props = { stats: DashboardStats }
+type Props = {
+  stats: DashboardStats
+  /** The figures another feature reads, which the page composes after these. */
+  children?: ReactNode
+}
 
 /**
- * The figures the API counts, on one discreet line under what I have to do: each count before what it counts. A figure
- * that a list or a map holds leads to it: the active organizations lead to their map.
+ * The figures the API counts, on one discreet line at the foot of « Aujourd’hui »: each count before what it counts. A
+ * figure that a list or a map holds leads to it: the active organizations lead to their map.
  */
-export function DashboardFigures({ stats }: Props) {
+export function DashboardFigures({ stats, children }: Props) {
   const { t } = useTranslation()
 
   return (
@@ -42,6 +47,7 @@ export function DashboardFigures({ stats }: Props) {
           name: t('dashboard.figures.destination.calendar'),
         }}
       />
+      {children}
     </ul>
   )
 }
