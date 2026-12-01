@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDay } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
@@ -13,7 +13,7 @@ import { hoursFromMidnight, placeInTheDay } from '../../calendar/time-grid'
 import { ExchangeLine } from '../../components/exchange-line'
 import { useOpenTheExchange } from '../../components/opened-exchange'
 import { useNow } from '../../use-now'
-import { hoursShownOf } from '../moments'
+import { hoursShownAround, nextAfterTheHoursShown, soonestToComeOf } from '../moments'
 import { type DayExchange, myDayQuery } from '../queries'
 
 /**
@@ -22,11 +22,16 @@ import { type DayExchange, myDayQuery } from '../queries'
  */
 const placed = (properties: Record<`--${string}`, number>) => properties as CSSProperties
 
+type Props = {
+  /** What lets me plan an exchange once none is to come. The page that composes the search gives it. */
+  plan: ReactNode
+}
+
 /**
- * My day on « Aujourd’hui »: today's agenda over the working hours, with the line of now. An exchange opens in the
- * exchange's panel.
+ * My day on « Aujourd’hui »: today's agenda from the past hour to four hours ahead, with the line of now, then the
+ * next three exchanges. Its height does not depend on what the day holds. An exchange opens in the exchange's panel.
  */
-export function DayAgenda() {
+export function DayAgenda({ plan }: Props) {
   const { t } = useTranslation()
   const now = useNow()
   const { data: myDay } = useSuspenseQuery(myDayQuery(startOfDay(now)))
@@ -52,7 +57,12 @@ export function DayAgenda() {
       </CardHeader>
       <CardContent className="space-y-4">
         <DayHours items={myDay.today} now={now} onOpen={open} />
-        <NextExchanges items={myDay.next} onOpen={open} />
+        <NextExchanges
+          items={nextAfterTheHoursShown(myDay, hoursShownAround(now))}
+          nothingToCome={soonestToComeOf(myDay, now) === undefined}
+          onOpen={open}
+          plan={plan}
+        />
       </CardContent>
     </Card>
   )
@@ -76,20 +86,22 @@ export function DayAgendaSkeleton() {
 type Opens = (item: DayExchange) => void
 
 /**
- * The day's hours, each exchange at its moment for its duration, overlapping ones side by side. A click opens the
- * exchange.
+ * The hours from the past hour to four hours ahead, each exchange of the day at its moment for its duration,
+ * overlapping ones side by side, and the line of now. An exchange outside those hours does not show, and one that
+ * crosses their edge is cut there. A click opens the exchange.
  */
 function DayHours({ items, now, onOpen }: { items: DayExchange[]; now: Date; onOpen: Opens }) {
   const { t } = useTranslation()
-  const inTheDay = placeInTheDay(items)
-  const { first, last } = hoursShownOf(inTheDay)
+  const { first, last } = hoursShownAround(now)
+  const inTheHoursShown = placeInTheDay(items).filter(
+    ({ start, length }) => start < last && start + length > first,
+  )
   const hours = Array.from({ length: last - first }, (_, hour) => first + hour)
-  const nowShown = first <= hoursFromMidnight(now) && hoursFromMidnight(now) < last
 
   return (
     <div
       style={placed({ '--hours': last - first })}
-      className="relative flex h-[calc(var(--hours)*var(--hour))] [--hour:1.75rem]"
+      className="relative flex h-[calc(var(--hours)*var(--hour))] overflow-hidden [--hour:1.75rem]"
     >
       <ol className="w-10 shrink-0" aria-label={t('calendar.hours')}>
         {hours.map((hour) => (
@@ -102,7 +114,7 @@ function DayHours({ items, now, onOpen }: { items: DayExchange[]; now: Date; onO
         ))}
       </ol>
       <ol className="relative min-w-0 flex-1 border-l bg-[repeating-linear-gradient(to_bottom,var(--color-border)_0_1px,transparent_1px_var(--hour))]">
-        {inTheDay.map(({ item, start, length, lane, lanes }) => (
+        {inTheHoursShown.map(({ item, start, length, lane, lanes }) => (
           <li
             key={item.exchange.id}
             style={placed({ '--start': start - first, '--length': length, '--lane': lane, '--lanes': lanes })}
@@ -116,24 +128,41 @@ function DayHours({ items, now, onOpen }: { items: DayExchange[]; now: Date; onO
             />
           </li>
         ))}
-        {nowShown && (
-          <li
-            aria-label={t('calendar.now')}
-            style={placed({ '--now': hoursFromMidnight(now) - first })}
-            className="pointer-events-none absolute inset-x-0 top-[calc(var(--now)*var(--hour))] z-10 h-0.5 bg-destructive before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full before:bg-destructive"
-          />
-        )}
+        <li
+          aria-label={t('calendar.now')}
+          style={placed({ '--now': hoursFromMidnight(now) - first })}
+          className="pointer-events-none absolute inset-x-0 top-[calc(var(--now)*var(--hour))] z-10 h-0.5 bg-destructive before:absolute before:-top-1 before:-left-1 before:size-2.5 before:rounded-full before:bg-destructive"
+        />
       </ol>
+      {items.length === 0 && (
+        <p className="absolute inset-0 left-10 grid place-items-center text-muted-foreground text-sm">
+          {t('myDay.nothingToday')}
+        </p>
+      )}
     </div>
   )
 }
 
-/** The next exchanges I planned after today, each on the line every list of exchanges shares. A click opens it. */
-function NextExchanges({ items, onOpen }: { items: DayExchange[]; onOpen: Opens }) {
+type NextProps = { items: DayExchange[]; nothingToCome: boolean; onOpen: Opens; plan: ReactNode }
+
+/**
+ * The next exchanges after the hours shown, each on the line every list of exchanges shares. A click opens it. Once
+ * no appointment is to come at all, it offers to plan one.
+ */
+function NextExchanges({ items, nothingToCome, onOpen, plan }: NextProps) {
   const { t } = useTranslation()
 
+  if (items.length === 0 && !nothingToCome) {
+    return <p className="border-t pt-3 text-muted-foreground text-sm">{t('myDay.nothingAfter')}</p>
+  }
+
   if (items.length === 0) {
-    return <p className="border-t pt-3 text-muted-foreground text-sm">{t('myDay.nothingUpcoming')}</p>
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+        <p className="text-muted-foreground text-sm">{t('myDay.nothingToCome')}</p>
+        {plan}
+      </div>
+    )
   }
 
   return (

@@ -15,22 +15,8 @@ export function isInProgress(
   return start <= now.getTime() && now.getTime() < end
 }
 
-/** The working day my day's agenda shows, from its first hour to its last one. */
-const WORKING_HOURS = { first: 8, last: 19 }
-
 /** The hours my day's agenda shows. */
 export type HoursShown = { first: number; last: number }
-
-/**
- * The working hours, in hours from midnight, widened to the whole hours of the exchanges placed outside them, so that
- * each one shows.
- */
-export function hoursShownOf(placed: { start: number; length: number }[]): HoursShown {
-  return {
-    first: Math.floor(Math.min(WORKING_HOURS.first, ...placed.map(({ start }) => start))),
-    last: Math.ceil(Math.max(WORKING_HOURS.last, ...placed.map(({ start, length }) => start + length))),
-  }
-}
 
 /** The hours my day's agenda shows: the hour before the current one, then four more. */
 const HOURS_BEFORE_NOW = 1

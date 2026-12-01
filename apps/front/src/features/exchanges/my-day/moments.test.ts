@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  hoursShownAround,
-  hoursShownOf,
-  isInProgress,
-  nextAfterTheHoursShown,
-  soonestToComeOf,
-} from './moments'
+import { hoursShownAround, isInProgress, nextAfterTheHoursShown, soonestToComeOf } from './moments'
 import type { DayExchange } from './queries'
 
 const at = (moment: string) => new Date(moment)
@@ -35,24 +29,6 @@ describe('the moments of my day', () => {
 
   it('keeps the five hours shown within the day late in the evening', () => {
     expect(hoursShownAround(at('2026-11-13T22:20:00'))).toEqual({ first: 19, last: 24 })
-  })
-
-  it('shows the working hours of a day whose exchanges fit in them', () => {
-    expect(
-      hoursShownOf([
-        { start: 11, length: 0.5 },
-        { start: 15, length: 1 },
-      ]),
-    ).toEqual({ first: 8, last: 19 })
-  })
-
-  it('widens the hours shown to the whole hours of the exchanges outside the working ones', () => {
-    expect(
-      hoursShownOf([
-        { start: 7.5, length: 0.5 },
-        { start: 19.5, length: 1 },
-      ]),
-    ).toEqual({ first: 7, last: 21 })
   })
 
   it('finds the soonest exchange to come among today’s that have not started yet, then the next ones', () => {

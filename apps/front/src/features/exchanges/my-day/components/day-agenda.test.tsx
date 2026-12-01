@@ -101,7 +101,7 @@ async function showMyDay(myDay: MyDay) {
   queryClient.setQueryData(myDayQuery(startOfDay(NOW)).queryKey, myDay)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <DayAgenda />
+      <DayAgenda plan={<button type="button">Planifier un échange</button>} />
       <OpenedExchange contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
     </QueryClientProvider>,
   )
@@ -124,11 +124,13 @@ afterEach(() => {
 })
 
 describe('my day’s agenda', () => {
-  it('shows the working hours, today’s exchanges at their place, and the line of now', async () => {
+  it('shows the hours from the past hour to four hours ahead, today’s exchanges there, and the line of now', async () => {
+    vi.setSystemTime(new Date(2026, 10, 13, 10, 20))
     await showMyDay(
       aDayOf([
+        planned('call', new Date(2026, 10, 13, 8, 0), { durationInMinutes: 60 }),
         planned('meeting', new Date(2026, 10, 13, 11, 0)),
-        planned('videoCall', new Date(2026, 10, 13, 15, 0)),
+        planned('videoCall', new Date(2026, 10, 13, 14, 0)),
       ]),
     )
 
@@ -137,14 +139,26 @@ describe('my day’s agenda', () => {
       within(hours)
         .getAllByRole('listitem')
         .map((hour) => hour.textContent),
-    ).toEqual(['8h', '9h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h'])
+    ).toEqual(['9h', '10h', '11h', '12h', '13h'])
+    const inTheHours = screen.getByRole('list', { name: 'Heures' }).nextElementSibling as HTMLElement
+    expect(
+      within(inTheHours)
+        .getAllByRole('button')
+        .map((exchange) => exchange.getAttribute('aria-label') ?? exchange.textContent),
+    ).toEqual([expect.stringMatching(/^11h00, Rendez-vous avec Ada Lovelace/)])
     expect(
       placeOf(screen.getByRole('button', { name: /^11h00, Rendez-vous avec Ada Lovelace/ }), '--start'),
-    ).toBe(3)
-    expect(placeOf(screen.getByRole('button', { name: /^15h00, Visio avec Ada Lovelace/ }), '--start')).toBe(
-      7,
-    )
-    expect(placeOf(screen.getByLabelText('Maintenant'), '--now')).toBe(2)
+    ).toBe(2)
+    expect(placeOf(screen.getByLabelText('Maintenant'), '--now')).toBeCloseTo(1 + 20 / 60)
+  })
+
+  it('cuts an exchange that crosses the first hour shown', async () => {
+    vi.setSystemTime(new Date(2026, 10, 13, 10, 20))
+    await showMyDay(aDayOf([planned('meeting', new Date(2026, 10, 13, 8, 30), { durationInMinutes: 60 })]))
+
+    expect(
+      placeOf(screen.getByRole('button', { name: /^8h30, Rendez-vous avec Ada Lovelace/ }), '--start'),
+    ).toBe(-0.5)
   })
 
   it('names the day, and opens it in the calendar’s day view', async () => {
@@ -155,26 +169,27 @@ describe('my day’s agenda', () => {
   })
 
   it('opens an exchange of the day in the exchange’s panel', async () => {
-    const meeting = planned('meeting', new Date(2026, 10, 13, 16, 0))
+    const meeting = planned('meeting', new Date(2026, 10, 13, 12, 0))
     theApiAnswers({
       [`/api/exchanges/${meeting.exchange.id}`]: theDetail(meeting, { text: 'Démonstration' }),
     })
     await showMyDay(aDayOf([meeting]))
 
-    await userEvent.click(screen.getByRole('button', { name: /^16h00, Rendez-vous avec Ada Lovelace/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^12h00, Rendez-vous avec Ada Lovelace/ }))
 
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText('Démonstration')).toBeInTheDocument()
     expect(within(dialog).getByText(`Résumé du contact ${ADA}`)).toBeInTheDocument()
   })
 
-  it('lists the next planned exchanges under the agenda, each on its line: date, tile, title, with whom', async () => {
+  it('lists the next three exchanges after the hours shown, even on later days: date, tile, title, with whom', async () => {
     await showMyDay(
       aDayOf(
-        [],
+        [planned('call', new Date(2026, 10, 13, 17, 0))],
         [
           planned('videoCall', new Date(2026, 10, 20, 16, 15)),
           planned('meeting', new Date(2026, 10, 29, 19, 45)),
+          planned('meeting', new Date(2026, 11, 2, 9, 0)),
         ],
       ),
     )
@@ -185,6 +200,7 @@ describe('my day’s agenda', () => {
         .getAllByRole('listitem')
         .map((line) => line.textContent),
     ).toEqual([
+      expect.stringMatching(/^ven\. 13 nov\. 17h00.*Appel avec Ada Lovelace.*ACME$/),
       expect.stringMatching(/^ven\. 20 nov\. 16h15.*Visio avec Ada Lovelace.*ACME$/),
       expect.stringMatching(/^dim\. 29 nov\. 19h45.*Rendez-vous avec Ada Lovelace.*ACME$/),
     ])
@@ -215,45 +231,49 @@ describe('my day’s agenda', () => {
     expect(within(line).getByText('jeu. 26 nov.').closest('time')).toHaveClass('line-through')
   })
 
-  it('tells when nothing is planned after today', async () => {
-    await showMyDay(aDayOf([]))
+  it('tells when nothing is planned today, and still shows the next exchange', async () => {
+    await showMyDay(aDayOf([], [planned('meeting', new Date(2026, 10, 20, 9, 0))]))
 
-    expect(screen.getByText('Rien de prévu les jours suivants')).toBeInTheDocument()
+    const hours = screen.getByRole('list', { name: 'Heures' }).parentElement as HTMLElement
+    expect(within(hours).getByText('Rien de prévu aujourd’hui')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'À venir' })).getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('says nothing of an empty day when today holds an exchange', async () => {
+    await showMyDay(aDayOf([planned('meeting', new Date(2026, 10, 13, 8, 0))]))
+
+    expect(screen.queryByText('Rien de prévu aujourd’hui')).not.toBeInTheDocument()
+  })
+
+  it('tells when no appointment is to come, and offers to plan one', async () => {
+    await showMyDay(aDayOf([planned('meeting', new Date(2026, 10, 13, 8, 0))]))
+
+    const nothing = screen.getByText('Aucun rendez-vous à venir')
+    expect(nothing.parentElement).toContainElement(
+      screen.getByRole('button', { name: 'Planifier un échange' }),
+    )
     expect(screen.queryByRole('list', { name: 'À venir' })).not.toBeInTheDocument()
   })
 
-  it('makes the agenda as tall as the hours it shows', async () => {
+  it('tells when nothing is planned after the appointment to come in the hours shown', async () => {
+    await showMyDay(aDayOf([planned('meeting', new Date(2026, 10, 13, 11, 0))]))
+
+    expect(screen.getByText('Rien de prévu ensuite')).toBeInTheDocument()
+    expect(screen.queryByText('Aucun rendez-vous à venir')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Planifier un échange' })).not.toBeInTheDocument()
+  })
+
+  it('keeps five hours, whatever the day holds', async () => {
     await showMyDay(aDayOf([planned('meeting', new Date(2026, 10, 13, 20, 0))]))
 
     const hours = screen.getByRole('list', { name: 'Heures' }).parentElement as HTMLElement
-    expect(hours.style.getPropertyValue('--hours')).toBe('13')
+    expect(hours.style.getPropertyValue('--hours')).toBe('5')
   })
 
-  it('draws the line of now from the first hour shown', async () => {
-    vi.setSystemTime(new Date(2026, 10, 13, 8, 0))
+  it('draws the line of now in the day’s last hours, late in the evening', async () => {
+    vi.setSystemTime(new Date(2026, 10, 13, 22, 30))
     await showMyDay(aDayOf([]))
 
-    expect(placeOf(screen.getByLabelText('Maintenant'), '--now')).toBe(0)
-  })
-
-  it('draws no line of now once the last hour shown has ended', async () => {
-    vi.setSystemTime(new Date(2026, 10, 13, 19, 0))
-    await showMyDay(aDayOf([]))
-
-    expect(screen.queryByLabelText('Maintenant')).not.toBeInTheDocument()
-  })
-
-  it('draws no line of now before the hours shown begin', async () => {
-    vi.setSystemTime(new Date(2026, 10, 13, 7, 30))
-    await showMyDay(aDayOf([]))
-
-    expect(screen.queryByLabelText('Maintenant')).not.toBeInTheDocument()
-  })
-
-  it('draws no line of now once the hours shown are over', async () => {
-    vi.setSystemTime(new Date(2026, 10, 13, 21, 30))
-    await showMyDay(aDayOf([]))
-
-    expect(screen.queryByLabelText('Maintenant')).not.toBeInTheDocument()
+    expect(placeOf(screen.getByLabelText('Maintenant'), '--now')).toBe(3.5)
   })
 })
