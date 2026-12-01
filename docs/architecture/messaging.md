@@ -146,6 +146,7 @@ Every event, domain or integration, travels as an EventBridge event:
 | `personal-data-identify-booker` | `SlotBooked` (Booking) | yes | the booker is identified: the contact who has their e-mail, or a new contact to attach, collected for the host from what they typed (ADR 0164, 0199) |
 | `prospecting-plan-booked-appointment` | `BookerIdentified` (PersonalData) | yes | the host's exchange with the booker is planned. The booker met is to be attached when nobody holds them, or handed over to the host when another member does (ADR 0164) |
 | `prospecting-keep-created-video-call-link` | `VideoCallLinkCreated` (Connectors) | yes | the link Google created is kept on the video call still asking for one, which is pushed again (ADR 0137) |
+| `prospecting-detach-from-holding-no-longer-prospected` | `ProspectingStopped` (.internal) | yes | the organization's subsidiaries leave it, one command per subsidiary (ADR 0243) |
 | `prospecting-stop-keeping-exchanges` | `ProspectingStopped` (.internal) | yes | the organization stops keeping its exchanges, one command per exchange (ADR 0243). Each exchange no organization keeps any more publishes `ExchangeLeftWithoutOrganization` |
 | `prospecting-erase-exchange` | `ExchangeLeftWithoutOrganization` (.internal) | yes | the exchange is erased |
 | `prospecting-forget-erased-campaign` | `CampaignErased` (Campaigns) | yes | one `ExchangeCampaignErased` per exchange logged for the campaign (ADR 0235) |
