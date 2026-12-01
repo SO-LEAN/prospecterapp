@@ -1,4 +1,5 @@
-import { formatWeekday } from '@/shared/lib/format'
+import { Fragment } from 'react'
+import { formatWeekday, formatWeekNumber } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { addDays, byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
 import { bandsOf, type DayContext } from '../days'
@@ -17,8 +18,8 @@ export const SHOWN_IN_A_DAY_OF_THE_MONTH = 3
 
 const MONDAY = 1
 
-/** A week from Monday: five working days, then a Saturday and a Sunday narrower than them. */
-const WEEK_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
+/** A week from Monday: its number, five working days, then a Saturday and a Sunday narrower than them. */
+const WEEK_COLUMNS = 'grid-cols-[2.25rem_repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
 
 type Props = {
   period: Period
@@ -64,6 +65,7 @@ export function MonthView({
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <div className={cn('grid border-b bg-muted/40', WEEK_COLUMNS)} aria-hidden>
+        <div />
         {days.slice(0, 7).map((day) => (
           <div key={dayOf(day)} className="px-2 py-1.5 text-center font-medium text-muted-foreground text-xs">
             {formatWeekday(day)}
@@ -81,64 +83,79 @@ export function MonthView({
           const context = contextOfDay(day)
           const bands = bandsOf(context, contextOfDay(addDays(day, -1)), day.getDay() === MONDAY)
           return (
-            <li
-              key={dayOf(day)}
-              aria-label={describe(day, context)}
-              {...{ [DAY_ATTRIBUTE]: dayOf(day) }}
-              {...dropOn(dayOf(day))}
-              className={cn(
-                'flex min-h-24 min-w-0 flex-col gap-0.5 border-r border-b p-1 [&:nth-child(7n)]:border-r-0',
-                backgroundOf(context),
-                day.getMonth() !== month && 'bg-muted/30 text-muted-foreground',
-              )}
-            >
-              <div className="flex min-w-0 items-start justify-between gap-1">
-                {context.holiday && <HolidayName holiday={context.holiday} />}
-                <button
-                  type="button"
-                  onClick={() => onOpenDay(day)}
-                  aria-label={describe(day, context)}
-                  className={cn(
-                    'ml-auto grid size-6 shrink-0 place-items-center rounded-full text-xs tabular-nums hover:bg-accent',
-                    today && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
-                  )}
-                >
-                  {day.getDate()}
-                </button>
-              </div>
-              {toDosOfTheDay.map((toDo) => (
-                <CalendarToDoChip key={toDo.id} toDo={toDo} late={late.has(toDo.id)} />
-              ))}
-              {ofTheDay.slice(0, exchangesShown).map((item) => (
-                <CalendarExchangeChip
-                  key={item.exchange.id}
-                  item={item}
-                  now={now}
-                  late={late.has(item.exchange.id)}
-                  movable
-                  dragged={gestures.draggedId === item.exchange.id}
-                  whenNarrow="wrapTheName"
-                  onClick={() => gestures.unlessDraggedJustNow(() => onOpen(item))}
-                  onPointerDown={gestures.grab(item, 'move')}
-                />
-              ))}
-              {hidden > 0 && (
-                <TheWholeDay
-                  day={day}
-                  more={hidden}
-                  toDos={toDosOf.get(dayOf(day)) ?? []}
-                  items={ofTheDay}
-                  late={late}
-                  now={now}
-                  onOpen={onOpen}
-                  onOpenDay={onOpenDay}
-                />
-              )}
-              <SchoolHolidaysBands bands={bands} className="-mx-1 -mb-1" />
-            </li>
+            <Fragment key={dayOf(day)}>
+              {day.getDay() === MONDAY && <WeekNumber monday={day} />}
+              <li
+                aria-label={describe(day, context)}
+                {...{ [DAY_ATTRIBUTE]: dayOf(day) }}
+                {...dropOn(dayOf(day))}
+                className={cn(
+                  'flex min-h-24 min-w-0 flex-col gap-0.5 border-r border-b p-1 [&:nth-child(8n)]:border-r-0',
+                  backgroundOf(context),
+                  day.getMonth() !== month && 'bg-muted/30 text-muted-foreground',
+                )}
+              >
+                <div className="flex min-w-0 items-start justify-between gap-1">
+                  {context.holiday && <HolidayName holiday={context.holiday} />}
+                  <button
+                    type="button"
+                    onClick={() => onOpenDay(day)}
+                    aria-label={describe(day, context)}
+                    className={cn(
+                      'ml-auto grid size-6 shrink-0 place-items-center rounded-full text-xs tabular-nums hover:bg-accent',
+                      today && 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
+                    )}
+                  >
+                    {day.getDate()}
+                  </button>
+                </div>
+                {toDosOfTheDay.map((toDo) => (
+                  <CalendarToDoChip key={toDo.id} toDo={toDo} late={late.has(toDo.id)} />
+                ))}
+                {ofTheDay.slice(0, exchangesShown).map((item) => (
+                  <CalendarExchangeChip
+                    key={item.exchange.id}
+                    item={item}
+                    now={now}
+                    late={late.has(item.exchange.id)}
+                    movable
+                    dragged={gestures.draggedId === item.exchange.id}
+                    whenNarrow="wrapTheName"
+                    onClick={() => gestures.unlessDraggedJustNow(() => onOpen(item))}
+                    onPointerDown={gestures.grab(item, 'move')}
+                  />
+                ))}
+                {hidden > 0 && (
+                  <TheWholeDay
+                    day={day}
+                    more={hidden}
+                    toDos={toDosOf.get(dayOf(day)) ?? []}
+                    items={ofTheDay}
+                    late={late}
+                    now={now}
+                    onOpen={onOpen}
+                    onOpenDay={onOpenDay}
+                  />
+                )}
+                <SchoolHolidaysBands bands={bands} className="-mx-1 -mb-1" />
+              </li>
+            </Fragment>
           )
         })}
       </ol>
     </div>
+  )
+}
+
+/** "S47": a week's number, at the head of its row. Screen readers skip it: each day's name says its date. */
+function WeekNumber({ monday }: { monday: Date }) {
+  return (
+    <li
+      aria-hidden
+      data-slot="week-number"
+      className="border-r border-b bg-muted/40 pt-1.5 text-center text-[11px] text-muted-foreground tabular-nums"
+    >
+      {formatWeekNumber(monday)}
+    </li>
   )
 }
