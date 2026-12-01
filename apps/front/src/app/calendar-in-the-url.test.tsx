@@ -384,10 +384,10 @@ describe('the calendar in the URL', () => {
     expect(shownFirst()).toBe(1200)
   })
 
-  it('shows every family when the URL hides something the legend does not name', async () => {
+  it('shows every entry of the legend when the URL hides something the legend does not name', async () => {
     await renderTheSpaAt(`/calendar?view=month&date=${A_DAY}&hide=${encodeURIComponent('["nothing"]')}`)
     const legend = await screen.findByRole('group', { name: 'Afficher' })
 
-    expect(within(legend).getAllByRole('button', { pressed: true })).toHaveLength(5)
+    expect(within(legend).getAllByRole('button', { pressed: true })).toHaveLength(7)
   })
 })

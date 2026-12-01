@@ -293,7 +293,7 @@ describe('CalendarPage', () => {
     expect(screen.getByText('9h00')).not.toHaveClass('@max-[9rem]:hidden')
   })
 
-  it('names each family in its legend by its tint, all shown', async () => {
+  it('names each family in its legend by its tint, then the public holidays and the school holidays, all shown', async () => {
     await showTheCalendar('month', TODAY)
     const legend = screen.getByRole('group', { name: 'Afficher' })
 
@@ -307,7 +307,29 @@ describe('CalendarPage', () => {
       ['Appel', 'size-2 rounded-full bg-event-call'],
       ['Action à faire', 'size-2 rounded-full bg-event-todo'],
       ['Écrits', 'size-2 rounded-full bg-event-written'],
+      ['Fériés', 'size-2 rounded-full bg-day-holiday'],
+      ['Vacances', 'size-2 rounded-full bg-day-vacation'],
     ])
+  })
+
+  it('leaves the bands of the school holidays out when the legend hides them', async () => {
+    await showTheCalendar('month', parseDay('2026-12-10'), [], ['schoolHolidays'])
+
+    const christmasEve = screen.getByRole('listitem', { name: 'jeudi 24 décembre 2026' })
+    expect(christmasEve.querySelector('[data-slot="school-holidays"]')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Vacances' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('leaves the public holidays out when the legend hides them, the weekend still grey', async () => {
+    await showTheCalendar('month', parseDay('2026-12-10'), [], ['holidays'])
+
+    expect(
+      screen.getByRole('listitem', { name: 'vendredi 25 décembre 2026, vacances de Noël, zone B' }),
+    ).not.toHaveClass('bg-day-holiday-soft')
+    expect(
+      screen.getByRole('listitem', { name: 'samedi 26 décembre 2026, week-end, vacances de Noël, zone B' }),
+    ).toHaveClass('bg-day-weekend')
+    expect(screen.queryByTitle('Noël')).not.toBeInTheDocument()
   })
 
   it('hides the family pressed in its legend', async () => {
