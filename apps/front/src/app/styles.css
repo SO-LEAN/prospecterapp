@@ -74,7 +74,7 @@
   --chart-4: oklch(0.75 0.15 75);
   --chart-5: oklch(0.495 0.043 251);
 
-  /* The tiles that tell an organization or a contact at a glance: a soft tint, its initials in the tint's ink. */
+  /* The tiles that identify an organization or a contact at a glance: a soft tint, its initials in the tint's ink. */
   --tile-1: oklch(0.93 0.045 25);
   --tile-1-foreground: oklch(0.43 0.11 25);
   --tile-2: oklch(0.93 0.045 55);
@@ -147,7 +147,7 @@
 
   --chart-5: oklch(0.755 0.033 247);
 
-  /* Each tile turns dark, and its initials light. */
+  /* Each tile turns dark and its initials turn light. */
   --tile-1: oklch(0.33 0.07 25);
   --tile-1-foreground: oklch(0.9 0.06 25);
   --tile-2: oklch(0.33 0.07 55);

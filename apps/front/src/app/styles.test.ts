@@ -28,7 +28,7 @@ const VIOLET_AND_MAGENTA = { from: 250, to: 330 }
 
 const EVENT_FAMILIES = ['call', 'meeting', 'video', 'written', 'todo']
 
-/** The tiles that tell an organization or a contact at a glance, as `:root` declares them. */
+/** The tiles that identify an organization or a contact at a glance, as `:root` declares them. */
 const TILES = Array.from(LIGHT_THEME.keys()).filter((token) => /^--tile-\d+$/.test(token))
 
 /** Each tile's initials on the tile. */

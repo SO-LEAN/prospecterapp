@@ -1,4 +1,4 @@
-/** The tiles of `app/styles.css`, each with its ink, written whole so that Tailwind generates them. */
+/** `app/styles.css`'s tiles, each with its ink, written whole so that Tailwind generates them. */
 export const TILES = [
   'bg-tile-1 text-tile-1-foreground',
   'bg-tile-2 text-tile-2-foreground',
