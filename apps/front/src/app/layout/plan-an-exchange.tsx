@@ -16,7 +16,8 @@ import { Kbd } from '@/shared/ui/kbd'
 
 const PLAN = 'P'
 
-const PLANNING: readonly KeyShortcut[] = [{ keys: [PLAN], does: 'plan' }]
+/** « Planifier »'s key, as the help lists it. */
+export const PLANNING_SHORTCUTS: readonly KeyShortcut[] = [{ keys: [PLAN], does: 'plan' }]
 
 /** Reads P, whatever its case. It reads no key while the member types or holds a modifier, or in a dialog or a panel. */
 function planningOf(event: KeyboardEvent): true | undefined {
@@ -33,7 +34,7 @@ export function PlanAnExchange() {
   const { t } = useTranslation()
   const [planning, setPlanning] = useState(false)
   useKeysReadBy(planningOf, () => setPlanning(true))
-  useShortcutsShown(PLANNING)
+  useShortcutsShown(PLANNING_SHORTCUTS)
 
   return (
     <>
