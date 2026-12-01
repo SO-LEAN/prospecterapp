@@ -69,8 +69,9 @@ The shadows have three levels, tinted with the ink and never black (`--shadow-in
 | hover | 120 ms, `ease-standard` | the background changes (`Button`) |
 | menu, popover, tooltip, select list | 160 ms, `ease-enter`, out on `ease-exit` | fades in and grows from 0.97 out of its trigger (`FLOATING_MOTION`) |
 | dialog, side panel | 220 ms, `ease-enter`, out in 160 ms on `ease-exit` | fades in as it slides 24 px, over the page blurred by 3 px (`PANEL_MOTION`, `BACKDROP`) |
+| the rows of a list's next slice | 220 ms, `ease-enter` | fade in as they rise 4 px (`ARRIVAL_MOTION`, ADR 0246) |
 
-`shared/ui/motion.ts` holds these motions. Nothing a gesture starts lasts more than 300 ms. Under `prefers-reduced-motion`, what appears or leaves only fades: a rule of `app/styles.css` stills every variable that tw-animate-css moves (translation, scale, rotation, blur).
+`shared/ui/motion.ts` holds these motions. Nothing a gesture starts lasts more than 300 ms. Under `prefers-reduced-motion`, what appears or leaves only fades: a rule of `app/styles.css` stills every variable that tw-animate-css moves (translation, scale, rotation, blur). The rows of a list's next slice are the exception: they arrive with no animation at all. Their motion runs from a script, which the stylesheet's rule cannot reach, so `useNextSlices` reads the setting through `matchMedia`.
 
 ## Theme
 
