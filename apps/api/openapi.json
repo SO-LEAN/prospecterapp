@@ -11589,6 +11589,30 @@
                 },
                 "type": "object"
             },
+            "DayExchangeResource": {
+                "required": [
+                    "exchange",
+                    "interlocutor"
+                ],
+                "properties": {
+                    "exchange": {
+                        "$ref": "#/components/schemas/ExchangeResource"
+                    },
+                    "interlocutor": {
+                        "$ref": "#/components/schemas/InterlocutorResource"
+                    },
+                    "organization": {
+                        "description": "The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OrganizationOfContactResource"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "AuthorResource": {
                 "required": [
                     "name"
@@ -11718,7 +11742,7 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/OrganizationExchangeResource"
+                            "$ref": "#/components/schemas/DayExchangeResource"
                         }
                     },
                     "toDos": {
@@ -11737,30 +11761,6 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/CalendarLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "DayExchangeResource": {
-                "required": [
-                    "exchange",
-                    "interlocutor"
-                ],
-                "properties": {
-                    "exchange": {
-                        "$ref": "#/components/schemas/ExchangeResource"
-                    },
-                    "interlocutor": {
-                        "$ref": "#/components/schemas/InterlocutorResource"
-                    },
-                    "organization": {
-                        "description": "The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it",
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/OrganizationOfContactResource"
-                            }
-                        ]
                     }
                 },
                 "type": "object"

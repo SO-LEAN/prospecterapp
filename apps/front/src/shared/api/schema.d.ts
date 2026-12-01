@@ -3100,6 +3100,12 @@ export interface components {
             found: number;
             _links: components["schemas"]["TaggedContactListLinksResource"];
         };
+        DayExchangeResource: {
+            exchange: components["schemas"]["ExchangeResource"];
+            interlocutor: components["schemas"]["InterlocutorResource"];
+            /** @description The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it */
+            organization?: components["schemas"]["OrganizationOfContactResource"] | null;
+        };
         AuthorResource: {
             name: components["schemas"]["PersonNameResource"];
             /** @description Their email, which names them while their profile has no name */
@@ -3144,18 +3150,12 @@ export interface components {
             searchContacts?: components["schemas"]["LinkResource"];
         };
         CalendarResource: {
-            items: components["schemas"]["OrganizationExchangeResource"][];
+            items: components["schemas"]["DayExchangeResource"][];
             /** @description The member's to-dos due on a day of the period, done or not, ordered by their due date as written. A day without an hour comes before that day's hours. There are none without the right to manage personal data */
             toDos: components["schemas"]["ToDoResource"][];
             /** @description The ids of the exchanges and to-dos that are late when read, on the reader's clock. A planned exchange is late when its slot has ended. A to-do is late when it is not done and its hour, or day, has passed */
             late: string[];
             _links: components["schemas"]["CalendarLinksResource"];
-        };
-        DayExchangeResource: {
-            exchange: components["schemas"]["ExchangeResource"];
-            interlocutor: components["schemas"]["InterlocutorResource"];
-            /** @description The organization of the contact the exchange is kept for. An exchange with the organization itself has none, and so does a contact who is no longer part of it */
-            organization?: components["schemas"]["OrganizationOfContactResource"] | null;
         };
         ToDoToProcessResource: {
             toDo: components["schemas"]["ToDoResource"];

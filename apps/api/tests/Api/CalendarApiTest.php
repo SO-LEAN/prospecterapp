@@ -64,6 +64,21 @@ class CalendarApiTest extends ApiTestCase
         ], array_map(self::described(...), self::recordsAt($calendar, 'items')));
     }
 
+    /**
+     * A contact is shown with the organization the exchange is kept for; the organization itself needs none.
+     */
+    public function testAnExchangeWithAContactShowsTheirOrganization(): void
+    {
+        $organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
+        $ada = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Ada', 'lastName' => 'Lovelace'], 'organizationIds' => [$organization]]), 'id');
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/upcoming-exchanges', ['channel' => 'videoCall', 'occurredAt' => '2026-10-20T12:00:00+00:00']);
+        $this->requestJson('POST', '/api/organizations/'.$organization.'/upcoming-exchanges', ['exchange' => ['channel' => 'meeting', 'occurredAt' => '2026-10-21T08:00:00+00:00']]);
+
+        $items = self::recordsAt($this->requestJson('GET', self::NEXT_WEEK), 'items');
+
+        $this->assertSame([['id' => $organization, 'name' => 'ACME'], null], array_map(static fn (array $item): ?array => isset($item['organization']) ? ['id' => self::valueAt($item, 'organization', 'id'), 'name' => self::valueAt($item, 'organization', 'name')] : null, $items));
+    }
+
     public function testTheExchangesOfAnOrganizationNoLongerProspectedLeaveTheCalendar(): void
     {
         $organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
