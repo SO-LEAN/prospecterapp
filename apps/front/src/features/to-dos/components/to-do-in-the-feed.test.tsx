@@ -77,6 +77,22 @@ describe('a to-do in a record’s feed', () => {
     expect(screen.getByText('11h00')).toHaveClass('text-muted-foreground')
     expect(screen.getByText('Envoyer le CV')).toHaveClass('font-medium')
     expect(screen.getByText('Nicolas Bonnet')).toHaveClass('text-muted-foreground')
+    expect(screen.queryByText(/Tenue par/)).not.toBeInTheDocument()
+    expect(theLine()).not.toHaveClass('border')
+  })
+
+  it('names a contact known by their last name alone', async () => {
+    await showTheLine(aToDo({ contact: { id: 'c', name: { firstName: null, lastName: 'Bonnet' } } }))
+
+    expect(screen.getByText(/Bonnet/).textContent).toBe('Bonnet · Tenue par Michel Maier')
+  })
+
+  it('has no grey line when it names neither a contact nor another member', async () => {
+    await showTheLine(
+      aToDo({ contact: null, heldBy: { name: { firstName: 'Ada', lastName: 'Lovelace' }, email: null } }),
+    )
+
+    expect(theLine().querySelectorAll('p')).toHaveLength(2)
   })
 
   it('names in its grey line the other member who holds it', async () => {
