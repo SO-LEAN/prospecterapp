@@ -19,10 +19,10 @@ import { useOpening } from '@/shared/ui/editable-section'
  * One column is a flex column, not a grid: a field that spans two columns of a grid, such as the links, would add a
  * second one.
  */
-const LAYOUT_OF_THE_FIELDS = {
+const LAYOUT_OF_THE_FIELDS: Record<1 | 2, string> = {
   1: 'flex flex-col gap-5',
   2: 'grid grid-cols-1 gap-5 sm:grid-cols-2',
-} as const
+}
 
 type Props<Values extends FieldValues> = {
   schema: z.ZodType<Values, Values>
