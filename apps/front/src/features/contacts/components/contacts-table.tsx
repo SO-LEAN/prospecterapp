@@ -69,6 +69,12 @@ export const CONTACTS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
   ...shortcutsIn(GESTURES),
 ]
 
+/**
+ * A click previews a row the member sees, even partly: the list stays where it is. A key brings the row it moves to
+ * into view instead.
+ */
+const WHERE_THE_LIST_IS: FocusOptions = { preventScroll: true }
+
 /** The keys the table reads. */
 const KEYS = [...Object.keys(MOVES), OPEN, CLOSE, ...Object.keys(GESTURES)]
 
@@ -104,11 +110,14 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
     if (preview.previewed) previewAt(index)
     else rows.holderAt(index)?.focus()
   }
-  /** Previews the contact of a row, whose button takes the focus, so that the keys act from there. */
-  const previewAt = (index: number) => {
+  /**
+   * Previews the contact of a row, whose button takes the focus, so that the keys act from there. The browser scrolls
+   * the button into view, unless the focus options prevent it.
+   */
+  const previewAt = (index: number, focus?: FocusOptions) => {
     const contact = contacts[index]
     if (!contact) return
-    rows.holderAt(index)?.focus()
+    rows.holderAt(index)?.focus(focus)
     preview.onPreview(contact)
   }
 
@@ -135,7 +144,7 @@ export function ContactsTable({ contacts, preview, onGesture }: Props) {
               previewing={{
                 previewed: preview.previewed === contact.id,
                 buttonRef: rows.holds(index),
-                onPreview: () => previewAt(index),
+                onPreview: () => previewAt(index, WHERE_THE_LIST_IS),
               }}
             />
           ))}

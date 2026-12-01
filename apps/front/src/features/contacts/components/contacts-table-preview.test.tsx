@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, type MockInstance, vi } from 'vitest'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { ContactInList } from '../queries'
@@ -95,7 +95,21 @@ describe('previewing a contact from the table', () => {
 
     expect(screen.getByRole('button', { name: 'Aperçu de Julie Martin' })).toHaveFocus()
   })
+
+  it('leaves the list where it is when it moves the focus to the row clicked', async () => {
+    await renderTheTable()
+    const focus = vi.spyOn(screen.getByRole('button', { name: 'Aperçu de Julie Martin' }), 'focus')
+
+    await userEvent.click(within(rowOf('Julie Martin')).getByText('Engineering Manager'))
+
+    expect(focus).toHaveBeenCalled()
+    expect(focusesThatScroll(focus)).toEqual([])
+  })
 })
+
+/** The calls that gave an element the focus and let the browser scroll it into view. */
+const focusesThatScroll = (focus: MockInstance<HTMLElement['focus']>) =>
+  focus.mock.calls.filter(([options]) => !options?.preventScroll)
 
 describe('the gestures on the active row', () => {
   it('highlights the active row only, the first one until the pointer moves over another', async () => {
@@ -131,6 +145,15 @@ describe('previewing contacts with the keyboard', () => {
 
     expect(onPreview).toHaveBeenCalledExactlyOnceWith(julie)
     expect(screen.getByRole('button', { name: 'Aperçu de Julie Martin' })).toHaveFocus()
+  })
+
+  it('brings the contact it previews with J into view', async () => {
+    await renderTheTable(NICOLAS)
+    const focus = vi.spyOn(screen.getByRole('button', { name: 'Aperçu de Julie Martin' }), 'focus')
+
+    await userEvent.keyboard('j')
+
+    expect(focusesThatScroll(focus)).toHaveLength(1)
   })
 
   it('moves to the next row with J, and previews no one while the preview is closed', async () => {
