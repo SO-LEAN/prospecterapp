@@ -93,6 +93,14 @@ describe("a listed contact's tags", () => {
     expect(screen.getByRole('button', { name: 'Voir les 3 tags automatiques' })).toHaveTextContent('+3')
   })
 
+  it('draws their count as a dashed chip, as the tags it folds, its edge in line with the column', async () => {
+    await renderTheTags(tagged({ automatic: ['#EMAIL', '#PHONE', '#SMS'] }))
+
+    const count = screen.getByRole('button', { name: 'Voir les 3 tags automatiques' })
+    expect(count).toHaveAttribute('data-variant', 'outline')
+    expect(count).toHaveClass('border-dashed', 'text-muted-foreground')
+  })
+
   it('unfolds the automatic tags, dimmed, after the others when their count is pressed', async () => {
     await renderTheTags(
       tagged({
