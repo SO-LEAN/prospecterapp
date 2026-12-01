@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { act, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dayOfIso } from '@/shared/lib/iso-day'
+import { usePreferences } from '@/shared/stores/preferences'
 import { SalesClimate } from './sales-climate'
 
 const TUESDAY_17_NOVEMBER_2026 = dayOfIso('2026-11-17')
@@ -9,6 +10,8 @@ const weeksShown = () =>
   within(screen.getByRole('list', { name: 'Huit semaines' }))
     .getAllByRole('listitem')
     .map((week) => week.getAttribute('aria-label'))
+
+afterEach(() => act(() => usePreferences.setState({ schoolZones: ['B'] })))
 
 describe('the sales climate', () => {
   it('judges the eight weeks from the current one, each with its working days', () => {
@@ -34,6 +37,15 @@ describe('the sales climate', () => {
         'Prochaine semaine creuse : S52, dans 5 semaines. Placez vos relances de décembre avant le ven. 18 déc. Reprise le lun. 4 janv.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('finds a week full while one of the zones I chose is at school', () => {
+    act(() => usePreferences.setState({ schoolZones: ['B', 'C'] }))
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+
+    expect(screen.getByRole('listitem', { name: /^S8,/ })).toHaveAccessibleName(
+      'S8, 22 – 26 févr., 5 jours ouvrés, Pleine',
+    )
   })
 
   it('says that no slow week comes within the eight weeks', () => {
