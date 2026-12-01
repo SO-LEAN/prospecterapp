@@ -11,8 +11,8 @@ use Prospecter\Core\SharedKernel\Domain\Exception\BusinessRuleViolation;
  */
 final class NotAWebAddress extends BusinessRuleViolation
 {
-    public static function of(string $value): self
+    public static function of(string $value, string $field): self
     {
-        return self::because(sprintf('"%s" is not the address of a web page', $value), 'links', context: ['link' => $value]);
+        return self::because(sprintf('"%s" is not the address of a web page', $value), $field, context: ['link' => $value]);
     }
 }

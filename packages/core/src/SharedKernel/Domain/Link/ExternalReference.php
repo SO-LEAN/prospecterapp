@@ -12,9 +12,7 @@ namespace Prospecter\Core\SharedKernel\Domain\Link;
  */
 final readonly class ExternalReference
 {
-    private const string WEB_ADDRESS = '~^(?:https?://)?[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?(?:[/?#]\S*)?$~iu';
-    private const string SCHEME = '~^https?://~i';
-    private const string WITHOUT_SCHEME = 'https://';
+    private const string FIELD = 'links';
     private const string SCHEME_AND_WWW = '~^(?:https?://)?(?:www\.)?~';
     private const string QUERY_FRAGMENT_AND_FINAL_SLASH = '~(?:[?#].*)?$~';
     private const string HOST = '~^[^/]+~';
@@ -28,13 +26,8 @@ final readonly class ExternalReference
      */
     public static function designating(string $address, Designated $designated): self
     {
-        $pasted = trim($address);
-
-        if (1 !== preg_match(self::WEB_ADDRESS, $pasted)) {
-            throw NotAWebAddress::of($address);
-        }
-        $opened = 1 === preg_match(self::SCHEME, $pasted) ? $pasted : self::WITHOUT_SCHEME.$pasted;
-        $bare = (string) preg_replace(self::SCHEME_AND_WWW, '', mb_strtolower($pasted));
+        $opened = WebAddress::pasted($address, self::FIELD)->value;
+        $bare = (string) preg_replace(self::SCHEME_AND_WWW, '', mb_strtolower($opened));
 
         foreach (KnownSource::cases() as $source) {
             $identifier = $source->identifierIn($bare);
