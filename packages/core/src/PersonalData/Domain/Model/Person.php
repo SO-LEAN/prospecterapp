@@ -14,6 +14,7 @@ use Prospecter\Core\PersonalData\Domain\Event\DuplicateSuspicionLifted;
 use Prospecter\Core\PersonalData\Domain\Event\JobTitleChanged;
 use Prospecter\Core\PersonalData\Domain\Event\PersonContactDetailsChanged;
 use Prospecter\Core\PersonalData\Domain\Event\PersonPictureChanged;
+use Prospecter\Core\PersonalData\Domain\Event\PersonPictureRemoved;
 use Prospecter\Core\PersonalData\Domain\Event\PersonRenamed;
 use Prospecter\Core\PersonalData\Domain\Event\ProfileCollected;
 use Prospecter\Core\PersonalData\Domain\Event\TitleChanged;
@@ -422,7 +423,7 @@ final class Person implements ReleasesEvents
 
     /**
      * Erases a prospected person. Once the repository removed the person, no organization may name them any more
-     * (ContactForgotten). No contact may suspect them of being a duplicate either.
+     * (ContactForgotten). No contact may suspect them of being a duplicate either. Their picture goes with them.
      *
      * @throws UnknownPerson|NotAllowed
      */
@@ -432,6 +433,10 @@ final class Person implements ReleasesEvents
 
         foreach ($this->possibleDuplicates as $suspected) {
             $this->liftSuspicionOf($suspected, $by->id, $at);
+        }
+
+        if (null !== $this->picture) {
+            $this->recordThat(new PersonPictureRemoved($this->accountId, $by->id, $this->id, $this->picture->url, $at));
         }
 
         $this->recordThat(new ContactForgotten($this->accountId, $by->id, $this->id, $at));

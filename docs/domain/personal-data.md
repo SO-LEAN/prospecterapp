@@ -83,7 +83,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - A contact keeps a link they already hold. So two contacts who logged the same link before the rule block nothing. `app:consistency:check` lists them, for the members to merge or correct.
 - Two searches need the right to manage personal data: searching contacts by the beginning of their email, and recognizing a caller by their phone number. Otherwise, a reader of masked data could guess what they cannot read (ADR 0031, 0072). Without the right, a reader searches contacts by the beginning of their name only (`Reader::searchesTheEmails()`; ADR 0129). The contacts list offers to recognize a caller only to a member with the right (`ContactsIntent::RecognizeCaller`), and the recognition refuses the others from the same intents.
 - A contact is found by the beginning of their last name or of their first name, with or without an email. A contact is never found by the first name followed by the last name (ADR 0071, 0149).
-- Forgetting a contact erases their person. Their exchanges stay in Prospecting, to be redacted (ADR 0079).
+- Forgetting a contact erases their person. Their exchanges stay in Prospecting, to be redacted (ADR 0079). Their picture leaves the storage once the erasure is written (`PersonPictureRemoved`, `DiscardRemovedPicture`, ADR 0101).
 - A member presents themselves to the people they give a link to. They show their name and their picture unmasked, which are theirs to give. A person the account prospects is never presented (the rule `MemberPresentation`, ADR 0153).
 
 ## What it publishes
@@ -99,7 +99,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
 
 ## Features
 
-`enregistrer-un-contact`, `enregistrer-le-nom-d-une-personne-sans-espaces-en-trop`, `soupconner-un-doublon-de-contact`, `dire-qu-un-contact-n-est-pas-un-doublon`, `effacer-un-contact`, `consulter-une-personne`, `rechercher-mes-contacts`, `reconnaitre-un-appelant`, `identifier-des-personnes`, `identifier-des-personnes-et-des-organisations`, `completer-un-contact`, `changer-mon-nom`, `changer-mes-coordonnees`, `noter-les-liens-d-un-contact`, `noter-la-civilite-d-un-contact`, `changer-ma-photo`, `changer-la-fonction`, `changer-le-profil-d-un-collegue`, `publier-les-faits-de-personaldata`, and the questions in `langage-publie`.
+`enregistrer-un-contact`, `enregistrer-le-nom-d-une-personne-sans-espaces-en-trop`, `soupconner-un-doublon-de-contact`, `dire-qu-un-contact-n-est-pas-un-doublon`, `effacer-un-contact`, `consulter-une-personne`, `rechercher-mes-contacts`, `reconnaitre-un-appelant`, `identifier-des-personnes`, `identifier-des-personnes-et-des-organisations`, `completer-un-contact`, `changer-mon-nom`, `changer-mes-coordonnees`, `noter-les-liens-d-un-contact`, `noter-la-civilite-d-un-contact`, `changer-ma-photo`, `changer-la-photo-d-un-contact`, `changer-la-fonction`, `changer-le-profil-d-un-collegue`, `publier-les-faits-de-personaldata`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -107,7 +107,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
 - A profile is collected by the `Gesture` of the member who opens the account or registers the newcomer (`Person::collect()`), and records `ProfileCollected`, by that member. A contact is collected by a `Reader` with the right, from a `NewContact`: the person, their `ContactCard` and their organizations (`collectAsContact()`). A contact to attach is collected from their `ContactCard` (`collectToAttach()`). The `Reader` stands for the `Gesture` of the other contexts (ADR 0193).
 - `src/PersonalData/Application`, in six modules (ADR 0206):
   - `Profile`, a member's own profile: `CollectTheMemberProfile`, and `PresentMembers` (the service it publishes, with `MemberPresentation` and the port `MemberPresentationRetriever`);
-  - `Person`, a person's data, read and changed, whether a contact or a member's own profile: `RenamePerson`, `ChangeCivility` (for a contact only), `ChangeJobTitle`, `ChangePersonContactDetails`, `ChangePersonPicture`, and the queries `ConsultPerson` and `ConsultPersons` (batch);
+  - `Person`, a person's data, read and changed, whether a contact or a member's own profile: `RenamePerson`, `ChangeCivility` (for a contact only), `ChangeJobTitle`, `ChangePersonContactDetails`, `ChangePersonPicture`, `DiscardRemovedPicture`, and the queries `ConsultPerson` and `ConsultPersons` (batch);
   - `Contact`, a contact's life in the account. Its commands concern the persons an account prospects (ADR 0041, 0042). They need the right to manage personal data (ADR 0031):
     - `CollectContact` collects a contact for at least one organization, checked through the port `ProspectedOrganizations`. `ForgetContact` forgets one. `ForgetContactLeftUnattached` and `ForgetContactLeftWithoutOrganization` forget a contact when Prospecting reports it erased because nobody attached it, or left without an organization;
     - `CompareWithContact`, `CompleteContact` (ADR 0177);
@@ -124,5 +124,6 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - Prospecting's `ContactsLeftWithoutOrganization` sends one `ForgetContactLeftWithoutOrganization` per contact (ADR 0243). Its `UnattachedContactErased` sends `ForgetContactLeftUnattached`.
   - A member's registration, the founder's included, sends `CollectTheMemberProfile`, which collects the member's own empty profile, as the member who registered them (ADR 0075, 0239).
   - A booked slot sends `IdentifyBooker` (ADR 0164).
+  - A removed picture sends `DiscardRemovedPicture`, which removes its file from the storage.
   - A suspected duplicate sends `SuspectDuplicateInReturn` to the other contact. A lifted suspicion sends `LiftSuspicionInReturn`. A dismissed suspicion sends `DismissSuspicionInReturn`.
 - No other context keeps personal data, only an identity of its own for the person (ADR 0197). There are four exceptions. The first is the text of Prospecting's exchanges (ADR 0074), which is to be redacted (ADR 0079), and their attachments (ADR 0077). The second is the address of a Connectors connection's external account (ADR 0120). The third is the booker of a Booking appointment (ADR 0164). The fourth is a member's prospecting platforms in Accounts (ADR 0247).

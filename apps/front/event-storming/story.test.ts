@@ -281,7 +281,7 @@ describe('the story of a post-it', () => {
 
   it('tells apart the events an aggregate always records from those it may record', () => {
     expect(toldOf('personal-data', 'Forget contact')).toContain(
-      'Person records Contact forgotten, and may record Duplicate suspicion lifted.',
+      'Person records Contact forgotten, and may record Duplicate suspicion lifted and Person picture removed.',
     )
   })
 

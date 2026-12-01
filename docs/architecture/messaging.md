@@ -154,6 +154,7 @@ Every event, domain or integration, travels as an EventBridge event:
 | `prospecting-discard-removed-logo` | `LogoRemoved` (.internal) | no | the file leaves the storage |
 | `prospecting-keep-imported-attachment` | `AttachmentImported` (.internal) | no | the upload of an imported e-mail's file is kept once its exchange is written. An upload already kept needs nothing (ADR 0182) |
 | `prospecting-discard-removed-attachment` | `AttachmentRemoved` (.internal) | no | the file leaves the storage |
+| `personal-data-discard-removed-picture` | `PersonPictureRemoved` (.internal) | no | a forgotten contact's picture leaves the storage |
 | `personal-data-forget-contact-left-unattached` | `UnattachedContactErased`, `ContactLeftUnattached` (.v1) | yes | the person of a contact nobody attached in time is forgotten by their holder (ADR 0146) |
 | `prospecting-erase-exchanges-of-contact-left-unattached` | `UnattachedContactErased`, `ContactLeftUnattached` (.internal, .v1) | yes | the exchanges kept for no organization go with that contact (ADR 0146), one command per exchange (ADR 0243) |
 | `prospecting-discard-attachments-of-erased-exchange` | `ExchangeErased` (.internal, .v1, .v2, .v3) | no | its files leave the storage |

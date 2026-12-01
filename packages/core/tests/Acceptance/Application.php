@@ -238,9 +238,11 @@ use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\KeptPerson;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersonsHandler;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
+use Prospecter\Core\PersonalData\Application\Person\DiscardRemovedPicture\DiscardRemovedPictureHandler;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePersonHandler;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Policy\CollectTheMemberProfilePolicy;
+use Prospecter\Core\PersonalData\Application\Policy\DiscardRemovedPicturePolicy;
 use Prospecter\Core\PersonalData\Application\Policy\DismissSuspicionInReturnPolicy as DismissContactSuspicionInReturnPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\ForgetContactLeftUnattachedPolicy;
 use Prospecter\Core\PersonalData\Application\Policy\ForgetContactLeftWithoutOrganizationPolicy;
@@ -1644,6 +1646,7 @@ final class Application
             new RenamePersonHandler($this->persons, $this->readers, $this->events, $this->contactDuplicateSuspicion),
             new ChangePersonContactDetailsHandler($this->persons, $this->readers, $this->events, $this->personEmails, $this->personReferences),
             new ChangePersonPictureHandler($this->persons, $this->readers, $this->events, $this->files),
+            new DiscardRemovedPictureHandler($this->storage),
             new ReviseMyOrganizationIdentityHandler($this->accounts, $this->members, $this->events),
             new RelocateMyOrganizationHandler($this->accounts, $this->members, $this->events, $this->geoLocalizer),
             new ChangeMyOrganizationLogoHandler($this->accounts, $this->members, $this->events, $this->files),
@@ -2051,6 +2054,7 @@ final class Application
             new EraseToDoLeftWithoutOrganizationPolicy(),
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new DiscardRemovedLogoPolicy(),
+            new DiscardRemovedPicturePolicy(),
             new DiscardRemovedAttachmentPolicy(),
             new KeepImportedAttachmentPolicy(),
             new DiscardAttachmentsOfErasedExchangePolicy(),
