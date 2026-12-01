@@ -56,6 +56,12 @@ describe('salesWeeksFrom', () => {
     expect(winter).toMatchObject({ workingDays: 5, verdict: 'slow' })
   })
 
+  it('names the zones shown that are on holiday all week, not one at school', () => {
+    const [winter] = salesWeeksFrom(dayOfIso('2027-02-22'), 'alsaceMoselle', ['A', 'B', 'C'])
+
+    expect(winter?.zonesOnHoliday).toEqual(['A', 'B'])
+  })
+
   it('finds no week slow for its school holidays when no zone is shown', () => {
     const [summer] = salesWeeksFrom(dayOfIso('2027-07-19'), 'alsaceMoselle', [])
 
