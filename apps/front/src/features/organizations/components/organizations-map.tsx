@@ -4,10 +4,10 @@ import { type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import { GeoMap, type MapMarker } from '@/shared/ui/map/geo-map'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { localityOf } from '../locality'
 import { type OrganizationSummary, organizationsToLocateSlicesQuery } from '../queries'
 import { ADDRESS_SECTION } from '../sections'
-import { OrganizationAvatar } from './organization-avatar'
 import { OrganizationPreview } from './organization-preview'
 
 type Props = {

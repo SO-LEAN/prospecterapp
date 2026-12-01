@@ -12,10 +12,10 @@ import {
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Kbd } from '@/shared/ui/kbd'
+import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
-import { OrganizationAvatar } from './organization-avatar'
 import { OrganizationTags } from './organization-tags'
 
 /** What the member does with an organization from its row: note an exchange, plan one, or note a to-do. */
