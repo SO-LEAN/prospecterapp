@@ -833,6 +833,17 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     )
   })
 
+  it('draws a band’s name above the bands of the next days, which it runs over', async () => {
+    await showTheCalendar('month', parseDay('2026-12-10'))
+
+    const band = screen
+      .getByRole('listitem', { name: 'samedi 19 décembre 2026, week-end, vacances de Noël, zone B' })
+      .querySelector('[data-slot="school-holidays"]')
+    expect(band).not.toHaveClass('z-10')
+    expect(band?.firstElementChild).toHaveClass('relative', 'z-10')
+    expect(band?.firstElementChild).toHaveTextContent('Vacances de Noël · zone B')
+  })
+
   it('shows the school holidays of each zone the member chose, the zones on the same holidays on one band', async () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
     await showTheCalendar('month', parseDay('2027-02-10'))
