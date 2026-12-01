@@ -10,7 +10,7 @@ type Props = { children: ReactNode; preview?: ReactNode }
 export function BesideTheList({ children, preview }: Props) {
   return (
     <div
-      className={cn('grid grid-cols-1 items-start gap-4', preview && 'lg:grid-cols-[minmax(0,1fr)_24rem]')}
+      className={cn('grid grid-cols-1 items-start gap-4', preview && 'lg:grid-cols-[minmax(0,1fr)_26rem]')}
     >
       {children}
       {preview && (
