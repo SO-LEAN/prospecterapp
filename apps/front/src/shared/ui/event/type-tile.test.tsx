@@ -45,4 +45,48 @@ describe('TypeTile', () => {
 
     expect(screen.getByRole('img').querySelector('.lucide-arrow-down-left')).toBeInTheDocument()
   })
+
+  it('is a solid fill of its family, its icon white, for an exchange to come', () => {
+    render(<TypeTile channel="meeting" status="planned" />)
+
+    expect(screen.getByRole('img', { name: 'Rendez-vous, À venir' })).toHaveClass(
+      'bg-event-meeting',
+      'text-primary-foreground',
+    )
+  })
+
+  it('is pale, tinted with its family, once the exchange is done', () => {
+    render(<TypeTile channel="call" status="done" />)
+
+    expect(screen.getByRole('img', { name: 'Appel, Fait' })).toHaveClass(
+      'bg-event-call-soft',
+      'text-event-call',
+    )
+  })
+
+  it('is hatched in red, with a red rule, once the exchange is missed', () => {
+    render(<TypeTile channel="call" status="missed" />)
+
+    expect(screen.getByRole('img', { name: 'Appel, Manqué' })).toHaveClass(
+      'missed-hatching',
+      'border-l-2',
+      'border-destructive',
+      'text-event-call',
+    )
+  })
+
+  it('has a dashed grey outline once the exchange is cancelled', () => {
+    render(<TypeTile channel="videoCall" status="cancelled" />)
+
+    expect(screen.getByRole('img', { name: 'Visio, Annulé' })).toHaveClass(
+      'border-dashed',
+      'text-muted-foreground',
+    )
+  })
+
+  it('draws no arrow when it is not given a direction', () => {
+    render(<TypeTile channel="call" status="done" />)
+
+    expect(screen.getByRole('img').querySelector('[class*="lucide-arrow"]')).toBeNull()
+  })
 })
