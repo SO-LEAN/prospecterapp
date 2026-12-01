@@ -26,7 +26,7 @@ import {
 } from '../queries'
 import { type Shortcut, useCalendarShortcuts } from '../shortcuts'
 import { AgendaView } from './agenda-view'
-import { CalendarLegend } from './calendar-legend'
+import { CalendarLegend, StatusKey } from './calendar-legend'
 import { type ReviseToDo, ToDoBoxOf, toDoDrop } from './calendar-to-do'
 import { MiniMonth } from './mini-month'
 import { MonthView } from './month-view'
@@ -180,7 +180,10 @@ export function CalendarPage({
             ))}
           </fieldset>
         </div>
-        <CalendarLegend hidden={hidden} onFilter={onFilter} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CalendarLegend hidden={hidden} onFilter={onFilter} />
+          <StatusKey />
+        </div>
 
         {view === 'month' && (
           <MonthView

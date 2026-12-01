@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
+import { EventPill } from '@/shared/ui/event/event-pill'
+import type { ExchangeStatus } from '@/shared/ui/event/status-mark'
 import { CONTEXT, EVENTS, type LegendEntry } from '../legend'
 
 /** Each entry's dot: its family's tint, the to-dos' amber, or the colour of the days' context. */
@@ -76,5 +78,24 @@ function Entry({ entry, shown, onPress }: EntryProps) {
       />
       {t(`calendar.legend.${entry}`)}
     </button>
+  )
+}
+
+const STATUSES: ExchangeStatus[] = ['planned', 'done', 'missed', 'cancelled']
+
+/** What each status's material says, on a meeting's tint: to come solid, done soft, missed hatched, cancelled dashed. */
+export function StatusKey() {
+  const { t } = useTranslation()
+
+  return (
+    <ul aria-label={t('calendar.legend.statuses')} className="flex flex-wrap items-center gap-1">
+      {STATUSES.map((status) => (
+        <li key={status}>
+          <EventPill channel="meeting" status={status}>
+            <span aria-hidden>{t(`events.statuses.${status}`)}</span>
+          </EventPill>
+        </li>
+      ))}
+    </ul>
   )
 }

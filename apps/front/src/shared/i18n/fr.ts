@@ -105,6 +105,7 @@ export const fr = {
       written: 'Écrits',
       holidays: 'Fériés',
       schoolHolidays: 'Vacances',
+      statuses: 'Statut',
     },
     nobody: 'Interlocuteur inconnu',
     described: '{{hour}}, {{channel}} avec {{name}}, {{status}}',
