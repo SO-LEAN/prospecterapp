@@ -45,7 +45,7 @@ final readonly class DynamoOrganizationOfContactRetriever implements Organizatio
      */
     private static function organizationOf(array $document, string $person): OrganizationOfContact
     {
-        return new OrganizationOfContact(Typed::string($document['id']), Documents::legalIdentityOf($document['legalIdentity'])->fullName(), OrganizationDocument::attachedAtOf($document)[$person] ?? null);
+        return new OrganizationOfContact(Typed::string($document['id']), Documents::legalIdentityOf($document['legalIdentity'])->fullName(), OrganizationDocument::attachedAtOf($document)[$person] ?? null, null);
     }
 
     /**

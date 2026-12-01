@@ -8,7 +8,9 @@ use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContac
 use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
+use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -44,6 +46,6 @@ final readonly class InMemoryOrganizationOfContactRetriever implements Organizat
     {
         $state = StateOf::the($organization);
 
-        return new OrganizationOfContact($organization->id()->value, $state->object('legalIdentity', LegalIdentity::class)->fullName(), $state->mapOf('attachedAt', \DateTimeImmutable::class)[$contact->value] ?? null);
+        return new OrganizationOfContact($organization->id()->value, $state->object('legalIdentity', LegalIdentity::class)->fullName(), $state->mapOf('attachedAt', \DateTimeImmutable::class)[$contact->value] ?? null, FileResponse::orNone($state->objectOrNull('logo', File::class)));
     }
 }
