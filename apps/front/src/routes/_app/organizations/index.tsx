@@ -21,6 +21,7 @@ import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { ContinuousList } from '@/shared/ui/continuous-list'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { Input } from '@/shared/ui/input'
@@ -41,8 +42,8 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 /**
  * The URL holds the search and the view, as a table or a map, so they can be shared and the back button works. The
  * search is by text or by tags, never both at once. The tag search finds the organizations that carry all the tags,
- * and counts them. The table comes one slice after another, on « Charger plus ». The map of a search reads its slices
- * by itself, up to its limit.
+ * and counts them. The table loads its next slice by itself once the member reaches its end (ADR 0246). The map of a
+ * search reads its slices by itself, up to its limit.
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
@@ -173,30 +174,21 @@ function Organizations() {
               />
             </TabsContent>
             <TabsContent value="list">
-              <OrganizationsTable
-                organizations={list.items}
-                onGesture={(gesture, organization) => {
-                  startedFrom.current =
-                    document.activeElement instanceof HTMLElement ? document.activeElement : null
-                  setStarted({ gesture, chosen: chosenOf(organization) })
-                }}
-              />
+              <ContinuousList slices={list} loaded={list.items.length}>
+                <OrganizationsTable
+                  organizations={list.items}
+                  onGesture={(gesture, organization) => {
+                    startedFrom.current =
+                      document.activeElement instanceof HTMLElement ? document.activeElement : null
+                    setStarted({ gesture, chosen: chosenOf(organization) })
+                  }}
+                />
+              </ContinuousList>
             </TabsContent>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {search.view === 'list' && <KeysLegend />}
-          {search.view === 'list' && list.hasNextPage && (
-            <Button
-              variant="outline"
-              onClick={() => void list.fetchNextPage()}
-              disabled={list.isFetchingNextPage}
-            >
-              {t('common.loadMore')}
-            </Button>
-          )}
-        </div>
+        {search.view === 'list' && <KeysLegend />}
       </Tabs>
 
       <GestureOnTheResult

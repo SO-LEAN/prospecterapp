@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
 /** The organizations' list, on the SPA's routes: a dense table whose rows offer their gestures. */
 
@@ -210,21 +211,40 @@ describe('the organizations’ table', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${acme.id}`))
   })
 
-  it('shows 20 organizations, then the next 20 on « Charger plus »', async () => {
+  describe('one slice after another', () => {
+    scrollingTheListsByHand()
+
     const first = Array.from({ length: 20 }, (_, index) => anOrganization(index + 1))
     const next = Array.from({ length: 20 }, (_, index) => anOrganization(index + 21))
-    theApiAnswers({
-      '/api/organizations?q=': aSlice(first, first[19]?.id),
-      [`/api/organizations?q=&after=${first[19]?.id}`]: aSlice(next, next[19]?.id),
+    const twoSlices = () =>
+      theApiAnswers({
+        '/api/organizations?q=': aSlice(first, first[19]?.id),
+        [`/api/organizations?q=&after=${first[19]?.id}`]: aSlice(next),
+      })
+
+    it('shows 20 organizations, then the next 20 once the member reaches the end, until the end of the list', async () => {
+      twoSlices()
+      await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Organisation 20' })
+      expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 20)
+
+      theEndIsInView(true)
+
+      expect(await screen.findByRole('link', { name: 'Organisation 40' })).toBeInTheDocument()
+      expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 40)
+      expect(screen.getByRole('status')).toHaveTextContent('Fin de la liste')
     })
-    await renderTheSpaAt('/organizations')
-    await screen.findByRole('link', { name: 'Organisation 20' })
-    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 20)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Charger plus' }))
+    it('loads the next 20 once the keyboard moves down to the last loaded row', async () => {
+      twoSlices()
+      await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Organisation 20' })
 
-    expect(await screen.findByRole('link', { name: 'Organisation 40' })).toBeInTheDocument()
-    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 40)
+      await userEvent.keyboard('{ArrowDown>19/}')
+
+      expect(screen.getByRole('link', { name: 'Organisation 20' })).toHaveFocus()
+      expect(await screen.findByRole('link', { name: 'Organisation 40' })).toBeInTheDocument()
+    })
   })
 
   it('searches the organizations whose name or email starts with what is typed', async () => {
