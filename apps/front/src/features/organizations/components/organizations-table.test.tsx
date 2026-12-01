@@ -167,7 +167,7 @@ describe('OrganizationsTable', () => {
     expect(within(tags()).getByText('#PME')).not.toHaveClass('text-muted-foreground')
   })
 
-  it('draws the count of its automatic tags as a dashed chip, its edge in line with the column', async () => {
+  it("draws its automatic tags' count as a dashed chip, like the tags it folds, its edge in line with the column", async () => {
     await renderTheTable(aSummary({ tags: { own: [], automatic: ['#STRASBOURG', '#67', '#GRAND_EST'] } }))
 
     const count = screen.getByRole('button', { name: 'Voir les 3 tags automatiques' })

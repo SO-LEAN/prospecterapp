@@ -12,7 +12,7 @@ const nicolas = (
   masked,
 })
 
-/** The three columns of the means, one per means, each as wide as its button: the test's document lays nothing out. */
+/** The means' three columns, one per means, each as wide as its button. jsdom lays nothing out, so the test reads the classes. */
 const THREE_COLUMNS = ['grid', 'grid-cols-[repeat(3,--spacing(8))]']
 
 /** The list item that places a means in its column. */

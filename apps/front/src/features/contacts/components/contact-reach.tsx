@@ -18,8 +18,8 @@ export const LINKEDIN_PROFILE = 'linkedInProfile'
 const ICON = 'size-4'
 
 /**
- * Each means keeps its column, so that the means of the rows line up: an absent means leaves its place empty. Each
- * column is as wide as an icon button.
+ * Each means keeps its column, so that the rows' means line up. An absent means leaves its place empty. Each column
+ * is as wide as an icon button.
  */
 const COLUMN_OF: Record<Kind, string> = { call: 'col-start-1', write: 'col-start-2', linkedIn: 'col-start-3' }
 
