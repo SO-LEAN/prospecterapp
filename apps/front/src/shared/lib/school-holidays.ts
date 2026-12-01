@@ -64,6 +64,23 @@ const ZONES: Record<SchoolZone, Period[]> = {
   ],
 }
 
+/** School holidays that some of the zones shown share on a day. */
+export type ZonesOnHoliday = { holidays: SchoolHolidays; zones: SchoolZone[] }
+
+/** The zones on holiday on a day, grouped by their holidays, in the zones' order. */
+export function zonesOnHoliday(day: Date, zones: readonly SchoolZone[]): ZonesOnHoliday[] {
+  const onHoliday = zones.flatMap((zone) => {
+    const holidays = schoolHolidaysOn(day, zone)
+    return holidays ? [{ holidays, zone }] : []
+  })
+  const holidaysOfTheDay = new Set(onHoliday.map(({ holidays }) => holidays))
+
+  return [...holidaysOfTheDay].map((holidays) => ({
+    holidays,
+    zones: onHoliday.filter((each) => each.holidays === holidays).map(({ zone }) => zone),
+  }))
+}
+
 /** A zone's school holidays a day falls in, or none. */
 export function schoolHolidaysOn(day: Date, zone: SchoolZone): SchoolHolidays | null {
   const written = isoDayOf(day)
