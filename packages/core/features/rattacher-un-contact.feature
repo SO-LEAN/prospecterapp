@@ -43,3 +43,14 @@ Fonctionnalité: Rattacher un contact existant à une organisation
     Et la visio avec "Grace Hopper" est gardée pour "ACME"
     Et elle est dans les actions à faire de "ACME"
     Et "Grace Hopper" n'est plus à rattacher
+    Et les événements publiés comprennent :
+      | événement       | compte    | membre | moment             |
+      | ExchangeKeptFor | SOLEAN IT | moi    | 18/11/2026 à 10h00 |
+      | ToDoKeptFor     | SOLEAN IT | moi    | 18/11/2026 à 10h00 |
+
+  Scénario: Les actions à faire d'un contact déjà rattaché restent à son organisation
+    Soit nous sommes le 18/11/2026 à 10h00
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et j'ai noté à faire pour "Ada Lovelace" "Envoyer la proposition" pour le 25/11/2026
+    Quand je rattache le contact "Ada Lovelace" à "ACME"
+    Alors elle est dans les actions à faire de "Groupe ACME"

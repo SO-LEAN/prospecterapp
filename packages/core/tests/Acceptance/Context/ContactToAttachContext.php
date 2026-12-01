@@ -19,6 +19,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
+use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased as ErasedWithoutAttachment;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
@@ -131,6 +132,16 @@ final class ContactToAttachContext implements Context
     public function itsErasureIsAskedAgain(string $name): void
     {
         $this->application->dispatch(new EraseContactLeftUnattached($this->scenario->personIdOf($name), $this->application->now()));
+    }
+
+    /**
+     * Prospecting publishes the erasure of a contact nobody attached, whatever the contact's organizations, as a
+     * delivery of an erasure that the contact's attachment overtook would.
+     */
+    #[When('l\'effacement sans rattachement de :name est publié')]
+    public function theErasureWithoutAttachmentIsPublished(string $name): void
+    {
+        $this->application->publishAgain(new ErasedWithoutAttachment($this->accountOfMine(), new MemberId($this->application->signedIn()), new ContactId($this->scenario->personIdOf($name)), $this->application->now()));
     }
 
     #[Then(':name est effacée')]
