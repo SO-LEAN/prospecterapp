@@ -312,6 +312,15 @@ describe('CalendarPage', () => {
     ])
   })
 
+  it('keys each status to its material, beside the legend', async () => {
+    await showTheCalendar('month', TODAY)
+
+    const statuses = within(screen.getByRole('list', { name: 'Statut' })).getAllByRole('listitem')
+    expect(statuses.map((status) => status.textContent)).toEqual(['À venir', 'Fait', 'Manqué', 'Annulé'])
+    expect(within(statuses[2] as HTMLElement).getByRole('img', { name: 'Manqué' })).toBeInTheDocument()
+    expect(thePillOf(statuses[2] as HTMLElement)).toHaveClass('missed-hatching')
+  })
+
   it('leaves the bands of the school holidays out when the legend hides them', async () => {
     await showTheCalendar('month', parseDay('2026-12-10'), [], ['schoolHolidays'])
 
