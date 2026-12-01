@@ -138,6 +138,25 @@ describe('ContinuousList', () => {
 
       expect(slices.fetchNextPage).not.toHaveBeenCalled()
     })
+
+    it('asks for nothing on the last row once the slice it asked for started loading', () => {
+      const slices = someSlices()
+      const { rerender } = renderTheList(slices)
+      rerender(theList({ ...slices, isFetchingNextPage: true }, 3))
+
+      act(() => screen.getByRole('button', { name: 'Ligne 3' }).focus())
+
+      expect(slices.fetchNextPage).not.toHaveBeenCalled()
+    })
+
+    it('asks for nothing when the focus enters a list that has no row yet', () => {
+      const slices = someSlices()
+      renderTheList(slices, 0)
+
+      act(() => screen.getByRole('button', { name: 'Charger plus' }).focus())
+
+      expect(slices.fetchNextPage).not.toHaveBeenCalled()
+    })
   })
 
   describe('what it says', () => {
@@ -220,6 +239,19 @@ describe('ContinuousList', () => {
         ['Ligne 4', AN_ARRIVAL.keyframes, AN_ARRIVAL.options],
         ['Ligne 5', AN_ARRIVAL.keyframes, AN_ARRIVAL.options],
       ])
+    })
+
+    it('animates only the rows of the latest slice', () => {
+      const slices = someSlices()
+      const { rerender } = renderTheList(slices)
+      theEndIsInView(true)
+      rerender(theList(slices, 5))
+      rerender(theList({ ...slices, isFetchingNextPage: true }, 5))
+      animated.mockReset()
+
+      rerender(theList(slices, 7))
+
+      expect(animated.mock.calls.map(([row]) => row)).toEqual(['Ligne 6', 'Ligne 7'])
     })
 
     it('leaves the rows still when the list grew without asking for its next slice, as a new search does', () => {
