@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
+import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { accountQuery } from '@/features/account/queries'
 import { ContactReach } from '@/features/contacts/components/contact-reach'
 import {
@@ -29,6 +30,7 @@ import { PossibleDuplicates } from '@/features/organizations/components/possible
 import {
   contactsToNoteAToDoFor,
   fullNameOf,
+  nameOfTheOrganization,
   type Organization,
   organizationContactsQuery,
   organizationQuery,
@@ -79,7 +81,8 @@ function OrganizationPage() {
   const { data: account } = useSuspenseQuery(accountQuery())
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const name = nameOf(organization)
+  const name = nameOfTheOrganization(organization)
+  useRememberTheCard({ kind: 'organization', id: organization.id })
   const rail = (
     <Rail label={t('organizations.rail')}>
       <ContactsSection organization={organization} reach={(contact) => <ContactReach contact={contact} />} />
@@ -214,8 +217,6 @@ function useInterlocutorsOf({ organization, name }: OfTheOrganization) {
 
   return { interlocutors, recipients }
 }
-
-const nameOf = (organization: Organization) => organization.name || organization.contactDetails.email || ''
 
 type FeedProps = {
   organization: Organization

@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
+import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { ContactMenu } from '@/features/contacts/components/contact-menu'
 import {
   ContactDetailsSection,
@@ -72,6 +73,7 @@ function ContactPage() {
   const { contactId } = Route.useParams()
   const { data: contact } = useSuspenseQuery(contactQuery(contactId))
   const name = fullNameOf(contact) || t('contacts.unnamed')
+  useRememberTheCard({ kind: 'person', id: contact.id })
   const rail = <ContactRail contact={contact} />
 
   return (

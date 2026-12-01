@@ -107,5 +107,9 @@ export const establishmentsQuery = (id: string) =>
 export const establishmentsNamedQuery = (name: string) =>
   api.queryOptions('get', '/api/establishments', { params: { query: { name } } }, { retry: false })
 
+/** The name an organization's card shows: its name, else its e-mail. */
+export const nameOfTheOrganization = (organization: Organization) =>
+  organization.name || organization.contactDetails.email || ''
+
 export const organizationQuery = (id: string) =>
   api.queryOptions('get', '/api/organizations/{id}', { params: { path: { id } } })

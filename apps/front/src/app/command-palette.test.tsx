@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import type { Contact } from '@/features/contacts/queries'
 import type { Organization } from '@/features/organizations/queries'
 import { usePreferences } from '@/shared/stores/preferences'
 import { renderTheSpaAt } from '@/test/render-the-spa'
@@ -92,7 +93,10 @@ let reads: string[] = []
 /** Every request the API received to change something: its path and its body. */
 let sent: { path: string; body: unknown }[] = []
 
-/** The API serves my account and the shell's reads, then the given answers, keyed by their path and query, or by their path alone. */
+/**
+ * The API serves my account and the shell's reads, then the given answers, keyed by their path and query, or by their
+ * path alone. An answer given as a function makes the whole response.
+ */
 function theApiAnswers(answers: Record<string, unknown> = {}) {
   theApi.mockImplementation(async (input) => {
     const request = input as Request
@@ -113,11 +117,17 @@ function theApiAnswers(answers: Record<string, unknown> = {}) {
       },
       ...answers,
     }
-    return Response.json(
-      read[`${url.pathname}${url.search}`] ?? read[url.pathname] ?? { items: [], _links: {} },
-    )
+    const answer = read[`${url.pathname}${url.search}`] ?? read[url.pathname] ?? { items: [], _links: {} }
+    return answer instanceof Function ? answer() : Response.json(answer)
   })
 }
+
+/** The API's answer for what it does not know. */
+const notFound = () =>
+  Response.json(
+    { type: 'about:blank', title: 'Not found', status: 404, detail: 'Not found', reason: 'notFound' },
+    { status: 404, headers: { 'Content-Type': 'application/problem+json' } },
+  )
 
 /** Keeps the change, and answers as the API does: what it noted is at the response's location. */
 function aChangeAccepted(path: string, body: unknown) {
@@ -973,5 +983,115 @@ describe('the ⌘K palette', () => {
         expect(reads).toContain(path)
       },
     )
+  })
+
+  describe('the cards viewed recently', () => {
+    const KIABI = '0190a1c0-0000-7000-8000-00000000a002'
+    const ADA = '0190a1c0-0000-7000-8000-00000000b003'
+
+    const kiabi: Organization = {
+      ...safran,
+      id: KIABI,
+      name: 'Kiabi SAS',
+      legalIdentity: { corporateName: 'Kiabi SAS' },
+      _links: { self: { href: `/api/organizations/${KIABI}`, method: 'GET' } },
+    }
+
+    const ada: Contact = {
+      id: ADA,
+      revision: 1,
+      name: { firstName: 'Ada', lastName: 'Lovelace' },
+      possibleDuplicates: [],
+      createdByAnAI: false,
+      title: 'ms',
+      contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+      masked: false,
+      _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
+    }
+
+    /** The API serves Safran SA, Ada Lovelace and Kiabi SAS, and the given answers. */
+    const theThreeCards = {
+      [`/api/organizations/${SAFRAN}`]: safran,
+      [`/api/contacts/${ADA}`]: ada,
+      [`/api/organizations/${KIABI}`]: kiabi,
+    }
+
+    /** I view each card, in turn, then open the palette. */
+    async function iViewThenOpenThePalette(...paths: string[]) {
+      const [first, ...next] = paths
+      const router = await renderTheSpaAt(first ?? '/')
+      await screen.findByRole('navigation', { name: 'Navigation principale' })
+      for (const path of next) {
+        await router.navigate({ to: path })
+      }
+      await screen.findByRole('heading', { level: 1 })
+      await userEvent.keyboard('{Meta>}k{/Meta}')
+      return router
+    }
+
+    it('come first when I type nothing, the latest first', async () => {
+      theApiAnswers(theThreeCards)
+
+      await iViewThenOpenThePalette(`/organizations/${SAFRAN}`, `/contacts/${ADA}`, `/organizations/${KIABI}`)
+
+      expect(await theOptionsOf('Consultées récemment')).toEqual(['Kiabi SAS', 'Ada Lovelace', 'Safran SA'])
+      expect(within(thePalette()).getAllByRole('group')[0]).toHaveAccessibleName('Consultées récemment')
+    })
+
+    it('reopens with Enter the card I choose, and closes', async () => {
+      theApiAnswers(theThreeCards)
+      const router = await iViewThenOpenThePalette(
+        `/organizations/${SAFRAN}`,
+        `/contacts/${ADA}`,
+        `/organizations/${KIABI}`,
+      )
+      await theOptionsOf('Consultées récemment')
+
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+
+      expect(await screen.findByRole('heading', { name: 'Safran SA', level: 1 })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('leave the results once I type', async () => {
+      theApiAnswers({ ...theThreeCards, ...safranAndSophie })
+      await iViewThenOpenThePalette(`/organizations/${SAFRAN}`, `/contacts/${ADA}`)
+      await theOptionsOf('Consultées récemment')
+
+      await userEvent.type(within(thePalette()).getByRole('combobox'), 'saf')
+
+      expect(await theOptionsOf('Organisations')).toEqual(['Safran SA · 75015 Paris'])
+      expect(
+        within(thePalette()).queryByRole('group', { name: 'Consultées récemment' }),
+      ).not.toBeInTheDocument()
+    })
+
+    it('leave out a card the API no longer serves, such as a contact forgotten since', async () => {
+      theApiAnswers({ ...theThreeCards, [`/api/contacts/${ADA}`]: notFound })
+      sessionStorage.setItem(
+        'prospecter.recentlyViewed',
+        JSON.stringify([
+          { kind: 'person', id: ADA },
+          { kind: 'organization', id: SAFRAN },
+        ]),
+      )
+
+      await openThePaletteAt('/contacts')
+
+      expect(await theOptionsOf('Consultées récemment')).toEqual(['Safran SA'])
+      await waitFor(() => expect(reads).toContain(`/api/contacts/${ADA}`))
+      expect(await theOptionsOf('Consultées récemment')).toEqual(['Safran SA'])
+    })
+
+    it('are not offered when the tab has viewed no card', async () => {
+      await openThePaletteAt('/contacts')
+
+      await theOptionsOf('Pages')
+
+      const groups = within(thePalette()).getAllByRole('group')
+      expect(groups).toHaveLength(1)
+      expect(groups[0]).toHaveAccessibleName('Pages')
+    })
   })
 })

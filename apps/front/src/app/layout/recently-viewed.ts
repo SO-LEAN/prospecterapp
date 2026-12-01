@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { z } from 'zod'
 
 /** The tab remembers them: each tab signs in alone, and the server keeps no such history. */
@@ -19,6 +20,11 @@ export function rememberTheCard(card: CardViewed) {
   } catch {
     // the browser keeps nothing: the palette offers no card viewed
   }
+}
+
+/** The card the page shows comes first among the cards viewed. */
+export function useRememberTheCard({ kind, id }: CardViewed) {
+  useEffect(() => rememberTheCard({ kind, id }), [kind, id])
 }
 
 /** The cards this tab viewed, the latest first. What the tab holds that is no card is left out. */

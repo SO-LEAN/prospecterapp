@@ -32,6 +32,7 @@ export const fr = {
     organizations: 'Organisations',
     contacts: 'Contacts',
     pages: 'Pages',
+    recent: 'Consultées récemment',
     caller: 'Appelant',
     nobodyHasTheNumber: 'Aucun contact ni aucune organisation n’a ce numéro.',
     unnamedContact: 'Contact sans nom',
