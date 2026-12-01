@@ -161,11 +161,6 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         ]);
     }
 
-    public function subsidiariesOf(OrganizationId $holding): array
-    {
-        return $this->organizationsOf($this->prospectingTable->query(OrganizationKeys::holding($holding->value), Table::BY_GSI2));
-    }
-
     public function withContacts(array $contacts, AccountId $accountId): array
     {
         $named = [];

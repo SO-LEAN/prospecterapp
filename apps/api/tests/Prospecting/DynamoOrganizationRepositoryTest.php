@@ -116,19 +116,6 @@ class DynamoOrganizationRepositoryTest extends ApiTestCase
         $this->assertSame([], $organizations->withContacts([$ada], $prospector->accountId));
     }
 
-    public function testTheSubsidiariesOfAHoldingAreFound(): void
-    {
-        $organizations = self::service(OrganizationRepository::class);
-        $prospector = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
-        $holding = $this->organizationWithTheEmail($prospector, 'contact@group.test');
-        $subsidiary = $this->organizationWithTheEmail($prospector, 'contact@subsidiary.test');
-        $subsidiary->attachToHolding($holding, by: $prospector->id, at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
-        $organizations->save($holding);
-        $organizations->save($subsidiary);
-
-        $this->assertSame([(string) $subsidiary->id()], array_map(static fn (Organization $organization): string => (string) $organization->id(), $organizations->subsidiariesOf($holding->id())));
-    }
-
     public function testTheOrganizationHoldingASiretIsFoundByIt(): void
     {
         $organizations = self::service(OrganizationRepository::class);

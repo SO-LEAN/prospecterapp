@@ -84,11 +84,6 @@ final readonly class InMemoryOrganizationRepository implements OrganizationRepos
         $this->database->forgetOrganization((string) $organization->id());
     }
 
-    public function subsidiariesOf(OrganizationId $holding): array
-    {
-        return array_values(array_filter($this->database->organizations(), static fn (Organization $organization): bool => StateOf::the($organization)->objectOrNull('holdingId', OrganizationId::class)?->equals($holding) ?? false));
-    }
-
     public function withContacts(array $contacts, AccountId $accountId): array
     {
         return array_values(array_filter($this->prospectedBy($accountId), static fn (Organization $organization): bool => array_any($contacts, $organization->hasContact(...))));
