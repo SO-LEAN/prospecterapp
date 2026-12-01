@@ -93,6 +93,41 @@ describe('OrganizationsTable', () => {
     expect(row).toHaveTextContent('75015 Paris, France')
   })
 
+  it('heads its columns', async () => {
+    await renderTheTable(aSummary({}))
+
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      'Organisation',
+      'Localité',
+      'Tags',
+      'Signalements',
+      'Aperçu',
+    ])
+  })
+
+  it('names the preview button in a tooltip on hover', async () => {
+    await renderTheTable(aSummary({}))
+
+    await userEvent.hover(previewButtonOf('Safran SA'))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/^Aperçu$/)
+  })
+
+  it("keeps the preview button a button for the phone's rule, which makes it a touch target", async () => {
+    await renderTheTable(aSummary({}))
+
+    expect(previewButtonOf('Safran SA')).toHaveAttribute('data-slot', 'button')
+  })
+
+  it('shows no tooltip when the keys bring the focus to the preview button', async () => {
+    await renderTheTable(aSummary({}), aSummary({ id: ACME, name: 'Acme SAS' }))
+
+    await userEvent.keyboard('j')
+
+    expect(previewButtonOf('Acme SAS')).toHaveFocus()
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
   it('draws the name in ink, underlined on hover, as the other lists do', async () => {
     await renderTheTable(aSummary({}))
 
