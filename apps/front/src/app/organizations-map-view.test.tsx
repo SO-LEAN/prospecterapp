@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -80,12 +80,13 @@ const THE_SHELLS_READS: Record<string, unknown> = {
 }
 
 /**
- * The API serves the shell's reads and the searches given by their query. A search given its next slice announces it,
- * then serves it after its first one. Any other read finds nothing.
+ * The API serves the shell's reads, the searches given by their query and the organizations to locate. A search given
+ * its next slice announces it, then serves it after its first one. Any other read finds nothing.
  */
 function theApiFinds(
   searches: Record<string, OrganizationInList[]>,
   nextSlices: Record<string, OrganizationInList[]> = {},
+  toLocate: unknown = { count: 0, items: [], _links: {} },
 ) {
   theApi.mockImplementation(async (input) => {
     const url = new URL((input as Request).url)
@@ -94,8 +95,19 @@ function theApiFinds(
       if (url.searchParams.has('after')) return Response.json(aSlice(nextSlices[q] ?? []))
       return Response.json(aSlice(searches[q] ?? [], nextSlices[q] && searches[q]?.at(-1)?.id))
     }
+    if (url.pathname === '/api/organizations-to-locate') return Response.json(toLocate)
     return Response.json(THE_SHELLS_READS[url.pathname] ?? { items: [], _links: {} })
   })
+}
+
+/** Two organizations to locate, the first slice announcing the second. */
+const TWO_TO_LOCATE = {
+  count: 2,
+  items: [{ id: acme.id, name: 'ACME', possibleDuplicates: [] }],
+  _links: {
+    self: { href: '/api/organizations-to-locate', method: 'GET' },
+    next: { href: `/api/organizations-to-locate?after=${acme.id}`, method: 'GET' },
+  },
 }
 
 const theMap = () => screen.findByRole('list', { name: 'Carte' })
@@ -148,11 +160,13 @@ describe('the organizations’ map view', () => {
   })
 
   it('leaves out the list’s « Charger plus » without a search, since the map places none of its organizations', async () => {
-    theApiFinds({ '': [safran] }, { '': [acme] })
+    theApiFinds({ '': [safran] }, { '': [acme] }, TWO_TO_LOCATE)
     await renderTheSpaAt('/organizations?view=map')
-    await theMap()
+    const toLocate = await screen.findByRole('region', { name: '2 organisations non géolocalisées' })
 
-    expect(screen.queryByRole('button', { name: 'Charger plus' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Charger plus' })).toEqual([
+      within(toLocate).getByRole('button', { name: 'Charger plus' }),
+    ])
   })
 
   it('places the search’s next organizations on « Charger plus »', async () => {
