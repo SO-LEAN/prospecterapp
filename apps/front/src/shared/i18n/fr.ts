@@ -113,6 +113,7 @@ export const fr = {
     },
     nobody: 'Interlocuteur inconnu',
     described: '{{hour}}, {{channel}} avec {{name}}, {{status}}',
+    ofTheOrganization: '{{name}} ({{organization}})',
     hours: 'Heures',
     hour: '{{hour}}h',
     moveUndone: 'Déplacement annulé',

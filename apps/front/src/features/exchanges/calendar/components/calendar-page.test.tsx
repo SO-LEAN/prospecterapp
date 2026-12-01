@@ -61,6 +61,15 @@ const anExchange = (
   }
 }
 
+const ACME = '0190a1c0-0000-7000-8000-00000000b000'
+
+/** The organization an exchange with a contact is kept for. */
+const ACME_OF_THE_CONTACT: CalendarExchange['organization'] = {
+  id: ACME,
+  name: 'ACME',
+  organization: { href: `/api/organizations/${ACME}`, method: 'GET' },
+}
+
 /** The URLs that the calendar asked the API for, with the period in each. They show what it read ahead. */
 const periodsAsked = () =>
   theApi.mock.calls.map(([request]) => {
@@ -240,15 +249,27 @@ describe('CalendarPage', () => {
     ).toHaveClass('border-dashed', 'line-through')
   })
 
-  it('ends a name too long for its pill with an ellipsis, the whole name in its tooltip', async () => {
+  it("ends a name too long for its pill with an ellipsis, the whole name in its exchange's tooltip", async () => {
     await showTheCalendar('week', TODAY, [
       anExchange(new Date(2026, 10, 13, 9, 0), {}, 'Marie-Christine de La Rochefoucauld'),
     ])
 
     expect(screen.getByText('Marie-Christine de La Rochefoucauld')).toHaveClass('truncate')
-    expect(screen.getByText('Marie-Christine de La Rochefoucauld')).toHaveAttribute(
+    expect(screen.getByText('Marie-Christine de La Rochefoucauld')).not.toHaveAttribute('title')
+    expect(screen.getByRole('button', { name: /9h00, Visio/ })).toHaveAttribute(
       'title',
-      'Marie-Christine de La Rochefoucauld',
+      '9h00, Visio avec Marie-Christine de La Rochefoucauld, À traiter',
+    )
+  })
+
+  it("shows in an exchange's tooltip its hour, its channel, its contact, their organization and its status", async () => {
+    await showTheCalendar('week', TODAY, [
+      { ...anExchange(new Date(2026, 10, 13, 16, 0)), organization: ACME_OF_THE_CONTACT },
+    ])
+
+    expect(screen.getByRole('button', { name: /16h00, Visio/ })).toHaveAttribute(
+      'title',
+      '16h00, Visio avec Ada Lovelace (ACME), À venir',
     )
   })
 
