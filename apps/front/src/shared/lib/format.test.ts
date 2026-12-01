@@ -13,6 +13,7 @@ import {
   formatMonthName,
   formatMonthTitle,
   formatNearDay,
+  formatNearDays,
   formatRange,
   formatSize,
   formatTimeLeft,
@@ -88,6 +89,20 @@ describe('formatRange', () => {
 describe('formatDayTitle', () => {
   it('writes the whole day, with a single capital', () => {
     expect(formatDayTitle(new Date('2026-11-17T00:00'))).toBe('Mardi 17 novembre 2026')
+  })
+})
+
+describe('formatNearDays', () => {
+  it('says the month once for days that share it', () => {
+    expect(formatNearDays([new Date('2026-12-25T00:00'), new Date('2026-12-26T00:00')])).toBe(
+      'ven. 25 et sam. 26 déc.',
+    )
+  })
+
+  it('says each day’s month when they do not share it', () => {
+    expect(formatNearDays([new Date('2026-12-31T00:00'), new Date('2027-01-01T00:00')])).toBe(
+      'jeu. 31 déc. et ven. 1 janv.',
+    )
   })
 })
 
