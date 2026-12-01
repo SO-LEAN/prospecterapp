@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { session } from '@/shared/auth/session'
 import { Button } from '@/shared/ui/button'
+import { forgetTheCardsViewed } from './recently-viewed'
 
 /** Where a member signs out. They sign out of the app alone and keep their AIs signed in, or sign out everywhere, their AIs included. */
 type SignOutScope = 'thisApp' | 'everywhere'
@@ -13,7 +14,7 @@ const signOutOf: Record<SignOutScope, () => Promise<void>> = {
   everywhere: () => session.signOutEverywhere(),
 }
 
-/** Signs the member out, forgets what the tab read, and opens the sign-in screen. */
+/** Signs the member out, forgets what the tab read and the cards it viewed, and opens the sign-in screen. */
 export function useSignOut(scope: SignOutScope = 'thisApp') {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -21,6 +22,7 @@ export function useSignOut(scope: SignOutScope = 'thisApp') {
   return async () => {
     await signOutOf[scope]()
     queryClient.clear()
+    forgetTheCardsViewed()
     await navigate({ to: '/auth/sign-in', search: { returnTo: '/' } })
   }
 }

@@ -2,6 +2,7 @@ import { focusManager } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { rememberTheCard, theCardsViewed } from '@/app/layout/recently-viewed'
 import type { Account } from '@/features/account/mutations'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -233,6 +234,18 @@ describe('the layout of a member signed in', () => {
     expect(theSession.signOutEverywhere).toHaveBeenCalledOnce()
     expect(theSession.signOut).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe('/auth/sign-in')
+  })
+
+  it('forgets on sign-out the cards the tab viewed, which another member signing in the tab would see', async () => {
+    theApiAnswers(myProfileNamed)
+    rememberTheCard({ kind: 'organization', id: '0190a1c0-0000-7000-8000-00000000a001' })
+    await renderTheSpaAt('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ada Lovelace, menu du compte' }))
+
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }))
+
+    expect(theSession.signOut).toHaveBeenCalledOnce()
+    expect(theCardsViewed()).toEqual([])
   })
 
   it('greets a member while their day is still being read, saying the day and its week alone', async () => {
