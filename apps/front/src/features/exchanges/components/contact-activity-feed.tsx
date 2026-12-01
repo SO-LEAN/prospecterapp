@@ -131,6 +131,7 @@ function Lines({ contactId, label, exchanges }: LinesProps) {
             exchange={exchange}
             organization={organizationKeptFor(exchange, organizations)}
             onOpen={() => open(exchange.id)}
+            gesturesOnHover
             actions={
               <ExchangeActions exchange={exchange} onOpen={(startWith) => open(exchange.id, startWith)} />
             }

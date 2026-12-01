@@ -7,18 +7,20 @@ import {
   CalendarClock,
   CalendarX2,
   type LucideIcon,
-  Paperclip,
   PhoneMissed,
   UserRound,
 } from 'lucide-react'
-import { type ReactNode, useId } from 'react'
+import { Fragment, type ReactNode, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatMoment, formatUpcoming } from '@/shared/lib/format'
+import { de } from '@/shared/i18n/de'
+import { formatDay, formatHour, formatHours, formatMoment, formatUpcoming } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
+import { endOf } from '../planning'
 import { directionWordsOf, type Exchange, type Interlocutor } from '../queries'
+import { videoCallServiceOf } from '../video-call-link'
 import { CampaignOfTheLine } from './campaign-of-the-exchange'
 import { ExchangeText, PersonalDataWarning } from './exchange-text'
 
@@ -37,8 +39,9 @@ const STATUS_ICONS: Partial<Record<Exchange['status'], LucideIcon>> = {
 const iconOf = (exchange: Summarized) =>
   STATUS_ICONS[exchange.status] ?? (exchange.direction === 'inbound' ? ArrowDownLeft : ArrowUpRight)
 
-/** A missed exchange is hatched in red, with a red rule, as in the calendar. */
-const MISSED = 'missed-hatching border-l-2 border-destructive'
+/** Hidden until the line is hovered or holds the keyboard focus. A touch screen, which cannot hover, always shows it. */
+const SHOWN_ON_HOVER =
+  'opacity-0 transition-opacity group-focus-within/line:opacity-100 group-hover/line:opacity-100 pointer-coarse:opacity-100'
 
 export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
   organization: Building2,
@@ -46,11 +49,12 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
 }
 
 /**
- * One exchange, the same in every timeline: its full moment on the left, its type tile, its title and its markers,
- * then who it is with and their organization. Then the start of its text and how many files are attached to it. Once
- * its contact is forgotten, it shows what is to redact. A click on the line opens its detail. Its actions, its
- * campaign and its markers stay outside the button that opens it. Its text keeps a legible width: when the line is too
- * narrow for the text and the actions side by side, the actions go below, to the right.
+ * One exchange, the same in every timeline, read as a sentence: its type tile in its status's material, its day and
+ * its hours, then its title, which says what happened and with whom, and its markers. One grey line below says the
+ * rest, and the text of an exchange done reads in a tinted box. Once its contact is forgotten, it shows what is to
+ * redact. A click on the line opens its detail. Its actions, its campaign and its markers stay outside the button that
+ * opens it. Its text keeps a legible width: when the line is too narrow for the text and the actions side by side, the
+ * actions go below, to the right.
  */
 export function ExchangeLine({
   exchange,
@@ -58,6 +62,7 @@ export function ExchangeLine({
   organization,
   onOpen,
   actions,
+  gesturesOnHover = false,
   notice,
 }: {
   exchange: Exchange
@@ -69,60 +74,50 @@ export function ExchangeLine({
   notice?: ReactNode
   /** What the line offers at hand: its gestures, joining its video call. */
   actions?: ReactNode
+  /** Its actions show on hover and on keyboard focus only, and always on a touch screen: a record's feed. */
+  gesturesOnHover?: boolean
 }) {
-  const { t } = useTranslation()
   const id = useId()
-  const parts = { when: `${id}-when`, title: `${id}-title`, who: `${id}-who` }
+  const parts = { when: `${id}-when`, title: `${id}-title` }
   const cancelled = exchange.status === 'cancelled'
 
   return (
-    <div
-      className={cn(
-        '@container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
-        exchange.status === 'missed' && MISSED,
-      )}
-    >
-      <time
-        id={parts.when}
-        dateTime={exchange.occurredAt}
-        className={cn('w-24 shrink-0 pt-1 text-muted-foreground text-xs', cancelled && 'line-through')}
-      >
-        {formatMoment(exchange.occurredAt)}
-      </time>
-      <TypeTile channel={exchange.channel} direction={exchange.direction} />
+    <div className="group/line @container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50">
+      <TypeTile channel={exchange.channel} status={exchange.status} />
+      <When id={parts.when} exchange={exchange} />
       <div className="min-w-0 flex-1 @md:basis-56">
         <p className="flex flex-wrap items-center gap-1.5">
           <LineTitle
             id={parts.title}
-            labelledBy={`${parts.when} ${parts.title} ${parts.who}`}
+            labelledBy={`${parts.when} ${parts.title}`}
             cancelled={cancelled}
             onOpen={onOpen}
           >
-            {titleOf(exchange, t)}
+            <Sentence exchange={exchange} interlocutor={interlocutor} />
           </LineTitle>
           <span className="relative z-10 inline-flex flex-wrap items-center gap-1.5">
-            <ExchangeMarkers exchange={withoutItsCampaign(exchange)} />
-            <CampaignOfTheLine exchange={exchange} />
+            <ExchangeMarkers exchange={withoutWhatItsGreyLineSays(exchange)} />
             {notice}
           </span>
         </p>
-        {exchange.canceller && (
-          <p className="text-muted-foreground text-xs">{t(`exchanges.cancelledBy.${exchange.canceller}`)}</p>
-        )}
-        <WhoAndWhere id={parts.who} interlocutor={interlocutor} organization={organization} />
-        {exchange.text && (
+        <Details exchange={exchange} interlocutor={interlocutor} organization={organization} />
+        {exchange.text && !readsInTheGreyLine(exchange) && (
           <ExchangeText
             text={exchange.text}
             flagged={exchange.textFlagged}
             toMakeConform={exchange.textToRedact}
-            className="truncate"
+            className={cn('line-clamp-2 break-words', isPlain(exchange) && TINTED_BOX)}
           />
         )}
         {exchange.toRedact && !exchange.textToRedact && <ToMakeConform />}
-        {exchange.attachmentCount > 0 && <AttachmentCount count={exchange.attachmentCount} />}
       </div>
       {actions && (
-        <div className="relative z-10 flex basis-full flex-wrap items-center justify-end gap-2 @md:ml-auto @md:basis-auto">
+        <div
+          className={cn(
+            'relative z-10 flex basis-full flex-wrap items-center justify-end gap-2 @md:ml-auto @md:basis-auto',
+            gesturesOnHover && SHOWN_ON_HOVER,
+          )}
+        >
           {actions}
         </div>
       )}
@@ -140,8 +135,178 @@ function titleOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t
   return t('exchanges.summary', { channel: t(`exchanges.channels.${exchange.channel}`), direction })
 }
 
+/** Its day in bold, and its hour below it. An exchange to come says when it starts and when it ends. */
+function When({ id, exchange }: { id: string; exchange: Exchange }) {
+  return (
+    <time
+      id={id}
+      dateTime={exchange.occurredAt}
+      className={cn('w-24 shrink-0 text-sm', exchange.status === 'cancelled' && 'line-through')}
+    >
+      <span className="block font-semibold">{formatDay(new Date(exchange.occurredAt))}</span>{' '}
+      <span className="block text-muted-foreground text-xs">{hoursOf(exchange)}</span>
+    </time>
+  )
+}
+
+function hoursOf({ occurredAt, status, durationInMinutes }: Exchange): string {
+  return status === 'planned' && durationInMinutes
+    ? formatHours(occurredAt, endOf(occurredAt, durationInMinutes))
+    : formatHour(occurredAt)
+}
+
+type DetailsProps = { exchange: Exchange; interlocutor?: Interlocutor; organization?: string | null }
+
+/**
+ * The rest, on one grey line: the organization of whom it is with, who missed it or cancelled it, where it is held,
+ * where it comes from, how many files are attached to it, its campaign, then the text of an exchange that is not done.
+ */
+function Details({ exchange, interlocutor, organization }: DetailsProps) {
+  const { t } = useTranslation()
+  const details = [
+    organization,
+    exchange.status === 'missed' && whoMissedIt(exchange, interlocutor, t),
+    exchange.canceller && t(`exchanges.cancelledBy.${exchange.canceller}`),
+    exchange.place,
+    exchange.link && linkOf(exchange.link, t),
+    exchange.importedFrom === 'google' && t('events.markers.importedFromGmail'),
+    exchange.attachmentCount > 0 && t('exchanges.attachments.count', { count: exchange.attachmentCount }),
+    exchange.campaign && (
+      <CampaignOfTheLine campaign={exchange.campaign} linked={Boolean(exchange._links.campaign)} />
+    ),
+    readsInTheGreyLine(exchange) && exchange.text,
+  ].filter(Boolean)
+
+  if (details.length === 0) return null
+  return (
+    <p data-slot="line-details" className="truncate text-muted-foreground text-sm">
+      {details.map((detail, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the details keep their order, and none moves
+        <Fragment key={index}>
+          {index > 0 && SEPARATOR}
+          {detail}
+        </Fragment>
+      ))}
+    </p>
+  )
+}
+
+const SEPARATOR = ' · '
+
+/** « Lien Meet », « Lien Teams », « Lien Zoom », or « Lien de visio » for any other service. */
+function linkOf(link: string, t: TFunction): string {
+  const service = videoCallServiceOf(link)
+
+  return service ? t('exchanges.line.link', { service }) : t('exchanges.line.anyLink')
+}
+
+/**
+ * « Pauline Martin n’a pas répondu » to a call or a message, « … n’est pas venu » to a meeting or a video call. The
+ * contact's card names no one: « Le contact n’a pas répondu ».
+ */
+function whoMissedIt(
+  exchange: Pick<Exchange, 'channel'>,
+  interlocutor: Interlocutor | undefined,
+  t: TFunction,
+) {
+  const who = interlocutor ? nameOf(interlocutor, t) : t('exchanges.line.theContact')
+
+  return directionWordsOf(exchange.channel) === 'encounter'
+    ? t('exchanges.line.didNotCome', { who })
+    : t('exchanges.line.noAnswer', { who })
+}
+
+/**
+ * The text of an exchange that is not done, its agenda, reads in the grey line, unless it keeps the yellow ground of
+ * what may hold personal data.
+ */
+const readsInTheGreyLine = (exchange: Pick<Exchange, 'status' | 'textFlagged' | 'textToRedact'>) =>
+  exchange.status !== 'done' && isPlain(exchange)
+
+/** Its text needs no yellow ground: it holds no personal data to warn about. */
+const isPlain = (exchange: Pick<Exchange, 'textFlagged' | 'textToRedact'>) =>
+  !exchange.textFlagged && !exchange.textToRedact
+
+/** What was said in an exchange done reads in a box tinted like the page. */
+const TINTED_BOX = 'mt-1 rounded-md bg-muted px-3 py-2 text-sm'
+
+type SentenceProps = { exchange: Exchange; interlocutor?: Interlocutor }
+
+/**
+ * What happened, and with whom: « Appel émis avec Pauline Martin », « E-mail reçu d’Anaïs Andre ». A meeting or a video
+ * call says only its channel: « Rendez-vous avec Pauline Martin ». A missed one says it was missed, and leaves whom to
+ * the line below it: « Appel émis, manqué ».
+ */
+function Sentence({ exchange, interlocutor }: SentenceProps) {
+  const { t } = useTranslation()
+  const what = whatOf(exchange, t)
+
+  if (exchange.status === 'missed') return t('exchanges.line.missed', { what })
+  if (!interlocutor) return what
+
+  const name = nameOf(interlocutor, t)
+  return (
+    <>
+      {what} {prepositionBefore(name, exchange, t)}
+      <Name name={name} removed={interlocutor.presence === 'removed'} />
+    </>
+  )
+}
+
+/** The interlocutor's name, struck through once the contact has left the organization. */
+function Name({ name, removed }: { name: string; removed: boolean }) {
+  const { t } = useTranslation()
+
+  if (!removed) return name
+  return (
+    <>
+      <span className="line-through">{name}</span>
+      <span className="sr-only"> {t('exchanges.removedContact')}</span>
+    </>
+  )
+}
+
+function whatOf(exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>, t: TFunction): string {
+  const channel = t(`exchanges.channels.${exchange.channel}`)
+  const words = directionWordsOf(exchange.channel)
+
+  if (words === 'encounter' || !happened(exchange)) return channel
+  return t('exchanges.line.what', {
+    channel,
+    direction: t(`exchanges.line.directions.${words}.${exchange.direction}`),
+  })
+}
+
+/** Whether it took place, done or missed, rather than still to come or called off. */
+const happened = (exchange: Pick<Exchange, 'status'>) =>
+  exchange.status === 'done' || exchange.status === 'missed'
+
+/**
+ * « avec » after a call made, an encounter or what did not happen yet, « à » after a message sent, « de » after what was
+ * received, elided before a vowel: « d’Anaïs ».
+ */
+function prepositionBefore(
+  name: string,
+  exchange: Pick<Exchange, 'channel' | 'direction' | 'status'>,
+  t: TFunction,
+): string {
+  const words = directionWordsOf(exchange.channel)
+
+  if (words === 'encounter' || !happened(exchange)) return `${t('exchanges.line.with')} `
+  if (exchange.direction === 'inbound') return withoutTheName(de(name), name)
+  return words === 'message' ? `${t('exchanges.line.to')} ` : `${t('exchanges.line.with')} `
+}
+
+const withoutTheName = (phrase: string, name: string) => phrase.slice(0, phrase.length - name.length)
+
 /** The line's campaign shows apart, as a link to the campaign when the API gives it. */
 const withoutItsCampaign = <Line extends Marked>(exchange: Line) => ({ ...exchange, campaign: null })
+
+/** The line's grey line says where it was imported from. */
+const withoutWhatItsGreyLineSays = (exchange: Exchange) => ({
+  ...withoutItsCampaign(exchange),
+  importedFrom: null,
+})
 
 /** The detail shows its campaign below its title, and its AI badge beside it, with a name for screen readers. */
 const withoutWhatTheDetailShowsApart = (exchange: Marked) => ({
@@ -164,7 +329,7 @@ function LineTitle({ id, labelledBy, cancelled, onOpen, children }: TitleProps) 
 
   if (!onOpen) {
     return (
-      <span id={id} className={className}>
+      <span id={id} data-slot="line-title" className={className}>
         {children}
       </span>
     )
@@ -177,33 +342,14 @@ function LineTitle({ id, labelledBy, cancelled, onOpen, children }: TitleProps) 
       onClick={onOpen}
       className={cn(className, "text-left outline-none after:absolute after:inset-0 after:content-['']")}
     >
-      <span id={id}>{children}</span>
+      <span id={id} data-slot="line-title">
+        {children}
+      </span>
     </button>
   )
 }
 
-type WhoProps = { id: string; interlocutor?: Interlocutor; organization?: string | null }
-
-/**
- * Who the exchange is with and their organization. The line is struck through once the contact has left the
- * organization. The name reads « Contact effacé » once the contact is forgotten.
- */
-function WhoAndWhere({ id, interlocutor, organization }: WhoProps) {
-  const { t } = useTranslation()
-  const removed = interlocutor?.presence === 'removed'
-  const name = interlocutor && nameOf(interlocutor, t)
-  const who = [name, organization].filter(Boolean).join(' · ')
-
-  if (!who) return null
-  return (
-    <p id={id} className={cn('truncate text-muted-foreground text-xs', removed && 'line-through')}>
-      {interlocutor && <span className="sr-only">{t(`exchanges.interlocutors.${interlocutor.kind}`)}</span>}{' '}
-      {who}
-      {removed && <span className="sr-only">{t('exchanges.removedContact')}</span>}
-    </p>
-  )
-}
-
+/** The interlocutor's name. It reads « Contact effacé » once the contact is forgotten. */
 const nameOf = (interlocutor: Interlocutor, t: TFunction) =>
   (interlocutor.presence === 'forgotten' ? null : interlocutor.name) ?? t('exchanges.unknownPerson')
 
@@ -341,16 +487,4 @@ function ToMakeConform() {
   const { t } = useTranslation()
 
   return <PersonalDataWarning warning={t('exchanges.toMakeConform')} />
-}
-
-function AttachmentCount({ count }: { count: number }) {
-  const { t } = useTranslation()
-
-  return (
-    <p className="mt-1 flex items-center gap-1 text-muted-foreground text-xs">
-      <Paperclip aria-hidden className="size-3.5" />
-      <span aria-hidden>{count}</span>
-      <span className="sr-only">{t('exchanges.attachments.count', { count })}</span>
-    </p>
-  )
 }

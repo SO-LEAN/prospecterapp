@@ -1,15 +1,16 @@
 import { Link } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import type { components } from '@/shared/api/schema'
 import { CampaignMarker } from '@/shared/ui/event/markers'
-import type { Exchange } from '../queries'
 
 type Campaign = components['schemas']['CampaignOfExchangeResource']
+type Props = { campaign: Campaign; linked: boolean }
 
 /**
  * The campaign that an exchange was logged in, with its current name in Campaigns (ADR 0145). It links to the
  * campaign when the reader may read it. It says the campaign is erased once the operations erased it (ADR 0152).
  */
-export function CampaignOfTheExchange({ campaign, linked }: { campaign: Campaign; linked: boolean }) {
+export function CampaignOfTheExchange({ campaign, linked }: Props) {
   const marker = <CampaignMarker name={campaign.name} />
 
   return linked && campaign.name ? (
@@ -25,9 +26,25 @@ export function CampaignOfTheExchange({ campaign, linked }: { campaign: Campaign
   )
 }
 
-/** The campaign of an exchange in a timeline. It links to the campaign when the API gives the link. */
-export function CampaignOfTheLine({ exchange }: { exchange: Pick<Exchange, 'campaign' | '_links'> }) {
-  return exchange.campaign ? (
-    <CampaignOfTheExchange campaign={exchange.campaign} linked={Boolean(exchange._links.campaign)} />
-  ) : null
+/**
+ * The campaign of an exchange in a timeline, written in the line's grey line: « Campagne « Relance » ». It links to the
+ * campaign when the API gives the link, above the button that covers the line.
+ */
+export function CampaignOfTheLine({ campaign, linked }: Props) {
+  const { t } = useTranslation()
+
+  if (!campaign.name) return t('events.markers.campaignErased')
+
+  const named = t('exchanges.line.campaign', { name: campaign.name })
+  return linked ? (
+    <Link
+      to="/campaigns/$campaignId"
+      params={{ campaignId: campaign.id }}
+      className="relative z-10 rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      {named}
+    </Link>
+  ) : (
+    named
+  )
 }

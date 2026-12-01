@@ -252,8 +252,8 @@ describe('the exchanges to process on the dashboard', () => {
 
     const lines = within(theCard()).getAllByRole('listitem')
     expect(lines.map((line) => line.textContent)).toEqual([
-      expect.stringMatching(/mar\. 10 nov\. · 14h00.*Visio.*Ada Lovelace.*ACME/),
-      expect.stringMatching(/ven\. 13 nov\. · 9h00.*Appel.*Ada Lovelace.*ACME/),
+      expect.stringMatching(/mar\. 10 nov\. 14h00.*Visio.*Ada Lovelace.*ACME/),
+      expect.stringMatching(/ven\. 13 nov\. 9h00.*Appel.*Ada Lovelace.*ACME/),
     ])
     expect(
       within(lines[0] as HTMLElement)
@@ -383,7 +383,7 @@ describe('the queue of what is to process', () => {
     const lines = within(screen.getByRole('list', { name: 'À traiter' })).getAllByRole('listitem')
     expect(lines.map((line) => line.textContent)).toEqual([
       'Relancer, en retard de 4',
-      expect.stringMatching(/jeu\. 12 nov\. · 14h30.*Appel.*Ada Lovelace/),
+      expect.stringMatching(/jeu\. 12 nov\. 14h30.*Appel.*Ada Lovelace/),
       'Envoyer mon CV, en retard de 0',
       'Grace à rattacher',
     ])

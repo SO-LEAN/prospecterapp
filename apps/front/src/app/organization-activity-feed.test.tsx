@@ -252,9 +252,9 @@ describe('an organization’s activity feed', () => {
     const parts = await Promise.all(
       ['À venir', 'À faire', 'Passés'].map((name) => within(feed).findByRole('region', { name })),
     )
-    expect(parts[0]).toHaveTextContent('Rendez-vous, À venir')
+    expect(parts[0]).toHaveTextContent('Rendez-vous avec Nicolas Bonnet')
     expect(parts[1]).toHaveTextContent('Envoyer le CV à Nicolas Bonnet')
-    expect(parts[2]).toHaveTextContent('Appel, Manqué')
+    expect(parts[2]).toHaveTextContent('Appel émis, manqué')
     for (const [index, part] of parts.slice(1).entries()) {
       expect(parts[index]?.compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
@@ -397,7 +397,7 @@ describe('an organization’s activity feed', () => {
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
     const toCome = await screen.findByRole('region', { name: 'À venir' })
 
-    await userEvent.click(within(toCome).getByRole('button', { name: /Rendez-vous, À venir/ }))
+    await userEvent.click(within(toCome).getByRole('button', { name: /Rendez-vous avec/ }))
 
     const sheet = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(sheet).findByText('Périmètre de la mission')).toBeInTheDocument()

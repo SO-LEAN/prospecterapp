@@ -143,10 +143,10 @@ describe('OrganizationActivityFeed', () => {
       within(feed).getByRole('region', { name: 'Passés' }),
     ]
     expect(within(parts[0] as HTMLElement).getByRole('list', { name: 'À venir' })).toHaveTextContent(
-      'Appel, À venir',
+      'Appel avec ACME',
     )
     expect(within(parts[2] as HTMLElement).getByRole('list', { name: 'Passés' })).toHaveTextContent(
-      'Appel, Reçu',
+      'Appel reçu d’ACME',
     )
     expect(parts[2]).not.toHaveTextContent('Aucun échange noté.')
     for (const [index, part] of parts.slice(1).entries()) {
@@ -189,7 +189,7 @@ describe('OrganizationActivityFeed', () => {
 
     await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
 
-    expect(await within(past).findByText('SMS, Reçu')).toBeInTheDocument()
+    expect(await within(past).findByText(/^SMS reçu/)).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
     expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
@@ -214,6 +214,29 @@ describe('OrganizationActivityFeed', () => {
     expect(seeMore).toBeDisabled()
   })
 
+  it('shows the gestures of a line to come on hover and on keyboard focus', () => {
+    const id = '0190a1c0-0000-7000-8000-000000000020'
+    renderTheSection({ items: [], toRedact: 0, _links: { self: timelineLink } }, undefined, {
+      upcoming: [
+        {
+          exchange: anExchange({
+            id,
+            status: 'planned',
+            _links: {
+              self: { href: `/api/exchanges/${id}`, method: 'GET' },
+              markDone: { href: `/api/exchanges/${id}/done`, method: 'POST' },
+            },
+          }),
+          interlocutor: itself,
+        },
+      ],
+    })
+
+    expect(screen.getByRole('button', { name: /Fait/ }).closest('.opacity-0')).toHaveClass(
+      'group-focus-within/line:opacity-100',
+    )
+  })
+
   it('loads the next exchanges to come only when « Voir plus » is pressed in « À venir »', async () => {
     const later = anExchange({
       id: '0190a1c0-0000-7000-8000-000000000031',
@@ -235,7 +258,7 @@ describe('OrganizationActivityFeed', () => {
 
     await userEvent.click(within(toCome).getByRole('button', { name: 'Voir plus' }))
 
-    expect(await within(toCome).findByText('Visio, À venir')).toBeInTheDocument()
+    expect(await within(toCome).findByText(/^Visio avec/)).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).pathname).toBe(`/api/organizations/${ACME}/upcoming-exchanges`)
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
@@ -265,7 +288,7 @@ describe('OrganizationActivityFeed', () => {
     expect(screen.queryByText('Envoyer le CV')).not.toBeInTheDocument()
   })
 
-  it('says who communicated in each exchange: the organization itself or one of its contacts', () => {
+  it('names in each title who communicated: the organization itself or one of its contacts', () => {
     renderTheSection({
       items: [
         {
@@ -291,11 +314,9 @@ describe('OrganizationActivityFeed', () => {
     })
 
     const [itself, robert, erased] = screen.getAllByRole('listitem')
-    expect(itself).toHaveTextContent(/Organisation :\s*ACME/)
-    expect(itself).toHaveTextContent('Appel, Reçu')
-    expect(robert).toHaveTextContent(/Contact :\s*Robert Noyce/)
-    expect(robert).toHaveTextContent('Appel, Émis')
-    expect(erased).toHaveTextContent(/Contact :\s*Contact effacé/)
+    expect(itself).toHaveTextContent('Appel reçu d’ACME')
+    expect(robert).toHaveTextContent('Appel émis avec Robert Noyce')
+    expect(erased).toHaveTextContent('SMS reçu de Contact effacé')
   })
 
   it('reads the direction of each exchange in the words of its channel', () => {
@@ -317,12 +338,12 @@ describe('OrganizationActivityFeed', () => {
     })
 
     const summaries = [
-      'Appel, Émis',
-      'Appel, Reçu',
-      'E-mail, Envoyé',
-      'E-mail, Reçu',
-      'Rendez-vous, À mon initiative',
-      'Visio, À son initiative',
+      'Appel émis avec ACME',
+      'Appel reçu d’ACME',
+      'E-mail envoyé à ACME',
+      'E-mail reçu d’ACME',
+      'Rendez-vous avec ACME',
+      'Visio avec ACME',
     ]
     const items = screen.getAllByRole('listitem')
     expect(items).toHaveLength(summaries.length)
