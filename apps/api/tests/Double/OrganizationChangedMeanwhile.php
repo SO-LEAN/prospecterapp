@@ -102,11 +102,6 @@ final class OrganizationChangedMeanwhile implements OrganizationRepository
         $this->organizations->remove($organization);
     }
 
-    public function subsidiariesOf(OrganizationId $holding): array
-    {
-        return $this->organizations->subsidiariesOf($holding);
-    }
-
     public function withContacts(array $contacts, AccountId $accountId): array
     {
         return $this->organizations->withContacts($contacts, $accountId);

@@ -82,13 +82,6 @@ interface OrganizationRepository
     public function remove(Organization $organization): void;
 
     /**
-     * The organizations attached to this one as their holding.
-     *
-     * @return list<Organization>
-     */
-    public function subsidiariesOf(OrganizationId $holding): array;
-
-    /**
      * The account's organizations that name any of these persons as a contact.
      *
      * @param list<ContactId> $contacts
