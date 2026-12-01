@@ -1016,6 +1016,10 @@ describe('the ⌘K palette', () => {
       [`/api/organizations/${KIABI}`]: kiabi,
     }
 
+    /** The tab viewed these cards, the latest first, before the palette's page opened. */
+    const theTabViewed = (...cards: { kind: 'organization' | 'person'; id: string }[]) =>
+      sessionStorage.setItem('prospecter.recentlyViewed', JSON.stringify(cards))
+
     /** I view each card, in turn, then open the palette. */
     async function iViewThenOpenThePalette(...paths: string[]) {
       const [first, ...next] = paths
@@ -1069,19 +1073,54 @@ describe('the ⌘K palette', () => {
 
     it('leave out a card the API no longer serves, such as a contact forgotten since', async () => {
       theApiAnswers({ ...theThreeCards, [`/api/contacts/${ADA}`]: notFound })
-      sessionStorage.setItem(
-        'prospecter.recentlyViewed',
-        JSON.stringify([
-          { kind: 'person', id: ADA },
-          { kind: 'organization', id: SAFRAN },
-        ]),
-      )
+      theTabViewed({ kind: 'person', id: ADA }, { kind: 'organization', id: SAFRAN })
 
       await openThePaletteAt('/contacts')
 
       expect(await theOptionsOf('Consultées récemment')).toEqual(['Safran SA'])
       await waitFor(() => expect(reads).toContain(`/api/contacts/${ADA}`))
       expect(await theOptionsOf('Consultées récemment')).toEqual(['Safran SA'])
+    })
+
+    it('name a contact without a name « Contact sans nom », as their card does', async () => {
+      theApiAnswers({ [`/api/contacts/${ADA}`]: { ...ada, name: { firstName: null, lastName: null } } })
+      theTabViewed({ kind: 'person', id: ADA })
+
+      await openThePaletteAt('/contacts')
+
+      expect(await theOptionsOf('Consultées récemment')).toEqual(['Contact sans nom'])
+    })
+
+    it('name an organization without a name by its e-mail, as its card does', async () => {
+      theApiAnswers({
+        [`/api/organizations/${KIABI}`]: {
+          ...kiabi,
+          name: null,
+          contactDetails: { email: 'contact@kiabi.test', links: [] },
+        },
+      })
+      theTabViewed({ kind: 'organization', id: KIABI })
+
+      await openThePaletteAt('/contacts')
+
+      expect(await theOptionsOf('Consultées récemment')).toEqual(['contact@kiabi.test'])
+    })
+
+    it("offer the active card's gestures, and Alt L notes an exchange with it", async () => {
+      theApiAnswers(everyGestureOffered)
+      theTabViewed({ kind: 'organization', id: SAFRAN })
+      await openThePaletteAt('/contacts')
+      await waitFor(async () =>
+        expect((await theOptionsIn('Consultées récemment'))[0]).toHaveAttribute(
+          'aria-keyshortcuts',
+          'Alt+L Alt+P Alt+A',
+        ),
+      )
+
+      await userEvent.keyboard('{Alt>}l{/Alt}')
+
+      const dialog = await screen.findByRole('dialog', { name: 'Noter un échange' })
+      expect(dialog).toHaveAccessibleDescription('Un appel, un message ou un rendez-vous avec Safran SA.')
     })
 
     it('are not offered when the tab has viewed no card', async () => {

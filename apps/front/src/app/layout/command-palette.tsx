@@ -131,7 +131,13 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
   const q = useDebouncedValue(text.trim())
   const found = useFound(q)
   const caller = useCaller(q)
+  const viewed = useViewed()
+  const nothingTyped = text.trim() === ''
+  const viewedOffered = nothingTyped ? viewed.cards : []
+  /** The pages wait for the cards viewed, so that the latest card, listed first, is the active one. */
+  const pagesWait = nothingTyped && viewed.reading
   const activeResult =
+    viewedOffered.find((result) => recentValueOf(result) === active) ??
     found.find((result) => cmdkValueOf(result) === active) ??
     caller?.find((result) => callerValueOf(result) === active) ??
     null
@@ -149,7 +155,7 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
     <Command shouldFilter={false} value={active} onValueChange={setActive} onKeyDown={onKeyDown}>
       <CommandInput value={text} onValueChange={setText} placeholder={t('palette.placeholder')} />
       <CommandList>
-        {text.trim() === '' && <RecentlyViewed onChosen={onChosen} />}
+        <RecentlyViewed viewed={viewedOffered} gesturesOf={gesturesOf} onChosen={onChosen} />
         <CallerFound caller={caller} gesturesOf={gesturesOf} onChosen={onChosen} />
         <FoundIn
           heading={t('palette.organizations')}
@@ -167,7 +173,7 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
           gesturesOf={gesturesOf}
           onChosen={onChosen}
         />
-        <PagesFound text={text.trim()} onChosen={onChosen} />
+        {!pagesWait && <PagesFound text={text.trim()} onChosen={onChosen} />}
       </CommandList>
     </Command>
   )
@@ -352,10 +358,11 @@ function ResultItem({ result, value, icon: Icon, offered, onChosen }: ResultItem
   )
 }
 
+type RecentlyViewedProps = OnChosen & { viewed: Result[]; gesturesOf: (result: Result) => Offered }
+
 /** The cards this tab viewed recently, the latest first, each by the name its card shows. */
-function RecentlyViewed({ onChosen }: OnChosen) {
+function RecentlyViewed({ viewed, gesturesOf, onChosen }: RecentlyViewedProps) {
   const { t } = useTranslation()
-  const viewed = useViewed()
   if (viewed.length === 0) return null
 
   return (
@@ -366,7 +373,7 @@ function RecentlyViewed({ onChosen }: OnChosen) {
           result={result}
           value={recentValueOf(result)}
           icon={ICONS[result.kind]}
-          offered={NOTHING_OFFERED}
+          offered={gesturesOf(result)}
           onChosen={onChosen}
         />
       ))}
@@ -374,19 +381,27 @@ function RecentlyViewed({ onChosen }: OnChosen) {
   )
 }
 
-/** The cards viewed as the palette opened, each once its read gives its name. */
-function useViewed(): Result[] {
+/**
+ * The cards viewed when the palette opened, each listed once its read returns its name, and whether a read is still
+ * pending.
+ */
+function useViewed() {
   const { t } = useTranslation()
   const [viewed] = useState(theCardsViewed)
-  const names = useQueries({ queries: viewed.map((card) => nameRead(card, t('palette.unnamedContact'))) })
 
-  return viewed.flatMap((card, index) => {
-    const name = names[index]?.data
-    return name === undefined ? [] : [{ ...card, name, details: [] }]
+  return useQueries({
+    queries: viewed.map((card) => nameRead(card, t('palette.unnamedContact'))),
+    combine: (reads) => ({
+      reading: reads.some((read) => read.isPending),
+      cards: viewed.flatMap((card, index): Result[] => {
+        const name = reads[index]?.data
+        return name === undefined ? [] : [{ ...card, name, details: [] }]
+      }),
+    }),
   })
 }
 
-/** The read of a card viewed, the one its page makes, down to the name its header shows. */
+/** A viewed card's read, the one its page makes, narrowed to the name its header shows. */
 function nameRead({ kind, id }: CardViewed, unnamed: string) {
   return kind === 'organization'
     ? { ...organizationQuery(id), select: nameOfTheOrganization }
