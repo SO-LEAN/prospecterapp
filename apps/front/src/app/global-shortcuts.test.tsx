@@ -321,6 +321,7 @@ describe('the help on « ? »', () => {
       'Ouvrir « Nouveau » N',
       'Afficher les raccourcis ?',
       'Revenir à la page précédente [',
+      'Revenir à la page précédente, avec le navigateur Alt ←',
       'Rechercher, agir… ⌘K',
     ])
     expect(theLinesOf('Sur cette page')).toEqual([
