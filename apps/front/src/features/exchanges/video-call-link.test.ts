@@ -33,6 +33,10 @@ describe('videoCallLinkIn', () => {
 })
 
 describe('videoCallServiceOf', () => {
+  it('names Teams for a personal Teams link', () => {
+    expect(videoCallServiceOf('https://teams.live.com/meet/9876543210')).toBe('Teams')
+  })
+
   it('names no service for a link that is not a web address', () => {
     expect(videoCallServiceOf('meet.google.com/abc-defg-hij')).toBeNull()
   })
