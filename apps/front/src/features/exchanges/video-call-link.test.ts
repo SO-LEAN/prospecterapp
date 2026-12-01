@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAWebAddress, videoCallLinkIn } from './video-call-link'
+import { isAWebAddress, videoCallLinkIn, videoCallServiceOf } from './video-call-link'
 
 const MEET = 'https://meet.google.com/abc-defg-hij'
 
@@ -29,6 +29,12 @@ describe('videoCallLinkIn', () => {
 
   it('does not take a domain ending like one of theirs', () => {
     expect(videoCallLinkIn('https://notzoom.us/j/1')).toBeNull()
+  })
+})
+
+describe('videoCallServiceOf', () => {
+  it('names no service for a link that is not a web address', () => {
+    expect(videoCallServiceOf('meet.google.com/abc-defg-hij')).toBeNull()
   })
 })
 

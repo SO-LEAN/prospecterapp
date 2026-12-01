@@ -206,6 +206,12 @@ describe('ExchangeLine', () => {
   })
 
   describe('one grey line for the rest', () => {
+    it('is left out when there is nothing more to say', async () => {
+      await renderInARouter(<ExchangeLine exchange={anExchange({})} interlocutor={pauline} />)
+
+      expect(theDetails()).toBeNull()
+    })
+
     it('says who did not answer a missed call', async () => {
       await renderInARouter(
         <ExchangeLine exchange={anExchange({ channel: 'call', status: 'missed' })} interlocutor={pauline} />,
