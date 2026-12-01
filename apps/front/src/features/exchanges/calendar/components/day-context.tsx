@@ -64,9 +64,9 @@ export function HolidayName({ holiday }: { holiday: Holiday }) {
 }
 
 /**
- * The school holidays of the zones shown, as sand bands at the foot of a day's box, one band for each holiday period. A band
- * names its holidays and its zones where it starts, on one line that runs over the next days. The class offsets the
- * box's padding.
+ * The school holidays of the zones shown, as sand bands at the foot of a day's box, one band for each holiday period.
+ * A band names its holidays and its zones where it starts, on one line that runs over the next days' bands, above
+ * them. The class offsets the box's padding.
  */
 export function SchoolHolidaysBands({
   bands,
@@ -84,9 +84,11 @@ export function SchoolHolidaysBands({
           <span
             key={band.holidays}
             data-slot="school-holidays"
-            className="relative z-10 block h-4 whitespace-nowrap border-day-vacation border-t bg-day-vacation-soft px-1 text-[10px] text-foreground leading-[15px]"
+            className="block h-4 whitespace-nowrap border-day-vacation border-t bg-day-vacation-soft px-1 text-[10px] text-foreground leading-[15px]"
           >
-            {band.named && capitalized(namesOfZonesOnHoliday(band, t).join(' · '))}
+            {band.named && (
+              <span className="relative z-10">{capitalized(namesOfZonesOnHoliday(band, t).join(' · '))}</span>
+            )}
           </span>
         ))}
       </span>
