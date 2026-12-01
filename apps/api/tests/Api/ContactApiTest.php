@@ -43,7 +43,7 @@ class ContactApiTest extends ApiTestCase
         $this->assertResponseHeaderSame('Location', '/api/contacts/'.self::stringAt($collected, 'id'));
         $this->assertSame('Directrice commerciale', $collected['jobTitle']);
         $this->assertSame('ms', $collected['title']);
-        $this->assertSame(['self', 'rename', 'changeJobTitle', 'changeTitle', 'changeContactDetails', 'forget', 'exchanges', 'toDos', 'tags'], array_keys(self::recordAt($collected, '_links')));
+        $this->assertSame(['self', 'rename', 'changeJobTitle', 'changeTitle', 'changeContactDetails', 'changePicture', 'forget', 'exchanges', 'toDos', 'tags'], array_keys(self::recordAt($collected, '_links')));
         $this->assertSame(['href' => '/api/contacts/'.self::stringAt($collected, 'id').'/exchanges', 'method' => 'GET'], self::valueAt($collected, '_links', 'exchanges'));
         $this->assertSame([self::stringAt($collected, 'id')], self::valueAt($this->requestJson('GET', '/api/organizations/'.$organization), 'contactIds'));
         $this->assertSame(['ACME'], array_column(self::recordsAt($this->requestJson('GET', '/api/contacts/'.self::stringAt($collected, 'id').'/organizations'), 'items'), 'name'));
@@ -72,6 +72,55 @@ class ContactApiTest extends ApiTestCase
         $renamed = $this->requestJson('PATCH', '/api/contacts/'.$id.'/name', ['firstName' => 'Augusta Ada', 'lastName' => 'King']);
         $this->assertSame(['firstName' => 'Augusta Ada', 'lastName' => 'King'], $renamed['name']);
         $this->assertSame('Directrice générale', $renamed['jobTitle']);
+    }
+
+    public function testAContactsPictureIsKeptInTheSizesOfTheScreensAndShownOnTheirCard(): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+
+        $changed = $this->uploadImage('/api/contacts/'.$id.'/picture');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame([$id, 'Lovelace'], [$changed['id'], self::valueAt($changed, 'name', 'lastName')]);
+        $this->assertStringEndsWith('.png', self::stringAt($changed, 'picture', 'url'));
+        $this->assertStringContainsString('/medium/', self::stringAt($changed, 'picture', 'mediumUrl'));
+        $this->assertSame($changed['picture'], $this->requestJson('GET', '/api/contacts/'.$id)['picture']);
+    }
+
+    #[DataProvider('collectors')]
+    public function testAMemberWithTheRightIsOfferedToChangeAContactsPicture(string $reference, Role ...$roles): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+        $this->login($this->aMemberOfTheFixtures($reference, ...$roles));
+
+        $contact = $this->requestJson('GET', '/api/contacts/'.$id);
+
+        $this->assertSame(['href' => '/api/contacts/'.$id.'/picture', 'method' => 'POST'], self::valueAt($contact, '_links', 'changePicture'));
+    }
+
+    public function testWithoutTheRightAProspectorNeitherChangesNorSeesAContactsPicture(): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+        $this->uploadImage('/api/contacts/'.$id.'/picture');
+        $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
+
+        $contact = $this->requestJson('GET', '/api/contacts/'.$id);
+        $this->assertNull($contact['picture']);
+        $this->assertArrayNotHasKey('changePicture', self::recordAt($contact, '_links'));
+
+        $problem = $this->uploadImage('/api/contacts/'.$id.'/picture');
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame(['thePersonOrAPersonalDataManagerOnly', 'Only the person or a member allowed to manage personal data can change this person\'s data'], [$problem['reason'], $problem['detail']]);
+    }
+
+    public function testAnotherAccountsContactsPictureIsNotFound(): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+        $this->login($this->aMemberOfAnotherAccount('stranger'));
+
+        $this->uploadImage('/api/contacts/'.$id.'/picture');
+
+        $this->assertResponseStatusCodeSame(404);
     }
 
     public function testTheCivilityIsNotedChangedAndRemovedAndShownInTheLists(): void

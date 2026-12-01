@@ -7,6 +7,7 @@ namespace App\Contacts\Resource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Prospecting\Resource\ExchangeResource;
+use App\Shared\Resource\ImageResource;
 use App\Shared\Resource\RevisionDescription;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Context;
@@ -31,6 +32,8 @@ final readonly class ContactResource
         public PersonContactDetailsResource $contactDetails,
         #[OA\Property(description: 'The data are masked, except the contact\'s name, because the reader has no right to read personal data unmasked')]
         public bool $masked,
+        #[OA\Property(description: 'The contact\'s picture. It is personal data: a reader without the right to read it unmasked gets none')]
+        public ?ImageResource $picture,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         public ContactLinksResource $links,

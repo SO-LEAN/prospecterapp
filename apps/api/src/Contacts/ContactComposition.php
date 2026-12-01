@@ -10,6 +10,7 @@ use App\PersonalData\Persistence\PersonRevisions;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Security\IntentLinks;
+use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\MailImport\ConsultMailCatchUpIntents\ConsultMailCatchUpIntents;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
@@ -34,6 +35,7 @@ final readonly class ContactComposition
         private Links $links,
         private IntentLinks $intentLinks,
         private PersonRevisions $revisions,
+        private ImageResourceFactory $images,
     ) {
     }
 
@@ -58,6 +60,7 @@ final readonly class ContactComposition
             jobTitle: $contact->jobTitle,
             contactDetails: PersonContactDetailsResource::of($contact),
             masked: $contact->masked,
+            picture: $this->images->create($contact->picture?->url),
             toAttach: $toAttach->toAttach,
             links: new ContactLinksResource(
                 self: $this->links->to('api_contacts_show', ['id' => $id]),
@@ -65,6 +68,7 @@ final readonly class ContactComposition
                 changeJobTitle: $profile->changeJobTitle,
                 changeTitle: $profile->changeTitle,
                 changeContactDetails: $profile->changeContactDetails,
+                changePicture: $profile->changePicture,
                 forget: $profile->forget,
                 exchanges: $timeline->exchanges,
                 toDos: $timeline->toDos,

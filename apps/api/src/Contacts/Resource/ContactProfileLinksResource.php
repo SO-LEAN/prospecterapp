@@ -22,6 +22,8 @@ final readonly class ContactProfileLinksResource
         public ?LinkResource $changeTitle = null,
         #[Offers('api_contacts_change_contact_details')]
         public ?LinkResource $changeContactDetails = null,
+        #[Offers('api_contacts_change_picture')]
+        public ?LinkResource $changePicture = null,
         #[Offers('api_contacts_forget')]
         public ?LinkResource $forget = null,
     ) {

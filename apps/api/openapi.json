@@ -2465,6 +2465,86 @@
                 }
             }
         },
+        "/api/contacts/{id}/picture": {
+            "post": {
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Send a contact's new picture (multipart, field \"file\"). The picture is personal data",
+                "operationId": "post_api_contacts_change_picture",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The contact",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContactResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector, or no right to manage personal data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The contact is unknown or belongs to another account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid image",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/contacts/{id}": {
             "get": {
                 "tags": [
@@ -11280,6 +11360,9 @@
                     "changeContactDetails": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "changePicture": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
                     "forget": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
@@ -11391,6 +11474,15 @@
                     "masked": {
                         "description": "The data are masked, except the contact's name, because the reader has no right to read personal data unmasked",
                         "type": "boolean"
+                    },
+                    "picture": {
+                        "description": "The contact's picture. It is personal data: a reader without the right to read it unmasked gets none",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
                     },
                     "_links": {
                         "$ref": "#/components/schemas/ContactLinksResource"
