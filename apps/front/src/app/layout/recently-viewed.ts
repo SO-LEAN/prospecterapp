@@ -27,7 +27,7 @@ export function useRememberTheCard({ kind, id }: CardViewed) {
   useEffect(() => rememberTheCard({ kind, id }), [kind, id])
 }
 
-/** The cards this tab viewed, the latest first. What the tab holds that is no card is left out. */
+/** The cards this tab viewed, the latest first. Entries that are not cards are left out. */
 export function theCardsViewed(): CardViewed[] {
   try {
     const held = z.array(z.unknown()).parse(JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]'))

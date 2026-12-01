@@ -34,13 +34,13 @@ describe('the cards viewed recently', () => {
     expect(theCardsViewed()).toEqual(cards.slice(1).reverse())
   })
 
-  it('are none when the tab holds text that is no list', () => {
+  it('are none when the tab holds text that is not a list', () => {
     sessionStorage.setItem(STORAGE_KEY, 'Safran')
 
     expect(theCardsViewed()).toEqual([])
   })
 
-  it('are none when the tab holds something else than a list', () => {
+  it('are none when the tab holds anything but a list', () => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ kind: 'organization', id: SAFRAN.id }))
 
     expect(theCardsViewed()).toEqual([])
@@ -49,10 +49,10 @@ describe('the cards viewed recently', () => {
   it.each([
     ['another kind', { kind: 'campaign', id: SAFRAN.id }],
     ['no id', { kind: 'organization' }],
-    ['an id that is no text', { kind: 'organization', id: 1 }],
+    ['an id that is not text', { kind: 'organization', id: 1 }],
     ['text', 'Safran'],
     ['nothing', null],
-  ])('leave out what the tab holds that is no card: %s', (_, held) => {
+  ])('leave out what the tab holds that is not a card: %s', (_, held) => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify([held, ADA]))
 
     expect(theCardsViewed()).toEqual([ADA])
