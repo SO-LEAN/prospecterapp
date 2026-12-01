@@ -23,8 +23,8 @@ describe('the sales climate', () => {
       'S49, 30 nov. – 4 déc., 5 jours ouvrés, Pleine',
       'S50, 7 – 11 déc., 5 jours ouvrés, Pleine',
       'S51, 14 – 18 déc., 5 jours ouvrés, Pleine',
-      'S52, 21 – 25 déc., 4 jours ouvrés, Creuse',
-      'S53, 28 déc. – 1 janv., 4 jours ouvrés, Creuse',
+      'S52, 21 – 25 déc., 4 jours ouvrés, Creuse, zone B en vacances',
+      'S53, 28 déc. – 1 janv., 4 jours ouvrés, Creuse, zone B en vacances',
       'S1, 4 – 8 janv., 5 jours ouvrés, Reprise',
     ])
   })
@@ -39,13 +39,30 @@ describe('the sales climate', () => {
     ).toBeInTheDocument()
   })
 
-  it('finds a week slow while one of the zones I chose is on holiday all week, another at school', () => {
+  it('finds a week slow while one of the zones I chose is on holiday all week, and names that zone', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
     render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
 
     expect(screen.getByRole('listitem', { name: /^S8,/ })).toHaveAccessibleName(
-      'S8, 22 – 26 févr., 5 jours ouvrés, Creuse',
+      'S8, 22 – 26 févr., 5 jours ouvrés, Creuse, zone A en vacances',
     )
+  })
+
+  it('names every zone I chose that is on holiday all week', () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+
+    expect(screen.getByRole('listitem', { name: /^S8,/ })).toHaveAccessibleName(
+      'S8, 22 – 26 févr., 5 jours ouvrés, Creuse, zones A et B en vacances',
+    )
+  })
+
+  it('names the zones on holiday all week when hovering the verdict', () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
+    render(<SalesClimate today={dayOfIso('2027-02-16')} calendar="alsaceMoselle" />)
+
+    const week = screen.getByRole('listitem', { name: /^S8,/ })
+    expect(within(week).getByText('Creuse')).toHaveAttribute('title', 'zone A en vacances')
   })
 
   it('says that no slow week comes within the eight weeks', () => {
