@@ -12,6 +12,12 @@ const nicolas = (
   masked,
 })
 
+/** The three columns of the means, one per means, each as wide as its button: the test's document lays nothing out. */
+const THREE_COLUMNS = ['grid', 'grid-cols-[repeat(3,--spacing(8))]']
+
+/** The list item that places a means in its column. */
+const placeOf = (name: string) => screen.getByRole('link', { name }).closest('li')
+
 describe('how to reach a listed contact', () => {
   it('calls their phone through its tel: link', () => {
     render(<ContactReach contact={nicolas({ phoneNumber: '+33 6 12 00 00 00', links: [] })} />)
@@ -62,6 +68,33 @@ describe('how to reach a listed contact', () => {
       'Appeler Nicolas Bonnet',
       'Écrire à Nicolas Bonnet',
     ])
+  })
+
+  it('keeps each means in its own column, whatever the others: a call first, an e-mail second, LinkedIn third', () => {
+    render(
+      <ContactReach
+        contact={nicolas({
+          email: 'n.bonnet@safran.test',
+          links: [
+            {
+              source: 'linkedInProfile',
+              identifier: 'nbonnet',
+              address: 'https://www.linkedin.com/in/nbonnet',
+            },
+          ],
+        })}
+      />,
+    )
+
+    expect(screen.getByRole('list')).toHaveClass(...THREE_COLUMNS)
+    expect(placeOf('Écrire à Nicolas Bonnet')).toHaveClass('col-start-2')
+    expect(placeOf('Profil LinkedIn de Nicolas Bonnet')).toHaveClass('col-start-3')
+  })
+
+  it('leaves the place of an absent means empty: a call alone takes the first column', () => {
+    render(<ContactReach contact={nicolas({ phoneNumber: '+33 6 12 00 00 00', links: [] })} />)
+
+    expect(placeOf('Appeler Nicolas Bonnet')).toHaveClass('col-start-1')
   })
 
   it('offers nothing masked', () => {

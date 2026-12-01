@@ -8,12 +8,20 @@ import { type ContactInList, fullNameOf } from '../queries'
 
 type Reachable = Pick<ContactInList, 'name' | 'contactDetails' | 'masked'>
 
-type Means = { kind: 'call' | 'write' | 'linkedIn'; href: string; icon: ReactNode; external: boolean }
+type Kind = 'call' | 'write' | 'linkedIn'
+
+type Means = { kind: Kind; href: string; icon: ReactNode; external: boolean }
 
 /** The source of a person's LinkedIn profile among their links. */
 export const LINKEDIN_PROFILE = 'linkedInProfile'
 
 const ICON = 'size-4'
+
+/**
+ * Each means keeps its column, so that the means of the rows line up: an absent means leaves its place empty. Each
+ * column is as wide as an icon button.
+ */
+const COLUMN_OF: Record<Kind, string> = { call: 'col-start-1', write: 'col-start-2', linkedIn: 'col-start-3' }
 
 /** The means a member may use: none when they read the contact masked, whose details are only stars. */
 function meansOf({ contactDetails, masked }: Reachable): Means[] {
@@ -46,15 +54,15 @@ function meansOf({ contactDetails, masked }: Reachable): Means[] {
   return offered.filter((means) => means !== null)
 }
 
-/** The ways to reach a contact in one click, only those their details hold. */
+/** The ways to reach a contact in one click, only those their details hold, each in its own column. */
 export function ContactReach({ contact }: { contact: Reachable }) {
   const { t } = useTranslation()
   const name = fullNameOf(contact)
 
   return (
-    <ul className="flex gap-1">
+    <ul className="grid grid-cols-[repeat(3,--spacing(8))] gap-1">
       {meansOf(contact).map(({ kind, href, icon, external }) => (
-        <li key={kind}>
+        <li key={kind} className={COLUMN_OF[kind]}>
           <Button variant="outline" size="icon-sm" asChild>
             <a
               href={href}
