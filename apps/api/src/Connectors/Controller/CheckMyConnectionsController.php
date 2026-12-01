@@ -12,7 +12,7 @@ use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemResource;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
-use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnections;
+use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnection;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
@@ -39,7 +39,9 @@ final readonly class CheckMyConnectionsController
     #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`). Or Google does not answer, fails or limits the requests (`googleUnreachable`). The connections stay as last seen', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
-        $this->commandBus->dispatch(new CheckMyConnections($user->memberId(), $this->clock->now()));
+        foreach ($this->myConnectionsReader->read($user->memberId())->connections as $connection) {
+            $this->commandBus->dispatch(new CheckMyConnection($user->memberId(), $connection->provider, $this->clock->now()));
+        }
 
         return $this->jsonResponses->of($this->myConnectionsReader->read($user->memberId()));
     }

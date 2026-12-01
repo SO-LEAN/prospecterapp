@@ -159,7 +159,7 @@ use Prospecter\Core\Connectors\Application\Client\ConsultMyAccountClients\KeptAc
 use Prospecter\Core\Connectors\Application\Client\RemoveClient\RemoveClientHandler;
 use Prospecter\Core\Connectors\Application\Client\RemoveMailboxNotifications\RemoveMailboxNotificationsHandler;
 use Prospecter\Core\Connectors\Application\Connection\AskForAuthorization\AskForAuthorizationHandler;
-use Prospecter\Core\Connectors\Application\Connection\CheckMyConnections\CheckMyConnectionsHandler;
+use Prospecter\Core\Connectors\Application\Connection\CheckMyConnection\CheckMyConnectionHandler;
 use Prospecter\Core\Connectors\Application\Connection\Connect\ConnectHandler;
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnections;
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnectionsHandler;
@@ -1674,7 +1674,7 @@ final class Application
             new StopMailImportHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new CatchUpMailHistoryHandler($this->connections, $this->clients, $this->mailboxes, $this->connectingMembers, $this->contactAddresses, $this->organizationAddresses, $this->events),
             new ConnectHandler($this->authorizations, $this->connections, $this->clients, $this->providerAccess, $this->mailboxes, $this->connectingMembers, $this->events),
-            new CheckMyConnectionsHandler($this->connections, $this->clients, $this->providerAccess, $this->connectingMembers, $this->events),
+            new CheckMyConnectionHandler($this->connections, $this->clients, $this->providerAccess, $this->connectingMembers, $this->events),
             new DisconnectHandler($this->connections, $this->providerAccess, $this->clients, $this->mailboxes, $this->connectingMembers, $this->events),
             new ConfigureClientHandler($this->clients, $this->connectingMembers, $this->events),
             new RemoveClientHandler($this->clients, $this->connectingMembers, $this->events),
