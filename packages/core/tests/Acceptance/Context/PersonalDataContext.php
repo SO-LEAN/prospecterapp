@@ -14,6 +14,7 @@ use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchCon
 use Prospecter\Core\PersonalData\Application\Contact\CollectContact\CollectContact;
 use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContact\ForgetContact;
+use Prospecter\Core\PersonalData\Application\Contact\ForgetContactLeftUnattached\ForgetContactLeftUnattached;
 use Prospecter\Core\PersonalData\Application\Contact\ForgetContactsLeftWithoutOrganization\ForgetContactsLeftWithoutOrganization;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
@@ -229,6 +230,12 @@ final class PersonalDataContext implements Context
     public function theReactionToTheContactsLeftAloneForgetsAContactErasedSince(): void
     {
         $this->forgetLeftAlone($this->application->newIdentity());
+    }
+
+    #[When('la réaction à l\'effacement sans rattachement oublie un contact effacé depuis')]
+    public function theReactionToTheErasureWithoutAttachmentForgetsAContactErasedSince(): void
+    {
+        $this->application->dispatch(new ForgetContactLeftUnattached($this->application->signedIn(), $this->application->newIdentity(), $this->application->now()));
     }
 
     private function forgetLeftAlone(string $contact): void

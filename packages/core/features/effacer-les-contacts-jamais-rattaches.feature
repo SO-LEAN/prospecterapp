@@ -44,6 +44,10 @@ Fonctionnalité: Effacer les contacts jamais rattachés
     Quand la réaction à l'effacement sans rattachement efface un échange effacé depuis
     Alors la réaction aboutit
 
+  Scénario: La réaction à l'effacement sans rattachement n'oublie pas une personne effacée depuis
+    Quand la réaction à l'effacement sans rattachement oublie un contact effacé depuis
+    Alors la réaction aboutit
+
   Scénario: Un contact à rattacher n'est pas effacé avant son jour
     Quand nous sommes le 19/12/2026 à 23h00
     Et les contacts jamais rattachés sont effacés
