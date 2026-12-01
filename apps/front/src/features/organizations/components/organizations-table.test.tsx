@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -180,6 +180,89 @@ describe('OrganizationsTable', () => {
   })
 
   describe('the gestures on the row', () => {
+    it('answers the keys before anything holds the focus', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.keyboard('jp')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+
+    it('answers the arrows before anything holds the focus', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+
+      await userEvent.keyboard('{ArrowDown}p')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
+    })
+
+    it('reads no key typed in a field', async () => {
+      const onGesture = vi.fn<OnGesture>()
+      await renderInARouter(
+        <>
+          <input aria-label="Rechercher" />
+          <OrganizationsTable organizations={threeOrganizations()} onGesture={onGesture} />
+        </>,
+      )
+
+      await userEvent.type(screen.getByRole('textbox', { name: 'Rechercher' }), 'jlpa')
+
+      expect(onGesture).not.toHaveBeenCalled()
+      expect(screen.getByRole('textbox', { name: 'Rechercher' })).toHaveValue('jlpa')
+    })
+
+    it('reads no key pressed in a dialog over the table', async () => {
+      const onGesture = vi.fn<OnGesture>()
+      await renderInARouter(
+        <>
+          <OrganizationsTable organizations={threeOrganizations()} onGesture={onGesture} />
+          <div data-slot="dialog-content">
+            <button type="button">Dans le dialogue</button>
+          </div>
+        </>,
+      )
+      act(() => screen.getByRole('button', { name: 'Dans le dialogue' }).focus())
+
+      await userEvent.keyboard('p')
+
+      expect(onGesture).not.toHaveBeenCalled()
+    })
+
+    it('gives the focus to the row the pointer moves over, whose gestures the keys then start', async () => {
+      const onGesture = await renderTheTable(...threeOrganizations())
+      await userEvent.tab()
+
+      await userEvent.hover(rowOf('Lovelace SA'))
+      await userEvent.keyboard('p')
+
+      expect(screen.getByRole('link', { name: 'Lovelace SA' })).toHaveFocus()
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Lovelace SA' }),
+      )
+    })
+
+    it('leaves the focus in the field the member types in, and activates the row the pointer moves over', async () => {
+      await renderInARouter(
+        <>
+          <input aria-label="Rechercher" />
+          <OrganizationsTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />
+        </>,
+      )
+      await userEvent.click(screen.getByRole('textbox', { name: 'Rechercher' }))
+
+      await userEvent.hover(rowOf('Lovelace SA'))
+
+      expect(screen.getByRole('textbox', { name: 'Rechercher' })).toHaveFocus()
+      expect(within(rowOf('Lovelace SA')).getByRole('button', { name: 'Planifier' })).toBeInTheDocument()
+    })
+
     it('plans an exchange with the row reached by the arrows', async () => {
       const onGesture = await renderTheTable(...threeOrganizations())
 
@@ -245,6 +328,43 @@ describe('OrganizationsTable', () => {
       const handled = fireEvent.keyDown(screen.getByRole('link', { name: 'Acme SAS' }), { key })
 
       expect(handled).toBe(false)
+    })
+
+    it.each(['ArrowDown', 'ArrowUp', 'Enter'])(
+      'leaves %s to another control that holds the focus',
+      async (key) => {
+        await renderInARouter(
+          <>
+            <button type="button">Charger plus</button>
+            <OrganizationsTable organizations={threeOrganizations()} onGesture={vi.fn<OnGesture>()} />
+          </>,
+        )
+        const button = screen.getByRole('button', { name: 'Charger plus' })
+        act(() => button.focus())
+
+        const handled = fireEvent.keyDown(button, { key })
+
+        expect(handled).toBe(true)
+        expect(button).toHaveFocus()
+      },
+    )
+
+    it('answers its letters while another control holds the focus', async () => {
+      const onGesture = vi.fn<OnGesture>()
+      await renderInARouter(
+        <>
+          <button type="button">Charger plus</button>
+          <OrganizationsTable organizations={threeOrganizations()} onGesture={onGesture} />
+        </>,
+      )
+      act(() => screen.getByRole('button', { name: 'Charger plus' }).focus())
+
+      await userEvent.keyboard('jp')
+
+      expect(onGesture).toHaveBeenCalledExactlyOnceWith(
+        'plan',
+        expect.objectContaining({ name: 'Safran SA' }),
+      )
     })
 
     it('leaves the other keys to the browser', async () => {

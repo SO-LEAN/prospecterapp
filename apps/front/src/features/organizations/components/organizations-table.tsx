@@ -1,12 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import { CopyCheck } from 'lucide-react'
-import { Fragment, type KeyboardEvent, type Ref, useRef, useState } from 'react'
+import { Fragment, type Ref, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  inADialog,
+  isTyping,
   type KeyShortcut,
   keyNamed,
   type ShortcutAction,
   shortcutsIn,
+  useKeysReadBy,
   useShortcutsShown,
 } from '@/shared/hooks/use-shortcuts'
 import { Badge } from '@/shared/ui/badge'
@@ -31,8 +34,8 @@ const MOVES: Record<string, { step: number; does: ShortcutAction }> = {
   K: { step: -1, does: 'previousLine' },
 }
 
-/** The key a row's link opens its card with, as any link does. */
-const OPEN = { Enter: { does: 'open' } } as const
+/** The key that opens the active row's card, as its link does. */
+const OPEN: Record<string, { does: ShortcutAction }> = { Enter: { does: 'open' } }
 
 /** The keys of the gestures on the active row. */
 const GESTURES: Record<string, { gesture: RowGesture; does: ShortcutAction }> = {
@@ -48,6 +51,24 @@ export const ORGANIZATIONS_TABLE_SHORTCUTS: readonly KeyShortcut[] = [
   ...shortcutsIn(GESTURES),
 ]
 
+/**
+ * Reads a key of the table, whatever its case. It reads no key pressed with a modifier, typed in a field, or pressed in
+ * a dialog or a panel over the table. It reads a key that a link or a button answers itself, an arrow or Enter, only
+ * from the page or from a row's link.
+ */
+function keyOfTheTable(event: KeyboardEvent, rowLinks: readonly (HTMLElement | null)[]): string | undefined {
+  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+    return undefined
+  const key = keyNamed(event.key)
+  if (!MOVES[key] && !OPEN[key] && !GESTURES[key]) return undefined
+  return isALetter(key) || isThePageOrOneOf(event.target, rowLinks) ? key : undefined
+}
+
+const isALetter = (key: string) => key.length === 1
+
+const isThePageOrOneOf = (target: EventTarget | null, rowLinks: readonly (HTMLElement | null)[]) =>
+  target === document.body || rowLinks.some((link) => link === target)
+
 type Props = { organizations: OrganizationInList[]; onGesture: OnGesture }
 
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
@@ -57,20 +78,23 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
   const [activated, setActivated] = useState(0)
   const active = Math.min(activated, organizations.length - 1)
   const links = useRef<(HTMLAnchorElement | null)[]>([])
-  /** Handles a key pressed in the active row. The focus activates the row it enters. */
-  const onKeyDown = (event: KeyboardEvent, index: number, organization: OrganizationInList) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return
-    const key = keyNamed(event.key)
-    const move = MOVES[key]
-    const gesture = GESTURES[key]
-    if (move) {
-      event.preventDefault()
-      links.current[index + move.step]?.focus()
-    } else if (gesture) {
-      event.preventDefault()
-      onGesture(gesture.gesture, organization)
-    }
+  /** Activates the row the pointer moves over, and gives it the focus, unless the member types in a field. */
+  const pointAt = (index: number) => {
+    setActivated(index)
+    if (!isTyping(document.activeElement)) links.current[index]?.focus({ preventScroll: true })
   }
+  /** Acts on the active row. The focus activates the row it enters. */
+  useKeysReadBy(
+    (event) => keyOfTheTable(event, links.current),
+    (key) => {
+      const move = MOVES[key]
+      const gesture = GESTURES[key]
+      const organization = organizations[active]
+      if (move) links.current[active + move.step]?.focus()
+      else if (OPEN[key]) links.current[active]?.click()
+      else if (gesture && organization) onGesture(gesture.gesture, organization)
+    },
+  )
 
   return (
     <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
@@ -103,7 +127,7 @@ export function OrganizationsTable({ organizations, onGesture }: Props) {
             }}
             active={index === active}
             onActivate={() => setActivated(index)}
-            onKeyDown={(event) => onKeyDown(event, index, organization)}
+            onPointerEnter={() => pointAt(index)}
             onGesture={(gesture) => onGesture(gesture, organization)}
           />
         ))}
@@ -118,18 +142,17 @@ type RowProps = {
   /** The row the keys act on, which offers the gestures. */
   active: boolean
   onActivate: () => void
-  onKeyDown: (event: KeyboardEvent) => void
+  onPointerEnter: () => void
   onGesture: (gesture: RowGesture) => void
 }
 
-function OrganizationRow({ organization, linkRef, active, onActivate, onKeyDown, onGesture }: RowProps) {
+function OrganizationRow({ organization, linkRef, active, onActivate, onPointerEnter, onGesture }: RowProps) {
   return (
     <tr
       data-active={active || undefined}
       className="relative flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5 transition-colors duration-120 last:border-b-0 data-active:bg-accent/60 md:table-row md:h-11 md:p-0"
       onFocus={onActivate}
-      onPointerEnter={onActivate}
-      onKeyDown={onKeyDown}
+      onPointerEnter={onPointerEnter}
     >
       <td className="w-full min-w-0 md:w-2/5 md:max-w-0 md:px-4 md:py-1.5">
         <span className="flex min-w-0 items-center gap-3">
