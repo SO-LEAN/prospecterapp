@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contacts;
 
 use App\Contacts\Resource\CalendarLinksResource;
+use App\Contacts\Resource\CalendarMonthResource;
 use App\Contacts\Resource\CalendarResource;
 use App\Contacts\Resource\ContactToAttachResource;
 use App\Contacts\Resource\DayExchangeResource;
@@ -78,6 +79,7 @@ final readonly class AgendaComposition
             $this->ofTheDay($calendar->exchanges, $presenter->exchanges, $calendar->interlocutors, $persons),
             array_map(fn (ToDoInList $toDo): ToDoResource => $this->toDoResourceFactory->of($toDo, $presenter->toDoLinks[$toDo->id], $persons), $presenter->toDos),
             $presenter->late,
+            null === $calendar->month ? null : CalendarMonthResource::of($calendar->month),
             $presenter->links,
         );
     }
