@@ -506,4 +506,20 @@ describe('OrganizationActivityFeed', () => {
 
     expect(screen.getByRole('button', { name: 'Rattraper Gmail' })).toBeInTheDocument()
   })
+
+  it('says beside its title what it holds, ahead of the gestures of its header', () => {
+    renderTheSection({
+      items: [],
+      toRedact: 0,
+      _links: {
+        self: timelineLink,
+        reimportGmail: { href: `/api/organizations/${ACME}/gmail-reimports`, method: 'POST' },
+      },
+    })
+
+    const header = within(screen.getByRole('region', { name: 'Fil d’activité' }))
+      .getByText('Fil d’activité')
+      .closest('[data-slot="card-header"]')
+    expect(header).toHaveTextContent(/^Fil d’activitéÀ venir, à faire, passésRattraper Gmail$/)
+  })
 })
