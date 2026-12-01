@@ -205,7 +205,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
     >
       <td className={cn(CELL, 'min-w-0 flex-1')}>
         <div className="flex items-center gap-3 md:min-w-48">
-          <ContactAvatar id={contact.id} name={name} />
+          <ContactAvatar id={contact.id} name={name} pictureUrl={contact.picture?.smallUrl} />
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
               <Link
