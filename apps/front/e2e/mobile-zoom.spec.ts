@@ -193,11 +193,19 @@ async function myDayWithLongNames(page: Page) {
   )
 }
 
+/** « À traiter » shows its five most urgent lines: past them, « Voir tout » unfolds the rest, the contact at its end. */
+async function unfoldWhatIsToProcess(page: Page) {
+  const seeAll = page.getByRole('button', { name: /^Voir tout/ })
+  await expect(page.getByRole('list', { name: 'À traiter' })).toBeVisible()
+  if (await seeAll.isVisible()) await seeAll.click()
+}
+
 test('on a phone, the dashboard fits the width of the screen, whatever the names listed', async ({
   page,
 }) => {
   await myDayWithLongNames(page)
   await openSignedIn(page)
+  await unfoldWhatIsToProcess(page)
 
   await expect(page.getByText(A_LONG_EMAIL)).toBeVisible()
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)

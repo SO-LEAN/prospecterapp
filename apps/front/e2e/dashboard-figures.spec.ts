@@ -11,7 +11,7 @@ import { unique } from './unique'
 const RUN = process.env.E2E_RUN
 /** The active organizations' figure, in the singular up to one. */
 const ACTIVE_ORGANIZATIONS = /organisations? actives?/
-const UPCOMING = 'Rendez-vous à venir'
+const UPCOMING = /rendez-vous à venir/
 /** The widths a member reads the dashboard at: a laptop, a large screen and a phone. */
 const WIDTHS = [
   { name: 'at 1280 px', width: 1280, height: 800 },
@@ -21,22 +21,12 @@ const WIDTHS = [
 
 test.skip(!RUN, 'make e2e opens the account of a founder by the console first')
 
-/** The line of my other figures, under what I have to process and my agenda. */
+/** The line of my figures, at the foot of the page. */
 const myFigures = (page: Page) => page.getByRole('list', { name: 'Mes chiffres' })
 
 /** A figure of the line, its count before what it counts. */
 const figureOf = (page: Page, label: RegExp) =>
   myFigures(page).getByRole('listitem').filter({ hasText: label })
-
-/** The upcoming appointments' card label, beside the agenda. */
-const upcomingLabelOf = (page: Page) => page.getByRole('main').getByText(UPCOMING, { exact: true })
-
-/** A label is cut when its text overflows its box, across or down. */
-const isCut = (label: Locator) =>
-  label.evaluate(
-    (element: HTMLElement) =>
-      element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight,
-  )
 
 /** Each figure of the line stays whole, inside the screen's width. */
 async function expectEachFigureInside(page: Page, width: number, name: string) {
@@ -97,10 +87,9 @@ test('the founder the console made, their profile written by the reactions, coun
   })
 
   for (const { name, width, height } of WIDTHS) {
-    await test.step(`${name}, the appointments to come stay whole, and each figure of the line inside the screen`, async () => {
+    await test.step(`${name}, each figure of the line, the appointments to come among them, inside the screen`, async () => {
       await page.setViewportSize({ width, height })
-      await expect(upcomingLabelOf(page)).toBeVisible()
-      expect(await isCut(upcomingLabelOf(page)), `${name}: « ${UPCOMING} » is cut`).toBe(false)
+      await expect(figureOf(page, UPCOMING)).toBeVisible()
       await expectEachFigureInside(page, width, name)
     })
   }
