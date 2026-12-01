@@ -8,6 +8,7 @@ export const fr = {
     calendar: 'Calendrier',
     campaigns: 'Campagnes',
     settings: 'Réglages',
+    platforms: 'Mes plateformes',
     architecture: 'Architecture',
     signOut: 'Se déconnecter',
     signOutEverywhere: 'Se déconnecter partout',
