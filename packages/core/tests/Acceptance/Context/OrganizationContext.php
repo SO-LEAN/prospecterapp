@@ -12,6 +12,7 @@ use Behat\Step\When;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTags;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
+use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContact;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContact;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContact;
 use Prospecter\Core\Prospecting\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
@@ -280,6 +281,17 @@ final class OrganizationContext implements Context
             memberId: $this->me(),
             organizationId: $this->scenario->idOf($organization),
             contactId: $this->scenario->personIdOf($contact),
+            executedAt: $this->application->now(),
+        ));
+    }
+
+    #[When('la réaction à la collecte de :contact la rattache à :organization')]
+    public function theReactionToTheCollectionAttachesTheContactTo(string $contact, string $organization): void
+    {
+        $this->application->dispatch(new AttachCollectedContact(
+            memberId: $this->me(),
+            contactId: $this->scenario->personIdOf($contact),
+            organizationId: $this->scenario->idOf($organization),
             executedAt: $this->application->now(),
         ));
     }

@@ -13,9 +13,9 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * A contact collected in PersonalData joins the organizations it was collected for, and its collector is the
- * author. A client may have attached the contact to an organization before this command ran. That organization
- * already names the contact, so it stays as it is (ADR 0177).
+ * A contact collected in PersonalData joins an organization it was collected for, and its collector is the author.
+ * The policy sends one command per organization (ADR 0243). A client may have attached the contact to the organization
+ * before this command ran. The organization already names the contact, so it stays as it is (ADR 0177).
  */
 final readonly class AttachCollectedContactHandler implements CommandHandler
 {
@@ -27,19 +27,15 @@ final readonly class AttachCollectedContactHandler implements CommandHandler
 
     public function __invoke(AttachCollectedContact $command): void
     {
-        $collector = new MemberId($command->memberId);
         $contact = new ContactId($command->contactId);
+        $organization = $this->organizations->get(new OrganizationId($command->organizationId));
 
-        foreach ($command->organizationIds as $organizationId) {
-            $organization = $this->organizations->get(new OrganizationId($organizationId));
-
-            if ($organization->hasContact($contact)) {
-                continue;
-            }
-
-            $organization->addContact($contact, by: $collector, at: $command->executedAt);
-            $this->organizations->save($organization);
-            $this->publishWhatHappenedTo($organization);
+        if ($organization->hasContact($contact)) {
+            return;
         }
+
+        $organization->addContact($contact, by: new MemberId($command->memberId), at: $command->executedAt);
+        $this->organizations->save($organization);
+        $this->publishWhatHappenedTo($organization);
     }
 }
