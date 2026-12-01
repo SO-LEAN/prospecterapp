@@ -206,6 +206,12 @@ final class ToDoContext implements Context
         Expect::that(array_any($this->toDosOf($name), fn (ToDoInList $toDo): bool => $toDo->id === $this->lastNoted), sprintf('The to-do is not among those of %s', $name));
     }
 
+    #[Then('elle n\'est gardée que pour :name')]
+    public function itIsKeptOnlyFor(string $name): void
+    {
+        Expect::same([$this->scenario->idOf($name)], Expect::present($this->stored(), 'The to-do is gone')->organizationIds);
+    }
+
     #[Then('elle n\'y est pas')]
     public function itIsNotAmongMine(): void
     {
