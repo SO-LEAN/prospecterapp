@@ -11,16 +11,16 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\ConsultOverlappingExchanges;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultOverlappingExchanges\OverlappingExchanges;
-use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangesOfContactLeftUnattached\EraseExchangesOfContactLeftUnattached;
-use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfAttachedContact\KeepExchangesOfAttachedContact;
-use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangesOfForgottenContact\KeepExchangesOfForgottenContact;
+use Prospecter\Core\Prospecting\Application\Exchange\EraseExchangeOfContactLeftUnattached\EraseExchangeOfContactLeftUnattached;
+use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfAttachedContact\KeepExchangeOfAttachedContact;
+use Prospecter\Core\Prospecting\Application\Exchange\KeepExchangeOfForgottenContact\KeepExchangeOfForgottenContact;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteExchange\NoteExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\MeetingPlace;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlace;
-use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchanges\StopKeepingExchanges;
+use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchange;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline\ConsultOrganizationTimeline;
@@ -382,7 +382,7 @@ final class ExchangeContext implements Context
 
     private function keepForgottenContactsExchange(string $exchange): void
     {
-        $this->application->dispatch(new KeepExchangesOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
+        $this->application->dispatch(new KeepExchangeOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
     }
 
     #[When('la réaction au rattachement à :organization garde son premier échange noté')]
@@ -399,7 +399,7 @@ final class ExchangeContext implements Context
 
     private function keepAttachedContactsExchange(string $organization, string $exchange): void
     {
-        $this->application->dispatch(new KeepExchangesOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
+        $this->application->dispatch(new KeepExchangeOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
     }
 
     #[When('la réaction à l\'effacement sans rattachement efface son premier échange noté')]
@@ -416,7 +416,7 @@ final class ExchangeContext implements Context
 
     private function eraseUnattachedContactsExchange(string $exchange): void
     {
-        $this->application->dispatch(new EraseExchangesOfContactLeftUnattached($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
+        $this->application->dispatch(new EraseExchangeOfContactLeftUnattached($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $exchange, $this->application->now()));
     }
 
     #[Then('seul son premier échange noté est effacé')]
@@ -439,7 +439,7 @@ final class ExchangeContext implements Context
 
     private function stopKeepingExchange(string $organization, string $exchange): void
     {
-        $this->application->dispatch(new StopKeepingExchanges($this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
+        $this->application->dispatch(new StopKeepingExchange($this->application->signedIn(), $this->scenario->idOf($organization), $exchange, $this->application->now()));
     }
 
     #[Then('/^son (?<rank>premier|second) échange noté est gardé pour (?<organizations>".+")$/')]

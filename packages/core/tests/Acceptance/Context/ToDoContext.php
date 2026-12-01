@@ -14,12 +14,12 @@ use Prospecter\Core\Prospecting\Application\ToDo\ConsultOrganizationToDos\Consul
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\EraseToDosOfForgottenContact\EraseToDosOfForgottenContact;
-use Prospecter\Core\Prospecting\Application\ToDo\KeepToDosOfAttachedContact\KeepToDosOfAttachedContact;
+use Prospecter\Core\Prospecting\Application\ToDo\EraseToDoOfForgottenContact\EraseToDoOfForgottenContact;
+use Prospecter\Core\Prospecting\Application\ToDo\KeepToDoOfAttachedContact\KeepToDoOfAttachedContact;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteOrganizationToDo\NoteOrganizationToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\NoteToDo\NoteToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ReviseToDo\ReviseToDo;
-use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDos\StopKeepingToDos;
+use Prospecter\Core\Prospecting\Application\ToDo\StopKeepingToDo\StopKeepingToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\TickOffToDo\TickOffToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\UntickToDo\UntickToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
@@ -140,7 +140,7 @@ final class ToDoContext implements Context
 
     private function eraseForgottenContactsToDo(string $toDo): void
     {
-        $this->application->dispatch(new EraseToDosOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $toDo, $this->application->now()));
+        $this->application->dispatch(new EraseToDoOfForgottenContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $toDo, $this->application->now()));
     }
 
     #[When('la réaction au rattachement à :organization garde l\'action à faire :text')]
@@ -157,7 +157,7 @@ final class ToDoContext implements Context
 
     private function keepAttachedContactsToDo(string $organization, string $toDo): void
     {
-        $this->application->dispatch(new KeepToDosOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
+        $this->application->dispatch(new KeepToDoOfAttachedContact($this->scenario->meAsProspector()->accountId->value, $this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
     }
 
     #[When('la réaction à l\'arrêt de :organization cesse de garder l\'action à faire :text')]
@@ -174,7 +174,7 @@ final class ToDoContext implements Context
 
     private function stopKeepingToDo(string $organization, string $toDo): void
     {
-        $this->application->dispatch(new StopKeepingToDos($this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
+        $this->application->dispatch(new StopKeepingToDo($this->application->signedIn(), $this->scenario->idOf($organization), $toDo, $this->application->now()));
     }
 
     private function notedAs(string $text): string
