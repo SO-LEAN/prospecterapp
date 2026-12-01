@@ -30,7 +30,7 @@ The tokens are defined in OKLCH in `apps/front/src/app/styles.css` (`:root` and 
 | `border`, `input`, `ring` | strokes and focus |
 | `gold`, `gold-soft`, `gold-foreground` | what has value: the « Nouveau » button, the active page, the action to take. Never a background fill. The text on the gold is always `gold-foreground`, the gold's ink. In the dark theme, the text on `gold-soft` is the gold itself |
 | `event-call`, `event-meeting`, `event-video`, `event-written`, `event-todo`, each with its `-soft` background | the family of an exchange, by its channel (calls, meetings, video calls, the written channels), and the to-dos |
-| `day-weekend`, `day-holiday`, `day-holiday-soft`, `day-vacation`, `day-vacation-soft` | the calendar's context. It never carries an event on its own |
+| `day-weekend`, `day-holiday`, `day-holiday-soft`, `day-vacation`, `day-vacation-soft` | the calendar's context. It never carries an event on its own. The `weekend-hatching` and `holiday-hatching` utilities of `app/styles.css` hatch a weekend day and a public holiday over their background, in the calendar and the sales climate |
 | `sidebar*` | the navigation panel, ink in both themes. Its texts use `sidebar-foreground` and `sidebar-muted-foreground`, never the page's muted text, which is written for the paper |
 | `chart-1..5` | data visualisation |
 
