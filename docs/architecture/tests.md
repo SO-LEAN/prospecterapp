@@ -80,8 +80,8 @@ tests/Architecture/             PHPUnit: no bounded context uses another one exc
                                 Contract, src imports only PHP and the permitted vendors, a Contract imports nothing, no domain class in a request or a response, every handler is a
                                 CommandHandler, a QueryHandler or an EventHandler, every event handler and every policy is subscribed in
                                 the scenarios, a policy depends only on its context's read model ports
-                                (PoliciesOnlyReadTest), a command handler changes one aggregate, except the
-                                handlers not split yet (CommandHandlersChangeOneAggregateTest),
+                                (PoliciesOnlyReadTest), a command handler changes one aggregate
+                                (CommandHandlersChangeOneAggregateTest, proven on its fixtures),
                                 only a publication of facts subscribes to a parent event, and a policy names
                                 its events (ParentEventsFeedOnlyFactsTest),
                                 the shared kernel holds no identity but AccountId and MemberId (SharedIdentitiesTest),
