@@ -7,6 +7,7 @@ import type { Contact } from '@/features/contacts/queries'
 import type { Exchange, ExchangeDetail, OrganizationTimeline } from '@/features/exchanges/queries'
 import type { Organization, OrganizationContact } from '@/features/organizations/queries'
 import type { ToDo } from '@/features/to-dos/queries'
+import { tileOf } from '@/shared/lib/tile'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { chooseInTheSentence } from '@/test/sentence'
 
@@ -305,7 +306,7 @@ describe('an organization’s activity feed', () => {
     ).toBeInTheDocument()
   })
 
-  it('gathers in the rail, once the feed is read, the contacts, then the contact details, the identity, the address, the holding, the observations and the logo', async () => {
+  it('gathers in the rail, once the feed is read, the contacts, then the contact details, the identity, the address, the holding and the observations, with no logo card', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
 
@@ -315,7 +316,18 @@ describe('an organization’s activity feed', () => {
       within(rail)
         .getAllByText(/^(Contacts|Coordonnées|Identité|Adresse|Holding|Observations|Logo)$/)
         .map((title) => title.textContent),
-    ).toEqual(['Contacts', 'Coordonnées', 'Identité', 'Adresse', 'Holding', 'Observations', 'Logo'])
+    ).toEqual(['Contacts', 'Coordonnées', 'Identité', 'Adresse', 'Holding', 'Observations'])
+  })
+
+  it('shows the organization’s initials on its tile, left of its name in its header', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    const title = await screen.findByRole('heading', { level: 1, name: 'Safran SA' })
+    const header = title.closest('header') as HTMLElement
+    const initials = within(header).getByText('SS')
+    expect(initials.parentElement).toHaveClass(...tileOf(SAFRAN).split(' '))
+    expect(initials.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('offers in the rail to call and to write to a contact, in one click', async () => {
