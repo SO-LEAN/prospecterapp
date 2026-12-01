@@ -13,7 +13,7 @@ import {
 import { KbdOf } from '@/shared/ui/kbd'
 import { formatDue } from '../due'
 import { useEraseToDo } from '../mutations'
-import type { ToDo } from '../queries'
+import { contactNameOf, type ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
 import { FoldsOnceTicked } from './folds-once-ticked'
 import { ReviseToDoDialog } from './revise-to-do-dialog'
@@ -25,9 +25,6 @@ type Props = {
   /** Called once the to-do is ticked off. */
   onTickedOff?: () => void
 }
-
-const nameOf = ({ name }: NonNullable<ToDo['contact']>) =>
-  [name.firstName, name.lastName].filter(Boolean).join(' ')
 
 /**
  * One to-do in « À traiter »: its box, the to-do's tile, its text, when it is due and for whom, then how long it has
@@ -43,7 +40,9 @@ export function ToDoLine({ toDo, daysOverdue, onTickedOff }: Props) {
   const [postponing, setPostponing] = useState(false)
   const ticked = toggle.checked
   const late = daysOverdue > 0
-  const dueAndForWhom = [formatDue(toDo), toDo.contact && nameOf(toDo.contact)].filter(Boolean).join(' · ')
+  const dueAndForWhom = [formatDue(toDo), toDo.contact && contactNameOf(toDo.contact)]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <FoldsOnceTicked folded={ticked && !toDo.doneAt}>
