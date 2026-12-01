@@ -100,7 +100,7 @@ afterEach(async () => {
 })
 
 describe('ToDosSection', () => {
-  it('shows what is to do with its day and who holds it, those done folded under their count', async () => {
+  it('shows what is to do on the feed’s timeline, read like an exchange, those done folded under their count', async () => {
     await renderTheList(
       listOf([
         aToDo({ id: 'a', text: 'Envoyer mon CV', dueOn: '2099-11-14', dueAt: '08:30' }),
@@ -109,10 +109,9 @@ describe('ToDosSection', () => {
     )
 
     const [toDo] = within(screen.getByRole('list', { name: 'À faire' })).getAllByRole('listitem')
-    expect(toDo).toHaveTextContent('Envoyer mon CV')
-    expect(toDo).toHaveTextContent('sam. 14 nov. 2099 · 8h30')
-    expect(toDo).toHaveTextContent('par Michel Maier')
-    expect(screen.getByText('1 faite')).toBeInTheDocument()
+    expect(toDo).toHaveTextContent(/^sam\. 14 nov\. 2099 8h30Envoyer mon CVTenue par Michel MaierReporter/)
+    expect(screen.getByRole('list', { name: 'À faire' })).not.toHaveClass('space-y-2')
+    expect(screen.getByText('1 faite')).toHaveClass(ON_THE_RULE)
     expect(screen.getByRole('checkbox', { name: 'Décocher « Préparer la démo »' })).toBeChecked()
     expect(screen.queryByText('Aucune action à faire')).not.toBeInTheDocument()
   })
@@ -144,7 +143,7 @@ describe('ToDosSection', () => {
   it('says there is nothing to do, the button adding one beside its title, no form shown', async () => {
     await renderTheList(listOf([]))
 
-    expect(screen.getByText('Aucune action à faire')).toBeInTheDocument()
+    expect(screen.getByText('Aucune action à faire')).toHaveClass(ON_THE_RULE)
     expect(screen.getAllByRole('button', { name: 'Ajouter' })).toHaveLength(1)
     expect(screen.queryByLabelText('Ce qu’il y a à faire')).not.toBeInTheDocument()
   })

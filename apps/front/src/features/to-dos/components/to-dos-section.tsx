@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
-import { FeedSection } from '@/shared/ui/feed-section'
+import { FeedSection, ON_THE_RULE } from '@/shared/ui/feed-section'
 import { split } from '../due'
 import { useNoteOrganizationToDo, useNoteToDo } from '../mutations'
 import {
@@ -15,7 +16,7 @@ import {
   type ToDoList,
 } from '../queries'
 import { type Recipients, ToDoForm } from './to-do-form'
-import { ToDoLine } from './to-do-line'
+import { ToDoInTheFeed } from './to-do-in-the-feed'
 
 /** Called once a to-do is ticked off. The page may then propose to log the exchange it led to. */
 export type OnTickedOff = (toDo: ToDo) => void
@@ -139,8 +140,9 @@ export function AddToDoForm({ onNote, recipients, onDone }: AddFormProps) {
 }
 
 /**
- * The « À faire » section of an activity feed: what there is to do, the soonest due first and the overdue ones in red.
- * The done ones are folded beneath. « Ajouter » sits beside its title while the list links the noting of a to-do.
+ * The « À faire » section of an activity feed: what there is to do on its timeline, the soonest due first and the
+ * overdue ones in red. The done ones are folded beneath. « Ajouter » sits beside its title while the list links the
+ * noting of a to-do.
  */
 export function ToDosSection({
   list,
@@ -167,7 +169,7 @@ export function ToDosSection({
       className={className}
     >
       {split(list.toDos).toDo.length === 0 && (
-        <p className="text-muted-foreground text-sm">{t('toDos.none')}</p>
+        <p className={cn('text-muted-foreground text-sm', ON_THE_RULE)}>{t('toDos.none')}</p>
       )}
       <ToDos list={list} withTheirContact={withTheirContact} onTickedOff={onTickedOff} />
       {mayAdd && (
@@ -185,7 +187,7 @@ function ToDos({ list, withTheirContact, onTickedOff }: ToDosProps) {
   const { toDo, done } = split(list.toDos)
 
   return (
-    <div className="space-y-4 text-sm">
+    <div className="text-sm">
       <ToDoLines
         label={t('toDos.title')}
         toDos={toDo}
@@ -194,7 +196,9 @@ function ToDos({ list, withTheirContact, onTickedOff }: ToDosProps) {
       />
       {done.length > 0 && (
         <details>
-          <summary className="text-muted-foreground">{t('toDos.doneCount', { count: done.length })}</summary>
+          <summary className={cn('py-2 text-muted-foreground', ON_THE_RULE)}>
+            {t('toDos.doneCount', { count: done.length })}
+          </summary>
           <ToDoLines
             label={t('toDos.done')}
             toDos={done}
@@ -214,15 +218,14 @@ type LinesProps = {
   onTickedOff?: OnTickedOff
 }
 
-/** Shows each to-do on the line every list shares. The card names who holds it, and its contact on an organization's card. */
+/** Shows each to-do on the feed's timeline, its contact named on an organization's card. */
 function ToDoLines({ label, toDos, withTheirContact, onTickedOff }: LinesProps) {
   return (
-    <ul className="space-y-2" aria-label={label}>
+    <ul aria-label={label}>
       {toDos.map((toDo) => (
         <li key={toDo.id}>
-          <ToDoLine
+          <ToDoInTheFeed
             toDo={toDo}
-            withItsHolder
             withoutItsContact={!withTheirContact}
             onTickedOff={() => onTickedOff?.(toDo)}
           />
