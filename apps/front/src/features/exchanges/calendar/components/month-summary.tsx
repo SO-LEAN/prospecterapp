@@ -21,7 +21,7 @@ export function MonthSummary({ summed, month, calendar }: Props) {
   if (!summed) return null
 
   return (
-    <p className="text-muted-foreground text-xs">
+    <p className="ml-auto text-muted-foreground text-xs">
       {[
         t('calendar.summary.exchanges', { count: summed.exchanges }),
         t('calendar.summary.upcoming', { count: summed.upcoming }),
