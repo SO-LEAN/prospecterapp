@@ -132,10 +132,14 @@ function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
   const range = formatWorkweek(week.monday, week.weekdays.at(-1) ?? week.monday)
   const workingDays = t('dashboard.climate.workingDays', { count: week.workingDays })
   const verdict = t(`dashboard.climate.verdicts.${week.verdict}`)
+  const label = t('dashboard.climate.week', { number, range, workingDays, verdict })
+  const onHoliday = zonesOnHolidayOf(week, t)
 
   return (
     <li
-      aria-label={t('dashboard.climate.week', { number, range, workingDays, verdict })}
+      aria-label={
+        onHoliday ? t('dashboard.climate.weekAndZonesOnHoliday', { week: label, onHoliday }) : label
+      }
       aria-current={current ? 'date' : undefined}
       className={cn(
         ON_THE_ROWS_OF_THE_WEEKS,
@@ -163,13 +167,26 @@ function WeekTile({ week, calendar, zones, current }: WeekTileProps) {
       <span aria-hidden className="text-muted-foreground text-xs">
         {workingDays}
       </span>
-      <span aria-hidden className="flex items-center gap-1.5 font-medium text-xs">
+      <span
+        aria-hidden
+        title={onHoliday ?? undefined}
+        className="flex items-center gap-1.5 font-medium text-xs"
+      >
         <span className={cn('size-2 shrink-0 rounded-full', VERDICT_DOTS[week.verdict])} />
         {verdict}
       </span>
     </li>
   )
 }
+
+/** « zone A en vacances », « zones A et B en vacances »: the zones on holiday every weekday, or none. */
+const zonesOnHolidayOf = ({ zonesOnHoliday }: SalesWeek, t: TFunction): string | null =>
+  zonesOnHoliday.length === 0
+    ? null
+    : t('dashboard.climate.zonesOnHoliday', {
+        count: zonesOnHoliday.length,
+        zones: listOfZones(zonesOnHoliday),
+      })
 
 /**
  * A weekday's initial, coloured by what it is worth for selling, which its title says in words. The school holidays of

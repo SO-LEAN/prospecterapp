@@ -317,9 +317,12 @@ export const fr = {
       scopeAndSchoolHolidays_other: '{{scope}} et vacances scolaires des zones {{zones}}',
       weeks: 'Huit semaines',
       week: '{{number}}, {{range}}, {{workingDays}}, {{verdict}}',
+      weekAndZonesOnHoliday: '{{week}}, {{onHoliday}}',
       workingDays_one: '{{count}} jour ouvré',
       workingDays_other: '{{count}} jours ouvrés',
       verdicts: { full: 'Pleine', slow: 'Creuse', restart: 'Reprise' },
+      zonesOnHoliday_one: 'zone {{zones}} en vacances',
+      zonesOnHoliday_other: 'zones {{zones}} en vacances',
       nextSlow: {
         week: 'Prochaine semaine creuse : {{week}}, {{away}}',
         followUps: 'Placez vos relances {{month, de}} avant le {{before}}',
