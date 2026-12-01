@@ -712,6 +712,7 @@ export const fr = {
       organization: 'Société',
       'sign-in': 'Connexion',
       reminders: 'Rappels',
+      platforms: 'Plateformes',
       calendar: 'Calendrier',
       booking: 'Prise de rendez-vous',
       connectors: 'Connecteurs',
@@ -726,6 +727,19 @@ export const fr = {
         B: 'Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims, Rennes, Strasbourg',
         C: 'Créteil, Montpellier, Paris, Toulouse, Versailles',
       },
+    },
+    platforms: {
+      title: 'Mes plateformes',
+      description:
+        'Vos plateformes de prospection (LinkedIn, Malt, Collective.work, Free-Work…), à ouvrir en un clic depuis la barre latérale. Vous seul les voyez.',
+      list: 'Mes plateformes',
+      none: 'Aucune plateforme pour l’instant.',
+      address: 'Adresse de la plateforme',
+      placeholder: 'https://www.malt.fr/',
+      add: 'Ajouter',
+      moveUp: 'Monter {{name}}',
+      moveDown: 'Descendre {{name}}',
+      remove: 'Retirer {{name}}',
     },
     administration: {
       title: 'Administration',

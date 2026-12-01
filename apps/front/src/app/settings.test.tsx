@@ -57,6 +57,11 @@ const mySignIn = { loginEmail: 'grace@babbage.example', _links: { self: link('/a
 
 const myReminders = { enabled: false, minutesBefore: 15, _links: { self: link('/api/me/reminders', 'GET') } }
 
+const myPlatforms = {
+  platforms: [{ address: 'https://www.malt.fr/', host: 'malt.fr' }],
+  _links: { self: link('/api/me/platforms', 'GET') },
+}
+
 const noConnection: Connections = {
   connections: [],
   _links: {
@@ -69,13 +74,15 @@ const noConnection: Connections = {
 const SECTIONS_THAT_LOAD = [
   ['/settings/sign-in', '/api/me/sign-in'],
   ['/settings/reminders', '/api/me/reminders'],
+  ['/settings/platforms', '/api/me/platforms'],
   ['/settings/booking', '/api/me/booking-page'],
   ['/settings/connectors', '/api/me/connections/checks'],
 ] as const
 
-/** The booking section's data comes with the shell, which reads my booking page before any page opens. */
+/** The booking's and the platforms' sections' data come with the shell, which reads them before any page opens. */
+const READ_BY_THE_SHELL = ['/settings/booking', '/settings/platforms']
 const SECTIONS_THAT_LOAD_AFTER_THE_SHELL = SECTIONS_THAT_LOAD.filter(
-  ([address]) => address !== '/settings/booking',
+  ([address]) => !READ_BY_THE_SHELL.includes(address),
 )
 
 /**
@@ -98,6 +105,7 @@ function theApiAnswers(otherwise: Record<string, () => Promise<Response> | Respo
       '/api/me/booking-page': myBookingPage,
       '/api/me/sign-in': mySignIn,
       '/api/me/reminders': myReminders,
+      '/api/me/platforms': myPlatforms,
       '/api/me/connections': noConnection,
       '/api/me/connections/checks': noConnection,
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
@@ -180,6 +188,18 @@ describe('the settings', () => {
     expect(theCardsShown()).toEqual(['Rappels'])
   })
 
+  it('shows my platforms in « Réglages › Plateformes »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/platforms')
+
+    expect(await within(screen.getByRole('main')).findByRole('link', { name: 'Malt' })).toHaveAttribute(
+      'href',
+      'https://www.malt.fr/',
+    )
+    expect(theSectionShown()).toBe('Plateformes')
+    expect(theCardsShown()).toEqual(['Mes plateformes'])
+  })
+
   it('shows the school holidays zones in « Réglages › Calendrier »', async () => {
     theApiAnswers()
     await renderTheSpaAt('/settings/calendar')
@@ -243,6 +263,7 @@ describe('the settings', () => {
       ['Société', '/settings/organization'],
       ['Connexion', '/settings/sign-in'],
       ['Rappels', '/settings/reminders'],
+      ['Plateformes', '/settings/platforms'],
       ['Calendrier', '/settings/calendar'],
       ['Prise de rendez-vous', '/settings/booking'],
       ['Connecteurs', '/settings/connectors'],

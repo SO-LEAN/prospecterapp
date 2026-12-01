@@ -30,6 +30,7 @@ import { Route as AppSettingsBookingRouteImport } from './../routes/_app/setting
 import { Route as AppSettingsCalendarRouteImport } from './../routes/_app/settings/calendar'
 import { Route as AppSettingsConnectorsRouteImport } from './../routes/_app/settings/connectors'
 import { Route as AppSettingsOrganizationRouteImport } from './../routes/_app/settings/organization'
+import { Route as AppSettingsPlatformsRouteImport } from './../routes/_app/settings/platforms'
 import { Route as AppSettingsProfileRouteImport } from './../routes/_app/settings/profile'
 import { Route as AppSettingsRemindersRouteImport } from './../routes/_app/settings/reminders'
 import { Route as AppSettingsSignInRouteImport } from './../routes/_app/settings/sign-in'
@@ -141,6 +142,11 @@ const AppSettingsOrganizationRoute = AppSettingsOrganizationRouteImport.update({
   path: '/organization',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsPlatformsRoute = AppSettingsPlatformsRouteImport.update({
+  id: '/platforms',
+  path: '/platforms',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppSettingsProfileRoute = AppSettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/settings/calendar': typeof AppSettingsCalendarRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
   '/settings/organization': typeof AppSettingsOrganizationRoute
+  '/settings/platforms': typeof AppSettingsPlatformsRoute
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/reminders': typeof AppSettingsRemindersRoute
   '/settings/sign-in': typeof AppSettingsSignInRoute
@@ -219,6 +226,7 @@ export interface FileRoutesByTo {
   '/settings/calendar': typeof AppSettingsCalendarRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
   '/settings/organization': typeof AppSettingsOrganizationRoute
+  '/settings/platforms': typeof AppSettingsPlatformsRoute
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/reminders': typeof AppSettingsRemindersRoute
   '/settings/sign-in': typeof AppSettingsSignInRoute
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/_app/settings/calendar': typeof AppSettingsCalendarRoute
   '/_app/settings/connectors': typeof AppSettingsConnectorsRoute
   '/_app/settings/organization': typeof AppSettingsOrganizationRoute
+  '/_app/settings/platforms': typeof AppSettingsPlatformsRoute
   '/_app/settings/profile': typeof AppSettingsProfileRoute
   '/_app/settings/reminders': typeof AppSettingsRemindersRoute
   '/_app/settings/sign-in': typeof AppSettingsSignInRoute
@@ -279,6 +288,7 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/connectors'
     | '/settings/organization'
+    | '/settings/platforms'
     | '/settings/profile'
     | '/settings/reminders'
     | '/settings/sign-in'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/settings/calendar'
     | '/settings/connectors'
     | '/settings/organization'
+    | '/settings/platforms'
     | '/settings/profile'
     | '/settings/reminders'
     | '/settings/sign-in'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/_app/settings/calendar'
     | '/_app/settings/connectors'
     | '/_app/settings/organization'
+    | '/_app/settings/platforms'
     | '/_app/settings/profile'
     | '/_app/settings/reminders'
     | '/_app/settings/sign-in'
@@ -503,6 +515,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsOrganizationRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/platforms': {
+      id: '/_app/settings/platforms'
+      path: '/platforms'
+      fullPath: '/settings/platforms'
+      preLoaderRoute: typeof AppSettingsPlatformsRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/settings/profile': {
       id: '/_app/settings/profile'
       path: '/profile'
@@ -553,6 +572,7 @@ interface AppSettingsRouteChildren {
   AppSettingsCalendarRoute: typeof AppSettingsCalendarRoute
   AppSettingsConnectorsRoute: typeof AppSettingsConnectorsRoute
   AppSettingsOrganizationRoute: typeof AppSettingsOrganizationRoute
+  AppSettingsPlatformsRoute: typeof AppSettingsPlatformsRoute
   AppSettingsProfileRoute: typeof AppSettingsProfileRoute
   AppSettingsRemindersRoute: typeof AppSettingsRemindersRoute
   AppSettingsSignInRoute: typeof AppSettingsSignInRoute
@@ -564,6 +584,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsCalendarRoute: AppSettingsCalendarRoute,
   AppSettingsConnectorsRoute: AppSettingsConnectorsRoute,
   AppSettingsOrganizationRoute: AppSettingsOrganizationRoute,
+  AppSettingsPlatformsRoute: AppSettingsPlatformsRoute,
   AppSettingsProfileRoute: AppSettingsProfileRoute,
   AppSettingsRemindersRoute: AppSettingsRemindersRoute,
   AppSettingsSignInRoute: AppSettingsSignInRoute,
