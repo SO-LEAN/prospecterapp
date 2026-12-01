@@ -1,6 +1,8 @@
+import type { QueryClient } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { organizationsQuery } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** « Aujourd’hui » on the SPA's routes (`routes/_app/index.tsx`): the figures, then my day's agenda beside the queue. */
@@ -83,7 +85,6 @@ const myAnswers: Record<string, unknown> = {
       exchangesThisMonth: 26,
     },
   },
-  '/api/organizations': { items: [], _links: {} },
   '/api/me/day': {
     today: [
       planned('meeting-at-11', 'meeting', new Date(2026, 10, 13, 11, 0)),
@@ -165,5 +166,15 @@ describe('« Aujourd’hui »', () => {
     expect(
       within(noting).getByText('Avec un contact ou une organisation, à choisir d’abord.'),
     ).toBeInTheDocument()
+  })
+
+  it('no longer shows my last organizations, nor reads them', async () => {
+    theApiAnswersMyDay()
+    const router = await renderTheSpaAt('/')
+
+    expect(await screen.findByText('Tout est traité.')).toBeInTheDocument()
+    expect(screen.queryByText('Dernières organisations')).not.toBeInTheDocument()
+    const queryClient = router.options.context.queryClient as QueryClient
+    expect(queryClient.getQueryState(organizationsQuery('').queryKey)).toBeUndefined()
   })
 })
