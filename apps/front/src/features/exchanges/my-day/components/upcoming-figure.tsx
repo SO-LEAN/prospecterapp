@@ -7,7 +7,7 @@ import { useNow } from '../../use-now'
 import { myDayQuery } from '../queries'
 
 /**
- * The appointments to come, on the line of figures of « Aujourd’hui »: the only figure read from my day, which counts
+ * The appointments to come, on the figures line of « Aujourd’hui »: the only figure read from my day, which counts
  * them all. It leads to the agenda.
  */
 export function UpcomingFigure() {
