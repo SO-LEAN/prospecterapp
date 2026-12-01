@@ -301,4 +301,23 @@ describe('the job title of a contact', () => {
 
     expect(screen.getByLabelText('Fonction')).toBeInTheDocument()
   })
+
+  it('takes the whole width of the rail, so that a long one reads whole', async () => {
+    const user = userEvent.setup()
+    const withItsJobTitle: Contact = {
+      ...ada,
+      jobTitle: 'Engineering Manager',
+      _links: { ...ada._links, changeJobTitle: { href: `/api/contacts/${ADA}/job-title`, method: 'PATCH' } },
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <JobTitleSection contact={withItsJobTitle} />
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^Modifier\s:\sFonction$/ }))
+
+    expect(screen.getByLabelText('Fonction')).toHaveValue('Engineering Manager')
+    expectTheFieldsInOneColumn()
+  })
 })
