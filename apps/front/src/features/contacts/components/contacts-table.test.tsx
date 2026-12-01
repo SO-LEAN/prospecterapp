@@ -1,9 +1,10 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { tileOf } from '@/shared/lib/tile'
 import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
-import type { ContactInList } from '../queries'
+import type { ContactInList, OrganizationOfContact } from '../queries'
 import { ContactsTable, type OnContactGesture } from './contacts-table'
 
 const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
@@ -82,6 +83,28 @@ describe('the contacts as a table', () => {
     expect(
       within(reach as HTMLElement).getByRole('link', { name: 'Appeler Nicolas Bonnet' }),
     ).toBeInTheDocument()
+  })
+
+  it("shows each organization's initials on its tile before its name, when it has no logo", async () => {
+    await renderTheTable([nicolas])
+
+    const organizations = screen.getByRole('list', { name: 'Organisations de Nicolas Bonnet' })
+    expect(within(organizations).getByText('SS').parentElement).toHaveClass(...tileOf(SAFRAN).split(' '))
+  })
+
+  it("shows each organization's logo before its name", async () => {
+    const logo = {
+      url: 'https://static.test/organizations/safran.png',
+      smallUrl: 'https://static.test/small/organizations/safran.png',
+      mediumUrl: 'https://static.test/medium/organizations/safran.png',
+    }
+    const [safran] = nicolas.organizations
+    await renderTheTable([{ ...nicolas, organizations: [{ ...(safran as OrganizationOfContact), logo }] }])
+
+    const organizations = screen.getByRole('list', { name: 'Organisations de Nicolas Bonnet' })
+    const item = within(organizations).getByRole('listitem')
+    expect(item.querySelector('img')).toHaveAttribute('src', logo.smallUrl)
+    expect(within(item).queryByText('SS')).not.toBeInTheDocument()
   })
 
   it('says a contact read masked is masked, and offers no way to reach them', async () => {
