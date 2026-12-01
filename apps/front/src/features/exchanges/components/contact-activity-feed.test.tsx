@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
+import { ON_THE_RULE } from '@/shared/ui/feed-section'
 import { renderInARouter } from '@/test/render-in-a-router'
+import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 import {
   type Exchange,
   type ExchangeDetail,
@@ -26,6 +27,8 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 afterEach(() => theApi.mockReset())
+
+scrollingTheListsByHand()
 
 const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const timelineLink = { href: `/api/contacts/${ADA}/exchanges`, method: 'GET' }
@@ -258,7 +261,7 @@ describe('ContactActivityFeed', () => {
     expect(screen.getByRole('region', { name: 'Passés' })).toBeInTheDocument()
   })
 
-  it('loads the next exchanges to come only when « Voir plus » is pressed in « À venir »', async () => {
+  it('loads the next exchanges to come by itself once the member reaches the end of « À venir »', async () => {
     const later = anExchange({
       id: '0190a1c0-0000-7000-8000-000000000031',
       channel: 'videoCall',
@@ -280,7 +283,7 @@ describe('ContactActivityFeed', () => {
     const toCome = screen.getByRole('region', { name: 'À venir' })
     expect(theApi).not.toHaveBeenCalled()
 
-    await userEvent.click(within(toCome).getByRole('button', { name: 'Voir plus' }))
+    theEndIsInView(true)
 
     expect(await within(toCome).findByText('Visio')).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
@@ -419,7 +422,7 @@ describe('ContactActivityFeed', () => {
     expect(screen.queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
   })
 
-  it('shows the most recent past exchanges, and loads what follows only when « Voir plus » is pressed', async () => {
+  it('shows the most recent past exchanges, and loads what follows by itself once the member reaches their end', async () => {
     const older = anExchange({ id: '0190a1c0-0000-7000-8000-000000000030', channel: 'sms' })
     theApi.mockResolvedValue(Response.json({ items: [older], _links: { self: timelineLink } }))
     await renderTheSection({
@@ -428,13 +431,48 @@ describe('ContactActivityFeed', () => {
     })
     const past = screen.getByRole('region', { name: 'Passés' })
     expect(theApi).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
 
-    await userEvent.click(within(past).getByRole('button', { name: 'Voir plus' }))
+    theEndIsInView(true)
 
     expect(await within(past).findByText('SMS reçu')).toBeInTheDocument()
     const request = theApi.mock.calls[0]?.[0] as Request
     expect(new URL(request.url).searchParams.get('after')).toBe('the-cursor')
-    expect(within(past).queryByRole('button', { name: 'Voir plus' })).not.toBeInTheDocument()
+  })
+
+  it('says nothing at the end of a part, since another part may follow it', async () => {
+    await renderTheSection({ items: [anExchange({ channel: 'call' })], _links: { self: timelineLink } })
+
+    expect(screen.queryByText('Fin de la liste')).not.toBeInTheDocument()
+  })
+
+  it('says on the timeline’s rule that the next past exchanges load', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    await renderTheSection({
+      items: [anExchange({ channel: 'call' })],
+      _links: { self: timelineLink, next: { href: `${timelineLink.href}?after=the-cursor`, method: 'GET' } },
+    })
+
+    theEndIsInView(true)
+
+    const loading = await within(screen.getByRole('region', { name: 'Passés' })).findByRole('status')
+    await vi.waitFor(() => expect(loading).toHaveTextContent('Chargement…'))
+    expect(loading).toHaveClass(ON_THE_RULE, 'justify-start')
+  })
+
+  it('loads the next past exchanges once the focus reaches the last line, as the keyboard moves it there', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    await renderTheSection({
+      items: [anExchange({ channel: 'call' })],
+      _links: { self: timelineLink, next: { href: `${timelineLink.href}?after=the-cursor`, method: 'GET' } },
+    })
+
+    within(screen.getByRole('list', { name: 'Passés' }))
+      .getAllByRole('button')
+      .at(0)
+      ?.focus()
+
+    await vi.waitFor(() => expect(theApi).toHaveBeenCalledOnce())
   })
 
   it('keeps its place under a skeleton while its past is not read yet', async () => {
