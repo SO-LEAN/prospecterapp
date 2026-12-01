@@ -163,6 +163,13 @@ function theApiAnswers() {
       },
       [`/api/contacts/${NICOLAS}`]: nicolasCard,
       [`/api/contacts/${JULIE}/exchanges`]: aTimelineOffering(`/api/contacts/${JULIE}/exchanges`),
+      [`/api/contacts/${NICOLAS}/to-dos`]: {
+        toDos: [],
+        _links: {
+          self: { href: `/api/contacts/${NICOLAS}/to-dos`, method: 'GET' },
+          noteToDo: { href: `/api/contacts/${NICOLAS}/to-dos`, method: 'POST' },
+        },
+      },
       [`/api/exchanges/${A_MEETING}`]: inDetail(aMeetingWithNicolas, 'Périmètre de la mission'),
       [`/api/exchanges/${aCallWithNicolas.id}`]: inDetail(aCallWithNicolas, 'Premier appel'),
     }
@@ -334,5 +341,32 @@ describe('the gestures on the contacts list', () => {
     expect(
       within(dialog).getByText('Un appel, un message ou un rendez-vous avec Julie Martin.'),
     ).toBeInTheDocument()
+  })
+
+  it('says on A that the member may not note a to-do for the active contact whose to-dos do not offer it', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Julie Martin' })
+
+    await userEvent.hover(rowOf('Julie Martin'))
+    await userEvent.keyboard('a')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(
+      await within(dialog).findByText('Vous ne pouvez pas noter d’action à faire pour Julie Martin.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByLabelText('Ce qu’il y a à faire')).not.toBeInTheDocument()
+  })
+
+  it('opens on A the to-do form for the active contact whose to-dos offer it', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
+
+    await userEvent.keyboard('a')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Nouvelle action à faire' })
+    expect(within(dialog).getByText('Pour Nicolas Bonnet')).toBeInTheDocument()
+    expect(await within(dialog).findByLabelText('Ce qu’il y a à faire')).toBeInTheDocument()
   })
 })
