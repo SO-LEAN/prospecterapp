@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Building2, type LucideIcon, SlidersHorizontal, UserPlus, UserRound } from 'lucide-react'
 import { type KeyboardEvent as KeyPressed, useEffect, useEffectEvent, useState } from 'react'
@@ -13,14 +13,27 @@ import {
 } from '@/app/gestures/gesture-on-the-result'
 import type { Account } from '@/features/account/mutations'
 import { accountQuery } from '@/features/account/queries'
-import { type ContactInList, callerQuery, contactSlicesQuery, fullNameOf } from '@/features/contacts/queries'
+import {
+  type Contact,
+  type ContactInList,
+  callerQuery,
+  contactQuery,
+  contactSlicesQuery,
+  fullNameOf,
+} from '@/features/contacts/queries'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
-import { type OrganizationSummary, organizationSlicesQuery } from '@/features/organizations/queries'
+import {
+  nameOfTheOrganization,
+  type OrganizationSummary,
+  organizationQuery,
+  organizationSlicesQuery,
+} from '@/features/organizations/queries'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/shared/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog'
 import { Kbd } from '@/shared/ui/kbd'
 import { MAIN_ENTRIES, reaches } from './navigation'
+import { type CardViewed, theCardsViewed } from './recently-viewed'
 
 type Entry = (typeof MAIN_ENTRIES)[number]
 
@@ -136,6 +149,7 @@ function Search({ onChosen, onGesture }: OnChosen & { onGesture: (started: Start
     <Command shouldFilter={false} value={active} onValueChange={setActive} onKeyDown={onKeyDown}>
       <CommandInput value={text} onValueChange={setText} placeholder={t('palette.placeholder')} />
       <CommandList>
+        {text.trim() === '' && <RecentlyViewed onChosen={onChosen} />}
         <CallerFound caller={caller} gesturesOf={gesturesOf} onChosen={onChosen} />
         <FoundIn
           heading={t('palette.organizations')}
@@ -337,6 +351,50 @@ function ResultItem({ result, value, icon: Icon, offered, onChosen }: ResultItem
     </CommandItem>
   )
 }
+
+/** The cards this tab viewed recently, the latest first, each by the name its card shows. */
+function RecentlyViewed({ onChosen }: OnChosen) {
+  const { t } = useTranslation()
+  const viewed = useViewed()
+  if (viewed.length === 0) return null
+
+  return (
+    <CommandGroup heading={t('palette.recent')}>
+      {viewed.map((result) => (
+        <ResultItem
+          key={result.id}
+          result={result}
+          value={recentValueOf(result)}
+          icon={ICONS[result.kind]}
+          offered={NOTHING_OFFERED}
+          onChosen={onChosen}
+        />
+      ))}
+    </CommandGroup>
+  )
+}
+
+/** The cards viewed as the palette opened, each once its read gives its name. */
+function useViewed(): Result[] {
+  const { t } = useTranslation()
+  const [viewed] = useState(theCardsViewed)
+  const names = useQueries({ queries: viewed.map((card) => nameRead(card, t('palette.unnamedContact'))) })
+
+  return viewed.flatMap((card, index) => {
+    const name = names[index]?.data
+    return name === undefined ? [] : [{ ...card, name, details: [] }]
+  })
+}
+
+/** The read of a card viewed, the one its page makes, down to the name its header shows. */
+function nameRead({ kind, id }: CardViewed, unnamed: string) {
+  return kind === 'organization'
+    ? { ...organizationQuery(id), select: nameOfTheOrganization }
+    : { ...contactQuery(id), select: (contact: Contact) => fullNameOf(contact) || unnamed }
+}
+
+/** The value cmdk knows a card viewed by. It differs from the value of the same result found by its name. */
+const recentValueOf = (result: Chosen) => `recent ${cmdkValueOf(result)}`
 
 /** The pages my account reaches whose name has a word starting with the text. */
 function PagesFound({ text, onChosen }: { text: string } & OnChosen) {
