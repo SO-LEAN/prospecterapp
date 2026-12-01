@@ -1,6 +1,6 @@
 import type { HolidayCalendar } from './public-holidays'
 import { isWorkingDay, workingDayAfter } from './sales-calendar'
-import { DEFAULT_SCHOOL_ZONE, schoolHolidaysOn } from './school-holidays'
+import { type SchoolZone, schoolHolidaysOn } from './school-holidays'
 
 /** What a week is worth for selling. A restart is the week after a slow one. */
 export type Verdict = 'full' | 'slow' | 'restart'
@@ -13,39 +13,43 @@ const DAYS_IN_A_WEEK = 7
 const WEEKDAYS = 5
 const FEWEST_WORKING_DAYS_OF_A_FULL_WEEK = 4
 
-/** The eight weeks from the current one, each read in the account's sales calendar. */
-export function salesWeeksFrom(today: Date, calendar: HolidayCalendar): SalesWeek[] {
+/** The eight weeks from the current one, each read in the account's sales calendar and the zones shown. */
+export function salesWeeksFrom(
+  today: Date,
+  calendar: HolidayCalendar,
+  zones: readonly SchoolZone[],
+): SalesWeek[] {
   const firstMonday = mondayOf(today)
 
   return Array.from({ length: WEEKS_SHOWN }, (_, index) =>
-    salesWeekOf(dayAfter(firstMonday, index * DAYS_IN_A_WEEK), calendar),
+    salesWeekOf(dayAfter(firstMonday, index * DAYS_IN_A_WEEK), calendar, zones),
   )
 }
 
-function salesWeekOf(monday: Date, calendar: HolidayCalendar): SalesWeek {
+function salesWeekOf(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZone[]): SalesWeek {
   const weekdays = weekdaysFrom(monday)
 
   return {
     monday,
     weekdays,
     workingDays: workingDaysAmong(weekdays, calendar),
-    verdict: verdictOf(monday, calendar),
+    verdict: verdictOf(monday, calendar, zones),
   }
 }
 
-function verdictOf(monday: Date, calendar: HolidayCalendar): Verdict {
-  if (isSlow(monday, calendar)) return 'slow'
+function verdictOf(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZone[]): Verdict {
+  if (isSlow(monday, calendar, zones)) return 'slow'
 
-  return isSlow(dayAfter(monday, -DAYS_IN_A_WEEK), calendar) ? 'restart' : 'full'
+  return isSlow(dayAfter(monday, -DAYS_IN_A_WEEK), calendar, zones) ? 'restart' : 'full'
 }
 
-/** Fewer than four working days, or every weekday in zone B's school holidays. */
-function isSlow(monday: Date, calendar: HolidayCalendar): boolean {
+/** Fewer than four working days, or every weekday in the school holidays of every zone shown. */
+function isSlow(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZone[]): boolean {
   const weekdays = weekdaysFrom(monday)
 
   return (
     workingDaysAmong(weekdays, calendar) < FEWEST_WORKING_DAYS_OF_A_FULL_WEEK ||
-    weekdays.every(isInSchoolHolidays)
+    weekdays.every((day) => isInSchoolHolidays(day, zones))
   )
 }
 
@@ -54,7 +58,9 @@ const weekdaysFrom = (monday: Date) => Array.from({ length: WEEKDAYS }, (_, inde
 const workingDaysAmong = (weekdays: Date[], calendar: HolidayCalendar) =>
   weekdays.filter((day) => isWorkingDay(day, calendar)).length
 
-const isInSchoolHolidays = (day: Date) => schoolHolidaysOn(day, DEFAULT_SCHOOL_ZONE) !== null
+/** A day in the school holidays of every zone shown. Without a zone shown, no day is. */
+const isInSchoolHolidays = (day: Date, zones: readonly SchoolZone[]) =>
+  zones.length > 0 && zones.every((zone) => schoolHolidaysOn(day, zone) !== null)
 
 /**
  * The next slow weeks: the first slow week after the current one that does not follow a slow week, how many weeks away it is,
@@ -62,7 +68,11 @@ const isInSchoolHolidays = (day: Date) => schoolHolidaysOn(day, DEFAULT_SCHOOL_Z
  */
 export type SlowSpell = { week: SalesWeek; weeksAway: number; lastWorkingDayBefore: Date; restart: Date }
 
-export function nextSlowSpellIn(weeks: SalesWeek[], calendar: HolidayCalendar): SlowSpell | null {
+export function nextSlowSpellIn(
+  weeks: SalesWeek[],
+  calendar: HolidayCalendar,
+  zones: readonly SchoolZone[],
+): SlowSpell | null {
   const weeksAway = weeks.findIndex(
     (week, index) => index > 0 && week.verdict === 'slow' && weeks[index - 1]?.verdict !== 'slow',
   )
@@ -73,13 +83,17 @@ export function nextSlowSpellIn(weeks: SalesWeek[], calendar: HolidayCalendar): 
     week,
     weeksAway,
     lastWorkingDayBefore: workingDayAfter(week.monday, calendar, -1),
-    restart: firstWorkingDayFrom(firstMondayAfterTheSlowWeeks(week.monday, calendar), calendar),
+    restart: firstWorkingDayFrom(firstMondayAfterTheSlowWeeks(week.monday, calendar, zones), calendar),
   }
 }
 
-function firstMondayAfterTheSlowWeeks(monday: Date, calendar: HolidayCalendar): Date {
+function firstMondayAfterTheSlowWeeks(
+  monday: Date,
+  calendar: HolidayCalendar,
+  zones: readonly SchoolZone[],
+): Date {
   let next = monday
-  while (isSlow(next, calendar)) next = dayAfter(next, DAYS_IN_A_WEEK)
+  while (isSlow(next, calendar, zones)) next = dayAfter(next, DAYS_IN_A_WEEK)
 
   return next
 }

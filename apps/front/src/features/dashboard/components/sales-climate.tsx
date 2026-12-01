@@ -20,6 +20,7 @@ import {
   type Verdict,
 } from '@/shared/lib/sales-weeks'
 import { cn } from '@/shared/lib/utils'
+import { usePreferences } from '@/shared/stores/preferences'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 
 type Props = {
@@ -30,13 +31,14 @@ type Props = {
 
 /**
  * « Climat de vente »: the eight weeks from the current one, each judged full, slow or a restart, so that the member
- * places their follow-ups before the slow weeks. It is computed in the browser and asks nothing of the API.
+ * places their follow-ups before the slow weeks. It reads the school holidays of the zones the member chose. It is computed in the browser and asks nothing of the API.
  */
 export function SalesClimate({ today, calendar }: Props) {
   const { t } = useTranslation()
   const title = useId()
-  const weeks = salesWeeksFrom(today, calendar)
-  const spell = nextSlowSpellIn(weeks, calendar)
+  const schoolZones = usePreferences((state) => state.schoolZones)
+  const weeks = salesWeeksFrom(today, calendar, schoolZones)
+  const spell = nextSlowSpellIn(weeks, calendar, schoolZones)
 
   return (
     <Card role="region" aria-labelledby={title}>
