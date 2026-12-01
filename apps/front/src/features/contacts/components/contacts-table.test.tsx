@@ -169,6 +169,24 @@ describe('the contacts as a table', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
+  it('draws the name in ink, underlined on hover, as the other lists do', async () => {
+    await renderTheTable([nicolas])
+
+    const name = screen.getByRole('link', { name: 'Nicolas Bonnet' })
+    expect(name).toHaveClass('hover:underline')
+    expect(name.className).not.toMatch(/text-(primary|link)/)
+  })
+
+  it('gives the focus to the first row once the list opens, without scrolling', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+
+    await renderTheTable([nicolas, { ...nicolas, id: '0190a1c0-0000-7000-8000-000000000008' }])
+
+    expect(screen.getAllByRole('button', { name: 'Aperçu de Nicolas Bonnet' })[0]).toHaveFocus()
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }]])
+    focus.mockRestore()
+  })
+
   it('names a contact without a name as such', async () => {
     await renderTheTable([{ ...nicolas, name: { firstName: null, lastName: null } }])
 
