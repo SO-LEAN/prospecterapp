@@ -1,8 +1,8 @@
 import { type AnyRouter, useElementScrollRestoration, useRouter } from '@tanstack/react-router'
 import { CalendarDays, MessageSquarePlus } from 'lucide-react'
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { Fragment, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDayTitle } from '@/shared/lib/format'
+import { formatDayTitle, formatWeekNumber } from '@/shared/lib/format'
 import { isWeekend } from '@/shared/lib/sales-calendar'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -29,8 +29,8 @@ type Props = {
 }
 
 /**
- * The period's days that hold exchanges or to-dos, one under the other. A day's to-dos come first, today is marked,
- * and a weekend day says it is not a working day. The month that holds today opens on today, or on the next day that
+ * The period's days that hold exchanges or to-dos, one under the other, each week after its number. A day's to-dos
+ * come first, today is marked, and a weekend day says it is not a working day. The month that holds today opens on today, or on the next day that
  * holds something, once the router has scrolled the new page to its top. « Aujourd’hui » shows that day again.
  * Another month starts at its first day. Back and forward leave the page where the router puts it back. A phone shows
  * this view first. An empty period offers to note an exchange.
@@ -72,59 +72,76 @@ export function AgendaView({ period, items, toDos, late, now, onOpen, onNote, to
     )
   return (
     <ol className="space-y-4">
-      {days.map((written) => {
+      {days.map((written, index) => {
         const day = parseDay(written)
         const today = isSameDay(day, now)
         const notWorked = isWeekend(day)
+        const week = formatWeekNumber(day)
+        const startsAWeek = week !== weekOf(days[index - 1])
 
         return (
-          <li
-            key={written}
-            ref={written === opening ? openedOn : undefined}
-            className="scroll-mt-4 overflow-hidden rounded-xl border bg-card"
-          >
-            <h2
-              className={cn(
-                'border-b bg-muted/40 px-4 py-2 font-medium text-sm',
-                today && 'text-primary',
-                notWorked && 'bg-day-weekend',
-              )}
+          <Fragment key={written}>
+            {startsAWeek && (
+              <li
+                aria-hidden
+                data-slot="week-number"
+                className="px-1 text-label text-muted-foreground tabular-nums"
+              >
+                {week}
+              </li>
+            )}
+            <li
+              ref={written === opening ? openedOn : undefined}
+              className="scroll-mt-4 overflow-hidden rounded-xl border bg-card"
             >
-              {formatDayTitle(day)}
-              {today && <span className="ml-2 font-normal text-muted-foreground">{t('calendar.today')}</span>}
-              {notWorked && (
-                <span className="ml-2 font-normal text-day-holiday">{t('calendar.notWorked')}</span>
-              )}
-            </h2>
-            <ul className="space-y-1.5 p-2">
-              {(toDosOf.get(written) ?? []).map((toDo) => (
-                <li key={toDo.id}>
-                  <CalendarToDoChip
-                    toDo={toDo}
-                    late={late.has(toDo.id)}
-                    withTheLateLabel
-                    className="px-3 py-1.5 text-sm"
-                  />
-                </li>
-              ))}
-              {(exchangesOf.get(written) ?? []).map((item) => (
-                <li key={item.exchange.id}>
-                  <CalendarExchangeChip
-                    item={item}
-                    now={now}
-                    late={late.has(item.exchange.id)}
-                    className="px-3 py-1.5 text-sm"
-                    onClick={() => onOpen(item)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </li>
+              <h2
+                className={cn(
+                  'border-b bg-muted/40 px-4 py-2 font-medium text-sm',
+                  today && 'text-primary',
+                  notWorked && 'bg-day-weekend',
+                )}
+              >
+                {formatDayTitle(day)}
+                {today && (
+                  <span className="ml-2 font-normal text-muted-foreground">{t('calendar.today')}</span>
+                )}
+                {notWorked && (
+                  <span className="ml-2 font-normal text-day-holiday">{t('calendar.notWorked')}</span>
+                )}
+              </h2>
+              <ul className="space-y-1.5 p-2">
+                {(toDosOf.get(written) ?? []).map((toDo) => (
+                  <li key={toDo.id}>
+                    <CalendarToDoChip
+                      toDo={toDo}
+                      late={late.has(toDo.id)}
+                      withTheLateLabel
+                      className="px-3 py-1.5 text-sm"
+                    />
+                  </li>
+                ))}
+                {(exchangesOf.get(written) ?? []).map((item) => (
+                  <li key={item.exchange.id}>
+                    <CalendarExchangeChip
+                      item={item}
+                      now={now}
+                      late={late.has(item.exchange.id)}
+                      className="px-3 py-1.5 text-sm"
+                      onClick={() => onOpen(item)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </li>
+          </Fragment>
         )
       })}
     </ol>
   )
 }
+
+/** "S48": the number of the week a day holds, or nothing before the first day. */
+const weekOf = (written: string | undefined) => written && formatWeekNumber(parseDay(written))
 
 /** Today, or the next day that holds something, in the month that holds today. A later month opens at its top. */
 function openingOf(days: string[], { first }: Period, now: Date): string | undefined {

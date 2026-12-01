@@ -85,4 +85,16 @@ describe('the agenda', () => {
     expect(today).toHaveClass('text-primary')
     expect(monday).not.toHaveClass('text-primary')
   })
+
+  it('starts each week with its number, before its first day that holds something', async () => {
+    await showTheAgenda([
+      aPlannedCall(new Date(2026, 10, 27, 11, 0), 'Ada Lovelace'),
+      aPlannedCall(new Date(2026, 10, 29, 18, 45), 'Grace Hopper'),
+      aPlannedCall(new Date(2026, 11, 1, 9, 0), 'Alan Turing'),
+    ])
+
+    const numbers = Array.from(document.querySelectorAll('[data-slot="week-number"]'))
+    expect(numbers.map((number) => number.textContent)).toEqual(['S48', 'S49'])
+    expect(numbers[1]?.nextElementSibling).toHaveTextContent('Mardi 1 décembre 2026')
+  })
 })
