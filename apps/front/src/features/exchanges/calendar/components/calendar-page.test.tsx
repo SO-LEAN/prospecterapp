@@ -142,8 +142,8 @@ function theObservedColumns() {
 /** What the legend asks the URL to hide. */
 const filtered = vi.fn()
 
-/** Five working days, then a Saturday and a Sunday narrower than them. */
-const NARROW_WEEKEND_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
+/** The week's number, five working days, then a Saturday and a Sunday narrower than them. */
+const NARROW_WEEKEND_COLUMNS = 'grid-cols-[2.25rem_repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
 
 /** A Saturday or a Sunday of the week, narrower than a working day. */
 const NARROW_WEEKEND_COLUMN = 'flex-[0.6]'
@@ -384,6 +384,16 @@ describe('CalendarPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Écrits' }))
 
     expect(filtered).toHaveBeenCalledWith(['toDo'])
+  })
+
+  it('starts each week of the month with its number, before its Monday', async () => {
+    await showTheCalendar('month', TODAY)
+
+    const numbers = Array.from(document.querySelectorAll('[data-slot="week-number"]'))
+    expect(numbers.map((number) => number.textContent)).toEqual(['S44', 'S45', 'S46', 'S47', 'S48', 'S49'])
+    expect(numbers[3]?.nextElementSibling).toBe(
+      screen.getByRole('listitem', { name: 'lundi 16 novembre 2026' }),
+    )
   })
 
   it('shows the first three of six exchanges of a day in the month, then how many more', async () => {
