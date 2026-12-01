@@ -6,13 +6,10 @@ namespace Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact
 
 final readonly class AttachCollectedContact
 {
-    /**
-     * @param list<string> $organizationIds
-     */
     public function __construct(
         public string $memberId,
         public string $contactId,
-        public array $organizationIds,
+        public string $organizationId,
         public \DateTimeImmutable $executedAt,
     ) {
     }

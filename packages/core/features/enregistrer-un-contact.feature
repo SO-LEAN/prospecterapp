@@ -77,3 +77,12 @@ Fonctionnalité: Enregistrer un contact
     Alors aucun rattachement de contact collecté n'a échoué
     Et les contacts de "ACME" sont :
       | Ada Lovelace |
+
+  Scénario: La réaction à la collecte rattache le contact à une organisation à la fois
+    Soit l'organisation "Groupe ACME" appartient à "SOLEAN IT"
+    Et le contact "Ada Lovelace" de "ACME"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à la collecte de "Ada Lovelace" la rattache à "Groupe ACME"
+    Alors les contacts de "Groupe ACME" sont :
+      | Ada Lovelace |
+    Et les événements de "Groupe ACME" sont "ContactAdded"
