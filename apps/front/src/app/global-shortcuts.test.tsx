@@ -254,6 +254,18 @@ describe('the global shortcuts', () => {
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 480 })))
   })
 
+  it('stays on the page when I open the help with ?, though I came from another page', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/settings/reminders')
+    await router.navigate({ to: '/organizations' })
+    await screen.findByRole('searchbox')
+
+    await userEvent.keyboard('?')
+
+    expect(await screen.findByRole('dialog', { name: 'Raccourcis clavier' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/organizations')
+  })
+
   it('stays on the page when I type [ in a field', async () => {
     theApiAnswers()
     const router = await theShellAt('/settings/reminders')
