@@ -86,3 +86,10 @@ Fonctionnalité: Enregistrer un contact
     Alors les contacts de "Groupe ACME" sont :
       | Ada Lovelace |
     Et les événements de "Groupe ACME" sont "ContactAdded"
+
+  Scénario: La réaction à la collecte ne fait rien pour une organisation effacée depuis
+    Soit le contact "Ada Lovelace" de "ACME"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand la réaction à la collecte de "Ada Lovelace" la rattache à une organisation effacée depuis
+    Alors la réaction aboutit
+    Et aucun événement « ContactAdded » n'est publié

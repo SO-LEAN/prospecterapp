@@ -72,7 +72,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - The empty fields get filled: the SIRET, links while there is room among the five, the website, the email and the phone number.
   - A recorded value is never replaced. Nothing changes when there is nothing to fill. Each value stays unique among the account's organizations.
   - Beforehand, `CompareWithOrganization` applies the same rule. It says which fields the completion would fill and which ones the client gives differently.
-  - A collected contact joins its organizations, one command per organization (`AttachCollectedContact`, ADR 0243). An organization that already names them is skipped, because a member attached them meanwhile.
+  - A collected contact joins its organizations, one command per organization (`AttachCollectedContact`, ADR 0243). An organization that already names them is skipped, because a member attached them meanwhile. An organization erased since is left alone.
 - A client can identify organizations from the clues it gives about them (`IdentifyOrganizations`, ADR 0173). This only reads. It takes a whole list at once and keeps its order:
   - It looks by the organization's keys, the surest first: the SIRET, each link, the website's domain, and each email. Then it takes each email's domain as a website's domain, except a public mailbox (`OrganizationKeys`, `PublicMailDomains`).
   - When the keys designate one organization, the organization is **known**. When they designate several, they are **to confirm**, never known.

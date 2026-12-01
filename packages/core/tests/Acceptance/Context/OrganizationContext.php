@@ -290,10 +290,21 @@ final class OrganizationContext implements Context
     #[When('la réaction à la collecte de :contact la rattache à :organization')]
     public function theReactionToTheCollectionAttachesTheContactTo(string $contact, string $organization): void
     {
+        $this->attachCollectedContact($contact, $this->scenario->idOf($organization));
+    }
+
+    #[When('la réaction à la collecte de :contact la rattache à une organisation effacée depuis')]
+    public function theReactionToTheCollectionAttachesTheContactToAnOrganizationErasedSince(string $contact): void
+    {
+        $this->attachCollectedContact($contact, $this->application->newIdentity());
+    }
+
+    private function attachCollectedContact(string $contact, string $organization): void
+    {
         $this->application->dispatch(new AttachCollectedContact(
             memberId: $this->me(),
             contactId: $this->scenario->personIdOf($contact),
-            organizationId: $this->scenario->idOf($organization),
+            organizationId: $organization,
             executedAt: $this->application->now(),
         ));
     }
