@@ -43,9 +43,9 @@ function NewCampaign() {
 }
 
 /**
- * A campaign prepared as a draft. Its form sits on a card, on the left. On the right, the page shows the contacts it targets as the
- * member types. The message's preview comes once the campaign is prepared, on its own page: the core renders the
- * saved message, never the screen.
+ * A campaign prepared as a draft. Its form sits on a card, on the left. On the right, the page shows the contacts it
+ * targets as the member types. The message's preview comes once the campaign is prepared, on its own page: the core
+ * renders the saved message, never the screen.
  */
 function CampaignPreparation() {
   const { t } = useTranslation()
