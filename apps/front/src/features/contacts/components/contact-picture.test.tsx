@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider, useSuspenseQuery } from '@tanstack/re
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { Toaster, toast } from 'sonner'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { tileOf } from '@/shared/lib/tile'
 import { type Contact, contactQuery } from '../queries'
 import { ContactPicture } from './contact-picture'
@@ -51,6 +53,7 @@ function TheHeaderPicture() {
 function renderThePicture(contact: Contact) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    mutationCache: mutationsToastingTheirRefusals(),
   })
   queryClient.setQueryData(contactQuery(NICOLAS).queryKey, contact)
   render(
@@ -58,6 +61,7 @@ function renderThePicture(contact: Contact) {
       <Suspense>
         <TheHeaderPicture />
       </Suspense>
+      <Toaster />
     </QueryClientProvider>,
   )
   return userEvent.setup()
@@ -75,6 +79,11 @@ const theFileInputOf = (dialog: HTMLElement) => dialog.querySelector('input[type
 const aPng = () => new File(['png'], 'nicolas.png', { type: 'image/png' })
 
 describe("the contact's picture in their card's header", () => {
+  afterEach(() => {
+    toast.dismiss()
+    theApi.mockReset()
+  })
+
   it('shows their initials on their tile, without a picture', () => {
     renderThePicture(aContact())
 
@@ -110,5 +119,27 @@ describe("the contact's picture in their card's header", () => {
       ),
     )
     expect(document.querySelector('[aria-haspopup="dialog"]')).toHaveAccessibleName('Changer la photo')
+  })
+
+  it('says why a picture is refused, and keeps the initials', async () => {
+    const user = renderThePicture(aContact({ _links: { self: SELF, changePicture: CHANGE_PICTURE } }))
+    theApi.mockResolvedValue(
+      Response.json(
+        {
+          type: 'about:blank',
+          title: 'Unprocessable Content',
+          status: 422,
+          detail: 'This file is not a valid image.',
+          violations: [],
+        },
+        { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Ajouter une photo' }))
+    await user.upload(theFileInputOf(screen.getByRole('dialog')), aPng())
+
+    expect(await screen.findByText('This file is not a valid image.')).toBeInTheDocument()
+    expect(document.querySelector('[aria-haspopup="dialog"]')).toHaveTextContent('NB')
   })
 })
