@@ -7,6 +7,7 @@ import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { CivilityMark } from '@/shared/ui/civility-mark'
+import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import {
   Dialog,
   DialogClose,
@@ -80,18 +81,25 @@ function ContactList({
     <ul aria-label={t('organizations.sections.contacts')} className="divide-y">
       {contacts.map((contact) => (
         <li key={contact.id} className="flex items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <Link
-                to="/contacts/$contactId"
-                params={{ contactId: contact.id }}
-                className="font-medium text-primary hover:underline"
-              >
-                {fullNameOf(contact) || t('organizations.contacts.unnamed')}
-              </Link>
-              <CivilityMark civility={contact.title} />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <ContactAvatar
+              id={contact.id}
+              name={fullNameOf(contact)}
+              pictureUrl={contact.picture?.smallUrl}
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/contacts/$contactId"
+                  params={{ contactId: contact.id }}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {fullNameOf(contact) || t('organizations.contacts.unnamed')}
+                </Link>
+                <CivilityMark civility={contact.title} />
+              </div>
+              <p className="h-5 truncate text-muted-foreground text-sm">{detailsLineOf(contact)}</p>
             </div>
-            <p className="h-5 truncate text-muted-foreground text-sm">{detailsLineOf(contact)}</p>
           </div>
           <div className="flex items-center gap-2">
             {reach?.(contact)}

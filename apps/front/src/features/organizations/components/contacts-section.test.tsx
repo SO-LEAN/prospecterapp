@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { contactQuery, organizationsOfContactQuery } from '@/features/contacts/queries'
+import { tileOf } from '@/shared/lib/tile'
 import { renderInARouter } from '@/test/render-in-a-router'
 import {
   type Organization,
@@ -169,8 +170,27 @@ describe('ContactsSection', () => {
     expect(
       within(contacts)
         .getAllByRole('listitem')
-        .map((contact) => contact.textContent),
+        .map((contact) => within(contact).getByRole('link').textContent),
     ).toEqual(['Ada Lovelace'])
+  })
+
+  it('shows each contact’s initials on their tile before their name, without a picture', async () => {
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [adaAttached])
+
+    expect(within(screen.getByRole('listitem')).getByText('AL')).toHaveClass(...tileOf(ADA).split(' '))
+  })
+
+  it('shows each contact’s picture in place of their initials', async () => {
+    const picture = {
+      url: 'https://static.test/persons/ada.png',
+      smallUrl: 'https://static.test/small/persons/ada.png',
+      mediumUrl: 'https://static.test/medium/persons/ada.png',
+    }
+    await renderTheContactsOf({ ...qaContacts, contactIds: [ADA] }, [{ ...adaAttached, picture }])
+
+    const contact = screen.getByRole('listitem')
+    expect(contact.querySelector('img')).toHaveAttribute('src', picture.smallUrl)
+    expect(within(contact).queryByText('AL')).not.toBeInTheDocument()
   })
 
   it('links each contact read to its card', async () => {
