@@ -542,10 +542,14 @@ final class Exchange implements ReleasesEvents
 
     /**
      * The account stopped prospecting this organization. An exchange that no organization keeps any more must not
-     * stay (ExchangeLeftWithoutOrganization).
+     * stay (ExchangeLeftWithoutOrganization). An organization that no longer keeps it changes nothing.
      */
     public function stopKeepingFor(OrganizationId $organization, MemberId $by, \DateTimeImmutable $at): void
     {
+        if (!array_any($this->keptFor, $organization->equals(...))) {
+            return;
+        }
+
         $this->keptFor = array_values(array_filter($this->keptFor, static fn (OrganizationId $keptFor): bool => !$keptFor->equals($organization)));
         $this->modifiedAt = $at;
         $this->recordThat(new ExchangeNoLongerKeptFor($this->accountId, $by, $this->id, $organization, $at));

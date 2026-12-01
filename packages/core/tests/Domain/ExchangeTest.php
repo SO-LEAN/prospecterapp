@@ -523,6 +523,18 @@ class ExchangeTest extends TestCase
         $this->assertEquals([new ExchangeNoLongerKeptFor(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), new OrganizationId(self::ACME), new \DateTimeImmutable(self::NOW))], $exchange->releaseEvents());
     }
 
+    public function testAnOrganizationThatNoLongerKeepsItChangesNothing(): void
+    {
+        $exchange = $this->noted(new ExchangeFacts(Channel::Call, Direction::Inbound, new \DateTimeImmutable(self::NOW)));
+        $exchange->stopKeepingFor(new OrganizationId(self::ACME), by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
+        $exchange->releaseEvents();
+
+        $exchange->stopKeepingFor(new OrganizationId(self::ACME), by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
+
+        $this->assertEquals([new OrganizationId(self::GROUP)], StateOf::the($exchange)->listOf('keptFor', OrganizationId::class));
+        $this->assertSame([], $exchange->releaseEvents());
+    }
+
     public function testItsContactToAttachAttachedItIsKeptForTheirOrganization(): void
     {
         $exchange = Exchange::noted(new Gesture(new AccountId(self::MINE), $this->me()->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::EXCHANGE), new ContactCorrespondent(new ContactId(self::CONTACT), []), Noting::of(new ExchangeFacts(Channel::Call, Direction::Inbound, new \DateTimeImmutable(self::NOW)), ExchangeStatus::Done));
