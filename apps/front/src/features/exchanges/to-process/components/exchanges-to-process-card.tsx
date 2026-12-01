@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestures } from '../../components/exchange-gestures'
@@ -50,7 +51,8 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
   const queue = queueOf(toProcess)
   const isPresent = (line: QueueLine) => !leaving.has(line.key)
   const left = queue.filter(isPresent).length
-  const shown = mostUrgentOf(queue, isPresent)
+  const [unfolded, setUnfolded] = useState(false)
+  const shown = unfolded ? queue : mostUrgentOf(queue, isPresent)
   const list = useRef<HTMLUListElement>(null)
   const active = useKeysOnTheQueue(shown.filter(isPresent), list)
 
@@ -105,6 +107,11 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
         <ul ref={list} aria-label={t('toProcess.title')} className="space-y-2">
           {shown.map(lineOf)}
         </ul>
+        {left > MOST_URGENT && (
+          <Button variant="ghost" size="sm" className="mt-2" onClick={() => setUnfolded((was) => !was)}>
+            {unfolded ? t('toProcess.fold') : t('toProcess.seeAll', { count: left })}
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

@@ -404,6 +404,8 @@ export const fr = {
     allDone: 'Tout est à jour 🎉',
     nothingLeft: 'Tout est traité.',
     addAToDo: 'Ajouter une action',
+    seeAll: 'Voir tout ({{count}})',
+    fold: 'Réduire',
     count_one: '{{count}} élément à traiter',
     count_other: '{{count}} éléments à traiter',
     forToday: 'Pour aujourd’hui',

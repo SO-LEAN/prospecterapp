@@ -281,6 +281,25 @@ describe('the exchanges to process on the dashboard', () => {
     expect(within(theCard()).getByText('12 éléments à traiter')).toHaveClass('sr-only')
   })
 
+  it('unfolds the whole queue on « Voir tout (12) », and folds it back on « Réduire »', async () => {
+    await showTheCard(
+      Array.from({ length: 12 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))),
+    )
+
+    await userEvent.click(within(theCard()).getByRole('button', { name: 'Voir tout (12)' }))
+    expect(within(theCard()).getAllByRole('listitem')).toHaveLength(12)
+
+    await userEvent.click(within(theCard()).getByRole('button', { name: 'Réduire' }))
+    expect(within(theCard()).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(theCard()).getByRole('button', { name: 'Voir tout (12)' })).toBeInTheDocument()
+  })
+
+  it('offers no « Voir tout » while the five lines show everything', async () => {
+    await showTheCard(Array.from({ length: 5 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))))
+
+    expect(within(theCard()).queryByRole('button', { name: /^Voir tout/ })).not.toBeInTheDocument()
+  })
+
   it('stays in place when nothing is to process, says so and offers to add a to-do', async () => {
     await showTheCard([])
 
