@@ -74,6 +74,28 @@
   --chart-4: oklch(0.75 0.15 75);
   --chart-5: oklch(0.495 0.043 251);
 
+  /* The tiles that tell an organization or a contact at a glance: a soft tint, its initials in the tint's ink. */
+  --tile-1: oklch(0.93 0.045 25);
+  --tile-1-foreground: oklch(0.43 0.11 25);
+  --tile-2: oklch(0.93 0.045 55);
+  --tile-2-foreground: oklch(0.43 0.11 55);
+  --tile-3: oklch(0.93 0.045 85);
+  --tile-3-foreground: oklch(0.43 0.11 85);
+  --tile-4: oklch(0.93 0.045 120);
+  --tile-4-foreground: oklch(0.43 0.11 120);
+  --tile-5: oklch(0.93 0.045 150);
+  --tile-5-foreground: oklch(0.43 0.11 150);
+  --tile-6: oklch(0.93 0.045 180);
+  --tile-6-foreground: oklch(0.43 0.11 180);
+  --tile-7: oklch(0.93 0.045 205);
+  --tile-7-foreground: oklch(0.43 0.11 205);
+  --tile-8: oklch(0.93 0.045 235);
+  --tile-8-foreground: oklch(0.43 0.11 235);
+  --tile-9: oklch(0.93 0.045 268);
+  --tile-9-foreground: oklch(0.43 0.11 268);
+  --tile-10: oklch(0.93 0.045 355);
+  --tile-10-foreground: oklch(0.43 0.11 355);
+
   /* The shadows are tinted with the ink, never black. */
   --shadow-ink: oklch(0.229 0.033 236);
 }
@@ -124,6 +146,28 @@
   --day-vacation-soft: oklch(0.283 0.042 86);
 
   --chart-5: oklch(0.755 0.033 247);
+
+  /* Each tile turns dark, and its initials light. */
+  --tile-1: oklch(0.33 0.07 25);
+  --tile-1-foreground: oklch(0.9 0.06 25);
+  --tile-2: oklch(0.33 0.07 55);
+  --tile-2-foreground: oklch(0.9 0.06 55);
+  --tile-3: oklch(0.33 0.07 85);
+  --tile-3-foreground: oklch(0.9 0.06 85);
+  --tile-4: oklch(0.33 0.07 120);
+  --tile-4-foreground: oklch(0.9 0.06 120);
+  --tile-5: oklch(0.33 0.07 150);
+  --tile-5-foreground: oklch(0.9 0.06 150);
+  --tile-6: oklch(0.33 0.07 180);
+  --tile-6-foreground: oklch(0.9 0.06 180);
+  --tile-7: oklch(0.33 0.07 205);
+  --tile-7-foreground: oklch(0.9 0.06 205);
+  --tile-8: oklch(0.33 0.07 235);
+  --tile-8-foreground: oklch(0.9 0.06 235);
+  --tile-9: oklch(0.33 0.07 268);
+  --tile-9-foreground: oklch(0.9 0.06 268);
+  --tile-10: oklch(0.33 0.07 355);
+  --tile-10-foreground: oklch(0.9 0.06 355);
 }
 
 /* A missed exchange is hatched in red, on top of its family's tint. */
@@ -236,6 +280,26 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-tile-1: var(--tile-1);
+  --color-tile-1-foreground: var(--tile-1-foreground);
+  --color-tile-2: var(--tile-2);
+  --color-tile-2-foreground: var(--tile-2-foreground);
+  --color-tile-3: var(--tile-3);
+  --color-tile-3-foreground: var(--tile-3-foreground);
+  --color-tile-4: var(--tile-4);
+  --color-tile-4-foreground: var(--tile-4-foreground);
+  --color-tile-5: var(--tile-5);
+  --color-tile-5-foreground: var(--tile-5-foreground);
+  --color-tile-6: var(--tile-6);
+  --color-tile-6-foreground: var(--tile-6-foreground);
+  --color-tile-7: var(--tile-7);
+  --color-tile-7-foreground: var(--tile-7-foreground);
+  --color-tile-8: var(--tile-8);
+  --color-tile-8-foreground: var(--tile-8-foreground);
+  --color-tile-9: var(--tile-9);
+  --color-tile-9-foreground: var(--tile-9-foreground);
+  --color-tile-10: var(--tile-10);
+  --color-tile-10-foreground: var(--tile-10-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
