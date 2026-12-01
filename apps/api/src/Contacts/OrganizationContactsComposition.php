@@ -9,6 +9,7 @@ use App\Contacts\Resource\OrganizationContactsResource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Security\IntentLinks;
+use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\ExternalLinkResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
@@ -27,6 +28,7 @@ final readonly class OrganizationContactsComposition
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,
         private IntentLinks $intentLinks,
+        private ImageResourceFactory $images,
     ) {
     }
 
@@ -37,13 +39,14 @@ final readonly class OrganizationContactsComposition
         $persons = $this->personsOfAView->shownTo($reader, array_keys($presenter->links));
 
         return new OrganizationContactsResource(array_values(array_map(
-            static fn (PersonCard $contact): OrganizationContactResource => new OrganizationContactResource(
+            fn (PersonCard $contact): OrganizationContactResource => new OrganizationContactResource(
                 id: $contact->id,
                 name: new PersonNameResource($contact->firstName, $contact->lastName),
                 title: $contact->civility,
                 jobTitle: $contact->jobTitle,
                 contactDetails: new PersonContactDetailsResource($contact->email, $contact->phoneNumber, $contact->language, ExternalLinkResource::allOf($contact->links)),
                 masked: $contact->masked,
+                picture: $this->images->create($contact->picture?->url),
                 links: $presenter->links[$contact->id],
             ),
             array_filter(array_map($persons->contact(...), array_keys($presenter->links))),

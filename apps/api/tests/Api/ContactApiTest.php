@@ -87,6 +87,27 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame($changed['picture'], $this->requestJson('GET', '/api/contacts/'.$id)['picture']);
     }
 
+    public function testTheContactsListShowsEachContactsPicture(): void
+    {
+        $id = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+        $picture = self::recordAt($this->uploadImage('/api/contacts/'.$id.'/picture'), 'picture');
+
+        $page = $this->requestJson('GET', '/api/contacts?q=lovel');
+
+        $this->assertSame([$id, $picture], [self::valueAt($page, 'items', 0, 'id'), self::valueAt($page, 'items', 0, 'picture')]);
+    }
+
+    public function testAnOrganizationsContactsShowEachContactsPicture(): void
+    {
+        $organization = $this->anOrganization('ACME');
+        $id = $this->collectedId(self::ADA, $organization);
+        $picture = self::recordAt($this->uploadImage('/api/contacts/'.$id.'/picture'), 'picture');
+
+        $contacts = self::recordsAt($this->requestJson('GET', '/api/organizations/'.$organization.'/contacts'), 'items');
+
+        $this->assertSame([$id, $picture], [self::valueAt($contacts, 0, 'id'), self::valueAt($contacts, 0, 'picture')]);
+    }
+
     #[DataProvider('collectors')]
     public function testAMemberWithTheRightIsOfferedToChangeAContactsPicture(string $reference, Role ...$roles): void
     {

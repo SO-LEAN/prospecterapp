@@ -9,6 +9,7 @@ use App\Contacts\Resource\OrganizationOfContactResource;
 use App\Contacts\Resource\TagsOfContactResource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
+use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
@@ -17,7 +18,7 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
  */
 final readonly class ContactInListResourceFactory
 {
-    public function __construct(private Links $links)
+    public function __construct(private Links $links, private ImageResourceFactory $images)
     {
     }
 
@@ -33,6 +34,7 @@ final readonly class ContactInListResourceFactory
             jobTitle: $contact->jobTitle,
             contactDetails: PersonContactDetailsResource::of($contact),
             masked: $contact->masked,
+            picture: $this->images->create($contact->picture?->url),
             organizations: $organizations,
             tags: $tags,
             contact: $this->links->to('api_contacts_show', ['id' => $contact->id]),
