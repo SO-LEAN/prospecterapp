@@ -1,8 +1,7 @@
 import { formatWeekday } from '@/shared/lib/format'
-import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { cn } from '@/shared/lib/utils'
-import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
-import { contextOf } from '../days'
+import { addDays, byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
+import { bandsOf, type DayContext } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -10,11 +9,13 @@ import { toDosByDay } from '../to-dos'
 import { useGestures } from '../use-gestures'
 import { CalendarExchangeChip } from './calendar-exchange'
 import { CalendarToDoChip, type toDoDrop } from './calendar-to-do'
-import { backgroundOf, HolidayName, SchoolHolidaysBand, useDescribeDay } from './day-context'
+import { backgroundOf, HolidayName, SchoolHolidaysBands, useDescribeDay } from './day-context'
 import { TheWholeDay } from './the-whole-day'
 
 /** Beyond this many, a day in the month says how many more it holds, and lists them all on demand. */
 export const SHOWN_IN_A_DAY_OF_THE_MONTH = 3
+
+const MONDAY = 1
 
 /** A week from Monday: five working days, then a Saturday and a Sunday narrower than them. */
 const WEEK_COLUMNS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
@@ -29,8 +30,8 @@ type Props = {
   /** Where a to-do is dropped to change its day. */
   dropOn: ReturnType<typeof toDoDrop>
   now: Date
-  /** The public holidays of the account's region. */
-  holidays: HolidayCalendar
+  /** What a day's background shows. */
+  contextOfDay: (day: Date) => DayContext
   onOpenDay: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
@@ -49,7 +50,7 @@ export function MonthView({
   late,
   dropOn,
   now,
-  holidays,
+  contextOfDay,
   onOpenDay,
   onOpen,
   onMove,
@@ -77,7 +78,8 @@ export function MonthView({
           const hidden =
             (toDosOf.get(dayOf(day))?.length ?? 0) + ofTheDay.length - SHOWN_IN_A_DAY_OF_THE_MONTH
           const today = isSameDay(day, now)
-          const context = contextOf(day, holidays)
+          const context = contextOfDay(day)
+          const bands = bandsOf(context, contextOfDay(addDays(day, -1)), day.getDay() === MONDAY)
           return (
             <li
               key={dayOf(day)}
@@ -132,7 +134,7 @@ export function MonthView({
                   onOpenDay={onOpenDay}
                 />
               )}
-              <SchoolHolidaysBand context={context} className="-mx-1 -mb-1" />
+              <SchoolHolidaysBands bands={bands} className="-mx-1 -mb-1" />
             </li>
           )
         })}
