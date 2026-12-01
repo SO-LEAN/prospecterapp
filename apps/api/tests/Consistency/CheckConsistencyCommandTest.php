@@ -370,6 +370,25 @@ class CheckConsistencyCommandTest extends ApiTestCase
         $this->assertDiscrepancy(DemoData::SOLEAN_IT, implode(', ', [$ada, $grace]), 'contacts noting the same link', 'the members merge them or correct one of them');
     }
 
+    public function testAContactHoldingTheSameLinkTwiceIsNotShown(): void
+    {
+        $this->aContactHoldingTheirLinkAsAFormerOneToo($this->ada());
+
+        $exitCode = $this->tester->execute([]);
+
+        $this->assertStringNotContainsString('contacts noting the same link', $this->tester->getDisplay());
+        $this->assertSame(Command::SUCCESS, $exitCode);
+    }
+
+    public function testTwoContactsNotingTheSameLinkAreEachNamedOnce(): void
+    {
+        $ada = $this->ada();
+        $grace = $this->aContactNotingTheProfilesOfAda('https://www.linkedin.com/in/ada-lovelace');
+        $this->aContactHoldingTheirLinkAsAFormerOneToo($grace);
+
+        $this->assertDiscrepancy(DemoData::SOLEAN_IT, implode(', ', [$ada, $grace]), 'contacts noting the same link', 'the members merge them or correct one of them');
+    }
+
     public function testTheCheckWritesNothing(): void
     {
         $before = $this->everyTable();
@@ -401,6 +420,16 @@ class CheckConsistencyCommandTest extends ApiTestCase
         self::service(PersonRepository::class)->save($grace);
 
         return $grace->id()->value;
+    }
+
+    /**
+     * A document written before a contact's current links were kept apart from their former ones.
+     */
+    private function aContactHoldingTheirLinkAsAFormerOneToo(string $contact): void
+    {
+        $item = self::storedItem($this->personalDataTable(), 'PERSON#'.$contact, 'PERSON');
+        $person = Typed::document($item['person']);
+        $this->personalDataTable()->batch([['person' => ['formerReferences' => $person['references']] + $person] + $item]);
     }
 
     private function aContactToAttachMetOn(string $moment): string
