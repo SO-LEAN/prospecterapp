@@ -43,13 +43,13 @@ function verdictOf(monday: Date, calendar: HolidayCalendar, zones: readonly Scho
   return isSlow(dayAfter(monday, -DAYS_IN_A_WEEK), calendar, zones) ? 'restart' : 'full'
 }
 
-/** Fewer than four working days, or every weekday in each shown zone's school holidays. */
+/** Fewer than four working days, or a shown zone on holiday every weekday. */
 function isSlow(monday: Date, calendar: HolidayCalendar, zones: readonly SchoolZone[]): boolean {
   const weekdays = weekdaysFrom(monday)
 
   return (
     workingDaysAmong(weekdays, calendar) < FEWEST_WORKING_DAYS_OF_A_FULL_WEEK ||
-    weekdays.every((day) => isInSchoolHolidays(day, zones))
+    zones.some((zone) => isOnHolidayAllWeek(zone, weekdays))
   )
 }
 
@@ -58,9 +58,8 @@ const weekdaysFrom = (monday: Date) => Array.from({ length: WEEKDAYS }, (_, inde
 const workingDaysAmong = (weekdays: Date[], calendar: HolidayCalendar) =>
   weekdays.filter((day) => isWorkingDay(day, calendar)).length
 
-/** A day in the school holidays of every zone shown. Without a zone shown, no day is. */
-const isInSchoolHolidays = (day: Date, zones: readonly SchoolZone[]) =>
-  zones.length > 0 && zones.every((zone) => schoolHolidaysOn(day, zone) !== null)
+const isOnHolidayAllWeek = (zone: SchoolZone, weekdays: Date[]) =>
+  weekdays.every((day) => schoolHolidaysOn(day, zone) !== null)
 
 /**
  * The next slow weeks: the first slow week after the current one that does not follow a slow week, how many weeks away it is,
