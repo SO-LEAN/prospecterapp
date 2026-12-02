@@ -29,6 +29,7 @@ import { memberName } from '@/shared/lib/member-name'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { BackButton } from '@/shared/ui/back-button'
 import { Badge } from '@/shared/ui/badge'
+import { Card, CardContent } from '@/shared/ui/card'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
@@ -118,15 +119,19 @@ function DraftCampaign({ campaign }: { campaign: Campaign }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <CampaignForm
-        values={revisionOf(campaign)}
-        messageVariables={messageVariables}
-        submitLabel={t('common.save')}
-        tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
-        onChanged={setChanged}
-        onTargetingChange={target.follow}
-        onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
-      />
+      <Card>
+        <CardContent>
+          <CampaignForm
+            values={revisionOf(campaign)}
+            messageVariables={messageVariables}
+            submitLabel={t('common.save')}
+            tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
+            onChanged={setChanged}
+            onTargetingChange={target.follow}
+            onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
+          />
+        </CardContent>
+      </Card>
       <CampaignTarget target={target} campaignId={campaign.id} changed={changed} />
     </div>
   )
