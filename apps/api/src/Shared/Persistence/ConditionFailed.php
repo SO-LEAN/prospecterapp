@@ -9,11 +9,16 @@ use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\SharedKernel\Domain\Exception\ChangedMeanwhile;
 
 /**
- * A transaction was cancelled, and nothing was written. The condition of some of its writes did not hold, and none
- * of those writes carries a refusal to throw instead.
+ * A transaction was cancelled, and nothing was written, because another request wrote the same items meanwhile: the
+ * condition of some of its writes did not hold, and none of those writes carries a refusal to throw instead, or another
+ * transaction was writing them (`TransactionConflict`).
  */
 final class ConditionFailed extends \RuntimeException
 {
+    private const string CONDITION_FAILED = 'ConditionalCheckFailed';
+    private const string NO_REASON = 'None';
+    private const array CONFLICTS = [self::CONDITION_FAILED, 'TransactionConflict'];
+
     /**
      * @param list<int> $failedWrites the positions of the writes whose condition did not hold
      */
@@ -24,9 +29,26 @@ final class ConditionFailed extends \RuntimeException
 
     public static function in(DynamoDbException $cancelled): self
     {
-        $reasons = Typed::documents($cancelled->get('CancellationReasons') ?? []);
+        return new self(array_keys(array_filter(self::reasonsIn($cancelled), static fn (string $reason): bool => self::CONDITION_FAILED === $reason)), $cancelled);
+    }
 
-        return new self(array_keys(array_filter($reasons, static fn (array $reason): bool => 'ConditionalCheckFailed' === ($reason['Code'] ?? null))), $cancelled);
+    /**
+     * @return list<string> the reason DynamoDB gives for each write of a cancelled transaction, by position
+     */
+    public static function reasonsIn(DynamoDbException $cancelled): array
+    {
+        return array_map(static fn (array $reason): string => Typed::string($reason['Code'] ?? self::NO_REASON), Typed::documents($cancelled->get('CancellationReasons') ?? []));
+    }
+
+    /**
+     * Whether the transaction was cancelled by what another request wrote meanwhile: a condition that no longer holds,
+     * or another transaction on the same items (`TransactionConflict`). Any other reason is a technical failure.
+     *
+     * @param list<string> $reasons
+     */
+    public static function isAConflict(array $reasons): bool
+    {
+        return [] !== array_intersect($reasons, self::CONFLICTS) && array_all($reasons, static fn (string $reason): bool => self::NO_REASON === $reason || in_array($reason, self::CONFLICTS, true));
     }
 
     /**

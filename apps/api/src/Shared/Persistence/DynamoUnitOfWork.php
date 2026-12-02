@@ -10,6 +10,7 @@ use Aws\DynamoDb\DynamoDbClient;
 use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
+use Psr\Log\LoggerInterface;
 
 /**
  * What a use case writes in the tables. The unit keeps it until the outermost commit sends it in one
@@ -36,7 +37,7 @@ final class DynamoUnitOfWork implements UnitOfWork
     private array $locks = [];
     private ?RevisionRead $heldTo = null;
 
-    public function __construct(private readonly DynamoDbClient $client, private readonly CommitOutbox $outbox)
+    public function __construct(private readonly DynamoDbClient $client, private readonly CommitOutbox $outbox, private readonly LoggerInterface $logger)
     {
     }
 
@@ -198,18 +199,64 @@ final class DynamoUnitOfWork implements UnitOfWork
         try {
             $this->client->transactWriteItems(['TransactItems' => array_map(static fn (Write $write): array => $write->operation, $writes)]);
         } catch (DynamoDbException $failure) {
-            throw 'TransactionCanceledException' === $failure->getAwsErrorCode() ? self::refusalOf(ConditionFailed::in($failure), $writes) : $failure;
+            throw 'TransactionCanceledException' === $failure->getAwsErrorCode() ? $this->refusalOf($failure, $writes) : $failure;
         }
     }
 
     /**
+     * What a cancelled transaction throws, by the reason DynamoDB gives for each write:
+     * - a failed condition whose write carries a refusal: that refusal, such as a value another request took meanwhile;
+     * - another conflict with what another request wrote: ConditionFailed, a change made meanwhile (ADR 0181);
+     * - any other reason, such as a ValidationError: the cancellation as DynamoDB gave it, a technical failure.
+     * A business refusal and a technical failure are logged: the rules should have refused them before the commit.
+     *
      * @param list<Write> $writes
      */
-    private static function refusalOf(ConditionFailed $cancelled, array $writes): \Throwable
+    private function refusalOf(DynamoDbException $failure, array $writes): \Throwable
     {
+        $reasons = ConditionFailed::reasonsIn($failure);
+
+        if (!ConditionFailed::isAConflict($reasons)) {
+            $this->logCancellation($writes, $reasons);
+
+            return $failure;
+        }
+
+        $cancelled = ConditionFailed::in($failure);
         $refusal = array_find(array_map(static fn (int $position): ?\Closure => $writes[$position]->refusal, $cancelled->failedWrites), static fn (?\Closure $refusal): bool => null !== $refusal);
 
-        return null === $refusal ? $cancelled : $refusal($cancelled);
+        if (null === $refusal) {
+            return $cancelled;
+        }
+
+        $thrown = $refusal($cancelled);
+
+        if ($thrown instanceof BusinessException) {
+            $this->logCancellation($writes, $reasons);
+        }
+
+        return $thrown;
+    }
+
+    /**
+     * Logs each write's keys and reason, without the values the keys may hold (an email, a link): only their kind, the
+     * key's part before its first `#`.
+     *
+     * @param list<Write>  $writes
+     * @param list<string> $reasons by position
+     */
+    private function logCancellation(array $writes, array $reasons): void
+    {
+        $this->logger->error('A transaction was cancelled', ['writes' => array_map(
+            static fn (Write $write, ?string $reason): array => ['table' => $write->table, 'pk' => self::kindOf($write->pk), 'sk' => self::kindOf($write->sk), 'reason' => $reason],
+            $writes,
+            $reasons,
+        )]);
+    }
+
+    private static function kindOf(string $key): string
+    {
+        return strstr($key, '#', before_needle: true) ?: $key;
     }
 
     private function abandon(): void

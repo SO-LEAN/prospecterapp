@@ -33,6 +33,7 @@ use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
@@ -164,7 +165,7 @@ abstract class ApiTestCase extends WebTestCase
         $client = self::service(DynamoDbClient::class);
         $marshaler = self::service(Marshaler::class);
 
-        return new Table($client, $marshaler, new DynamoUnitOfWork($client, new CommitOutbox([], $marshaler, new Identities(), self::service(MockClock::class, 'app.commit_clock'))), new RevisionsRead(), $table->name);
+        return new Table($client, $marshaler, new DynamoUnitOfWork($client, new CommitOutbox([], $marshaler, new Identities(), self::service(MockClock::class, 'app.commit_clock')), new NullLogger()), new RevisionsRead(), $table->name);
     }
 
     /**

@@ -23,6 +23,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Psr\Log\NullLogger;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -123,6 +124,6 @@ final class OrganizationChangedMeanwhile implements OrganizationRepository
 
     private function anotherRequest(): DynamoOrganizationRepository
     {
-        return new DynamoOrganizationRepository(new Table($this->client, $this->marshaler, new DynamoUnitOfWork($this->client, new CommitOutbox([], $this->marshaler, $this->identities, $this->commitClock)), new RevisionsRead(), $this->prospectingTable->name));
+        return new DynamoOrganizationRepository(new Table($this->client, $this->marshaler, new DynamoUnitOfWork($this->client, new CommitOutbox([], $this->marshaler, $this->identities, $this->commitClock), new NullLogger()), new RevisionsRead(), $this->prospectingTable->name));
     }
 }
