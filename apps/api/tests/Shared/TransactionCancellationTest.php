@@ -90,7 +90,7 @@ class TransactionCancellationTest extends TestCase
         ], $this->logger->records[0]['context']['writes'] ?? null);
     }
 
-    public function testARevisionChangedMeanwhileIsAConflictLeftUnlogged(): void
+    public function testARevisionChangedMeanwhileIsAConflictLoggedAsAWarning(): void
     {
         $this->dynamoDb->append($this->cancelledFor('ConditionalCheckFailed', 'None'));
 
@@ -101,7 +101,14 @@ class TransactionCancellationTest extends TestCase
             $this->assertSame([0], $conflict->failedWrites);
         }
 
-        $this->assertSame([], $this->logger->records);
+        $this->assertSame([[
+            'level' => LogLevel::WARNING,
+            'message' => 'A transaction was cancelled',
+            'context' => ['writes' => [
+                ['table' => 'personal-data', 'pk' => 'PERSON', 'sk' => 'PERSON', 'reason' => 'ConditionalCheckFailed'],
+                ['table' => 'personal-data', 'pk' => 'EMAIL', 'sk' => 'EMAIL', 'reason' => 'None'],
+            ]],
+        ]], $this->logger->records);
     }
 
     public function testAValueTakenMeanwhileIsTheRefusalItsWriteCarriesLoggedByItsKeysAndReasons(): void

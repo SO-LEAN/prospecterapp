@@ -11,6 +11,7 @@ use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 
 /**
  * What a use case writes in the tables. The unit keeps it until the outermost commit sends it in one
@@ -211,7 +212,8 @@ final class DynamoUnitOfWork implements UnitOfWork
      * - another conflict with what another request wrote: ConditionFailed, a change made meanwhile (ADR 0181);
      * - any other reason, such as a ValidationError: the cancellation as DynamoDB gave it, a technical failure.
      * A business refusal is logged, because the rules should have refused it before the commit. A technical failure is
-     * logged too, because nothing else says why it happened.
+     * logged too, because nothing else says why it happened. A failed condition without a refusal, such as a revision
+     * lock, is logged as a warning, to measure how often a change made meanwhile happens. A `TransactionConflict` is not.
      *
      * @param list<Write> $writes
      */
@@ -229,6 +231,10 @@ final class DynamoUnitOfWork implements UnitOfWork
         $refusal = array_find(array_map(static fn (int $position): ?\Closure => $writes[$position]->refusal, $cancelled->failedWrites), static fn (?\Closure $refusal): bool => null !== $refusal);
 
         if (null === $refusal) {
+            if ([] !== $cancelled->failedWrites) {
+                $this->logCancellation($writes, $reasons, LogLevel::WARNING);
+            }
+
             return $cancelled;
         }
 
@@ -248,9 +254,9 @@ final class DynamoUnitOfWork implements UnitOfWork
      * @param list<Write>  $writes
      * @param list<string> $reasons by position
      */
-    private function logCancellation(array $writes, array $reasons): void
+    private function logCancellation(array $writes, array $reasons, string $level = LogLevel::ERROR): void
     {
-        $this->logger->error('A transaction was cancelled', ['writes' => array_map(
+        $this->logger->log($level, 'A transaction was cancelled', ['writes' => array_map(
             static fn (Write $write, ?string $reason): array => ['table' => $write->table, 'pk' => self::kindOf($write->pk), 'sk' => self::kindOf($write->sk), 'reason' => $reason],
             $writes,
             $reasons,
