@@ -28,7 +28,8 @@ export function CampaignOfTheExchange({ campaign, linked }: Props) {
 
 /**
  * The campaign of an exchange in a timeline, written in the line's grey line: « Campagne « Relance » ». It links to the
- * campaign when the API gives the link, above the button that covers the line.
+ * campaign when the API gives the link, above the button that covers the line. Its title keeps its whole name readable
+ * on hover when the grey line cuts it, as on a phone.
  */
 export function CampaignOfTheLine({ campaign, linked }: Props) {
   const { t } = useTranslation()
@@ -40,11 +41,12 @@ export function CampaignOfTheLine({ campaign, linked }: Props) {
     <Link
       to="/campaigns/$campaignId"
       params={{ campaignId: campaign.id }}
+      title={named}
       className="relative z-10 rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {named}
     </Link>
   ) : (
-    named
+    <span title={named}>{named}</span>
   )
 }

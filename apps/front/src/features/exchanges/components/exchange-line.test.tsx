@@ -370,6 +370,33 @@ describe('ExchangeLine', () => {
     ])
   })
 
+  it('keeps the whole name of the campaign it leads to readable on hover, when the grey line cuts it', async () => {
+    await renderInARouter(
+      <ExchangeLine
+        exchange={anExchange({
+          campaign: { id: CAMPAIGN, name: 'QA #218 plafond' },
+          _links: { self, campaign: { href: `/api/campaigns/${CAMPAIGN}`, method: 'GET' } },
+        })}
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: /QA #218 plafond/ })).toHaveAttribute(
+      'title',
+      expect.stringMatching(/^Campagne\s«\sQA #218 plafond\s»$/),
+    )
+  })
+
+  it('keeps the whole name of a campaign it does not lead to readable on hover', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: 'QA #218 plafond' } })} />,
+    )
+
+    expect(within(theDetails() as HTMLElement).getByText(/QA #218 plafond/)).toHaveAttribute(
+      'title',
+      expect.stringMatching(/^Campagne\s«\sQA #218 plafond\s»$/),
+    )
+  })
+
   it('carries the markers its fields give', async () => {
     await renderInARouter(
       <ExchangeLine
