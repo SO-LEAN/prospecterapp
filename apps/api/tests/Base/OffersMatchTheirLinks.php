@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\App\Base;
 
-use App\Shared\CommandBus;
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
 use Symfony\Component\Routing\Exception\ExceptionInterface;
@@ -97,14 +96,6 @@ final class OffersMatchTheirLinks implements NormalizerInterface, NormalizerAwar
 
     private function sendsACommand(string $route): bool
     {
-        $controller = $this->router->getRouteCollection()->get($route)?->getDefault('_controller');
-        if (!\is_string($controller) || !class_exists($controller)) {
-            return false;
-        }
-
-        return array_any(
-            new \ReflectionClass($controller)->getConstructor()?->getParameters() ?? [],
-            static fn (\ReflectionParameter $parameter): bool => $parameter->getType() instanceof \ReflectionNamedType && CommandBus::class === $parameter->getType()->getName(),
-        );
+        return SendsACommand::controller($this->router->getRouteCollection()->get($route)?->getDefault('_controller'));
     }
 }
