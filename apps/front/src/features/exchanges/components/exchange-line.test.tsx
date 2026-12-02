@@ -360,6 +360,16 @@ describe('ExchangeLine', () => {
     ).toHaveAttribute('href', `/campaigns/${CAMPAIGN}`)
   })
 
+  it('names its campaign in the grey line only, without a badge that a phone cannot fit', async () => {
+    await renderInARouter(
+      <ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: 'QA #218 plafond' } })} />,
+    )
+
+    expect(screen.getAllByText(/QA #218 plafond/)).toEqual([
+      within(theDetails() as HTMLElement).getByText(/QA #218 plafond/),
+    ])
+  })
+
   it('carries the markers its fields give', async () => {
     await renderInARouter(
       <ExchangeLine
