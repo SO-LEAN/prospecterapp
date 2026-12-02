@@ -122,6 +122,18 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.getByText('Campagne effacée')).toBeInTheDocument()
   })
 
+  it('leads nowhere from an erased campaign, even with its link', async () => {
+    await renderTheDetail(
+      anExchange({
+        campaign: { id: CAMPAIGN, name: null },
+        _links: { self, campaign: { href: `/api/campaigns/${CAMPAIGN}`, method: 'GET' } },
+      }),
+    )
+
+    expect(screen.getByText('Campagne effacée')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Campagne effacée' })).not.toBeInTheDocument()
+  })
+
   it('flags a text that may hold personal data the reader may not manage', async () => {
     await renderTheDetail(anExchange({ textFlagged: true }))
 

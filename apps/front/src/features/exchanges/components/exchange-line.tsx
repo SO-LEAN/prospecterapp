@@ -25,7 +25,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { endOf } from '../planning'
 import { directionWordsOf, type Exchange, type Interlocutor } from '../queries'
 import { videoCallServiceOf } from '../video-call-link'
-import { CampaignOfTheLine } from './campaign-of-the-exchange'
+import { CampaignOfTheLine, campaignInTheLine } from './campaign-of-the-exchange'
 import { ExchangeText, PersonalDataWarning } from './exchange-text'
 
 type Summarized = Pick<
@@ -190,10 +190,11 @@ type DetailsProps = { exchange: Exchange; interlocutor?: Interlocutor; organizat
 /**
  * The rest, on one grey line: the organization of whom it is with, who missed it or cancelled it, where it is held,
  * where it comes from, how many files are attached to it, its campaign, then the text of an exchange that is not done.
+ * It ends with « … » when it is too long, as on a phone. Its title shows all of it on hover.
  */
 function Details({ exchange, interlocutor, organization }: DetailsProps) {
   const { t } = useTranslation()
-  const details = [
+  const maybeSaid: (string | Detail | false | null | undefined)[] = [
     organization,
     exchange.status === 'missed' && whoMissedIt(exchange, interlocutor, t),
     exchange.canceller && t(`exchanges.cancelledBy.${exchange.canceller}`),
@@ -201,25 +202,36 @@ function Details({ exchange, interlocutor, organization }: DetailsProps) {
     exchange.link && linkOf(exchange.link, t),
     exchange.importedFrom === 'google' && t('events.markers.importedFromGmail'),
     exchange.attachmentCount > 0 && t('exchanges.attachments.count', { count: exchange.attachmentCount }),
-    exchange.campaign && (
-      <CampaignOfTheLine campaign={exchange.campaign} linked={Boolean(exchange._links.campaign)} />
-    ),
+    exchange.campaign && {
+      said: campaignInTheLine(exchange.campaign, t),
+      shown: <CampaignOfTheLine campaign={exchange.campaign} linked={Boolean(exchange._links.campaign)} />,
+    },
     readsInTheGreyLine(exchange) && exchange.text,
-  ].filter(Boolean)
+  ]
+  const details = maybeSaid
+    .filter((detail): detail is string | Detail => Boolean(detail))
+    .map((detail) => (typeof detail === 'string' ? { said: detail } : detail))
 
   if (details.length === 0) return null
   return (
-    <p data-slot="line-details" className="truncate text-muted-foreground text-sm">
-      {details.map((detail, index) => (
+    <p
+      data-slot="line-details"
+      title={details.map(({ said }) => said).join(SEPARATOR)}
+      className="truncate text-muted-foreground text-sm"
+    >
+      {details.map(({ said, shown }, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the details keep their order, and none moves
         <Fragment key={index}>
           {index > 0 && SEPARATOR}
-          {detail}
+          {shown ?? said}
         </Fragment>
       ))}
     </p>
   )
 }
+
+/** A detail's words, and what shows them when they are more than text: the campaign's link. */
+type Detail = { said: string; shown?: ReactNode }
 
 const SEPARATOR = ' · '
 
