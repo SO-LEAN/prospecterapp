@@ -149,15 +149,15 @@ function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolea
   return shown
 }
 
-const NONE = -1
+const THE_FIRST_LINE = 0
 
 /**
- * The line the keys act on: none until J or K, then the one they moved to among the lines still there. A gesture's key
- * presses the active line's button that names it, so it sends that button's one command, and nothing when the line's
- * links do not offer the button.
+ * The line the keys act on: the first one as the page opens, so that the keys act at once, then the one J or K moved
+ * to among the lines still there. A gesture's key presses the active line's button that names it, so it sends that
+ * button's one command, and nothing when the line's links do not offer the button.
  */
 function useKeysOnTheQueue(present: QueueLine[], list: RefObject<HTMLUListElement | null>) {
-  const [activated, setActivated] = useState(NONE)
+  const [activated, setActivated] = useState(THE_FIRST_LINE)
   const last = present.length - 1
   const current = Math.min(activated, last)
 

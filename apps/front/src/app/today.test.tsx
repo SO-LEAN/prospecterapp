@@ -295,6 +295,38 @@ describe('« Aujourd’hui »', () => {
     expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
   })
 
+  it('marks the first line to process missed on M as the page opens, without a click', async () => {
+    const ended = planned('ended-call', 'meeting', new Date(2026, 10, 12, 14, 30))
+    const id = ended.exchange.id
+    theApiAnswersMyDay({
+      '/api/me/exchanges-to-process': {
+        items: [
+          {
+            ...ended,
+            exchange: {
+              ...ended.exchange,
+              _links: {
+                ...self(`/api/exchanges/${id}`),
+                move: { href: `/api/exchanges/${id}/moment`, method: 'PATCH' },
+                markDone: { href: `/api/exchanges/${id}/done`, method: 'POST' },
+                markMissed: { href: `/api/exchanges/${id}/missed`, method: 'POST' },
+              },
+            },
+          },
+        ],
+        toDos: [],
+        contactsToAttach: [],
+        _links: self('/api/me/exchanges-to-process'),
+      },
+    })
+    await renderTheSpaAt('/')
+    const queue = await screen.findByRole('list', { name: 'À traiter' })
+
+    await userEvent.keyboard('m')
+
+    expect(within(queue).getByRole('listitem', { hidden: true })).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('leaves Ctrl P to the browser', async () => {
     theApiAnswersMyDay({ '/api/me/day': { today: [], next: [], upcoming: 0, _links: self('/api/me/day') } })
     await renderTheSpaAt('/')
