@@ -73,6 +73,23 @@ class TransactionCancellationTest extends TestCase
         }
     }
 
+    public function testAFailedConditionBesideAnotherFailureIsATechnicalFailure(): void
+    {
+        $this->dynamoDb->append($this->cancelledFor('ConditionalCheckFailed', 'ValidationError'));
+
+        try {
+            $this->unitOfWork->write($this->revisionOfThePerson(), $this->putOfTheEmail());
+            $this->fail('The cancellation was expected to be thrown');
+        } catch (DynamoDbException $failure) {
+            $this->assertSame('TransactionCanceledException', $failure->getAwsErrorCode());
+        }
+
+        $this->assertSame([
+            ['table' => 'personal-data', 'pk' => 'PERSON', 'sk' => 'PERSON', 'reason' => 'ConditionalCheckFailed'],
+            ['table' => 'personal-data', 'pk' => 'EMAIL', 'sk' => 'EMAIL', 'reason' => 'ValidationError'],
+        ], $this->logger->records[0]['context']['writes'] ?? null);
+    }
+
     public function testARevisionChangedMeanwhileIsAConflictLeftUnlogged(): void
     {
         $this->dynamoDb->append($this->cancelledFor('ConditionalCheckFailed', 'None'));
