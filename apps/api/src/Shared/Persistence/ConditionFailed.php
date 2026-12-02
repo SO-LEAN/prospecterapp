@@ -9,9 +9,9 @@ use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\SharedKernel\Domain\Exception\ChangedMeanwhile;
 
 /**
- * A transaction was cancelled, and nothing was written, because another request wrote the same items meanwhile: the
- * condition of some of its writes did not hold, and none of those writes carries a refusal to throw instead, or another
- * transaction was writing them (`TransactionConflict`).
+ * A transaction was cancelled because another request wrote the same items meanwhile. Nothing was written. Either a
+ * write's condition no longer held and that write carries no refusal to throw instead, or another transaction was
+ * writing the same items (`TransactionConflict`).
  */
 final class ConditionFailed extends \RuntimeException
 {
@@ -48,7 +48,23 @@ final class ConditionFailed extends \RuntimeException
      */
     public static function isAConflict(array $reasons): bool
     {
-        return [] !== array_intersect($reasons, self::CONFLICTS) && array_all($reasons, static fn (string $reason): bool => self::NO_REASON === $reason || in_array($reason, self::CONFLICTS, true));
+        return self::anyIsAConflict($reasons) && self::allAreConflictsOrNone($reasons);
+    }
+
+    /**
+     * @param list<string> $reasons
+     */
+    private static function anyIsAConflict(array $reasons): bool
+    {
+        return [] !== array_intersect($reasons, self::CONFLICTS);
+    }
+
+    /**
+     * @param list<string> $reasons
+     */
+    private static function allAreConflictsOrNone(array $reasons): bool
+    {
+        return array_all($reasons, static fn (string $reason): bool => self::NO_REASON === $reason || in_array($reason, self::CONFLICTS, true));
     }
 
     /**
