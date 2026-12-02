@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { components } from '@/shared/api/schema'
 import { CampaignMarker } from '@/shared/ui/event/markers'
@@ -28,25 +29,25 @@ export function CampaignOfTheExchange({ campaign, linked }: Props) {
 
 /**
  * The campaign of an exchange in a timeline, written in the line's grey line: « Campagne « Relance » ». It links to the
- * campaign when the API gives the link, above the button that covers the line. Its title keeps its whole name readable
- * on hover when the grey line cuts it, as on a phone.
+ * campaign when the API gives the link, above the button that covers the line.
  */
 export function CampaignOfTheLine({ campaign, linked }: Props) {
   const { t } = useTranslation()
+  const named = campaignInTheLine(campaign, t)
 
-  if (!campaign.name) return t('events.markers.campaignErased')
-
-  const named = t('exchanges.line.campaign', { name: campaign.name })
-  return linked ? (
+  return linked && campaign.name ? (
     <Link
       to="/campaigns/$campaignId"
       params={{ campaignId: campaign.id }}
-      title={named}
       className="relative z-10 rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {named}
     </Link>
   ) : (
-    <span title={named}>{named}</span>
+    named
   )
 }
+
+/** « Campagne « Relance » », or « Campagne effacée » once the operations erased it. */
+export const campaignInTheLine = (campaign: Pick<Campaign, 'name'>, t: TFunction): string =>
+  campaign.name ? t('exchanges.line.campaign', { name: campaign.name }) : t('events.markers.campaignErased')

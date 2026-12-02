@@ -370,30 +370,24 @@ describe('ExchangeLine', () => {
     ])
   })
 
-  it('keeps the whole name of the campaign it leads to readable on hover, when the grey line cuts it', async () => {
+  it('shows its whole grey line on hover when a phone cuts off its campaign', async () => {
     await renderInARouter(
       <ExchangeLine
         exchange={anExchange({
+          importedFrom: 'google',
+          attachmentCount: 2,
           campaign: { id: CAMPAIGN, name: 'QA #218 plafond' },
           _links: { self, campaign: { href: `/api/campaigns/${CAMPAIGN}`, method: 'GET' } },
         })}
+        organization="Babbage & Co SAS"
       />,
     )
 
-    expect(screen.getByRole('link', { name: /QA #218 plafond/ })).toHaveAttribute(
+    expect(theDetails()).toHaveAttribute(
       'title',
-      expect.stringMatching(/^Campagne\s«\sQA #218 plafond\s»$/),
-    )
-  })
-
-  it('keeps the whole name of a campaign it does not lead to readable on hover', async () => {
-    await renderInARouter(
-      <ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: 'QA #218 plafond' } })} />,
-    )
-
-    expect(within(theDetails() as HTMLElement).getByText(/QA #218 plafond/)).toHaveAttribute(
-      'title',
-      expect.stringMatching(/^Campagne\s«\sQA #218 plafond\s»$/),
+      expect.stringMatching(
+        /^Babbage & Co SAS · Importé de Gmail · 2 pièces jointes · Campagne\s«\sQA #218 plafond\s»$/,
+      ),
     )
   })
 
@@ -583,6 +577,20 @@ describe('ExchangeLine', () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ campaign: { id: CAMPAIGN, name: null } })} />)
 
     expect(screen.getByText('Campagne effacée')).toBeInTheDocument()
+  })
+
+  it('leads nowhere from an erased campaign, even with its link', async () => {
+    await renderInARouter(
+      <ExchangeLine
+        exchange={anExchange({
+          campaign: { id: CAMPAIGN, name: null },
+          _links: { self, campaign: { href: `/api/campaigns/${CAMPAIGN}`, method: 'GET' } },
+        })}
+      />,
+    )
+
+    expect(theDetails()).toHaveTextContent(/^Campagne effacée$/)
+    expect(screen.queryByRole('link', { name: 'Campagne effacée' })).not.toBeInTheDocument()
   })
 
   describe('at a glance', () => {
