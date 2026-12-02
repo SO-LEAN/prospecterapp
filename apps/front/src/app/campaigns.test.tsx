@@ -584,6 +584,15 @@ describe('the campaigns of the team', () => {
     ).toBeInTheDocument()
   })
 
+  it('lays the form of a draft on its own card, beside the contacts it targets', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const card = (await screen.findByLabelText('Message type')).closest('[data-slot="card"]')
+    expect(card).toContainElement(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(card).not.toHaveTextContent('2 contacts ciblés')
+  })
+
   it('shows a draft read-only, with the contacts it targets, while it does not carry the link that revises it', async () => {
     const { revise: _revise, ...links } = relance._links
     theApiAnswers({ campaign: { ...relance, _links: links } })
