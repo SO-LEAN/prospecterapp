@@ -49,7 +49,9 @@ final class DynamoUnitOfWork implements UnitOfWork
     /**
      * @throws BusinessException the refusal a write carries, when its condition did not hold
      * @throws AlreadyApplied    when the inbox item it writes already exists: the event was applied
-     * @throws ConditionFailed   when the condition of a write without a refusal did not hold
+     * @throws ConditionFailed   when the condition of a write without a refusal did not hold, or another transaction was
+     *                           writing the same items
+     * @throws DynamoDbException when DynamoDB cancelled the transaction for another reason, such as a ValidationError
      */
     public function commit(): void
     {
@@ -208,7 +210,8 @@ final class DynamoUnitOfWork implements UnitOfWork
      * - a failed condition whose write carries a refusal: that refusal, such as a value another request took meanwhile;
      * - another conflict with what another request wrote: ConditionFailed, a change made meanwhile (ADR 0181);
      * - any other reason, such as a ValidationError: the cancellation as DynamoDB gave it, a technical failure.
-     * A business refusal and a technical failure are logged: the rules should have refused them before the commit.
+     * A business refusal is logged, because the rules should have refused it before the commit. A technical failure is
+     * logged too, because nothing else says why it happened.
      *
      * @param list<Write> $writes
      */

@@ -6,6 +6,7 @@ namespace App\Shared\Persistence;
 
 use App\Shared\Typed;
 use Aws\DynamoDb\DynamoDbClient;
+use Aws\DynamoDb\Exception\DynamoDbException;
 use Aws\DynamoDb\Marshaler;
 use Aws\ResultInterface;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
@@ -539,7 +540,9 @@ final readonly class Table
      *
      * @param list<Write> $writes made by putting(), replacing(), adding() and deleting()
      *
-     * @throws ConditionFailed when the condition of a write without a refusal did not hold
+     * @throws ConditionFailed   when the condition of a write without a refusal did not hold, or another transaction was
+     *                           writing the same items
+     * @throws DynamoDbException when DynamoDB cancelled the transaction for another reason, such as a ValidationError
      */
     public function transact(array $writes): void
     {
