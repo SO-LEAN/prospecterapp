@@ -436,6 +436,15 @@ describe('the recipients of a campaign', () => {
     expect(screen.queryByRole('button', { name: 'Figer la liste' })).not.toBeInTheDocument()
   })
 
+  it('sit beside the form of a frozen campaign, which lies on its own card', async () => {
+    theApiAnswers(frozen)
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    const card = (await screen.findByLabelText('Canal')).closest('[data-slot="card"]')
+    expect(card).toContainElement(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(card).not.toContainElement(screen.getByRole('list', { name: 'Destinataires' }))
+  })
+
   it('say none is left once the erasure of its contacts emptied a frozen campaign, which no longer starts but is still discarded', async () => {
     const { start: _start, ...withoutStart } = frozen._links
     theApiAnswers({ ...frozen, targeted: 0, _links: withoutStart }, twoContacts, { ...recipients, items: [] })

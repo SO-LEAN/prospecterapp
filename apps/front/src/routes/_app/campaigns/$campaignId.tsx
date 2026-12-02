@@ -157,23 +157,27 @@ function FrozenCampaign({ campaign }: { campaign: Campaign }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <CampaignForm
-        values={revisionOf(campaign)}
-        messageVariables={messageVariables}
-        submitLabel={t('common.save')}
-        searchFrozen
-        tagsField={(chosen) => (
-          <ul aria-label={t('campaigns.fields.tags')} className="flex flex-wrap gap-1.5">
-            {chosen.map((tag) => (
-              <li key={tag}>
-                <Badge variant="secondary">{tag}</Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-        onChanged={setChanged}
-        onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
-      />
+      <Card>
+        <CardContent>
+          <CampaignForm
+            values={revisionOf(campaign)}
+            messageVariables={messageVariables}
+            submitLabel={t('common.save')}
+            searchFrozen
+            tagsField={(chosen) => (
+              <ul aria-label={t('campaigns.fields.tags')} className="flex flex-wrap gap-1.5">
+                {chosen.map((tag) => (
+                  <li key={tag}>
+                    <Badge variant="secondary">{tag}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+            onChanged={setChanged}
+            onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
+          />
+        </CardContent>
+      </Card>
       <CampaignRecipients campaign={campaign} changed={changed} />
     </div>
   )
