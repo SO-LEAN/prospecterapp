@@ -2,9 +2,9 @@
 
 Prospecter is a B2B prospecting application for small teams. An account's members share the organizations they prospect, their contacts and every exchange with them, and plan what comes next.
 
-![A prospector's dashboard: a contact to attach, the account's figures, the next exchanges, the organizations on the map](docs/images/dashboard.png)
+![« Aujourd'hui »: the queue to process, the day's agenda, the sales climate over eight weeks and the organizations placed by region](docs/images/dashboard.png)
 
-*A prospector's dashboard, on the demonstration data that `make install` creates. The interface is in French.*
+*« Aujourd'hui », a prospector's home page. The interface is in French.*
 
 ## What it does
 
