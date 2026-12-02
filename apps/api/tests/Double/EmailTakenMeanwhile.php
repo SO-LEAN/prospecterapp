@@ -21,6 +21,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Psr\Log\NullLogger;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -58,6 +59,6 @@ final class EmailTakenMeanwhile implements EventHandler
 
     private function anotherRequest(): DynamoPersonRepository
     {
-        return new DynamoPersonRepository(new Table($this->client, $this->marshaler, new DynamoUnitOfWork($this->client, new CommitOutbox([], $this->marshaler, $this->identities, $this->commitClock)), new RevisionsRead(), $this->personalDataTable->name));
+        return new DynamoPersonRepository(new Table($this->client, $this->marshaler, new DynamoUnitOfWork($this->client, new CommitOutbox([], $this->marshaler, $this->identities, $this->commitClock), new NullLogger()), new RevisionsRead(), $this->personalDataTable->name));
     }
 }

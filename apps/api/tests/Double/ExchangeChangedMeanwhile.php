@@ -23,6 +23,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Psr\Log\NullLogger;
 use Symfony\Component\Clock\ClockInterface;
 
 /**
@@ -107,6 +108,6 @@ final class ExchangeChangedMeanwhile implements ExchangeRepository
 
     private function anotherRequest(): DynamoExchangeRepository
     {
-        return new DynamoExchangeRepository(new Table($this->client, $this->marshaler, new DynamoUnitOfWork($this->client, new CommitOutbox([], $this->marshaler, $this->identities, $this->commitClock)), new RevisionsRead(), $this->prospectingTable->name));
+        return new DynamoExchangeRepository(new Table($this->client, $this->marshaler, new DynamoUnitOfWork($this->client, new CommitOutbox([], $this->marshaler, $this->identities, $this->commitClock), new NullLogger()), new RevisionsRead(), $this->prospectingTable->name));
     }
 }
