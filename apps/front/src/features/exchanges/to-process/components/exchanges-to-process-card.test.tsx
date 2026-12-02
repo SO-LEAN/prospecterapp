@@ -525,10 +525,8 @@ describe('the queue from the keyboard', () => {
       [aToDoToProcess('Relancer', '2026-11-13', 0)],
     )
 
-  it('makes the first line active on J, outlined', async () => {
+  it('makes the first line active as the card opens, outlined', async () => {
     await aCallThenAToDo()
-
-    await userEvent.keyboard('j')
 
     expect(theActiveLines()).toEqual([theLines()[0]])
     expect(theLines()[0]).toHaveClass('ring-2', 'ring-ring')
@@ -537,7 +535,7 @@ describe('the queue from the keyboard', () => {
   it('moves to the next line on J, and back on K', async () => {
     await aCallThenAToDo()
 
-    await userEvent.keyboard('jj')
+    await userEvent.keyboard('j')
     expect(theActiveLines()).toEqual([theLines()[1]])
     expect(theLines()[1]).toHaveClass('rounded-lg', 'ring-2', 'ring-ring')
     expect(theLines()[0]).not.toHaveClass('ring-2')
@@ -559,7 +557,7 @@ describe('the queue from the keyboard', () => {
   it('stays on the fifth line on J, the last one shown', async () => {
     await showTheCard(Array.from({ length: 6 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))))
 
-    await userEvent.keyboard('jjjjjj')
+    await userEvent.keyboard('jjjjj')
 
     expect(theActiveLines()).toEqual([theLines()[4]])
   })
@@ -569,7 +567,7 @@ describe('the queue from the keyboard', () => {
     theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
     await showTheCard([call])
 
-    await userEvent.keyboard('jf')
+    await userEvent.keyboard('f')
 
     expect(await within(await screen.findByRole('dialog')).findByText('Compte rendu')).toBeInTheDocument()
     expect(sent('POST')).toEqual([])
@@ -581,7 +579,7 @@ describe('the queue from the keyboard', () => {
     theApiAnswers({ [`/api/exchanges/${call.exchange.id}/missed`]: theDetail(call) })
     await showTheCard([call])
 
-    await user.keyboard('jm')
+    await user.keyboard('m')
 
     expect(screen.queryByRole('button', { name: /Ada Lovelace/ })).not.toBeInTheDocument()
     expect(sent('POST')).toEqual([])
@@ -594,7 +592,7 @@ describe('the queue from the keyboard', () => {
     theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
     await showTheCard([call])
 
-    await userEvent.keyboard('jd')
+    await userEvent.keyboard('d')
 
     expect(
       await within(await screen.findByRole('dialog')).findByText('Déplacer l’échange'),
@@ -606,7 +604,7 @@ describe('the queue from the keyboard', () => {
     const toDo = aToDoToProcess('Relancer', '2026-11-13', 0)
     await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [toDo])
 
-    await userEvent.keyboard('jje')
+    await userEvent.keyboard('je')
 
     expect(pressed.mock.calls).toEqual([['Fait', toDo.toDo.id]])
   })
@@ -615,7 +613,7 @@ describe('the queue from the keyboard', () => {
     const toDo = aToDoToProcess('Relancer', '2026-11-13', 0)
     await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [toDo])
 
-    await userEvent.keyboard('jjr')
+    await userEvent.keyboard('jr')
 
     expect(pressed.mock.calls).toEqual([['Reporter', toDo.toDo.id]])
   })
@@ -626,7 +624,7 @@ describe('the queue from the keyboard', () => {
     const { markMissed: _, ...links } = call.exchange._links
     await showTheCard([{ ...call, exchange: { ...call.exchange, _links: links } }])
 
-    await user.keyboard('jm')
+    await user.keyboard('m')
     await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
 
     expect(within(theCard()).queryByRole('button', { name: 'Manqué' })).not.toBeInTheDocument()
@@ -637,17 +635,7 @@ describe('the queue from the keyboard', () => {
   it('does nothing on a gesture’s key once nothing is left to process', async () => {
     await showTheCard([])
 
-    await userEvent.keyboard('jf')
-
-    expect(sent('POST')).toEqual([])
-  })
-
-  it('does nothing on a gesture’s key while no line is active', async () => {
-    const user = letTimeRun()
-    await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))])
-
-    await user.keyboard('m')
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await userEvent.keyboard('f')
 
     expect(sent('POST')).toEqual([])
   })
@@ -656,7 +644,7 @@ describe('the queue from the keyboard', () => {
     const user = letTimeRun()
     await aCallThenAToDo()
 
-    await user.keyboard('jm')
+    await user.keyboard('m')
 
     expect(theActiveLines()).toEqual([theLines()[0]])
     expect(theLines()[0]).toHaveTextContent('Relancer')
@@ -669,7 +657,7 @@ describe('the queue from the keyboard', () => {
       ended('videoCall', new Date(2026, 10, 13, 9, 0)),
     ])
 
-    await user.keyboard('jjm')
+    await user.keyboard('jm')
 
     expect(theActiveLines()).toEqual([theLines()[0]])
     expect(theLines()[0]).toHaveTextContent('Appel')
