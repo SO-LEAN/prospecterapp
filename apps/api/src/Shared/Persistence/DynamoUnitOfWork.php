@@ -213,7 +213,7 @@ final class DynamoUnitOfWork implements UnitOfWork
      * - any other reason, such as a ValidationError: the cancellation as DynamoDB gave it, a technical failure.
      * A business refusal is logged, because the rules should have refused it before the commit. A technical failure is
      * logged too, because nothing else says why it happened. A failed condition without a refusal, such as a revision
-     * lock, is logged as a warning, to measure how often a change made meanwhile happens. A `TransactionConflict` is not.
+     * lock, is logged as a warning, to measure how often a change made meanwhile happens. A `TransactionConflict` is never logged.
      *
      * @param list<Write> $writes
      */
