@@ -220,6 +220,81 @@ test('on a phone, the list of the organizations fits the width of the screen, wh
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
 })
 
+const A_COMPUTER = { width: 1280, height: 720 }
+const A_SHORT_NAME = 'Salon'
+
+/** A campaign still running, as the api lists it, named as the test needs. */
+const aRunningCampaign = (id: string, name: string) => ({
+  id,
+  name,
+  channel: 'email',
+  tags: ['#ESN'],
+  targetedTags: ['#ESN', '#EMAIL'],
+  message: 'Bonjour {firstName}',
+  subject: null,
+  messageMode: 'asIs',
+  status: 'draft',
+  author: { name: { firstName: 'Alan', lastName: 'Turing' }, email: null },
+  progress: { processed: 0, dismissed: 0 },
+  targeted: 2,
+  startedAt: null,
+  stoppedAt: null,
+  endedAt: null,
+  dailyCap: null,
+  processedToday: null,
+  _links: { self: { href: `/api/campaigns/${id}`, method: 'GET' } },
+})
+
+/** The campaigns listed are one with a name too long for a phone and one with a short name, whatever the local data say. */
+async function campaignsWithALongName(page: Page) {
+  await page.route(
+    (url) => url.pathname === '/api/campaigns',
+    async (route) => {
+      const response = await route.fetch()
+      const list = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...list,
+          items: [
+            aRunningCampaign('0190a1c0-0000-7000-8000-0000000e2ec0', A_LONG_NAME),
+            aRunningCampaign('0190a1c0-0000-7000-8000-0000000e2ec1', A_SHORT_NAME),
+          ],
+        },
+      })
+    },
+  )
+}
+
+/** Where the status of the campaign listed under that name starts, across the screen. */
+async function whereItsStatusStarts(page: Page, name: string) {
+  const row = page
+    .getByRole('main')
+    .getByRole('row')
+    .filter({ has: page.getByRole('link', { name, exact: true }) })
+  const box = await row.getByRole('cell').nth(1).boundingBox()
+  if (!box) throw new Error(`the status of ${name} is not on the screen`)
+  return box.x
+}
+
+test('on a phone, the list of the campaigns fits the width of the screen, whatever their names', async ({
+  page,
+}) => {
+  await campaignsWithALongName(page)
+  await openSignedIn(page, '/campaigns')
+  const theLongName = page.getByRole('link', { name: A_LONG_NAME })
+
+  await expect(theLongName).toBeVisible()
+  expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
+
+  await test.step('on a computer, a long name is cut and the columns stay in line', async () => {
+    await page.setViewportSize(A_COMPUTER)
+
+    await expect.poll(() => widthCutOff(theLongName), 'the long name cut').toBeGreaterThan(0)
+    expect(await whereItsStatusStarts(page, A_LONG_NAME)).toBe(await whereItsStatusStarts(page, A_SHORT_NAME))
+  })
+})
+
 type ContactListed = { contactDetails: object; organizations: object[] }
 
 /**
