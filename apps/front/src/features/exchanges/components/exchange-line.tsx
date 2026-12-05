@@ -20,6 +20,7 @@ import { Button } from '@/shared/ui/button'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
+import { BOX_COLUMN, WHEN_COLUMN } from '@/shared/ui/line-columns'
 import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { endOf } from '../planning'
@@ -66,6 +67,7 @@ export function ExchangeLine({
   gesturesOnHover = false,
   onTheTimeline = false,
   atAGlance = false,
+  keepsTheBoxColumn = false,
   notice,
 }: {
   exchange: Exchange
@@ -83,6 +85,8 @@ export function ExchangeLine({
   onTheTimeline?: boolean
   /** A preview's line: its tile, its day and hours, and its title, nothing more. */
   atAGlance?: boolean
+  /** Leaves an empty space where its neighbours show their box, so its tile lines up with theirs (« À traiter »). */
+  keepsTheBoxColumn?: boolean
 }) {
   const id = useId()
   const parts = { when: `${id}-when`, title: `${id}-title` }
@@ -90,6 +94,7 @@ export function ExchangeLine({
 
   return (
     <div className="group/line @container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50">
+      {keepsTheBoxColumn && <span aria-hidden className={BOX_COLUMN} />}
       {onTheTimeline ? (
         <OverTheRule>
           <TypeTile channel={exchange.channel} status={exchange.status} />
@@ -171,7 +176,7 @@ function When({ id, exchange }: { id: string; exchange: Exchange }) {
     <time
       id={id}
       dateTime={exchange.occurredAt}
-      className={cn('w-24 shrink-0 text-sm', exchange.status === 'cancelled' && 'line-through')}
+      className={cn(WHEN_COLUMN, 'text-sm', exchange.status === 'cancelled' && 'line-through')}
     >
       <span className="block font-semibold">{formatDay(new Date(exchange.occurredAt))}</span>{' '}
       <span className="block text-muted-foreground text-xs">{hoursOf(exchange)}</span>

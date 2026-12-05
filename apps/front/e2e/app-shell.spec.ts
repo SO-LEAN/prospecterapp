@@ -13,7 +13,7 @@ const PHONE_MARGIN = 16
 /** A week whose weekend and public holiday make columns of every width. */
 const CHRISTMAS_WEEK = '2026-12-21'
 const DAYS_IN_A_WEEK = 7
-/** How far a day's header may stray from its column of hours. */
+/** How far two edges meant to line up may stray from each other. */
 const ONE_PIXEL = 1
 /**
  * A scrollbar that takes no room, as a phone's or a Mac's floats over the page. Without it, the journeys' browser hides
@@ -164,4 +164,85 @@ test('on a large screen, the calendar’s header and whole-day band keep each da
   await page.getByRole('button', { name: /^samedi 26 décembre 2026/ }).click()
   await expect(columns).toHaveCount(1)
   await expectEachDayOverItsColumnWithAndWithoutRoom(page, 'day')
+})
+
+const AN_ENDED_CALL_ID = '0190a1c0-0000-7000-8000-0000000e2e01'
+const A_LATE_TO_DO_ID = '0190a1c0-0000-7000-8000-0000000e2e02'
+
+/** A call whose end has passed, still to process, which offers no gesture. */
+const anEndedCall = {
+  exchange: {
+    id: AN_ENDED_CALL_ID,
+    channel: 'call',
+    direction: 'outbound',
+    occurredAt: '2026-01-05T09:00:00.000Z',
+    status: 'planned',
+    durationInMinutes: 30,
+    textFlagged: false,
+    textToRedact: false,
+    toRedact: false,
+    organizationIds: [],
+    attachmentCount: 0,
+    contactToAttach: false,
+    bookedByLink: false,
+    createdByAnAI: false,
+    _links: { self: { href: `/api/exchanges/${AN_ENDED_CALL_ID}`, method: 'GET' } },
+  },
+  interlocutor: { kind: 'organization', id: AN_ENDED_CALL_ID, name: 'Babbage & Co', presence: 'present' },
+}
+
+/** A to-do a day late, with its box to tick it off. */
+const aLateToDo = {
+  toDo: {
+    id: A_LATE_TO_DO_ID,
+    text: 'Rappeler Babbage & Co',
+    dueOn: '2026-01-05',
+    dueAt: '09:00',
+    doneAt: null,
+    heldBy: { name: { firstName: 'Ada', lastName: 'Lovelace' } },
+    contact: null,
+    _links: {
+      self: { href: `/api/to-dos/${A_LATE_TO_DO_ID}`, method: 'GET' },
+      tickOff: { href: `/api/to-dos/${A_LATE_TO_DO_ID}/done`, method: 'POST' },
+    },
+  },
+  daysOverdue: 1,
+}
+
+/** « À traiter » holds an ended call and a late to-do, whatever the local data say. */
+async function aCallAndAToDoToProcess(page: Page) {
+  await page.route(
+    (url) => url.pathname === '/api/me/exchanges-to-process',
+    async (route) => {
+      const response = await route.fetch()
+      await route.fulfill({
+        response,
+        json: { ...(await response.json()), items: [anEndedCall], toDos: [aLateToDo], contactsToAttach: [] },
+      })
+    },
+  )
+}
+
+/** The left edge of each line's tile and title, in the order « À traiter » lists them. */
+const columnsOfWhatIsToProcess = (list: Locator) =>
+  list.locator(':scope > li').evaluateAll((lines) =>
+    lines.map((line) => ({
+      tile: line.querySelector('[data-tile], [role=img]')?.getBoundingClientRect().left ?? Number.NaN,
+      title: line.querySelector('[data-slot=line-title]')?.getBoundingClientRect().left ?? Number.NaN,
+    })),
+  )
+
+test('on a large screen, « À traiter » lines up a call’s and a to-do’s tiles in one column, and their titles in another', async ({
+  page,
+}) => {
+  await aCallAndAToDoToProcess(page)
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await signInOnTheSignInScreen(page)
+  const list = page.getByRole('list', { name: 'À traiter' })
+  await expect(list.getByRole('checkbox')).toBeVisible()
+
+  const [call, toDo] = await columnsOfWhatIsToProcess(list)
+  if (!call || !toDo) throw new Error('« À traiter » does not list the call and the to-do')
+  expect(Math.abs(call.tile - toDo.tile), 'their tiles on one column').toBeLessThanOrEqual(ONE_PIXEL)
+  expect(Math.abs(call.title - toDo.title), 'their titles on one column').toBeLessThanOrEqual(ONE_PIXEL)
 })
