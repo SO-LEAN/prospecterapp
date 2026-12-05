@@ -36,11 +36,13 @@ final class BookingPageResourcePresenter implements ConsultMyBookingPageOutput
             $page->code,
             $page->calendarConnected,
             $page->suspended,
+            $page->slotMinutes,
             new BookingPageLinksResource(
                 $this->links->to('api_booking_page'),
                 $this->links->to('api_booking_page_set_windows'),
                 $this->links->to('api_booking_page_add_inactive_period'),
                 $this->links->to('api_booking_page_offer_channels'),
+                $this->links->to('api_booking_page_choose_slot_duration'),
                 open: $this->offered('OpenBooking', $page, 'api_booking_page_open'),
                 close: $this->offered('CloseBooking', $page, 'api_booking_page_close'),
                 changeLink: $this->offered('ChangeBookingLink', $page, 'api_booking_page_change_link'),

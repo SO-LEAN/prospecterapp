@@ -8293,6 +8293,50 @@
                 }
             }
         },
+        "/api/me/booking-page/slot-duration": {
+            "patch": {
+                "tags": [
+                    "Booking"
+                ],
+                "summary": "Choose how long each slot of my page lasts: 15, 30 or 60 minutes. Each window must hold one slot",
+                "operationId": "patch_api_booking_page_choose_slot_duration",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SlotDurationInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "My booking page",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookingPageResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "422": {
+                        "description": "A duration off the list, or a window shorter than a slot",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/booking-page/opening": {
             "post": {
                 "tags": [
@@ -9784,6 +9828,22 @@
                         "example": "2026-11-23T09:05:00.000Z",
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "SlotDurationInput": {
+                "properties": {
+                    "minutes": {
+                        "description": "How long each slot lasts, in minutes",
+                        "type": "integer",
+                        "nullable": true,
+                        "default": null,
+                        "enum": [
+                            15,
+                            30,
+                            60
+                        ]
                     }
                 },
                 "type": "object"
@@ -13603,7 +13663,8 @@
                     "self",
                     "setWindows",
                     "addInactivePeriod",
-                    "offerChannels"
+                    "offerChannels",
+                    "chooseSlotDuration"
                 ],
                 "properties": {
                     "self": {
@@ -13616,6 +13677,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "offerChannels": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "chooseSlotDuration": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "open": {
@@ -13638,6 +13702,7 @@
                     "channels",
                     "calendarConnected",
                     "suspended",
+                    "slotMinutes",
                     "_links"
                 ],
                 "properties": {
@@ -13688,6 +13753,15 @@
                     "suspended": {
                         "description": "Whether the page is open but offers nothing, because my calendar is not connected. The members are told so",
                         "type": "boolean"
+                    },
+                    "slotMinutes": {
+                        "description": "How long each slot lasts, in minutes. 15 until I choose",
+                        "type": "integer",
+                        "enum": [
+                            15,
+                            30,
+                            60
+                        ]
                     },
                     "_links": {
                         "$ref": "#/components/schemas/BookingPageLinksResource"
@@ -13783,7 +13857,7 @@
                         "nullable": true
                     },
                     "days": {
-                        "description": "The 14 days from tomorrow on the host's clock, each with the start times of its free 15-minute slots. Empty when the page offers nothing",
+                        "description": "The 14 days from tomorrow on the host's clock, each with the start times of its free slots. Empty when the page offers nothing",
                         "type": "array",
                         "items": {
                             "required": [
@@ -13805,6 +13879,16 @@
                             },
                             "type": "object"
                         }
+                    },
+                    "slotMinutes": {
+                        "description": "How long each slot lasts, in minutes. Null when the page offers nothing",
+                        "type": "integer",
+                        "nullable": true,
+                        "enum": [
+                            15,
+                            30,
+                            60
+                        ]
                     }
                 },
                 "type": "object"

@@ -29,7 +29,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * A booking page as its item keeps it (ADR 0048, 0148): its windows by day with their HH:MM times, the windows' time
- * zone, its inactive periods by their days, its channels, whether it is open, and its link's code.
+ * zone, its slots' minutes, its inactive periods by their days, its channels, whether it is open, and its link's code.
  */
 final class BookingPageDocument
 {
@@ -49,6 +49,7 @@ final class BookingPageDocument
             'timeZone' => Typed::objectOrNull($state['timeZone'], HostTimeZone::class)?->name,
             'inactivePeriods' => array_map(static fn (InactivePeriod $period): array => ['id' => $period->id->value, 'firstDay' => $period->firstDay, 'lastDay' => $period->lastDay], Typed::objects($state['inactivePeriods'], InactivePeriod::class)),
             'channels' => array_map(static fn (Channel $channel): string => $channel->value, Typed::object($state['channels'], OfferedChannels::class)->channels),
+            'slotMinutes' => Typed::object($state['slotDuration'], SlotDuration::class)->value,
             'open' => Typed::bool($state['open']),
             'code' => Typed::objectOrNull($state['code'], BookingCode::class)?->value,
             'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
@@ -73,6 +74,7 @@ final class BookingPageDocument
             'timeZone' => null === $timeZone ? null : new HostTimeZone($timeZone),
             'inactivePeriods' => array_combine(array_map(static fn (InactivePeriod $period): string => $period->id->value, $periods), $periods),
             'channels' => new OfferedChannels(...array_map(Channel::from(...), Typed::strings($document['channels']))),
+            'slotDuration' => SlotDuration::from(self::slotMinutesOf($document)),
             'open' => Typed::bool($document['open']),
             'code' => null === $code ? null : new BookingCode($code),
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
@@ -102,7 +104,7 @@ final class BookingPageDocument
             $calendarConnected,
             self::intents($open, null !== $code),
             BookingSuspension::isSuspended($open, $calendarConnected),
-            SlotDuration::FifteenMinutes->value,
+            self::slotMinutesOf($document),
         );
     }
 
@@ -118,7 +120,7 @@ final class BookingPageDocument
     {
         $document = Typed::document($document);
 
-        return new BookingSchedule(Typed::string($document['host']), Typed::string($document['accountId']), Typed::bool($document['open']), Typed::strings($document['channels']), self::windowsOf($document), Typed::stringOrNull($document['timeZone']), self::periodsOf($document), SlotDuration::FifteenMinutes->value);
+        return new BookingSchedule(Typed::string($document['host']), Typed::string($document['accountId']), Typed::bool($document['open']), Typed::strings($document['channels']), self::windowsOf($document), Typed::stringOrNull($document['timeZone']), self::periodsOf($document), self::slotMinutesOf($document));
     }
 
     /**
@@ -127,6 +129,16 @@ final class BookingPageDocument
     private static function intents(bool $open, bool $hasALink): array
     {
         return array_map(static fn (BookingPageIntent $intent): string => $intent->name, BookingPagePossibilities::given($open, $hasALink));
+    }
+
+    /**
+     * A page written before the hosts chose their slots' duration cuts its windows by 15 minutes, the only duration then.
+     *
+     * @param array<string, mixed> $document
+     */
+    private static function slotMinutesOf(array $document): int
+    {
+        return Typed::intOrNull($document['slotMinutes'] ?? null) ?? SlotDuration::FifteenMinutes->value;
     }
 
     /**

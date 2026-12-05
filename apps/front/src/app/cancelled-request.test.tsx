@@ -283,11 +283,13 @@ describe('a request the SPA cancels while a page loads', () => {
       code: null,
       calendarConnected: true,
       suspended: false,
+      slotMinutes: 15,
       _links: {
         self: { href: '/api/me/booking-page', method: 'GET' },
         setWindows: { href: '/api/me/booking-page/windows', method: 'PATCH' },
         addInactivePeriod: { href: '/api/me/booking-page/inactive-periods', method: 'POST' },
         offerChannels: { href: '/api/me/booking-page/channels', method: 'PATCH' },
+        chooseSlotDuration: { href: '/api/me/booking-page/slot-duration', method: 'PATCH' },
         open: { href: '/api/me/booking-page/opening', method: 'POST' },
       },
     }

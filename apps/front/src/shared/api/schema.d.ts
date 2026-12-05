@@ -1734,6 +1734,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/booking-page/slot-duration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Choose how long each slot of my page lasts: 15, 30 or 60 minutes. Each window must hold one slot */
+        patch: operations["patch_api_booking_page_choose_slot_duration"];
+        trace?: never;
+    };
     "/api/me/booking-page/opening": {
         parameters: {
             query?: never;
@@ -2494,6 +2511,14 @@ export interface components {
              * @example 2026-11-23T09:05:00.000Z
              */
             formShownAt: string | null;
+        };
+        SlotDurationInput: {
+            /**
+             * @description How long each slot lasts, in minutes
+             * @default null
+             * @enum {integer|null}
+             */
+            minutes: 15 | 30 | 60 | null;
         };
         ChannelsInput: {
             /** @default null */
@@ -3769,6 +3794,7 @@ export interface components {
             setWindows: components["schemas"]["LinkResource"];
             addInactivePeriod: components["schemas"]["LinkResource"];
             offerChannels: components["schemas"]["LinkResource"];
+            chooseSlotDuration: components["schemas"]["LinkResource"];
             open?: components["schemas"]["LinkResource"];
             close?: components["schemas"]["LinkResource"];
             changeLink?: components["schemas"]["LinkResource"];
@@ -3795,6 +3821,11 @@ export interface components {
             calendarConnected: boolean;
             /** @description Whether the page is open but offers nothing, because my calendar is not connected. The members are told so */
             suspended: boolean;
+            /**
+             * @description How long each slot lasts, in minutes. 15 until I choose
+             * @enum {integer}
+             */
+            slotMinutes: 15 | 30 | 60;
             _links: components["schemas"]["BookingPageLinksResource"];
         };
         BookingResource: {
@@ -3825,12 +3856,17 @@ export interface components {
              * @example Europe/Paris
              */
             timeZone?: string | null;
-            /** @description The 14 days from tomorrow on the host's clock, each with the start times of its free 15-minute slots. Empty when the page offers nothing */
+            /** @description The 14 days from tomorrow on the host's clock, each with the start times of its free slots. Empty when the page offers nothing */
             days: {
                 /** Format: date */
                 day: string;
                 slots: string[];
             }[];
+            /**
+             * @description How long each slot lasts, in minutes. Null when the page offers nothing
+             * @enum {integer|null}
+             */
+            slotMinutes?: 15 | 30 | 60 | null;
         };
         CandidateResource: {
             id: string;
@@ -10776,6 +10812,46 @@ export interface operations {
             };
             /** @description The page has no link yet */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_booking_page_choose_slot_duration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlotDurationInput"];
+            };
+        };
+        responses: {
+            /** @description My booking page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingPageResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A duration off the list, or a window shorter than a slot */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

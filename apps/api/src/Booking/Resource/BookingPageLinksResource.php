@@ -22,6 +22,8 @@ final readonly class BookingPageLinksResource
         public LinkResource $addInactivePeriod,
         #[Offers('api_booking_page_offer_channels')]
         public LinkResource $offerChannels,
+        #[Offers('api_booking_page_choose_slot_duration')]
+        public LinkResource $chooseSlotDuration,
         #[OA\Property(description: 'Open the page. Offered only while the page is closed', nullable: false)]
         #[Offers('api_booking_page_open')]
         public ?LinkResource $open = null,
