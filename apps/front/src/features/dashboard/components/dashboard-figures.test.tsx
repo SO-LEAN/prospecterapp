@@ -122,6 +122,14 @@ describe('the figures of the dashboard', () => {
     ])
   })
 
+  it('writes what the histogram counts beside it, after the list of my figures', async () => {
+    await renderInARouter(<DashboardFigures stats={myStats} />)
+
+    const chart = screen.getByRole('img', { name: /^Échanges par mois/ })
+    expect(chart.nextElementSibling).toHaveTextContent(/^échanges par mois$/)
+    expect(screen.getByRole('list', { name: 'Mes chiffres' })).not.toContainElement(chart)
+  })
+
   it('names each bar’s month and count in its tooltip', async () => {
     await renderInARouter(<DashboardFigures stats={myStats} />)
 
