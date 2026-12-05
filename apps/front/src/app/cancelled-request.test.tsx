@@ -14,9 +14,9 @@ import type { components } from '@/shared/api/schema'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
- * A request the SPA cancels is not an outage. The shell's « Nouveau » reads the campaigns' list and the organizations' and
- * the contacts' first slices, as their lists do. The shell also reads my reminders' settings and my booking page, as their settings pages
- * do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels the request.
+ * A request the SPA cancels is not an outage. The shell reads my account, my reminders' settings and my booking page, as
+ * their pages do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels
+ * the request. A list's page that the member leaves cancels its read too.
  * The home page prefetches my day and the exchanges to process, which its cards read. A search the next one replaces is not an
  * outage either. A real outage still shows the network failure.
  */
@@ -45,7 +45,11 @@ const me: Account = {
 
 const meRunningCampaigns: Account = {
   ...me,
-  _links: { ...me._links, campaigns: { href: '/api/campaigns', method: 'GET' } },
+  _links: {
+    ...me._links,
+    campaigns: { href: '/api/campaigns', method: 'GET' },
+    prepare: { href: '/api/campaigns', method: 'POST' },
+  },
 }
 
 const noCampaign: CampaignList = {

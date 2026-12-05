@@ -1,14 +1,11 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Building2, CalendarPlus, ListTodo, Megaphone, MessageSquarePlus, Plus, UserPlus } from 'lucide-react'
 import { type ReactElement, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
-import { campaignsQuery } from '@/features/campaigns/queries'
-import { contactSlicesQuery } from '@/features/contacts/queries'
 import { ExchangeWithSomeone, type Gesture } from '@/features/exchanges/components/exchange-with-someone'
 import { InterlocutorSearch } from '@/features/organizations/components/interlocutor-search'
-import { organizationSlicesQuery } from '@/features/organizations/queries'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -46,21 +43,18 @@ type Props = Partial<Opened> & {
 
 /**
  * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange, or to note
- * a to-do, the member first chooses the contact or the organization with the search. Each entry follows its list's
- * link: the contacts list's `collect`, the organizations list's `startProspecting`, the campaigns list's `prepare`. The
- * menu opens once those lists are read, so that no entry comes in after it opened.
+ * a to-do, the member first chooses the contact or the organization with the search. Each creation follows my
+ * account's link: `collect`, `startProspecting`, `prepare` (ADR 0250). The menu opens once my account is read, so that
+ * no entry comes in after it opened.
  */
 export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const account = useQuery(accountQuery())
-  const contacts = useInfiniteQuery(contactSlicesQuery(''))
-  const organizations = useInfiniteQuery(organizationSlicesQuery(''))
-  const campaigns = useQuery({ ...campaignsQuery(), enabled: account.data?._links.campaigns !== undefined })
-  /** The menu waits for the lists whose links decide its entries. */
-  const waiting = contacts.isPending || organizations.isPending || campaigns.isLoading
-  const mayPrepareACampaign = campaigns.data?._links.prepare !== undefined
-  const mayCollectAContact = contacts.data?.pages[0]?._links.collect !== undefined
-  const mayStartProspecting = organizations.data?.pages[0]?._links.startProspecting !== undefined
+  const waiting = account.isPending
+  const creations = account.data?._links
+  const mayPrepareACampaign = creations?.prepare !== undefined
+  const mayCollectAContact = creations?.collect !== undefined
+  const mayStartProspecting = creations?.startProspecting !== undefined
   const [gesture, setGesture] = useState<Gesture | null>(null)
   const [notingAToDo, setNotingAToDo] = useState(false)
 

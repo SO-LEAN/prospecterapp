@@ -21,8 +21,8 @@ export function ensureSharedQueryData<TQueryFnData, TError, TData, TQueryKey ext
 }
 
 /**
- * `ensureSharedQueryData` for a list read one slice after another: the shell's « Nouveau » reads the organizations'
- * and the contacts' first slices, which their lists load unsearched.
+ * `ensureSharedQueryData` for a list read one slice after another: the organizations' and the contacts' lists, which
+ * their pages load unsearched.
  */
 export function ensureSharedInfiniteQueryData<
   TQueryFnData,
