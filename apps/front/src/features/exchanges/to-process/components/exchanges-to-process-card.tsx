@@ -57,7 +57,7 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
   if (queue.length === 0) return <NothingToProcessCard addAToDo={addAToDo} />
 
   return (
-    <CardWithKeys className="border-warning">
+    <CardWithKeys opensActive className="border-warning">
       <Queue
         queue={queue}
         toDoLine={toDoLine}

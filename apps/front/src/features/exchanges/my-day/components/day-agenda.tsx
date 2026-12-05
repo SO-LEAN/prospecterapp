@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDay } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { CardWithKeys, KeysReminder } from '@/shared/ui/card-with-keys'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { CalendarExchangeChip } from '../../calendar/components/calendar-exchange'
 import { startOfDay } from '../../calendar/dates'
@@ -30,6 +31,7 @@ type Props = {
 /**
  * My day on « Aujourd’hui »: today's agenda from the past hour to four hours ahead, with the line of now, then the
  * next three exchanges. Its height does not depend on what the day holds. An exchange opens in the exchange's panel.
+ * It is a card with keys. « Planifier » reads P only while the agenda is the page's active card.
  */
 export function DayAgenda({ plan }: Props) {
   const { t } = useTranslation()
@@ -39,7 +41,7 @@ export function DayAgenda({ plan }: Props) {
   const open = ({ exchange }: DayExchange) => openTheExchange(exchange.id)
 
   return (
-    <Card>
+    <CardWithKeys>
       <CardHeader>
         <CardTitle>
           <h2 className="flex items-baseline gap-2">
@@ -47,7 +49,8 @@ export function DayAgenda({ plan }: Props) {
             <span className="font-normal text-muted-foreground text-sm">{formatDay(now, now)}</span>
           </h2>
         </CardTitle>
-        <CardAction>
+        <CardAction className="flex flex-col items-end gap-1">
+          <KeysReminder />
           <Button variant="ghost" size="sm" asChild>
             <Link to="/calendar" search={{ view: 'day' }}>
               {t('myDay.openTheDay')} <ArrowRight aria-hidden />
@@ -64,7 +67,7 @@ export function DayAgenda({ plan }: Props) {
           plan={plan}
         />
       </CardContent>
-    </Card>
+    </CardWithKeys>
   )
 }
 
