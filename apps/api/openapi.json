@@ -10194,6 +10194,15 @@
                     },
                     "campaigns": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "startProspecting": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "collect": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "prepare": {
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"

@@ -2649,6 +2649,9 @@ export interface components {
             changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
             relocateMyOrganization?: components["schemas"]["LinkResource"];
             campaigns?: components["schemas"]["LinkResource"];
+            startProspecting?: components["schemas"]["LinkResource"];
+            collect?: components["schemas"]["LinkResource"];
+            prepare?: components["schemas"]["LinkResource"];
         };
         AccountResource: {
             name: components["schemas"]["PersonNameResource"];
