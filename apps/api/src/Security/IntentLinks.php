@@ -30,4 +30,12 @@ final readonly class IntentLinks
     {
         return null === $role || $this->access->isGranted($role);
     }
+
+    /**
+     * @param list<string> $roles the roles that a controller requires together
+     */
+    public function holdsAll(array $roles): bool
+    {
+        return array_all($roles, $this->holds(...));
+    }
 }
