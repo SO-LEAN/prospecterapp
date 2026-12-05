@@ -327,6 +327,10 @@ export const fr = {
       exchanges_other: 'échanges tenus',
       exchangesThisMonth_one: 'échange ce mois-ci',
       exchangesThisMonth_other: 'échanges ce mois-ci',
+      exchangesByMonth: 'échanges par mois',
+      exchangesByMonthChart: 'Échanges par mois : {{months}}',
+      monthExchanges_one: '{{month}}, {{count}} échange',
+      monthExchanges_other: '{{month}}, {{count}} échanges',
       leadsTo: '{{figure}} {{label}} : voir {{destination}}',
       destination: {
         organizationsMap: 'la carte des organisations',
