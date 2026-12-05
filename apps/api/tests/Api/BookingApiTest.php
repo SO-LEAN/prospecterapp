@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Booking\Persistence\BookingKeys;
 use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -188,7 +189,19 @@ class BookingApiTest extends ApiTestCase
         $problem = $this->requestJson('PATCH', '/api/me/booking-page/slot-duration', ['minutes' => 20]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('minutes', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+        $this->assertSame(['minutes', 'The value you selected is not a valid choice.', ['{{ value }}' => '20', '{{ choices }}' => '15, 30, 60']], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'violations', 0, 'title'), self::valueAt($problem, 'violations', 0, 'parameters')]);
+    }
+
+    public function testAPageWrittenBeforeTheDurationsCutsItsWindowsBy15Minutes(): void
+    {
+        $code = $this->anOpenPageOnFridayMorning();
+        $this->writtenBeforeTheDurations($this->memberIdOf('prospector-user'));
+
+        $mine = $this->requestJson('GET', '/api/me/booking-page');
+        $this->signOut();
+        $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
+
+        $this->assertSame([15, 15, ['2026-10-16T09:00:00+02:00', '2026-10-16T09:15:00+02:00']], [$mine['slotMinutes'], $page['slotMinutes'], self::valueAt($page, 'days', 0, 'slots')]);
     }
 
     public function testMyPageIsMineOnly(): void
@@ -221,7 +234,7 @@ class BookingApiTest extends ApiTestCase
         $problem = $this->requestJson('PATCH', '/api/me/booking-page/windows', ['timeZone' => 'Europe/Paris', 'windows' => [['weekday' => 'monday', 'from' => '14:00', 'to' => '14:10']]]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('windowTooShort', $problem['reason']);
+        $this->assertSame(['windowTooShort', ['minutes' => '15']], [$problem['reason'], self::valueAt($problem, 'violations', 0, 'context')]);
     }
 
     public function testIAddAnInactivePeriodThenRemoveIt(): void
@@ -554,6 +567,14 @@ class BookingApiTest extends ApiTestCase
             'formShownAt' => '2026-10-15T08:58:00+00:00',
             ...$changed,
         ];
+    }
+
+    private function writtenBeforeTheDurations(string $host): void
+    {
+        $item = self::storedItem(self::tableOf('booking'), BookingKeys::page($host), BookingKeys::PAGE);
+        $document = Typed::document($item['page']);
+        unset($document['slotMinutes']);
+        self::tableOf('booking')->batch([['page' => $document] + $item]);
     }
 
     private function signOut(): void
