@@ -299,10 +299,10 @@ describe('the campaigns of the team', () => {
     theApiAnswers()
     await renderTheSpaAt('/campaigns')
 
-    const item = (await screen.findByRole('link', { name: 'Relance ESN' })).closest('li') as HTMLElement
+    const item = (await screen.findByRole('link', { name: 'Relance ESN' })).closest('tr') as HTMLElement
     expect(within(item).getByText('Brouillon')).toBeInTheDocument()
     expect(within(item).getByText('E-mail')).toBeInTheDocument()
-    expect(within(item).getByText('par Alan Turing')).toBeInTheDocument()
+    expect(within(item).getByText('Alan Turing')).toBeInTheDocument()
     expect(within(item).getByText('0 / 2')).toBeInTheDocument()
   })
 
@@ -310,16 +310,16 @@ describe('the campaigns of the team', () => {
     theApiAnswers({ campaigns: { ...list, items: [relance, started, stopped, ended] } })
     await renderTheSpaAt('/campaigns')
 
-    const running = (await screen.findByRole('link', { name: 'Appels PHP' })).closest('li') as HTMLElement
+    const running = (await screen.findByRole('link', { name: 'Appels PHP' })).closest('tr') as HTMLElement
     expect(within(running).getByText('Démarrée')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Relance ESN' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Salon 2026' })).not.toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('tab', { name: 'Arrêtées ou terminées' }))
 
-    const kept = (await screen.findByRole('link', { name: 'Salon 2026' })).closest('li') as HTMLElement
+    const kept = (await screen.findByRole('link', { name: 'Salon 2026' })).closest('tr') as HTMLElement
     expect(within(kept).getByText('Arrêtée')).toBeInTheDocument()
-    const over = screen.getByRole('link', { name: 'Appels Java' }).closest('li') as HTMLElement
+    const over = screen.getByRole('link', { name: 'Appels Java' }).closest('tr') as HTMLElement
     expect(within(over).getByText('Terminée')).toBeInTheDocument()
     expect(within(over).getByTitle('2 traités sur 2 ciblés')).toHaveTextContent('2 / 2')
     expect(screen.queryByRole('link', { name: 'Relance ESN' })).not.toBeInTheDocument()
