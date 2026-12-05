@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization, OrganizationContact } from '@/features/organizations/queries'
+import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** Noting a to-do from an organization's card, on the SPA's routes: for the organization, or for one of its contacts. */
@@ -31,7 +32,7 @@ const me: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: link('/api/me') },
+  _links: { self: link('/api/me'), ...THE_RECORDS_TEMPLATES },
 }
 
 const safran: Organization = {

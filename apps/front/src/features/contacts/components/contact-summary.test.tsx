@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
-import { contactQuery, organizationsOfContactQuery } from '../queries'
+import { type Contact, contactQuery, organizationsOfContactQuery } from '../queries'
 import { ContactSummary } from './contact-summary'
 
 vi.mock('@/shared/auth/session', () => ({
@@ -12,19 +12,37 @@ vi.mock('@/shared/auth/session', () => ({
 const ADA = '0190a1c0-0000-7000-8000-00000000a000'
 const ACME = '0190a1c0-0000-7000-8000-00000000b000'
 
+/** Ada Lovelace as the API reads her, with what the test gives. */
+const ada = (contact: Partial<Contact>): Contact => ({
+  id: ADA,
+  revision: 1,
+  name: { firstName: 'Ada', lastName: 'Lovelace' },
+  title: 'x',
+  possibleDuplicates: [],
+  createdByAnAI: false,
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  masked: false,
+  _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
+  ...contact,
+})
+
 describe('ContactSummary', () => {
   it('says who the contact is and where, called or written to in a click', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     })
-    queryClient.setQueryData(contactQuery(ADA).queryKey, {
-      id: ADA,
-      name: { firstName: 'Ada', lastName: 'Lovelace' },
-      jobTitle: 'CTO',
-      contactDetails: { email: 'ada@acme.test', phoneNumber: '+33 3 88 11 22 33' },
-      masked: false,
-      _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
-    })
+    queryClient.setQueryData(
+      contactQuery(ADA).queryKey,
+      ada({
+        jobTitle: 'CTO',
+        contactDetails: {
+          email: 'ada@acme.test',
+          phoneNumber: '+33 3 88 11 22 33',
+          language: null,
+          links: [],
+        },
+      }),
+    )
     queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, {
       items: [
         { id: ACME, name: 'ACME', organization: { href: `/api/organizations/${ACME}`, method: 'GET' } },
@@ -60,14 +78,7 @@ describe('ContactSummary', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     })
-    queryClient.setQueryData(contactQuery(ADA).queryKey, {
-      id: ADA,
-      name: { firstName: 'Ada', lastName: 'Lovelace' },
-      contactDetails: {},
-      masked: false,
-      picture,
-      _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
-    })
+    queryClient.setQueryData(contactQuery(ADA).queryKey, ada({ picture }))
     queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, { items: [] })
 
     await renderInARouter(
@@ -84,14 +95,14 @@ describe('ContactSummary', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
     })
-    queryClient.setQueryData(contactQuery(ADA).queryKey, {
-      id: ADA,
-      name: { firstName: 'Ada', lastName: 'Lovelace' },
-      jobTitle: 'C***O',
-      contactDetails: { email: 'a***@***', phoneNumber: '******33' },
-      masked: true,
-      _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
-    })
+    queryClient.setQueryData(
+      contactQuery(ADA).queryKey,
+      ada({
+        jobTitle: 'C***O',
+        contactDetails: { email: 'a***@***', phoneNumber: '******33', language: null, links: [] },
+        masked: true,
+      }),
+    )
     queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, { items: [] })
 
     await renderInARouter(

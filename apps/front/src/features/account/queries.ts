@@ -1,8 +1,12 @@
 import { api } from '@/shared/api/client'
+import { myAccountQuery } from '@/shared/api/my-account'
 import { nextReadingOfMyProfile } from './me'
 
-/** The signed-in member's account. The user menu and the account page share it (one cached request). */
-export const accountQuery = () => api.queryOptions('get', '/api/me')
+/**
+ * The signed-in member's account. The user menu, the account page and the records' reads share it (one cached
+ * request).
+ */
+export const accountQuery = myAccountQuery
 
 /** What I sign in with, kept in the user pool. */
 export const signInQuery = () => api.queryOptions('get', '/api/me/sign-in')
