@@ -27,7 +27,8 @@ final readonly class ConsultFiguresHandler implements QueryHandler
     {
         $accountId = $this->sourceAccounts->accountOf(new MemberId($query->memberId));
         $version = $this->versions->active();
+        $month = Month::of($query->at);
 
-        $output->present(null === $version ? FiguresResponse::zero() : $this->figuresRetriever->of($version, $accountId, Month::of($query->at)));
+        $output->present(null === $version ? FiguresResponse::zero($month) : $this->figuresRetriever->of($version, $accountId, $month));
     }
 }

@@ -20,7 +20,7 @@ final readonly class InMemoryFactRepository implements FactRepository
     public const string CONTACTS = 'contacts';
     public const string EXCHANGES = 'exchanges';
     public const string LOCATED_IN_THE_REGION = 'located#';
-    private const string EXCHANGES_OF_THE_MONTH = 'exchanges#';
+    public const string EXCHANGES_OF_THE_MONTH = 'exchanges#';
 
     public function __construct(private InMemoryDatabase $database)
     {

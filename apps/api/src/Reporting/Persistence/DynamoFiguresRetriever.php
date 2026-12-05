@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Reads an account's figures in a version from the items that `DynamoFactRepository` adds to (ADR 0088): its total,
- * its month and its regions, in one query of its figures' partition. A figure never written reads as zero.
+ * its months and its regions, in one query of its figures' partition. A figure never written reads as zero.
  */
 final readonly class DynamoFiguresRetriever implements FiguresRetriever
 {
@@ -25,33 +25,33 @@ final readonly class DynamoFiguresRetriever implements FiguresRetriever
     {
         $items = array_column($this->reportingTable->query(ReportingKeys::figures($version, $accountId->value)), null, 'SK');
         $total = Typed::document($items[ReportingKeys::TOTAL] ?? []);
-        $ofTheMonth = Typed::document($items[ReportingKeys::month($month)] ?? []);
 
         return new FiguresResponse(
             Typed::int($total['activeOrganizations'] ?? 0),
             Typed::int($total['locatedOrganizations'] ?? 0),
             Typed::int($total['contacts'] ?? 0),
             Typed::int($total[ReportingKeys::EXCHANGES] ?? 0),
-            Typed::int($ofTheMonth[ReportingKeys::EXCHANGES] ?? 0),
-            self::locatedByRegion($items),
+            $month,
+            self::figuresUnder(ReportingKeys::MONTH, ReportingKeys::EXCHANGES, $items),
+            self::figuresUnder(ReportingKeys::REGION, ReportingKeys::ORGANIZATIONS, $items),
         );
     }
 
     /**
      * @param array<array-key, mixed> $items the figures' items by sort key
      *
-     * @return array<string, int> each region's located organizations, by its INSEE code
+     * @return array<string, int> the figure each item under the sort key prefix holds, by the rest of its sort key
      */
-    private static function locatedByRegion(array $items): array
+    private static function figuresUnder(string $prefix, string $figure, array $items): array
     {
-        $regions = [];
+        $figures = [];
 
         foreach ($items as $sortKey => $item) {
-            if (str_starts_with((string) $sortKey, ReportingKeys::REGION)) {
-                $regions[substr((string) $sortKey, strlen(ReportingKeys::REGION))] = Typed::int(Typed::document($item)[ReportingKeys::ORGANIZATIONS] ?? 0);
+            if (str_starts_with((string) $sortKey, $prefix)) {
+                $figures[substr((string) $sortKey, strlen($prefix))] = Typed::int(Typed::document($item)[$figure] ?? 0);
             }
         }
 
-        return $regions;
+        return $figures;
     }
 }

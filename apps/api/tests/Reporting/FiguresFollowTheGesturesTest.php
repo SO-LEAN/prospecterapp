@@ -30,7 +30,7 @@ class FiguresFollowTheGesturesTest extends ApiTestCase
         $contact = Typed::string($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace'], 'organizationIds' => [$organization]])['id']);
         $this->requestJson('POST', '/api/contacts/'.$contact.'/exchanges', ['channel' => 'call', 'direction' => 'inbound', 'occurredAt' => '2026-10-10T09:00:00+00:00']);
 
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 2, locatedOrganizations: 1, contacts: 2, exchanges: 3, exchangesThisMonth: 3, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figures());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 2, locatedOrganizations: 1, contacts: 2, exchanges: 3, month: new Month('2026-10'), exchangesByMonth: ['2026-10' => 3], locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figures());
     }
 
     private function figures(): FiguresResponse

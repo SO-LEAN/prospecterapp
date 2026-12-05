@@ -49,6 +49,38 @@ Fonctionnalité: Consulter les chiffres
       | échanges         | 3 |
       | échanges du mois | 2 |
 
+  Scénario: Les échanges par mois sont ceux des six derniers mois, le mois courant compris
+    Soit les chiffres ont été recalculés
+    Et l'organisation "ACME" fait partie de mes organisations
+    Et j'ai noté ces appels reçus de "ACME" elle-même :
+      | jour       | appels |
+      | 31/05/2026 | 2      |
+      | 01/06/2026 | 1      |
+      | 15/10/2026 | 3      |
+      | 15/11/2026 | 5      |
+    Quand nous sommes le 27/11/2026 à 12h00
+    Alors mes échanges par mois sont :
+      | 2026-06 | 1 |
+      | 2026-07 | 0 |
+      | 2026-08 | 0 |
+      | 2026-09 | 0 |
+      | 2026-10 | 3 |
+      | 2026-11 | 5 |
+
+  Scénario: Avant tout recalcul, les échanges par mois sont à zéro
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Et j'ai noté ces appels reçus de "ACME" elle-même :
+      | jour       | appels |
+      | 15/11/2026 | 1      |
+    Quand nous sommes le 27/01/2027 à 12h00
+    Alors mes échanges par mois sont :
+      | 2026-08 | 0 |
+      | 2026-09 | 0 |
+      | 2026-10 | 0 |
+      | 2026-11 | 0 |
+      | 2026-12 | 0 |
+      | 2027-01 | 0 |
+
   Scénario: Les organisations non géolocalisées sont les organisations prospectées qui ne sont pas placées sur la carte
     Soit le géocodeur situe "Strasbourg" en 7.75, 48.58
     Et les chiffres ont été recalculés
