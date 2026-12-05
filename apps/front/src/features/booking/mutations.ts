@@ -34,6 +34,10 @@ export function useOfferChannels() {
   return api.useMutation('patch', '/api/me/booking-page/channels', { onSuccess: useKeepMyPage() })
 }
 
+export function useChooseSlotDuration() {
+  return api.useMutation('patch', '/api/me/booking-page/slot-duration', { onSuccess: useKeepMyPage() })
+}
+
 export function useOpenBooking() {
   return api.useMutation('post', '/api/me/booking-page/opening', { onSuccess: useKeepMyPage() })
 }
