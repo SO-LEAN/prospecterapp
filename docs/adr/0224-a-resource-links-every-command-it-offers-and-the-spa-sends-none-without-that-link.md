@@ -2,8 +2,8 @@
 
 - Date: 2026-11-29
 - Type: architecture
-- Status: Proposed
-- Implemented by: the `startProspecting` link of `GET /api/organizations` (`OrganizationPageLinksResource`), the links of each found organization (`OrganizationSummaryLinksResource`, `OrganizationPagePresenter`) and of the proposed organization (`ProposedOrganizationPresenter`), the organization's `tag` link (`OrganizationResourcePresenter`); in the SPA, « Nouveau » (`app/layout/new-menu.tsx`), the organizations list, `OrganizationChoice`, the new organization's tags (`useTagTheNewOrganization`), the contacts section (`contacts-section.tsx`) and the dialog that attaches a contact (`attach-dialog.tsx`)
+- Status: Accepted
+- Implemented by: the `startProspecting` link of `GET /api/organizations` (`OrganizationPageLinksResource`), the links of each found organization (`OrganizationSummaryLinksResource`, `OrganizationPagePresenter`) and of the proposed organization (`ProposedOrganizationPresenter`), the organization's `tag` link (`OrganizationResourcePresenter`); in the SPA, « Nouveau » (`app/layout/new-menu.tsx`), the organizations list, `OrganizationChoice`, the new organization's tags (`useTagTheNewOrganization`), the contacts section (`contacts-section.tsx`) and the dialog that attaches a contact (`attach-dialog.tsx`); checked by `tests/Architecture/EveryCommandIsOfferedByALinkTest` in the API and by `src/test/the-links-served.ts` in the SPA's tests
 
 ## Context
 
