@@ -31,7 +31,11 @@ const meAllowedToRunCampaigns: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' }, campaigns: { href: '/api/campaigns', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    campaigns: { href: '/api/campaigns', method: 'GET' },
+    prepare: { href: '/api/campaigns', method: 'POST' },
+  },
 }
 
 const relance: Campaign = {
@@ -271,28 +275,18 @@ describe('the campaigns of the team', () => {
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
   })
 
-  it('say my role does not allow preparing one when its form is reached by its address, the form not shown', async () => {
-    theApiAnswers({
+  it('say I may not prepare one when its form is reached by its address while my account does not offer it, reading not their list', async () => {
+    const calls = theApiAnswers({
       me: { ...meAllowedToRunCampaigns, _links: { self: meAllowedToRunCampaigns._links.self } },
       campaignsDenied: true,
     })
     await renderTheSpaAt('/campaigns/new')
 
-    expect(
-      await screen.findByRole('heading', { name: 'Votre rôle ne vous permet pas d’ouvrir cette page.' }),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Préparer la campagne' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
-  })
-
-  it('say I may not prepare one when its form is reached by its address while their list does not carry the link that prepares it', async () => {
-    theApiAnswers({ campaigns: withoutPreparing })
-    await renderTheSpaAt('/campaigns/new')
-
-    expect(await screen.findByRole('heading', { name: 'Nouvelle campagne', level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('Vous ne pouvez pas préparer de campagne.')).toBeInTheDocument()
+    expect(await screen.findByText('Vous ne pouvez pas préparer de campagne.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Nouvelle campagne', level: 1 })).toBeInTheDocument()
     expect(screen.queryByLabelText('Nom')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Préparer la campagne' })).not.toBeInTheDocument()
+    expect(calls.map(({ pathname }) => pathname)).not.toContain('/api/campaigns')
   })
 
   it('are listed with their status, their channel, their author and how far they went', async () => {

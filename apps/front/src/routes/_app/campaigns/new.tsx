@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { accountQuery } from '@/features/account/queries'
 import { CampaignForm } from '@/features/campaigns/components/campaign-form'
 import { CampaignTarget } from '@/features/campaigns/components/campaign-target'
 import { usePrepareCampaign } from '@/features/campaigns/mutations'
@@ -16,11 +17,14 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
- * The form opens only for members whom the API lets read the campaigns. The others learn that their role does not allow
- * it. It opens while the campaigns list carries `prepare`. Otherwise the page says that the member may not prepare one.
+ * The form opens while my account offers to prepare a campaign (ADR 0250). Otherwise the page says that the member may
+ * not prepare one, without reading the campaigns list. The form reads that list for its message's variables.
  */
 export const Route = createFileRoute('/_app/campaigns/new')({
-  loader: ({ context }) => ensureSharedQueryData(context.queryClient, campaignsQuery()),
+  loader: async ({ context }) => {
+    const account = await ensureSharedQueryData(context.queryClient, accountQuery())
+    if (account._links.prepare) await ensureSharedQueryData(context.queryClient, campaignsQuery())
+  },
   pendingComponent: () => <PageSkeleton rows={4} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: NewCampaign,
@@ -28,9 +32,9 @@ export const Route = createFileRoute('/_app/campaigns/new')({
 
 function NewCampaign() {
   const { t } = useTranslation()
-  const { data: list } = useSuspenseQuery(campaignsQuery())
+  const { data: account } = useSuspenseQuery(accountQuery())
 
-  if (!list._links.prepare) {
+  if (!account._links.prepare) {
     return (
       <div className="space-y-6">
         <PageHeader title={t('campaigns.new.title')} />
