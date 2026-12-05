@@ -12,6 +12,7 @@ use Prospecter\Core\Booking\Domain\Model\BookableDay;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriodId;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WallClockTime;
 use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
@@ -75,6 +76,7 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
             new WeeklyWindows(...array_map(static fn (array $window): Window => new Window(Weekday::from($window['weekday']), WallClockTime::at($window['from'], 'from'), WallClockTime::at($window['to'], 'to')), $schedule->windows)),
             new HostTimeZone($schedule->timeZone ?? self::NO_CLOCK_YET),
             array_map(static fn (array $period): InactivePeriod => new InactivePeriod(new InactivePeriodId($period['id']), $period['firstDay'], $period['lastDay']), $schedule->inactivePeriods),
+            SlotDuration::FifteenMinutes,
         );
     }
 }
