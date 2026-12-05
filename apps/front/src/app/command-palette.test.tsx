@@ -29,7 +29,13 @@ const me: Account = {
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    dashboard: { href: '/api/dashboard', method: 'GET' },
+    organizations: { href: '/api/organizations', method: 'GET' },
+    contacts: { href: '/api/contacts', method: 'GET' },
+    calendar: { href: '/api/me/calendar{?from,to,timeZone}', method: 'GET', templated: true },
+  },
 }
 
 const nothingToProcess = {

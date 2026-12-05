@@ -253,7 +253,13 @@ describe('the campaigns of the team', () => {
 
   it('are not offered without the link of my account', async () => {
     theApiAnswers({
-      me: { ...meAllowedToRunCampaigns, _links: { self: meAllowedToRunCampaigns._links.self } },
+      me: {
+        ...meAllowedToRunCampaigns,
+        _links: {
+          self: meAllowedToRunCampaigns._links.self,
+          contacts: { href: '/api/contacts', method: 'GET' },
+        },
+      },
     })
     await renderTheSpaAt('/')
     const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' })

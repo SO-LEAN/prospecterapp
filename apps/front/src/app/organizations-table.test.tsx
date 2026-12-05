@@ -28,7 +28,10 @@ const me: Account = {
   name: { firstName: 'Alan', lastName: 'Turing' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    organizations: { href: '/api/organizations', method: 'GET' },
+  },
 }
 
 const NO_TAG = { own: [], automatic: [] }
