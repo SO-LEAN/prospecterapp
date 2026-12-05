@@ -6,11 +6,12 @@ namespace App\Me\Resource;
 
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
+use App\Shared\Resource\TemplatedLinkResource;
 use OpenApi\Attributes as OA;
 
 /**
- * One link per intent that the signed-in user may carry out on their account now, and one per creation their roles
- * allow (ADR 0250). A link is absent when they may not.
+ * One link per intent that the signed-in user may carry out on their account now, one per creation their roles allow
+ * (ADR 0250), and one per section their roles let them reach (ADR 0251). A link is absent when they may not.
  */
 final readonly class AccountLinksResource
 {
@@ -34,8 +35,18 @@ final readonly class AccountLinksResource
         #[OA\Property(nullable: false)]
         #[Offers('api_me_relocate_organization')]
         public ?LinkResource $relocateMyOrganization = null,
-        #[OA\Property(description: 'My team\'s campaigns. The link needs the right to manage personal data.', nullable: false)]
+        #[OA\Property(description: 'My dashboard. Offered only to a prospector', nullable: false)]
+        public ?LinkResource $dashboard = null,
+        #[OA\Property(description: 'The organizations my team prospects. Offered only to a prospector', nullable: false)]
+        public ?LinkResource $organizations = null,
+        #[OA\Property(description: 'My team\'s contacts. Offered only to a prospector', nullable: false)]
+        public ?LinkResource $contacts = null,
+        #[OA\Property(description: 'My calendar over a period: the client fills the template\'s query. Offered only to a prospector', nullable: false)]
+        public ?TemplatedLinkResource $calendar = null,
+        #[OA\Property(description: 'My team\'s campaigns. Offered only to a prospector with the right to manage personal data', nullable: false)]
         public ?LinkResource $campaigns = null,
+        #[OA\Property(description: 'My to-dos. Offered only to a prospector with the right to manage personal data', nullable: false)]
+        public ?LinkResource $toDos = null,
         #[OA\Property(description: 'Start prospecting an organization. Offered only to a prospector', nullable: false)]
         #[Offers('api_organizations_start_prospecting')]
         public ?LinkResource $startProspecting = null,

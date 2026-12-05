@@ -153,25 +153,6 @@ class CampaignsApiTest extends ApiTestCase
         yield 'an unknown mode of the message for an AI' => [['messageMode' => 'rewritten'], 'messageMode', 'unknownMessageMode'];
     }
 
-    public function testMyAccountLinksTheCampaignsOfMyTeam(): void
-    {
-        $this->assertSame(['href' => '/api/campaigns', 'method' => 'GET'], self::valueAt($this->requestJson('GET', '/api/me'), '_links', 'campaigns'));
-    }
-
-    public function testAnAdministratorIsLinkedToTheCampaignsOfTheTeam(): void
-    {
-        $this->login($this->aMemberOfTheFixtures('administrator', Role::Prospector, Role::Admin));
-
-        $this->assertArrayHasKey('campaigns', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
-    }
-
-    public function testWithoutTheRightToManagePersonalDataNoCampaignIsLinked(): void
-    {
-        $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
-
-        $this->assertArrayNotHasKey('campaigns', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
-    }
-
     /**
      * @return array<string, mixed>
      */
