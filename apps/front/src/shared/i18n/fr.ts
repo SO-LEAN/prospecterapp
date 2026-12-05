@@ -197,6 +197,8 @@ export const fr = {
     undo: 'Annuler',
     edit: 'Modifier',
     editSection: 'Modifier : {{section}}',
+    revealPassword: 'Afficher : {{field}}',
+    concealPassword: 'Masquer : {{field}}',
     token: '{{name}} : {{value}}',
     saved: 'Modification enregistrée',
     back: 'Retour',
