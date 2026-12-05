@@ -176,7 +176,7 @@ final class BookingPage implements ReleasesEvents
      */
     private function offers(\DateTimeImmutable $slot, array $busyPeriods, HostTimeZone $timeZone, \DateTimeImmutable $at): bool
     {
-        $days = FreeSlots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods)), $busyPeriods, $at);
+        $days = FreeSlots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), SlotDuration::FifteenMinutes), $busyPeriods, $at);
 
         return array_any($days, static fn (BookableDay $day): bool => array_any($day->slots, static fn (\DateTimeImmutable $free): bool => $free == $slot));
     }

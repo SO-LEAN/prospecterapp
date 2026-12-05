@@ -11,6 +11,7 @@ use Prospecter\Core\Booking\Domain\Model\BusyPeriod;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriodId;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WallClockTime;
 use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
@@ -18,7 +19,7 @@ use Prospecter\Core\Booking\Domain\Model\Window;
 use Prospecter\Core\Booking\Domain\Rule\FreeSlots;
 
 /**
- * A host's free slots: their windows cut into 15-minute slots, for 14 days from tomorrow on their clock.
+ * A host's free slots: their windows cut into slots of the chosen duration, for 14 days from tomorrow on their clock.
  */
 final class FreeSlotsTest extends TestCase
 {
@@ -30,6 +31,34 @@ final class FreeSlotsTest extends TestCase
         $days = FreeSlots::given($this->availability(self::window(Weekday::Tuesday, '09:00', '09:30')), [], new \DateTimeImmutable(self::MONDAY_MORNING));
 
         $this->assertSame(['2026-11-24T09:00:00+01:00', '2026-11-24T09:15:00+01:00'], self::slotsOf($days[0]));
+    }
+
+    public function testAWindowIsCutIntoSlotsOfTheChosenDuration(): void
+    {
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::ThirtyMinutes);
+
+        $days = FreeSlots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
+
+        $this->assertSame(['2026-11-24T09:00:00+01:00', '2026-11-24T09:30:00+01:00'], self::slotsOf($days[0]));
+    }
+
+    public function testWhatRemainsOfAWindowShorterThanASlotIsNotOffered(): void
+    {
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:30')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour);
+
+        $days = FreeSlots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
+
+        $this->assertSame(['2026-11-24T09:00:00+01:00'], self::slotsOf($days[0]));
+    }
+
+    public function testASlotBusyForPartOfItsDurationIsNotFree(): void
+    {
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '11:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour);
+        $busy = new BusyPeriod(new \DateTimeImmutable('2026-11-24 09:30 Europe/Paris'), 15);
+
+        $days = FreeSlots::given($availability, [$busy], new \DateTimeImmutable(self::MONDAY_MORNING));
+
+        $this->assertSame(['2026-11-24T10:00:00+01:00'], self::slotsOf($days[0]));
     }
 
     public function testTheDaysGoOnFor14DaysFromTomorrow(): void
@@ -48,7 +77,7 @@ final class FreeSlotsTest extends TestCase
 
     public function testNoSlotOnADayOfAnInactivePeriod(): void
     {
-        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '09:30')), new HostTimeZone('Europe/Paris'), [new InactivePeriod(new InactivePeriodId(self::PERIOD), '2026-11-24', '2026-11-24')]);
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '09:30')), new HostTimeZone('Europe/Paris'), [new InactivePeriod(new InactivePeriodId(self::PERIOD), '2026-11-24', '2026-11-24')], SlotDuration::FifteenMinutes);
 
         $days = FreeSlots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
 
@@ -100,7 +129,7 @@ final class FreeSlotsTest extends TestCase
 
     private function availability(Window ...$windows): Availability
     {
-        return new Availability(new WeeklyWindows(...$windows), new HostTimeZone('Europe/Paris'), []);
+        return new Availability(new WeeklyWindows(...$windows), new HostTimeZone('Europe/Paris'), [], SlotDuration::FifteenMinutes);
     }
 
     private static function window(Weekday $weekday, string $from, string $to): Window

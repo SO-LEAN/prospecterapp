@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Booking\Domain\Model;
 
 /**
- * When a host is bookable: their weekly windows on their clock, except on the days of their inactive periods.
+ * When a host is bookable: their weekly windows on their clock, except on the days of their inactive periods, and how
+ * long each slot lasts.
  */
 final readonly class Availability
 {
@@ -16,6 +17,7 @@ final readonly class Availability
         public WeeklyWindows $windows,
         public HostTimeZone $timeZone,
         public array $inactivePeriods,
+        public SlotDuration $slotDuration,
     ) {
     }
 
