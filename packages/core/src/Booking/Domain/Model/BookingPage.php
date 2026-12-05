@@ -180,7 +180,7 @@ final class BookingPage implements ReleasesEvents
             throw SlotNotFree::refused();
         }
 
-        return Appointment::booked($this->accountId, $this->host, $request->onTheClockOf($timeZone->clock()), $at);
+        return Appointment::booked($this->accountId, $this->host, $request->onTheClockOf($timeZone->clock())->lasting($this->slotDuration), $at);
     }
 
     private function ensureNoAppointmentToComeWith(Booker $booker, HostAgenda $agenda): void

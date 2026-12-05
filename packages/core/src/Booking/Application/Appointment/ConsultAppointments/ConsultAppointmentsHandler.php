@@ -34,7 +34,7 @@ final readonly class ConsultAppointmentsHandler implements QueryHandler, Consult
             $appointment->id()->value,
             $appointment->host()->value,
             $appointment->slot(),
-            Appointment::MINUTES,
+            $appointment->minutes(),
             $appointment->channel()->value,
             $booker->firstName,
             $booker->lastName,

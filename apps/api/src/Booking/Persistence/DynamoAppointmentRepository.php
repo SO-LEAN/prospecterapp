@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use Prospecter\Core\Booking\Domain\Exception\SlotNotFree;
 use Prospecter\Core\Booking\Domain\Model\Appointment;
 use Prospecter\Core\Booking\Domain\Model\AppointmentId;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\Clock\ClockInterface;
@@ -40,7 +41,7 @@ final readonly class DynamoAppointmentRepository implements AppointmentRepositor
 
     public function toComeOf(MemberId $host, \DateTimeImmutable $at): array
     {
-        $startedSince = $at->modify(sprintf('-%d minutes', Appointment::MINUTES));
+        $startedSince = $at->modify(sprintf('-%d minutes', SlotDuration::longest()->value));
         $items = $this->bookingTable->queryAfter(BookingKeys::slotsOf($host->value), null, BookingKeys::slot(Documents::moment($startedSince)));
 
         return array_values(array_filter(

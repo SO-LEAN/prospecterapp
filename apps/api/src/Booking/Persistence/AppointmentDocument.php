@@ -12,6 +12,7 @@ use Prospecter\Core\Booking\Domain\Model\AppointmentId;
 use Prospecter\Core\Booking\Domain\Model\Booker;
 use Prospecter\Core\Booking\Domain\Model\BookerId;
 use Prospecter\Core\Booking\Domain\Model\Channel;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -19,7 +20,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * An appointment as its items keep it (ADR 0048, 0164): its slot as a moment, with the host's time zone at booking
- * time, and the booker as they described themselves.
+ * time and its minutes, and the booker as they described themselves. An item written before the appointments kept
+ * their minutes lasts 15 minutes, the only duration then.
  */
 final class AppointmentDocument
 {
@@ -38,6 +40,7 @@ final class AppointmentDocument
             'bookerId' => $appointment->bookerId()->value,
             'slot' => Documents::moment($appointment->slot()),
             'timeZone' => $appointment->slot()->getTimezone()->getName(),
+            'minutes' => $appointment->minutes(),
             'channel' => $appointment->channel()->value,
             'firstName' => $booker->firstName,
             'lastName' => $booker->lastName,
@@ -61,6 +64,7 @@ final class AppointmentDocument
             'host' => new MemberId(Typed::string($document['host'])),
             'bookerId' => new BookerId(Typed::string($document['bookerId'])),
             'slot' => Documents::momentOf(Typed::string($document['slot']))->setTimezone(new \DateTimeZone(Typed::string($document['timeZone']))),
+            'duration' => SlotDuration::from(Typed::intOrNull($document['minutes'] ?? null) ?? SlotDuration::FifteenMinutes->value),
             'channel' => Channel::from(Typed::string($document['channel'])),
             'booker' => Hydrator::restore(Booker::class, [
                 'firstName' => Typed::string($document['firstName']),

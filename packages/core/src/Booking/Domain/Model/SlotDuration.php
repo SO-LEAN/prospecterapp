@@ -17,4 +17,9 @@ enum SlotDuration: int
     {
         return self::FifteenMinutes;
     }
+
+    public static function longest(): self
+    {
+        return self::OneHour;
+    }
 }
