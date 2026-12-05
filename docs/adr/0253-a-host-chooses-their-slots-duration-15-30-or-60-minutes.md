@@ -8,12 +8,12 @@
 
 ## Context
 
-Since ADR 0153, a booking page's slots last 15 minutes. A host who needs half an hour or an hour with a booker had to book several slots, or to plan the exchange again after the booking (#524). The windows are checked to hold a 15-minute slot, and an appointment always lasts 15 minutes.
+Since ADR 0153, a booking page's slots last 15 minutes. A host who needed half an hour or an hour with a booker had to have them book several slots, or had to plan the exchange again after the booking (#524). Each window had to hold a 15-minute slot, and an appointment always lasted 15 minutes.
 
 ## Decision
 
-- A booking page's slots last 15, 30 or 60 minutes. One duration holds for the whole page, not one per window or per channel. A page lasts 15 minutes until its host chooses.
-- Any other duration is refused, and it names the minutes.
+- A booking page's slots last 15, 30 or 60 minutes. One duration holds for the whole page, not one per window or per channel. A page's slots last 15 minutes until its host chooses another duration.
+- Any other duration is refused, and the refusal names the minutes.
 - Each window holds at least one slot of the duration. A duration that one of the current windows cannot hold is refused, and so is a window too short for the chosen duration (`WindowTooShort`, which names the minutes).
 - The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered.
 - A slot is free only when no planned exchange overlaps any of its minutes.

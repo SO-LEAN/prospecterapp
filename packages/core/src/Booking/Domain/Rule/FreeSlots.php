@@ -12,8 +12,9 @@ use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\Window;
 
 /**
- * The slots a booker can choose (ADR 0153). The host's windows are cut into slots of the chosen duration from their
- * start, for 14 days from tomorrow on the host's clock. No slot falls on an inactive period's day or overlaps a time when the host is already busy.
+ * The slots a booker can choose (ADR 0153, 0253). The host's windows are cut into slots of the chosen duration from
+ * their start, for 14 days from tomorrow on the host's clock. No slot falls on an inactive period's day or overlaps a
+ * time when the host is already busy.
  */
 final readonly class FreeSlots
 {
