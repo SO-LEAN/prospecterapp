@@ -21,7 +21,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - **Channel** (`Channel`): how a booker meets the host, a call or a video call. The offered channels (`OfferedChannels`) list each channel once.
 - **Open** or **closed**: whether the public link offers slots.
 - **Code** (`BookingCode`): the public link's code. It is 22 random base-62 characters, at least 128 bits, drawn by the API (`InvalidBookingCode` for anything else). It is never derived from the host.
-- **Slot duration** (`SlotDuration`): how long each slot of the page lasts, 15, 30 or 60 minutes. One duration holds for the whole page. Its slots last 15 minutes until its host chooses.
+- **Slot duration** (`SlotDuration`): how long each slot of the page lasts, 15, 30 or 60 minutes. One duration holds for the whole page. Its slots last 15 minutes until its host chooses (ADR 0253).
 - **Slot**: a time when the host may be booked, as long as the page's slot duration. The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free.
 - **Suspended**: an open page whose calendar is not connected. It offers nothing until the calendar is connected again (`BookingSuspension`).
 - **Host identity** (`HostIdentity`): who the host is to the bookers: their name, their picture and their account's corporate name.
@@ -49,7 +49,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - what it offers.
 - Anyone holding a link views the page it leads to at a given moment, without signing in (`ConsultPublicBookingPage`). They see:
   - who the host is, their channels and their time zone;
-  - the 14 days from the day after the viewing, on the host's clock, each with its free slots (`FreeSlots`), and how long each slot lasts. The free slots are the windows cut by the page's slot duration, none on an inactive period's day, and none overlapping an exchange the host still has planned for any of its minutes (ADR 0153).
+  - the 14 days from the day after the viewing, on the host's clock, each with its free slots (`FreeSlots`), and how long each slot lasts. The free slots are the windows cut by the page's slot duration, none on an inactive period's day, and none overlapping an exchange the host still has planned for any of its minutes (ADR 0153, 0253).
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
