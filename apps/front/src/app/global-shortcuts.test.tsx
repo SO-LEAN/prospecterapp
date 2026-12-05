@@ -285,7 +285,7 @@ describe('the global shortcuts', () => {
     expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toBeInTheDocument()
   })
 
-  it('stays on the page on Backspace out of a form whose changes are not saved', async () => {
+  it('stays on the page on Backspace outside a form with unsaved changes', async () => {
     theApiAnswers({ '/api/me': iMayStartProspecting })
     const router = await theShellAt('/settings/reminders')
     await router.navigate({ to: '/organizations/new' })

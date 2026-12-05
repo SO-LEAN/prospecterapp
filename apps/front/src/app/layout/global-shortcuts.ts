@@ -16,7 +16,7 @@ const PAGES = [
 
 type Page = (typeof PAGES)[number]
 
-/** The lists whose cards and creation pages have no page before them to go back to when the tab opened on them. */
+/** The lists that Backspace leads to from a card or a creation page when the tab opened on it. */
 const LISTS = ['/organizations', '/contacts', '/campaigns'] as const
 
 /** The list a card or a creation page belongs to, as its « Retour » leads to it. */
@@ -58,7 +58,9 @@ export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const list = listOf(pathname)
-  const goBack = useGoBack(() => list && navigate({ to: list }))
+  const goBack = useGoBack(() => {
+    if (list) void navigate({ to: list })
+  })
   const read = useGlobalKeyReader()
 
   useKeysReadBy(
