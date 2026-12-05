@@ -68,6 +68,14 @@
   --day-vacation: oklch(0.626 0.125 70);
   --day-vacation-soft: oklch(0.973 0.038 92);
 
+  /* Each school holiday zone: a tint for its band's edges and its key, and the band's soft background. Zone B, the default, keeps the sand. */
+  --zone-a: oklch(0.6 0.11 235);
+  --zone-a-soft: oklch(0.955 0.025 230);
+  --zone-b: var(--day-vacation);
+  --zone-b-soft: var(--day-vacation-soft);
+  --zone-c: oklch(0.6 0.15 5);
+  --zone-c-soft: oklch(0.96 0.022 5);
+
   --chart-1: var(--primary);
   --chart-2: oklch(0.65 0.15 200);
   --chart-3: oklch(0.7 0.15 155);
@@ -144,6 +152,11 @@
   --day-holiday-soft: oklch(0.267 0.051 46);
   --day-vacation: oklch(0.785 0.127 77);
   --day-vacation-soft: oklch(0.283 0.042 86);
+
+  --zone-a: oklch(0.76 0.11 232);
+  --zone-a-soft: oklch(0.28 0.05 232);
+  --zone-c: oklch(0.75 0.13 5);
+  --zone-c-soft: oklch(0.28 0.06 5);
 
   --chart-5: oklch(0.755 0.033 247);
 
@@ -274,6 +287,12 @@
   --color-day-holiday-soft: var(--day-holiday-soft);
   --color-day-vacation: var(--day-vacation);
   --color-day-vacation-soft: var(--day-vacation-soft);
+  --color-zone-a: var(--zone-a);
+  --color-zone-a-soft: var(--zone-a-soft);
+  --color-zone-b: var(--zone-b);
+  --color-zone-b-soft: var(--zone-b-soft);
+  --color-zone-c: var(--zone-c);
+  --color-zone-c-soft: var(--zone-c-soft);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);

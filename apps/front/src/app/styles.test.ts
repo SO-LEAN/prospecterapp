@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { contrastBetween, luminanceOf, READABLE_TEXT_CONTRAST } from '@/test/contrast'
+import {
+  contrastBetween,
+  luminanceOf,
+  READABLE_GRAPHIC_CONTRAST,
+  READABLE_TEXT_CONTRAST,
+} from '@/test/contrast'
 
 /** Read from the disk, from the front's root where Vitest runs: Vitest empties a stylesheet it imports, even as `?raw`. */
 const styles = readFileSync('src/app/styles.css', 'utf8')
@@ -33,6 +38,12 @@ const TILES = Array.from(LIGHT_THEME.keys()).filter((token) => /^--tile-\d+$/.te
 
 /** Each tile's initials on the tile. */
 const INITIALS_ON_THE_TILES = TILES.map((tile) => [`${tile}-foreground`, tile])
+
+/** The tint of each school holiday zone, as the calendar and the sales climate draw it. */
+const ZONE_TOKENS = ['--zone-a', '--zone-b', '--zone-c']
+
+/** How far apart two zones' hues sit, in degrees, so that their bands never read as one. */
+const DISTINCT_HUES = 45
 
 /** A comma between two layers of a shadow: the next layer starts with its offset. */
 const SHADOW_LAYERS = /,\s*(?=-?\d)/
@@ -242,6 +253,44 @@ describe('the « Le Filon » tiles', () => {
   })
 })
 
+describe('the « Le Filon » school holiday zones', () => {
+  const THEMES: Record<string, Theme> = { light: LIGHT_THEME, dark: DARK_THEME }
+
+  it.each(ZONE_TOKENS.flatMap((zone) => [zone, `${zone}-soft`]))('gives Tailwind %s as a color', (token) => {
+    expect(TAILWIND_THEME.get(`--color-${token.slice(2)}`)).toBe(`var(${token})`)
+  })
+
+  it.each(Object.keys(THEMES).flatMap((theme) => ZONE_TOKENS.map((zone) => [theme, zone])))(
+    'keeps the text readable on the %s theme’s band of %s',
+    (theme, zone) => {
+      expectReadable(THEMES[theme] as Theme, '--foreground', `${zone}-soft`)
+    },
+  )
+
+  it.each(
+    Object.keys(THEMES).flatMap((theme) =>
+      ZONE_TOKENS.flatMap((zone) => [
+        [theme, zone, `${zone}-soft`],
+        [theme, zone, '--card'],
+      ]),
+    ),
+  )('keeps the %s theme’s %s visible on %s', (theme, zone, surface) => {
+    const colors = THEMES[theme] as Theme
+    expect(contrastBetween(channelsOf(colors, zone), channelsOf(colors, surface))).toBeGreaterThanOrEqual(
+      READABLE_GRAPHIC_CONTRAST,
+    )
+  })
+
+  it.each(Object.keys(THEMES))('gives each zone a hue of its own in the %s theme', (theme) => {
+    const hues = ZONE_TOKENS.map((zone) => hueOf(channelsOf(THEMES[theme] as Theme, zone)))
+    for (const [index, hue] of hues.entries()) {
+      for (const other of hues.slice(index + 1)) {
+        expect(distanceBetweenHues(hue, other), `${hues}`).toBeGreaterThanOrEqual(DISTINCT_HUES)
+      }
+    }
+  })
+})
+
 describe('the « Le Filon » type', () => {
   it('loads Inter with its optical sizes, self-hosted', () => {
     expect(styles).toContain('@import "@fontsource-variable/inter/opsz.css";')
@@ -448,6 +497,12 @@ function hueOf([red, green, blue]: Channels) {
         ? (blue - red) / spread + 2
         : (red - green) / spread + 4
   return Math.round((sector * 60) % 360)
+}
+
+/** The shorter way round the hue circle between two hues. */
+function distanceBetweenHues(one: number, other: number) {
+  const distance = Math.abs(one - other)
+  return Math.min(distance, 360 - distance)
 }
 
 function channelsOfHex(hex: string): Channels {
