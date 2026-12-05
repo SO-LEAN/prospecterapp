@@ -83,7 +83,7 @@ describe('ensureSharedQueryData', () => {
 
 const A_SLICE = { items: ['Safran SA'] }
 
-/** The first slice of a list, which the shell's « Nouveau » reads too. It answers once asked to, or fails once cancelled. */
+/** The first slice of a list, which its list's page loads unsearched. It answers once asked to, or fails once cancelled. */
 function aListRequestAnswering() {
   const answers: Array<(slice: typeof A_SLICE) => void> = []
   const options = infiniteQueryOptions({

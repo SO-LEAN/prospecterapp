@@ -53,7 +53,7 @@ const aManagerOfThePersonalData = {
   },
 }
 
-/** The links of the creations my account offers a manager of the personal data, but one. */
+/** Every creation link my account offers a personal data manager, except one. */
 function withoutTheLink(link: 'collect' | 'startProspecting' | 'prepare') {
   const { [link]: _withdrawn, ...links } = aManagerOfThePersonalData['/api/me']._links
   return { '/api/me': { ...me, _links: links } }
