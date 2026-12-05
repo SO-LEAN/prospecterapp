@@ -430,7 +430,7 @@ describe('the recipients of a campaign', () => {
     expect(within(list).getByText('Ada Lovelace')).toBeInTheDocument()
     expect(within(list).queryByText('À traiter')).not.toBeInTheDocument()
     expect(screen.getByText('2 destinataires')).toBeInTheDocument()
-    expect(screen.getByText('#ESN')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Tags ciblés' })).getByText('#ESN')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Filtrer par tag' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Canal')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Figer la liste' })).not.toBeInTheDocument()
@@ -443,6 +443,31 @@ describe('the recipients of a campaign', () => {
     const card = (await screen.findByLabelText('Canal')).closest('[data-slot="card"]')
     expect(card).toContainElement(screen.getByRole('button', { name: 'Enregistrer' }))
     expect(card).not.toContainElement(screen.getByRole('list', { name: 'Destinataires' }))
+  })
+
+  it('sit beside a frozen campaign whose form saves its revision', async () => {
+    const calls = theApiAnswers(frozen)
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    await userEvent.type(await screen.findByLabelText(/Objet/), 'Une question')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: 'PATCH',
+        pathname: `/api/campaigns/${CAMPAIGN}`,
+        search: '',
+        body: {
+          name: 'Relance ESN',
+          channel: 'email',
+          tags: ['#ESN'],
+          message: 'Bonjour {firstName}',
+          subject: 'Une question',
+          messageMode: 'asIs',
+          dailyCap: null,
+        },
+      }),
+    )
   })
 
   it('say none is left once the erasure of its contacts emptied a frozen campaign, which no longer starts but is still discarded', async () => {
