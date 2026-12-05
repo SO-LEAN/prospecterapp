@@ -334,6 +334,13 @@ describe('BookingSection', () => {
     })
   })
 
+  it('does not let me choose a duration when my page does not carry the link that chooses it', async () => {
+    const { chooseSlotDuration: _, ...withoutTheLink } = open._links
+    await renderTheSection({ ...open, _links: withoutTheLink as BookingPage['_links'] })
+
+    expect(screen.getByRole('combobox', { name: 'Durée des créneaux' })).toBeDisabled()
+  })
+
   it('tells a duration my windows cannot hold, leaving no rejection unhandled', async () => {
     theApi.mockResolvedValue(refusedFor('windowTooShort', { minutes: '60' }))
     const user = await renderTheSection(open)

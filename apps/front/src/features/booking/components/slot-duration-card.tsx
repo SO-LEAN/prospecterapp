@@ -25,7 +25,7 @@ export function SlotDurationCard({ page }: Props) {
       <CardContent className="text-sm">
         <Select
           value={String(page.slotMinutes)}
-          disabled={chooseSlotDuration.isPending}
+          disabled={!page._links.chooseSlotDuration || chooseSlotDuration.isPending}
           onValueChange={choose}
         >
           <SelectTrigger className="w-40" aria-label={t('booking.slotDuration.title')}>
