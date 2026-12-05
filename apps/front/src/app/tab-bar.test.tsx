@@ -25,7 +25,19 @@ const me: Account = {
   name: { firstName: 'Alan', lastName: 'Turing' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    dashboard: { href: '/api/dashboard', method: 'GET' },
+    calendar: { href: '/api/me/calendar{?from,to,timeZone}', method: 'GET', templated: true },
+    organizations: { href: '/api/organizations', method: 'GET' },
+    contacts: { href: '/api/contacts', method: 'GET' },
+  },
+}
+
+/** My account as it links only the dashboard and the organizations. */
+const meLinkingTwoSections: Account = {
+  ...me,
+  _links: { self: me._links.self, dashboard: me._links.dashboard, organizations: me._links.organizations },
 }
 
 const anEmptyDashboard = {
@@ -111,6 +123,18 @@ describe('the tab bar of a phone', () => {
       ['Organisations', '/organizations'],
       ['Contacts', '/contacts'],
     ])
+  })
+
+  it('offers only the tabs of the sections my account links, « + » still among them', async () => {
+    theApiAnswersAnEmptyDay({ '/api/me': meLinkingTwoSections })
+    await renderTheSpaAt('/')
+
+    await within(await theTabBar()).findByRole('link', { name: 'Aujourd’hui' })
+    const tabs = [...(await theTabBar()).querySelectorAll('a, button')].map(
+      (tab) => tab.getAttribute('aria-label') ?? tab.textContent,
+    )
+
+    expect(tabs).toEqual(['Aujourd’hui', 'Créer', 'Organisations'])
   })
 
   it('marks the tab of the page shown, and only that one', async () => {
