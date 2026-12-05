@@ -252,3 +252,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0247](0247-a-members-prospecting-platforms-are-a-private-list-on-the-member-in-accounts.md) | A member's prospecting platforms are a private list on the member in Accounts | domain | Accepted | 2026-12-01 |
 | [0248](0248-the-calendar-answer-sums-up-the-month-it-holds-whole.md) | The calendar's answer sums up the month it holds whole | architecture | Accepted | 2026-12-01 |
 | [0249](0249-the-records-activity-feeds-load-their-next-slice-at-their-end.md) | The records' activity feeds load their next slice at their end | architecture | Accepted | 2026-12-01 |
+| [0250](0250-my-account-offers-the-creations-my-roles-allow.md) | My account offers the creations my roles allow | architecture | Accepted | 2026-12-05 |
