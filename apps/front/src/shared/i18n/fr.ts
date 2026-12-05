@@ -45,6 +45,17 @@ export const fr = {
     everywhere: 'Partout',
     onThisPage: 'Sur cette page',
     followedBy: 'puis',
+    ofTheCard: 'Touches de la carte',
+    brief: {
+      nextLine: 'naviguer',
+      previousLine: 'naviguer',
+      exchangeDone: 'fait',
+      toDoDone: 'fait',
+      missed: 'manqué',
+      move: 'déplacer',
+      postpone: 'reporter',
+      plan: 'planifier',
+    },
     keys: {
       ArrowDown: '↓',
       ArrowUp: '↑',

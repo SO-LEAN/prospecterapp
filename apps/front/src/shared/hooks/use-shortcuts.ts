@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useContext, useEffect, useEffectEvent } from 'react'
 import { create } from 'zustand'
 import type { fr } from '@/shared/i18n/fr'
+import { type KeysCard, KeysCardContext, mayReadKeysIn, useCountAsReadingKeys } from './use-active-card'
 
 /** What a shortcut does, as the help names it. */
 export type ShortcutAction = keyof (typeof fr)['shortcuts']['does']
@@ -23,25 +24,33 @@ export function conflictsIn(shortcuts: readonly KeyShortcut[]): string[] {
   return pressed.filter((keys, index) => pressed.indexOf(keys) !== index || startingASequence.includes(keys))
 }
 
-/** The shortcuts each mounted component publishes, as one entry per component. */
-const usePublished = create<{ entries: readonly { shortcuts: readonly KeyShortcut[] }[] }>(() => ({
-  entries: [],
-}))
+/** The shortcuts each mounted component publishes, as one entry per component, with the enclosing card. */
+const usePublished = create<{
+  entries: readonly { shortcuts: readonly KeyShortcut[]; card: KeysCard | null }[]
+}>(() => ({ entries: [] }))
 
-/** Publishes the shortcuts a component reads to the help, while the component is mounted. */
+/** Publishes a component's shortcuts to the help and to the enclosing card's key list while the component is mounted. */
 export function useShortcutsShown(shortcuts: readonly KeyShortcut[]) {
+  const card = useContext(KeysCardContext)
   useEffect(() => {
-    const entry = { shortcuts }
+    const entry = { shortcuts, card }
     usePublished.setState(({ entries }) => ({ entries: [...entries, entry] }))
     return () =>
       usePublished.setState(({ entries }) => ({ entries: entries.filter((other) => other !== entry) }))
-  }, [shortcuts])
+  }, [shortcuts, card])
 }
 
 /** The shortcuts the components shown on the page read now. */
 export function useShortcutsOnThePage(): readonly KeyShortcut[] {
   const entries = usePublished((state) => state.entries)
   return entries.flatMap(({ shortcuts }) => shortcuts)
+}
+
+/** The shortcuts that the enclosing card's components read now. */
+export function useCardShortcuts(): readonly KeyShortcut[] {
+  const card = useContext(KeysCardContext)
+  const entries = usePublished((state) => state.entries)
+  return entries.filter((entry) => entry.card === card).flatMap(({ shortcuts }) => shortcuts)
 }
 
 /** What a component that reads no key of its own publishes. */
@@ -59,7 +68,8 @@ const A_DIALOG =
 /**
  * Listens once on the window and reads each key pressed with `read`. It takes each key that `read` reads, and calls the
  * latest `onKey` with it. It ignores a key that `read` does not read, and a key that another listener already handled.
- * With `beforeThePage`, it reads each key before the page does, and the page never sees a key it takes.
+ * With `beforeThePage`, it reads each key before the page does, and the page never sees a key it takes. Inside a card
+ * with keys (`CardWithKeys`), it reads keys only while that card is the page's active card.
  */
 export function useKeysReadBy<Key>(
   read: (event: KeyboardEvent) => Key | undefined,
@@ -68,9 +78,12 @@ export function useKeysReadBy<Key>(
 ) {
   const readNow = useEffectEvent(read)
   const onKeyNow = useEffectEvent(onKey)
+  const card = useContext(KeysCardContext)
+  useCountAsReadingKeys()
 
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
+      if (!mayReadKeysIn(card)) return
       const key = readNow(event)
       if (key === undefined || event.defaultPrevented) return
       event.preventDefault()
@@ -79,7 +92,7 @@ export function useKeysReadBy<Key>(
     }
     window.addEventListener('keydown', listener, { capture: beforeThePage })
     return () => window.removeEventListener('keydown', listener, { capture: beforeThePage })
-  }, [beforeThePage])
+  }, [beforeThePage, card])
 }
 
 /**
