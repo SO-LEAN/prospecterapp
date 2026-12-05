@@ -5,20 +5,15 @@ import { accountQuery } from '@/features/account/queries'
 import { AlreadyKnownContact } from '@/features/organizations/components/already-known'
 import { CollectContactForm } from '@/features/organizations/components/collect-contact-form'
 import { useCollectContact } from '@/features/organizations/mutations'
-import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useGoBack } from '@/shared/hooks/use-go-back'
-import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
-import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
  * A new contact from the contacts list. The member chooses their organization in the same form. The form opens while my
- * account offers to collect a contact (ADR 0250). Otherwise the page says that the member may not collect one.
+ * account offers to collect a contact (ADR 0250), which the shell read before any page. Otherwise the page says that the
+ * member may not collect one.
  */
 export const Route = createFileRoute('/_app/contacts/new')({
-  loader: ({ context }) => ensureSharedQueryData(context.queryClient, accountQuery()),
-  pendingComponent: () => <PageSkeleton rows={4} />,
-  errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: NewContact,
 })
 

@@ -8,20 +8,14 @@ import { StartProspectingForm } from '@/features/organizations/components/start-
 import { useStartProspecting } from '@/features/organizations/mutations'
 import { TagsField } from '@/features/tags/components/tags-field'
 import { useTagTheNewOrganization } from '@/features/tags/mutations'
-import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useGoBack } from '@/shared/hooks/use-go-back'
-import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
-import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
 /**
- * The form opens while my account offers to start prospecting (ADR 0250). Otherwise the page says that the member may
- * not start prospecting an organization.
+ * The form opens while my account offers to start prospecting (ADR 0250), which the shell read before any page.
+ * Otherwise the page says that the member may not start prospecting an organization.
  */
 export const Route = createFileRoute('/_app/organizations/new')({
-  loader: ({ context }) => ensureSharedQueryData(context.queryClient, accountQuery()),
-  pendingComponent: () => <PageSkeleton rows={4} />,
-  errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: NewOrganization,
 })
 
