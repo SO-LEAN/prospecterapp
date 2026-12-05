@@ -13,7 +13,7 @@ final readonly class SendsACommand
 {
     public static function controller(mixed $controller): bool
     {
-        if (!\is_string($controller) || !str_starts_with($controller, 'App\\') || !class_exists($controller)) {
+        if (!\is_string($controller) || !class_exists($controller)) {
             return false;
         }
 
