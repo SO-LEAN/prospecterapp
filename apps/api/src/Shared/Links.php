@@ -11,8 +11,8 @@ use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * Builds a route's link, with the method that the route accepts: to a route whose values are known, or as a template
- * of its path, and of its query when it takes one, that the client fills (RFC 6570).
+ * Builds a route's link, with the method the route accepts. A route whose values are known gets a plain link. Otherwise
+ * the link is a URI template (RFC 6570) of the route's path, and of its query when it takes one, that the client fills.
  */
 final readonly class Links
 {
