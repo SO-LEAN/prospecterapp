@@ -41,7 +41,13 @@ export async function readRecord<Name extends keyof Records>(
   if (template === undefined) {
     throw new NotOfferedByMyAccount(name)
   }
-  return dataOf<Records[Name]>(
-    await fetchClient.GET(parseTemplate(template.href).expand(values) as never, { signal } as never),
-  )
+  return dataOf<Records[Name]>(await readAt(parseTemplate(template.href).expand(values), signal))
+}
+
+/**
+ * Reads a path a template gave. openapi-fetch types its paths as the contract's literal keys, and a filled template is
+ * none of them: the caller types the answer.
+ */
+function readAt(path: string, signal: AbortSignal) {
+  return fetchClient.GET(path as never, { signal } as never)
 }
