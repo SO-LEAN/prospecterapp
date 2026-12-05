@@ -23,4 +23,9 @@ final readonly class Month
     {
         return new self($moment->setTimezone(new \DateTimeZone('UTC'))->format(self::FORMAT));
     }
+
+    public function previous(): self
+    {
+        return self::of(new \DateTimeImmutable($this->value.'-01 UTC')->modify('-1 month'));
+    }
 }

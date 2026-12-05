@@ -26,6 +26,22 @@ class MonthTest extends TestCase
         yield 'the 31st of October in New York, November in UTC' => ['2026-10-31 21:00 America/New_York', '2026-11'];
     }
 
+    #[DataProvider('monthsAndTheirPrevious')]
+    public function testTheMonthBeforeAMonth(string $month, string $previous): void
+    {
+        $this->assertEquals(new Month($previous), new Month($month)->previous());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function monthsAndTheirPrevious(): iterable
+    {
+        yield 'in the same year' => ['2026-11', '2026-10'];
+        yield 'January, after December of the year before' => ['2027-01', '2026-12'];
+        yield 'March, after February' => ['2026-03', '2026-02'];
+    }
+
     #[DataProvider('notMonths')]
     public function testAMonthIsWrittenYearDashMonth(string $value): void
     {
