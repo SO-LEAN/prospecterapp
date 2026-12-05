@@ -23,8 +23,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 /**
  * Composes my account (ADR 0217). Accounts reads my membership and my organization, with what it offers me on them.
  * PersonalData reads my profile under the person id Accounts gives, with what it offers me on it. What I sign in with
- * is read separately (`/api/me/sign-in`). A command returns nothing, so a controller reads my account again after it
- * to answer with the fresh resource.
+ * is read separately (`/api/me/sign-in`). My roles decide the creations it offers me (ADR 0250). A command returns
+ * nothing, so a controller reads my account again after it to answer with the fresh resource.
  */
 final readonly class MyAccountComposition
 {
@@ -34,6 +34,7 @@ final readonly class MyAccountComposition
         private ImageResourceFactory $images,
         private Links $links,
         private IntentLinks $intentLinks,
+        private MyCreations $myCreations,
     ) {
     }
 
@@ -44,6 +45,7 @@ final readonly class MyAccountComposition
         $profile = new MyProfilePresenter($this->links);
         $this->consultPerson->__invoke(new ConsultPerson($me, $organization->account->personId), $profile);
         $card = $profile->me;
+        $creations = $this->myCreations->links();
 
         return new AccountResource(
             name: new PersonNameResource($card->firstName, $card->lastName),
@@ -59,6 +61,9 @@ final readonly class MyAccountComposition
                 changeMyOrganizationLogo: $organization->links->changeMyOrganizationLogo,
                 relocateMyOrganization: $organization->links->relocateMyOrganization,
                 campaigns: $organization->links->campaigns,
+                startProspecting: $creations->startProspecting,
+                collect: $creations->collect,
+                prepare: $creations->prepare,
             ),
         );
     }

@@ -12,6 +12,7 @@ use App\Contacts\Resource\ContactProfileLinksResource;
 use App\Contacts\Resource\OrganizationMailLinksResource;
 use App\Contacts\Resource\OrganizationTimelineLinksResource;
 use App\Me\Resource\AccountLinksResource;
+use App\Me\Resource\MyCreationLinksResource;
 use App\Me\Resource\MyOrganizationLinksResource;
 use App\Me\Resource\MyProfileLinksResource;
 use App\Prospecting\Resource\TimelineLinksResource;
@@ -39,6 +40,7 @@ final class PiecesOffersMatchTheirContractsTest extends TestCase
         OrganizationTimelineLinksResource::class => TimelineLinksResource::class,
         MyProfileLinksResource::class => AccountLinksResource::class,
         MyOrganizationLinksResource::class => AccountLinksResource::class,
+        MyCreationLinksResource::class => AccountLinksResource::class,
     ];
 
     /**

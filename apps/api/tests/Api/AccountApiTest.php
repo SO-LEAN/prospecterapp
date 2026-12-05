@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use PHPUnit\Framework\Attributes\Group;
+use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -22,6 +23,9 @@ use Tests\App\Base\ReadsResources;
 class AccountApiTest extends ApiTestCase
 {
     use ReadsResources;
+
+    /** The links of the creations my account may offer me. */
+    private const array CREATIONS = ['startProspecting', 'collect', 'prepare'];
 
     protected function setUp(): void
     {
@@ -47,6 +51,44 @@ class AccountApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/me/picture', 'method' => 'POST'], $links['changeMyPicture']);
         $this->assertSame(['href' => '/api/me/organization/logo', 'method' => 'POST'], $links['changeMyOrganizationLogo']);
         $this->assertSame(['href' => '/api/me/organization/address', 'method' => 'PATCH'], $links['relocateMyOrganization']);
+    }
+
+    public function testMyAccountOffersAManagerOfThePersonalDataEveryCreation(): void
+    {
+        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
+
+        $this->assertSame(['href' => '/api/organizations', 'method' => 'POST'], $links['startProspecting']);
+        $this->assertSame(['href' => '/api/contacts', 'method' => 'POST'], $links['collect']);
+        $this->assertSame(['href' => '/api/campaigns', 'method' => 'POST'], $links['prepare']);
+    }
+
+    public function testMyAccountOffersAProspectorWithoutTheRightOnlyToStartProspecting(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
+
+        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
+
+        $this->assertSame(['href' => '/api/organizations', 'method' => 'POST'], $links['startProspecting']);
+        $this->assertArrayNotHasKey('collect', $links);
+        $this->assertArrayNotHasKey('prepare', $links);
+    }
+
+    public function testMyAccountOffersAnAdministratorEveryCreation(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::Admin));
+
+        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
+
+        $this->assertSame(['startProspecting', 'collect', 'prepare'], array_values(array_intersect(array_keys($links), self::CREATIONS)));
+    }
+
+    public function testMyAccountOffersNoCreationToAMemberWhoDoesNotProspect(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('personal-data-manager', Role::User, Role::PersonalData));
+
+        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
+
+        $this->assertSame([], array_values(array_intersect(array_keys($links), self::CREATIONS)));
     }
 
     public function testEachIntentionChangesOnlyItsPart(): void
