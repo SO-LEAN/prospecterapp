@@ -242,7 +242,7 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0237](0237-the-spas-mutation-takes-a-shard-per-50-added-lines.md) | The SPA's mutation takes a shard per 50 added lines | architecture | Accepted | 2026-11-29 |
 | [0238](0238-the-walls-pages-are-written-by-the-build-only-their-svgs-are-committed.md) | The walls' pages are written by the build, only their SVGs are committed | architecture | Accepted | 2026-11-30 |
 | [0239](0239-the-founder-registers-themselves-and-one-policy-collects-every-members-profile.md) | The founder registers themselves, and one policy collects every member's profile | architecture | Accepted | 2026-11-30 |
-| [0240](0240-a-link-whose-path-the-client-fills-is-a-hal-templated-link.md) | A link whose path the client fills is a HAL templated link | architecture | Accepted | 2026-11-30 |
+| [0240](0240-a-link-whose-path-the-client-fills-is-a-hal-templated-link.md) | A link whose path the client fills is a HAL templated link | architecture | Accepted, the SPA's paths superseded by [0251](0251-my-account-is-the-entry-point-that-links-every-section-i-may-reach.md) | 2026-11-30 |
 | [0241](0241-the-organizations-to-locate-are-listed-by-their-own-links.md) | The organizations to locate are listed by their own links | architecture | Accepted | 2026-11-30 |
 | [0242](0242-a-calendar-entry-records-each-step-of-its-push-and-a-refusal-carries-its-reason.md) | A calendar entry records each step of its push, and a refusal carries its reason | architecture | Accepted | 2026-11-30 |
 | [0243](0243-a-reaction-that-changes-several-aggregates-sends-one-command-per-aggregate.md) | A reaction that changes several aggregates sends one command per aggregate | architecture | Accepted | 2026-11-30 |
@@ -252,4 +252,5 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0247](0247-a-members-prospecting-platforms-are-a-private-list-on-the-member-in-accounts.md) | A member's prospecting platforms are a private list on the member in Accounts | domain | Accepted | 2026-12-01 |
 | [0248](0248-the-calendar-answer-sums-up-the-month-it-holds-whole.md) | The calendar's answer sums up the month it holds whole | architecture | Accepted | 2026-12-01 |
 | [0249](0249-the-records-activity-feeds-load-their-next-slice-at-their-end.md) | The records' activity feeds load their next slice at their end | architecture | Accepted | 2026-12-01 |
-| [0250](0250-my-account-offers-the-creations-my-roles-allow.md) | My account offers the creations my roles allow | architecture | Accepted | 2026-12-05 |
+| [0250](0250-my-account-offers-the-creations-my-roles-allow.md) | My account offers the creations my roles allow | architecture | Accepted, the read and navigation links superseded by [0251](0251-my-account-is-the-entry-point-that-links-every-section-i-may-reach.md) | 2026-12-05 |
+| [0251](0251-my-account-is-the-entry-point-that-links-every-section-i-may-reach.md) | My account is the entry point that links every section I may reach | architecture | Accepted | 2026-12-05 |
