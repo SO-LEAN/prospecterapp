@@ -11,13 +11,13 @@ import { TooltipProvider } from '@/shared/ui/tooltip'
 import { watchTheLinksServed } from './the-links-served'
 
 /**
- * Every request of the SPA's client and every answer it reads, whatever double of `fetch` the test gives. A test fails
+ * Every request the SPA's client sends and every answer it reads, whatever `fetch` double the test uses. A test fails
  * when the SPA sent a command that no link served during the test named (ADR 0224).
  */
 export const theLinksServed = watchTheLinksServed()
 fetchClient.use(theLinksServed.middleware)
 
-/** Checked once the test is over, after every `afterEach`, so that a failure leaves the cleanup of the page to them. */
+/** Checked once the test is over, after every `afterEach`, so that they clean up the page even when it fails. */
 beforeEach(() => {
   onTestFinished(() => {
     const sentWithoutTheirLink = theLinksServed.commandsSentWithoutTheirLink()
