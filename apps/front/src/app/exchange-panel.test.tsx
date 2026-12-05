@@ -287,6 +287,21 @@ describe('the exchange’s panel', () => {
     expect(theContact.queryByText('Quatrième appel')).not.toBeInTheDocument()
   })
 
+  it('shows the whole message of the exchange opened on « Aujourd’hui », its line breaks kept', async () => {
+    const message =
+      'Bonjour,\n\nVoici le cahier des charges : https://exemple.test/un/tres/long/chemin\n\nCordialement'
+    theApiAnswers({ [`/api/exchanges/${VIDEO_CALL}`]: { ...itsDetail, text: message } })
+    await renderTheSpaAt(`/?exchange=${VIDEO_CALL}`)
+
+    const panel = within(await screen.findByRole('dialog', { name: 'Échange' }))
+    const shown = await panel.findByText(
+      (_, element) =>
+        element?.tagName === 'P' && element.textContent === message && !element.closest('section'),
+    )
+    expect(shown).toHaveClass('whitespace-pre-wrap', 'break-words')
+    expect(shown).not.toHaveClass('line-clamp-2')
+  })
+
   it('shows the whole message of the contact’s last exchanges on « Aujourd’hui », its line breaks kept', async () => {
     const message =
       'Bonjour,\n\nVoici le cahier des charges : https://exemple.test/un/tres/long/chemin\n\nCordialement'
