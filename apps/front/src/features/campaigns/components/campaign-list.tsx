@@ -5,37 +5,61 @@ import { handledIn } from '../progress'
 import type { Campaign } from '../queries'
 import { CampaignStatusBadge } from './campaign-status-badge'
 
-/** The team's campaigns: their status, channel, author and progress. */
+const COLUMNS = ['name', 'status', 'channel', 'author', 'progress'] as const
+
+/** A cell beside the name: in line with its column on a wide screen, after the name on a phone. */
+const CELL = 'whitespace-nowrap md:px-4 md:py-1.5'
+
+/**
+ * The team's campaigns, one row each: their name, status, channel, author and progress, each in its column.
+ * On a phone, each row is a block: its name on its own line, the rest below it.
+ */
 export function CampaignList({ campaigns }: { campaigns: Campaign[] }) {
   const { t } = useTranslation()
 
   return (
-    <ul className="divide-y rounded-xl border bg-card">
-      {campaigns.map((campaign) => (
-        <li key={campaign.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
-          <Link
-            to="/campaigns/$campaignId"
-            params={{ campaignId: campaign.id }}
-            className="min-w-0 flex-1 truncate font-medium hover:underline"
+    <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
+      <thead className="max-md:sr-only">
+        <tr className="border-b text-left text-label text-muted-foreground uppercase">
+          {COLUMNS.map((column) => (
+            <th key={column} scope="col" className="px-4 py-2.5">
+              {t(`campaigns.table.${column}`)}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="block md:table-row-group">
+        {campaigns.map((campaign) => (
+          <tr
+            key={campaign.id}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5 last:border-b-0 md:table-row md:h-11 md:p-0"
           >
-            {campaign.name}
-          </Link>
-          <CampaignStatusBadge status={campaign.status} />
-          <span className="text-muted-foreground text-sm">{t(`exchanges.channels.${campaign.channel}`)}</span>
-          <span className="text-muted-foreground text-sm">
-            {t('campaigns.by', { name: memberName(campaign.author) })}
-          </span>
-          <span
-            className="text-sm tabular-nums"
-            title={t('campaigns.progressLabel', {
-              handled: handledIn(campaign),
-              targeted: campaign.targeted,
-            })}
-          >
-            {t('campaigns.progress', { handled: handledIn(campaign), targeted: campaign.targeted })}
-          </span>
-        </li>
-      ))}
-    </ul>
+            <td className="w-full min-w-0 md:w-2/5 md:max-w-0 md:px-4 md:py-1.5">
+              <Link
+                to="/campaigns/$campaignId"
+                params={{ campaignId: campaign.id }}
+                className="block truncate font-semibold underline-offset-4 hover:underline"
+              >
+                {campaign.name}
+              </Link>
+            </td>
+            <td className={CELL}>
+              <CampaignStatusBadge status={campaign.status} />
+            </td>
+            <td className={`${CELL} text-muted-foreground`}>{t(`exchanges.channels.${campaign.channel}`)}</td>
+            <td className={`${CELL} text-muted-foreground`}>{memberName(campaign.author)}</td>
+            <td
+              className={`${CELL} tabular-nums`}
+              title={t('campaigns.progressLabel', {
+                handled: handledIn(campaign),
+                targeted: campaign.targeted,
+              })}
+            >
+              {t('campaigns.progress', { handled: handledIn(campaign), targeted: campaign.targeted })}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }

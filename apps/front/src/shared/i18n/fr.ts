@@ -1287,6 +1287,13 @@ export const fr = {
         all: 'Aucune campagne.',
       },
     },
+    table: {
+      name: 'Nom',
+      status: 'Statut',
+      channel: 'Canal',
+      author: 'Auteur',
+      progress: 'Avancement',
+    },
     progress: '{{handled}} / {{targeted}}',
     progressLabel: '{{handled}} traités sur {{targeted}} ciblés',
     progressBar: 'Progression de la campagne',
@@ -1299,7 +1306,6 @@ export const fr = {
       saved: 'Plafond enregistré.',
       today: '{{processed}} / {{cap}} aujourd’hui',
     },
-    by: 'par {{name}}',
     promise: 'par {{name}} · vous contactez vous-même chaque personne, rien n’est envoyé par Prospecter',
     new: {
       title: 'Nouvelle campagne',
