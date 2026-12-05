@@ -81,6 +81,12 @@ describe('a to-do in a record’s feed', () => {
     expect(theLine()).not.toHaveClass('border')
   })
 
+  it('shows its day alone when it has no hour', async () => {
+    await showTheLine(aToDo({ dueAt: null }))
+
+    expect(theLine()).toHaveTextContent(/^ven\. 20 nov\.\s?Envoyer le CV/)
+  })
+
   it('names a contact known by their last name alone', async () => {
     await showTheLine(aToDo({ contact: { id: 'c', name: { firstName: null, lastName: 'Bonnet' } } }))
 
