@@ -1,5 +1,4 @@
 import { daysAfter } from '@/shared/lib/days-after'
-import { formatCalendarDay } from '@/shared/lib/format'
 import type { ToDo } from './queries'
 
 /** "2026-11-13": a moment's day in the browser's time zone, in the format the API reads for a due day. */
@@ -25,10 +24,6 @@ export const isOverdue = (toDo: Pick<ToDo, 'dueOn' | 'dueAt' | 'doneAt'>, now: D
     toDo.dueOn < today || (toDo.dueOn === today && Boolean(toDo.dueAt) && (toDo.dueAt ?? '') < hourOf(now))
   )
 }
-
-/** "2026-11-14" and "08:30" -> "sam. 14 nov. · 8h30": a calendar day, as the prospector wrote it. */
-export const formatDue = ({ dueOn, dueAt }: Pick<ToDo, 'dueOn' | 'dueAt'>, now = new Date()) =>
-  formatCalendarDay(dueOn, now, dueAt)
 
 /** The API orders the to-dos, those to do first. The list splits them and folds the done ones. */
 export const split = (toDos: ToDo[]) => ({

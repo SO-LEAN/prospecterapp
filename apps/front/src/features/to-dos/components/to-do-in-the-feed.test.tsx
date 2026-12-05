@@ -98,7 +98,7 @@ describe('a to-do in a record’s feed', () => {
       aToDo({ contact: null, heldBy: { name: { firstName: 'Ada', lastName: 'Lovelace' }, email: null } }),
     )
 
-    expect(theLine().querySelectorAll('p')).toHaveLength(2)
+    expect(theLine().querySelectorAll('p'), 'its title alone').toHaveLength(1)
   })
 
   it('names in its grey line the other member who holds it', async () => {
