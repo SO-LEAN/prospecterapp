@@ -25,9 +25,14 @@ afterEach(() => {
 /** The toast a mutation's network failure shows, which this screen replaces with its own message under the form. */
 const SERVER_OUT_OF_REACH = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
 
-async function chooseANewPassword(code = '654321', newPassword = 'a new password') {
+async function chooseANewPassword(
+  code = '654321',
+  newPassword = 'a new password',
+  confirmation = newPassword,
+) {
   await userEvent.type(await screen.findByLabelText('Code reçu par e-mail'), code)
   await userEvent.type(screen.getByLabelText('Nouveau mot de passe'), newPassword)
+  await userEvent.type(screen.getByLabelText('Confirmer le nouveau mot de passe'), confirmation)
   await userEvent.click(screen.getByRole('button', { name: 'Changer le mot de passe' }))
 }
 
@@ -182,6 +187,32 @@ describe('the forgotten password screen', () => {
     expect(await screen.findByText('Le mot de passe doit compter au moins 8 caractères.')).toBeInTheDocument()
     expect(theUserPool.resetPassword).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Code reçu par e-mail')).toHaveValue('654321')
+  })
+
+  it('refuses two different new passwords before sending them, the code kept', async () => {
+    await renderTheSpaAt('/auth/forgotten-password')
+    await askForACode()
+
+    await chooseANewPassword('654321', 'a new password', 'a new pasword')
+
+    expect(await screen.findByLabelText('Confirmer le nouveau mot de passe')).toHaveAccessibleDescription(
+      'Les deux mots de passe ne correspondent pas.',
+    )
+    expect(theUserPool.resetPassword).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Code reçu par e-mail')).toHaveValue('654321')
+  })
+
+  it('shows the new password and its confirmation on demand, so the member reads them back', async () => {
+    await renderTheSpaAt('/auth/forgotten-password')
+    await askForACode()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Afficher : Nouveau mot de passe' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Afficher : Confirmer le nouveau mot de passe' }),
+    )
+
+    expect(screen.getByLabelText('Nouveau mot de passe')).toHaveAttribute('type', 'text')
+    expect(screen.getByLabelText('Confirmer le nouveau mot de passe')).toHaveAttribute('type', 'text')
   })
 
   it('recalls the password rule when the user pool refuses the new password, the code kept', async () => {

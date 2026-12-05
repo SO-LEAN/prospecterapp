@@ -9,3 +9,15 @@ export const newPassword = () =>
   z.string().min(PASSWORD_MINIMUM_LENGTH, {
     error: () => i18n.t('passwordRule', { min: PASSWORD_MINIMUM_LENGTH }),
   })
+
+type ChosenPassword = { password: string; passwordConfirmation: string }
+
+const typedTwiceAlike = ({ password, passwordConfirmation }: ChosenPassword) =>
+  password === passwordConfirmation
+
+/** Refuses a new password whose confirmation differs, on the confirmation's field, so a typo cannot lock a member out. */
+export const confirmedTwice = <Values extends ChosenPassword>(schema: z.ZodType<Values, Values>) =>
+  schema.refine(typedTwiceAlike, {
+    path: ['passwordConfirmation'],
+    error: () => i18n.t('passwordConfirmationDiffers'),
+  })
