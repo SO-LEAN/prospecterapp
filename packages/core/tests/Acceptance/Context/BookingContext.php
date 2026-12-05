@@ -75,6 +75,7 @@ final class BookingContext implements Context
     }
 
     #[When('/^je choisis des créneaux de (?<minutes>\d+) minutes$/u')]
+    #[Given('/^des créneaux de (?<minutes>\d+) minutes$/u')]
     public function iChooseSlotsOf(int $minutes): void
     {
         $this->application->dispatch(new ChooseSlotDuration($this->me(), $minutes, $this->application->now()));
@@ -442,6 +443,12 @@ final class BookingContext implements Context
     public function itsSlotsAreInTimeZone(string $timeZone): void
     {
         Expect::same($timeZone, $this->opened?->timeZone);
+    }
+
+    #[Then('ses créneaux durent :minutes minutes')]
+    public function itsSlotsLast(int $minutes): void
+    {
+        Expect::same($minutes, $this->opened?->slotMinutes);
     }
 
     #[Then('il propose la visio seulement')]
