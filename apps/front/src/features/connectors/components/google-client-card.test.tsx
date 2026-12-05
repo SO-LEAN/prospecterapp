@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { holdsUnsavedChanges } from '@/shared/forms/guarded-form'
 import { type GoogleClient, googleClientQuery } from '../queries'
 import { GoogleClientCard } from './google-client-card'
 
@@ -35,6 +36,7 @@ const configured = (clientId: string): GoogleClient => ({
 const GMAIL_NOTIFICATIONS = '/api/me/organization/clients/google/gmail-notifications'
 const TOPIC = 'projects/solean/topics/gmail'
 const PUSH_ACCOUNT = 'push@solean.iam.gserviceaccount.com'
+const ANOTHER_PUSH_ACCOUNT = 'gmail-push@solean.iam.gserviceaccount.com'
 
 const notifyingGmail = (): GoogleClient => {
   const client = configured('client-of-solean')
@@ -67,16 +69,20 @@ const none: GoogleClient = {
   _links: { self: { href: THE_CLIENT, method: 'GET' }, configure: { href: THE_CLIENT, method: 'PATCH' } },
 }
 
-function renderTheCard(client: GoogleClient) {
-  const queryClient = new QueryClient()
-  render(
+function theCard(queryClient: QueryClient, client: GoogleClient) {
+  return (
     <QueryClientProvider client={queryClient}>
       <GoogleClientCard client={client} />
       <Toaster />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+}
 
-  return { user: userEvent.setup(), queryClient }
+function renderTheCard(client: GoogleClient) {
+  const queryClient = new QueryClient()
+  const { rerender } = render(theCard(queryClient, client))
+
+  return { user: userEvent.setup(), queryClient, rerender }
 }
 
 const sent = async () => {
@@ -287,6 +293,24 @@ describe('GoogleClientCard, the topic of Gmail', () => {
       expect(queryClient.getQueryData(googleClientQuery().queryKey)).toEqual(notifyingGmail()),
     )
     expect(await screen.findByText('Le topic de l’import Gmail est enregistré.')).toBeInTheDocument()
+  })
+
+  it('holds no unsaved change once a new service account is saved', async () => {
+    const pushingAnew: GoogleClient = {
+      ...notifyingGmail(),
+      gmailNotifications: { topic: TOPIC, pushAccount: ANOTHER_PUSH_ACCOUNT },
+    }
+    theApi.mockResolvedValue(Response.json(pushingAnew))
+    const { user, queryClient, rerender } = renderTheCard(notifyingGmail())
+    const pushAccount = screen.getByLabelText('Compte de service des notifications')
+    await user.clear(pushAccount)
+    await user.type(pushAccount, ANOTHER_PUSH_ACCOUNT)
+
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le topic' }))
+    await screen.findByText('Le topic de l’import Gmail est enregistré.')
+    rerender(theCard(queryClient, pushingAnew))
+
+    expect(holdsUnsavedChanges()).toBe(false)
   })
 
   it('shows the topic named, and removes it', async () => {
