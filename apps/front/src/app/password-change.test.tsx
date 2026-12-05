@@ -53,12 +53,17 @@ function theApiAnswers() {
   })
 }
 
-async function changeMyPassword(current: string, next: string) {
+async function openThePasswordForm() {
   await renderTheSpaAt('/settings/sign-in')
   await screen.findByText(mySignIn.loginEmail)
   await userEvent.click(screen.getByRole('button', { name: /^Modifier\s:\sMot de passe$/ }))
+}
+
+async function changeMyPassword(current: string, next: string, confirmation = next) {
+  await openThePasswordForm()
   if (current) await userEvent.type(screen.getByLabelText('Mot de passe actuel'), current)
   await userEvent.type(screen.getByLabelText('Nouveau mot de passe'), next)
+  await userEvent.type(screen.getByLabelText('Confirmer le nouveau mot de passe'), confirmation)
   await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
 }
 
@@ -137,6 +142,27 @@ describe('changing my password', () => {
       screen.queryByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
     ).not.toBeInTheDocument()
   })
+
+  it('refuses two different new passwords before reaching the user pool, my current password kept', async () => {
+    await changeMyPassword('my current password', 'my new password', 'my new pasword')
+
+    expect(await screen.findByLabelText('Confirmer le nouveau mot de passe')).toHaveAccessibleDescription(
+      'Les deux mots de passe ne correspondent pas.',
+    )
+    expect(theUserPool.changePassword).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Mot de passe actuel')).toHaveValue('my current password')
+  })
+
+  it.each(['Mot de passe actuel', 'Nouveau mot de passe', 'Confirmer le nouveau mot de passe'])(
+    'shows « %s » on demand, so I read it back',
+    async (field) => {
+      await openThePasswordForm()
+
+      await userEvent.click(screen.getByRole('button', { name: `Afficher : ${field}` }))
+
+      expect(screen.getByLabelText(field)).toHaveAttribute('type', 'text')
+    },
+  )
 
   it('asks for my current password before reaching the user pool', async () => {
     await changeMyPassword('', 'my new password')

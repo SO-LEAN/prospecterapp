@@ -455,6 +455,7 @@ export const fr = {
     loginEmail: 'E-mail de connexion',
     currentPassword: 'Mot de passe actuel',
     password: 'Nouveau mot de passe',
+    passwordConfirmation: 'Confirmer le nouveau mot de passe',
     invitations: {
       corporateName: 'Ajouter la raison sociale',
       form: 'Ajouter la forme juridique',
