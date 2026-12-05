@@ -1,7 +1,7 @@
-import { useNavigate } from '@tanstack/react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
 import { useGoBack } from '@/shared/hooks/use-go-back'
-import { inADialog, isTyping, type KeyShortcut, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import { inADialog, isTyping, type KeyShortcut, keyNamed, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 
 /** The pages that G, then their letter, lead to. */
 const PAGES = [
@@ -15,6 +15,12 @@ const PAGES = [
 
 type Page = (typeof PAGES)[number]
 
+/** The lists whose cards and creation pages have no page before them to go back to when the tab opened on them. */
+const LISTS = ['/organizations', '/contacts', '/campaigns'] as const
+
+/** The list a card or a creation page belongs to, as its « Retour » leads to it. */
+const listOf = (path: string) => LISTS.find((list) => path.startsWith(`${list}/`))
+
 /** The key that starts going to a page. */
 const GO = 'G'
 
@@ -22,9 +28,9 @@ const GO = 'G'
 type Alone = 'new' | 'help' | 'back'
 
 /** The keys that act alone, with no G before them. */
-const ALONE: Record<string, Alone> = { N: 'new', '?': 'help', '[': 'back' }
+const ALONE: Record<string, Alone> = { N: 'new', '?': 'help', Backspace: 'back' }
 
-/** The browser's own key to go back, which the help recalls beside [. */
+/** The browser's own key to go back, which the help recalls beside Backspace. */
 const THE_BROWSERS_BACK: KeyShortcut = { keys: ['Alt ←'], does: 'browserBack' }
 
 /** The palette's shortcut, which the palette reads itself, even in a field. */
@@ -49,7 +55,9 @@ type Handlers = Record<'onNew' | 'onHelp', () => void>
  */
 export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   const navigate = useNavigate()
-  const goBack = useGoBack(stayOnThePage)
+  const { pathname } = useLocation()
+  const list = listOf(pathname)
+  const goBack = useGoBack(() => list && navigate({ to: list }))
   const read = useGlobalKeyReader()
 
   useKeysReadBy(
@@ -64,9 +72,6 @@ export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   )
 }
 
-/** The tab opened on this page, from a link or a bookmark: going back would leave the application. */
-const stayOnThePage = () => undefined
-
 /** Reads a key, given the key before it: after G, a page's letter leads to the page. */
 function useGlobalKeyReader() {
   const going = useRef(false)
@@ -76,7 +81,7 @@ function useGlobalKeyReader() {
     going.current = false
     if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
       return undefined
-    const key = event.key.toUpperCase()
+    const key = keyNamed(event.key)
     if (wasGoing) {
       const page = PAGES.find(({ letter }) => letter === key)
       return page && { kind: 'go', to: page.to }

@@ -213,19 +213,18 @@ describe('the global shortcuts', () => {
     expect(await screen.findByRole('menu')).toHaveTextContent('Noter un échange')
   })
 
-  /** user-event reads « [[ » as the key [ alone. */
-  it('goes back on [ to the page I came from', async () => {
+  it('goes back on Backspace to the page I came from', async () => {
     theApiAnswers()
     const router = await theShellAt('/settings/reminders')
     await router.navigate({ to: '/organizations' })
     await screen.findByRole('searchbox')
 
-    await userEvent.keyboard('[[')
+    await userEvent.keyboard('{Backspace}')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/reminders'))
   })
 
-  it('goes back on [ to where I left the page I came from', async () => {
+  it('goes back on Backspace to where I left the page I came from', async () => {
     theApiAnswers()
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     const router = await theShellAt('/settings/reminders')
@@ -234,7 +233,7 @@ describe('the global shortcuts', () => {
     await screen.findByRole('searchbox')
     scrollTo.mockClear()
 
-    await userEvent.keyboard('[[')
+    await userEvent.keyboard('{Backspace}')
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/reminders'))
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 480 })))
@@ -252,27 +251,69 @@ describe('the global shortcuts', () => {
     expect(router.state.location.pathname).toBe('/organizations')
   })
 
-  it('stays on the page when I type [ in a field', async () => {
+  it('erases on Backspace in a field, and stays on the page', async () => {
     theApiAnswers()
     const router = await theShellAt('/settings/reminders')
     await router.navigate({ to: '/organizations' })
     const field = await screen.findByRole('searchbox')
+    const back = vi.spyOn(router.history, 'back')
 
-    await userEvent.type(field, '[[')
+    await userEvent.type(field, 'ab{Backspace}')
 
-    expect(field).toHaveValue('[')
-    expect(router.state.location.pathname).toBe('/organizations')
+    expect(field).toHaveValue('a')
+    expect(back).not.toHaveBeenCalled()
   })
 
-  it('stays in the application on [ when the tab opened on this page', async () => {
+  it('stays on the page on Backspace while a dialog is open', async () => {
     theApiAnswers()
-    const router = await theShellAt('/organizations')
+    const router = await theShellAt('/settings/reminders')
+    await router.navigate({ to: '/organizations' })
+    await screen.findByRole('searchbox')
+    await userEvent.keyboard('?')
+    await screen.findByRole('dialog', { name: 'Raccourcis clavier' })
+    const back = vi.spyOn(router.history, 'back')
+
+    await userEvent.keyboard('{Backspace}')
+
+    expect(back).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toBeInTheDocument()
+  })
+
+  /** user-event reads « [[ » as the key [ alone. */
+  it('stays on the page on [, which no longer goes back', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/settings/reminders')
+    await router.navigate({ to: '/organizations' })
+    await screen.findByRole('searchbox')
     const back = vi.spyOn(router.history, 'back')
 
     await userEvent.keyboard('[[')
 
     expect(back).not.toHaveBeenCalled()
+  })
+
+  it('stays in the application on Backspace when the tab opened on a list', async () => {
+    theApiAnswers()
+    const router = await theShellAt('/organizations')
+    const back = vi.spyOn(router.history, 'back')
+
+    await userEvent.keyboard('{Backspace}')
+
+    expect(back).not.toHaveBeenCalled()
     expect(router.state.location.pathname).toBe('/organizations')
+  })
+
+  it.each([
+    ['an organization', '/organizations/0190a1c0-0000-7000-8000-00000000a001', '/organizations'],
+    ['a contact', '/contacts/0190a1c0-0000-7000-8000-00000000b001', '/contacts'],
+    ['a campaign', '/campaigns/0190a1c0-0000-7000-8000-00000000c001', '/campaigns'],
+  ])('leads to the list on Backspace when the tab opened on %s', async (_, card, list) => {
+    theApiAnswers()
+    const router = await theShellAt(card)
+
+    await userEvent.keyboard('{Backspace}')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(list))
   })
 
   it('keeps the tags chosen in the URL when I open the help or « Nouveau »', async () => {
@@ -318,7 +359,7 @@ describe('the help on « ? »', () => {
       'Aller aux réglages G puis R',
       'Ouvrir « Nouveau » N',
       'Afficher les raccourcis ?',
-      'Revenir à la page précédente [',
+      'Revenir à la page précédente Retour arrière',
       'Revenir à la page précédente, avec le navigateur Alt ←',
       'Rechercher, agir… ⌘K',
     ])
