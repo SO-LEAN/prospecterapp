@@ -14,8 +14,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Aggregate root: a host's slot that a booker booked through the public link (ADR 0164). It lasts the duration its
- * page's slots had at booking time. It holds the slot until the slot ends, or until the exchange it became is erased (ADR 0171). It is the booker's only upcoming appointment with
- * the host. It keeps who the booker is until the contexts that plan the appointment read it.
+ * page's slots had at booking time. It holds the slot until the slot ends, or until the exchange it became is erased
+ * (ADR 0171). It is the booker's only upcoming appointment with the host. It keeps who the booker is until the
+ * contexts that plan the appointment read it.
  */
 final class Appointment implements ReleasesEvents
 {

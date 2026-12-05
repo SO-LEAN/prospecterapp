@@ -20,8 +20,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * An appointment as its items keep it (ADR 0048, 0164): its slot as a moment, with the host's time zone at booking
- * time and its minutes, and the booker as they described themselves. An item written before the appointments kept
- * their minutes lasts 15 minutes, the only duration then.
+ * time and its minutes, and the booker as they described themselves. An item written before the appointments stored
+ * their minutes reads as 15 minutes, the only duration then.
  */
 final class AppointmentDocument
 {
