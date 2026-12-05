@@ -12,7 +12,7 @@ use Symfony\Component\Routing\RouterInterface;
 
 /**
  * Builds a route's link, with the method that the route accepts: to a route whose values are known, or as a template
- * of its path that the client fills.
+ * of its path, and of its query when it takes one, that the client fills (RFC 6570).
  */
 final readonly class Links
 {
@@ -30,11 +30,21 @@ final readonly class Links
         return new LinkResource($this->router->generate($routeName, $parameters, UrlGeneratorInterface::ABSOLUTE_PATH), self::methodOf($route));
     }
 
-    public function templated(string $routeName): TemplatedLinkResource
+    public function templated(string $routeName, string ...$queryVariables): TemplatedLinkResource
     {
         $route = $this->route($routeName);
 
-        return new TemplatedLinkResource($route->getPath(), self::methodOf($route), templated: true);
+        return new TemplatedLinkResource($route->getPath().self::queryTemplateOf($queryVariables), self::methodOf($route), templated: true);
+    }
+
+    /**
+     * The form-style query expansion of RFC 6570, `{?from,to}`, or nothing for a route that takes no query.
+     *
+     * @param array<string> $variables
+     */
+    private static function queryTemplateOf(array $variables): string
+    {
+        return [] === $variables ? '' : '{?'.implode(',', $variables).'}';
     }
 
     private function route(string $routeName): Route

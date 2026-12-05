@@ -9,7 +9,6 @@ use App\Me\Resource\AccountOrganizationResource;
 use App\Me\Resource\AccountResource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
-use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\AddressResource;
@@ -23,8 +22,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 /**
  * Composes my account (ADR 0217). Accounts reads my membership and my organization, with what it offers me on them.
  * PersonalData reads my profile under the person id Accounts gives, with what it offers me on it. What I sign in with
- * is read separately (`/api/me/sign-in`). My roles decide the creations it offers me (ADR 0250). A command returns
- * nothing, so a controller reads my account again after it to answer with the fresh resource.
+ * is read separately (`/api/me/sign-in`). My roles decide the creations it offers me (ADR 0250) and the sections it
+ * leads me to (ADR 0251). A command returns nothing, so a controller reads my account again after it to answer with
+ * the fresh resource.
  */
 final readonly class MyAccountComposition
 {
@@ -33,19 +33,20 @@ final readonly class MyAccountComposition
         private QueryHandler $consultPerson,
         private ImageResourceFactory $images,
         private Links $links,
-        private IntentLinks $intentLinks,
         private MyCreations $myCreations,
+        private MySections $mySections,
     ) {
     }
 
     public function read(string $me): AccountResource
     {
-        $organization = new MyOrganizationPresenter($this->links, $this->intentLinks);
+        $organization = new MyOrganizationPresenter($this->links);
         $this->consultMyAccount->__invoke(new ConsultMyAccount($me), $organization);
         $profile = new MyProfilePresenter($this->links);
         $this->consultPerson->__invoke(new ConsultPerson($me, $organization->account->personId), $profile);
         $card = $profile->me;
         $creations = $this->myCreations->links();
+        $sections = $this->mySections->links();
 
         return new AccountResource(
             name: new PersonNameResource($card->firstName, $card->lastName),
@@ -60,7 +61,12 @@ final readonly class MyAccountComposition
                 reviseMyOrganizationIdentity: $organization->links->reviseMyOrganizationIdentity,
                 changeMyOrganizationLogo: $organization->links->changeMyOrganizationLogo,
                 relocateMyOrganization: $organization->links->relocateMyOrganization,
-                campaigns: $organization->links->campaigns,
+                dashboard: $sections->dashboard,
+                organizations: $sections->organizations,
+                contacts: $sections->contacts,
+                calendar: $sections->calendar,
+                campaigns: $sections->campaigns,
+                toDos: $sections->toDos,
                 startProspecting: $creations->startProspecting,
                 collect: $creations->collect,
                 prepare: $creations->prepare,

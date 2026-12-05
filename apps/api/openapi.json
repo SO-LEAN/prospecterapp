@@ -10166,6 +10166,28 @@
                 },
                 "type": "object"
             },
+            "TemplatedLinkResource": {
+                "required": [
+                    "href",
+                    "method",
+                    "templated"
+                ],
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "templated": {
+                        "type": "boolean",
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "type": "object"
+            },
             "AccountLinksResource": {
                 "required": [
                     "self"
@@ -10192,7 +10214,22 @@
                     "relocateMyOrganization": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "dashboard": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "organizations": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "contacts": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "calendar": {
+                        "$ref": "#/components/schemas/TemplatedLinkResource"
+                    },
                     "campaigns": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "toDos": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "startProspecting": {
@@ -11692,28 +11729,6 @@
                     },
                     "contact": {
                         "$ref": "#/components/schemas/LinkResource"
-                    }
-                },
-                "type": "object"
-            },
-            "TemplatedLinkResource": {
-                "required": [
-                    "href",
-                    "method",
-                    "templated"
-                ],
-                "properties": {
-                    "href": {
-                        "type": "string"
-                    },
-                    "method": {
-                        "type": "string"
-                    },
-                    "templated": {
-                        "type": "boolean",
-                        "enum": [
-                            true
-                        ]
                     }
                 },
                 "type": "object"

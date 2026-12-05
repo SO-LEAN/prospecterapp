@@ -2640,6 +2640,12 @@ export interface components {
             href: string;
             method: string;
         };
+        TemplatedLinkResource: {
+            href: string;
+            method: string;
+            /** @enum {boolean} */
+            templated: true;
+        };
         AccountLinksResource: {
             self: components["schemas"]["LinkResource"];
             changeMyName?: components["schemas"]["LinkResource"];
@@ -2648,7 +2654,12 @@ export interface components {
             reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
             changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
             relocateMyOrganization?: components["schemas"]["LinkResource"];
+            dashboard?: components["schemas"]["LinkResource"];
+            organizations?: components["schemas"]["LinkResource"];
+            contacts?: components["schemas"]["LinkResource"];
+            calendar?: components["schemas"]["TemplatedLinkResource"];
             campaigns?: components["schemas"]["LinkResource"];
+            toDos?: components["schemas"]["LinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
             prepare?: components["schemas"]["LinkResource"];
@@ -3123,12 +3134,6 @@ export interface components {
             organizations: components["schemas"]["OrganizationOfContactResource"][];
             tags: components["schemas"]["TagsOfContactResource"];
             contact: components["schemas"]["LinkResource"];
-        };
-        TemplatedLinkResource: {
-            href: string;
-            method: string;
-            /** @enum {boolean} */
-            templated: true;
         };
         ContactListLinksResource: {
             self: components["schemas"]["LinkResource"];
