@@ -1481,7 +1481,7 @@ export const fr = {
   },
   /** The API's refusals, keyed by their reason (ADR 0073). A reason unknown here shows as the API words it. */
   refusals: {
-    windowTooShort: 'Une plage dure au moins 15 minutes.',
+    windowTooShort: 'Une plage dure au moins {{minutes}} minutes.',
     windowOffTheQuarterHour:
       'Une plage commence et finit au quart d’heure : 9 h 00, 9 h 15, 9 h 30 ou 9 h 45.',
     twoWindowsOnADay: 'Une seule plage par jour.',

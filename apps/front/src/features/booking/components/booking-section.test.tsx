@@ -113,6 +113,18 @@ const refused = (reason: string) =>
     headers: { 'Content-Type': 'application/problem+json' },
   })
 
+const refusedFor = (reason: string, context: Record<string, string>) =>
+  new Response(
+    JSON.stringify({
+      status: 422,
+      title: 'Unprocessable Content',
+      detail: reason,
+      reason,
+      violations: [{ propertyPath: 'windows', title: reason, reason, context }],
+    }),
+    { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+  )
+
 const unhandledRejections: unknown[] = []
 const keepTheUnhandled = (reason: unknown) => {
   unhandledRejections.push(reason)
@@ -213,12 +225,12 @@ describe('BookingSection', () => {
   })
 
   it('tells a window refused, leaving no rejection unhandled', async () => {
-    theApi.mockResolvedValue(refused('windowTooShort'))
+    theApi.mockResolvedValue(refusedFor('windowTooShort', { minutes: '60' }))
     const user = await renderTheSection(open)
 
     await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
 
-    expect(await screen.findByText('Une plage dure au moins 15 minutes.')).toBeInTheDocument()
+    expect(await screen.findByText('Une plage dure au moins 60 minutes.')).toBeInTheDocument()
     expect(await rejectionsLeftUnhandled()).toEqual([])
   })
 
