@@ -34,15 +34,15 @@ type Item = {
   exact?: boolean
   /** What waits for me there, as a badge beside the link. It shows nothing when nothing waits. */
   badge?: ComponentType<{ className?: string }>
-  /** Shown only when my account carries this link. The API says what I may reach. */
-  link?: keyof Account['_links']
+  /** The section's link on my account. The entry shows only while my account carries it: the API says what I may reach. */
+  link: keyof Account['_links']
 }
 
 export const MAIN_ENTRIES: Item[] = [
-  { to: '/', label: 'nav.today', icon: House, exact: true, badge: ToProcessCount },
-  { to: '/organizations', label: 'nav.organizations', icon: Building2 },
-  { to: '/contacts', label: 'nav.contacts', icon: UsersRound },
-  { to: '/calendar', label: 'nav.calendar', icon: CalendarDays },
+  { to: '/', label: 'nav.today', icon: House, exact: true, badge: ToProcessCount, link: 'dashboard' },
+  { to: '/organizations', label: 'nav.organizations', icon: Building2, link: 'organizations' },
+  { to: '/contacts', label: 'nav.contacts', icon: UsersRound, link: 'contacts' },
+  { to: '/calendar', label: 'nav.calendar', icon: CalendarDays, link: 'calendar' },
   { to: '/campaigns', label: 'nav.campaigns', icon: Megaphone, link: 'campaigns' },
 ]
 

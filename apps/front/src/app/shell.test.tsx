@@ -31,7 +31,35 @@ const myAccount: Account = {
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   contactDetails: { email: 'ada@babbage.test', phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    dashboard: { href: '/api/dashboard', method: 'GET' },
+    organizations: { href: '/api/organizations', method: 'GET' },
+    contacts: { href: '/api/contacts', method: 'GET' },
+    calendar: { href: '/api/me/calendar{?from,to,timeZone}', method: 'GET', templated: true },
+    campaigns: { href: '/api/campaigns', method: 'GET' },
+  },
+}
+
+/** My account as it links only the dashboard and the organizations. */
+const myAccountLinkingTwoSections: Account = {
+  ...myAccount,
+  _links: {
+    self: myAccount._links.self,
+    dashboard: myAccount._links.dashboard,
+    organizations: myAccount._links.organizations,
+  },
+}
+
+/** My account as it links the contacts, the calendar and the campaigns, but neither the dashboard nor the organizations. */
+const myAccountLinkingTheOtherSections: Account = {
+  ...myAccount,
+  _links: {
+    self: myAccount._links.self,
+    contacts: myAccount._links.contacts,
+    calendar: myAccount._links.calendar,
+    campaigns: myAccount._links.campaigns,
+  },
 }
 
 const json = (body: unknown) =>
@@ -155,6 +183,28 @@ describe('the shell of a signed-in member', () => {
     await screen.findByRole('navigation', { name: 'Navigation principale' })
     expect(within(theSidebar()).getByRole('link', { name: 'Prospecter' })).toHaveAttribute('href', '/')
     expect(within(theSidebar()).getByText('Babbage & Co')).toBeInTheDocument()
+  })
+
+  it('shows in the navigation only the sections my account links', async () => {
+    answers['/api/me'] = myAccountLinkingTwoSections
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const entries = within(screen.getByRole('navigation', { name: 'Navigation principale' })).getAllByRole(
+      'link',
+    )
+    expect(entries.map((entry) => entry.textContent)).toEqual(['Aujourd’hui', 'Organisations'])
+  })
+
+  it('leaves out of the navigation each section my account does not link', async () => {
+    answers['/api/me'] = myAccountLinkingTheOtherSections
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const entries = within(screen.getByRole('navigation', { name: 'Navigation principale' })).getAllByRole(
+      'link',
+    )
+    expect(entries.map((entry) => entry.textContent)).toEqual(['Contacts', 'Calendrier', 'Campagnes'])
   })
 
   it('shows no badge beside « Organisations » and « Contacts », though the dashboard counted them', async () => {

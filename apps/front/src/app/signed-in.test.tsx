@@ -36,6 +36,10 @@ const myEmptyProfile: Account = {
     self: { href: '/api/me', method: 'GET' },
     changeMyName: link('/api/me/name'),
     changeMyContactDetails: link('/api/me/contact-details'),
+    dashboard: { href: '/api/dashboard', method: 'GET' },
+    organizations: { href: '/api/organizations', method: 'GET' },
+    contacts: { href: '/api/contacts', method: 'GET' },
+    calendar: { href: '/api/me/calendar{?from,to,timeZone}', method: 'GET', templated: true },
   },
 }
 
