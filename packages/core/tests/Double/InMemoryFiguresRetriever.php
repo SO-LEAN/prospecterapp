@@ -27,7 +27,8 @@ final readonly class InMemoryFiguresRetriever implements FiguresRetriever
             $figure(InMemoryFactRepository::LOCATED_ORGANIZATIONS),
             $figure(InMemoryFactRepository::CONTACTS),
             $figure(InMemoryFactRepository::EXCHANGES),
-            $figure(InMemoryFactRepository::exchangesOf($month->value)),
+            $month,
+            $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::EXCHANGES_OF_THE_MONTH),
             $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::LOCATED_IN_THE_REGION),
         );
     }

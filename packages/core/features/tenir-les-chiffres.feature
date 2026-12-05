@@ -179,3 +179,20 @@ Fonctionnalité: Tenir les chiffres
     Alors mes chiffres sont :
       | échanges         | 0 |
       | échanges du mois | 0 |
+
+  Scénario: Un échange annulé ne compte pas dans les échanges par mois
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "ACME"
+    Et nous sommes le 13/11/2026 à 10h00
+    Et j'ai planifié une visio avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Et j'ai noté ces appels reçus de "ACME" elle-même :
+      | jour       | appels |
+      | 14/11/2026 | 1      |
+    Quand j'annule cette visio
+    Alors mes échanges par mois sont :
+      | 2026-06 | 0 |
+      | 2026-07 | 0 |
+      | 2026-08 | 0 |
+      | 2026-09 | 0 |
+      | 2026-10 | 0 |
+      | 2026-11 | 1 |

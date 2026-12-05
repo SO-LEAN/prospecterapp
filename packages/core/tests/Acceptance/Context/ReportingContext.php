@@ -9,10 +9,12 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Prospecting\Application\Exchange\NoteOrganizationExchange\NoteOrganizationExchange;
 use Prospecter\Core\Prospecting\Application\Organization\StartProspecting\StartProspecting;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
 use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ConsultFigures\MonthFigure;
 use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFigures;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationFact;
@@ -126,6 +128,26 @@ final class ReportingContext implements Context
         Expect::same($expected, array_map(static fn (string $label): int => $figures->{self::FIGURES[$label]}, array_combine(array_keys($expected), array_keys($expected))));
     }
 
+    #[Then('mes échanges par mois sont :')]
+    public function myExchangesByMonthAre(TableNode $table): void
+    {
+        $byMonth = array_column(array_map(static fn (MonthFigure $month): array => [$month->month, $month->exchanges], $this->myFigures()->exchangesByMonth), 1, 0);
+
+        Expect::same(array_map(intval(...), Vocabulary::rows($table)), $byMonth);
+    }
+
+    #[Given('j\'ai noté ces appels reçus de :organization elle-même :')]
+    public function iNotedTheseCallsFrom(string $organization, TableNode $table): void
+    {
+        foreach ($table->getColumnsHash() as $row) {
+            $this->application->itIs(Vocabulary::frenchMoment($row['jour'].' à 12h00'));
+
+            for ($call = 1; $call <= (int) $row['appels']; ++$call) {
+                $this->noteACallFrom($organization);
+            }
+        }
+    }
+
     #[Given('je prospecte des organisations dans ces villes :')]
     public function iProspectOrganizationsIn(TableNode $table): void
     {
@@ -170,6 +192,23 @@ final class ReportingContext implements Context
     private function aFactOfAnotherOrganization(): OrganizationFact
     {
         return new OrganizationFact($this->scenario->meAsProspector()->accountId, new OrganizationId($this->application->newIdentity()), 1, true, false);
+    }
+
+    private function noteACallFrom(string $organization): void
+    {
+        $this->application->dispatch(new NoteOrganizationExchange(
+            prospectorId: $this->application->signedIn(),
+            id: $this->application->newIdentity(),
+            organizationId: $this->scenario->idOf($organization),
+            personId: null,
+            channel: Vocabulary::channelOfAnExchange('un appel'),
+            direction: Vocabulary::direction('reçu'),
+            occurredAt: $this->application->now(),
+            text: null,
+            missed: false,
+            executedAt: $this->application->now(),
+        ));
+        Expect::that(null === $this->application->refusal(), sprintf('The call was expected to be noted, got: %s', $this->application->refusal()?->getMessage()));
     }
 
     private function startProspecting(TableNode $table): void

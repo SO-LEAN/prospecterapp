@@ -41,6 +41,30 @@ Fonctionnalité: Recalculer les chiffres
       | échanges                    | 2 |
       | échanges du mois            | 1 |
 
+  Scénario: Un recalcul donne les mêmes échanges par mois
+    Soit les chiffres ont été recalculés
+    Et l'organisation "ACME" fait partie de mes organisations
+    Et j'ai noté ces appels reçus de "ACME" elle-même :
+      | jour       | appels |
+      | 15/09/2026 | 2      |
+      | 15/10/2026 | 1      |
+    Et nous sommes le 20/10/2026 à 14h00
+    Et mes échanges par mois sont :
+      | 2026-05 | 0 |
+      | 2026-06 | 0 |
+      | 2026-07 | 0 |
+      | 2026-08 | 0 |
+      | 2026-09 | 2 |
+      | 2026-10 | 1 |
+    Quand les chiffres sont recalculés
+    Alors mes échanges par mois sont :
+      | 2026-05 | 0 |
+      | 2026-06 | 0 |
+      | 2026-07 | 0 |
+      | 2026-08 | 0 |
+      | 2026-09 | 2 |
+      | 2026-10 | 1 |
+
   Scénario: Un recalcul compte ce que Reporting n'a jamais reçu
     Soit je commence à prospecter l'organisation :
       | raison sociale | ACME       |

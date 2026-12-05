@@ -68,7 +68,7 @@ class RestoreDemonstrationCommandTest extends ApiTestCase
     {
         $this->restore();
 
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 2, exchanges: 2, exchangesThisMonth: 2, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 2, exchanges: 2, month: new Month('2026-10'), exchangesByMonth: ['2026-10' => 2], locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
     }
 
     public function testTheRestoreCountsTheFiguresWithoutWaitingForTheWorker(): void
@@ -88,7 +88,7 @@ class RestoreDemonstrationCommandTest extends ApiTestCase
         $this->restore();
 
         $this->assertEquals($before->modify('+5 minutes'), $this->clock()->now());
-        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 2, exchanges: 2, exchangesThisMonth: 2, locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
+        $this->assertEquals(new FiguresResponse(activeOrganizations: 1, locatedOrganizations: 1, contacts: 2, exchanges: 2, month: new Month('2026-10'), exchangesByMonth: ['2026-10' => 2], locatedByRegion: [DemoData::COLMAR_REGION => 1]), $this->figuresOfTheDemonstration());
     }
 
     private function clock(): MockClock
