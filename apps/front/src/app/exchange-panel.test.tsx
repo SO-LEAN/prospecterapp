@@ -156,7 +156,19 @@ beforeEach(() => theApiAnswers())
 
 afterEach(() => {
   theApi.mockReset()
+  vi.restoreAllMocks()
 })
+
+/** Spies on the window's scrolls from now on, which jsdom does not implement. */
+function theWindowScrolls() {
+  return vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+}
+
+/** The window scrolls, as far as jsdom can tell: it does not lay the page out. */
+function iScrollTheWindowTo(top: number) {
+  vi.spyOn(window, 'scrollY', 'get').mockReturnValue(top)
+  document.dispatchEvent(new Event('scroll'))
+}
 
 describe('the exchange’s panel', () => {
   it('opens an exchange of a card’s timeline, its address naming it', async () => {
@@ -168,6 +180,36 @@ describe('the exchange’s panel', () => {
     expect(await within(panel).findByText('Présenter la démonstration')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(`/contacts/${ADA}`)
     await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL }))
+  })
+
+  it('leaves the card where I scrolled it when it opens an exchange of its timeline', async () => {
+    const router = await renderTheSpaAt(`/contacts/${ADA}`)
+    const line = await screen.findByRole('button', { name: /Visio/ })
+    iScrollTheWindowTo(1200)
+    const scrolls = theWindowScrolls()
+
+    await userEvent.click(line)
+
+    await screen.findByRole('dialog', { name: 'Échange' })
+    await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL }))
+    expect(scrolls).not.toHaveBeenCalled()
+  })
+
+  it('closes over the card where I scrolled it, its focus back on the exchange I opened', async () => {
+    await renderTheSpaAt(`/contacts/${ADA}`)
+    const line = await screen.findByRole('button', { name: /Visio/ })
+    iScrollTheWindowTo(1200)
+    await userEvent.click(line)
+    await screen.findByRole('dialog', { name: 'Échange' })
+    const scrolls = theWindowScrolls()
+    const focus = vi.spyOn(line, 'focus')
+
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
+    await waitFor(() => expect(line).toHaveFocus())
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    expect(scrolls).not.toHaveBeenCalled()
   })
 
   it('opens it on its report from its line’s « Fait », its address saying so', async () => {
@@ -355,6 +397,20 @@ describe('the exchange’s panel', () => {
     await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL }))
   })
 
+  it('leaves « Aujourd’hui » where I scrolled it when it opens an exchange of my day', async () => {
+    theApiAnswers({ '/api/me/day': { today: [], next: [theVideoCallOfMyDay], upcoming: 1, _links: {} } })
+    const router = await renderTheSpaAt('/')
+    const line = await screen.findByRole('button', { name: /Ada Lovelace/ })
+    iScrollTheWindowTo(1200)
+    const scrolls = theWindowScrolls()
+
+    await userEvent.click(line)
+
+    await screen.findByRole('dialog', { name: 'Échange' })
+    await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL }))
+    expect(scrolls).not.toHaveBeenCalled()
+  })
+
   it('opens an exchange to process on its report from its « Fait », its address saying so', async () => {
     theApiAnswers({
       '/api/me/exchanges-to-process': { ...nothingYet, items: [theVideoCallOfMyDay] },
@@ -384,5 +440,19 @@ describe('the exchange’s panel', () => {
         exchange: VIDEO_CALL,
       }),
     )
+  })
+
+  it('leaves my calendar where I scrolled it when it opens one of its exchanges', async () => {
+    theApiAnswers({ '/api/me/calendar': { ...nothingYet, items: [theVideoCallOfMyDay] } })
+    const router = await renderTheSpaAt('/calendar?view=week&date=2026-11-20')
+    const pill = await screen.findByRole('button', { name: /Visio avec Ada Lovelace/ })
+    iScrollTheWindowTo(1200)
+    const scrolls = theWindowScrolls()
+
+    await userEvent.click(pill)
+
+    await screen.findByRole('dialog', { name: 'Échange' })
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ exchange: VIDEO_CALL }))
+    expect(scrolls).not.toHaveBeenCalled()
   })
 })
