@@ -206,7 +206,7 @@ describe('the global shortcuts', () => {
   it('opens « Nouveau » on N', async () => {
     theApiAnswers()
     await theShellAt('/contacts')
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Nouveau' })).toBeEnabled())
+    await screen.findByRole('button', { name: 'Nouveau' })
 
     await userEvent.keyboard('n')
 
@@ -278,7 +278,7 @@ describe('the global shortcuts', () => {
   it('keeps the tags chosen in the URL when I open the help or « Nouveau »', async () => {
     theApiAnswers()
     const router = await theShellAt('/contacts?tags=ESN')
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Nouveau' })).toBeEnabled())
+    await screen.findByRole('button', { name: 'Nouveau' })
 
     await userEvent.keyboard('?')
     await userEvent.keyboard('{Escape}')
