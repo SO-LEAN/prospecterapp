@@ -50,6 +50,17 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame(['ACME'], array_column(self::recordsAt($this->requestJson('GET', '/api/contacts/'.self::stringAt($collected, 'id').'/organizations'), 'items'), 'name'));
     }
 
+    public function testWithoutTheRightAProspectorDoesNotCollectAContact(): void
+    {
+        $organization = $this->anOrganization('ACME');
+        $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
+
+        $problem = $this->collect(self::ADA, $organization);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame(['roleNotAllowed', 'Your role does not allow this action.'], [$problem['reason'], $problem['detail']]);
+    }
+
     public function testAContactIsNeverAlone(): void
     {
         $problem = $this->requestJson('POST', '/api/contacts', self::ADA);
