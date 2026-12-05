@@ -43,38 +43,25 @@ const anEmptyDashboard = {
   },
 }
 
-/** A member who may collect a contact: the contacts list offers it. The organizations list offers to start prospecting. */
+/** A member who may collect a contact and start prospecting: my account offers both. */
 const aMemberWhoMayCollectAContact = {
-  '/api/organizations': {
-    items: [],
+  '/api/me': {
+    ...me,
     _links: {
-      self: { href: '/api/organizations', method: 'GET' },
+      ...me._links,
       startProspecting: { href: '/api/organizations', method: 'POST' },
-    },
-  },
-  '/api/contacts': {
-    items: [],
-    _links: {
-      self: { href: '/api/contacts', method: 'GET' },
       collect: { href: '/api/contacts', method: 'POST' },
     },
   },
 }
 
-/** Long enough for a member to touch « + » before the answer comes. */
-const A_NETWORK_DELAY_MS = 200
-
 /**
  * The API serves my account, an empty day, an empty dashboard and the given answers, by their paths. Any other read
- * finds nothing. The read named `slowly` answers after a network's delay.
+ * finds nothing.
  */
-function theApiAnswersAnEmptyDay(
-  answers: Record<string, unknown> = {},
-  { slowly }: { slowly?: string } = {},
-) {
+function theApiAnswersAnEmptyDay(answers: Record<string, unknown> = {}) {
   theApi.mockImplementation(async (input) => {
     const path = new URL((input as Request).url).pathname
-    if (path === slowly) await new Promise((answer) => setTimeout(answer, A_NETWORK_DELAY_MS))
     const read: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -146,15 +133,15 @@ describe('the tab bar of a phone', () => {
   })
 
   it('keeps the actions of « Commencer à prospecter » above the tab bar', async () => {
-    theApiAnswersAnEmptyDay()
+    theApiAnswersAnEmptyDay(aMemberWhoMayCollectAContact)
     await renderTheSpaAt('/organizations/new')
 
     const theActions = (await screen.findByRole('button', { name: 'Annuler' })).parentElement
     expect(theActions).toHaveClass('sticky', 'bottom-[var(--tab-bar,0px)]')
   })
 
-  it('opens with « + » the creations that « Nouveau » offers, once it knows what the member may create', async () => {
-    theApiAnswersAnEmptyDay(aMemberWhoMayCollectAContact, { slowly: '/api/contacts' })
+  it('opens with « + » the creations that « Nouveau » offers', async () => {
+    theApiAnswersAnEmptyDay(aMemberWhoMayCollectAContact)
     await renderTheSpaAt('/')
 
     const theNewTab = within(await theTabBar()).getByRole('button', { name: 'Créer' })

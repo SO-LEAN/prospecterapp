@@ -30,38 +30,33 @@ const me: Account = {
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
-/** The organizations list offers every prospector to start prospecting. */
-const theOrganizationsList = {
-  '/api/organizations?q=': {
-    items: [],
+/** My account offers every prospector to start prospecting. */
+const startProspecting = { href: '/api/organizations', method: 'POST' }
+
+/** A prospector without the right to manage personal data: my account offers only to start prospecting. */
+const aProspector = { '/api/me': { ...me, _links: { ...me._links, startProspecting } } }
+
+/**
+ * A member who manages the personal data: my account offers the campaigns, and every creation: to collect a contact, to
+ * start prospecting, to prepare a campaign.
+ */
+const aManagerOfThePersonalData = {
+  '/api/me': {
+    ...me,
     _links: {
-      self: { href: '/api/organizations', method: 'GET' },
-      startProspecting: { href: '/api/organizations', method: 'POST' },
+      ...me._links,
+      campaigns: { href: '/api/campaigns', method: 'GET' },
+      startProspecting,
+      collect: { href: '/api/contacts', method: 'POST' },
+      prepare: { href: '/api/campaigns', method: 'POST' },
     },
   },
 }
 
-/**
- * A member who manages the personal data: my account offers the campaigns, their list offers to prepare one, the
- * contacts list offers to collect one.
- */
-const aManagerOfThePersonalData = {
-  ...theOrganizationsList,
-  '/api/me': { ...me, _links: { ...me._links, campaigns: { href: '/api/campaigns', method: 'GET' } } },
-  '/api/campaigns': {
-    items: [],
-    _links: {
-      self: { href: '/api/campaigns', method: 'GET' },
-      prepare: { href: '/api/campaigns', method: 'POST' },
-    },
-  },
-  '/api/contacts?q=': {
-    items: [],
-    _links: {
-      self: { href: '/api/contacts', method: 'GET' },
-      collect: { href: '/api/contacts', method: 'POST' },
-    },
-  },
+/** The links of the creations my account offers a manager of the personal data, but one. */
+function withoutTheLink(link: 'collect' | 'startProspecting' | 'prepare') {
+  const { [link]: _withdrawn, ...links } = aManagerOfThePersonalData['/api/me']._links
+  return { '/api/me': { ...me, _links: links } }
 }
 
 const ACME = '0190a1c0-0000-7000-8000-00000000a000'
@@ -79,9 +74,6 @@ const acme: Organization = {
   modifiedAt: '2026-11-17T09:00:00+00:00',
   _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
 }
-
-/** Long enough for a member to open the menu before the answer comes. */
-const A_NETWORK_DELAY_MS = 200
 
 const anEmptyDashboard = {
   organizationName: 'Babbage & Co',
@@ -102,15 +94,13 @@ type Sent = { method: string; path: string; body: unknown }
 
 /**
  * The API serves my account, the shell's reads and the given answers. An answer is keyed by its path and query, by its
- * path alone, or by `POST <path>`. Any other read finds nothing. The read named `slowly` answers after a network's delay.
+ * path alone, or by `POST <path>`. Any other read finds nothing.
  */
-function theApiAnswers(answers: Record<string, unknown> = {}, { slowly }: { slowly?: string } = {}) {
+function theApiAnswers(answers: Record<string, unknown> = {}) {
   const sent: Sent[] = []
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const url = new URL(request.url)
-    if (`${url.pathname}${url.search}` === slowly)
-      await new Promise((answer) => setTimeout(answer, A_NETWORK_DELAY_MS))
     if (request.method !== 'GET') {
       sent.push({ method: request.method, path: url.pathname, body: await request.json() })
       return Response.json(answers[`${request.method} ${url.pathname}`] ?? {}, { status: 201 })
@@ -160,76 +150,52 @@ describe('« Nouveau »', () => {
     expect(await screen.findByRole('button', { name: 'Nouveau' })).toHaveTextContent('Nouveau')
   })
 
-  it.each(['/api/contacts?q=', '/api/campaigns'])(
-    'offers every creation the member has the right to as soon as it opens, though %s answers slowly',
-    async (slowly) => {
-      theApiAnswers(aManagerOfThePersonalData, { slowly })
-      await renderTheSpaAt('/calendar')
-      await openTheNewMenu()
-
-      expect(screen.getAllByRole('menuitem').map((entry) => entry.textContent)).toEqual([
-        'Noter un échange',
-        'Planifier un échange',
-        'Nouvelle action à faire',
-        'Nouveau contact',
-        'Commencer à prospecter',
-        'Nouvelle campagne',
-      ])
-    },
-  )
-
-  it('offers no new campaign to a member whose account does not offer the campaigns', async () => {
-    theApiAnswers({ ...aManagerOfThePersonalData, '/api/me': me })
-    await renderTheSpaAt('/')
-
+  it('offers every creation my account offers', async () => {
+    theApiAnswers(aManagerOfThePersonalData)
+    await renderTheSpaAt('/calendar')
     await openTheNewMenu()
 
-    expect(await screen.findByRole('menuitem', { name: 'Nouveau contact' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Nouvelle campagne' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem').map((entry) => entry.textContent)).toEqual([
+      'Noter un échange',
+      'Planifier un échange',
+      'Nouvelle action à faire',
+      'Nouveau contact',
+      'Commencer à prospecter',
+      'Nouvelle campagne',
+    ])
   })
 
-  it('offers no new campaign to a member whom the campaigns list does not offer to prepare one', async () => {
-    theApiAnswers({
-      ...aManagerOfThePersonalData,
-      '/api/campaigns': { items: [], _links: { self: { href: '/api/campaigns', method: 'GET' } } },
-    })
-    await renderTheSpaAt('/')
-
+  it("reads neither the campaigns list nor the organizations' and the contacts' slices", async () => {
+    theApiAnswers(aManagerOfThePersonalData)
+    await renderTheSpaAt('/calendar')
     await openTheNewMenu()
+    await screen.findByRole('menuitem', { name: 'Nouvelle campagne' })
 
-    expect(await screen.findByRole('menuitem', { name: 'Nouveau contact' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Nouvelle campagne' })).not.toBeInTheDocument()
+    const read = theApi.mock.calls.map(
+      ([input]) => new URL(input instanceof Request ? input.url : String(input)).pathname,
+    )
+    expect(read).not.toContain('/api/campaigns')
+    expect(read).not.toContain('/api/organizations')
+    expect(read).not.toContain('/api/contacts')
   })
 
-  it('offers no new contact to a member the contacts list does not offer to collect one', async () => {
-    theApiAnswers({
-      ...aManagerOfThePersonalData,
-      '/api/contacts?q=': { items: [], _links: { self: { href: '/api/contacts', method: 'GET' } } },
-    })
+  it.each([
+    ['collect', 'Nouveau contact'],
+    ['startProspecting', 'Commencer à prospecter'],
+    ['prepare', 'Nouvelle campagne'],
+  ] as const)('offers no entry when my account does not offer %s', async (link, entry) => {
+    theApiAnswers(withoutTheLink(link))
     await renderTheSpaAt('/')
 
     await openTheNewMenu()
 
-    expect(await screen.findByRole('menuitem', { name: 'Nouvelle campagne' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Nouveau contact' })).not.toBeInTheDocument()
-  })
-
-  it('offers not to start prospecting when the organizations list does not offer it', async () => {
-    theApiAnswers({
-      ...aManagerOfThePersonalData,
-      '/api/organizations?q=': { items: [], _links: { self: { href: '/api/organizations', method: 'GET' } } },
-    })
-    await renderTheSpaAt('/')
-
-    await openTheNewMenu()
-
-    expect(await screen.findByRole('menuitem', { name: 'Nouveau contact' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Commencer à prospecter' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('menuitem', { name: 'Nouvelle action à faire' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: entry })).not.toBeInTheDocument()
   })
 
   it('opens the form to start prospecting, which sends one request, as from the organizations list', async () => {
     const sent = theApiAnswers({
-      ...theOrganizationsList,
+      ...aProspector,
       'POST /api/organizations': acme,
       [`/api/organizations/${ACME}`]: acme,
     })

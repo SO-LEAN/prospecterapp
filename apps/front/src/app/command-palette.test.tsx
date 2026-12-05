@@ -399,10 +399,7 @@ describe('the ⌘K palette', () => {
       '/api/contacts?q=saf',
       '/api/organizations?q=saf',
     ])
-    expect(
-      reads.filter((read) => read === '/api/organizations?q='),
-      'read once by « Nouveau » for its link, never by the palette',
-    ).toHaveLength(1)
+    expect(reads, 'the palette never reads the whole list').not.toContain('/api/organizations?q=')
   })
 
   it('goes to the card of the organization I choose with Enter, and closes', async () => {
