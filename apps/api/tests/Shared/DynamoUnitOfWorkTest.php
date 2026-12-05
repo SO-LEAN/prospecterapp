@@ -252,6 +252,18 @@ class DynamoUnitOfWorkTest extends ApiTestCase
         $this->assertSame('Ada Lovelace', $this->storedNameOf('ada'));
     }
 
+    public function testAnItemWhoseKeysWereWrittenAgainAtRevisionZeroIsRevisedWhileUnchanged(): void
+    {
+        $this->table->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 0, 'name' => 'Ada'])]);
+        $this->unitOfWork->begin();
+        $this->table->item('TEST#ada', 'TEST');
+        $this->table->transact([$this->table->revising(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 1, 'name' => 'Ada Lovelace'])]);
+        $this->unitOfWork->commit();
+        $this->unitOfWork->discard();
+
+        $this->assertSame('Ada Lovelace', $this->storedNameOf('ada'));
+    }
+
     public function testTheNextUnitLocksTheRevisionItReadsAgain(): void
     {
         $this->table->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 1])]);
