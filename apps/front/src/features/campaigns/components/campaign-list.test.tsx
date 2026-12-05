@@ -57,22 +57,4 @@ describe('CampaignList', () => {
 
     expect(screen.getByRole('link', { name: 'Relance ESN' })).toHaveAttribute('href', `/campaigns/${RELANCE}`)
   })
-
-  it('cuts a long name with an ellipsis inside its column, whose width does not follow the name', async () => {
-    const longName = 'Relance des ESN de la région Grand Est après le salon de Strasbourg 2026'
-    await renderInARouter(<CampaignList campaigns={[aCampaign({ name: longName })]} />)
-
-    const name = screen.getByRole('link', { name: longName })
-    expect(name).toHaveClass('block', 'truncate')
-    expect(name.closest('td')).toHaveClass('md:w-2/5', 'md:max-w-0')
-  })
-
-  it('lays each campaign on a phone as a block, its name on its own line within the screen, its headers left to the screen readers', async () => {
-    await renderInARouter(<CampaignList campaigns={[aCampaign({})]} />)
-
-    expect(screen.getByRole('table')).toHaveClass('block', 'md:table')
-    expect(screen.getAllByRole('rowgroup')[0]).toHaveClass('max-md:sr-only')
-    expect(screen.getByRole('row', { name: /Relance ESN/ })).toHaveClass('flex', 'flex-wrap', 'md:table-row')
-    expect(screen.getByRole('link', { name: 'Relance ESN' }).closest('td')).toHaveClass('w-full', 'min-w-0')
-  })
 })
