@@ -3,7 +3,6 @@ import { Circle, CircleCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/shared/api/client'
-import { formatCalendarDay, formatClockTime } from '@/shared/lib/format'
 import { memberName } from '@/shared/lib/member-name'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
@@ -14,6 +13,7 @@ import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
 import { dayOf, isOverdue } from '../due'
 import { contactNameOf, type ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
+import { Due } from './due'
 import { FoldsOnceTicked } from './folds-once-ticked'
 import { ReviseToDoDialog } from './revise-to-do-dialog'
 import { EraseMenu } from './to-do-line'
@@ -137,17 +137,5 @@ function DueToday() {
     <Badge variant="outline" className="border-event-todo/40 bg-event-todo-soft text-foreground">
       {t('toDos.dueToday')}
     </Badge>
-  )
-}
-
-/** Its day in bold, and its hour below it when it has one. */
-function Due({ toDo }: { toDo: ToDo }) {
-  return (
-    <p className="w-24 shrink-0 text-sm">
-      <span className="block font-semibold">{formatCalendarDay(toDo.dueOn)}</span>{' '}
-      {toDo.dueAt && (
-        <span className="block text-muted-foreground text-xs">{formatClockTime(toDo.dueAt)}</span>
-      )}
-    </p>
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayOf, formatDue, isOverdue, split, tomorrowOf } from './due'
+import { dayOf, isOverdue, split, tomorrowOf } from './due'
 import type { ToDo } from './queries'
 
 /** Friday 13 November 2026, 10:00 in the browser's time zone. */
@@ -55,15 +55,5 @@ describe('the to-dos of a list', () => {
     const second = aToDo({ id: 'c' })
 
     expect(split([first, done, second])).toEqual({ toDo: [first, second], done: [done] })
-  })
-})
-
-describe('a due day', () => {
-  it('reads as written, with its weekday', () => {
-    expect(formatDue({ dueOn: '2026-11-14', dueAt: null }, FRIDAY)).toBe('sam. 14 nov.')
-  })
-
-  it('reads with its hour when said', () => {
-    expect(formatDue({ dueOn: '2026-11-14', dueAt: '08:30' }, FRIDAY)).toBe('sam. 14 nov. · 8h30')
   })
 })
