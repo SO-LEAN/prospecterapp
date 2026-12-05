@@ -46,11 +46,13 @@ const myBookingPage: BookingPage = {
   code: null,
   calendarConnected: true,
   suspended: false,
+  slotMinutes: 15,
   _links: {
     self: link('/api/me/booking-page', 'GET'),
     setWindows: link('/api/me/booking-page/windows', 'PATCH'),
     addInactivePeriod: link('/api/me/booking-page/inactive-periods', 'POST'),
     offerChannels: link('/api/me/booking-page/channels', 'PATCH'),
+    chooseSlotDuration: link('/api/me/booking-page/slot-duration', 'PATCH'),
   },
 }
 

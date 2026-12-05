@@ -32,6 +32,7 @@ const always = {
   setWindows: link('/api/me/booking-page/windows', 'PATCH'),
   addInactivePeriod: link('/api/me/booking-page/inactive-periods', 'POST'),
   offerChannels: link('/api/me/booking-page/channels', 'PATCH'),
+  chooseSlotDuration: link('/api/me/booking-page/slot-duration', 'PATCH'),
 }
 
 const neverSet: BookingPage = {
@@ -43,6 +44,7 @@ const neverSet: BookingPage = {
   code: null,
   calendarConnected: true,
   suspended: false,
+  slotMinutes: 15,
   _links: { ...always, open: link('/api/me/booking-page/opening', 'POST') },
 }
 
@@ -62,6 +64,7 @@ const open: BookingPage = {
   code: CODE,
   calendarConnected: true,
   suspended: false,
+  slotMinutes: 15,
   _links: {
     ...always,
     close: link('/api/me/booking-page/opening', 'DELETE'),

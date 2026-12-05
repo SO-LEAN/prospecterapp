@@ -37,6 +37,13 @@ class BookingPageToolsApiTest extends ApiTestCase
         $this->assertSame(['call', 'videoCall'], $page['channels']);
     }
 
+    public function testTheAiChoosesHowLongTheSlotsOfThePageLast(): void
+    {
+        $page = $this->assertTheToolActsAsItsEndpoint('set-booking-slot-duration', ['minutes' => 30]);
+
+        $this->assertSame(30, $page['slotMinutes']);
+    }
+
     public function testTheAiOpensThePageOfAMemberWhoseCalendarIsConnected(): void
     {
         $this->aPageReadyToOpen();

@@ -24,7 +24,7 @@ final class PublicBookingPageResourcePresenter implements ConsultPublicBookingPa
 
     public function present(PublicBookingPage $page): void
     {
-        $this->resource = new PublicBookingPageResource($page->open, null === $page->host ? null : $this->hostOf($page->host), $page->channels, $page->timeZone, $page->days);
+        $this->resource = new PublicBookingPageResource($page->open, null === $page->host ? null : $this->hostOf($page->host), $page->channels, $page->timeZone, $page->days, $page->slotMinutes);
     }
 
     private function hostOf(PublicHost $host): PublicHostResource

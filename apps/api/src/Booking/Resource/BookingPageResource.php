@@ -37,6 +37,8 @@ final readonly class BookingPageResource
         public bool $calendarConnected,
         #[OA\Property(description: 'Whether the page is open but offers nothing, because my calendar is not connected. The members are told so')]
         public bool $suspended,
+        #[OA\Property(description: 'How long each slot lasts, in minutes. 15 until I choose', enum: [15, 30, 60])]
+        public int $slotMinutes,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         public BookingPageLinksResource $links,

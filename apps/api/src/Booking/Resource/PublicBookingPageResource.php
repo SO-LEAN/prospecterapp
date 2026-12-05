@@ -25,11 +25,13 @@ final readonly class PublicBookingPageResource
         public array $channels,
         #[OA\Property(description: 'The host\'s clock, on which the days and the slots are given. Null when the page offers nothing', example: 'Europe/Paris')]
         public ?string $timeZone,
-        #[OA\Property(description: 'The 14 days from tomorrow on the host\'s clock, each with the start times of its free 15-minute slots. Empty when the page offers nothing', type: 'array', items: new OA\Items(properties: [
+        #[OA\Property(description: 'The 14 days from tomorrow on the host\'s clock, each with the start times of its free slots. Empty when the page offers nothing', type: 'array', items: new OA\Items(properties: [
             new OA\Property(property: 'day', type: 'string', format: 'date'),
             new OA\Property(property: 'slots', type: 'array', items: new OA\Items(type: 'string', format: 'date-time')),
         ], type: 'object', required: ['day', 'slots']))]
         public array $days,
+        #[OA\Property(description: 'How long each slot lasts, in minutes. Null when the page offers nothing', enum: [15, 30, 60])]
+        public ?int $slotMinutes,
     ) {
     }
 }

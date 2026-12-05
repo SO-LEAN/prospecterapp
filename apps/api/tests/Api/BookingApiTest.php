@@ -33,7 +33,7 @@ class BookingApiTest extends ApiTestCase
     private const int LENGTH_OF_AN_OVERSIZED_CODE = 3000;
     private const int LONGEST_CODE = 64;
     private const string FRIDAY_MORNING = '2026-10-16T09:00:00+02:00';
-    private const array NOTHING_SHOWN = ['open' => false, 'host' => null, 'channels' => [], 'timeZone' => null, 'days' => []];
+    private const array NOTHING_SHOWN = ['open' => false, 'host' => null, 'channels' => [], 'timeZone' => null, 'days' => [], 'slotMinutes' => null];
 
     protected function setUp(): void
     {
@@ -49,8 +49,8 @@ class BookingApiTest extends ApiTestCase
         $page = $this->requestJson('GET', '/api/me/booking-page?timeZone=Europe/Paris');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSame([false, [], null, [], [], null, false], [$page['open'], $page['windows'], $page['timeZone'], $page['inactivePeriods'], $page['channels'], $page['code'], $page['calendarConnected']]);
-        $this->assertSame(['self', 'setWindows', 'addInactivePeriod', 'offerChannels', 'open'], array_keys(self::recordAt($page, '_links')));
+        $this->assertSame([false, [], null, [], [], null, false, 15], [$page['open'], $page['windows'], $page['timeZone'], $page['inactivePeriods'], $page['channels'], $page['code'], $page['calendarConnected'], $page['slotMinutes']]);
+        $this->assertSame(['self', 'setWindows', 'addInactivePeriod', 'offerChannels', 'chooseSlotDuration', 'open'], array_keys(self::recordAt($page, '_links')));
         $this->assertSame(['href' => '/api/me/booking-page/opening', 'method' => 'POST'], self::valueAt($page, '_links', 'open'));
     }
 
@@ -83,7 +83,7 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame('Europe/Paris', $page['timeZone']);
         $this->assertSame(['call', 'videoCall'], $page['channels']);
         $this->assertMatchesRegularExpression(self::BASE62_OF_22, self::stringAt($page, 'code'));
-        $this->assertSame(['self', 'setWindows', 'addInactivePeriod', 'offerChannels', 'close', 'changeLink'], array_keys(self::recordAt($page, '_links')));
+        $this->assertSame(['self', 'setWindows', 'addInactivePeriod', 'offerChannels', 'chooseSlotDuration', 'close', 'changeLink'], array_keys(self::recordAt($page, '_links')));
     }
 
     #[DataProvider('members')]
@@ -104,7 +104,7 @@ class BookingApiTest extends ApiTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertNotSame($former, $changed['code']);
-        $this->assertSame(['self', 'setWindows', 'addInactivePeriod', 'offerChannels', 'open', 'changeLink'], array_keys(self::recordAt($changed, '_links')));
+        $this->assertSame(['self', 'setWindows', 'addInactivePeriod', 'offerChannels', 'chooseSlotDuration', 'open', 'changeLink'], array_keys(self::recordAt($changed, '_links')));
     }
 
     public function testAPageWithoutLinkDoesNotChangeIt(): void
@@ -165,6 +165,30 @@ class BookingApiTest extends ApiTestCase
         $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
 
         $this->assertSame(['2026-10-16T09:15:00+02:00'], self::valueAt($page, 'days', 0, 'slots'));
+    }
+
+    public function testIChooseSlotsOfHalfAnHourAndMyPublicLinkOffersThem(): void
+    {
+        $code = $this->anOpenPage();
+        $this->requestJson('PATCH', '/api/me/booking-page/windows', ['timeZone' => 'Europe/Paris', 'windows' => [['weekday' => 'friday', 'from' => '09:00', 'to' => '10:00']]]);
+
+        $mine = $this->requestJson('PATCH', '/api/me/booking-page/slot-duration', ['minutes' => 30]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(30, $mine['slotMinutes']);
+        $this->signOut();
+        $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
+        $this->assertSame([30, ['2026-10-16T09:00:00+02:00', '2026-10-16T09:30:00+02:00']], [$page['slotMinutes'], self::valueAt($page, 'days', 0, 'slots')]);
+    }
+
+    public function testADurationOffTheListIsRefused(): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('PATCH', '/api/me/booking-page/slot-duration', ['minutes' => 20]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame('minutes', self::valueAt($problem, 'violations', 0, 'propertyPath'));
     }
 
     public function testMyPageIsMineOnly(): void
