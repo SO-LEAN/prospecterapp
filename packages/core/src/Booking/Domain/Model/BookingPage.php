@@ -11,6 +11,7 @@ use Prospecter\Core\Booking\Domain\Event\BookingPageSetUp;
 use Prospecter\Core\Booking\Domain\Event\ChannelsOffered;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodAdded;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodRemoved;
+use Prospecter\Core\Booking\Domain\Event\SlotDurationChosen;
 use Prospecter\Core\Booking\Domain\Event\WindowsSet;
 use Prospecter\Core\Booking\Domain\Exception\AlreadyBooked;
 use Prospecter\Core\Booking\Domain\Exception\BookingPageWithoutLink;
@@ -19,6 +20,7 @@ use Prospecter\Core\Booking\Domain\Exception\NoChannelOffered;
 use Prospecter\Core\Booking\Domain\Exception\NoConnectedCalendar;
 use Prospecter\Core\Booking\Domain\Exception\SlotNotFree;
 use Prospecter\Core\Booking\Domain\Exception\UnknownInactivePeriod;
+use Prospecter\Core\Booking\Domain\Exception\WindowTooShort;
 use Prospecter\Core\Booking\Domain\Rule\BookingPagePossibilities;
 use Prospecter\Core\Booking\Domain\Rule\FreeSlots;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
@@ -38,6 +40,7 @@ final class BookingPage implements ReleasesEvents
     private ?HostTimeZone $timeZone = null;
     /** @var array<string, InactivePeriod> keyed by their id */
     private array $inactivePeriods = [];
+    private SlotDuration $slotDuration = SlotDuration::FifteenMinutes;
     private bool $open = false;
     private ?BookingCode $code = null;
     private \DateTimeImmutable $modifiedAt;
@@ -63,12 +66,23 @@ final class BookingPage implements ReleasesEvents
         return $page;
     }
 
+    /**
+     * @throws WindowTooShort
+     */
     public function setWindows(WeeklyWindows $windows, HostTimeZone $timeZone, \DateTimeImmutable $at): void
     {
+        self::ensureEachHoldsASlot($windows, $this->slotDuration);
         $this->windows = $windows;
         $this->timeZone = $timeZone;
         $this->changedAt($at);
         $this->recordThat(new WindowsSet($this->accountId, $this->host, $at));
+    }
+
+    private static function ensureEachHoldsASlot(WeeklyWindows $windows, SlotDuration $duration): void
+    {
+        if (!$windows->eachHoldsASlotOf($duration)) {
+            throw WindowTooShort::holdsNoSlotOf($duration);
+        }
     }
 
     public function addInactivePeriod(InactivePeriod $period, \DateTimeImmutable $at): void
@@ -101,6 +115,17 @@ final class BookingPage implements ReleasesEvents
         $this->channels = $channels;
         $this->changedAt($at);
         $this->recordThat(new ChannelsOffered($this->accountId, $this->host, $at));
+    }
+
+    /**
+     * @throws WindowTooShort
+     */
+    public function chooseSlotDuration(SlotDuration $duration, \DateTimeImmutable $at): void
+    {
+        self::ensureEachHoldsASlot($this->windows, $duration);
+        $this->slotDuration = $duration;
+        $this->changedAt($at);
+        $this->recordThat(new SlotDurationChosen($this->accountId, $this->host, $at));
     }
 
     /**
@@ -176,7 +201,7 @@ final class BookingPage implements ReleasesEvents
      */
     private function offers(\DateTimeImmutable $slot, array $busyPeriods, HostTimeZone $timeZone, \DateTimeImmutable $at): bool
     {
-        $days = FreeSlots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), SlotDuration::FifteenMinutes), $busyPeriods, $at);
+        $days = FreeSlots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), $this->slotDuration), $busyPeriods, $at);
 
         return array_any($days, static fn (BookableDay $day): bool => array_any($day->slots, static fn (\DateTimeImmutable $free): bool => $free == $slot));
     }

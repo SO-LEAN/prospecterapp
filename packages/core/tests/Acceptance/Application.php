@@ -40,6 +40,7 @@ use Prospecter\Core\Booking\Application\Appointment\PublishSlotBooked\PublishSlo
 use Prospecter\Core\Booking\Application\BookingPage\AddInactivePeriod\AddInactivePeriodHandler;
 use Prospecter\Core\Booking\Application\BookingPage\BookingPages;
 use Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink\ChangeBookingLinkHandler;
+use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDurationHandler;
 use Prospecter\Core\Booking\Application\BookingPage\CloseBooking\CloseBookingHandler;
 use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPageHandler;
@@ -1719,6 +1720,7 @@ final class Application
             new AddInactivePeriodHandler($this->hostedPages, $this->bookingPages, $this->events),
             new RemoveInactivePeriodHandler($this->bookingPages, $this->events),
             new OfferChannelsHandler($this->hostedPages, $this->bookingPages, $this->events),
+            new ChooseSlotDurationHandler($this->hostedPages, $this->bookingPages, $this->events),
             new OpenBookingHandler($this->hostedPages, $this->bookingPages, $this->connectedCalendars, $this->events),
             new CloseBookingHandler($this->hostedPages, $this->bookingPages, $this->events),
             new ChangeBookingLinkHandler($this->hostedPages, $this->bookingPages, $this->events),

@@ -18,6 +18,7 @@ final readonly class MyBookingPage
      * @param bool                                                       $calendarConnected whether the calendar that invites the bookers is connected
      * @param list<string>                                               $possibleIntents   the names of the intents the page's state allows (`OpenBooking`, …)
      * @param bool                                                       $suspended         whether the page is open but offers nothing, because its calendar is not connected
+     * @param int                                                        $slotMinutes       how long each slot lasts: 15, 30 or 60
      */
     public function __construct(
         public bool $open,
@@ -29,6 +30,7 @@ final readonly class MyBookingPage
         public bool $calendarConnected,
         public array $possibleIntents,
         public bool $suspended,
+        public int $slotMinutes,
     ) {
     }
 }

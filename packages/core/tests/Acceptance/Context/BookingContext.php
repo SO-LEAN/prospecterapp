@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Booking\Application\BookingPage\AddInactivePeriod\AddInactivePeriod;
 use Prospecter\Core\Booking\Application\BookingPage\ChangeBookingLink\ChangeBookingLink;
+use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDuration;
 use Prospecter\Core\Booking\Application\BookingPage\CloseBooking\CloseBooking;
 use Prospecter\Core\Booking\Application\BookingPage\ConsultMyBookingPage\ConsultMyBookingPage;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
@@ -35,6 +36,7 @@ final class BookingContext implements Context
     private const string BASE62_OF_22 = '/^[0-9A-Za-z]{22}$/';
     private const string FIRST_DAY = '(?<first>\d{2}\/\d{2}\/\d{4})';
     private const string LAST_DAY = '(?<last>\d{2}\/\d{2}\/\d{4})';
+    private const int MINUTES_IN_AN_HOUR = 60;
 
     /** @var array<string, string> the added inactive periods, keyed by their days as the scenario writes them */
     private array $periods = [];
@@ -64,6 +66,67 @@ final class BookingContext implements Context
     public function iSetAWindowInTimeZone(string $day, string $from, string $to, string $timeZone): void
     {
         $this->setWindows([['weekday' => self::WEEKDAYS[$day], 'from' => self::time($from), 'to' => self::time($to)]], $timeZone);
+    }
+
+    #[Given('/^ma plage du (?<day>\w+) de (?<from>\d{1,2}h\d{2}) à (?<to>\d{1,2}h\d{2})$/u')]
+    public function myWindowIs(string $day, string $from, string $to): void
+    {
+        $this->iSetAWindow($day, $from, $to);
+    }
+
+    #[When('/^je choisis des créneaux de (?<minutes>\d+) minutes$/u')]
+    public function iChooseSlotsOf(int $minutes): void
+    {
+        $this->application->dispatch(new ChooseSlotDuration($this->me(), $minutes, $this->application->now()));
+    }
+
+    #[When('je choisis des créneaux d\'une heure')]
+    #[Given('des créneaux d\'une heure')]
+    public function iChooseSlotsOfAnHour(): void
+    {
+        $this->iChooseSlotsOf(self::MINUTES_IN_AN_HOUR);
+    }
+
+    /**
+     * The slots of the first such day the page offers, written `14h00, 14h30 et 15h00`.
+     */
+    #[Then('/^ma page propose le (?<day>\w+) (?<times>\d{1,2}h\d{2}(?:(?:, | et )\d{1,2}h\d{2})*)$/u')]
+    public function myPageOffersOn(string $day, string $times): void
+    {
+        $this->someoneOpensMyPublicLink();
+        $expected = array_map(self::time(...), preg_split('/, | et /u', $times) ?: []);
+        $offeredThatDay = array_values(array_filter($this->slotsOffered(), static fn (string $slot): bool => str_starts_with($slot, $day.' ')));
+        $firstDay = substr($offeredThatDay[0] ?? '', 0, -6);
+        $slotsOfTheFirstDay = array_filter($offeredThatDay, static fn (string $slot): bool => str_starts_with($slot, $firstDay.' '));
+
+        Expect::same($expected, array_values(array_map(static fn (string $slot): string => substr($slot, -5), $slotsOfTheFirstDay)));
+    }
+
+    #[Given('ma page de prise de rendez-vous sans durée choisie')]
+    public function myPageWithoutAChosenDuration(): void
+    {
+        $this->myWindowsAreSet();
+    }
+
+    #[Then('/^mes créneaux durent (?<minutes>\d+) minutes(?:, comme aujourd\'hui)?$/u')]
+    public function mySlotsLast(int $minutes): void
+    {
+        Expect::same($minutes, $this->myPage()->slotMinutes);
+    }
+
+    #[Then('le refus nomme la durée :minutes')]
+    public function theRefusalNamesTheDuration(string $minutes): void
+    {
+        Expect::same(['minutes' => $minutes], $this->application->refusal()?->context);
+    }
+
+    /**
+     * The scenario's window ends at 16h30: its last half hour holds no slot of an hour.
+     */
+    #[Then('la demi-heure qui reste n\'est pas proposée')]
+    public function theRemainingHalfHourIsNotOffered(): void
+    {
+        Expect::same([], array_values(array_filter($this->slotsOffered(), static fn (string $slot): bool => str_ends_with($slot, ' 16:00'))));
     }
 
     #[When('je règle une plage un jour qui n\'existe pas, :day')]

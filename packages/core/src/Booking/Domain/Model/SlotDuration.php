@@ -12,4 +12,9 @@ enum SlotDuration: int
     case FifteenMinutes = 15;
     case ThirtyMinutes = 30;
     case OneHour = 60;
+
+    public static function shortest(): self
+    {
+        return self::FifteenMinutes;
+    }
 }
