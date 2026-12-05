@@ -84,11 +84,15 @@ afterEach(async () => {
 })
 
 describe('a to-do in « À traiter »', () => {
-  it('shows its text, its due moment and its contact, then a pill saying it is for today', async () => {
+  it('shows its due day and hour in their column, its text and its contact, then a pill saying it is for today', async () => {
     await showTheLine(aToDo())
 
     expect(theLine()).toHaveTextContent(
-      /^Envoyer le CV à Nicolas Bonnetmer\. 18 nov\. · 11h00 · Nicolas BonnetPour aujourd’hui/,
+      /^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas BonnetNicolas BonnetPour aujourd’hui/,
+    )
+    expect(within(theLine()).getByText('mer. 18 nov.').closest('time')).toHaveAttribute(
+      'dateTime',
+      '2026-11-18T11:00',
     )
     expect(theLine()).not.toHaveAttribute('data-late')
   })
@@ -96,15 +100,19 @@ describe('a to-do in « À traiter »', () => {
   it('names no one for a to-do for the organization itself', async () => {
     await showTheLine(aToDo({ contact: null }))
 
-    expect(theLine()).toHaveTextContent(
-      /^Envoyer le CV à Nicolas Bonnetmer\. 18 nov\. · 11h00Pour aujourd’hui/,
-    )
+    expect(theLine()).toHaveTextContent(/^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas BonnetPour aujourd’hui/)
   })
 
   it('says since when it is late, set apart by a stripe', async () => {
     await showTheLine(aToDo({ dueOn: '2026-11-09', dueAt: null }), 4)
 
-    expect(theLine()).toHaveTextContent(/lun\. 9 nov\. · Nicolas BonnetEn retard de 4 jours/)
+    expect(theLine()).toHaveTextContent(
+      /^lun\. 9 nov\.Envoyer le CV à Nicolas BonnetNicolas BonnetEn retard de 4 jours/,
+    )
+    expect(within(theLine()).getByText('lun. 9 nov.').closest('time')).toHaveAttribute(
+      'dateTime',
+      '2026-11-09',
+    )
     expect(theLine()).toHaveAttribute('data-late')
     expect(theLine()).toHaveClass('border-l-4')
   })
