@@ -166,6 +166,7 @@ export const fr = {
     forgottenPassword: 'Mot de passe oublié ?',
   },
   passwordRule: 'Le mot de passe doit compter au moins {{min}} caractères.',
+  passwordConfirmationDiffers: 'Les deux mots de passe ne correspondent pas.',
   passwordReset: {
     title: 'Mot de passe oublié',
     subtitle: 'Recevez un code par e-mail, puis choisissez un nouveau mot de passe.',
@@ -176,6 +177,7 @@ export const fr = {
     requestFailed: 'L’envoi du code a échoué, réessayez.',
     code: 'Code reçu par e-mail',
     newPassword: 'Nouveau mot de passe',
+    passwordConfirmation: 'Confirmer le nouveau mot de passe',
     reset: 'Changer le mot de passe',
     resetting: 'Changement…',
     wrongCode: 'Ce code est faux ou périmé.',

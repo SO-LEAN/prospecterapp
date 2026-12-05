@@ -7,6 +7,7 @@ import { isPasswordRefused, isTooManyRequests, isUserPoolRefusal } from '@/share
 import { FormField } from '@/shared/forms/form-field'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
+import { PasswordInput } from '@/shared/ui/password-input'
 import { codeRequestRefusal } from '../refusals'
 import { type NewPasswordValues, newPasswordSchema } from '../schema'
 import { Refusal } from './refusal'
@@ -28,7 +29,7 @@ export function NewPasswordForm({ onSubmit, onAnotherCode }: Props) {
   const { t } = useTranslation()
   const form = useForm<NewPasswordValues>({
     resolver: zodResolver(newPasswordSchema),
-    defaultValues: { code: '', password: '' },
+    defaultValues: { code: '', password: '', passwordConfirmation: '' },
   })
   const [refusal, setRefusal] = useState<Refused | null>(null)
 
@@ -72,7 +73,18 @@ export function NewPasswordForm({ onSubmit, onAnotherCode }: Props) {
         <Input inputMode="numeric" autoComplete="one-time-code" autoFocus {...form.register('code')} />
       </FormField>
       <FormField form={form} name="password" label={t('passwordReset.newPassword')}>
-        <Input type="password" autoComplete="new-password" {...form.register('password')} />
+        <PasswordInput
+          label={t('passwordReset.newPassword')}
+          autoComplete="new-password"
+          {...form.register('password')}
+        />
+      </FormField>
+      <FormField form={form} name="passwordConfirmation" label={t('passwordReset.passwordConfirmation')}>
+        <PasswordInput
+          label={t('passwordReset.passwordConfirmation')}
+          autoComplete="new-password"
+          {...form.register('passwordConfirmation')}
+        />
       </FormField>
       <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? t('passwordReset.resetting') : t('passwordReset.reset')}

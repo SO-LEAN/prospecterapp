@@ -154,7 +154,8 @@ test('a member who forgot their password gets a code, chooses a new password and
   await expect(page.getByRole('status')).toContainText(NEWCOMER)
 
   await page.getByLabel('Code reçu par e-mail').fill(THE_CODE_EMAILED)
-  await page.getByLabel('Nouveau mot de passe').fill('a forgotten password')
+  await page.getByLabel('Nouveau mot de passe', { exact: true }).fill('a forgotten password')
+  await page.getByLabel('Confirmer le nouveau mot de passe', { exact: true }).fill('a forgotten password')
   await page.getByRole('button', { name: 'Changer le mot de passe' }).click()
 
   await expect(
