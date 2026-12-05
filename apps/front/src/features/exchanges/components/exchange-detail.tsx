@@ -1,7 +1,7 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatMoment, telUrl } from '@/shared/lib/format'
 import { memberName } from '@/shared/lib/member-name'
@@ -58,14 +58,16 @@ type Props = {
 
 /**
  * The whole exchange, in the panel that slides from the right on every screen, over the page it was opened from. That
- * page stays where it was. Échap or a click outside closes it.
+ * page stays where it was. Échap or a click outside closes it. The panel has no trigger: once it closes, the focus goes
+ * back to what held it when the panel opened, such as the line opened, without scrolling the page.
  */
 export function ExchangeDetailSheet({ exchangeId, onClose, startWith, contactSummary }: Props) {
   const { t } = useTranslation()
+  const focusBack = useTheFocusBackOnClose()
 
   return (
     <Sheet open={exchangeId !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full gap-3 overflow-y-auto sm:max-w-lg">
+      <SheetContent className="w-full gap-3 overflow-y-auto sm:max-w-lg" {...focusBack}>
         <SheetHeader>
           <SheetTitle>{t('exchanges.detail.title')}</SheetTitle>
           <SheetDescription className="sr-only">{t('exchanges.detail.description')}</SheetDescription>
@@ -82,6 +84,21 @@ export function ExchangeDetailSheet({ exchangeId, onClose, startWith, contactSum
       </SheetContent>
     </Sheet>
   )
+}
+
+/** Notes what holds the focus as the panel opens, and gives it the focus back once it closes, leaving the page as is. */
+function useTheFocusBackOnClose() {
+  const openedFrom = useRef<Element | null>(null)
+
+  return {
+    onOpenAutoFocus: () => {
+      openedFrom.current = document.activeElement
+    },
+    onCloseAutoFocus: (event: Event) => {
+      event.preventDefault()
+      if (openedFrom.current instanceof HTMLElement) openedFrom.current.focus({ preventScroll: true })
+    },
+  }
 }
 
 type PanelProps = {
