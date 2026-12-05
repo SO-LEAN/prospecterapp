@@ -437,6 +437,17 @@ describe('the help on « ? »', () => {
     expect(theLinesOf('Sur cette page')).toEqual(lines)
   })
 
+  it('tells that the keys do nothing in a field, and that a card’s keys act while the card is active', async () => {
+    theApiAnswers()
+    await theShellAt('/settings/reminders')
+
+    await userEvent.keyboard('?')
+
+    expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toHaveAccessibleDescription(
+      'Les touches ne font rien pendant la saisie dans un champ. Celles d’une carte agissent tant qu’elle est active : un clic ou le focus dans une carte l’active.',
+    )
+  })
+
   it('lists only the global shortcuts on a page that has none of its own', async () => {
     theApiAnswers()
     await theShellAt('/settings/reminders')

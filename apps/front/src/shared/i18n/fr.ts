@@ -41,7 +41,8 @@ export const fr = {
   cardGestures: { note: 'Noter', plan: 'Planifier', toDo: 'Action' },
   shortcuts: {
     title: 'Raccourcis clavier',
-    description: 'Les touches ne font rien pendant la saisie dans un champ.',
+    description:
+      'Les touches ne font rien pendant la saisie dans un champ. Celles d’une carte agissent tant qu’elle est active : un clic ou le focus dans une carte l’active.',
     everywhere: 'Partout',
     onThisPage: 'Sur cette page',
     followedBy: 'puis',
