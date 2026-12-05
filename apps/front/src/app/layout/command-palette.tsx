@@ -211,8 +211,7 @@ function contactFound(contact: ContactInList, unnamed: string): Result {
 
 /**
  * The organizations, then the contacts, that have the number the text looks like, once the API answered. The palette
- * asks only when the contacts list links `recognizeCaller`. The shell's « Nouveau » menu already reads that list on
- * every page.
+ * asks only when the contacts list links `recognizeCaller`, which it reads on the list's first slice.
  */
 function useCaller(q: string): Result[] | undefined {
   const { t } = useTranslation()

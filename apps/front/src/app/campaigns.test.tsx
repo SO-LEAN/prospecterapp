@@ -274,7 +274,7 @@ describe('the campaigns of the team', () => {
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
   })
 
-  it('say I may not prepare one when its form is reached by its address while my account does not offer it, reading not their list', async () => {
+  it('say I may not prepare one when its form is reached by its address while my account does not offer it, without reading their list', async () => {
     const calls = theApiAnswers({
       me: { ...meAllowedToRunCampaigns, _links: { self: meAllowedToRunCampaigns._links.self } },
       campaignsDenied: true,

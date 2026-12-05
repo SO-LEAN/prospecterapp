@@ -16,9 +16,8 @@ const { defaultBrowserType: _, ...aPhone } = devices['Pixel 7']
 test.use(aPhone)
 
 /*
- * A route that rewrites an answer may still be reading one when the test ends. « Nouveau » reads the organizations
- * list on every page for its link, so the dashboard sends one more read than it shows. So each test drops its routes
- * at its end, and ignores what they throw after that.
+ * A route that rewrites an answer may still be reading one when the test ends. So each test drops its routes at its
+ * end, and ignores what they throw after that.
  */
 test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
 
