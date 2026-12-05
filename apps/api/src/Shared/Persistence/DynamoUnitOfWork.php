@@ -6,6 +6,7 @@ namespace App\Shared\Persistence;
 
 use App\Shared\Messaging\AlreadyApplied;
 use App\Shared\Messaging\CommitOutbox;
+use App\Shared\Typed;
 use Aws\DynamoDb\DynamoDbClient;
 use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
@@ -28,6 +29,8 @@ use Psr\Log\LogLevel;
 final class DynamoUnitOfWork implements UnitOfWork
 {
     private const int MOST_WRITES_OF_A_TRANSACTION = 100;
+    private const string ABSENT = 'absent';
+    private const string NO_REVISION = 'none';
 
     /** @var list<bool> whether each open level is committed, the outermost first */
     private array $levels = [];
@@ -212,8 +215,9 @@ final class DynamoUnitOfWork implements UnitOfWork
      * - another conflict with what another request wrote: ConditionFailed, a change made meanwhile (ADR 0181);
      * - any other reason, such as a ValidationError: the cancellation as DynamoDB gave it, a technical failure.
      * A business refusal is logged, because the rules should have refused it before the commit. A technical failure is
-     * logged too, because nothing else says why it happened. A failed condition without a refusal, such as a revision
-     * lock, is logged as a warning, to measure how often a change made meanwhile happens. A `TransactionConflict` is never logged.
+     * logged too, because nothing else says why it happened. A failed revision lock is logged, because a change made
+     * meanwhile on an aggregate should be rare. Any other failed condition without a refusal, such as a fact replaced,
+     * is logged as a warning, to measure how often it happens. A `TransactionConflict` is never logged.
      *
      * @param list<Write> $writes
      */
@@ -222,7 +226,7 @@ final class DynamoUnitOfWork implements UnitOfWork
         $reasons = ConditionFailed::reasonsIn($failure);
 
         if (!ConditionFailed::isAConflict($reasons)) {
-            $this->logCancellation($writes, $reasons);
+            $this->logCancellation($failure, $writes);
 
             return $failure;
         }
@@ -232,7 +236,7 @@ final class DynamoUnitOfWork implements UnitOfWork
 
         if (null === $refusal) {
             if ([] !== $cancelled->failedWrites) {
-                $this->logCancellation($writes, $reasons, LogLevel::WARNING);
+                $this->logCancellation($failure, $writes, self::anyRevisionLockFailed($cancelled, $writes) ? LogLevel::ERROR : LogLevel::WARNING);
             }
 
             return $cancelled;
@@ -241,26 +245,73 @@ final class DynamoUnitOfWork implements UnitOfWork
         $thrown = $refusal($cancelled);
 
         if ($thrown instanceof BusinessException) {
-            $this->logCancellation($writes, $reasons);
+            $this->logCancellation($failure, $writes);
         }
 
         return $thrown;
     }
 
     /**
-     * Logs each write's keys and reason, without the values the keys may hold (an email, a link): only their kind, the
-     * key's part before its first `#`.
-     *
-     * @param list<Write>  $writes
-     * @param list<string> $reasons by position
+     * @param list<Write> $writes
      */
-    private function logCancellation(array $writes, array $reasons, string $level = LogLevel::ERROR): void
+    private static function anyRevisionLockFailed(ConditionFailed $cancelled, array $writes): bool
+    {
+        return array_any($cancelled->failedWrites, static fn (int $position): bool => null !== $writes[$position]->lock);
+    }
+
+    /**
+     * Logs each write's keys and reason, without the values the keys may hold (an email, a link): only their kind, the
+     * key's part before its first `#`. A failed revision lock also gives the revision it read and the one stored.
+     *
+     * @param list<Write> $writes
+     */
+    private function logCancellation(DynamoDbException $failure, array $writes, string $level = LogLevel::ERROR): void
     {
         $this->logger->log($level, 'A transaction was cancelled', ['writes' => array_map(
-            static fn (Write $write, ?string $reason): array => ['table' => $write->table, 'pk' => self::kindOf($write->pk), 'sk' => self::kindOf($write->sk), 'reason' => $reason],
+            self::described(...),
             $writes,
-            $reasons,
+            ConditionFailed::reasonsIn($failure),
+            ConditionFailed::storedItemsIn($failure),
         )]);
+    }
+
+    /**
+     * @param array<string, mixed>|null $stored
+     *
+     * @return array<string, mixed>
+     */
+    private static function described(Write $write, ?string $reason, ?array $stored): array
+    {
+        $described = ['table' => $write->table, 'pk' => self::kindOf($write->pk), 'sk' => self::kindOf($write->sk), 'reason' => $reason];
+
+        if (null === $write->lock || ConditionFailed::CONDITION_FAILED !== $reason) {
+            return $described;
+        }
+
+        return $described + ['read' => $write->lock->revision ?? self::ABSENT, 'stored' => self::revisionOf($stored)];
+    }
+
+    /**
+     * The revision of an item as DynamoDB gives it: a number, `absent` without the item, `none` without a revision, or
+     * the attribute as given when it is not a number.
+     *
+     * @param array<string, mixed>|null $stored
+     */
+    private static function revisionOf(?array $stored): int|string|array
+    {
+        if (null === $stored) {
+            return self::ABSENT;
+        }
+
+        $revision = $stored[Revision::ATTRIBUTE] ?? null;
+
+        if (null === $revision) {
+            return self::NO_REVISION;
+        }
+
+        $typed = Typed::document($revision);
+
+        return isset($typed['N']) ? (int) Typed::string($typed['N']) : $typed;
     }
 
     private static function kindOf(string $key): string

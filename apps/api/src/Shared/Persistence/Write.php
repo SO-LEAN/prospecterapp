@@ -21,6 +21,7 @@ final readonly class Write
      * @param Operation                                    $operation
      * @param (\Closure(ConditionFailed): \Throwable)|null $refusal
      * @param (\Closure(self): self)|null                  $afterPending what it becomes after a pending write of the same item
+     * @param RevisionLock|null                            $lock         the aggregate's revision that the write holds to, if any
      */
     public function __construct(
         public string $table,
@@ -29,6 +30,7 @@ final readonly class Write
         public array $operation,
         public ?\Closure $refusal = null,
         private ?\Closure $afterPending = null,
+        public ?RevisionLock $lock = null,
     ) {
     }
 
