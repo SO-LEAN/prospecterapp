@@ -254,3 +254,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0249](0249-the-records-activity-feeds-load-their-next-slice-at-their-end.md) | The records' activity feeds load their next slice at their end | architecture | Accepted | 2026-12-01 |
 | [0250](0250-my-account-offers-the-creations-my-roles-allow.md) | My account offers the creations my roles allow | architecture | Accepted, the read and navigation links superseded by [0251](0251-my-account-is-the-entry-point-that-links-every-section-i-may-reach.md) | 2026-12-05 |
 | [0251](0251-my-account-is-the-entry-point-that-links-every-section-i-may-reach.md) | My account is the entry point that links every section I may reach | architecture | Accepted | 2026-12-05 |
+| [0252](0252-backspace-goes-back-instead-of-bracket-and-never-loses-unsaved-changes.md) | Backspace goes back instead of « [ », and never loses unsaved changes | architecture | Accepted | 2026-12-05 |
