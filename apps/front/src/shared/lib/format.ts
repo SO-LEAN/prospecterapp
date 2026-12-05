@@ -246,6 +246,11 @@ export function formatMonthTitle(day: Date): string {
   return capitalized(monthTitleFormat.format(day))
 }
 
+/** "novembre 2026": a month the API writes `2026-11`, in a sentence */
+export function formatMonth(month: string): string {
+  return monthTitleFormat.format(new Date(`${month}-01T00:00`))
+}
+
 const monthNameFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long' })
 
 /** "décembre": the month a sentence names */

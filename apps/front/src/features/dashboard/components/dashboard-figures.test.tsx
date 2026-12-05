@@ -16,7 +16,14 @@ const myStats: DashboardStats = {
   contacts: 56,
   exchanges: 78,
   exchangesThisMonth: 9,
-  exchangesByMonth: [],
+  exchangesByMonth: [
+    { month: '2026-06', exchanges: 1 },
+    { month: '2026-07', exchanges: 0 },
+    { month: '2026-08', exchanges: 4 },
+    { month: '2026-09', exchanges: 0 },
+    { month: '2026-10', exchanges: 3 },
+    { month: '2026-11', exchanges: 8 },
+  ],
 }
 
 const oneOfEach: DashboardStats = {
@@ -92,6 +99,48 @@ describe('the figures of the dashboard', () => {
         name: `9 échanges ce mois-ci${NO_BREAK_SPACE}: voir le calendrier du mois`,
       }),
     ).toHaveAttribute('href', '/calendar?view=month')
+  })
+
+  it('draws the exchanges of the last six months as the API counts them, each month named with its count', async () => {
+    await renderInARouter(<DashboardFigures stats={myStats} />)
+
+    expect(screen.getByRole('img', { name: /^Échanges par mois/ })).toHaveAccessibleName(
+      `Échanges par mois${NO_BREAK_SPACE}: juin 2026, 1 échange ; juillet 2026, 0 échange ; août 2026, 4 échanges ; septembre 2026, 0 échange ; octobre 2026, 3 échanges ; novembre 2026, 8 échanges`,
+    )
+  })
+
+  it('gives each month a bar as high as its share of the busiest month, the oldest month first', async () => {
+    await renderInARouter(<DashboardFigures stats={myStats} />)
+
+    expect(screen.getAllByTestId('month-bar').map((bar) => bar.style.height)).toEqual([
+      '12.5%',
+      '0%',
+      '50%',
+      '0%',
+      '37.5%',
+      '100%',
+    ])
+  })
+
+  it('names each bar’s month and count in its tooltip', async () => {
+    await renderInARouter(<DashboardFigures stats={myStats} />)
+
+    expect(screen.getAllByTestId('month-bar').map((bar) => bar.title)).toEqual([
+      'juin 2026, 1 échange',
+      'juillet 2026, 0 échange',
+      'août 2026, 4 échanges',
+      'septembre 2026, 0 échange',
+      'octobre 2026, 3 échanges',
+      'novembre 2026, 8 échanges',
+    ])
+  })
+
+  it('draws every bar flat when no month holds an exchange', async () => {
+    const noExchange = myStats.exchangesByMonth.map(({ month }) => ({ month, exchanges: 0 }))
+
+    await renderInARouter(<DashboardFigures stats={{ ...myStats, exchangesByMonth: noExchange }} />)
+
+    expect(screen.getAllByTestId('month-bar').map((bar) => bar.style.height)).toEqual(Array(6).fill('0%'))
   })
 
   it('keeps the held exchanges a plain figure, since no list holds them', async () => {
