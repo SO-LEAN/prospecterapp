@@ -52,7 +52,7 @@ final readonly class AccountLinksResource
         public ?TemplatedLinkResource $organization = null,
         #[OA\Property(description: 'A contact, read by its id: the client fills the template. Offered only to a prospector', nullable: false)]
         public ?TemplatedLinkResource $contact = null,
-        #[OA\Property(description: 'A campaign, read by its id on the reader\'s clock: the client fills the template with the id and its time zone. Offered only to a prospector with the right to manage personal data', nullable: false)]
+        #[OA\Property(description: 'A campaign, read by its id on the reader\'s clock: the client fills the template with the campaign\'s id and the reader\'s time zone. Offered only to a prospector with the right to manage personal data', nullable: false)]
         public ?TemplatedLinkResource $campaign = null,
         #[OA\Property(description: 'Start prospecting an organization. Offered only to a prospector', nullable: false)]
         #[Offers('api_organizations_start_prospecting')]
