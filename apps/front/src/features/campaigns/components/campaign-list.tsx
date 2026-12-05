@@ -7,9 +7,6 @@ import { CampaignStatusBadge } from './campaign-status-badge'
 
 const COLUMNS = ['name', 'status', 'channel', 'author', 'progress'] as const
 
-/** A cell beside the name: in line with its column on a wide screen, after the name on a phone. */
-const CELL = 'whitespace-nowrap md:px-4 md:py-1.5'
-
 /**
  * The team's campaigns, one row each: their name, status, channel, author and progress, each in its column.
  * On a phone, each row is a block: its name on its own line, the rest below it.
@@ -43,13 +40,17 @@ export function CampaignList({ campaigns }: { campaigns: Campaign[] }) {
                 {campaign.name}
               </Link>
             </td>
-            <td className={CELL}>
+            <td className="whitespace-nowrap md:px-4 md:py-1.5">
               <CampaignStatusBadge status={campaign.status} />
             </td>
-            <td className={`${CELL} text-muted-foreground`}>{t(`exchanges.channels.${campaign.channel}`)}</td>
-            <td className={`${CELL} text-muted-foreground`}>{memberName(campaign.author)}</td>
+            <td className="whitespace-nowrap text-muted-foreground md:px-4 md:py-1.5">
+              {t(`exchanges.channels.${campaign.channel}`)}
+            </td>
+            <td className="whitespace-nowrap text-muted-foreground md:px-4 md:py-1.5">
+              {memberName(campaign.author)}
+            </td>
             <td
-              className={`${CELL} tabular-nums`}
+              className="whitespace-nowrap tabular-nums md:px-4 md:py-1.5"
               title={t('campaigns.progressLabel', {
                 handled: handledIn(campaign),
                 targeted: campaign.targeted,
