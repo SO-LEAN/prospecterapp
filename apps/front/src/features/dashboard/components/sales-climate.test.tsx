@@ -129,22 +129,28 @@ describe('the sales climate', () => {
     expect(screen.getByTitle('lundi 16 novembre 2026').className).not.toMatch(/hatching/)
   })
 
-  it('draws each zone’s days on holiday in the zone’s colour, as the calendar does', () => {
-    act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
-    render(<SalesClimate today={dayOfIso('2027-02-23')} calendar="alsaceMoselle" />)
+  it.each([
+    ['2027-02-16', 'bg-zone-a', undefined, 'bg-zone-c'],
+    ['2027-02-23', 'bg-zone-a', 'bg-zone-b', undefined],
+  ])(
+    'draws each zone’s days on holiday in the zone’s colour, as the calendar does, in the week of %s',
+    (today, a, b, c) => {
+      act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
+      render(<SalesClimate today={dayOfIso(today)} calendar="alsaceMoselle" />)
 
-    const week = screen.getByRole('listitem', { current: 'date' })
-    expect(
-      Array.from(week.querySelectorAll('[data-slot="school-zone"]'), (zone) => [
-        zone.textContent,
-        zone.querySelector('[data-on-holiday="true"]')?.className.match(/bg-\S+/)?.[0],
-      ]),
-    ).toEqual([
-      ['A', 'bg-zone-a'],
-      ['B', 'bg-zone-b'],
-      ['C', undefined],
-    ])
-  })
+      const week = screen.getByRole('listitem', { current: 'date' })
+      expect(
+        Array.from(week.querySelectorAll('[data-slot="school-zone"]'), (zone) => [
+          zone.textContent,
+          zone.querySelector('[data-on-holiday="true"]')?.className.match(/bg-\S+/)?.[0],
+        ]),
+      ).toEqual([
+        ['A', a],
+        ['B', b],
+        ['C', c],
+      ])
+    },
+  )
 
   it('draws a row of each zone I chose under the weekdays, its days on holiday marked', () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
