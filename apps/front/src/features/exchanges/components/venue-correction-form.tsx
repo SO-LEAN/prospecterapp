@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm, useFormState } from 'react-hook-form'
+import { useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -21,7 +22,7 @@ type Props = {
 export function VenueCorrectionForm({ exchange, onSubmit, onCancel }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<VenueValues>({
+  const form = useGuardedForm<VenueValues>({
     resolver: zodResolver(venueSchema),
     defaultValues: { channel: exchange.channel, place: exchange.place ?? '', link: exchange.link ?? '' },
   })

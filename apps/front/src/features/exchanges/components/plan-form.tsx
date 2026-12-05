@@ -2,12 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
+import { type UseFormReturn, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
 import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { useNextFreeWorkingSlot } from '@/shared/hooks/use-next-free-working-slot'
@@ -68,7 +69,7 @@ export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedP
   const [now] = useState(() => new Date())
   const calendar = useHolidayCalendar()
   const [firstWorkingSlot] = useState(() => firstWorkingSlotFrom(now, calendar, USUAL_DURATION))
-  const form = useForm<PlanValues>({
+  const form = useGuardedForm<PlanValues>({
     resolver: zodResolver(planSchema),
     defaultValues: { ...newPlan(now, proposedPlace, slot ?? slotAt(firstWorkingSlot)), channel },
   })

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Copy, ExternalLink } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useForm, useFormState } from 'react-hook-form'
+import { useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -11,6 +11,7 @@ import { isAgreedUpon, NOTED_BY_HAND } from '@/features/exchanges/queries'
 import { localMoment } from '@/features/exchanges/schema'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { orNull, text } from '@/shared/forms/text'
 import {
@@ -356,7 +357,7 @@ function RecipientForm({
   const note = useNoteCampaignExchange(campaign.id)
   const dismiss = useDismissRecipient(campaign.id)
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<RecipientValues>({
+  const form = useGuardedForm<RecipientValues>({
     resolver: zodResolver(recipientSchema),
     defaultValues: {
       occurredAt: localMoment(new Date()),

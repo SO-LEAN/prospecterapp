@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDownLeft, ArrowUpRight, Paperclip, X } from 'lucide-react'
 import { useState } from 'react'
-import { useForm, useFormState, useWatch } from 'react-hook-form'
+import { useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { formatSize } from '@/shared/lib/format'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -38,7 +39,7 @@ export type ChosenFile = { key: string; file: File }
 export function ExchangeForm({ onSubmit, onCancel, defaultValues, mayDeclareConform = false }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<ExchangeValues>({
+  const form = useGuardedForm<ExchangeValues>({
     resolver: zodResolver(exchangeSchema),
     defaultValues,
   })

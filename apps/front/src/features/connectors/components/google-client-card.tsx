@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleCheck, CircleSlash, Copy, KeyRound, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useForm, useFormState } from 'react-hook-form'
+import { useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { text } from '@/shared/forms/text'
 import { i18n } from '@/shared/i18n'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -116,7 +117,7 @@ function ClientForm({ clientId }: { clientId: string }) {
   const { t } = useTranslation()
   const configure = useConfigureGoogleClient()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<ClientValues>({
+  const form = useGuardedForm<ClientValues>({
     resolver: zodResolver(clientSchema),
     defaultValues: { clientId, clientSecret: '' },
   })

@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { CivilityField } from '@/shared/forms/civility'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PersonContactDetailsFields } from '@/shared/forms/person-contact-details'
 import { PersonNameFields } from '@/shared/forms/person-name'
 import { under } from '@/shared/forms/section-form'
@@ -38,7 +39,7 @@ type Props = {
 export function CollectContactForm({ organizationId, onSubmit, onCancel, alreadyKnown }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<CollectContactValues>({
+  const form = useGuardedForm<CollectContactValues>({
     resolver: zodResolver(collectContactSchema),
     defaultValues: emptyCollectContact(organizationId),
   })

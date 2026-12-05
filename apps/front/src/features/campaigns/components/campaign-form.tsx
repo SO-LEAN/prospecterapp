@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type ReactNode, useEffect, useState } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -63,7 +64,7 @@ export function CampaignForm({
 }: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<CampaignValues>({ resolver: zodResolver(campaignSchema), values })
+  const form = useGuardedForm<CampaignValues>({ resolver: zodResolver(campaignSchema), values })
   const { isSubmitting, isDirty } = form.formState
   const channel = useWatch({ control: form.control, name: 'channel' })
   const tags = useWatch({ control: form.control, name: 'tags' })

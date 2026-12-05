@@ -1,19 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type ReactNode, useEffect, useState } from 'react'
-import {
-  type DefaultValues,
-  type FieldValues,
-  type Path,
-  type UseFormReturn,
-  type UseFormSetError,
-  useForm,
-} from 'react-hook-form'
+import type { DefaultValues, FieldValues, Path, UseFormReturn, UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import type { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useOpening } from '@/shared/ui/editable-section'
+import { useGuardedForm } from './guarded-form'
 
 /**
  * One column is a flex column, not a grid: a field that spans two columns of a grid, such as the links, would add a
@@ -65,7 +59,7 @@ export function SectionForm<Values extends FieldValues>({
   const { t } = useTranslation()
   const [readRevision] = useState(revision)
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues })
+  const form = useGuardedForm<Values>({ resolver: zodResolver(schema), defaultValues })
   const { isSubmitting } = form.formState
 
   const opening = useOpening()

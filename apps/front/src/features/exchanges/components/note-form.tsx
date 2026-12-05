@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowDownLeft, ArrowUpRight, Check, X } from 'lucide-react'
 import { type KeyboardEvent, useState } from 'react'
-import { Controller, type UseFormReturn, useForm, useFormState, useWatch } from 'react-hook-form'
+import { Controller, type UseFormReturn, useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { dayAndTimeOf, PastMomentPicker } from '@/shared/forms/past-moment-field'
 import { SentenceToken } from '@/shared/forms/sentence-token'
 import { formatCalendarDay } from '@/shared/lib/format'
@@ -62,7 +63,7 @@ export function NoteForm({ onSubmit, onCancel, name, interlocutors, personId }: 
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const [files, setFiles] = useState<ChosenFile[]>([])
-  const form = useForm<ExchangeValues>({
+  const form = useGuardedForm<ExchangeValues>({
     resolver: zodResolver(exchangeSchema),
     defaultValues: {
       ...newExchange(new Date()),
