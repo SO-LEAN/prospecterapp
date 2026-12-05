@@ -593,6 +593,41 @@ describe('the campaigns of the team', () => {
     expect(card).not.toHaveTextContent('2 contacts ciblés')
   })
 
+  it('saves a draft revised from its card', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    await userEvent.type(await screen.findByLabelText(/Objet/), 'Une question')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() =>
+      expect(calls).toContainEqual({
+        method: 'PATCH',
+        pathname: `/api/campaigns/${CAMPAIGN}`,
+        search: '',
+        body: {
+          name: 'Relance ESN',
+          channel: 'email',
+          tags: ['#ESN'],
+          message: 'Bonjour {firstName}',
+          subject: 'Une question',
+          messageMode: 'asIs',
+          dailyCap: null,
+        },
+      }),
+    )
+  })
+
+  it('lets a tag of a draft be taken off its tag filter', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le filtre #ESN' }))
+
+    expect(screen.queryByRole('list', { name: 'Tags choisis' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtrer par tag' })).toBeInTheDocument()
+  })
+
   it('shows a draft read-only, with the contacts it targets, while it does not carry the link that revises it', async () => {
     const { revise: _revise, ...links } = relance._links
     theApiAnswers({ campaign: { ...relance, _links: links } })
