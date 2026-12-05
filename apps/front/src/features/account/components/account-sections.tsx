@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { newPassword, PASSWORD_MINIMUM_LENGTH } from '@/shared/auth/password-rule'
+import { confirmedTwice, newPassword, PASSWORD_MINIMUM_LENGTH } from '@/shared/auth/password-rule'
 import { isPasswordRefused, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import {
   AddressFields,
@@ -45,6 +45,7 @@ import { EmptyValue } from '@/shared/ui/empty-value'
 import { ExternalLinks } from '@/shared/ui/external-links'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { Input } from '@/shared/ui/input'
+import { PasswordInput } from '@/shared/ui/password-input'
 import { ExplainedUnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { myName } from '../me'
 import {
@@ -61,10 +62,13 @@ import {
 import { signInQuery } from '../queries'
 
 const loginEmailSchema = z.object({ email: z.email({ error: () => i18n.t('validation.email') }) })
-const passwordChangeSchema = z.object({
-  currentPassword: z.string().min(1, { error: () => i18n.t('validation.required') }),
-  password: newPassword(),
-})
+const passwordChangeSchema = confirmedTwice(
+  z.object({
+    currentPassword: z.string().min(1, { error: () => i18n.t('validation.required') }),
+    password: newPassword(),
+    passwordConfirmation: z.string(),
+  }),
+)
 
 type PasswordChangeValues = z.infer<typeof passwordChangeSchema>
 
@@ -229,8 +233,9 @@ export function PasswordSection() {
       editor={(close) => (
         <SectionForm
           schema={passwordChangeSchema}
-          defaultValues={{ currentPassword: '', password: '' }}
-          fields={['currentPassword', 'password']}
+          defaultValues={{ currentPassword: '', password: '', passwordConfirmation: '' }}
+          fields={['currentPassword', 'password', 'passwordConfirmation']}
+          columns={1}
           save={(values) => change.mutateAsync(values)}
           onDone={close}
           refusalOf={passwordChangeRefusal}
@@ -238,14 +243,25 @@ export function PasswordSection() {
           {(form) => (
             <>
               <FormField form={form} name="currentPassword" label={t('fields.currentPassword')}>
-                <Input
-                  type="password"
+                <PasswordInput
+                  label={t('fields.currentPassword')}
                   autoComplete="current-password"
                   {...form.register('currentPassword')}
                 />
               </FormField>
               <FormField form={form} name="password" label={t('fields.password')}>
-                <Input type="password" autoComplete="new-password" {...form.register('password')} />
+                <PasswordInput
+                  label={t('fields.password')}
+                  autoComplete="new-password"
+                  {...form.register('password')}
+                />
+              </FormField>
+              <FormField form={form} name="passwordConfirmation" label={t('fields.passwordConfirmation')}>
+                <PasswordInput
+                  label={t('fields.passwordConfirmation')}
+                  autoComplete="new-password"
+                  {...form.register('passwordConfirmation')}
+                />
               </FormField>
             </>
           )}
