@@ -32,7 +32,7 @@ final readonly class RevisionLock
 
     /**
      * The lock on a revision that the client read (ADR 0187). An item written before revisions existed is at revision 0,
-     * whether it has no revision or `app:keys:rebuild` wrote its revision 0.
+     * whether it has no revision or `app:keys:rebuild` set its revision to 0.
      */
     public static function at(int $revision): self
     {
