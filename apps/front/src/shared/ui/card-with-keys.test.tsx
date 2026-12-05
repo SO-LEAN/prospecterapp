@@ -193,6 +193,7 @@ describe('the list of a card’s keys', () => {
         .getAllByRole('listitem')
         .map((group) => group.textContent),
     ).toEqual(['JKnaviguer', 'FEfait', 'Rreporter'])
+    expect(reminder).not.toHaveClass('invisible')
     expect(within(screen.getByLabelText('Seconde')).queryByRole('list')).not.toBeInTheDocument()
   })
 
