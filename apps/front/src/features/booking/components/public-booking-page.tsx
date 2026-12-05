@@ -51,7 +51,7 @@ export function PublicBookingPage({ code }: Props) {
   if (page.isError) {
     return <ErrorState error={page.error} reset={() => void page.refetch()} />
   }
-  if (!page.data.open || !page.data.host || !page.data.timeZone) {
+  if (!page.data.open || !page.data.host || !page.data.timeZone || !page.data.slotMinutes) {
     return <CardPage title={t('booking.public.title')} description={t('booking.public.noSlot')} />
   }
 
@@ -63,6 +63,7 @@ export function PublicBookingPage({ code }: Props) {
       channels={page.data.channels}
       hostTimeZone={page.data.timeZone}
       days={page.data.days}
+      slotMinutes={page.data.slotMinutes}
     />
   )
 }
@@ -74,13 +75,14 @@ type OpenPageProps = {
   channels: Channel[]
   hostTimeZone: string
   days: Day[]
+  slotMinutes: number
 }
 
 /**
  * The booker chooses a channel, then a slot, then says who they are. Once the booking succeeds, the form gives way to
  * the next step. A slot taken in the meantime sends the booker back to the slots, which the page reads again.
  */
-function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days }: OpenPageProps) {
+function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days, slotMinutes }: OpenPageProps) {
   const { t } = useTranslation()
   const [channel, setChannel] = useState(channels.length === 1 ? channels[0] : undefined)
   const [slot, setSlot] = useState<string>()
@@ -114,7 +116,7 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days }: Ope
   return (
     <main className="min-h-dvh bg-background px-4 py-6 sm:px-6 sm:py-10">
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-card border bg-card shadow-rest lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <HostPanel host={host} />
+        <HostPanel host={host} slotMinutes={slotMinutes} />
         <div className="grid content-start gap-6 p-5 sm:p-6">
           <ChannelChoice channels={channels} chosen={channel} onChoose={setChannel} />
           <fieldset aria-labelledby={whenId} className="grid gap-3">
@@ -144,7 +146,7 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days }: Ope
               slot={slot}
               recap={t('booking.public.recap', {
                 channel: t(`booking.channels.${channel}`),
-                range: formatRange(slot, endOf(slot), new Date(), visitorTimeZone),
+                range: formatRange(slot, endOf(slot, slotMinutes), new Date(), visitorTimeZone),
               })}
               onDone={done}
             />
@@ -175,7 +177,7 @@ function Booked({ host, channel, email, phone }: BookedProps) {
 }
 
 /** Whom the booker meets, on the ink panel: the brand, the host's photo, name and organization, then what to do. */
-function HostPanel({ host }: { host: Host }) {
+function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   const { t } = useTranslation()
   const name = [host.firstName, host.lastName].filter(Boolean).join(' ')
 
@@ -197,7 +199,9 @@ function HostPanel({ host }: { host: Host }) {
           <p className="text-label text-sidebar-muted-foreground uppercase">{host.organization}</p>
         )}
       </div>
-      <p className="text-sidebar-muted-foreground">{t('booking.public.introduction')}</p>
+      <p className="text-sidebar-muted-foreground">
+        {t('booking.public.introduction', { minutes: slotMinutes })}
+      </p>
     </header>
   )
 }
