@@ -314,10 +314,15 @@ describe('BookingSection', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('shows how long my slots last', async () => {
+  it('shows how long my slots last, and what the duration means', async () => {
     await renderTheSection({ ...open, slotMinutes: 30 })
 
     expect(screen.getByRole('combobox', { name: 'Durée des créneaux' })).toHaveTextContent('30 minutes')
+    expect(
+      screen.getByText(
+        'Le temps que vous réserve chaque rendez-vous. Chaque plage tient au moins un créneau.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('chooses slots of an hour, saved at once', async () => {
@@ -332,6 +337,16 @@ describe('BookingSection', () => {
       method: 'PATCH',
       body: { minutes: 60 },
     })
+  })
+
+  it('lets me choose no other duration while the chosen one is being saved', async () => {
+    theApi.mockReturnValue(new Promise(() => {}))
+    const user = await renderTheSection(open)
+
+    await user.click(screen.getByRole('combobox', { name: 'Durée des créneaux' }))
+    await user.click(await screen.findByRole('option', { name: '1 heure' }))
+
+    expect(screen.getByRole('combobox', { name: 'Durée des créneaux' })).toBeDisabled()
   })
 
   it('does not let me choose a duration when my page does not carry the link that chooses it', async () => {

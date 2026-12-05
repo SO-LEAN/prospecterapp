@@ -285,6 +285,19 @@ describe('the public page of a booking', () => {
     expect(await screen.findByText('Aucun créneau n’est disponible pour le moment.')).toBeInTheDocument()
   })
 
+  it.each([
+    ['closed', { open: false }],
+    ['without its host', { host: null }],
+    ['without its clock', { timeZone: null }],
+    ['without its slots’ duration', { slotMinutes: null }],
+  ])('offers no slot when the page is %s', async (_, missing) => {
+    theApiAnswers(200, { ...anOpenPage(), ...missing })
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    expect(await screen.findByText('Aucun créneau n’est disponible pour le moment.')).toBeInTheDocument()
+  })
+
   it('recalls the slot chosen above the form, and why the booker gives their details', async () => {
     theApiAnswers(200, anOpenPage(['videoCall']))
 
