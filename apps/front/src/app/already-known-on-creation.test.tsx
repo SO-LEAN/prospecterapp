@@ -31,7 +31,11 @@ const me: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    startProspecting: { href: '/api/organizations', method: 'POST' },
+    collect: { href: '/api/contacts', method: 'POST' },
+  },
 }
 
 /** The API knows Safran SA and Nicolas Bonnet, whatever the clues. */
