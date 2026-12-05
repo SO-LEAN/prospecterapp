@@ -7,12 +7,13 @@ namespace App\Dashboard\Resource;
 /**
  * My organization's figures: the organizations it prospects, those placed on the map and those still to place, the
  * located ones by region (the three regions holding the most, then the others together), its contacts, the exchanges
- * it keeps, and the exchanges in the current month.
+ * it keeps, the exchanges in the current month, and those of the last six months, the oldest first.
  */
 final readonly class DashboardStatsResource
 {
     /**
-     * @param list<RegionFigureResource> $leadingRegions the three regions holding the most located organizations, the most first
+     * @param list<RegionFigureResource> $leadingRegions   the three regions holding the most located organizations, the most first
+     * @param list<MonthFigureResource>  $exchangesByMonth the last six months, ending with the current one, the oldest first
      */
     public function __construct(
         public int $activeOrganizations,
@@ -23,6 +24,7 @@ final readonly class DashboardStatsResource
         public int $contacts,
         public int $exchanges,
         public int $exchangesThisMonth,
+        public array $exchangesByMonth,
     ) {
     }
 }

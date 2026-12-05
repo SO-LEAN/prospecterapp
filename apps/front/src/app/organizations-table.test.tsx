@@ -132,6 +132,7 @@ const THE_SHELLS_READS = {
       contacts: 0,
       exchanges: 0,
       exchangesThisMonth: 0,
+      exchangesByMonth: [],
     },
   },
 }

@@ -124,7 +124,7 @@ const theVideoCallOfMyDay: DayExchange = {
 }
 
 const nothingYet = {
-  stats: { leadingRegions: [] },
+  stats: { leadingRegions: [], exchangesByMonth: [] },
   markers: [],
   items: [],
   toDos: [],

@@ -86,6 +86,7 @@ const myAnswers: Record<string, unknown> = {
       contacts: 97,
       exchanges: 34,
       exchangesThisMonth: 26,
+      exchangesByMonth: [],
     },
   },
   '/api/me/day': {

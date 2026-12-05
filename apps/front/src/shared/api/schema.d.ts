@@ -3001,6 +3001,10 @@ export interface components {
             name: string;
             organizations: number;
         };
+        MonthFigureResource: {
+            month: string;
+            exchanges: number;
+        };
         DashboardStatsResource: {
             activeOrganizations: number;
             locatedOrganizations: number;
@@ -3010,6 +3014,7 @@ export interface components {
             contacts: number;
             exchanges: number;
             exchangesThisMonth: number;
+            exchangesByMonth: components["schemas"]["MonthFigureResource"][];
         };
         DashboardResource: {
             organizationName: string;

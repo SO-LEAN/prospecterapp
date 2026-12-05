@@ -49,6 +49,7 @@ const aDashboard = {
     contacts: 97,
     exchanges: 34,
     exchangesThisMonth: 26,
+    exchangesByMonth: [],
   },
 }
 

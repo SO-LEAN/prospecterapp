@@ -16,6 +16,7 @@ const myStats: DashboardStats = {
   contacts: 56,
   exchanges: 78,
   exchangesThisMonth: 9,
+  exchangesByMonth: [],
 }
 
 const oneOfEach: DashboardStats = {

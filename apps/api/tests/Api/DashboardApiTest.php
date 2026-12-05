@@ -16,8 +16,16 @@ class DashboardApiTest extends ApiTestCase
 {
     use ReadsResources;
 
-    private const array FIGURES = ['activeOrganizations', 'locatedOrganizations', 'unlocatedOrganizations', 'leadingRegions', 'otherLocatedOrganizations', 'contacts', 'exchanges', 'exchangesThisMonth'];
-    private const array NO_FIGURES = ['activeOrganizations' => 0, 'locatedOrganizations' => 0, 'unlocatedOrganizations' => 0, 'leadingRegions' => [], 'otherLocatedOrganizations' => 0, 'contacts' => 0, 'exchanges' => 0, 'exchangesThisMonth' => 0];
+    private const array FIGURES = ['activeOrganizations', 'locatedOrganizations', 'unlocatedOrganizations', 'leadingRegions', 'otherLocatedOrganizations', 'contacts', 'exchanges', 'exchangesThisMonth', 'exchangesByMonth'];
+    private const array NO_FIGURES = ['activeOrganizations' => 0, 'locatedOrganizations' => 0, 'unlocatedOrganizations' => 0, 'leadingRegions' => [], 'otherLocatedOrganizations' => 0, 'contacts' => 0, 'exchanges' => 0, 'exchangesThisMonth' => 0, 'exchangesByMonth' => self::NO_EXCHANGES_BY_MONTH];
+    private const array NO_EXCHANGES_BY_MONTH = [
+        ['month' => '2026-05', 'exchanges' => 0],
+        ['month' => '2026-06', 'exchanges' => 0],
+        ['month' => '2026-07', 'exchanges' => 0],
+        ['month' => '2026-08', 'exchanges' => 0],
+        ['month' => '2026-09', 'exchanges' => 0],
+        ['month' => '2026-10', 'exchanges' => 0],
+    ];
 
     protected function setUp(): void
     {
@@ -73,6 +81,22 @@ class DashboardApiTest extends ApiTestCase
 
         $this->assertSame([['code' => '44', 'name' => 'Grand Est', 'organizations' => 1]], $stats['leadingRegions'], 'Babbage & Co is in Colmar');
         $this->assertSame([0, 1], [$stats['otherLocatedOrganizations'], $stats['unlocatedOrganizations']]);
+    }
+
+    public function testTheExchangesAreCountedByMonthOverTheLastSixMonths(): void
+    {
+        self::service(RebuildFiguresHandler::class)(new RebuildFigures());
+
+        $stats = self::recordAt($this->requestJson('GET', '/api/dashboard'), 'stats');
+
+        $this->assertSame([
+            ['month' => '2026-05', 'exchanges' => 0],
+            ['month' => '2026-06', 'exchanges' => 0],
+            ['month' => '2026-07', 'exchanges' => 0],
+            ['month' => '2026-08', 'exchanges' => 0],
+            ['month' => '2026-09', 'exchanges' => 0],
+            ['month' => '2026-10', 'exchanges' => 2],
+        ], $stats['exchangesByMonth'], 'the demonstration notes two exchanges in October 2026');
     }
 
     private function startProspectingAnOrganizationTheGeocoderPlaces(): void

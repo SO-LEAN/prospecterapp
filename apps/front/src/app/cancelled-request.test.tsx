@@ -88,6 +88,7 @@ const myEmptyDashboard: components['schemas']['DashboardResource'] = {
     contacts: 0,
     exchanges: 0,
     exchangesThisMonth: 0,
+    exchangesByMonth: [],
   },
 }
 
