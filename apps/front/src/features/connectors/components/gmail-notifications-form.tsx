@@ -53,7 +53,7 @@ export function GmailNotificationsForm({ client }: Props) {
         </a>
       </div>
       <NotificationEndpoint address={client.gmailNotificationEndpoint} />
-      <NotificationsForm key={client.gmailNotifications?.topic ?? ''} client={client} />
+      <NotificationsForm key={savedValuesOf(client)} client={client} />
       {client._links.removeGmailNotifications && <RemoveTopicButton />}
     </div>
   )
@@ -83,6 +83,10 @@ function NotificationEndpoint({ address }: { address: string }) {
     </div>
   )
 }
+
+/** The values the API saved, so that the form opens again on them once saved, holding no unsaved change. */
+const savedValuesOf = ({ gmailNotifications }: GoogleClient) =>
+  `${gmailNotifications?.topic ?? ''} ${gmailNotifications?.pushAccount ?? ''}`
 
 function NotificationsForm({ client }: Props) {
   const { t } = useTranslation()
