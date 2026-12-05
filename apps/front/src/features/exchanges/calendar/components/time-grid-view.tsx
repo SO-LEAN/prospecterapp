@@ -1,10 +1,11 @@
 import { type CSSProperties, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDay, formatFullDay } from '@/shared/lib/format'
+import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
 import type { Slot } from '../../planning'
-import { addDays, byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
-import { bandsOf, type DayContext } from '../days'
+import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
+import { type DayContext, zoneBandsOf } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -44,6 +45,8 @@ type Props = {
   now: Date
   /** What a day's background shows. */
   contextOfDay: (day: Date) => DayContext
+  /** The school holiday zones the member chose, each with its row of bands. */
+  schoolZones: readonly SchoolZone[]
   onOpenDay?: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
@@ -72,6 +75,7 @@ export function TimeGridView({
   dropOn,
   now,
   contextOfDay,
+  schoolZones,
   onOpenDay,
   onOpen,
   onMove,
@@ -82,7 +86,7 @@ export function TimeGridView({
   const describe = useDescribeDay()
   const days = daysOf(period).map((day, index, all) => {
     const context = contextOfDay(day)
-    const bands = bandsOf(context, contextOfDay(addDays(day, -1)), index === 0)
+    const bands = zoneBandsOf(day, index === 0, { contextOfDay, zones: schoolZones })
     return { day, context, bands, column: columnOf(context, all.length) }
   })
   const gestures = useGestures({ items, onMove, onChooseSlot })
