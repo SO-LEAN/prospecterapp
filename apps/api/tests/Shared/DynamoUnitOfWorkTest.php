@@ -9,6 +9,7 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Aws\DynamoDb\Exception\DynamoDbException;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -176,6 +177,25 @@ class DynamoUnitOfWorkTest extends ApiTestCase
         $this->assertNull($this->storedNameOf('ada'), 'the other request is not overwritten');
     }
 
+    public function testARevisionCancelledGivesTheRevisionItHeldToAndTheItemStored(): void
+    {
+        $this->table->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 1])]);
+        $this->unitOfWork->begin();
+        $this->table->item('TEST#ada', 'TEST');
+        $this->asAnotherRequest($this->table)->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 2])]);
+        $revision = $this->table->revising(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 2, 'name' => 'Ada']);
+        $this->table->transact([$revision]);
+
+        try {
+            $this->unitOfWork->commit();
+            $this->fail('The revision was expected to be cancelled');
+        } catch (ConditionFailed $conflict) {
+            $this->unitOfWork->discard();
+            $this->assertSame(1, $revision->lock?->revision);
+            $this->assertSame(['N' => '2'], ConditionFailed::storedItemsIn(Typed::object($conflict->getPrevious(), DynamoDbException::class))[0]['revision'] ?? null);
+        }
+    }
+
     public function testARevisionOfAnItemCreatedSinceTheUnitReadItAbsentIsCancelled(): void
     {
         $this->unitOfWork->begin();
@@ -198,13 +218,16 @@ class DynamoUnitOfWorkTest extends ApiTestCase
         $this->unitOfWork->begin();
         $this->table->item('TEST#ada', 'TEST');
         $this->asAnotherRequest($this->table)->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 2, 'name' => 'Ada'])]);
-        $this->table->transact([$this->table->deletingRevised('TEST#ada', 'TEST')]);
+        $delete = $this->table->deletingRevised('TEST#ada', 'TEST');
+        $this->table->transact([$delete]);
 
         try {
             $this->unitOfWork->commit();
             $this->fail('The delete was expected to be cancelled');
-        } catch (ConditionFailed) {
+        } catch (ConditionFailed $conflict) {
             $this->unitOfWork->discard();
+            $this->assertSame(1, $delete->lock?->revision);
+            $this->assertSame(['N' => '2'], ConditionFailed::storedItemsIn(Typed::object($conflict->getPrevious(), DynamoDbException::class))[0]['revision'] ?? null);
         }
 
         $this->assertSame('Ada', $this->storedNameOf('ada'));

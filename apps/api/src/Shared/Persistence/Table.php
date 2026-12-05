@@ -420,7 +420,17 @@ final readonly class Table
     {
         $lock = $this->unitOfWork->lockOn($this->name, $item['PK'], $item['SK']);
 
-        return null === $lock ? $this->putting($item) : $this->putting($item, $lock->condition, $lock->values);
+        return null === $lock ? $this->putting($item) : new Write($this->name, $item['PK'], $item['SK'], ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $this->lockedBy($lock)], lock: $lock);
+    }
+
+    /**
+     * The condition of a revision lock. When it fails, DynamoDB gives the item as stored, to log its revision.
+     *
+     * @return array<string, mixed>
+     */
+    private function lockedBy(RevisionLock $lock): array
+    {
+        return $this->conditionOf($lock->condition, $lock->values) + ['ReturnValuesOnConditionCheckFailure' => 'ALL_OLD'];
     }
 
     /**
@@ -532,7 +542,7 @@ final readonly class Table
     {
         $lock = $this->unitOfWork->lockOn($this->name, $pk, $sk);
 
-        return null === $lock ? $this->deleting($pk, $sk) : $this->deleting($pk, $sk, $lock->condition, $lock->values);
+        return null === $lock ? $this->deleting($pk, $sk) : new Write($this->name, $pk, $sk, ['Delete' => ['TableName' => $this->name, 'Key' => self::key($pk, $sk)] + $this->lockedBy($lock)], lock: $lock);
     }
 
     /**
