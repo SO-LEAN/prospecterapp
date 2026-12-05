@@ -221,7 +221,10 @@ function Weekday({
   )
 }
 
-/** A zone's letter, then a segment for each weekday, in sand when the zone is on holiday that day. */
+/** Each zone's tint, as the calendar's bands and legend draw it. */
+const ZONE_TINTS: Record<SchoolZone, string> = { A: 'bg-zone-a', B: 'bg-zone-b', C: 'bg-zone-c' }
+
+/** A zone's letter, then a segment for each weekday, in the zone's tint when the zone is on holiday that day. */
 function ZoneRow({ zone, weekdays }: { zone: SchoolZone; weekdays: Date[] }) {
   return (
     <span data-slot="school-zone" className="flex items-center gap-0.5">
@@ -232,7 +235,7 @@ function ZoneRow({ zone, weekdays }: { zone: SchoolZone; weekdays: Date[] }) {
           <span
             key={day.getTime()}
             data-on-holiday={onHoliday}
-            className={cn('h-1.5 flex-1 rounded-full', onHoliday ? 'bg-day-vacation' : 'bg-secondary')}
+            className={cn('h-1.5 flex-1 rounded-full', onHoliday ? ZONE_TINTS[zone] : 'bg-secondary')}
           />
         )
       })}
