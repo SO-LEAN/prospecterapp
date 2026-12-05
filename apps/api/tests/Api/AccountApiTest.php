@@ -145,7 +145,7 @@ class AccountApiTest extends ApiTestCase
         $this->assertSame([
             'organization' => ['href' => '/api/organizations/{id}', 'method' => 'GET', 'templated' => true],
             'contact' => ['href' => '/api/contacts/{id}', 'method' => 'GET', 'templated' => true],
-            'campaign' => ['href' => '/api/campaigns/{id}', 'method' => 'GET', 'templated' => true],
+            'campaign' => ['href' => '/api/campaigns/{id}{?timeZone}', 'method' => 'GET', 'templated' => true],
         ], array_intersect_key($links, array_flip(self::RECORDS)));
     }
 
