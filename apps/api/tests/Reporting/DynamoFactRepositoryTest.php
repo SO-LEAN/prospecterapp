@@ -10,6 +10,7 @@ use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Table;
 use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ConsultFigures\MonthFigure;
 use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\FactRecorder;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
@@ -122,6 +123,22 @@ class DynamoFactRepositoryTest extends ApiTestCase
 
         $this->assertSame([1, 0], [$this->figures()->exchanges, $this->figures(self::SEPTEMBER)->exchangesThisMonth]);
         $this->assertSame(1, $this->figures(self::OCTOBER)->exchangesThisMonth);
+    }
+
+    public function testTheExchangesAreReadInEachOfTheMonthsShown(): void
+    {
+        $this->recorder()->record(new ExchangeFact($this->account, new ExchangeId(self::newIdentity()), 1, true, true, new \DateTimeImmutable(self::SEPTEMBER)));
+        $this->recorder()->record(new ExchangeFact($this->account, new ExchangeId(self::newIdentity()), 1, true, true, new \DateTimeImmutable(self::OCTOBER)));
+        $this->recorder()->record(new ExchangeFact($this->account, new ExchangeId(self::newIdentity()), 1, true, true, new \DateTimeImmutable(self::OCTOBER)));
+
+        $this->assertEquals([
+            new MonthFigure('2026-05', 0),
+            new MonthFigure('2026-06', 0),
+            new MonthFigure('2026-07', 0),
+            new MonthFigure('2026-08', 0),
+            new MonthFigure('2026-09', 1),
+            new MonthFigure('2026-10', 2),
+        ], $this->figures(self::OCTOBER)->exchangesByMonth);
     }
 
     public function testAPlannedExchangeCountsOnceHeld(): void
