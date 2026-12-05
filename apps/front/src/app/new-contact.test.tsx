@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
+import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A new contact from the contacts list, on the SPA's routes: its organization is chosen in the same form. */
@@ -29,7 +30,7 @@ const me: Account = {
   name: { firstName: 'Alan', lastName: 'Turing' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: { self: { href: '/api/me', method: 'GET' }, ...THE_RECORDS_TEMPLATES },
 }
 
 const grace: Contact = {

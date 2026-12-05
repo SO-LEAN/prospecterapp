@@ -50,21 +50,13 @@ final readonly class MySections
     {
         [$route, $roles] = self::SECTIONS[$section];
 
-        return $this->holdsAll($roles) ? $this->routes->to($route) : null;
+        return $this->intentLinks->holdsAll($roles) ? $this->routes->to($route) : null;
     }
 
     private function calendar(): ?TemplatedLinkResource
     {
         [$route, $roles] = self::SECTIONS['calendar'];
 
-        return $this->holdsAll($roles) ? $this->routes->templated($route, ...self::CALENDAR_QUERY) : null;
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    private function holdsAll(array $roles): bool
-    {
-        return array_all($roles, fn (string $role): bool => $this->intentLinks->holds($role));
+        return $this->intentLinks->holdsAll($roles) ? $this->routes->templated($route, ...self::CALENDAR_QUERY) : null;
     }
 }

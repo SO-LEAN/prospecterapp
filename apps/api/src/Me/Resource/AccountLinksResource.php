@@ -11,7 +11,8 @@ use OpenApi\Attributes as OA;
 
 /**
  * One link per intent that the signed-in user may carry out on their account now, one per creation their roles allow
- * (ADR 0250), and one per section their roles let them reach (ADR 0251). A link is absent when they may not.
+ * (ADR 0250), one per section their roles let them reach, and the template of each record they may read (ADR 0251).
+ * A link is absent when they may not.
  */
 final readonly class AccountLinksResource
 {
@@ -47,6 +48,12 @@ final readonly class AccountLinksResource
         public ?LinkResource $campaigns = null,
         #[OA\Property(description: 'My to-dos. Offered only to a prospector with the right to manage personal data', nullable: false)]
         public ?LinkResource $toDos = null,
+        #[OA\Property(description: 'An organization, read by its id: the client fills the template. Offered only to a prospector', nullable: false)]
+        public ?TemplatedLinkResource $organization = null,
+        #[OA\Property(description: 'A contact, read by its id: the client fills the template. Offered only to a prospector', nullable: false)]
+        public ?TemplatedLinkResource $contact = null,
+        #[OA\Property(description: 'A campaign, read by its id on the reader\'s clock: the client fills the template with the campaign\'s id and the reader\'s time zone. Offered only to a prospector with the right to manage personal data', nullable: false)]
+        public ?TemplatedLinkResource $campaign = null,
         #[OA\Property(description: 'Start prospecting an organization. Offered only to a prospector', nullable: false)]
         #[Offers('api_organizations_start_prospecting')]
         public ?LinkResource $startProspecting = null,

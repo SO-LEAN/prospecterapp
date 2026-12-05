@@ -2685,6 +2685,9 @@ export interface components {
             calendar?: components["schemas"]["TemplatedLinkResource"];
             campaigns?: components["schemas"]["LinkResource"];
             toDos?: components["schemas"]["LinkResource"];
+            organization?: components["schemas"]["TemplatedLinkResource"];
+            contact?: components["schemas"]["TemplatedLinkResource"];
+            campaign?: components["schemas"]["TemplatedLinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
             prepare?: components["schemas"]["LinkResource"];

@@ -10292,6 +10292,15 @@
                     "toDos": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "organization": {
+                        "$ref": "#/components/schemas/TemplatedLinkResource"
+                    },
+                    "contact": {
+                        "$ref": "#/components/schemas/TemplatedLinkResource"
+                    },
+                    "campaign": {
+                        "$ref": "#/components/schemas/TemplatedLinkResource"
+                    },
                     "startProspecting": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
