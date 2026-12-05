@@ -52,6 +52,12 @@ describe('CampaignList', () => {
     ).toEqual(['Relance ESN', 'Brouillon', 'E-mail', 'Alan Turing', '0 / 2'])
   })
 
+  it('links each name to its campaign’s page', async () => {
+    await renderInARouter(<CampaignList campaigns={[aCampaign({})]} />)
+
+    expect(screen.getByRole('link', { name: 'Relance ESN' })).toHaveAttribute('href', `/campaigns/${RELANCE}`)
+  })
+
   it('cuts a long name with an ellipsis inside its column, whose width does not follow the name', async () => {
     const longName = 'Relance des ESN de la région Grand Est après le salon de Strasbourg 2026'
     await renderInARouter(<CampaignList campaigns={[aCampaign({ name: longName })]} />)
