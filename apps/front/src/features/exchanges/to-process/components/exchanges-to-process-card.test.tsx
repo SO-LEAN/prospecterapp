@@ -230,6 +230,9 @@ const pressed = vi.fn<(gesture: 'Fait' | 'Reporter', id: string) => void>()
 
 const theCard = () => screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement
 
+/** The queue's lines the card shows, without its key list. */
+const theLinesShown = () => within(screen.getByRole('list', { name: 'À traiter' })).getAllByRole('listitem')
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(NOW)
@@ -250,7 +253,7 @@ describe('the exchanges to process on the dashboard', () => {
       ended('call', new Date(2026, 10, 13, 9, 0)),
     ])
 
-    const lines = within(theCard()).getAllByRole('listitem')
+    const lines = theLinesShown()
     expect(lines.map((line) => line.textContent)).toEqual([
       expect.stringMatching(/mar\. 10 nov\. 14h00.*Visio.*Ada Lovelace.*ACME/),
       expect.stringMatching(/ven\. 13 nov\. 9h00.*Appel.*Ada Lovelace.*ACME/),
@@ -267,11 +270,7 @@ describe('the exchanges to process on the dashboard', () => {
       Array.from({ length: 12 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))),
     )
 
-    expect(
-      within(theCard())
-        .getAllByRole('listitem')
-        .map((line) => line.textContent),
-    ).toEqual([
+    expect(theLinesShown().map((line) => line.textContent)).toEqual([
       expect.stringMatching(/^dim\. 1 nov\. 9h00/),
       expect.stringMatching(/^lun\. 2 nov\. 9h00/),
       expect.stringMatching(/^mar\. 3 nov\. 9h00/),
@@ -287,10 +286,10 @@ describe('the exchanges to process on the dashboard', () => {
     )
 
     await userEvent.click(within(theCard()).getByRole('button', { name: 'Voir tout (12)' }))
-    expect(within(theCard()).getAllByRole('listitem')).toHaveLength(12)
+    expect(theLinesShown()).toHaveLength(12)
 
     await userEvent.click(within(theCard()).getByRole('button', { name: 'Réduire' }))
-    expect(within(theCard()).getAllByRole('listitem')).toHaveLength(5)
+    expect(theLinesShown()).toHaveLength(5)
     expect(within(theCard()).getByRole('button', { name: 'Voir tout (12)' })).toBeInTheDocument()
   })
 
@@ -436,7 +435,7 @@ describe('the queue of what is to process', () => {
       [aContactToAttach()],
     )
 
-    const lines = within(screen.getByRole('list', { name: 'À traiter' })).getAllByRole('listitem')
+    const lines = theLinesShown()
     expect(lines.map((line) => line.textContent)).toEqual([
       'Relancer, en retard de 4',
       expect.stringMatching(/jeu\. 12 nov\. 14h30.*Appel.*Ada Lovelace/),
@@ -475,11 +474,13 @@ describe('the queue of what is to process', () => {
 
     await user.click(within(theCard()).getAllByRole('button', { name: 'Manqué' })[0] as HTMLElement)
 
-    expect(
-      within(theCard())
-        .getAllByRole('listitem')
-        .map((line) => line.textContent?.slice(0, 12)),
-    ).toEqual(['lun. 2 nov. ', 'mar. 3 nov. ', 'mer. 4 nov. ', 'jeu. 5 nov. ', 'ven. 6 nov. '])
+    expect(theLinesShown().map((line) => line.textContent?.slice(0, 12))).toEqual([
+      'lun. 2 nov. ',
+      'mar. 3 nov. ',
+      'mer. 4 nov. ',
+      'jeu. 5 nov. ',
+      'ven. 6 nov. ',
+    ])
   })
 
   it('takes a call away and counts one less once it is marked done from its report', async () => {
@@ -508,14 +509,14 @@ describe('the queue of what is to process', () => {
     await within(screen.getByRole('dialog')).findByText(/Planifier la suite avec ce même interlocuteur/)
     await userEvent.keyboard('{Escape}')
 
-    await waitFor(() => expect(within(theCard()).getAllByRole('listitem')).toHaveLength(1))
+    await waitFor(() => expect(theLinesShown()).toHaveLength(1))
     expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
     expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/done`])
   })
 })
 
 describe('the queue from the keyboard', () => {
-  const theLines = () => within(screen.getByRole('list', { name: 'À traiter' })).getAllByRole('listitem')
+  const theLines = theLinesShown
   const theActiveLines = () => theLines().filter((line) => line.getAttribute('aria-current') === 'true')
 
   /** An ended call, then a to-do due today. */
@@ -530,6 +531,17 @@ describe('the queue from the keyboard', () => {
 
     expect(theActiveLines()).toEqual([theLines()[0]])
     expect(theLines()[0]).toHaveClass('ring-2', 'ring-ring')
+  })
+
+  it('lists its keys in its header, each word once after the keys that do it', async () => {
+    await aCallThenAToDo()
+
+    const reminder = within(theCard()).getByRole('list', { name: 'Touches de la carte' })
+    expect(
+      within(reminder)
+        .getAllByRole('listitem')
+        .map((group) => group.textContent),
+    ).toEqual(['JKnaviguer', 'FEfait', 'Mmanqué', 'Ddéplacer', 'Rreporter'])
   })
 
   it('moves to the next line on J, and back on K', async () => {

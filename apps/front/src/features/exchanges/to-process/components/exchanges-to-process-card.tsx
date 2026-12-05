@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import { CardWithKeys, KeysReminder } from '@/shared/ui/card-with-keys'
 import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestures } from '../../components/exchange-gestures'
 import { ExchangeLine } from '../../components/exchange-line'
@@ -43,12 +44,45 @@ type Props = {
  * active line. Once nothing is left, the card stays in its place: it says so and offers to note a to-do.
  */
 export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo }: Props) {
-  const { t } = useTranslation()
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
   const openTheExchange = useOpenTheExchange()
-  const leaving = useLeavingLines()
   const processed = useEverythingProcessedTold(countOf(toProcess) === 0)
   const queue = queueOf(toProcess)
+
+  const open = ({ exchange }: ExchangeToProcess, startWith?: StartWith) => {
+    processed.started()
+    openTheExchange(exchange.id, startWith)
+  }
+
+  if (queue.length === 0) return <NothingToProcessCard addAToDo={addAToDo} />
+
+  return (
+    <CardWithKeys className="border-warning">
+      <Queue
+        queue={queue}
+        toDoLine={toDoLine}
+        contactToAttachLine={contactToAttachLine}
+        onOpen={open}
+        onStarted={processed.started}
+      />
+    </CardWithKeys>
+  )
+}
+
+type QueueProps = Pick<Props, 'toDoLine' | 'contactToAttachLine'> & {
+  queue: QueueLine[]
+  onOpen: (item: ExchangeToProcess, startWith?: StartWith) => void
+  /** Tells that I started processing what the card shows. */
+  onStarted: () => void
+}
+
+/**
+ * The card's header and its lines, which the keys drive. They sit in the card with keys, so that its keys act only
+ * while it is the page's active card.
+ */
+function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: QueueProps) {
+  const { t } = useTranslation()
+  const leaving = useLeavingLines()
   const isPresent = (line: QueueLine) => !leaving.has(line.key)
   const left = queue.filter(isPresent).length
   const [unfolded, setUnfolded] = useState(false)
@@ -56,17 +90,12 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
   const list = useRef<HTMLUListElement>(null)
   const active = useKeysOnTheQueue(shown.filter(isPresent), list)
 
-  const open = ({ exchange }: ExchangeToProcess, startWith?: StartWith) => {
-    processed.started()
-    openTheExchange(exchange.id, startWith)
-  }
-
   const lineOf = (line: QueueLine) => {
     const isActive = line.key === active
     if (line.kind === 'toDo')
       return (
         <QueueItem key={line.key} active={isActive}>
-          {toDoLine(line.toDo, processed.started)}
+          {toDoLine(line.toDo, onStarted)}
         </QueueItem>
       )
     if (line.kind === 'contactToAttach')
@@ -81,19 +110,17 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
         item={line.item}
         active={isActive}
         leaving={leaving.has(line.key)}
-        onOpen={(startWith) => open(line.item, startWith)}
+        onOpen={(startWith) => onOpen(line.item, startWith)}
         onLeave={() => {
-          processed.started()
+          onStarted()
           return leaving.add(line.key)
         }}
       />
     )
   }
 
-  if (queue.length === 0) return <NothingToProcessCard addAToDo={addAToDo} />
-
   return (
-    <Card className="border-warning">
+    <>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {t('toProcess.title')}
@@ -102,6 +129,9 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
             <span className="sr-only">{t('toProcess.count', { count: left })}</span>
           </Badge>
         </CardTitle>
+        <CardAction>
+          <KeysReminder />
+        </CardAction>
       </CardHeader>
       <CardContent>
         <ul ref={list} aria-label={t('toProcess.title')} className={cn('divide-y', ONE_ROW_PER_LINE)}>
@@ -113,7 +143,7 @@ export function ExchangesToProcessCard({ toDoLine, contactToAttachLine, addAToDo
           </Button>
         )}
       </CardContent>
-    </Card>
+    </>
   )
 }
 
