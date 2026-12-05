@@ -151,6 +151,27 @@ describe('the settings', () => {
     expect(screen.getByText('Lien de prise de rendez-vous coupé')).toBeInTheDocument()
   })
 
+  it('shows the slots’ duration I chose once it is saved', async () => {
+    const chosen: BookingPage = { ...myBookingPage, slotMinutes: 60 }
+    let mine = myBookingPage
+    theApiAnswers({
+      '/api/me/booking-page/slot-duration': () => {
+        mine = chosen
+        return Response.json(chosen)
+      },
+      '/api/me/booking-page': () => Response.json(mine),
+    })
+    const user = userEvent.setup()
+    await renderTheSpaAt('/settings/booking')
+
+    await user.click(await screen.findByRole('combobox', { name: 'Durée des créneaux' }))
+    await user.click(await screen.findByRole('option', { name: '1 heure' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Durée des créneaux' })).toHaveTextContent('1 heure'),
+    )
+  })
+
   it('shows my profile in « Réglages › Profil »: my picture, my name and my contact details', async () => {
     theApiAnswers()
     await renderTheSpaAt('/settings/profile')
