@@ -245,6 +245,29 @@ describe('the exchange’s panel', () => {
     expect(theContact.queryByText('Quatrième appel')).not.toBeInTheDocument()
   })
 
+  it('shows the whole message of the contact’s last exchanges on « Aujourd’hui », its line breaks kept', async () => {
+    const message =
+      'Bonjour,\n\nVoici le cahier des charges : https://exemple.test/un/tres/long/chemin\n\nCordialement'
+    const anEmail = {
+      ...theVideoCall,
+      id: '0190a1c0-0000-7000-8000-000000000030',
+      channel: 'email',
+      direction: 'inbound',
+      status: 'done',
+      text: message,
+      _links: { self: { href: '/api/exchanges/0190a1c0-0000-7000-8000-000000000030', method: 'GET' } },
+    }
+    theApiAnswers({ [`/api/contacts/${ADA}/exchanges`]: { items: [anEmail], _links: {} } })
+    await renderTheSpaAt(`/?exchange=${VIDEO_CALL}`)
+
+    const theContact = within(await screen.findByRole('region', { name: 'Le contact' }))
+    const shown = await theContact.findByText(
+      (_, element) => element?.tagName === 'P' && element.textContent === message,
+    )
+    expect(shown).toHaveClass('whitespace-pre-wrap', 'break-words')
+    expect(shown).not.toHaveClass('line-clamp-2')
+  })
+
   it('closes over the calendar, which keeps its view and its day', async () => {
     const router = await renderTheSpaAt(`/calendar?view=week&date=2026-11-20&exchange=${VIDEO_CALL}`)
     await screen.findByRole('dialog', { name: 'Échange' })

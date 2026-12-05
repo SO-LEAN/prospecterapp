@@ -52,11 +52,11 @@ export const INTERLOCUTOR_ICONS: Record<Interlocutor['kind'], LucideIcon> = {
 /**
  * One exchange, the same in every timeline, read as a sentence: its type tile in its status's material, its day and
  * its hours, then its title, which says what happened and with whom, and its markers. One grey line below says the
- * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed. Once its contact is
- * forgotten, it shows what is to redact. A click on the line opens its detail. Its actions, its campaign and its
- * markers stay outside the button that opens it. Its text keeps a legible width: when the line is too narrow for the
- * text and the actions side by side, the actions go below, to the right. At a glance, in a list's preview, it keeps its
- * tile, its day and hours and its title, and its text hides behind an icon.
+ * rest, and the text of an exchange done reads in a tinted box, in full on a record's feed and beside an opened
+ * exchange. Once its contact is forgotten, it shows what is to redact. A click on the line opens its detail. Its
+ * actions, its campaign and its markers stay outside the button that opens it. Its text keeps a legible width: when the
+ * line is too narrow for the text and the actions side by side, the actions go below, to the right. At a glance, in a
+ * list's preview, it keeps its tile, its day and hours and its title, and its text hides behind an icon.
  */
 export function ExchangeLine({
   exchange,
@@ -66,6 +66,7 @@ export function ExchangeLine({
   actions,
   gesturesOnHover = false,
   onTheTimeline = false,
+  wholeText = onTheTimeline,
   atAGlance = false,
   keepsTheBoxColumn = false,
   notice,
@@ -83,6 +84,8 @@ export function ExchangeLine({
   gesturesOnHover?: boolean
   /** Its tile sits on the rule of a record's feed, and hides it. */
   onTheTimeline?: boolean
+  /** Its text reads in full, its line breaks kept: on a record's feed, and beside an opened exchange. */
+  wholeText?: boolean
   /** A preview's line: its tile, its day and hours, and its title, nothing more. */
   atAGlance?: boolean
   /** Leaves an empty space where its neighbours show their box, so its tile lines up with theirs (« À traiter »). */
@@ -131,7 +134,7 @@ export function ExchangeLine({
             toMakeConform={exchange.textToRedact}
             className={cn(
               'break-words',
-              onTheTimeline ? WHOLE_TEXT : 'line-clamp-2',
+              wholeText ? WHOLE_TEXT : 'line-clamp-2',
               isPlain(exchange) && TINTED_BOX,
             )}
           />

@@ -65,7 +65,7 @@ function LastExchanges({ contactId }: { contactId: string }) {
       <ul className="space-y-2 text-sm">
         {last.map((exchange) => (
           <li key={exchange.id}>
-            <ExchangeLine exchange={exchange} />
+            <ExchangeLine exchange={exchange} wholeText />
           </li>
         ))}
       </ul>
