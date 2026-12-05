@@ -48,6 +48,23 @@ describe('ExchangeLine', () => {
     expect(tile.closest('.rounded-row')?.firstElementChild).toContainElement(tile)
   })
 
+  it('leaves an empty space before its tile where its neighbours show their box, when asked', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call' })} keepsTheBoxColumn />)
+
+    const line = screen.getByRole('img', { name: 'Appel, Fait' }).closest('.rounded-row')
+    const box = line?.firstElementChild
+    expect(box).toHaveAttribute('aria-hidden')
+    expect(box).toBeEmptyDOMElement()
+    expect(box).toHaveClass('size-4', 'shrink-0')
+    expect(box?.nextElementSibling).toBe(screen.getByRole('img', { name: 'Appel, Fait' }))
+  })
+
+  it('says when it happens in the column the lines share', async () => {
+    await renderInARouter(<ExchangeLine exchange={anExchange({})} />)
+
+    expect(document.querySelector('time')).toHaveClass('w-24', 'shrink-0')
+  })
+
   it('outside a feed’s timeline, sets a cancelled tile on the line itself, without a card-coloured base', async () => {
     await renderInARouter(<ExchangeLine exchange={anExchange({ channel: 'call', status: 'cancelled' })} />)
 
