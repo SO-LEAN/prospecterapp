@@ -5,6 +5,7 @@ import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
 import type { Organization } from '@/features/organizations/queries'
 import { usePreferences } from '@/shared/stores/preferences'
+import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 
@@ -31,6 +32,7 @@ const me: Account = {
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: {
     self: { href: '/api/me', method: 'GET' },
+    ...THE_RECORDS_TEMPLATES,
     dashboard: { href: '/api/dashboard', method: 'GET' },
     organizations: { href: '/api/organizations', method: 'GET' },
     contacts: { href: '/api/contacts', method: 'GET' },

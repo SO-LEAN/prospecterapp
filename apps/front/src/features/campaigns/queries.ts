@@ -1,4 +1,7 @@
+import { queryOptions } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
+import { queryKeys } from '@/shared/api/keys'
+import { readRecord } from '@/shared/api/records'
 import type { components } from '@/shared/api/schema'
 import { readerTimeZone } from '@/shared/lib/time-zone'
 
@@ -15,11 +18,21 @@ export type Recipient = components['schemas']['RecipientResource']
 /** Every campaign of the team, each with its target count (ADR 0144). */
 export const campaignsQuery = () => api.queryOptions('get', '/api/campaigns')
 
-/** Read on the reader's clock. Its recipients processed today follow it. */
-export const campaignQuery = (campaignId: string) =>
-  api.queryOptions('get', '/api/campaigns/{id}', {
-    params: { path: { id: campaignId }, query: { timeZone: readerTimeZone() } },
+/**
+ * Read through my account's template, on the reader's clock: its recipients processed today follow it. No result gave
+ * its address (ADR 0251).
+ */
+export const campaignQuery = (campaignId: string) => {
+  const values = { id: campaignId, timeZone: readerTimeZone() }
+
+  return queryOptions({
+    queryKey: [
+      ...queryKeys.campaign,
+      { params: { path: { id: campaignId }, query: { timeZone: values.timeZone } } },
+    ] as const,
+    queryFn: (reading) => readRecord('campaign', values, reading),
   })
+}
 
 /** Every recipient that a frozen campaign keeps, 500 at most. */
 export const campaignRecipientsQuery = (campaignId: string) =>

@@ -46,6 +46,9 @@ const qaContacts: Organization = {
 
 const ada = {
   id: ADA,
+  revision: 1,
+  possibleDuplicates: [],
+  createdByAnAI: false,
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   title: 'x' as const,
   jobTitle: null,

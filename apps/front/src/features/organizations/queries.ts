@@ -1,5 +1,7 @@
-import { infiniteQueryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { api, fetchClient } from '@/shared/api/client'
+import { queryKeys } from '@/shared/api/keys'
+import { readRecord } from '@/shared/api/records'
 import type { components } from '@/shared/api/schema'
 import { dataOf, nextSliceOf } from '@/shared/api/slices'
 
@@ -111,5 +113,9 @@ export const establishmentsNamedQuery = (name: string) =>
 export const nameOfTheOrganization = (organization: Organization) =>
   organization.name || organization.contactDetails.email || ''
 
+/** An organization, read through my account's template: no result gave its address (ADR 0251). */
 export const organizationQuery = (id: string) =>
-  api.queryOptions('get', '/api/organizations/{id}', { params: { path: { id } } })
+  queryOptions({
+    queryKey: [...queryKeys.organization, { params: { path: { id } } }] as const,
+    queryFn: (reading) => readRecord('organization', { id }, reading),
+  })
