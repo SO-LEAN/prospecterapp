@@ -48,10 +48,10 @@ const grace: Contact = {
 const COLLECT = { collect: { href: '/api/contacts', method: 'POST' } }
 
 /**
- * The API serves my account, the contacts list with its links, the prospected organizations and Grace once collected.
- * It knows nobody the form identifies.
+ * The API serves my account with my links, the contacts list with its links, the prospected organizations and Grace
+ * once collected. It knows nobody the form identifies. My account offers what the list offers, unless told otherwise.
  */
-function theApiAnswers(listLinks: object) {
+function theApiAnswers(listLinks: object, myLinks: object = listLinks) {
   const sent: { method: string; path: string; body: unknown }[] = []
   theApi.mockImplementation(async (input) => {
     const request = input as Request
@@ -64,7 +64,7 @@ function theApiAnswers(listLinks: object) {
       return Response.json(grace, { status: 201, headers: { Location: `/api/contacts/${GRACE}` } })
     }
     const answers: Record<string, unknown> = {
-      '/api/me': me,
+      '/api/me': { ...me, _links: { ...me._links, ...myLinks } },
       '/api/me/connections': {
         connections: [],
         _links: { self: { href: '/api/me/connections', method: 'GET' } },
@@ -145,5 +145,15 @@ describe('a new contact from the contacts list', () => {
     expect(await screen.findByRole('heading', { name: 'Contacts' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Nouveau contact' })).not.toBeInTheDocument()
+  })
+
+  it('shows no form on the new contact page opened directly when my account does not offer to collect one', async () => {
+    const sent = theApiAnswers(COLLECT, {})
+    await renderTheSpaAt('/contacts/new')
+
+    expect(await screen.findByText('Vous ne pouvez pas enregistrer de contact.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Nouveau contact' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enregistrer le contact' })).not.toBeInTheDocument()
+    expect(sent).toEqual([])
   })
 })

@@ -544,6 +544,7 @@ export const fr = {
       title: 'Commencer à prospecter',
       submit: 'Commencer à prospecter',
       started: 'Vous prospectez {{name}}',
+      mayNot: 'Vous ne pouvez pas commencer à prospecter une organisation.',
     },
     sections: {
       legalIdentity: 'Identité',
@@ -624,6 +625,7 @@ export const fr = {
     title: 'Contacts',
     subtitle: 'Les personnes que vous prospectez, les plus récentes d’abord.',
     new: 'Nouveau contact',
+    mayNotCollect: 'Vous ne pouvez pas enregistrer de contact.',
     picture: { change: 'Changer la photo', add: 'Ajouter une photo' },
     searchPlaceholder: 'Rechercher par nom ou e-mail…',
     alreadyKnown: {
