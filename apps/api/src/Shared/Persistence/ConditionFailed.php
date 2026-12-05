@@ -15,7 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Exception\ChangedMeanwhile;
  */
 final class ConditionFailed extends \RuntimeException
 {
-    private const string CONDITION_FAILED = 'ConditionalCheckFailed';
+    public const string CONDITION_FAILED = 'ConditionalCheckFailed';
     private const string NO_REASON = 'None';
     private const array CONFLICTS = [self::CONDITION_FAILED, 'TransactionConflict'];
 
@@ -38,6 +38,16 @@ final class ConditionFailed extends \RuntimeException
     public static function reasonsIn(DynamoDbException $cancelled): array
     {
         return array_map(static fn (array $reason): string => Typed::string($reason['Code'] ?? self::NO_REASON), Typed::documents($cancelled->get('CancellationReasons') ?? []));
+    }
+
+    /**
+     * @return list<array<string, mixed>|null> each write's item as stored, as DynamoDB gives it, by position. A write
+     *                                         gets it only when its condition failed and it asked for it
+     *                                         (`ReturnValuesOnConditionCheckFailure`), and only when the item exists.
+     */
+    public static function storedItemsIn(DynamoDbException $cancelled): array
+    {
+        return array_map(static fn (array $reason): ?array => isset($reason['Item']) ? Typed::document($reason['Item']) : null, Typed::documents($cancelled->get('CancellationReasons') ?? []));
     }
 
     /**

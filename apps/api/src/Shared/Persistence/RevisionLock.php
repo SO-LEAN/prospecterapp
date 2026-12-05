@@ -11,9 +11,10 @@ namespace App\Shared\Persistence;
 final readonly class RevisionLock
 {
     /**
-     * @param array<string, mixed> $values the values the condition names
+     * @param array<string, mixed> $values   the values the condition names
+     * @param int|null             $revision the revision read, or null when the item was read absent
      */
-    private function __construct(public string $condition, public array $values)
+    private function __construct(public string $condition, public array $values, public ?int $revision)
     {
     }
 
@@ -23,7 +24,7 @@ final readonly class RevisionLock
     public static function on(?array $read): self
     {
         if (null === $read) {
-            return new self('attribute_not_exists(PK)', []);
+            return new self('attribute_not_exists(PK)', [], null);
         }
 
         return self::at(Revision::of($read));
@@ -36,9 +37,9 @@ final readonly class RevisionLock
     public static function at(int $revision): self
     {
         if (Revision::NONE === $revision) {
-            return new self('attribute_not_exists('.Revision::ATTRIBUTE.') OR '.Revision::ATTRIBUTE.' = :read', [':read' => $revision]);
+            return new self('attribute_not_exists('.Revision::ATTRIBUTE.') OR '.Revision::ATTRIBUTE.' = :read', [':read' => $revision], $revision);
         }
 
-        return new self(Revision::ATTRIBUTE.' = :read', [':read' => $revision]);
+        return new self(Revision::ATTRIBUTE.' = :read', [':read' => $revision], $revision);
     }
 }
