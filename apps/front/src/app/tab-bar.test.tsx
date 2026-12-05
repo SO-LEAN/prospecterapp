@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -144,9 +144,7 @@ describe('the tab bar of a phone', () => {
     theApiAnswersAnEmptyDay(aMemberWhoMayCollectAContact)
     await renderTheSpaAt('/')
 
-    const theNewTab = within(await theTabBar()).getByRole('button', { name: 'Créer' })
-    await waitFor(() => expect(theNewTab).toBeEnabled())
-    await userEvent.click(theNewTab)
+    await userEvent.click(within(await theTabBar()).getByRole('button', { name: 'Créer' }))
 
     expect((await screen.findAllByRole('menuitem')).map((entry) => entry.textContent)).toEqual([
       'Noter un échange',

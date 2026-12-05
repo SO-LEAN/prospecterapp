@@ -133,11 +133,9 @@ function theApiAnswers(answers: Record<string, unknown> = {}) {
   return sent
 }
 
-/** Opens « Nouveau » as a member does, once its button is enabled. */
+/** Opens « Nouveau » as a member does. */
 async function openTheNewMenu() {
-  const button = await screen.findByRole('button', { name: 'Nouveau' })
-  await waitFor(() => expect(button).toBeEnabled())
-  await userEvent.click(button)
+  await userEvent.click(await screen.findByRole('button', { name: 'Nouveau' }))
 }
 
 describe('« Nouveau »', () => {
