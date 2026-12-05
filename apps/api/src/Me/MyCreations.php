@@ -40,19 +40,11 @@ final readonly class MyCreations
         $offered = [];
 
         foreach (self::CREATIONS as $name => [$route, $roles]) {
-            if ($this->holdsAll($roles)) {
+            if ($this->intentLinks->holdsAll($roles)) {
                 $offered[$name] = $this->routes->to($route);
             }
         }
 
         return $offered;
-    }
-
-    /**
-     * @param list<string> $roles
-     */
-    private function holdsAll(array $roles): bool
-    {
-        return array_all($roles, fn (string $role): bool => $this->intentLinks->holds($role));
     }
 }
