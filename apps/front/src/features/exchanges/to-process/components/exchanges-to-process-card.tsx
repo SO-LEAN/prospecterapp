@@ -185,11 +185,11 @@ const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
 
 /**
  * The queue's lines, on rows the list divides, without the frame a to-do's line has elsewhere. A late to-do keeps
- * its stripe.
+ * its stripe, drawn within its padding, so that its tile stays in line with the others'.
  */
 const ONE_ROW_PER_LINE = cn(
   '[&_[data-to-do]]:rounded-none [&_[data-to-do]]:border-0 [&_[data-to-do]]:px-2 [&_[data-to-do]]:py-2',
-  '[&_[data-to-do][data-late]]:border-l-4',
+  '[&_[data-to-do][data-late]]:border-l-4 [&_[data-to-do][data-late]]:pl-1',
 )
 
 /** The handled lines, taken away at once while their gesture can still be taken back. */
@@ -254,6 +254,7 @@ function ExchangeToProcessLine({ item, active, leaving, onOpen, onLeave }: LineP
         interlocutor={interlocutor}
         organization={organization?.name}
         onOpen={() => onOpen()}
+        keepsTheBoxColumn
         actions={<ExchangeGestures exchange={exchange} onOpen={onOpen} onLeave={onLeave} withKeys />}
       />
     </li>
