@@ -40,6 +40,12 @@ const meLinkingTwoSections: Account = {
   _links: { self: me._links.self, dashboard: me._links.dashboard, organizations: me._links.organizations },
 }
 
+/** My account as it links the calendar and the contacts, but neither the dashboard nor the organizations. */
+const meLinkingTheOtherSections: Account = {
+  ...me,
+  _links: { self: me._links.self, calendar: me._links.calendar, contacts: me._links.contacts },
+}
+
 const anEmptyDashboard = {
   organizationName: 'Babbage & Co',
   markers: [],
@@ -135,6 +141,18 @@ describe('the tab bar of a phone', () => {
     )
 
     expect(tabs).toEqual(['Aujourd’hui', 'Créer', 'Organisations'])
+  })
+
+  it('leaves out the tabs of the sections my account does not link', async () => {
+    theApiAnswersAnEmptyDay({ '/api/me': meLinkingTheOtherSections })
+    await renderTheSpaAt('/calendar')
+
+    await within(await theTabBar()).findByRole('link', { name: 'Agenda' })
+    const tabs = [...(await theTabBar()).querySelectorAll('a, button')].map(
+      (tab) => tab.getAttribute('aria-label') ?? tab.textContent,
+    )
+
+    expect(tabs).toEqual(['Agenda', 'Créer', 'Contacts'])
   })
 
   it('marks the tab of the page shown, and only that one', async () => {
