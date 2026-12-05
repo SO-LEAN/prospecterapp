@@ -97,7 +97,7 @@ describe('the story of a post-it', () => {
     const card = cardIn(cardOf(wall, noteOf('actor:ROLE_USER', 'actor')))
 
     expect(termOf(card, 'Identified by')).toBe(
-      'Hosts, answered by Accounts: Add inactive period, Change booking link, Close booking, Offer channels, Open booking, Set weekly windows',
+      'Hosts, answered by Accounts: Add inactive period, Change booking link, Choose slot duration, Close booking, Offer channels, Open booking, Set weekly windows',
     )
   })
 

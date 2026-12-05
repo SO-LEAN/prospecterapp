@@ -66,6 +66,7 @@ describe('the grid of a wall', () => {
     expect(byHeight.map((step) => step.main?.label)).toEqual([
       'Add inactive period',
       'Change booking link',
+      'Choose slot duration',
       'Close booking',
       'Offer channels',
       'Open booking',

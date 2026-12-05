@@ -402,6 +402,7 @@ describe('the wall of a context', () => {
       'Forget appointment of erased exchange: No event recorded',
       'Add inactive period: No event recorded',
       'Change booking link: No event recorded',
+      'Choose slot duration: No event recorded',
       'Close booking: No event recorded',
       'Offer channels: No event recorded',
       'Open booking: No event recorded',
