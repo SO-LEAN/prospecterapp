@@ -85,11 +85,12 @@ This document states the rules in force. The decision records (`docs/adr`) expla
       - `PATCH .../windows`, all at once, with the browser's time zone.
       - `POST .../inactive-periods` (201) and `DELETE .../inactive-periods/{id}` (each period's `remove` link).
       - `PATCH .../channels`.
+      - `PATCH .../slot-duration` (link `chooseSlotDuration`), 15, 30 or 60 minutes. The page answers it as `slotMinutes`.
       - `POST` and `DELETE .../opening` (links `open` and `close`, as the page's state offers them). Opening is refused without a connected calendar (`noConnectedCalendar`) or without a channel (`noChannelOffered`), 422.
       - `POST .../link` (link `changeLink`, once the page has one).
 
       Every member manages their own page (`ROLE_USER`). `Booking\BookingCodes` generates the link's code.
-    - `GET /api/booking-pages/{code}` returns the page that a link leads to. It is read without signing in (`auth.md`). It returns who the host is, their channels, their time zone, and the free slots over the 14 days from tomorrow. It gives the same empty answer in three cases (ADR 0153):
+    - `GET /api/booking-pages/{code}` returns the page that a link leads to. It is read without signing in (`auth.md`). It returns who the host is, their channels, their time zone, the free slots over the 14 days from tomorrow, and how long each slot lasts (`slotMinutes`). It gives the same empty answer in three cases (ADR 0153):
       - for a code that no page has now, whatever its shape, a truncated one too;
       - for an oversized code, beyond 64 characters. The limiter does not count it and the table is not searched for it, because the table's keys hold 2 KB at most;
       - for a closed or suspended page.

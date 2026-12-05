@@ -14,23 +14,25 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - **Booking page** (`BookingPage`): one per member, identified by the member and theirs alone. The member's first action on it sets it up (`BookingPageSetUp`); until then it is closed and empty.
 - **Window** (`Window`): when the host may be booked on a day of the week (`Weekday`), from a time to a later one (`WallClockTime`, HH:MM on the host's clock).
   - Both times fall on the quarter hour (`WindowOffTheQuarterHour`).
-  - A window holds at least one 15-minute slot (`WindowTooShort`, « A window must last at least 15 minutes »).
+  - A window holds at least one slot of the page's duration (`WindowTooShort`, « A window must last at least 30 minutes », which names the minutes).
   - There is at most one window a day (`WeeklyWindows`, `TwoWindowsOnADay`).
 - **Host time zone** (`HostTimeZone`): the IANA name of the clock the windows are set on (`UnknownTimeZone` otherwise). The slots are computed in it.
 - **Inactive period** (`InactivePeriod`): days the host may not be booked, whatever their windows. It runs from a first day to a last day, both included (YYYY-MM-DD). The last day is on or after the first (`PeriodEndsBeforeItStarts`). It has no label.
 - **Channel** (`Channel`): how a booker meets the host, a call or a video call. The offered channels (`OfferedChannels`) list each channel once.
 - **Open** or **closed**: whether the public link offers slots.
 - **Code** (`BookingCode`): the public link's code. It is 22 random base-62 characters, at least 128 bits, drawn by the API (`InvalidBookingCode` for anything else). It is never derived from the host.
-- **Slot**: 15 minutes when the host may be booked, starting on a window's quarter hour. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free.
+- **Slot duration** (`SlotDuration`): how long each slot of the page lasts, 15, 30 or 60 minutes. One duration holds for the whole page. Its slots last 15 minutes until its host chooses.
+- **Slot**: a time when the host may be booked, as long as the page's slot duration. The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free.
 - **Suspended**: an open page whose calendar is not connected. It offers nothing until the calendar is connected again (`BookingSuspension`).
 - **Host identity** (`HostIdentity`): who the host is to the bookers: their name, their picture and their account's corporate name.
 - **Booker** (`Booker`): the person who books a slot, as they describe themselves. They give their first name, last name, phone (E.164) and e-mail. All four are required (`IncompleteBooker`, « A booker must give their first name, last name, phone number and e-mail address »).
-- **Appointment** (`Appointment`): a host's slot that a booker booked through the public link, by a channel, about a subject if any. It holds its slot until the slot ends or the appointment's exchange is erased. It also holds the identity the client gives the booker, which the booker takes if nobody in the account is them.
+- **Appointment** (`Appointment`): a host's slot that a booker booked through the public link, by a channel, about a subject if any. It lasts the page's slot duration at booking time, and keeps it when the host later chooses another. It holds its slot until the slot ends or the appointment's exchange is erased. It also holds the identity the client gives the booker, which the booker takes if nobody in the account is them.
 
 ## Rules
 
 - The host sets their week's windows all at once, in their clock's time zone. The new windows replace the old ones (`SetWeeklyWindows`).
 - The host adds an inactive period (`AddInactivePeriod`) and removes one (`RemoveInactivePeriod`). Removing one they do not have is refused (`UnknownInactivePeriod`). The host may not be booked on the period's days, bounds included (`BookingPage::isUnavailableOn()`).
+- The host chooses their slots' duration (`ChooseSlotDuration`): 15, 30 or 60 minutes. Any other is refused (« Slots last 15, 30 or 60 minutes », which names the minutes). A duration that one of their windows cannot hold is refused too (`WindowTooShort`), and so is a window too short for the chosen duration (`SetWeeklyWindows`).
 - The host chooses the channels they offer (`OfferChannels`). An open page offers at least one (`NoChannelOffered`, « Booking must offer at least one channel »).
 - The host opens their page (`OpenBooking`) only under two conditions:
   - their calendar is connected, since the calendar invites the booker (`NoConnectedCalendar`, « Booking needs a connected calendar to invite the booker »). A connection waiting to be reconnected is not connected;
@@ -47,7 +49,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - what it offers.
 - Anyone holding a link views the page it leads to at a given moment, without signing in (`ConsultPublicBookingPage`). They see:
   - who the host is, their channels and their time zone;
-  - the 14 days from the day after the viewing, on the host's clock, each with its free slots (`FreeSlots`). The free slots are the windows cut into 15 minutes, none on an inactive period's day, and none overlapping an exchange the host still has planned (ADR 0153).
+  - the 14 days from the day after the viewing, on the host's clock, each with its free slots (`FreeSlots`), and how long each slot lasts. The free slots are the windows cut by the page's slot duration, none on an inactive period's day, and none overlapping an exchange the host still has planned for any of its minutes (ADR 0153).
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
@@ -63,31 +65,31 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
 ## What it publishes
 
-`SlotBooked` (the appointment, the account, the host, the booker's identity) and the `ConsultAppointmentsService` service (what was booked, and by whom). PersonalData and Prospecting read them to identify the booker and plan the exchange (ADR 0164). Its other domain events (`WindowsSet`, `InactivePeriodAdded`, `InactivePeriodRemoved`, `ChannelsOffered`, `BookingOpened`, `BookingClosed`, `BookingLinkChanged`) stay inside the context.
+`SlotBooked` (the appointment, the account, the host, the booker's identity) and the `ConsultAppointmentsService` service (what was booked, and by whom). PersonalData and Prospecting read them to identify the booker and plan the exchange (ADR 0164). Its other domain events (`WindowsSet`, `InactivePeriodAdded`, `InactivePeriodRemoved`, `SlotDurationChosen`, `ChannelsOffered`, `BookingOpened`, `BookingClosed`, `BookingLinkChanged`) stay inside the context.
 
 It reads:
 
 - a member's account and its corporate name from Accounts, and how the member presents themselves from PersonalData (`Hosts`, `ConsultMembersService`, `PresentMembersService`);
 - whether their calendar is connected from Connectors (`ConnectedCalendars`, `WhichHaveAConnectedCalendarService`);
-- the exchanges they still have planned from Prospecting (`HostAgendas`, `ConsultPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes, one slot, when it has none (`PlannedExchange`).
+- the exchanges they still have planned from Prospecting (`HostAgendas`, `ConsultPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes when it has none (`PlannedExchange`).
 
 It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged`, ADR 0171).
 
 ## Features
 
-`regler-mes-plages`, `ajouter-une-periode-inactive`, `proposer-des-canaux`, `activer-et-couper-ma-prise-de-rendez-vous`, `changer-de-lien`, `consulter-ma-prise-de-rendez-vous`, `consulter-une-page-de-prise-de-rendez-vous`, `reserver-un-creneau`, `liberer-le-rendez-vous-d-un-echange-efface`. Each is tagged with the use cases it describes.
+`regler-mes-plages`, `choisir-la-duree-de-mes-creneaux`, `ajouter-une-periode-inactive`, `proposer-des-canaux`, `activer-et-couper-ma-prise-de-rendez-vous`, `changer-de-lien`, `consulter-ma-prise-de-rendez-vous`, `consulter-une-page-de-prise-de-rendez-vous`, `reserver-un-creneau`, `liberer-le-rendez-vous-d-un-echange-efface`. Each is tagged with the use cases it describes.
 
 ## In the code
 
 - `src/Booking/Domain`:
-  - `BookingPage`, `Window`, `WeeklyWindows`, `Weekday`, `WallClockTime`, `HostTimeZone`, `InactivePeriod`, `InactivePeriodId`, `BookerId`, `Channel`, `OfferedChannels`, `BookingCode`, `BookingPageIntent`, `Availability`, `BusyPeriod`, `BookableDay`, `HostIdentity`, `Booker`, `Appointment`, `AppointmentId`; `AppointmentRequest`, `HostAgenda`;
+  - `BookingPage`, `Window`, `WeeklyWindows`, `Weekday`, `WallClockTime`, `HostTimeZone`, `InactivePeriod`, `InactivePeriodId`, `BookerId`, `Channel`, `OfferedChannels`, `SlotDuration`, `BookingCode`, `BookingPageIntent`, `Availability`, `BusyPeriod`, `BookableDay`, `HostIdentity`, `Booker`, `Appointment`, `AppointmentId`; `AppointmentRequest`, `HostAgenda`;
   - the services `BusyPeriods` and `LinkAvailability`;
   - the rules `BookingPagePossibilities`, `FreeSlots`, `BookingSuspension`;
   - the repositories `BookingPageRepository` and `AppointmentRepository`;
   - the ports `Hosts` (Accounts), `HostPresentations` (PersonalData), `ConnectedCalendars` and `HostAgendas`, implemented by the API, one context each (ADR 0223). `HostIdentities` puts the host's identity together, and `LinkAvailability` decides that a host may hold their bookers while Accounts gives them the right on personal data. A host Accounts does not know may not.
 - `src/Booking/Application`, in three modules (ADR 0206):
   - `BookingPage`, the host sets up their page:
-    - `SetWeeklyWindows`, `AddInactivePeriod`, `RemoveInactivePeriod`, `OfferChannels`, `OpenBooking`, `CloseBooking`, `ChangeBookingLink`, through `BookingPages` (a host's page, set up by their first action on it);
+    - `SetWeeklyWindows`, `ChooseSlotDuration`, `AddInactivePeriod`, `RemoveInactivePeriod`, `OfferChannels`, `OpenBooking`, `CloseBooking`, `ChangeBookingLink`, through `BookingPages` (a host's page, set up by their first action on it);
     - `ConsultMyBookingPage` (`MyBookingPage`, the port `MyBookingPageRetriever`);
   - `PublicLink`, anyone holding the link:
     - `ConsultPublicBookingPage` (`PublicBookingPage`, `PublicHost`, the port `PublicBookingPageRetriever` reading a `BookingSchedule`);
