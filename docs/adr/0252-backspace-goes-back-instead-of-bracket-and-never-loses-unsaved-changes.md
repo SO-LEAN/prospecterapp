@@ -16,14 +16,14 @@ Browsers dropped Backspace as their back key because it lost what the member had
 
 - Backspace (« delete » on a Mac) goes back in the tab's history, as « [ » did. « [ » no longer does anything. The help names it « Retour arrière ».
 - Like every shell key, it does nothing in a field, where it erases, or in a dialog.
-- It does nothing while a form on the page holds changes not saved. The application's forms are built with `useGuardedForm`, React Hook Form's `useForm` that tells the shell whether its values differ from those it opened with.
+- It does nothing while a form on the page holds unsaved changes. The application's forms use `useGuardedForm`, React Hook Form's `useForm`, which tells the shell whether the form's values differ from its default values. A test refuses `useForm` in the shell.
 - On the page the tab opened on, a card or a creation page leads to its list, as its « Retour » does. Any other page stays.
 
 ## Consequences
 
 - The back key works on every keyboard layout, without a modifier.
 - A new form in the shell must use `useGuardedForm`, or Backspace could leave it with its changes.
-- A form that stays shown after its save and does not reset its values keeps the member on the page until they leave it some other way.
+- A form that stays shown after its save must open again on the saved values (a new `key`). Otherwise it keeps the member on the page.
 
 ## Alternatives considered
 
