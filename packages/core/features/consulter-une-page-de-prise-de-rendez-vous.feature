@@ -2,7 +2,7 @@
 @ConsultPublicBookingPage
 Fonctionnalité: Consulter une page de prise de rendez-vous
   En tant que personne à qui un prospecteur a donné son lien public
-  Je veux voir ses créneaux libres de 15 minutes, à partir de demain et sur deux semaines, sans me connecter
+  Je veux voir ses créneaux libres, de la durée qu'il a choisie, à partir de demain et sur deux semaines, sans me connecter
   Afin d'en choisir un, jamais sur un créneau où il a déjà un échange planifié
 
   Contexte:
@@ -57,6 +57,20 @@ Fonctionnalité: Consulter une page de prise de rendez-vous
     Quand on ouvre mon lien public
     Alors le créneau du 24/11/2026 à 9h00 n'est pas libre
     Et le créneau du 24/11/2026 à 9h15 n'est pas libre
+
+  Scénario: Un créneau occupé en partie n'est pas libre
+    Soit des créneaux de 30 minutes
+    Et ma prise de rendez-vous est active
+    Et j'ai planifié un appel avec "Ada Lovelace" le 30/11/2026 à 14h15 pour 15 minutes
+    Quand on ouvre mon lien public
+    Alors le créneau du 30/11/2026 à 14h00 n'est pas libre
+    Et le créneau du 30/11/2026 à 14h30 est libre
+
+  Scénario: La page dit combien de temps durent ses créneaux
+    Soit des créneaux de 30 minutes
+    Et ma prise de rendez-vous est active
+    Quand on ouvre mon lien public
+    Alors ses créneaux durent 30 minutes
 
   Scénario: Une période inactive n'a pas de créneau
     Soit ma prise de rendez-vous est active

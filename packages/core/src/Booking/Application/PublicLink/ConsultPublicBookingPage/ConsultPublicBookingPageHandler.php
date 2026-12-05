@@ -49,7 +49,7 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
             return;
         }
 
-        $output->present(new PublicBookingPage(true, $this->hostOf($schedule), $schedule->channels, $schedule->timeZone, $this->freeDaysOf($schedule, $query->at)));
+        $output->present(new PublicBookingPage(true, $this->hostOf($schedule), $schedule->channels, $schedule->timeZone, $this->freeDaysOf($schedule, $query->at), $schedule->slotMinutes));
     }
 
     private function hostOf(BookingSchedule $schedule): PublicHost
