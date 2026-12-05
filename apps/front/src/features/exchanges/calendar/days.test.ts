@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { parseDay } from './dates'
-import { contextOf } from './days'
+import { contextOf, zoneBandsOf } from './days'
 
 describe('a day’s context in the calendar', () => {
   it('leaves an ordinary working day without context', () => {
@@ -50,6 +51,57 @@ describe('a day’s context in the calendar', () => {
   it('groups the zones shown that share the same school holidays on a day', () => {
     expect(contextOf(parseDay('2027-02-15'), 'national', ['A', 'B', 'C']).schoolHolidays).toEqual([
       { holidays: 'winter', zones: ['A', 'C'] },
+    ])
+  })
+})
+
+describe('a day’s bands of school holidays in the calendar', () => {
+  const ALL_ZONES: SchoolZone[] = ['A', 'B', 'C']
+  const contextOfDay = (day: Date) => contextOf(day, 'national', ALL_ZONES)
+  const bandsOn = (day: string, startsARow = false) =>
+    zoneBandsOf(parseDay(day), startsARow, { contextOfDay, zones: ALL_ZONES })
+
+  it('gives each zone shown its band, in the zones’ order, a gap for a zone at school', () => {
+    expect(bandsOn('2027-02-16').map((band) => band && [band.zone, band.holidays])).toEqual([
+      ['A', 'winter'],
+      null,
+      ['C', 'winter'],
+    ])
+  })
+
+  it('leaves a day out of every zone’s school holidays without bands', () => {
+    expect(bandsOn('2027-03-10')).toEqual([])
+  })
+
+  it('starts a zone’s band on the first day of its holidays only', () => {
+    expect(bandsOn('2027-02-13').map((band) => band && [band.zone, band.starts])).toEqual([
+      ['A', true],
+      null,
+      ['C', false],
+    ])
+  })
+
+  it('ends a zone’s band on the last day of its holidays only', () => {
+    expect(bandsOn('2027-02-21').map((band) => band && [band.zone, band.ends])).toEqual([
+      ['A', false],
+      ['B', false],
+      ['C', true],
+    ])
+  })
+
+  it('names every band on the first day of a row, so that each row says which zones it shows', () => {
+    expect(bandsOn('2027-02-15', true).map((band) => band && [band.zone, band.named])).toEqual([
+      ['A', true],
+      null,
+      ['C', true],
+    ])
+  })
+
+  it('names a zone’s band where it starts', () => {
+    expect(bandsOn('2027-02-13').map((band) => band && [band.zone, band.named])).toEqual([
+      ['A', true],
+      null,
+      ['C', false],
     ])
   })
 })
