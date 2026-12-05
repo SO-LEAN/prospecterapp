@@ -35,6 +35,7 @@ final readonly class DomainEventTypes extends EventTypes
             'ChannelsOffered.v1' => Booking\ChannelsOffered::class,
             'InactivePeriodAdded.v1' => Booking\InactivePeriodAdded::class,
             'InactivePeriodRemoved.v1' => Booking\InactivePeriodRemoved::class,
+            'SlotDurationChosen.v1' => Booking\SlotDurationChosen::class,
             'SlotBooked.v1' => Booking\SlotBooked::class,
             'WindowsSet.v1' => Booking\WindowsSet::class,
         ],

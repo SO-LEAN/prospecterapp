@@ -13,6 +13,7 @@ use Prospecter\Core\Booking\Domain\Event\BookingPageSetUp;
 use Prospecter\Core\Booking\Domain\Event\ChannelsOffered;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodAdded;
 use Prospecter\Core\Booking\Domain\Event\InactivePeriodRemoved;
+use Prospecter\Core\Booking\Domain\Event\SlotDurationChosen;
 use Prospecter\Core\Booking\Domain\Event\WindowsSet;
 use Prospecter\Core\Booking\Domain\Exception\BookingPageWithoutLink;
 use Prospecter\Core\Booking\Domain\Model\BookingCode;
@@ -23,6 +24,7 @@ use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriodId;
 use Prospecter\Core\Booking\Domain\Model\OfferedChannels;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
 use Prospecter\Core\Booking\Domain\Rule\BookingPagePossibilities;
 use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
@@ -116,6 +118,7 @@ final class BookingPageIntentsTest extends TestCase
         yield 'set the windows' => [static fn (BookingPage $page) => $page->setWindows(new WeeklyWindows(), new HostTimeZone('Europe/Paris'), $now), new WindowsSet($account, $host, $now)];
         yield 'add an inactive period' => [static fn (BookingPage $page) => $page->addInactivePeriod(new InactivePeriod($period, '2026-12-21', '2027-01-04'), $now), new InactivePeriodAdded($account, $host, $period, $now)];
         yield 'offer channels' => [static fn (BookingPage $page) => $page->offer(new OfferedChannels(Channel::Call), $now), new ChannelsOffered($account, $host, $now)];
+        yield 'choose the slot duration' => [static fn (BookingPage $page) => $page->chooseSlotDuration(SlotDuration::ThirtyMinutes, $now), new SlotDurationChosen($account, $host, $now)];
         yield 'close' => [static fn (BookingPage $page) => $page->close($now), new BookingClosed($account, $host, $now)];
         yield 'change the link' => [static fn (BookingPage $page) => $page->changeLink(new BookingCode(self::OTHER_CODE), $now), new BookingLinkChanged($account, $host, $now)];
     }

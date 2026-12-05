@@ -26,4 +26,9 @@ final readonly class WeeklyWindows
         usort($windows, static fn (Window $one, Window $other): int => array_search($one->weekday, Weekday::cases(), true) <=> array_search($other->weekday, Weekday::cases(), true));
         $this->windows = $windows;
     }
+
+    public function eachHoldsASlotOf(SlotDuration $duration): bool
+    {
+        return array_all($this->windows, static fn (Window $window): bool => $window->holdsASlotOf($duration));
+    }
 }

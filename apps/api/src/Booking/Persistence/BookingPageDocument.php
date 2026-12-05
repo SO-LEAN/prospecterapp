@@ -17,6 +17,7 @@ use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriodId;
 use Prospecter\Core\Booking\Domain\Model\OfferedChannels;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WallClockTime;
 use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
@@ -101,12 +102,13 @@ final class BookingPageDocument
             $calendarConnected,
             self::intents($open, null !== $code),
             BookingSuspension::isSuspended($open, $calendarConnected),
+            SlotDuration::FifteenMinutes->value,
         );
     }
 
     public static function none(bool $calendarConnected): MyBookingPage
     {
-        return new MyBookingPage(false, [], null, [], [], null, $calendarConnected, self::intents(false, false), false);
+        return new MyBookingPage(false, [], null, [], [], null, $calendarConnected, self::intents(false, false), false, SlotDuration::FifteenMinutes->value);
     }
 
     /**
@@ -116,7 +118,7 @@ final class BookingPageDocument
     {
         $document = Typed::document($document);
 
-        return new BookingSchedule(Typed::string($document['host']), Typed::string($document['accountId']), Typed::bool($document['open']), Typed::strings($document['channels']), self::windowsOf($document), Typed::stringOrNull($document['timeZone']), self::periodsOf($document));
+        return new BookingSchedule(Typed::string($document['host']), Typed::string($document['accountId']), Typed::bool($document['open']), Typed::strings($document['channels']), self::windowsOf($document), Typed::stringOrNull($document['timeZone']), self::periodsOf($document), SlotDuration::FifteenMinutes->value);
     }
 
     /**

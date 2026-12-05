@@ -10,6 +10,7 @@ use Prospecter\Core\Booking\Domain\Model\Channel;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\OfferedChannels;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
 use Prospecter\Core\Booking\Domain\Model\Window;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -44,6 +45,8 @@ final readonly class InMemoryPublicBookingPageRetriever implements PublicBooking
         $timeZone = $state->objectOrNull('timeZone', HostTimeZone::class);
         /** @var array<string, InactivePeriod> $periods */
         $periods = $state->value('inactivePeriods');
+        /** @var SlotDuration $slotDuration */
+        $slotDuration = $state->object('slotDuration', SlotDuration::class);
 
         return new BookingSchedule(
             $host->value,
@@ -53,6 +56,7 @@ final readonly class InMemoryPublicBookingPageRetriever implements PublicBooking
             array_map(static fn (Window $window): array => ['weekday' => $window->weekday->value, 'from' => $window->from->text(), 'to' => $window->to->text()], $windows->windows),
             $timeZone?->name,
             array_values(array_map(static fn (InactivePeriod $period): array => ['id' => $period->id->value, 'firstDay' => $period->firstDay, 'lastDay' => $period->lastDay], $periods)),
+            $slotDuration->value,
         );
     }
 }

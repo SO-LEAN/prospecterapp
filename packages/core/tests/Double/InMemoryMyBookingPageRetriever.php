@@ -12,6 +12,7 @@ use Prospecter\Core\Booking\Domain\Model\Channel;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\OfferedChannels;
+use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
 use Prospecter\Core\Booking\Domain\Model\Window;
 use Prospecter\Core\Booking\Domain\Rule\BookingPagePossibilities;
@@ -33,7 +34,7 @@ final readonly class InMemoryMyBookingPageRetriever implements MyBookingPageRetr
     {
         $page = $this->database->bookingPage($host->value);
         if (null === $page) {
-            return new MyBookingPage(false, [], null, [], [], null, $calendarConnected, self::intents(false, null), false);
+            return new MyBookingPage(false, [], null, [], [], null, $calendarConnected, self::intents(false, null), false, SlotDuration::FifteenMinutes->value);
         }
         $state = StateOf::the($page);
         /** @var WeeklyWindows $windows */
@@ -47,6 +48,8 @@ final readonly class InMemoryMyBookingPageRetriever implements MyBookingPageRetr
         /** @var ?BookingCode $code */
         $code = $state->objectOrNull('code', BookingCode::class);
         $open = $state->bool('open');
+        /** @var SlotDuration $slotDuration */
+        $slotDuration = $state->object('slotDuration', SlotDuration::class);
 
         return new MyBookingPage(
             $open,
@@ -58,6 +61,7 @@ final readonly class InMemoryMyBookingPageRetriever implements MyBookingPageRetr
             $calendarConnected,
             self::intents($open, $code),
             BookingSuspension::isSuspended($open, $calendarConnected),
+            $slotDuration->value,
         );
     }
 
