@@ -105,6 +105,40 @@ const anOpenPage = (channels: string[] = ['call', 'videoCall']) => ({
   ],
 })
 
+/** The 14 days a page offers, from Tuesday 24 November to Monday 7 December, each with one slot at 9h00. */
+const twoWeeksOfDays = () =>
+  Array.from({ length: 14 }, (_, offset) => {
+    const day = new Date(Date.UTC(2026, 10, 24 + offset)).toISOString().slice(0, 10)
+    return { day, slots: [`${day}T09:00:00+01:00`] }
+  })
+
+const anOpenPageOfTwoWeeks = () => ({ ...anOpenPage(), days: twoWeeksOfDays() })
+
+/** The screen the page lays out on: wide from 640 px, a phone below. */
+const theScreenIs = (width: 'wide' | 'a phone') => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        matches: width === 'wide' && query === '(min-width: 40rem)',
+        media: query,
+        onchange: null,
+        addEventListener() {},
+        removeEventListener() {},
+        addListener() {},
+        removeListener() {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  )
+}
+
+/** The days the booker sees, by their names. */
+const theDaysShown = async () => {
+  const when = await screen.findByRole('group', { name: /^Quand/ })
+  return within(when)
+    .getAllByRole('group')
+    .map((day) => day.getAttribute('aria-label'))
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
   theApi.mockReset()
@@ -401,5 +435,114 @@ describe('the public page of a booking', () => {
 
     expect(await screen.findByText('Ce champ est obligatoire.')).toBeInTheDocument()
     expect(sent).toEqual([])
+  })
+})
+
+describe('the days on a booking’s public page', () => {
+  it('shows the first week offered on one row of a wide screen', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    expect(await theDaysShown()).toEqual([
+      'mar. 24 nov.',
+      'mer. 25 nov.',
+      'jeu. 26 nov.',
+      'ven. 27 nov.',
+      'sam. 28 nov.',
+      'dim. 29 nov.',
+      'lun. 30 nov.',
+    ])
+  })
+
+  it('shows the next days once the booker presses the right arrow', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Jours suivants' }))
+
+    expect(await theDaysShown()).toEqual([
+      'mar. 1 déc.',
+      'mer. 2 déc.',
+      'jeu. 3 déc.',
+      'ven. 4 déc.',
+      'sam. 5 déc.',
+      'dim. 6 déc.',
+      'lun. 7 déc.',
+    ])
+  })
+
+  it('disables the right arrow on the last days', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    const next = await screen.findByRole('button', { name: 'Jours suivants' })
+    expect(next).toBeEnabled()
+    await userEvent.click(next)
+
+    expect(next).toBeDisabled()
+  })
+
+  it('brings the previous days back once the booker presses the left arrow', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Jours suivants' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Jours précédents' }))
+
+    expect(await theDaysShown()).toEqual([
+      'mar. 24 nov.',
+      'mer. 25 nov.',
+      'jeu. 26 nov.',
+      'ven. 27 nov.',
+      'sam. 28 nov.',
+      'dim. 29 nov.',
+      'lun. 30 nov.',
+    ])
+  })
+
+  it('disables the left arrow on the first days', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    expect(await screen.findByRole('button', { name: 'Jours précédents' })).toBeDisabled()
+  })
+
+  it('shows fewer days at a time on a phone, and the next ones with the same arrow', async () => {
+    theScreenIs('a phone')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    expect(await theDaysShown()).toEqual(['mar. 24 nov.', 'mer. 25 nov.', 'jeu. 26 nov.'])
+    await userEvent.click(screen.getByRole('button', { name: 'Jours suivants' }))
+
+    expect(await theDaysShown()).toEqual(['ven. 27 nov.', 'sam. 28 nov.', 'dim. 29 nov.'])
+  })
+
+  it('brings the first days back once a phone turned wide', async () => {
+    theScreenIs('a phone')
+    theApiAnswers(200, anOpenPageOfTwoWeeks())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Jours suivants' }))
+    theScreenIs('wide')
+    await userEvent.click(screen.getByRole('radio', { name: 'Appel' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Jours précédents' }))
+
+    expect(await theDaysShown()).toEqual([
+      'mar. 24 nov.',
+      'mer. 25 nov.',
+      'jeu. 26 nov.',
+      'ven. 27 nov.',
+      'sam. 28 nov.',
+      'dim. 29 nov.',
+      'lun. 30 nov.',
+    ])
   })
 })
