@@ -420,7 +420,15 @@ final readonly class Table
     {
         $lock = $this->unitOfWork->lockOn($this->name, $item['PK'], $item['SK']);
 
-        return null === $lock ? $this->putting($item) : new Write($this->name, $item['PK'], $item['SK'], ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $this->lockedBy($lock)], lock: $lock);
+        return null === $lock ? $this->putting($item) : $this->lockedPut($item, $lock);
+    }
+
+    /**
+     * @param array{PK: string, SK: string, ...} $item
+     */
+    private function lockedPut(array $item, RevisionLock $lock): Write
+    {
+        return new Write($this->name, $item['PK'], $item['SK'], ['Put' => ['TableName' => $this->name, 'Item' => $this->marshaler->marshalItem($item)] + $this->lockedBy($lock)], lock: $lock);
     }
 
     /**
@@ -542,7 +550,12 @@ final readonly class Table
     {
         $lock = $this->unitOfWork->lockOn($this->name, $pk, $sk);
 
-        return null === $lock ? $this->deleting($pk, $sk) : new Write($this->name, $pk, $sk, ['Delete' => ['TableName' => $this->name, 'Key' => self::key($pk, $sk)] + $this->lockedBy($lock)], lock: $lock);
+        return null === $lock ? $this->deleting($pk, $sk) : $this->lockedDelete($pk, $sk, $lock);
+    }
+
+    private function lockedDelete(string $pk, string $sk, RevisionLock $lock): Write
+    {
+        return new Write($this->name, $pk, $sk, ['Delete' => ['TableName' => $this->name, 'Key' => self::key($pk, $sk)] + $this->lockedBy($lock)], lock: $lock);
     }
 
     /**
