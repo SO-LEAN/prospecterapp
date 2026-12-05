@@ -32,6 +32,12 @@ const me: Account = {
   },
 }
 
+/** My account, which also offers to start prospecting an organization. */
+const iMayStartProspecting: Account = {
+  ...me,
+  _links: { ...me._links, startProspecting: { href: '/api/organizations', method: 'POST' } },
+}
+
 const anEmptyDashboard = {
   organizationName: 'Babbage & Co',
   markers: [],
@@ -277,6 +283,19 @@ describe('the global shortcuts', () => {
 
     expect(back).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog', { name: 'Raccourcis clavier' })).toBeInTheDocument()
+  })
+
+  it('stays on the page on Backspace out of a form whose changes are not saved', async () => {
+    theApiAnswers({ '/api/me': iMayStartProspecting })
+    const router = await theShellAt('/settings/reminders')
+    await router.navigate({ to: '/organizations/new' })
+    await userEvent.type(await screen.findByLabelText('Raison sociale'), 'Babbage & Co')
+    await userEvent.click(screen.getByRole('heading', { level: 1 }))
+    const back = vi.spyOn(router.history, 'back')
+
+    await userEvent.keyboard('{Backspace}')
+
+    expect(back).not.toHaveBeenCalled()
   })
 
   /** user-event reads « [[ » as the key [ alone. */

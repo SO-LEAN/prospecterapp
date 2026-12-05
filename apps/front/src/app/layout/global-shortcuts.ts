@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
+import { holdsUnsavedChanges } from '@/shared/forms/guarded-form'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { inADialog, isTyping, type KeyShortcut, keyNamed, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 
@@ -51,7 +52,7 @@ type Handlers = Record<'onNew' | 'onHelp', () => void>
 /**
  * The shell's shortcuts, on every page. They read each key before the page does, so that a page's key never
  * answers a key the shell takes. They read no key while the member types or holds a modifier, or in a dialog or a
- * panel open over the page.
+ * panel open over the page. Backspace does not go back while a form on the page holds unsaved changes.
  */
 export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
   const navigate = useNavigate()
@@ -66,7 +67,7 @@ export function useGlobalShortcuts({ onNew, onHelp }: Handlers) {
       if (key.kind === 'go') void navigate({ to: key.to })
       if (key.kind === 'new') onNew()
       if (key.kind === 'help') onHelp()
-      if (key.kind === 'back') goBack()
+      if (key.kind === 'back' && !holdsUnsavedChanges()) goBack()
     },
     { beforeThePage: true },
   )

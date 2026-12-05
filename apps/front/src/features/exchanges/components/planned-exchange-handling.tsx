@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarClock, CalendarX2, CircleCheck, PhoneMissed } from 'lucide-react'
 import { useState } from 'react'
-import { useForm, useFormState, useWatch } from 'react-hook-form'
+import { useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -142,7 +143,7 @@ export function ReportForm({ exchange, onSubmit, onCancel }: ReportProps) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const [files, setFiles] = useState<ChosenFile[]>([])
-  const form = useForm<ReportValues>({
+  const form = useGuardedForm<ReportValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: reportOf(exchange),
   })
@@ -192,7 +193,7 @@ type MoveProps = {
 export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<MoveValues>({
+  const form = useGuardedForm<MoveValues>({
     resolver: zodResolver(moveSchema),
     defaultValues: {
       ...dateAndTimeOf(new Date(exchange.occurredAt)),

@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
+import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { text } from '@/shared/forms/text'
 import { i18n } from '@/shared/i18n'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
@@ -36,7 +36,7 @@ export function CompleteMyProfileForm({ account, loginEmail, onCompleted }: Prop
   const { t } = useTranslation()
   const complete = useCompleteMyProfile()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
-  const form = useForm<MyProfileValues>({
+  const form = useGuardedForm<MyProfileValues>({
     resolver: zodResolver(myProfileSchema),
     defaultValues: { firstName: '', lastName: '', email: account.contactDetails.email || loginEmail },
   })
