@@ -30,12 +30,13 @@ final readonly class RevisionLock
     }
 
     /**
-     * The lock on a revision that the client read (ADR 0187). An item written before revisions existed is at revision 0.
+     * The lock on a revision that the client read (ADR 0187). An item written before revisions existed is at revision 0,
+     * whether it has no revision or `app:keys:rebuild` wrote its revision 0.
      */
     public static function at(int $revision): self
     {
         if (Revision::NONE === $revision) {
-            return new self('attribute_not_exists('.Revision::ATTRIBUTE.')', []);
+            return new self('attribute_not_exists('.Revision::ATTRIBUTE.') OR '.Revision::ATTRIBUTE.' = :read', [':read' => $revision]);
         }
 
         return new self(Revision::ATTRIBUTE.' = :read', [':read' => $revision]);
