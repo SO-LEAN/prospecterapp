@@ -177,6 +177,35 @@ class DynamoUnitOfWorkTest extends ApiTestCase
         $this->assertNull($this->storedNameOf('ada'), 'the other request is not overwritten');
     }
 
+    public function testARevisionOfAnItemAtRevisionZeroChangedSinceTheUnitReadItIsCancelled(): void
+    {
+        $this->table->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 0])]);
+        $this->assertRevisionCancelledOnceAnotherRequestChangedIt();
+    }
+
+    public function testARevisionOfAnItemWrittenBeforeTheRevisionsAndChangedSinceTheUnitReadItIsCancelled(): void
+    {
+        $this->table->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST'])]);
+        $this->assertRevisionCancelledOnceAnotherRequestChangedIt();
+    }
+
+    private function assertRevisionCancelledOnceAnotherRequestChangedIt(): void
+    {
+        $this->unitOfWork->begin();
+        $this->table->item('TEST#ada', 'TEST');
+        $this->asAnotherRequest($this->table)->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 1])]);
+        $this->table->transact([$this->table->revising(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 1, 'name' => 'Ada'])]);
+
+        try {
+            $this->unitOfWork->commit();
+            $this->fail('The revision was expected to be cancelled');
+        } catch (ConditionFailed) {
+            $this->unitOfWork->discard();
+        }
+
+        $this->assertNull($this->storedNameOf('ada'), 'the other request is not overwritten');
+    }
+
     public function testARevisionCancelledGivesTheRevisionItHeldToAndTheItemStored(): void
     {
         $this->table->transact([$this->table->putting(['PK' => 'TEST#ada', 'SK' => 'TEST', 'revision' => 1])]);
