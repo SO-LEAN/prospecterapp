@@ -351,6 +351,24 @@ describe('CalendarPage', () => {
     expect(thePillOf(statuses[2] as HTMLElement)).toHaveClass('missed-hatching')
   })
 
+  it('keys each school holiday zone I chose to its colour, and only those', async () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
+    await showTheCalendar('month', TODAY)
+
+    const zones = within(screen.getByRole('list', { name: 'Zones de vacances' })).getAllByRole('listitem')
+    expect(zones.map((zone) => [zone.textContent, zone.querySelector('[aria-hidden]')?.className])).toEqual([
+      ['Zone A', 'h-2 w-3 rounded-sm border-t-2 border-zone-a bg-zone-a-soft'],
+      ['Zone C', 'h-2 w-3 rounded-sm border-t-2 border-zone-c bg-zone-c-soft'],
+    ])
+  })
+
+  it('keys no zone when I chose none', async () => {
+    act(() => usePreferences.setState({ schoolZones: [] }))
+    await showTheCalendar('month', TODAY)
+
+    expect(screen.queryByRole('list', { name: 'Zones de vacances' })).not.toBeInTheDocument()
+  })
+
   it('keys a cancelled exchange to its dashed outline', async () => {
     await showTheCalendar('month', TODAY)
 

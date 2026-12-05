@@ -88,7 +88,7 @@ export function SchoolHolidaysBands({ bands, className }: { bands: (ZoneBand | n
 }
 
 /** Each zone's band: its edge in the zone's tint, on the zone's soft background. */
-const ZONE_LOOKS: Record<SchoolZone, string> = {
+export const ZONE_LOOKS: Record<SchoolZone, string> = {
   A: 'border-zone-a bg-zone-a-soft',
   B: 'border-zone-b bg-zone-b-soft',
   C: 'border-zone-c bg-zone-c-soft',
