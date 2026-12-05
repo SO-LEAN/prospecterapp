@@ -28,6 +28,16 @@ Fonctionnalité: Réserver un créneau
     Alors j'ai une visio planifiée le 24/11/2026 de 9h00 à 9h15 avec "Ada Lovelace", au texte "Mission data en mars"
     Et "Ada Lovelace" est un contact à rattacher, au 06 12 34 56 78 et à ada@acme.fr
 
+  Scénario: Le rendez-vous réservé dure la durée choisie
+    Soit des créneaux de 30 minutes
+    Quand on réserve une visio par mon lien public le 24/11/2026 à 9h00 :
+      | prénom    | Ada            |
+      | nom       | Lovelace       |
+      | téléphone | 06 12 34 56 78 |
+      | e-mail    | ada@acme.fr    |
+      | objet     | Un audit       |
+    Alors j'ai une visio planifiée le 24/11/2026 de 9h00 à 9h30 avec "Ada Lovelace", au texte "Un audit"
+
   Scénario: L'échange d'une réservation dit qu'on l'a réservé par le lien public
     Soit le contact "Grace Hopper" de "ACME"
     Et j'ai planifié un appel avec "Grace Hopper" le 24/11/2026 à 9h15
