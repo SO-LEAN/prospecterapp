@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Building2, CalendarPlus, ListTodo, Megaphone, MessageSquarePlus, Plus, UserPlus } from 'lucide-react'
 import { type ReactElement, useState } from 'react'
@@ -25,43 +25,41 @@ export function NewMenu(opened: Opened) {
     <CreationMenu
       {...opened}
       align="end"
-      trigger={(waiting) => (
-        <Button size="sm" variant="gold" aria-label={t('nav.new')} disabled={waiting}>
+      trigger={
+        <Button size="sm" variant="gold" aria-label={t('nav.new')}>
           <Plus aria-hidden />
           <span className="hidden sm:inline">{t('nav.new')}</span>
         </Button>
-      )}
+      }
     />
   )
 }
 
 type Props = Partial<Opened> & {
-  /** The button that opens the menu, disabled while the member's rights are read. */
-  trigger: (waiting: boolean) => ReactElement
+  /** The button that opens the menu. */
+  trigger: ReactElement
   align: 'center' | 'end'
 }
 
 /**
  * The creation forms that exist, behind « Nouveau » and the tab bar's « + ». To note or plan an exchange, or to note
  * a to-do, the member first chooses the contact or the organization with the search. Each creation follows my
- * account's link: `collect`, `startProspecting`, `prepare` (ADR 0250). The menu opens once my account is read, so that
- * no entry comes in after it opened.
+ * account's link: `collect`, `startProspecting`, `prepare` (ADR 0250). The shell shows once my account is read, so the
+ * menu knows its entries before it opens.
  */
 export function CreationMenu({ trigger, align, open, onOpenChange }: Props) {
   const { t } = useTranslation()
-  const account = useQuery(accountQuery())
-  const waiting = account.isPending
-  const creations = account.data?._links
-  const mayPrepareACampaign = creations?.prepare !== undefined
-  const mayCollectAContact = creations?.collect !== undefined
-  const mayStartProspecting = creations?.startProspecting !== undefined
+  const { data: account } = useSuspenseQuery(accountQuery())
+  const mayPrepareACampaign = account._links.prepare !== undefined
+  const mayCollectAContact = account._links.collect !== undefined
+  const mayStartProspecting = account._links.startProspecting !== undefined
   const [gesture, setGesture] = useState<Gesture | null>(null)
   const [notingAToDo, setNotingAToDo] = useState(false)
 
   return (
     <>
-      <DropdownMenu open={open && !waiting} onOpenChange={onOpenChange}>
-        <DropdownMenuTrigger asChild>{trigger(waiting)}</DropdownMenuTrigger>
+      <DropdownMenu open={open} onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
         <DropdownMenuContent align={align} className="w-56">
           <DropdownMenuItem onSelect={() => setGesture('note')}>
             <MessageSquarePlus aria-hidden />

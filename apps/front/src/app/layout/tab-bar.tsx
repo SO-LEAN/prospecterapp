@@ -43,17 +43,16 @@ export function TabBar() {
       <div className={TAB}>
         <CreationMenu
           align="center"
-          trigger={(waiting) => (
+          trigger={
             <Button
               variant="gold"
               size="icon-lg"
               className="size-11 rounded-full shadow-float"
               aria-label={t('nav.create')}
-              disabled={waiting}
             >
               <Plus className="size-5" aria-hidden />
             </Button>
-          )}
+          }
         />
       </div>
       {AFTER_THE_NEW_TAB.map((tab) => (
