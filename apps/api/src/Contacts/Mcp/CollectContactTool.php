@@ -9,6 +9,7 @@ use App\PersonalData\Input\CollectContactInput;
 use App\PersonalData\Input\PersonContactDetailsInput;
 use App\PersonalData\Input\PersonNameInput;
 use App\Security\ToolAccess;
+use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\Mcp\Adapts;
@@ -61,6 +62,7 @@ final readonly class CollectContactTool
         array $links = [],
     ): array {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
+        $this->access->denyUnlessGranted(User::PERSONAL_DATA);
         $input = $this->inputs->valid(new CollectContactInput(new PersonNameInput($firstName, $lastName), $title, $jobTitle, new PersonContactDetailsInput($email, $phoneNumber, $language, $links), $organizationIds));
         $memberId = $this->access->member()->memberId();
         $id = $this->identities->next();

@@ -38,6 +38,7 @@ final readonly class CollectContactController
     }
 
     #[Route('/api/contacts', name: 'api_contacts_collect', methods: ['POST'])]
+    #[IsGranted(User::PERSONAL_DATA)]
     #[OA\Post(summary: 'Collect a person my organization prospects, as a contact of the organizations they work for. At least one organization is required')]
     #[OA\Response(response: 201, description: 'The contact', content: new Model(type: ContactResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
