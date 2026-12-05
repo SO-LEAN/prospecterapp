@@ -146,7 +146,11 @@ const POST = (href: string) => ({ href, method: 'POST' })
 const aTimelineOfferingBoth = (path: string) => ({
   items: [],
   toRedact: 0,
-  _links: { self: { href: path, method: 'GET' }, noteExchange: POST(path), planExchange: POST(path) },
+  _links: {
+    self: { href: path, method: 'GET' },
+    noteExchange: POST(path),
+    planExchange: POST(path.replace('/exchanges', '/upcoming-exchanges')),
+  },
 })
 
 /** A list with no to-do, which offers to note one. */
@@ -657,7 +661,10 @@ describe('the ⌘K palette', () => {
         [path]: {
           items: [],
           toRedact: 0,
-          _links: { self: { href: path, method: 'GET' }, planExchange: POST(path) },
+          _links: {
+            self: { href: path, method: 'GET' },
+            planExchange: POST(path.replace('/exchanges', '/upcoming-exchanges')),
+          },
         },
       })
       await openThePaletteAt('/contacts')

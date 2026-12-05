@@ -2,10 +2,29 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
 import { Toaster } from 'sonner'
+import { beforeEach, expect, onTestFinished } from 'vitest'
 import { PRELOADING, SCROLL_RESTORATION } from '@/app/preloading'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { routeTree } from '@/app/routeTree.gen'
+import { fetchClient } from '@/shared/api/client'
 import { TooltipProvider } from '@/shared/ui/tooltip'
+import { watchTheLinksServed } from './the-links-served'
+
+/**
+ * Every request of the SPA's client and every answer it reads, whatever double of `fetch` the test gives. A test fails
+ * when the SPA sent a command that no link served during the test named (ADR 0224).
+ */
+export const theLinksServed = watchTheLinksServed()
+fetchClient.use(theLinksServed.middleware)
+
+/** Checked once the test is over, after every `afterEach`, so that a failure leaves the cleanup of the page to them. */
+beforeEach(() => {
+  onTestFinished(() => {
+    const sentWithoutTheirLink = theLinksServed.commandsSentWithoutTheirLink()
+    theLinksServed.forget()
+    expect(sentWithoutTheirLink, 'Commands the SPA sent without a link served during the test').toEqual([])
+  })
+})
 
 /**
  * The code of every route, which the router otherwise loads on demand, loaded while the test's file loads. Each line
