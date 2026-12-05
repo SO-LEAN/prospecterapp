@@ -17,7 +17,8 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
   - those placed on the map by region: the three regions holding the most (`leadingRegions`, the most first, then by name) and the other located ones together (`otherLocatedOrganizations`: the other regions, abroad, or no known municipality), which `ConsultFigures` works out, so that they add up to the located ones (ADR 0244);
   - its contacts (`contacts`, the persons it keeps for its prospecting);
   - the exchanges it keeps that were **held**, done or missed (`exchanges`);
-  - those held in the current month (`exchangesThisMonth`).
+  - those held in the current month (`exchangesThisMonth`);
+  - those held in each of the last six months, the current one last, a month without exchanges at zero (`exchangesByMonth`, which `ConsultFigures` works out from each month's count).
 
   An exchange still to come, or cancelled, does not count.
 - **Fact** (`Fact`: `OrganizationFact`, `ExchangeFact`, `ContactFact`): the state of another context's aggregate as Reporting counts it, with its revision. A **terminal** fact (absent) ends the aggregate (ADR 0099).
@@ -37,7 +38,7 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
 
   The change is written with the fact and added to the figures, so that facts recorded at the same time count as if recorded one after the other.
 - A received fact is recorded in every live version (`FactRecorder`).
-- A member reads their account's figures in the active version, with the exchanges of the month in which they ask. Before the first rebuild, the figures are zeros.
+- A member reads their account's figures in the active version, with the exchanges of the month in which they ask and of the five months before it. Before the first rebuild, the figures are zeros.
 - A rebuild takes the next version (1 when there is no active one).
   1. It first abandons what a previous rebuild left behind. The version being built is no longer live. The rebuild waits 60 s for the recordings in flight to end, which is longer than the worker runs. Then it removes every version but the active one. So nothing records in a version while the rebuild empties it (ADR 0106).
   2. It then starts building its version and waits again for the recordings in flight.
@@ -64,7 +65,7 @@ Nothing: Reporting is downstream of Accounts, PersonalData and Prospecting. It r
 - `src/Reporting/Application`:
   - `FactRecorder`;
   - the commands `RecordOrganizationFacts`, `RecordExchangeFacts`, `RecordContactFacts`, which `Policy/RecordFactsPolicy` sends for `OrganizationFactsChanged`, `ExchangeFactsChanged`, `ContactFactsChanged` (ADR 0203);
-  - `ConsultFigures` (`FiguresResponse`, `RegionFigure`);
+  - `ConsultFigures` (`FiguresResponse`, `RegionFigure`, `MonthFigure`);
   - `RebuildFigures` (`SourceFacts`, every account's facts), without a command's unit of work;
   - the ports `ProjectionVersions` (the active version, the live ones, abandon the one being built, remove the abandoned ones, start, activate), `FiguresRetriever` and `RecordingsInFlight` (awaits the end of the recordings already begun).
 - In the API (ADR 0104): its table, its items and the rebuild are in `docs/architecture/persistence.md`, the subscription `reporting-figures` in `docs/architecture/contexts.md`. The dashboard shows `ConsultFigures` (`GET /api/dashboard`, `docs/architecture/api.md`).
