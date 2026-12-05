@@ -835,17 +835,39 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(within(holiday).getByText('Alsace-Moselle')).toBeInTheDocument()
   })
 
-  it('runs a sand band at the foot of each day of the school holidays, weekends included', async () => {
+  it('runs zone B’s band in its colour at the foot of each day of its school holidays, weekends included', async () => {
     await showTheCalendar('month', parseDay('2026-12-10'))
 
     const theBandOf = (name: string) =>
       screen.getByRole('listitem', { name }).querySelector('[data-slot="school-holidays"]')
     expect(theBandOf('vendredi 18 décembre 2026')).not.toBeInTheDocument()
     expect(theBandOf('samedi 19 décembre 2026, week-end, vacances de Noël, zone B')).toHaveClass(
-      'bg-day-vacation-soft',
+      'border-zone-b',
+      'bg-zone-b-soft',
     )
     expect(theBandOf('dimanche 3 janvier 2027, week-end, vacances de Noël, zone B')).toHaveClass(
-      'bg-day-vacation-soft',
+      'border-zone-b',
+      'bg-zone-b-soft',
+    )
+  })
+
+  it('marks the first and the last day of a zone’s school holidays on its band', async () => {
+    await showTheCalendar('month', parseDay('2026-12-10'))
+
+    const theBandOf = (name: string) =>
+      screen.getByRole('listitem', { name }).querySelector('[data-slot="school-holidays"]')
+    expect(theBandOf('samedi 19 décembre 2026, week-end, vacances de Noël, zone B')).toHaveClass(
+      'ms-1',
+      'rounded-s-sm',
+      'border-s-2',
+    )
+    expect(theBandOf('dimanche 3 janvier 2027, week-end, vacances de Noël, zone B')).toHaveClass(
+      'me-1',
+      'rounded-e-sm',
+      'border-e-2',
+    )
+    expect(theBandOf('mardi 22 décembre 2026, vacances de Noël, zone B')?.className).not.toMatch(
+      /(ms|me)-1|rounded|border-(s|e)-2/,
     )
   })
 
@@ -874,21 +896,41 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(band?.firstElementChild).toHaveTextContent('Vacances de Noël · zone B')
   })
 
-  it('shows the school holidays of each zone the member chose, the zones on the same holidays on one band', async () => {
+  it('gives each zone the member chose its band in its colour, on a row of its own, a gap while it is at school', async () => {
     act(() => usePreferences.setState({ schoolZones: ['A', 'B', 'C'] }))
     await showTheCalendar('month', parseDay('2027-02-10'))
 
     const theBandsOf = (name: string) =>
       Array.from(
-        screen.getByRole('listitem', { name }).querySelectorAll('[data-slot="school-holidays"]'),
-        (band) => band.textContent,
+        screen.getByRole('listitem', { name }).querySelectorAll('[data-slot^="school-holidays"]'),
+        (band) => [
+          band.getAttribute('data-slot'),
+          band.textContent,
+          band.className.match(/bg-zone-\w-soft/)?.[0],
+        ],
       )
-    expect(theBandsOf('vendredi 12 février 2027, vacances d’hiver, zone C')).toEqual([''])
-    expect(theBandsOf('samedi 13 février 2027, week-end, vacances d’hiver, zones A et C')).toEqual([
-      'Vacances d’hiver · zones A et C',
+    expect(theBandsOf('vendredi 12 février 2027, vacances d’hiver, zone C')).toEqual([
+      ['school-holidays-gap', '', undefined],
+      ['school-holidays-gap', '', undefined],
+      ['school-holidays', '', 'bg-zone-c-soft'],
     ])
-    expect(theBandsOf('samedi 20 février 2027, week-end, vacances d’hiver, zones A, B et C')).toEqual([
-      'Vacances d’hiver · zones A, B et C',
+    expect(theBandsOf('samedi 13 février 2027, week-end, vacances d’hiver, zones A et C')).toEqual([
+      ['school-holidays', 'Vacances d’hiver · zone A', 'bg-zone-a-soft'],
+      ['school-holidays-gap', '', undefined],
+      ['school-holidays', '', 'bg-zone-c-soft'],
+    ])
+  })
+
+  it('shows the two colours on a day that two zones spend on holiday', async () => {
+    act(() => usePreferences.setState({ schoolZones: ['A', 'C'] }))
+    await showTheCalendar('month', parseDay('2027-02-10'))
+
+    const bands = screen
+      .getByRole('listitem', { name: 'mardi 16 février 2027, vacances d’hiver, zones A et C' })
+      .querySelectorAll('[data-slot="school-holidays"]')
+    expect(Array.from(bands, (band) => band.className.match(/bg-zone-\w-soft/)?.[0])).toEqual([
+      'bg-zone-a-soft',
+      'bg-zone-c-soft',
     ])
   })
 
@@ -1058,14 +1100,14 @@ describe('the time in the calendar, for an account in Strasbourg', () => {
     expect(within(moment).queryByRole('button', { name: 'Voir la journée' })).not.toBeInTheDocument()
   })
 
-  it('runs the sand band of the school holidays at the foot of each day’s header in the week', async () => {
+  it('runs zone B’s band of school holidays, in its colour, at the foot of each day’s header in the week', async () => {
     await showTheCalendar('week', parseDay('2026-12-16'))
 
     const theBandOf = (name: string) =>
       screen.getByRole('button', { name }).parentElement?.querySelector('[data-slot="school-holidays"]')
     expect(theBandOf('vendredi 18 décembre 2026')).not.toBeInTheDocument()
     expect(theBandOf('samedi 19 décembre 2026, week-end, vacances de Noël, zone B')).toHaveClass(
-      'bg-day-vacation-soft',
+      'bg-zone-b-soft',
     )
   })
 

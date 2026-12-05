@@ -222,6 +222,7 @@ export function CalendarPage({
             dropOn={dropOn}
             now={now}
             contextOfDay={contextOfDay}
+            schoolZones={schoolZones}
             onOpenDay={openDay}
             {...gestures}
           />
@@ -236,6 +237,7 @@ export function CalendarPage({
             dropOn={dropOn}
             now={now}
             contextOfDay={contextOfDay}
+            schoolZones={schoolZones}
             onOpenDay={view === 'week' ? openDay : undefined}
             onChooseSlot={data._links.searchContacts ? setSlot : undefined}
             todayAsked={todayAsked}

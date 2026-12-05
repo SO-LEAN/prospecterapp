@@ -33,27 +33,6 @@ function holidayOn(day: Date, calendar: HolidayCalendar): DayContext['holiday'] 
   return holiday && { name: holiday, regional: publicHolidayOn(day, 'national') === null }
 }
 
-/** A band of school holidays at the foot of a day. It names its holidays and its zones where it starts. */
-export type SchoolHolidaysBand = ZonesOnHoliday & { named: boolean }
-
-/**
- * A day's bands of school holidays. A band is named on the day it starts, and on the first day of a row, so that
- * each row of the calendar says which holidays it shows.
- */
-export function bandsOf(
-  context: DayContext,
-  dayBefore: DayContext,
-  startsARow: boolean,
-): SchoolHolidaysBand[] {
-  return context.schoolHolidays.map((band) => ({
-    ...band,
-    named: startsARow || !dayBefore.schoolHolidays.some((before) => isTheSameBand(before, band)),
-  }))
-}
-
-const isTheSameBand = (one: ZonesOnHoliday, other: ZonesOnHoliday) =>
-  one.holidays === other.holidays && one.zones.join() === other.zones.join()
-
 /** A zone's band of school holidays at the foot of a day. */
 export type ZoneBand = {
   zone: SchoolZone

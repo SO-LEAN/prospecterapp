@@ -1,8 +1,9 @@
 import { Fragment } from 'react'
 import { formatWeekday, formatWeekNumber } from '@/shared/lib/format'
+import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
-import { addDays, byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
-import { bandsOf, type DayContext } from '../days'
+import { byDay, dayOf, daysOf, isSameDay, type Period } from '../dates'
+import { type DayContext, zoneBandsOf } from '../days'
 import { DAY_ATTRIBUTE } from '../gestures'
 import type { CalendarMove } from '../mutations'
 import type { CalendarExchange, CalendarToDo } from '../queries'
@@ -33,6 +34,8 @@ type Props = {
   now: Date
   /** What a day's background shows. */
   contextOfDay: (day: Date) => DayContext
+  /** The school holiday zones the member chose, each with its row of bands. */
+  schoolZones: readonly SchoolZone[]
   onOpenDay: (day: Date) => void
   onOpen: (item: CalendarExchange) => void
   onMove: (move: CalendarMove) => void
@@ -52,6 +55,7 @@ export function MonthView({
   dropOn,
   now,
   contextOfDay,
+  schoolZones,
   onOpenDay,
   onOpen,
   onMove,
@@ -81,7 +85,7 @@ export function MonthView({
             (toDosOf.get(dayOf(day))?.length ?? 0) + ofTheDay.length - SHOWN_IN_A_DAY_OF_THE_MONTH
           const today = isSameDay(day, now)
           const context = contextOfDay(day)
-          const bands = bandsOf(context, contextOfDay(addDays(day, -1)), day.getDay() === MONDAY)
+          const bands = zoneBandsOf(day, day.getDay() === MONDAY, { contextOfDay, zones: schoolZones })
           return (
             <Fragment key={dayOf(day)}>
               {day.getDay() === MONDAY && <WeekNumber monday={day} />}
