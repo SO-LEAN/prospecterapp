@@ -3,9 +3,9 @@ export function cityOf(timeZone: string): string {
   return (timeZone.split('/').pop() ?? timeZone).replaceAll('_', ' ')
 }
 
-const SLOT_MS = 15 * 60_000
+const MINUTE_MS = 60_000
 
-/** The end of a 15-minute slot that starts at the given moment */
-export function endOf(slot: string): string {
-  return new Date(new Date(slot).getTime() + SLOT_MS).toISOString()
+/** The end of a slot that starts at the given moment and lasts the page's minutes */
+export function endOf(slot: string, minutes: number): string {
+  return new Date(new Date(slot).getTime() + minutes * MINUTE_MS).toISOString()
 }

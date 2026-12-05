@@ -85,8 +85,9 @@ const theBrowserLoadsEveryImage = () => {
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1)
 }
 
-const anOpenPage = (channels: string[] = ['call', 'videoCall']) => ({
+const anOpenPage = (channels: string[] = ['call', 'videoCall'], slotMinutes = 15) => ({
   open: true,
+  slotMinutes,
   host: {
     firstName: 'Camille',
     lastName: 'Martin',
@@ -158,6 +159,27 @@ describe('the public page of a booking', () => {
         'Choisissez un créneau de 15 minutes. Vous recevez une invitation à l’adresse indiquée.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('says how long its slots last when its host chose half an hour', async () => {
+    theApiAnswers(200, anOpenPage(['videoCall'], 30))
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    expect(
+      await screen.findByText(
+        'Choisissez un créneau de 30 minutes. Vous recevez une invitation à l’adresse indiquée.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('recalls the range of a slot of half an hour', async () => {
+    theApiAnswers(200, anOpenPage(['videoCall'], 30))
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'mardi 24 novembre 2026 à 9h00' }))
+
+    expect(screen.getByText('mar. 24 nov. · 9h00 à 9h30 · Visio')).toBeInTheDocument()
   })
 
   it('shows the photo of its host', async () => {
@@ -256,7 +278,7 @@ describe('the public page of a booking', () => {
   })
 
   it('says no slot is available when it offers none, without saying why', async () => {
-    theApiAnswers(200, { open: false, host: null, channels: [], timeZone: null, days: [] })
+    theApiAnswers(200, { open: false, host: null, channels: [], timeZone: null, days: [], slotMinutes: null })
 
     await renderTheSpaAt(`/booking/${CODE}`)
 
