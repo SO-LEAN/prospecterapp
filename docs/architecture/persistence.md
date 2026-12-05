@@ -190,8 +190,8 @@ The Booking table (`<prefix>-booking`, ADR 0148, 0151) keeps each member's booki
 
 | Item | PK | SK | Attributes |
 |---|---|---|---|
-| Booking page | `BOOKING_PAGE#<member>` | `BOOKING_PAGE` | `page`: its host, the account, `windows` (`weekday`, `from`, `to`, HH:MM), `timeZone`, `inactivePeriods` (`id`, `firstDay`, `lastDay`), `channels`, `open`, `code`, `createdAt`, `modifiedAt` |
+| Booking page | `BOOKING_PAGE#<member>` | `BOOKING_PAGE` | `page`: its host, the account, `windows` (`weekday`, `from`, `to`, HH:MM), `timeZone`, `slotMinutes` (15 when an item has none), `inactivePeriods` (`id`, `firstDay`, `lastDay`), `channels`, `open`, `code`, `createdAt`, `modifiedAt` |
 | Code link | `BOOKING_CODE#<code>` | `BOOKING_CODE` | `host`: the member whose page the code leads to |
-| Appointment | `APPOINTMENT#<id>` | `APPOINTMENT` | `appointment`: its id, the account, its host, `bookerId`, `slot` (a moment) and `timeZone` (the host's clock), `channel`, `firstName`, `lastName`, `phone` (E.164), `email`, `subject`, `createdAt`; `expiresAt` |
+| Appointment | `APPOINTMENT#<id>` | `APPOINTMENT` | `appointment`: its id, the account, its host, `bookerId`, `slot` (a moment) and `timeZone` (the host's clock), `minutes` (15 when an item has none), `channel`, `firstName`, `lastName`, `phone` (E.164), `email`, `subject`, `createdAt`; `expiresAt` |
 | Held slot | `SLOTS#<host>` | `SLOT#<start>` | the same `appointment`, `expiresAt`; put under `attribute_not_exists(PK)` |
 | Limiter counts | `RATE_LIMIT#<limiter>-<code>` | `RATE_LIMIT` | `state`: the limiter's sliding window, serialized; `expiresAt`, the epoch at which the table forgets it |

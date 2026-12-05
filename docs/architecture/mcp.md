@@ -163,7 +163,7 @@ AI (Claude)                         API (api.<domain>)                          
     - on the to-dos: `create-contact-todo`, `create-organization-todo`, `update-todo`, `complete-todo`, and, destructive, `reopen-todo`, `delete-todo` (answering nothing);
     - on the tags: `tag-contact`, `tag-organization`, and, destructive, `untag-contact`, `untag-organization`;
     - on the campaigns: `create-campaign`, `update-campaign`, `freeze-campaign`, `add-campaign-recipient`, `add-recipients-by-tags`, `start-campaign`, `set-campaign-daily-cap`, and, destructive, `stop-campaign`, `dismiss-campaign-recipient`, `remove-campaign-recipient`, `delete-campaign` (the last three answering nothing);
-    - on the member's booking page: `set-booking-slots`, `set-booking-channels`, `open-booking`, `set-booking-link`, `add-inactive-period`, and, destructive, `close-booking`, `remove-inactive-period`;
+    - on the member's booking page: `set-booking-slots`, `set-booking-slot-duration`, `set-booking-channels`, `open-booking`, `set-booking-link`, `add-inactive-period`, and, destructive, `close-booking`, `remove-inactive-period`;
     - on their settings: `update-my-reminders`, `set-my-platforms` (the whole list), `set-my-name`, `update-my-contact-details`, `set-my-picture` (above), `check-my-connections`, `catch-up-contact-emails` and `catch-up-organization-emails` (answering nothing; the e-mails arrive afterwards);
     - and, destructive, `dismiss-possible-duplicate-contact`.
 
