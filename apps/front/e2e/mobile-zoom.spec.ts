@@ -223,8 +223,8 @@ test('on a phone, the list of the organizations fits the width of the screen, wh
 const A_COMPUTER = { width: 1280, height: 720 }
 const A_SHORT_NAME = 'Salon'
 
-/** A campaign still running, as the api lists it, named as the test needs. */
-const aRunningCampaign = (id: string, name: string) => ({
+/** A draft campaign, in the shape the api lists it, with the name the test needs. The list shows drafts by default. */
+const aDraftCampaign = (id: string, name: string) => ({
   id,
   name,
   channel: 'email',
@@ -257,8 +257,8 @@ async function campaignsWithALongName(page: Page) {
         json: {
           ...list,
           items: [
-            aRunningCampaign('0190a1c0-0000-7000-8000-0000000e2ec0', A_LONG_NAME),
-            aRunningCampaign('0190a1c0-0000-7000-8000-0000000e2ec1', A_SHORT_NAME),
+            aDraftCampaign('0190a1c0-0000-7000-8000-0000000e2ec0', A_LONG_NAME),
+            aDraftCampaign('0190a1c0-0000-7000-8000-0000000e2ec1', A_SHORT_NAME),
           ],
         },
       })
