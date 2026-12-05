@@ -106,6 +106,29 @@ const myAnswers: Record<string, unknown> = {
   },
 }
 
+const ENDED = planned('ended-meeting', 'meeting', new Date(2026, 10, 12, 14, 30))
+
+/** A meeting whose end has passed, still to process, which I may mark done, missed or move. */
+const AN_ENDED_MEETING_TO_PROCESS = {
+  items: [
+    {
+      ...ENDED,
+      exchange: {
+        ...ENDED.exchange,
+        _links: {
+          ...self(`/api/exchanges/${ENDED.exchange.id}`),
+          move: { href: `/api/exchanges/${ENDED.exchange.id}/moment`, method: 'PATCH' },
+          markDone: { href: `/api/exchanges/${ENDED.exchange.id}/done`, method: 'POST' },
+          markMissed: { href: `/api/exchanges/${ENDED.exchange.id}/missed`, method: 'POST' },
+        },
+      },
+    },
+  ],
+  toDos: [],
+  contactsToAttach: [],
+  _links: self('/api/me/exchanges-to-process'),
+}
+
 /** The API serves my account, my dashboard, my day and nothing to process, then the given reads. It serves nothing else. */
 function theApiAnswersMyDay(otherAnswers: Record<string, unknown> = {}) {
   const answers = { ...myAnswers, ...otherAnswers }
@@ -297,35 +320,90 @@ describe('« Aujourd’hui »', () => {
   })
 
   it('marks the first line to process missed on M as the page opens, without a click', async () => {
-    const ended = planned('ended-call', 'meeting', new Date(2026, 10, 12, 14, 30))
-    const id = ended.exchange.id
-    theApiAnswersMyDay({
-      '/api/me/exchanges-to-process': {
-        items: [
-          {
-            ...ended,
-            exchange: {
-              ...ended.exchange,
-              _links: {
-                ...self(`/api/exchanges/${id}`),
-                move: { href: `/api/exchanges/${id}/moment`, method: 'PATCH' },
-                markDone: { href: `/api/exchanges/${id}/done`, method: 'POST' },
-                markMissed: { href: `/api/exchanges/${id}/missed`, method: 'POST' },
-              },
-            },
-          },
-        ],
-        toDos: [],
-        contactsToAttach: [],
-        _links: self('/api/me/exchanges-to-process'),
-      },
-    })
+    theApiAnswersMyDay({ '/api/me/exchanges-to-process': AN_ENDED_MEETING_TO_PROCESS })
     await renderTheSpaAt('/')
     const queue = await screen.findByRole('list', { name: 'À traiter' })
 
     await userEvent.keyboard('m')
 
     expect(within(queue).getByRole('listitem', { hidden: true })).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  describe('with something to process, and « Planifier » in my day’s agenda', () => {
+    const theLineLeft = () =>
+      within(screen.getByRole('list', { name: 'À traiter' })).getByRole('listitem', { hidden: true })
+    const theAgenda = () =>
+      screen.getByText('Aucun rendez-vous à venir').closest('[data-slot="card"]') as HTMLElement
+    const theQueue = () =>
+      screen.getByRole('list', { name: 'À traiter' }).closest('[data-slot="card"]') as HTMLElement
+
+    const NOTHING_TO_COME = { today: [], next: [], upcoming: 0, _links: self('/api/me/day') }
+
+    async function openToday() {
+      theApiAnswersMyDay({
+        '/api/me/exchanges-to-process': AN_ENDED_MEETING_TO_PROCESS,
+        '/api/me/day': NOTHING_TO_COME,
+      })
+      await renderTheSpaAt('/')
+      await screen.findByRole('button', { name: 'Planifier' })
+      await screen.findByRole('list', { name: 'À traiter' })
+    }
+
+    it('gives the keys to « À traiter » as the page opens, and shows it active', async () => {
+      await openToday()
+      await userEvent.keyboard('p')
+
+      expect(screen.queryByRole('dialog', { name: 'Planifier un échange' })).not.toBeInTheDocument()
+      expect(theQueue()).toHaveAttribute('data-active')
+      expect(theAgenda()).not.toHaveAttribute('data-active')
+    })
+
+    it('gives the keys to my day’s agenda once I click in it, and its header lists them', async () => {
+      await openToday()
+      await userEvent.click(screen.getByText('Aucun rendez-vous à venir'))
+      await userEvent.keyboard('m')
+
+      expect(theLineLeft()).not.toHaveAttribute('aria-hidden')
+      expect(theAgenda()).toHaveAttribute('data-active')
+      expect(within(theAgenda()).getByRole('list', { name: 'Touches de la carte' })).toHaveTextContent(
+        'Pplanifier',
+      )
+      expect(within(theQueue()).queryByRole('list', { name: 'Touches de la carte' })).not.toBeInTheDocument()
+
+      await userEvent.keyboard('p')
+      expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
+    })
+
+    it('gives the keys to « À traiter » even when it shows after my day’s agenda', async () => {
+      let showWhatIsToProcess = () => {}
+      const answers: Record<string, unknown> = { ...myAnswers, '/api/me/day': NOTHING_TO_COME }
+      theApi.mockImplementation(async (input) => {
+        const { pathname } = new URL(input instanceof Request ? input.url : String(input))
+        if (pathname !== '/api/me/exchanges-to-process')
+          return pathname in answers ? json(answers[pathname]) : notFound()
+        await new Promise<void>((resolve) => {
+          showWhatIsToProcess = resolve
+        })
+        return json(AN_ENDED_MEETING_TO_PROCESS)
+      })
+      await renderTheSpaAt('/')
+      await screen.findByRole('button', { name: 'Planifier' })
+
+      showWhatIsToProcess()
+      await screen.findByRole('list', { name: 'À traiter' })
+      await userEvent.keyboard('m')
+
+      expect(theLineLeft()).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    it('gives the keys back to « À traiter » once I click in it again', async () => {
+      await openToday()
+      await userEvent.click(screen.getByText('Aucun rendez-vous à venir'))
+      await userEvent.click(within(theQueue()).getByText('À traiter'))
+      await userEvent.keyboard('m')
+
+      expect(theLineLeft()).toHaveAttribute('aria-hidden', 'true')
+    })
   })
 
   it('leaves Ctrl P to the browser', async () => {
