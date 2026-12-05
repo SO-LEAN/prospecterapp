@@ -964,6 +964,11 @@ export const fr = {
       add: 'Ajouter',
       remove: 'Supprimer la période du {{firstDay}} au {{lastDay}}',
     },
+    slotDuration: {
+      title: 'Durée des créneaux',
+      description: 'Le temps que vous réserve chaque rendez-vous. Chaque plage tient au moins un créneau.',
+      durations: { quarterHour: '15 minutes', halfHour: '30 minutes', hour: '1 heure' },
+    },
     channels: {
       title: 'Canaux proposés',
       description: 'Comment la personne qui vous réserve vous rencontre.',

@@ -159,6 +159,7 @@ describe('BookingSection', () => {
       'Mon lien',
       'Prise de rendez-vous',
       'Plages',
+      'Durée des créneaux',
       'Périodes inactives',
       'Canaux proposés',
     ])
@@ -311,6 +312,37 @@ describe('BookingSection', () => {
     expect(
       screen.queryByRole('button', { name: 'Supprimer la période du lun. 21 déc. au lun. 4 janv. 2027' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('shows how long my slots last', async () => {
+    await renderTheSection({ ...open, slotMinutes: 30 })
+
+    expect(screen.getByRole('combobox', { name: 'Durée des créneaux' })).toHaveTextContent('30 minutes')
+  })
+
+  it('chooses slots of an hour, saved at once', async () => {
+    theApi.mockResolvedValue(Response.json({ ...open, slotMinutes: 60 }))
+    const user = await renderTheSection(open)
+
+    await user.click(screen.getByRole('combobox', { name: 'Durée des créneaux' }))
+    await user.click(await screen.findByRole('option', { name: '1 heure' }))
+
+    expect(await sent()).toEqual({
+      path: '/api/me/booking-page/slot-duration',
+      method: 'PATCH',
+      body: { minutes: 60 },
+    })
+  })
+
+  it('tells a duration my windows cannot hold, leaving no rejection unhandled', async () => {
+    theApi.mockResolvedValue(refusedFor('windowTooShort', { minutes: '60' }))
+    const user = await renderTheSection(open)
+
+    await user.click(screen.getByRole('combobox', { name: 'Durée des créneaux' }))
+    await user.click(await screen.findByRole('option', { name: '1 heure' }))
+
+    expect(await screen.findByText('Une plage dure au moins 60 minutes.')).toBeInTheDocument()
+    expect(await rejectionsLeftUnhandled()).toEqual([])
   })
 
   it('offers the video call too, saved at once', async () => {

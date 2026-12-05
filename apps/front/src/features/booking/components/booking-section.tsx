@@ -12,13 +12,14 @@ import { type BookingPage, useCloseBooking, useOpenBooking } from '../mutations'
 import { ChannelsCard } from './channels-card'
 import { InactivePeriodsCard } from './inactive-periods-card'
 import { LinkCard } from './link-card'
+import { SlotDurationCard } from './slot-duration-card'
 import { WindowsCard } from './windows-card'
 
 type Props = { page: BookingPage }
 
 /**
  * My booking page in the settings (ADR 0148): its link first, to copy or show as a QR code, then its switch, its
- * windows, its inactive periods and its channels.
+ * windows, its slots' duration, its inactive periods and its channels.
  */
 export function BookingSection({ page }: Props) {
   return (
@@ -27,6 +28,7 @@ export function BookingSection({ page }: Props) {
       <LinkCard page={page} />
       <OpenSwitch page={page} />
       <WindowsCard key={JSON.stringify(page.windows)} page={page} />
+      <SlotDurationCard page={page} />
       <InactivePeriodsCard page={page} />
       <ChannelsCard page={page} />
     </div>
