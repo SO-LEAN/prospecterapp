@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { Clock } from 'lucide-react'
-import { useId, useState } from 'react'
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
+import { type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandMark } from '@/app/layout/brand'
 import { CardPage } from '@/app/layout/card-page'
 import type { components } from '@/shared/api/schema'
+import { useMatchesMedia } from '@/shared/hooks/use-matches-media'
 import {
   formatCalendarDay,
   formatFullMoment,
@@ -30,6 +31,11 @@ type Channel = PublicPage['channels'][number]
 type Day = PublicPage['days'][number]
 
 type Props = { code: string }
+
+/** From 640 px (`sm`), the row of days holds a week. A phone's row holds three days, each wide enough for its slots. */
+const A_WIDE_SCREEN = '(min-width: 40rem)'
+const DAYS_ON_A_WIDE_SCREEN = 7
+const DAYS_ON_A_PHONE = 3
 
 /**
  * The page that a public link leads to, read without signing in (ADR 0153): who the booker meets, the offered channels,
@@ -112,27 +118,18 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days }: Ope
         <div className="grid content-start gap-6 p-5 sm:p-6">
           <ChannelChoice channels={channels} chosen={channel} onChoose={setChannel} />
           <fieldset aria-labelledby={whenId} className="grid gap-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id={whenId} className="font-semibold text-sm">
-                {t('booking.public.when')}
-              </h2>
-              <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
-                <Clock className="size-3.5" aria-hidden />
-                <ClockOfTheSlots visitorTimeZone={visitorTimeZone} hostTimeZone={hostTimeZone} />
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
-              {days.map((day) => (
-                <DayOfSlots
-                  key={day.day}
-                  day={day}
-                  timeZone={visitorTimeZone}
-                  choosable={channel !== undefined}
-                  chosen={slot}
-                  onChoose={setSlot}
-                />
-              ))}
-            </div>
+            <h2 id={whenId} className="font-semibold text-sm">
+              {t('booking.public.when')}
+            </h2>
+            <DaysOfTheRow
+              days={days}
+              timeZone={visitorTimeZone}
+              choosable={channel !== undefined}
+              chosen={slot}
+              onChoose={setSlot}
+            >
+              <ClockOfTheSlots visitorTimeZone={visitorTimeZone} hostTimeZone={hostTimeZone} />
+            </DaysOfTheRow>
           </fieldset>
           {outcome?.kind === 'slotTaken' && !slot && (
             <p role="alert" className="font-medium text-destructive text-sm">
@@ -257,6 +254,64 @@ function ClockOfTheSlots({ visitorTimeZone, hostTimeZone }: ClockProps) {
         timeZone: visitorTimeZone,
         hostCity: cityOf(hostTimeZone),
       })
+}
+
+type DaysProps = {
+  days: Day[]
+  timeZone: string
+  choosable: boolean
+  chosen?: string
+  onChoose: (moment: string) => void
+  children: ReactNode
+}
+
+/**
+ * The days offered, one row at a time: a week on a wide screen, three days on a phone. The arrows beside the slots'
+ * clock go from one row to the next, and stop at the first and the last days.
+ */
+function DaysOfTheRow({ days, children, ...slots }: DaysProps) {
+  const { t } = useTranslation()
+  const [first, setFirst] = useState(0)
+  const daysInARow = useMatchesMedia(A_WIDE_SCREEN) ? DAYS_ON_A_WIDE_SCREEN : DAYS_ON_A_PHONE
+  const next = first + daysInARow
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-4">
+        <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
+          <Clock className="size-3.5 shrink-0" aria-hidden />
+          {children}
+        </p>
+        <div className="flex shrink-0 gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label={t('booking.public.previousDays')}
+            disabled={first === 0}
+            onClick={() => setFirst(Math.max(0, first - daysInARow))}
+          >
+            <ChevronLeft aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-sm"
+            aria-label={t('booking.public.nextDays')}
+            disabled={next >= days.length}
+            onClick={() => setFirst(next)}
+          >
+            <ChevronRight aria-hidden />
+          </Button>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-x-2 sm:grid-cols-7">
+        {days.slice(first, next).map((day) => (
+          <DayOfSlots key={day.day} day={day} {...slots} />
+        ))}
+      </div>
+    </>
+  )
 }
 
 type DayProps = {
