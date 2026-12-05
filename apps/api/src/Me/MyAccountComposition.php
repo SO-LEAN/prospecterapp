@@ -22,9 +22,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 /**
  * Composes my account (ADR 0217). Accounts reads my membership and my organization, with what it offers me on them.
  * PersonalData reads my profile under the person id Accounts gives, with what it offers me on it. What I sign in with
- * is read separately (`/api/me/sign-in`). My roles decide the creations it offers me (ADR 0250) and the sections it
- * leads me to and the records it lets me read (ADR 0251). A command returns nothing, so a controller reads my account again after it to answer with
- * the fresh resource.
+ * is read separately (`/api/me/sign-in`). My roles decide the creations it offers me (ADR 0250), and the sections it
+ * leads me to and the records it lets me read (ADR 0251). A command returns nothing, so a controller reads my account
+ * again after it to answer with the fresh resource.
  */
 final readonly class MyAccountComposition
 {
