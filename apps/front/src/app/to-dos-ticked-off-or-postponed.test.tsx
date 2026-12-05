@@ -46,6 +46,7 @@ const anEmptyDashboard = {
     contacts: 0,
     exchanges: 0,
     exchangesThisMonth: 0,
+    exchangesByMonth: [],
   },
 }
 

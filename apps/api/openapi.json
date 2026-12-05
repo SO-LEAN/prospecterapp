@@ -11285,6 +11285,21 @@
                 },
                 "type": "object"
             },
+            "MonthFigureResource": {
+                "required": [
+                    "month",
+                    "exchanges"
+                ],
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "exchanges": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
             "DashboardStatsResource": {
                 "required": [
                     "activeOrganizations",
@@ -11294,7 +11309,8 @@
                     "otherLocatedOrganizations",
                     "contacts",
                     "exchanges",
-                    "exchangesThisMonth"
+                    "exchangesThisMonth",
+                    "exchangesByMonth"
                 ],
                 "properties": {
                     "activeOrganizations": {
@@ -11323,6 +11339,12 @@
                     },
                     "exchangesThisMonth": {
                         "type": "integer"
+                    },
+                    "exchangesByMonth": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonthFigureResource"
+                        }
                     }
                 },
                 "type": "object"

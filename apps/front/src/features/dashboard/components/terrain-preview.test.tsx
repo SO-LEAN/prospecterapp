@@ -40,6 +40,7 @@ const myStats: DashboardStats = {
   contacts: 0,
   exchanges: 0,
   exchangesThisMonth: 0,
+  exchangesByMonth: [],
 }
 
 const linesOf = (list: HTMLElement) =>
