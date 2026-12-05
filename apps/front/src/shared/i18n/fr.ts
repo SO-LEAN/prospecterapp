@@ -119,6 +119,8 @@ export const fr = {
       holidays: 'Fériés',
       schoolHolidays: 'Vacances',
       statuses: 'Statut',
+      zones: 'Zones de vacances',
+      zone: 'Zone {{zone}}',
     },
     summary: {
       exchanges_one: '{{count}} échange',

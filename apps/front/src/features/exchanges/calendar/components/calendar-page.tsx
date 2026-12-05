@@ -27,7 +27,7 @@ import {
 import { type Shortcut, useCalendarShortcuts } from '../shortcuts'
 import { watchListOf } from '../watch-list'
 import { AgendaView } from './agenda-view'
-import { CalendarLegend, StatusKey } from './calendar-legend'
+import { CalendarLegend, StatusKey, ZoneKey } from './calendar-legend'
 import { type ReviseToDo, ToDoBoxOf, toDoDrop } from './calendar-to-do'
 import { MiniMonth } from './mini-month'
 import { MonthSummary } from './month-summary'
@@ -196,6 +196,7 @@ export function CalendarPage({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CalendarLegend hidden={hidden} onFilter={onFilter} />
+          <ZoneKey zones={schoolZones} />
           <StatusKey />
           {showsAMonth && <MonthSummary summed={data.month} month={month} calendar={holidays} />}
         </div>

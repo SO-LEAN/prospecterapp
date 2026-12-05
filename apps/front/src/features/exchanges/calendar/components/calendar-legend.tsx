@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
+import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
 import { EventPill } from '@/shared/ui/event/event-pill'
 import type { ExchangeStatus } from '@/shared/ui/event/status-mark'
 import { CONTEXT, EVENTS, type LegendEntry } from '../legend'
+import { ZONE_LOOKS } from './day-context'
 
 /** Each entry's dot: its family's tint, the to-dos' amber, or the colour of the days' context. */
 const DOTS: Record<LegendEntry, string> = {
@@ -78,6 +80,24 @@ function Entry({ entry, shown, onPress }: EntryProps) {
       />
       {t(`calendar.legend.${entry}`)}
     </button>
+  )
+}
+
+/** Each school holiday zone the member chose, by a swatch of its band, so that each colour names its zone. */
+export function ZoneKey({ zones }: { zones: readonly SchoolZone[] }) {
+  const { t } = useTranslation()
+
+  return (
+    zones.length > 0 && (
+      <ul aria-label={t('calendar.legend.zones')} className="flex flex-wrap items-center gap-2">
+        {zones.map((zone) => (
+          <li key={zone} className="inline-flex items-center gap-1.5 text-xs">
+            <span aria-hidden className={cn('h-2 w-3 rounded-sm border-t-2', ZONE_LOOKS[zone])} />
+            {t('calendar.legend.zone', { zone })}
+          </li>
+        ))}
+      </ul>
+    )
   )
 }
 
