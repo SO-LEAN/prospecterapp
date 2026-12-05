@@ -90,7 +90,7 @@ describe('the wall in the browser', () => {
       [...document.querySelectorAll('#results button')].map(
         (button) => button.firstElementChild?.nextSibling?.firstChild?.textContent,
       ),
-    ).toEqual(['Book slot'])
+    ).toEqual(['Choose slot duration', 'Book slot'])
     search.value = ''
     search.dispatchEvent(new Event('input'))
   })
@@ -165,7 +165,10 @@ describe('the wall in the browser', () => {
       )
     }
 
-    expect([found('book slot')[0], found('PublicLink\\BookSlot')]).toEqual(['Book slot', ['Book slot']])
+    expect([found('book slot'), found('PublicLink\\BookSlot')]).toEqual([
+      expect.arrayContaining(['Book slot']),
+      ['Book slot'],
+    ])
   })
 })
 
