@@ -1,5 +1,5 @@
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type ReactNode, Suspense } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -187,8 +187,9 @@ async function showTheCard(
   contactsToAttach: ExchangesToProcess['contactsToAttach'] = [],
   beside: ReactNode = null,
 ) {
+  const queryClient = aQueryClientWith(items, toDos, contactsToAttach)
   await renderInARouter(
-    <QueryClientProvider client={aQueryClientWith(items, toDos, contactsToAttach)}>
+    <QueryClientProvider client={queryClient}>
       {beside}
       <Suspense>
         <ExchangesToProcessCard
@@ -220,6 +221,7 @@ async function showTheCard(
       <Toaster />
     </QueryClientProvider>,
   )
+  return queryClient
 }
 
 /** Another card on the page whose components read keys, as the day's agenda does. */
@@ -606,6 +608,82 @@ describe('the queue from the keyboard', () => {
       [null, null],
       [null, true],
     ])
+  })
+
+  /** Three to-dos due today, each pressed by its own gestures. */
+  const threeToDos = () => [
+    aToDoToProcess('Relancer', '2026-11-13', 0, '08:00'),
+    aToDoToProcess('Envoyer mon CV', '2026-11-13', 0, '09:00'),
+    aToDoToProcess('Appel avec Avila', '2026-11-13', 0, '10:00'),
+  ]
+
+  const thePointerMovesOn = (line: HTMLElement | undefined, at: { clientX: number; clientY: number }) =>
+    fireEvent.pointerMove(line as HTMLElement, at)
+
+  it('makes the line the pointer moves on active, which then answers the keys', async () => {
+    const toDos = threeToDos()
+    await showTheCard([], toDos)
+
+    thePointerMovesOn(theLines()[2], { clientX: 10, clientY: 90 })
+    await userEvent.keyboard('f')
+
+    expect(theActiveLines()).toEqual([theLines()[2]])
+    expect(pressed.mock.calls).toEqual([['Fait', toDos[2]?.toDo.id]])
+  })
+
+  it('keeps the active line while the list scrolls under a pointer that does not move', async () => {
+    await showTheCard([], threeToDos())
+    thePointerMovesOn(theLines()[0], { clientX: 10, clientY: 10 })
+
+    thePointerMovesOn(theLines()[1], { clientX: 10, clientY: 10 })
+
+    expect(theActiveLines()).toEqual([theLines()[0]])
+  })
+
+  it('makes the line pressed active, by a touch that moved no pointer first', async () => {
+    await showTheCard([], threeToDos())
+
+    fireEvent.pointerDown(theLines()[2] as HTMLElement)
+
+    expect(theActiveLines()).toEqual([theLines()[2]])
+  })
+
+  it('makes the line that receives the focus active', async () => {
+    await showTheCard([], threeToDos())
+
+    act(() =>
+      within(theLines()[1] as HTMLElement)
+        .getByRole('button', { name: 'Reporter' })
+        .focus(),
+    )
+
+    expect(theActiveLines()).toEqual([theLines()[1]])
+  })
+
+  it('follows the last gesture: J moves on from the line the pointer chose', async () => {
+    await showTheCard([], threeToDos())
+    thePointerMovesOn(theLines()[1], { clientX: 10, clientY: 50 })
+
+    await userEvent.keyboard('j')
+
+    expect(theActiveLines()).toEqual([theLines()[2]])
+  })
+
+  it('keeps the same line active when the list, read again, inserts a line above it', async () => {
+    const toDos = threeToDos()
+    const queryClient = await showTheCard([], toDos)
+    await userEvent.keyboard('j')
+
+    act(() =>
+      queryClient.setQueryData(
+        exchangesToProcessQuery().queryKey,
+        toProcess([ended('call', new Date(2026, 10, 12, 14, 30))], toDos),
+      ),
+    )
+
+    await waitFor(() => expect(theLines()).toHaveLength(4))
+    expect(theActiveLines()).toEqual([theLines()[2]])
+    expect(theLines()[2]).toHaveTextContent('Envoyer mon CV')
   })
 
   it('moves to the next line on J, and back on K', async () => {

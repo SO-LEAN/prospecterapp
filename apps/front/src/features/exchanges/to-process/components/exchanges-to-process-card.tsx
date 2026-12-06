@@ -1,5 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from 'react'
+import {
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { KeysCardContext, useActiveCard } from '@/shared/hooks/use-active-card'
@@ -13,6 +21,7 @@ import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestures } from '../../components/exchange-gestures'
 import { ExchangeLine } from '../../components/exchange-line'
 import { useOpenTheExchange } from '../../components/opened-exchange'
+import { useActiveLine } from '../active-line'
 import { useQueueKeys } from '../keys'
 import {
   type ContactsToAttach,
@@ -90,30 +99,34 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
   const [unfolded, setUnfolded] = useState(false)
   const shown = unfolded ? queue : mostUrgentOf(queue, isPresent)
   const list = useRef<HTMLUListElement>(null)
-  const active = useKeysOnTheQueue(shown.filter(isPresent), list)
+  const { active, choose } = useKeysOnTheQueue(shown.filter(isPresent), list)
+  const designating = useLinesDesignated(choose)
   const { isActive: isTheActiveCard } = useActiveCard(useContext(KeysCardContext))
 
   const lineOf = (line: QueueLine) => {
     const isActive = line.key === active
-    const answering = isActive && isTheActiveCard
+    const item = {
+      active: isActive,
+      answering: isActive && isTheActiveCard,
+      designating: designating(line.key),
+    }
     if (line.kind === 'toDo')
       return (
-        <QueueItem key={line.key} active={isActive} answering={answering}>
+        <QueueItem key={line.key} {...item}>
           {toDoLine(line.toDo, onStarted)}
         </QueueItem>
       )
     if (line.kind === 'contactToAttach')
       return (
-        <QueueItem key={line.key} active={isActive} answering={answering}>
+        <QueueItem key={line.key} {...item}>
           {contactToAttachLine(line.contact)}
         </QueueItem>
       )
     return (
       <ExchangeToProcessLine
         key={line.key}
+        {...item}
         item={line.item}
-        active={isActive}
-        answering={answering}
         leaving={leaving.has(line.key)}
         onOpen={(startWith) => onOpen(line.item, startWith)}
         onLeave={() => {
@@ -184,40 +197,62 @@ function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolea
   return shown
 }
 
-const THE_FIRST_LINE = 0
-
 /**
- * The line the keys act on: the first one as the page opens, so that the keys act at once, then the one J or K moved
- * to among the lines still there. A gesture's key presses the active line's button that names it, so it sends that
- * button's one command, and nothing when the line's links do not offer the button.
+ * The line the keys act on (`useActiveLine`), among the lines still there. J and K move it. A gesture's key presses the
+ * active line's button that names it, so it sends that button's one command, and nothing when the line's links do not
+ * offer the button.
  */
 function useKeysOnTheQueue(present: QueueLine[], list: RefObject<HTMLUListElement | null>) {
-  const [activated, setActivated] = useState(THE_FIRST_LINE)
-  const last = present.length - 1
-  const current = Math.min(activated, last)
+  const { active, move, choose } = useActiveLine(present.map(({ key }) => key))
 
   useQueueKeys((key) => {
-    if (key.kind === 'move') setActivated(Math.max(0, current + key.step))
+    if (key.kind === 'move') move(key.step)
     else
       list.current
         ?.querySelector<HTMLButtonElement>(`[aria-current="true"] [aria-keyshortcuts="${key.key}"]`)
         ?.click()
   })
 
-  return present[current]?.key
+  return { active, choose }
+}
+
+/** What makes a line the active one: the pointer moving on it, a press on it, or the focus moving into it. */
+type Designating = Pick<ComponentProps<'li'>, 'onPointerMove' | 'onPointerDown' | 'onFocus'>
+
+/**
+ * Makes the line I designate the active one. The pointer designates a line only when it moves: a list scrolling under a
+ * still pointer leaves the active line as it is.
+ */
+function useLinesDesignated(choose: (key: string) => void) {
+  const pointer = useRef<{ x: number; y: number } | null>(null)
+
+  return (key: string): Designating => ({
+    onPointerMove: ({ clientX, clientY }) => {
+      if (pointer.current?.x === clientX && pointer.current.y === clientY) return
+      pointer.current = { x: clientX, y: clientY }
+      choose(key)
+    },
+    onPointerDown: () => choose(key),
+    onFocus: () => choose(key),
+  })
 }
 
 type ItemProps = {
   active: boolean
   /** Whether its buttons answer their keys now: it is the active line of the page's active card. */
   answering: boolean
+  designating: Designating
   children: ReactNode
 }
 
 /** One line of the queue, outlined while the keys act on it. */
-function QueueItem({ active, answering, children }: ItemProps) {
+function QueueItem({ active, answering, designating, children }: ItemProps) {
   return (
-    <li aria-current={active || undefined} className={cn('rounded-lg', active && activeOutline)}>
+    <li
+      aria-current={active || undefined}
+      className={cn('rounded-lg', active && activeOutline)}
+      {...designating}
+    >
       <LineWithKeys answering={answering}>{children}</LineWithKeys>
     </li>
   )
@@ -276,11 +311,20 @@ type LineProps = Omit<ItemProps, 'children'> & {
 }
 
 /** The exchange's line, with the gestures it offers at hand. It leaves while its gesture can be taken back. */
-function ExchangeToProcessLine({ item, active, answering, leaving, onOpen, onLeave }: LineProps) {
+function ExchangeToProcessLine({
+  item,
+  active,
+  answering,
+  designating,
+  leaving,
+  onOpen,
+  onLeave,
+}: LineProps) {
   const { exchange, interlocutor, organization } = item
 
   return (
     <li
+      {...designating}
       aria-current={active || undefined}
       aria-hidden={leaving || undefined}
       inert={leaving}
