@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { env } from '@/shared/config/env'
-import { perform, useCommand } from './commands'
+import { perform, performWithItsResponse, useCommand } from './commands'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -87,6 +87,25 @@ describe('perform', () => {
     await expect(
       perform('writeObservations', { link: writeObservations, body: { observations: null } }),
     ).rejects.toEqual(refusal)
+  })
+})
+
+describe('performWithItsResponse', () => {
+  it('gives the answer with its response, whose headers say where the new resource is', async () => {
+    theApi.mockResolvedValue(
+      Response.json(
+        { id: ACME },
+        { status: 201, headers: { Location: '/api/exchanges/0190a1c0-0000-7000-8000-000000000009' } },
+      ),
+    )
+
+    const { answer, response } = await performWithItsResponse('writeObservations', {
+      link: writeObservations,
+      body: { observations: null },
+    })
+
+    expect(answer).toEqual({ id: ACME })
+    expect(response.headers.get('Location')).toBe('/api/exchanges/0190a1c0-0000-7000-8000-000000000009')
   })
 })
 

@@ -81,19 +81,32 @@ export type Sent<C extends Command> = { link: Link | undefined } & Omit<Init<C>,
   ([QueryOf<C>] extends [never] ? unknown : { params?: { query?: QueryOf<C> } })
 
 /**
- * Sends a command where its link points, by its link's method. The link's path is none of the contract's literal
- * paths, so the typed client takes it through the only cast of the SPA's commands. The command names the body, query
- * and answer the contract gives it. Without its link, nothing is sent.
+ * Sends a command where its link points, by its link's method, and gives its answer with its response, whose headers
+ * say where a created resource is. The link's path is none of the contract's literal paths, so the typed client takes
+ * it through the only cast of the SPA's commands. The command names the body, query and answer the contract gives it.
+ * Without its link, nothing is sent.
  */
-export async function perform<C extends Command>(command: C, { link, ...init }: Sent<C>): Promise<Answer<C>> {
+export async function performWithItsResponse<C extends Command>(
+  command: C,
+  { link, ...init }: Sent<C>,
+): Promise<{ answer: Answer<C>; response: Response }> {
   if (link === undefined) {
     throw new Error(`No link offers ${command}`)
   }
-  const { data, error } = await fetchClient.request(link.method as never, link.href as never, init as never)
+  const { data, error, response } = await fetchClient.request(
+    link.method as never,
+    link.href as never,
+    init as never,
+  )
   if (error !== undefined) {
     throw error
   }
-  return data as Answer<C>
+  return { answer: data as Answer<C>, response }
+}
+
+/** Sends a command where its link points, and gives its answer. */
+export async function perform<C extends Command>(command: C, sent: Sent<C>): Promise<Answer<C>> {
+  return (await performWithItsResponse(command, sent)).answer
 }
 
 /** A command as a mutation: `mutate({ link, body })` follows the link, and the options say what follows the answer. */
