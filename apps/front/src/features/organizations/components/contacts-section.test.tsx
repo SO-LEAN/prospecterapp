@@ -421,6 +421,36 @@ describe('ContactsSection', () => {
     )
   })
 
+  it('adds one of my contacts to the organization where its link points', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const added: Array<{ method: string; path: string; body: unknown }> = []
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      const path = new URL(request.url).pathname
+      if (request.method === 'POST') {
+        added.push({ method: request.method, path, body: await request.json() })
+        return new Response(null, { status: 204 })
+      }
+      return path === '/api/contacts'
+        ? Response.json({
+            ...theContactsListOffering(true),
+            items: [{ ...ada, id: GRACE, name: { firstName: 'Grace', lastName: 'Hopper' } }],
+          })
+        : Response.json({ items: [] })
+    })
+    const { user } = await renderTheContactsOf(qaContacts)
+
+    await user.click(screen.getByRole('button', { name: /Modifier.*Contacts/ }))
+    await user.click(await screen.findByRole('button', { name: 'Contact existant' }))
+    await user.click(await screen.findByRole('button', { name: 'Grace Hopper' }))
+
+    await waitFor(() =>
+      expect(added).toEqual([
+        { method: 'POST', path: `/api/organizations/${QA_CONTACTS}/contacts`, body: { personId: GRACE } },
+      ]),
+    )
+  })
+
   it('offers no change of the contacts without a link to collect or to attach one', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheContactsList(false)
