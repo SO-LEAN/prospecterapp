@@ -17,3 +17,19 @@ export function useUndoToast() {
       action: undo && { label: t('common.undo'), onClick: undo },
     })
 }
+
+/**
+ * Carries out a gesture once its toast closes, unless the toast's « Annuler » takes it back first. `takenBack` then
+ * says so.
+ */
+export function useUndoable() {
+  const showTheUndoToast = useUndoToast()
+
+  return (told: string, gesture: () => void, takenBack?: () => void) => {
+    const pending = setTimeout(gesture, UNDO_TOAST_DURATION_MS)
+    showTheUndoToast(told, () => {
+      clearTimeout(pending)
+      takenBack?.()
+    })
+  }
+}
