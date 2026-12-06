@@ -8,7 +8,10 @@ Fonctionnalité: Régler mes plages
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
+    Et mon compte Google est connecté
     Et je lis l'heure de "Europe/Paris"
+    Et nous sommes le 23/11/2026 à 10h00
 
   Scénario: Mes plages horaires de la semaine
     Quand je règle mes plages :
@@ -41,6 +44,40 @@ Fonctionnalité: Régler mes plages
   Scénario: Une plage hors du quart d'heure
     Quand je règle une plage le lundi de 14h05 à 17h00
     Alors c'est refusé : "A window must start and end on a quarter hour"
+
+  Scénario: Deux plages le lundi
+    Soit des créneaux d'une heure
+    Et ma prise de rendez-vous est active
+    Quand je règle mes plages :
+      | jour  | de    | à     |
+      | lundi | 18:00 | 20:00 |
+      | lundi | 12:00 | 14:00 |
+    Alors mes plages sont :
+      | jour  | de    | à     |
+      | lundi | 12:00 | 14:00 |
+      | lundi | 18:00 | 20:00 |
+    Et ma page propose le lundi 12h00, 13h00, 18h00 et 19h00
+
+  Scénario: Deux plages qui se chevauchent sont refusées
+    Quand je règle mes plages :
+      | jour  | de    | à     |
+      | lundi | 09:00 | 12:00 |
+      | lundi | 11:00 | 14:00 |
+    Alors c'est refusé : "A day's windows must not overlap"
+    Et le refus nomme le jour "monday"
+
+  Scénario: Deux plages qui se touchent
+    Soit des créneaux d'une heure
+    Et ma prise de rendez-vous est active
+    Quand je règle mes plages :
+      | jour  | de    | à     |
+      | lundi | 09:00 | 12:00 |
+      | lundi | 12:00 | 14:00 |
+    Alors mes plages sont :
+      | jour  | de    | à     |
+      | lundi | 09:00 | 12:00 |
+      | lundi | 12:00 | 14:00 |
+    Et ma page propose le lundi 09h00, 10h00, 11h00, 12h00 et 13h00
 
   Scénario: Je règle mes plages depuis New York
     Soit je lis l'heure de "America/New_York"
