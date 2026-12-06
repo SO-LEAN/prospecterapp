@@ -34,10 +34,10 @@ final readonly class SetWeeklyWindowsController
     }
 
     #[Route('/api/me/booking-page/windows', name: 'api_booking_page_set_windows', methods: ['PATCH'])]
-    #[OA\Patch(summary: 'Set my weekly windows in my clock\'s time zone. They replace the former ones. A day holds one window at most. A window starts and ends on a quarter hour and lasts at least 15 minutes')]
+    #[OA\Patch(summary: 'Set my weekly windows in my clock\'s time zone. They replace the former ones. A day may hold several windows that do not overlap. A window starts and ends on a quarter hour and lasts at least 15 minutes')]
     #[OA\Response(response: 200, description: 'My booking page', content: new Model(type: BookingPageResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 422, description: 'A window too short or off the quarter hour, two windows on one day, or an unknown day or time zone', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'A window too short or off the quarter hour, two overlapping windows on the same day, or an unknown day or time zone', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[MapRequestPayload] WindowsInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new SetWeeklyWindows(

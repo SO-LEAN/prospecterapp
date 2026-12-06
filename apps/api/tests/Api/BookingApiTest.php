@@ -227,6 +227,17 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame('noConnectedCalendar', $problem['reason']);
     }
 
+    public function testTwoWindowsOnADayAreKeptInTheOrderOfTheirHours(): void
+    {
+        $this->login();
+
+        $this->requestJson('PATCH', '/api/me/booking-page/windows', ['timeZone' => 'Europe/Paris', 'windows' => [['weekday' => 'monday', 'from' => '18:00', 'to' => '20:00'], ['weekday' => 'monday', 'from' => '12:00', 'to' => '14:00']]]);
+        $this->assertResponseIsSuccessful();
+        $page = $this->requestJson('GET', '/api/me/booking-page');
+
+        $this->assertSame([['weekday' => 'monday', 'from' => '12:00', 'to' => '14:00'], ['weekday' => 'monday', 'from' => '18:00', 'to' => '20:00']], $page['windows']);
+    }
+
     public function testAWindowTooShortIsRefused(): void
     {
         $this->login();
