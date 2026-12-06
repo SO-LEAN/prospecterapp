@@ -1,8 +1,9 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { ContactInList } from '@/features/contacts/queries'
+import { onAWideScreen } from '@/test/a-wide-screen'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
@@ -152,6 +153,105 @@ describe('my contacts as a table', () => {
       await userEvent.keyboard('{ArrowDown>19/}')
 
       expect(await screen.findByRole('link', { name: 'Contact 40' })).toBeInTheDocument()
+    })
+  })
+})
+
+describe('the contact chosen before leaving the list', () => {
+  scrollingTheListsByHand()
+  afterEach(() => theApi.mockReset())
+
+  const aContact = (index: number): ContactInList => ({
+    ...nicolas,
+    id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+    name: { firstName: 'Contact', lastName: String(index) },
+  })
+  const first = Array.from({ length: 20 }, (_, index) => aContact(index + 1))
+  const next = Array.from({ length: 20 }, (_, index) => aContact(index + 21))
+  const twoSlices = () => theApiAnswers({ '': first }, { [first[19]?.id ?? '']: next })
+  const previewButtonOf = (name: string) => screen.getByRole('button', { name: `Aperçu de ${name}` })
+
+  /** The preview buttons scrolled into view, by their name, with how they were scrolled. */
+  function theRowsScrolled() {
+    const scrolled: { row: string | null; options: unknown }[] = []
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+      options,
+    ) {
+      scrolled.push({ row: this.getAttribute('aria-label'), options })
+    })
+    onTestFinished(() => spy.mockRestore())
+    return scrolled
+  }
+
+  it('shows it in the middle of the screen, its row focused, on going back to the list', async () => {
+    twoSlices()
+    const router = await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Contact 20' })
+    theEndIsInView(true)
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Contact 30' }))
+    await router.navigate({ to: '/contacts/new' })
+    await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument())
+    const scrolled = theRowsScrolled()
+
+    router.history.back()
+
+    await waitFor(() =>
+      expect(scrolled).toContainEqual({ row: 'Aperçu de Contact 30', options: { block: 'center' } }),
+    )
+    expect(previewButtonOf('Contact 30')).toHaveFocus()
+  })
+
+  it('reads the slices up to it when a link names it, then shows it in the middle of the screen', async () => {
+    twoSlices()
+    const scrolled = theRowsScrolled()
+
+    await renderTheSpaAt(`/contacts?selected=${aContact(30).id}`)
+
+    await waitFor(() =>
+      expect(scrolled).toContainEqual({ row: 'Aperçu de Contact 30', options: { block: 'center' } }),
+    )
+    expect(previewButtonOf('Contact 30')).toHaveFocus()
+    expect(screen.queryByRole('link', { name: 'Contact 40' })).toBeInTheDocument()
+  })
+
+  it('shows the contact that followed it once it left the list, as chosen', async () => {
+    twoSlices()
+    const router = await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Contact 20' })
+    theEndIsInView(true)
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Contact 30' }))
+    await router.navigate({ to: '/contacts/new' })
+    await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument())
+    const theThirtiethLeft = next.filter(({ id }) => id !== aContact(30).id)
+    theApiAnswers({ '': first }, { [first[19]?.id ?? '']: theThirtiethLeft })
+    router.options.context.queryClient.removeQueries()
+    const scrolled = theRowsScrolled()
+
+    router.history.back()
+
+    await waitFor(() =>
+      expect(scrolled).toContainEqual({ row: 'Aperçu de Contact 31', options: { block: 'center' } }),
+    )
+    expect(router.state.location.search).toMatchObject({ selected: aContact(31).id })
+  })
+
+  describe('on a wide screen', () => {
+    onAWideScreen()
+
+    it('opens its preview again on going back to the list', async () => {
+      twoSlices()
+      const router = await renderTheSpaAt('/contacts')
+      await screen.findByRole('link', { name: 'Contact 20' })
+      theEndIsInView(true)
+      await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Contact 30' }))
+      await router.navigate({ to: '/contacts/new' })
+      await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument())
+
+      router.history.back()
+
+      expect(await screen.findByRole('complementary', { name: 'Aperçu de Contact 30' })).toBeInTheDocument()
+      await waitFor(() => expect(previewButtonOf('Contact 30')).toHaveFocus())
     })
   })
 })

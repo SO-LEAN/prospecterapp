@@ -202,11 +202,12 @@ function Organizations() {
                   )
                 }
               >
-                <ContinuousList slices={list} loaded={list.items.length}>
+                <ContinuousList slices={list} loaded={list.items.length} seeks={pane.seeks}>
                   <OrganizationsTable
                     organizations={list.items}
                     preview={{
                       previewed: previewed?.id ?? null,
+                      landsOn: pane.landsOn,
                       onPreview: pane.preview,
                       onOpen: (organization) =>
                         navigate({

@@ -131,11 +131,12 @@ function Contacts() {
           preview={previewed && <PreviewBeside contact={previewed} onGesture={start} onClose={pane.close} />}
         >
           <div className={cn('transition-opacity', list.isPlaceholderData && 'opacity-60')}>
-            <ContinuousList slices={list} loaded={list.items.length}>
+            <ContinuousList slices={list} loaded={list.items.length} seeks={pane.seeks}>
               <ContactsTable
                 contacts={list.items}
                 preview={{
                   previewed: previewed?.id ?? null,
+                  landsOn: pane.landsOn,
                   onPreview: pane.preview,
                   onOpen: (contact) =>
                     navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
