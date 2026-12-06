@@ -244,14 +244,15 @@ describe('the organizations’ table', () => {
       expect(await within(preview).findByRole('link', { name: '+33 1 40 00 00 00' })).toBeInTheDocument()
     })
 
-    it('previews the organization of the row clicked, and keeps the list', async () => {
+    it('previews the organization of the row clicked, which the address names, and keeps the list', async () => {
       safranPreviewed()
-      await renderTheSpaAt('/organizations')
+      const router = await renderTheSpaAt('/organizations?view=list')
 
       await userEvent.click(within(await rowOf('Safran SA')).getByText('Paris'))
 
       expect(await screen.findByRole('complementary', { name: 'Aperçu de Safran SA' })).toBeInTheDocument()
       expect(screen.getByRole('link', { name: 'Organisation 1' })).toBeInTheDocument()
+      expect(router.state.location.search).toEqual({ q: '', tags: '', view: 'list', selected: SAFRAN })
     })
 
     it('offers the gestures its timeline offers, which open their dialog', async () => {

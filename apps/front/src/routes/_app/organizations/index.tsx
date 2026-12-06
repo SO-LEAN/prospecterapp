@@ -26,8 +26,10 @@ import {
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
+import { useChosenRow } from '@/shared/hooks/use-chosen-row'
 import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
+import { chosenRowSearch } from '@/shared/lib/route-params'
 import { cn } from '@/shared/lib/utils'
 import { BesideTheList } from '@/shared/ui/beside-the-list'
 import { Button } from '@/shared/ui/button'
@@ -40,20 +42,22 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
-const searchSchema = z.object({
-  q: z.string().catch('').default(''),
-  /** A number when its only tag is a department (`?tags=67`), read as text. */
-  tags: z.coerce.string().catch('').default(''),
-  view: z.enum(['list', 'map']).catch('list').default('list'),
-})
+const searchSchema = z
+  .object({
+    q: z.string().catch('').default(''),
+    /** A number when its only tag is a department (`?tags=67`), read as text. */
+    tags: z.coerce.string().catch('').default(''),
+    view: z.enum(['list', 'map']).catch('list').default('list'),
+  })
+  .extend(chosenRowSearch.shape)
 
 const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
 
 /**
- * The URL holds the search and the view, as a table or a map, so they can be shared and the back button works. The
- * search is by text or by tags, never both at once. The tag search finds the organizations that carry all the tags,
- * and counts them. The table loads its next slice by itself once the member reaches its end (ADR 0246). The map of a
- * search reads its slices by itself, up to its limit.
+ * The URL holds the search, the view, as a table or a map, and the chosen row, so they can be shared and the back
+ * button works. The search is by text or by tags, never both at once. The tag search finds the organizations that
+ * carry all the tags, and counts them. The table loads its next slice by itself once the member reaches its end (ADR
+ * 0246). The map of a search reads its slices by itself, up to its limit.
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
@@ -87,7 +91,7 @@ function Organizations() {
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
-  const pane = useReadingPane(list.items)
+  const pane = useReadingPane(list.items, useChosenRow())
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */

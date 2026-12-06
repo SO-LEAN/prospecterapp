@@ -27,6 +27,11 @@ export const openedExchangeSearch = z.object({
   on: z.enum(OPENED_ON).optional().catch(undefined),
 })
 
+/** `?selected=<id>` on a list names the row the member chose, so that going back or a shared link finds it again. */
+export const chosenRowSearch = z.object({
+  selected: uuid.optional().catch(undefined),
+})
+
 /** A resource that the API does not know, or does not show to me, is a missing page, like a malformed id. */
 export const notFoundWhenTheApiSaysSo = (error: unknown): never => {
   if (isProblem(error) && error.status === 404) {

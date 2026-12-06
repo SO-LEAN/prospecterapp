@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact, ContactInList } from '@/features/contacts/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
@@ -184,7 +184,7 @@ const rowOf = (name: string) => screen.getByRole('link', { name }).closest('tr')
 describe("a contact's preview beside the contacts list", () => {
   afterEach(() => theApi.mockReset())
 
-  it('opens on a click on their row, with their exchanges read then, the list kept as searched', async () => {
+  it('opens on a click on their row, with their exchanges read then, the list kept as searched and the contact named in the address', async () => {
     const asked = theApiAnswers()
     const router = await renderTheSpaAt('/contacts?q=bo')
     await screen.findByRole('link', { name: 'Nicolas Bonnet' })
@@ -196,8 +196,44 @@ describe("a contact's preview beside the contacts list", () => {
     const last = await within(preview).findByRole('region', { name: 'Derniers échanges' })
     expect(within(last).getByText('lun. 16 nov.')).toBeInTheDocument()
     expect(screen.getByRole('searchbox')).toHaveValue('bo')
-    expect(router.state.location.search).toEqual({ q: 'bo', tags: '' })
+    expect(router.state.location.search).toEqual({ q: 'bo', tags: '', selected: NICOLAS })
     expect(rowOf('Julie Martin')).toBeInTheDocument()
+  })
+
+  it('leaves the list at once on going back, however many contacts the member chose', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/')
+    await router.navigate({ to: '/contacts' })
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Nicolas Bonnet' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Aperçu de Julie Martin' }))
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ selected: JULIE }))
+
+    router.history.back()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
+  it('leaves the list where the member scrolled it once a contact is chosen', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Nicolas Bonnet' })
+    const scrolled = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    onTestFinished(() => scrolled.mockRestore())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aperçu de Julie Martin' }))
+
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ selected: JULIE }))
+    expect(scrolled).not.toHaveBeenCalled()
+  })
+
+  it('loads the list no more once a contact is chosen: its loader depends on the search only', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts?q=bo')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Aperçu de Julie Martin' }))
+
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ selected: JULIE }))
+    expect(router.state.matches.at(-1)?.loaderDeps).toEqual({ q: 'bo', tags: '' })
   })
 
   it('moves to the next contact with the down arrow, then opens their card with Enter', async () => {
@@ -246,7 +282,12 @@ describe("a contact's preview beside the contacts list", () => {
 
     const sheet = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(sheet).findByText('Périmètre de la mission')).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: 'bo', tags: '', exchange: A_MEETING })
+    expect(router.state.location.search).toEqual({
+      q: 'bo',
+      tags: '',
+      selected: NICOLAS,
+      exchange: A_MEETING,
+    })
     expect(screen.getByRole('searchbox', { hidden: true })).toHaveValue('bo')
   })
 
@@ -261,7 +302,12 @@ describe("a contact's preview beside the contacts list", () => {
 
     const sheet = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(sheet).findByText('Premier appel')).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: 'bo', tags: '', exchange: aCallWithNicolas.id })
+    expect(router.state.location.search).toEqual({
+      q: 'bo',
+      tags: '',
+      selected: NICOLAS,
+      exchange: aCallWithNicolas.id,
+    })
   })
 
   it('stays open once the exchange opened from it is closed', async () => {
@@ -277,7 +323,7 @@ describe("a contact's preview beside the contacts list", () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Échange' })).not.toBeInTheDocument())
     expect(screen.getByRole('complementary', { name: 'Aperçu de Nicolas Bonnet' })).toBeInTheDocument()
-    expect(router.state.location.search).toEqual({ q: 'bo', tags: '' })
+    expect(router.state.location.search).toEqual({ q: 'bo', tags: '', selected: NICOLAS })
   })
 })
 

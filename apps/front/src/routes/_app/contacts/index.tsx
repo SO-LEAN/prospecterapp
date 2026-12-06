@@ -20,8 +20,10 @@ import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
+import { useChosenRow } from '@/shared/hooks/use-chosen-row'
 import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
+import { chosenRowSearch } from '@/shared/lib/route-params'
 import { cn } from '@/shared/lib/utils'
 import { BesideTheList } from '@/shared/ui/beside-the-list'
 import { Button } from '@/shared/ui/button'
@@ -32,14 +34,16 @@ import { Input } from '@/shared/ui/input'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 
-const searchSchema = z.object({
-  q: z.string().catch('').default(''),
-  tags: z.string().catch('').default(''),
-})
+const searchSchema = z
+  .object({
+    q: z.string().catch('').default(''),
+    tags: z.string().catch('').default(''),
+  })
+  .extend(chosenRowSearch.shape)
 
 /**
  * The persons my organization prospects, in a table that loads its next slice by itself once the member reaches its end
- * (ADR 0246). The URL holds the search.
+ * (ADR 0246). The URL holds the search and the chosen row.
  * The search is by text or by tags, never both at once. The text search finds emails only with the right to manage
  * personal data (ADR 0129). The tag search finds the contacts that carry all the tags, and counts them. « Nouveau
  * contact » opens a form that chooses the contact's organization. The page shows it when its links offer to collect
@@ -48,7 +52,7 @@ const searchSchema = z.object({
  */
 export const Route = createFileRoute('/_app/contacts/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search }) => search,
+  loaderDeps: ({ search: { q, tags } }) => ({ q, tags }),
   loader: ({ context, deps }) =>
     deps.tags
       ? context.queryClient.ensureInfiniteQueryData(taggedContactSlicesQuery(deps.tags))
@@ -65,7 +69,7 @@ function Contacts() {
   const chosen = chosenTagsIn(search.tags)
   const list = useContactList(search.q, search.tags)
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
-  const pane = useReadingPane(list.items)
+  const pane = useReadingPane(list.items, useChosenRow())
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started, which gets it back once the dialog closes. */
