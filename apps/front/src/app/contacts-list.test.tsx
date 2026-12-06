@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -234,6 +234,29 @@ describe('the contact chosen before leaving the list', () => {
       expect(scrolled).toContainEqual({ row: 'Aperçu de Contact 31', options: { block: 'center' } }),
     )
     expect(router.state.location.search).toMatchObject({ selected: aContact(31).id })
+  })
+
+  it('reads no slice for an address that names no contact by its id', async () => {
+    twoSlices()
+
+    await renderTheSpaAt('/contacts?selected=not-a-contact')
+
+    await screen.findByRole('link', { name: 'Contact 20' })
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
+    expect(
+      theApi.mock.calls.filter(([input]) =>
+        String(input instanceof Request ? input.url : input).includes('after='),
+      ),
+    ).toEqual([])
+  })
+
+  it('chooses no contact when the member unfolds the tags of their row', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Voir les 3 tags automatiques' }))
+
+    expect(router.state.location.search).not.toHaveProperty('selected')
   })
 
   /** Chooses a contact of the two slices, then leaves the list for another page. */

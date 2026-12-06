@@ -21,6 +21,19 @@ function TwoRows({ focusesTheFirstRow, landsOn }: Options) {
   )
 }
 
+/** The rows scrolled into view, by their text, with how they were scrolled. */
+function theRowsScrolled() {
+  const scrolled: { row: string | null; options: unknown }[] = []
+  const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+    this: Element,
+    options,
+  ) {
+    scrolled.push({ row: this.textContent, options })
+  })
+  onTestFinished(() => spy.mockRestore())
+  return scrolled
+}
+
 describe('a list’s active row', () => {
   it('leaves the focus where it is when the list opens, unless the list asks for it', () => {
     render(<TwoRows />)
@@ -53,17 +66,18 @@ describe('a list’s active row', () => {
   })
 
   it('scrolls the row it lands on to the middle of the screen', () => {
-    const scrolled: { row: string | null; options: unknown }[] = []
-    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
-      this: Element,
-      options,
-    ) {
-      scrolled.push({ row: this.textContent, options })
-    })
-    onTestFinished(() => spy.mockRestore())
+    const scrolled = theRowsScrolled()
 
     render(<TwoRows landsOn={1} />)
 
     expect(scrolled).toEqual([{ row: 'Seconde', options: { block: 'center' } }])
+  })
+
+  it('lands on the first row as well as on any other', () => {
+    const scrolled = theRowsScrolled()
+
+    render(<TwoRows landsOn={0} />)
+
+    expect(scrolled).toEqual([{ row: 'Première', options: { block: 'center' } }])
   })
 })
