@@ -73,6 +73,19 @@ const open: BookingPage = {
   },
 }
 
+const lunchtimeOnMonday: BookingPage = {
+  ...open,
+  windows: [{ weekday: 'monday', from: '12:00', to: '14:00' }],
+}
+
+const lunchtimeAndEveningOnMonday: BookingPage = {
+  ...open,
+  windows: [
+    { weekday: 'monday', from: '12:00', to: '14:00' },
+    { weekday: 'monday', from: '18:00', to: '20:00' },
+  ],
+}
+
 let theCache: QueryClient
 
 /** My page as the cache keeps it once a command answered. */
@@ -250,11 +263,101 @@ describe('BookingSection', () => {
     const user = await renderTheSection(neverSet)
 
     await user.click(screen.getByRole('switch', { name: 'Jeudi\u00a0: on peut me réserver' }))
-    await user.click(screen.getByRole('combobox', { name: 'Jeudi, à' }))
+    await user.click(screen.getByRole('combobox', { name: 'Jeudi, plage 1, à' }))
     await user.click(await screen.findByRole('option', { name: '11h30' }))
     await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
 
     expect((await sent()).body.windows).toEqual([{ weekday: 'thursday', from: '09:00', to: '11:30' }])
+  })
+
+  it('adds a second window to a day and saves both', async () => {
+    theApi.mockResolvedValue(Response.json(open))
+    const user = await renderTheSection(lunchtimeOnMonday)
+
+    await user.click(screen.getByRole('button', { name: 'Lundi, ajouter une plage' }))
+    await user.click(screen.getByRole('combobox', { name: 'Lundi, plage 2, à' }))
+    await user.click(await screen.findByRole('option', { name: '20h00' }))
+    await user.click(screen.getByRole('combobox', { name: 'Lundi, plage 2, de' }))
+    await user.click(await screen.findByRole('option', { name: '18h00' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect((await sent()).body.windows).toEqual([
+      { weekday: 'monday', from: '12:00', to: '14:00' },
+      { weekday: 'monday', from: '18:00', to: '20:00' },
+    ])
+  })
+
+  it('adds a window of an hour from the end of the day’s last one', async () => {
+    const user = await renderTheSection(lunchtimeOnMonday)
+
+    await user.click(screen.getByRole('button', { name: 'Lundi, ajouter une plage' }))
+
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 2, de' })).toHaveTextContent('14h00')
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 2, à' })).toHaveTextContent('15h00')
+  })
+
+  it('copies every window of my first day to the working days', async () => {
+    theApi.mockResolvedValue(Response.json(open))
+    const user = await renderTheSection(lunchtimeAndEveningOnMonday)
+
+    await user.click(screen.getByRole('button', { name: 'Copier sur les jours ouvrés' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect((await sent()).body.windows).toEqual(
+      ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].flatMap((weekday) => [
+        { weekday, from: '12:00', to: '14:00' },
+        { weekday, from: '18:00', to: '20:00' },
+      ]),
+    )
+  })
+
+  it('removes a window from a day that has two', async () => {
+    theApi.mockResolvedValue(Response.json(open))
+    const user = await renderTheSection(lunchtimeAndEveningOnMonday)
+
+    await user.click(screen.getByRole('button', { name: 'Lundi, retirer la plage 1' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect((await sent()).body.windows).toEqual([{ weekday: 'monday', from: '18:00', to: '20:00' }])
+  })
+
+  it('shows a day’s windows in the order of their hours once saved', async () => {
+    const morningAndLunchtime = [
+      { weekday: 'monday', from: '09:00', to: '10:00' },
+      { weekday: 'monday', from: '12:00', to: '14:00' },
+    ]
+    theApi.mockResolvedValue(Response.json({ ...open, windows: morningAndLunchtime }))
+    const user = await renderTheSection(lunchtimeOnMonday)
+
+    await user.click(screen.getByRole('button', { name: 'Lundi, ajouter une plage' }))
+    await user.click(screen.getByRole('combobox', { name: 'Lundi, plage 2, de' }))
+    await user.click(await screen.findByRole('option', { name: '9h00' }))
+    await user.click(screen.getByRole('combobox', { name: 'Lundi, plage 2, à' }))
+    await user.click(await screen.findByRole('option', { name: '10h00' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Lundi, plage 1, de' })).toHaveTextContent('9h00'),
+    )
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 1, à' })).toHaveTextContent('10h00')
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 2, de' })).toHaveTextContent('12h00')
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 2, à' })).toHaveTextContent('14h00')
+  })
+
+  it('tells two windows of a day that overlap, leaving no rejection unhandled', async () => {
+    theApi.mockResolvedValue(refusedFor('overlappingWindows', { weekday: 'monday' }))
+    const user = await renderTheSection(lunchtimeAndEveningOnMonday)
+
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect(await screen.findByText('Les plages d’un même jour ne se chevauchent pas.')).toBeInTheDocument()
+    expect(await rejectionsLeftUnhandled()).toEqual([])
+  })
+
+  it('turns a day off by its switch, not by removing its only window', async () => {
+    await renderTheSection(lunchtimeOnMonday)
+
+    expect(screen.queryByRole('button', { name: 'Lundi, retirer la plage 1' })).not.toBeInTheDocument()
   })
 
   it('saves my windows where my page’s link points', async () => {
