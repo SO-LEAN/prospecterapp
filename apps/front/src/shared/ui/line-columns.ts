@@ -1,10 +1,7 @@
 /**
  * The columns a list's lines share, so that their tiles and their titles line up whatever each line is: an exchange
- * or a to-do in « À traiter ».
+ * or a to-do in « À traiter », where a to-do's pill takes an exchange's tile's place.
  */
-
-/** A to-do's box, or the empty space a line without a box leaves for it. */
-export const BOX_COLUMN = 'size-4 shrink-0'
 
 /** The line itself: its tile, when it happens, its title, then its gestures, which go below when it is too narrow. */
 export const LINE_COLUMNS = '@container flex flex-wrap items-start gap-x-3 gap-y-2 px-2 py-2'
