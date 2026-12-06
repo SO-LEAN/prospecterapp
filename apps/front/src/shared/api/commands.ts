@@ -13,6 +13,10 @@ type HttpMethod = 'post' | 'patch' | 'put' | 'delete'
  * body, query and answer.
  */
 type Commands = Table<{
+  tagContact: ['post', '/api/contacts/{id}/tags']
+  tagOrganization: ['post', '/api/organizations/{id}/tags']
+  takeOffContactTag: ['delete', '/api/contacts/{id}/tags/{tag}']
+  takeOffOrganizationTag: ['delete', '/api/organizations/{id}/tags/{tag}']
   writeObservations: ['patch', '/api/organizations/{id}/observations']
 }>
 
