@@ -20,7 +20,13 @@ import { Button } from '@/shared/ui/button'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
-import { BOX_COLUMN, WHEN_COLUMN } from '@/shared/ui/line-columns'
+import {
+  BOX_COLUMN,
+  GESTURES_COLUMN,
+  LINE_COLUMNS,
+  TITLE_COLUMN,
+  WHEN_COLUMN,
+} from '@/shared/ui/line-columns'
 import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { endOf } from '../planning'
@@ -96,7 +102,12 @@ export function ExchangeLine({
   const cancelled = exchange.status === 'cancelled'
 
   return (
-    <div className="group/line @container relative flex flex-wrap items-start gap-x-3 gap-y-2 rounded-row px-2 py-2 transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50">
+    <div
+      className={cn(
+        LINE_COLUMNS,
+        'group/line relative rounded-row transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
+      )}
+    >
       {keepsTheBoxColumn && <span aria-hidden className={BOX_COLUMN} />}
       {onTheTimeline ? (
         <OverTheRule>
@@ -106,7 +117,7 @@ export function ExchangeLine({
         <TypeTile channel={exchange.channel} status={exchange.status} />
       )}
       <When id={parts.when} exchange={exchange} />
-      <div className="min-w-0 flex-1 @md:basis-56">
+      <div className={TITLE_COLUMN}>
         <p className="flex flex-wrap items-center gap-1.5">
           <LineTitle
             id={parts.title}
@@ -141,16 +152,7 @@ export function ExchangeLine({
         )}
         {exchange.toRedact && !exchange.textToRedact && <ToMakeConform />}
       </div>
-      {actions && (
-        <div
-          className={cn(
-            'relative z-10 flex basis-full flex-wrap items-center justify-end gap-2 @md:ml-auto @md:basis-auto',
-            gesturesOnHover && SHOWN_ON_HOVER,
-          )}
-        >
-          {actions}
-        </div>
-      )}
+      {actions && <div className={cn(GESTURES_COLUMN, gesturesOnHover && SHOWN_ON_HOVER)}>{actions}</div>}
     </div>
   )
 }
