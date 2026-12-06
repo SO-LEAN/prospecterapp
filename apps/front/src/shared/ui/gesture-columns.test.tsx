@@ -85,6 +85,23 @@ describe('the gestures of a line on a phone', () => {
     ).toEqual(['Déplacer', 'Manqué', 'Annulé'])
   })
 
+  it('puts in its menu only the gestures the line offers', async () => {
+    render(
+      <GestureColumns
+        label="Autres gestes"
+        done={<button type="button">Fait</button>}
+        missed={aGesture('Manqué')}
+      />,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Autres gestes' }))
+    expect(
+      within(await screen.findByRole('menu'))
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Manqué'])
+  })
+
   it('offers no menu when the line offers no other gesture', () => {
     render(<GestureColumns label="Autres gestes" done={<button type="button">Fait</button>} />)
 
