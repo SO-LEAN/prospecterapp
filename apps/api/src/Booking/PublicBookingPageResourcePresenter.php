@@ -29,6 +29,6 @@ final class PublicBookingPageResourcePresenter implements ConsultPublicBookingPa
 
     private function hostOf(PublicHost $host): PublicHostResource
     {
-        return new PublicHostResource($host->firstName, $host->lastName, $this->imageResourceFactory->create($host->pictureUrl), $host->organization);
+        return new PublicHostResource($host->firstName, $host->lastName, $this->imageResourceFactory->create($host->pictureUrl), $host->organization, $this->imageResourceFactory->create($host->organizationLogoUrl));
     }
 }

@@ -150,8 +150,19 @@ class BookingApiTest extends ApiTestCase
         $this->signOut();
         $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
 
-        $this->assertSame(['firstName' => 'Camille', 'lastName' => 'Martin', 'picture' => null, 'organization' => 'SOLEAN IT'], $page['host']);
+        $this->assertSame(['firstName' => 'Camille', 'lastName' => 'Martin', 'picture' => null, 'organization' => 'SOLEAN IT', 'organizationLogo' => null], $page['host']);
         $this->assertSame('Europe/Paris', $page['timeZone']);
+    }
+
+    public function testAPublicPageShowsTheLogoOfItsHostsAccount(): void
+    {
+        $code = $this->anOpenPage();
+        $logo = self::recordAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo');
+
+        $this->signOut();
+        $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
+
+        $this->assertSame($logo, self::recordAt($page, 'host', 'organizationLogo'));
     }
 
     public function testASlotWhereItsHostPlannedAnExchangeIsNotFree(): void
