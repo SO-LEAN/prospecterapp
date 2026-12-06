@@ -9,7 +9,7 @@ GITLEAKS = docker run --rm -u $(UID):$(GID) -e GIT_INDEX_FILE -v $(CURDIR):$(CUR
 	-w $(CURDIR) ghcr.io/gitleaks/gitleaks:v8.30.1
 INFRA_APPS = api storage front
 
-.PHONY: install hooks build vendor db aws ca front-install check-secrets check-infra check-contract check-event-storming event-storming-lint event-storming-tested-walls check-core check-api check-api-lint check-storage check-front check-e2e check-e2e-locked check-e2e-run e2e-locked front-lint front-tested-build changed-checks infra-target infra-init infra-plan infra-apply infra-lint changed-apps package-api package-storage package-front release-front console start deploy stop down images-prune images-env image-load agents-slice logs logs-save ps google-down google-up ci test test-api test-storage test-front e2e test-core mutation mutation-core mutation-front mutation-event-storming mutation-summary mutation-artifact mutation-merge mutation-shards mutation-api lint adr-references adr-index adr-index-check fix front-build api-doc contract event-storming commands profiler-clear exec-api exec-front secrets secrets-branch commit-subjects
+.PHONY: install hooks build vendor db aws ca front-install check-secrets check-infra check-contract check-event-storming event-storming-lint event-storming-tested-walls check-core check-api check-api-lint check-storage check-front check-e2e check-e2e-locked check-e2e-run e2e-locked front-lint front-tested-build changed-checks infra-target infra-init infra-plan infra-apply infra-lint changed-apps package-api package-storage package-front release-front console start deploy stop down images-prune stacks-prune images-env image-load agents-slice logs logs-save ps google-down google-up ci test test-api test-storage test-front e2e test-core mutation mutation-core mutation-front mutation-event-storming mutation-summary mutation-artifact mutation-merge mutation-shards mutation-api lint adr-references adr-index adr-index-check fix front-build api-doc contract event-storming commands profiler-clear exec-api exec-front secrets secrets-branch commit-subjects
 
 ##@ Setup
 install: hooks build vendor db front-install ## Build the images, install the dependencies, create the tables, the bucket and the user pool, write the event storming's walls that the dev server serves, install the Git hooks
@@ -65,6 +65,13 @@ images-prune: ## Remove the images of the stack no checkout of the repository ex
 	@expected=$$($(EXPECTED_IMAGES)); \
 	docker image ls $(foreach image,$(STACK_IMAGES),--filter reference=prospecter-$(call image-name,$(image))) --format '{{.Repository}}:{{.Tag}}' \
 		| grep -v ':local$$' | grep -vxF "$$expected" | xargs -r -n1 sh -c 'docker image rm "$$0" || echo "Kept $$0: a container uses it"'
+
+# A worktree removed without make down, by a tool for instance, leaves its stack behind. A project with containers is
+# removed when they come from this repository's Compose files, in a directory that no longer exists and that git no
+# longer lists as a checkout. A project with no container left loses its empty networks and keeps its volumes, and the
+# script names them (make/stacks-prune.sh)
+stacks-prune: ## Remove the stacks of the worktrees git no longer lists, their functions and data, and the empty networks no container uses; DRY_RUN=1 only lists them
+	@$(ROOT)/make/stacks-prune.sh $(ROOT) $(SHARED_CACHES)
 
 # The CI keeps each command-line image in an archive of its cache, keyed by the image's tag (.github/workflows/ci.yml).
 # A tag names the image's docker/ directory and its user: a new tag builds the image and writes its archive again

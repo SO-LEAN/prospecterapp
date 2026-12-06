@@ -15,6 +15,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
   - `make down` removes a worktree's stack once you are done with the worktree, keeping the caches the checkouts share (ADR 0116).
   - `make logs-save`: writes the logs of the stack in `e2e-logs/` (`E2E_LOGS=` another folder), one file per service and per container of a function its MiniStack runs. The merge queue keeps them after journeys that failed (ADR 0220).
   - `make images-prune` removes the images no checkout expects any more.
+  - `make stacks-prune` removes the stacks of the checkouts that `git worktree list` no longer lists, or lists but whose directory no longer exists: a worktree removed without `make down`. It removes their containers, functions, networks and volumes, and the empty networks that no container uses and no live checkout owns. It keeps the volumes of a project with no container left, and names them. It says how many stacks and empty networks it removed. `DRY_RUN=1` lists them without removing anything (`local-stack.md`).
   - `make images-env` prints the tags make expects of the PHP and Node images. `make image-load IMAGE=<php|node> ARCHIVE=<file>` loads an image from its archive, or builds it and writes the archive. The CI keeps these archives in its cache, keyed by the tags (ADR 0221).
   - https://prospecter.localhost serves the SPA. Sign in as:
     - `prospector@solean-it.io` / `password`;
