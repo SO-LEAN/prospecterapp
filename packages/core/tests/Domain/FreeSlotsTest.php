@@ -42,6 +42,22 @@ final class FreeSlotsTest extends TestCase
         $this->assertSame(['2026-11-24T09:00:00+01:00', '2026-11-24T09:30:00+01:00'], self::slotsOf($days[0]));
     }
 
+    public function testEachWindowOfADayIsCutIntoSlotsNothingBetweenThem(): void
+    {
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '12:00', '13:00'), self::window(Weekday::Tuesday, '18:00', '19:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::ThirtyMinutes);
+
+        $days = FreeSlots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
+
+        $this->assertSame(['2026-11-24T12:00:00+01:00', '2026-11-24T12:30:00+01:00', '2026-11-24T18:00:00+01:00', '2026-11-24T18:30:00+01:00'], self::slotsOf($days[0]));
+    }
+
+    public function testADayWithoutAWindowOffersNoSlot(): void
+    {
+        $days = FreeSlots::given($this->availability(self::window(Weekday::Tuesday, '09:00', '09:30')), [], new \DateTimeImmutable(self::MONDAY_MORNING));
+
+        $this->assertSame(['2026-11-25', []], [$days[1]->day, self::slotsOf($days[1])]);
+    }
+
     public function testWhatRemainsOfAWindowShorterThanASlotIsNotOffered(): void
     {
         $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:30')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour);

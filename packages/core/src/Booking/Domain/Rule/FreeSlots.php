@@ -12,7 +12,7 @@ use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\Window;
 
 /**
- * The slots a booker can choose (ADR 0153, 0253). The host's windows are cut into slots of the chosen duration from
+ * The slots a booker can choose (ADR 0153, 0253). Each of the host's windows is cut into slots of the chosen duration from
  * their start, for 14 days from tomorrow on the host's clock. No slot falls on an inactive period's day or overlaps a
  * time when the host is already busy.
  */
@@ -38,10 +38,22 @@ final readonly class FreeSlots
      */
     private static function dayOf(Availability $availability, array $busyPeriods, \DateTimeImmutable $day): BookableDay
     {
-        $window = array_find($availability->windows->windows, static fn (Window $window): bool => $window->weekday === Weekday::from(strtolower($day->format('l'))));
-        $inactive = $availability->isInactiveOn($day->format('Y-m-d'));
+        if ($availability->isInactiveOn($day->format('Y-m-d'))) {
+            return new BookableDay($day->format('Y-m-d'), []);
+        }
+        $freeSlotsOfEachWindow = array_map(static fn (Window $window): array => self::freeSlotsOf($window, $availability->slotDuration, $busyPeriods, $day), self::windowsOn($availability, $day));
 
-        return new BookableDay($day->format('Y-m-d'), null === $window || $inactive ? [] : self::freeSlotsOf($window, $availability->slotDuration, $busyPeriods, $day));
+        return new BookableDay($day->format('Y-m-d'), array_merge(...$freeSlotsOfEachWindow));
+    }
+
+    /**
+     * @return list<Window> in the order of their hours
+     */
+    private static function windowsOn(Availability $availability, \DateTimeImmutable $day): array
+    {
+        $weekday = Weekday::from(strtolower($day->format('l')));
+
+        return array_values(array_filter($availability->windows->windows, static fn (Window $window): bool => $window->weekday === $weekday));
     }
 
     /**
