@@ -9,6 +9,17 @@ export type Slices = {
   fetchNextPage: () => unknown
 }
 
+/**
+ * Whether a list holds all its items: it read them, and no slice follows, or it can read no more of them since a slice
+ * failed.
+ */
+export const holdsAllItsItems = ({
+  data,
+  hasNextPage,
+  isFetchNextPageError,
+}: Pick<Slices, 'hasNextPage' | 'isFetchNextPageError'> & { data: unknown }) =>
+  data !== undefined && (!hasNextPage || isFetchNextPageError)
+
 /** A table's rows, the rows a list holds unless it says otherwise. */
 export const TABLE_ROWS = 'tbody > tr'
 

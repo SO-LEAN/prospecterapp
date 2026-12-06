@@ -27,6 +27,7 @@ import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
 import { useChosenRow } from '@/shared/hooks/use-chosen-row'
+import { holdsAllItsItems } from '@/shared/hooks/use-next-slices'
 import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { chosenRowSearch } from '@/shared/lib/route-params'
@@ -301,8 +302,7 @@ function useOrganizationList(q: string, tags: string) {
     loaded: shown.data !== undefined,
     found: tags ? byTags.data?.pages[0]?.found : undefined,
     startsProspecting: shown.data?.pages[0]?._links.startProspecting !== undefined,
-    /** Whether the list holds all its items, or can read no more of them. */
-    complete: shown.data !== undefined && (!shown.hasNextPage || shown.isFetchNextPageError),
+    complete: holdsAllItsItems(shown),
     isPlaceholderData: shown.isPlaceholderData,
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,
