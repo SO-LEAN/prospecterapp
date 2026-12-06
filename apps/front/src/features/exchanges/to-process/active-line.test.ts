@@ -66,6 +66,16 @@ describe('the active line of « À traiter »', () => {
     expect(result.current.active).toBe('c')
   })
 
+  it('comes back on the line given back after a key pressed while no line was present', () => {
+    const { result, rerender } = theLines(['a'])
+    rerender({ lines: [] })
+    act(() => result.current.move(1))
+
+    rerender({ lines: ['a'] })
+
+    expect(result.current.active).toBe('a')
+  })
+
   it('becomes the line that takes its place once it leaves', () => {
     const { result, rerender } = theLines(['a', 'b', 'c'])
     act(() => result.current.move(1))
