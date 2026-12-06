@@ -26,13 +26,13 @@ const aContact = (
 })
 
 describe('contactsToNoteAToDoFor', () => {
-  it('offers by their name only the contacts for whom a to-do can be noted', () => {
+  it('offers by their name, with the link that notes it, only the contacts for whom a to-do can be noted', () => {
     expect(
       contactsToNoteAToDoFor([
         aContact('a', 'Nicolas', 'Bonnet', true),
         aContact('b', 'Lou', 'Durand', false),
       ]),
-    ).toEqual([{ id: 'a', name: 'Nicolas Bonnet' }])
+    ).toEqual([{ id: 'a', name: 'Nicolas Bonnet', noteToDo: link('/api/contacts/a/to-dos', 'POST') }])
   })
 })
 

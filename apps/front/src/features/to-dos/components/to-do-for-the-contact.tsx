@@ -56,7 +56,7 @@ function NoteFor({ contact, onClose }: { contact: Contact; onClose: () => void }
 
   return (
     <AddToDoForm
-      onNote={(body) => note.mutateAsync({ params: { path: { id: contact.id } }, body })}
+      onNote={(body) => note.mutateAsync({ link: list.data._links.noteToDo, body })}
       onDone={onClose}
     />
   )

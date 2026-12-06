@@ -24,7 +24,7 @@ export function ReviseToDoDialog({ toDo, open, onOpenChange }: Props) {
           submitLabel={t('common.save')}
           onCancel={() => onOpenChange(false)}
           onSubmit={async (body) => {
-            await revise.mutateAsync({ params: { path: { id: toDo.id } }, body })
+            await revise.mutateAsync({ link: toDo._links.revise, body })
             onOpenChange(false)
           }}
         />

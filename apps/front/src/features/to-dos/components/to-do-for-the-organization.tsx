@@ -32,8 +32,8 @@ export function ToDoForTheOrganization({ organization, recipients, onClose, onCl
 /** The form, once the organization's to-dos are read and offer to note one. Otherwise it says that the member may not. */
 function NoteFor({ organization, recipients, onClose }: Props & { organization: Organization }) {
   const { t } = useTranslation()
-  const note = useNoteForTheOrganization(organization.id)
   const list = useQuery(organizationToDosQuery(organization.id))
+  const note = useNoteForTheOrganization(list.data, recipients)
 
   if (list.isPending) return null
   if (!list.data?._links.noteToDo)

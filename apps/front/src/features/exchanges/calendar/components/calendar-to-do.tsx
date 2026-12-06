@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
 import { type ComponentProps, createContext, type DragEvent, type ReactNode, use } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { formatClockTime } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { ToDoPill } from '@/shared/ui/event/to-do-pill'
@@ -64,8 +65,8 @@ export function CalendarToDoChip({ toDo, late, withTheLateLabel = false, classNa
   )
 }
 
-/** Revises a to-do. The route that composes the to-dos gives it. */
-export type ReviseToDo = (id: string, revision: ToDoRevision) => void
+/** Revises a to-do by following its `revise` link. The route that composes the to-dos gives it. */
+export type ReviseToDo = (link: Link, revision: ToDoRevision) => void
 
 /**
  * Where a to-do is dropped to change its day, keeping its hour: a day in the grid, in the month, or a day's all-day
@@ -80,7 +81,7 @@ export function toDoDrop(toDos: CalendarToDo[], reviseToDo: ReviseToDo) {
       const toDo = toDos.find(({ id }) => id === event.dataTransfer.getData(TO_DO_DRAGGED))
       if (!toDo?._links.revise || toDo.dueOn === day) return
       event.preventDefault()
-      reviseToDo(toDo.id, movedTo(toDo, day))
+      reviseToDo(toDo._links.revise, movedTo(toDo, day))
     },
   })
 }

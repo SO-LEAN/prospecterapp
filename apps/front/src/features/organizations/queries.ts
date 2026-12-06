@@ -84,9 +84,9 @@ export const fullNameOf = (contact: Pick<OrganizationContact, 'name'>) =>
 
 /** The contacts for whom the member may note a to-do from the organization's card, by their name. */
 export const contactsToNoteAToDoFor = (contacts: OrganizationContact[]) =>
-  contacts
-    .filter((contact) => contact._links.noteToDo)
-    .map((contact) => ({ id: contact.id, name: fullNameOf(contact) }))
+  contacts.flatMap(({ _links: { noteToDo }, ...contact }) =>
+    noteToDo ? [{ id: contact.id, name: fullNameOf(contact), noteToDo }] : [],
+  )
 
 /** The contacts that the picker offers: the persons my organization prospects, searched by text. */
 export const contactCandidatesQuery = (q: string) =>

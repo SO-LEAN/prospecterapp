@@ -32,7 +32,7 @@ export function ContactToDosSection({ contactId, ...props }: SectionProps & { co
     data && (
       <ToDosSection
         list={data}
-        onNote={(body) => note.mutateAsync({ params: { path: { id: contactId } }, body })}
+        onNote={(body) => note.mutateAsync({ link: data._links.noteToDo, body })}
         {...props}
       />
     )
@@ -49,20 +49,26 @@ export function OrganizationToDosSection({
   ...props
 }: SectionProps & { organizationId: string; recipients?: Recipients }) {
   const { data } = useQuery(organizationToDosQuery(organizationId))
-  const note = useNoteForTheOrganization(organizationId)
+  const note = useNoteForTheOrganization(data, props.recipients)
 
   return data && <ToDosSection list={data} onNote={note} withTheirContact {...props} />
 }
 
-/** Notes a to-do for the organization itself, or for the contact chosen among its recipients. */
-export function useNoteForTheOrganization(organizationId: string) {
+/**
+ * Notes a to-do for the organization itself, through its to-dos' link, or for the contact chosen among its recipients,
+ * through that contact's link.
+ */
+export function useNoteForTheOrganization(toDos: ToDoList | undefined, recipients: Recipients | undefined) {
   const noteForTheOrganization = useNoteOrganizationToDo()
   const noteForTheContact = useNoteToDo()
 
   return (body: ToDoInput, contactId: string | null) =>
     contactId
-      ? noteForTheContact.mutateAsync({ params: { path: { id: contactId } }, body })
-      : noteForTheOrganization.mutateAsync({ params: { path: { id: organizationId } }, body })
+      ? noteForTheContact.mutateAsync({
+          link: recipients?.contacts.find((contact) => contact.id === contactId)?.noteToDo,
+          body,
+        })
+      : noteForTheOrganization.mutateAsync({ link: toDos?._links.noteToDo, body })
 }
 
 type SectionListProps = SectionProps & {

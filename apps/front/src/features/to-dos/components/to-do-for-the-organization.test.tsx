@@ -23,7 +23,13 @@ const NICOLAS = '0190a1c0-0000-7000-8000-0000000000aa'
 const TO_DOS = `/api/organizations/${SAFRAN}/to-dos`
 const RECIPIENTS: Recipients = {
   organization: 'Safran SA',
-  contacts: [{ id: NICOLAS, name: 'Nicolas Bonnet' }],
+  contacts: [
+    {
+      id: NICOLAS,
+      name: 'Nicolas Bonnet',
+      noteToDo: { href: `/api/contacts/${NICOLAS}/to-dos`, method: 'POST' },
+    },
+  ],
 }
 
 const aList = (mayNote: boolean): ToDoList => ({
