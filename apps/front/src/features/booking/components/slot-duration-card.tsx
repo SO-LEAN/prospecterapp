@@ -14,7 +14,10 @@ export function SlotDurationCard({ page }: Props) {
   const chooseSlotDuration = useChooseSlotDuration()
 
   const choose = (minutes: string) =>
-    chooseSlotDuration.mutate({ body: { minutes: Number(minutes) as Duration } })
+    chooseSlotDuration.mutate({
+      link: page._links.chooseSlotDuration,
+      body: { minutes: Number(minutes) as Duration },
+    })
 
   return (
     <Card>

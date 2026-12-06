@@ -63,11 +63,14 @@ function OpenSwitch({ page }: Props) {
     ? Boolean(page._links.close)
     : Boolean(page._links.open) && page.calendarConnected
 
-  const toggle = (open: boolean) =>
-    (open ? openBooking : closeBooking).mutate(
-      {},
-      { onSuccess: () => toast.success(t(open ? 'booking.opened' : 'booking.shut')) },
-    )
+  const toggle = (open: boolean) => {
+    const toldOnceDone = { onSuccess: () => toast.success(t(open ? 'booking.opened' : 'booking.shut')) }
+    if (open) {
+      openBooking.mutate({ link: page._links.open }, toldOnceDone)
+      return
+    }
+    closeBooking.mutate({ link: page._links.close }, toldOnceDone)
+  }
 
   return (
     <Card>

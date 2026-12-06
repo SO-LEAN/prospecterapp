@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import type { Link } from '@/shared/api/commands'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import {
@@ -38,7 +39,7 @@ export function LinkCard({ page }: Props) {
         ) : (
           <p className="text-muted-foreground">{t('booking.link.none')}</p>
         )}
-        {page._links.changeLink && <ChangeLinkButton />}
+        {page._links.changeLink && <ChangeLinkButton link={page._links.changeLink} />}
       </CardContent>
     </Card>
   )
@@ -119,7 +120,7 @@ function QrCodeButton({ address }: { address: string }) {
   )
 }
 
-function ChangeLinkButton() {
+function ChangeLinkButton({ link }: { link: Link }) {
   const { t } = useTranslation()
   const changeLink = useChangeBookingLink()
   const [open, setOpen] = useState(false)
@@ -129,7 +130,7 @@ function ChangeLinkButton() {
     toast.success(t('booking.link.change.done'))
   }
 
-  const confirm = () => changeLink.mutate({}, { onSuccess: changed })
+  const confirm = () => changeLink.mutate({ link }, { onSuccess: changed })
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

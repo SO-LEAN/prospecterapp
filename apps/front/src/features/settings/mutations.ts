@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import type { components } from '@/shared/api/schema'
 import { remindersQuery } from './queries'
 
@@ -12,7 +12,7 @@ export function useChangeMyReminders() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/me/reminders', {
+  return useCommand('changeMyReminders', {
     onSuccess: (reminders) => {
       queryClient.setQueryData(remindersQuery().queryKey, reminders)
       toast.success(t('common.saved'))

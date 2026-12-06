@@ -35,13 +35,14 @@ export function PlatformsSection({ platforms }: Props) {
   const [refusal, setRefusal] = useState<string>()
   const changeable = Boolean(platforms._links.changeMyPlatforms) && !changeMyPlatforms.isPending
   const addresses = platforms.platforms.map((platform) => platform.address)
-  const save = (next: string[]) => changeMyPlatforms.mutate({ body: { platforms: next } })
+  const save = (next: string[]) =>
+    changeMyPlatforms.mutate({ link: platforms._links.changeMyPlatforms, body: { platforms: next } })
 
   const add = (event: FormEvent) => {
     event.preventDefault()
     setRefusal(undefined)
     changeMyPlatforms.mutate(
-      { body: { platforms: [...addresses, address] } },
+      { link: platforms._links.changeMyPlatforms, body: { platforms: [...addresses, address] } },
       {
         onSuccess: () => setAddress(''),
         onError: (error) => setRefusal(isProblem(error) ? messageOf(error) : undefined),

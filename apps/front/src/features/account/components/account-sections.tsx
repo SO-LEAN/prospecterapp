@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { fileBody } from '@/shared/api/upload'
 import { confirmedTwice, newPassword, PASSWORD_MINIMUM_LENGTH } from '@/shared/auth/password-rule'
 import { isPasswordRefused, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import {
@@ -97,6 +98,7 @@ function passwordChangeRefusal(error: unknown, setError: UseFormSetError<Passwor
 export function PictureSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyPicture()
+  const { changeMyPicture } = account._links
 
   return (
     <Card>
@@ -110,7 +112,11 @@ export function PictureSection({ account }: { account: Account }) {
           alt={myName(account)}
           label={t('account.changePicture')}
           pending={change.isPending}
-          onUpload={account._links.changeMyPicture ? (file) => change.mutate(file) : undefined}
+          onUpload={
+            changeMyPicture
+              ? (file) => change.mutate({ link: changeMyPicture, ...fileBody(file) })
+              : undefined
+          }
           fallback={
             <span className="font-semibold text-2xl text-muted-foreground">{initials(myName(account))}</span>
           }
@@ -133,7 +139,9 @@ export function NameSection({ account }: { account: Account }) {
           schema={personNameSchema}
           defaultValues={toPersonNameValues(account.name)}
           fields={personNameFields}
-          save={(values) => change.mutateAsync({ body: toPersonName(values) })}
+          save={(values) =>
+            change.mutateAsync({ link: account._links.changeMyName, body: toPersonName(values) })
+          }
           onDone={close}
         >
           {(form) => <PersonNameFields form={form} />}
@@ -164,7 +172,7 @@ export function LoginEmailSection() {
           schema={loginEmailSchema}
           defaultValues={{ email: signIn.loginEmail }}
           fields={['email']}
-          save={(values) => change.mutateAsync({ body: values })}
+          save={(values) => change.mutateAsync({ link: signIn._links.changeMyLoginEmail, body: values })}
           onDone={close}
         >
           {(form) => (
@@ -194,7 +202,12 @@ export function ContactDetailsSection({ account }: { account: Account }) {
           schema={personContactDetailsSchema}
           defaultValues={toPersonContactDetailsValues(contact)}
           fields={personContactDetailsFields}
-          save={(values) => change.mutateAsync({ body: toPersonContactDetails(values) })}
+          save={(values) =>
+            change.mutateAsync({
+              link: account._links.changeMyContactDetails,
+              body: toPersonContactDetails(values),
+            })
+          }
           onDone={close}
         >
           {(form) => <PersonContactDetailsFields form={form} />}
@@ -287,7 +300,12 @@ export function MyOrganizationIdentitySection({ account }: { account: Account })
           schema={legalIdentitySchema}
           defaultValues={toLegalIdentityValues(identity)}
           fields={legalIdentityFields}
-          save={(values) => revise.mutateAsync({ body: toLegalIdentity(values) })}
+          save={(values) =>
+            revise.mutateAsync({
+              link: account._links.reviseMyOrganizationIdentity,
+              body: toLegalIdentity(values),
+            })
+          }
           onDone={close}
         >
           {(form) => <LegalIdentityFields form={form} withType={false} />}
@@ -323,7 +341,9 @@ export function MyOrganizationAddressSection({ account }: { account: Account }) 
           schema={addressSchema}
           defaultValues={toAddressValues(address)}
           fields={addressFields}
-          save={(values) => relocate.mutateAsync({ body: toAddress(values) })}
+          save={(values) =>
+            relocate.mutateAsync({ link: account._links.relocateMyOrganization, body: toAddress(values) })
+          }
           onDone={close}
         >
           {(form) => <AddressFields form={form} />}
@@ -352,6 +372,7 @@ export function MyOrganizationAddressSection({ account }: { account: Account }) 
 export function MyOrganizationLogoSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyOrganizationLogo()
+  const { changeMyOrganizationLogo } = account._links
   const name = account.organization.legalIdentity.corporateName ?? ''
 
   return (
@@ -365,7 +386,11 @@ export function MyOrganizationLogoSection({ account }: { account: Account }) {
           alt={name}
           label={t('account.changeLogo')}
           pending={change.isPending}
-          onUpload={account._links.changeMyOrganizationLogo ? (file) => change.mutate(file) : undefined}
+          onUpload={
+            changeMyOrganizationLogo
+              ? (file) => change.mutate({ link: changeMyOrganizationLogo, ...fileBody(file) })
+              : undefined
+          }
           fallback={<span className="font-semibold text-2xl text-muted-foreground">{initials(name)}</span>}
         />
       </CardContent>

@@ -5,6 +5,7 @@ import { useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import type { Link } from '@/shared/api/commands'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
 import { useGuardedForm } from '@/shared/forms/guarded-form'
@@ -58,9 +59,13 @@ export function GoogleClientCard({ client }: Props) {
         <RedirectUri address={client.redirectUri} />
         <ClientState clientId={client.clientId} />
         {client._links.configure && (
-          <ClientForm key={client.clientId ?? ''} clientId={client.clientId ?? ''} />
+          <ClientForm
+            key={client.clientId ?? ''}
+            clientId={client.clientId ?? ''}
+            link={client._links.configure}
+          />
         )}
-        {client._links.remove && <RemoveButton />}
+        {client._links.remove && <RemoveButton link={client._links.remove} />}
         <GmailNotificationsForm client={client} />
       </CardContent>
     </Card>
@@ -113,7 +118,7 @@ function ClientState({ clientId }: { clientId: string | null | undefined }) {
 }
 
 /** The secret is typed again each time the client is saved, because the API never gives it back. */
-function ClientForm({ clientId }: { clientId: string }) {
+function ClientForm({ clientId, link }: { clientId: string; link: Link }) {
   const { t } = useTranslation()
   const configure = useConfigureGoogleClient()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
@@ -126,7 +131,7 @@ function ClientForm({ clientId }: { clientId: string }) {
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
     try {
-      await configure.mutateAsync({ body: values })
+      await configure.mutateAsync({ link, body: values })
       form.reset({ clientId: values.clientId, clientSecret: '' })
       toast.success(t('settings.connectors.client.saved'))
     } catch (error) {
@@ -164,13 +169,13 @@ function ClientForm({ clientId }: { clientId: string }) {
 }
 
 /** Removing the client makes Google unavailable to the members, so the administrator confirms it first. */
-function RemoveButton() {
+function RemoveButton({ link }: { link: Link }) {
   const { t } = useTranslation()
   const remove = useRemoveGoogleClient()
   const [open, setOpen] = useState(false)
 
   const confirm = async () => {
-    await remove.mutateAsync({})
+    await remove.mutateAsync({ link })
     setOpen(false)
     toast.success(t('settings.connectors.client.removed'))
   }

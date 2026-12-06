@@ -5,7 +5,6 @@ import {
   connectionsQuery,
   googleClientQuery,
   googleConnectionOf,
-  isGoogleOffered,
   isTheGoogleClientConfigurable,
 } from '../queries'
 import { GoogleCalendarCard } from './google-calendar-card'
@@ -27,7 +26,7 @@ export function ConnectorsSection({ googleUnreachable = false }: Props) {
     <div className="space-y-6">
       <GoogleCalendarCard
         connection={googleConnectionOf(connections)}
-        offered={isGoogleOffered(connections)}
+        connectGoogle={connections._links.connectGoogle}
         unchecked={googleUnreachable}
       />
       {isTheGoogleClientConfigurable(connections) && <Administration />}

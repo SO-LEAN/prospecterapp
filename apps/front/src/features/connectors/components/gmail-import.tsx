@@ -36,11 +36,14 @@ export function GmailImport({ connection, goTo }: Props) {
 
   const turn = (on: boolean) => {
     if (on) {
-      activate.mutate({})
+      activate.mutate({ link: importGmail })
       return
     }
 
-    stop.mutate({}, { onSuccess: () => toast.success(t('settings.connectors.gmail.stopped')) })
+    stop.mutate(
+      { link: stopGmailImport },
+      { onSuccess: () => toast.success(t('settings.connectors.gmail.stopped')) },
+    )
   }
 
   return (

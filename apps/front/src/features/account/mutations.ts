@@ -1,10 +1,9 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api, fetchClient } from '@/shared/api/client'
+import { perform, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
-import { fileBody } from '@/shared/api/upload'
 import { session } from '@/shared/auth/session'
 import { accountQuery, signInQuery } from './queries'
 
@@ -32,42 +31,38 @@ function useStoreAccount() {
 const formIntention = { meta: { silentValidation: true } }
 
 export function useChangeMyName() {
-  return api.useMutation('patch', '/api/me/name', { ...formIntention, onSuccess: useStoreAccount() })
+  return useCommand('changeMyName', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
-/** What a member gives to complete their profile: their name and their profile's email. */
-export type MyProfile = { name: PersonNameInput; contactDetails: PersonContactDetailsInput }
+/** What a member gives to complete their profile, on their account: their name and their profile's email. */
+export type MyProfile = { account: Account; name: PersonNameInput; contactDetails: PersonContactDetailsInput }
 
 /**
  * Completes the signed-in member's profile through their account's intents, each one its own use case. The email
- * comes first, because the API may refuse it (another member already has it). The name comes next: once it is
- * stored, the application shows.
+ * comes first, because the API may refuse it (another member already has it). The name comes next, by the link the
+ * account answers: once it is stored, the application shows.
  */
 export function useCompleteMyProfile() {
   const queryClient = useQueryClient()
 
   return useMutation({
     ...formIntention,
-    mutationFn: async ({ name, contactDetails }: MyProfile) => {
-      answerOf(await fetchClient.PATCH('/api/me/contact-details', { body: contactDetails }))
-      return answerOf(await fetchClient.PATCH('/api/me/name', { body: name }))
+    mutationFn: async ({ account, name, contactDetails }: MyProfile) => {
+      const withMyContactDetails = await perform('changeMyContactDetails', {
+        link: account._links.changeMyContactDetails,
+        body: contactDetails,
+      })
+      return perform('changeMyName', { link: withMyContactDetails._links.changeMyName, body: name })
     },
     onSuccess: (account) => queryClient.setQueryData(accountQuery().queryKey, account),
   })
-}
-
-function answerOf<Answer>({ data, error }: { data?: Answer; error?: unknown }): Answer {
-  if (error || !data) {
-    throw error
-  }
-  return data
 }
 
 export function useChangeMyLoginEmail() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/me/sign-in/login-email', {
+  return useCommand('changeMyLoginEmail', {
     ...formIntention,
     onSuccess: (signIn) => {
       queryClient.setQueryData(signInQuery().queryKey, signIn)
@@ -77,24 +72,23 @@ export function useChangeMyLoginEmail() {
 }
 
 export function useChangeMyContactDetails() {
-  return api.useMutation('patch', '/api/me/contact-details', {
-    ...formIntention,
-    onSuccess: useStoreAccount(),
-  })
+  return useCommand('changeMyContactDetails', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
 export function useReviseMyOrganizationIdentity() {
-  return api.useMutation('patch', '/api/me/organization/legal-identity', {
-    ...formIntention,
-    onSuccess: useStoreAccount(),
-  })
+  return useCommand('reviseMyOrganizationIdentity', { ...formIntention, onSuccess: useStoreAccount() })
 }
 
 export function useRelocateMyOrganization() {
-  return api.useMutation('patch', '/api/me/organization/address', {
-    ...formIntention,
-    onSuccess: useStoreAccount(),
-  })
+  return useCommand('relocateMyOrganization', { ...formIntention, onSuccess: useStoreAccount() })
+}
+
+export function useChangeMyPicture() {
+  return useCommand('changeMyPicture', { onSuccess: useStoreAccount() })
+}
+
+export function useChangeMyOrganizationLogo() {
+  return useCommand('changeMyOrganizationLogo', { onSuccess: useStoreAccount() })
 }
 
 /** The password a member signs in with now, and the one they choose instead. */
@@ -111,15 +105,3 @@ export function useChangeMyPassword() {
     onSuccess: () => toast.success(t('common.saved')),
   })
 }
-
-function useSendAccountFile(path: '/api/me/picture' | '/api/me/organization/logo') {
-  const store = useStoreAccount()
-
-  return useMutation({
-    mutationFn: async (file: File) => answerOf(await fetchClient.POST(path, fileBody(file))),
-    onSuccess: store,
-  })
-}
-
-export const useChangeMyPicture = () => useSendAccountFile('/api/me/picture')
-export const useChangeMyOrganizationLogo = () => useSendAccountFile('/api/me/organization/logo')

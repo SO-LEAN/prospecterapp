@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import { checkedConnectionsQuery, connectionsQuery, type GoogleClient, googleClientQuery } from './queries'
 
 /** The browser leaves for Google. Google brings it back to the answer page (ADR 0120). */
 export function useConnectGoogle(
   goTo: (address: string) => void = (address) => window.location.assign(address),
 ) {
-  return api.useMutation('post', '/api/me/connections/google/authorizations', {
+  return useCommand('connectGoogle', {
     onSuccess: ({ address }) => goTo(address),
   })
 }
@@ -15,7 +16,7 @@ export function useConnectGoogle(
 export function useImportGmail(
   goTo: (address: string) => void = (address) => window.location.assign(address),
 ) {
-  return api.useMutation('post', '/api/me/connections/google/gmail-import/authorizations', {
+  return useCommand('importGmail', {
     onSuccess: ({ address }) => goTo(address),
   })
 }
@@ -23,7 +24,7 @@ export function useImportGmail(
 export function useStopGmailImport() {
   const queryClient = useQueryClient()
 
-  return api.useMutation('delete', '/api/me/connections/google/gmail-import', {
+  return useCommand('stopGmailImport', {
     onSuccess: (connections) => queryClient.setQueryData(connectionsQuery().queryKey, connections),
   })
 }
@@ -44,7 +45,7 @@ export function useGiveGoogleItsAnswer() {
 export function useRetryFailedPushes() {
   const queryClient = useQueryClient()
 
-  return api.useMutation('post', '/api/me/connections/google/retries', {
+  return useCommand('retryFailedPushes', {
     onSuccess: (connections) => queryClient.setQueryData(connectionsQuery().queryKey, connections),
   })
 }
@@ -52,7 +53,7 @@ export function useRetryFailedPushes() {
 export function useDisconnectGoogle() {
   const queryClient = useQueryClient()
 
-  return api.useMutation('delete', '/api/me/connections/google', {
+  return useCommand('disconnectGoogle', {
     onSuccess: (connections) => queryClient.setQueryData(connectionsQuery().queryKey, connections),
   })
 }
@@ -74,19 +75,19 @@ function useKeepTheGoogleClient() {
 export function useConfigureGoogleClient() {
   const keep = useKeepTheGoogleClient()
 
-  return api.useMutation('patch', '/api/me/organization/clients/google', { onSuccess: keep })
+  return useCommand('configureGoogleClient', { onSuccess: keep })
 }
 
 export function useRemoveGoogleClient() {
   const keep = useKeepTheGoogleClient()
 
-  return api.useMutation('delete', '/api/me/organization/clients/google', { onSuccess: keep })
+  return useCommand('removeGoogleClient', { onSuccess: keep })
 }
 
 export function useConfigureGmailNotifications() {
   const keep = useKeepTheGoogleClient()
 
-  return api.useMutation('patch', '/api/me/organization/clients/google/gmail-notifications', {
+  return useCommand('configureGmailNotifications', {
     onSuccess: keep,
   })
 }
@@ -94,7 +95,7 @@ export function useConfigureGmailNotifications() {
 export function useRemoveGmailNotifications() {
   const keep = useKeepTheGoogleClient()
 
-  return api.useMutation('delete', '/api/me/organization/clients/google/gmail-notifications', {
+  return useCommand('removeGmailNotifications', {
     onSuccess: keep,
   })
 }
