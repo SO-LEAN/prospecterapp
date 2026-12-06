@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { ToDo } from '@/features/to-dos/queries'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 
@@ -69,9 +70,11 @@ function theToDo() {
       ...self(`/api/to-dos/${TO_DO}`),
       revise: { href: `/api/to-dos/${TO_DO}`, method: 'PATCH' },
       tickOff: { href: `/api/to-dos/${TO_DO}/done`, method: 'POST' },
+      erase: { href: `/api/to-dos/${TO_DO}`, method: 'DELETE' },
     },
   }
   const toDoAgain = toDo
+  let erased = false
 
   return {
     get current() {
@@ -93,6 +96,12 @@ function theToDo() {
     revise(dueOn: string) {
       toDo = { ...toDo, dueOn }
     },
+    erase() {
+      erased = true
+    },
+    get erased() {
+      return erased
+    },
   }
 }
 
@@ -109,8 +118,14 @@ function theApiKeeps(toDo: ReturnType<typeof theToDo>) {
       toDo.revise(((await request.clone().json()) as { dueOn: string }).dueOn)
       return Response.json(toDo.current)
     }
+    if (pathname === `/api/to-dos/${TO_DO}` && request.method === 'DELETE') {
+      toDo.erase()
+      return new Response(null, { status: 204 })
+    }
     const toProcess =
-      toDo.current.doneAt || toDo.current.dueOn !== TODAY ? [] : [{ toDo: toDo.current, daysOverdue: 0 }]
+      toDo.erased || toDo.current.doneAt || toDo.current.dueOn !== TODAY
+        ? []
+        : [{ toDo: toDo.current, daysOverdue: 0 }]
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/dashboard': anEmptyDashboard,
@@ -153,19 +168,19 @@ afterEach(async () => {
 })
 
 describe('a to-do in « À traiter »', () => {
-  it('shows on one row, which says it is for today and offers « Fait » and « Reporter » with their keys', async () => {
+  it('shows on one row, which offers « Fait » and « Reporter » with their keys', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
 
     const row = (await screen.findByText('Envoyer le CV à Nicolas Bonnet')).closest('[data-to-do]')
-    expect(row).toHaveTextContent(/Pour aujourd’hui Fait FReporter R$/)
+    expect(row).toHaveTextContent(/Nicolas Bonnet Fait F Reporter R$/)
   })
 
   it('leaves once ticked off, and comes back when its toast takes the tick back', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
 
-    await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher/ }))
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Marquer/ }))
     await waitFor(() => expect(theToDoToProcess()).not.toBeInTheDocument())
     await userEvent.click(within(await theToast()).getByRole('button', { name: 'Annuler' }))
 
@@ -216,6 +231,50 @@ describe('a to-do in « À traiter »', () => {
       dueOn: TOMORROW,
       dueAt: null,
     })
+  })
+})
+
+describe('a to-do erased from « À traiter »', () => {
+  const theBin = async () =>
+    screen.findByRole('button', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/ })
+  const theErasedToast = async () =>
+    (await screen.findByText('Action supprimée')).closest('[data-sonner-toast]') as HTMLElement
+
+  /** Lets time run so that the toasts close. The member waits for them. */
+  function letTimeRun() {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+  }
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('leaves at once, without asking, and comes back, never erased, when its toast takes the erasing back', async () => {
+    const user = letTimeRun()
+    theApiKeeps(theToDo())
+    await renderTheSpaAt('/')
+
+    await user.click(await theBin())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(theToDoToProcess()?.closest('li')).toHaveAttribute('aria-hidden', 'true')
+    await user.click(within(await theErasedToast()).getByRole('button', { name: 'Annuler' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    expect(theToDoToProcess()?.closest('li')).not.toHaveAttribute('aria-hidden')
+    expect(sent('DELETE')).toEqual([])
+  })
+
+  it('is erased once its toast closes, and is no longer to process', async () => {
+    const user = letTimeRun()
+    theApiKeeps(theToDo())
+    await renderTheSpaAt('/')
+
+    await user.click(await theBin())
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    await waitFor(() => expect(sent('DELETE')).toEqual([['DELETE', `/api/to-dos/${TO_DO}`]]))
+    await waitFor(() => expect(theToDoToProcess()).not.toBeInTheDocument())
   })
 })
 

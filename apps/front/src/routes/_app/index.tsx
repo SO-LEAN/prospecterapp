@@ -66,8 +66,8 @@ function Today() {
         <div className="xl:col-span-2 [&>[data-slot=card]]:h-full">
           <Suspense>
             <ExchangesToProcessCard
-              toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
-                <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} />
+              toDoLine={({ toDo, daysOverdue }, onTickedOff, onLeave) => (
+                <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onTickedOff={onTickedOff} onLeave={onLeave} />
               )}
               contactToAttachLine={(contact) => <ContactToAttachLine contact={contact} />}
               addAToDo={<AddAToDo />}

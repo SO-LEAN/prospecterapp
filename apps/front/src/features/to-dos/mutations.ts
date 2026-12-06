@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
-import { useUndoToast } from '@/shared/ui/undo-toast'
+import { useUndoable, useUndoToast } from '@/shared/ui/undo-toast'
 import { type ToDo, toDoKeys } from './queries'
 
 /**
@@ -105,6 +105,22 @@ export function useUntickToDo() {
   return useCommand('untickToDo', {
     onSuccess: () => readTheListsAgain(queryClient),
   })
+}
+
+/**
+ * Erases a to-do without asking, once its toast no longer lets the member take it back. Its line leaves meanwhile, and
+ * comes back on « Annuler » or on a refusal.
+ */
+export function useEraseToDoOnceItsToastCloses() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+  const undoable = useUndoable()
+  const erase = useCommand('eraseToDo', { onSuccess: () => readTheListsAgain(queryClient) })
+
+  return (toDo: Pick<ToDo, '_links'>, onLeave: () => () => void) => {
+    const back = onLeave()
+    undoable(t('toDos.erased'), () => erase.mutate({ link: toDo._links.erase }, { onError: back }), back)
+  }
 }
 
 export function useEraseToDo() {
