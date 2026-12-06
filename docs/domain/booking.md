@@ -24,7 +24,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - **Slot duration** (`SlotDuration`): how long each slot of the page lasts, 15, 30 or 60 minutes. One duration holds for the whole page. Its slots last 15 minutes until its host chooses (ADR 0253).
 - **Slot**: a period when the host may be booked. It lasts the page's slot duration. The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered. Two windows that touch stay two windows: 09:00–11:30 and 11:30–14:00 offer one-hour slots at 09:00, 10:00, 11:30 and 12:30. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free.
 - **Suspended**: an open page whose calendar is not connected. It offers nothing until the calendar is connected again (`BookingSuspension`).
-- **Host identity** (`HostIdentity`): who the host is to the bookers: their name, their picture and their account's corporate name.
+- **Host identity** (`HostIdentity`): who the host is to the bookers: their name, their picture, and their account's corporate name and logo.
 - **Booker** (`Booker`): the person who books a slot, as they describe themselves. They give their first name, last name, phone (E.164) and e-mail. All four are required (`IncompleteBooker`, « A booker must give their first name, last name, phone number and e-mail address »).
 - **Appointment** (`Appointment`): a host's slot that a booker booked through the public link, by a channel, about a subject if any. It lasts the page's slot duration at booking time, and keeps it when the host later chooses another. It holds its slot until the slot ends or the appointment's exchange is erased. It also holds the identity the client gives the booker, which the booker takes if nobody in the account is them.
 
@@ -48,7 +48,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - whether it is open, whether their calendar is connected, and whether it is suspended;
   - what it offers.
 - Anyone holding a link views the page it leads to at a given moment, without signing in (`ConsultPublicBookingPage`). They see:
-  - who the host is, their channels and their time zone;
+  - who the host is, with their account's logo when it has one, their channels and their time zone;
   - the 14 days from the day after the viewing, on the host's clock, each with its free slots (`FreeSlots`), and how long each slot lasts. The free slots are the windows cut by the page's slot duration, none on an inactive period's day, and none overlapping an exchange the host still has planned for any of its minutes (ADR 0153, 0253).
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
@@ -69,7 +69,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
 It reads:
 
-- a member's account and its corporate name from Accounts, and how the member presents themselves from PersonalData (`Hosts`, `ConsultMembersService`, `PresentMembersService`);
+- a member's account, its corporate name and its logo from Accounts, and how the member presents themselves from PersonalData (`Hosts`, `ConsultMembersService`, `PresentMembersService`);
 - whether their calendar is connected from Connectors (`ConnectedCalendars`, `WhichHaveAConnectedCalendarService`);
 - the exchanges they still have planned from Prospecting (`HostAgendas`, `ConsultPlannedExchangesService`), asked from 8 hours before the viewing, the longest exchange Prospecting plans. Booking decides how long each one keeps the host busy: its duration, or 15 minutes when it has none (`PlannedExchange`).
 

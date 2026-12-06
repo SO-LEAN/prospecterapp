@@ -49,7 +49,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - their right to personal data;
   - whether they administer their account (`AdministrationRight`);
   - how long before their planned exchanges they are reminded, none when they turned their reminders off;
-  - their account's corporate name.
+  - their account's corporate name and logo.
 - The service `ListAccountsService` (the accounts' identities, by slice), for a context that counts by account and needs to know which accounts exist (ADR 0099).
 - The integration events `AccountOpened` and `MemberRegistered` (ADR 0046). PersonalData collects every member's profile on `MemberRegistered`, the founder's included. The event names who registered the member: an administrator, or the founder themselves (ADR 0239).
 

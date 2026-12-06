@@ -178,7 +178,10 @@ function Booked({ host, channel, email, phone }: BookedProps) {
   )
 }
 
-/** Whom the booker meets, on the ink panel: their company's logo when it has one, the host's photo, name and organization, then what to do. */
+/**
+ * Whom the booker meets, on the ink panel: the host's company logo when it has one, then the host's photo, name and
+ * organization, then what to do.
+ */
 function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   const { t } = useTranslation()
   const name = [host.firstName, host.lastName].filter(Boolean).join(' ')
@@ -211,7 +214,7 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   )
 }
 
-/** The tool behind the page, said discreetly under it: the panel's top belongs to the host's company. */
+/** Credits Prospecter discreetly at the page's foot. The panel's top belongs to the host's company. */
 function PoweredByProspecter() {
   const { t } = useTranslation()
 
