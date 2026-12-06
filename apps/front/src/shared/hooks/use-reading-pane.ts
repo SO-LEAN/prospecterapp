@@ -37,6 +37,8 @@ export function useReadingPane<Row extends { id: string }>(
       setOpened(true)
       choose(rowsAround(rows, row))
     },
+    /** Chooses a row without previewing it, as following one of its links does. */
+    choose: (row: Row) => choose(rowsAround(rows, row)),
     close: () => setOpened(false),
   }
 }

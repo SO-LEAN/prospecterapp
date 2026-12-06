@@ -209,6 +209,7 @@ function Organizations() {
                       previewed: previewed?.id ?? null,
                       landsOn: pane.landsOn,
                       onPreview: pane.preview,
+                      onChoose: pane.choose,
                       onOpen: (organization) =>
                         navigate({
                           to: '/organizations/$organizationId',

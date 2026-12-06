@@ -33,7 +33,7 @@ const lovelace = anOrganization(LOVELACE, 'Lovelace SA')
 const safran = anOrganization(SAFRAN, 'Safran SA', [lovelace])
 
 async function renderTheTableWithItsHandlers(previewed: string | null = null) {
-  const handlers = { onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
+  const handlers = { onPreview: vi.fn(), onChoose: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
   const onGesture = vi.fn<OnGesture>()
   await renderInARouter(
     <TooltipProvider>
@@ -212,7 +212,7 @@ describe('previewing organizations with the keyboard', () => {
   })
 
   it('leaves Escape to the field the member types in', async () => {
-    const handlers = { onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
+    const handlers = { onPreview: vi.fn(), onChoose: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
     await renderInARouter(
       <TooltipProvider>
         <input aria-label="Rechercher" />

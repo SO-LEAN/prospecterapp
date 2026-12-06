@@ -21,7 +21,13 @@ const aSummary = (organization: Partial<OrganizationInList>): OrganizationInList
 })
 
 /** A preview that shows no organization. */
-const CLOSED: Preview = { previewed: null, onPreview: () => {}, onOpen: () => {}, onClose: () => {} }
+const CLOSED: Preview = {
+  previewed: null,
+  onPreview: () => {},
+  onChoose: () => {},
+  onOpen: () => {},
+  onClose: () => {},
+}
 
 /** The table, its preview closed. */
 function TheTable({

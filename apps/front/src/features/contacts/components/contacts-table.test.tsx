@@ -37,7 +37,13 @@ async function renderTheTable(contacts: ContactInList[]) {
     <TooltipProvider>
       <ContactsTable
         contacts={contacts}
-        preview={{ previewed: null, onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }}
+        preview={{
+          previewed: null,
+          onPreview: vi.fn(),
+          onChoose: vi.fn(),
+          onOpen: vi.fn(),
+          onClose: vi.fn(),
+        }}
         onGesture={vi.fn<OnContactGesture>()}
       />
     </TooltipProvider>,
