@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
-import { UNDO_DELAY_MS } from '../mutations'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import type { Exchange } from '../queries'
 import { ExchangeGestures } from './exchange-gestures'
 
@@ -137,7 +137,7 @@ describe('the gestures of an exchange’s line', () => {
     expect(await screen.findByText('Échange marqué manqué')).toBeInTheDocument()
     expect(onLeave).toHaveBeenCalledOnce()
     expect(theCommandsSent()).toEqual([])
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(theCommandsSent()).toEqual([`POST /api/exchanges/${EXCHANGE}/missed`]))
   })
 
@@ -151,7 +151,7 @@ describe('the gestures of an exchange’s line', () => {
     expect(await screen.findByText('Échange annulé')).toBeInTheDocument()
     expect(onLeave).toHaveBeenCalledOnce()
     expect(theCommandsSent()).toEqual([])
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(theCommandsSent()).toEqual([`POST /api/exchanges/${EXCHANGE}/cancellation`]))
     expect(await theBodySent()).toEqual({ canceller: null })
   })
@@ -173,7 +173,7 @@ describe('the gestures of an exchange’s line', () => {
     showTheGestures(LINKS, vi.fn(), () => back)
 
     await user.click(screen.getByRole('button', { name: gesture }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     await waitFor(() => expect(back).toHaveBeenCalledOnce())
   })
@@ -187,7 +187,7 @@ describe('the gestures of an exchange’s line', () => {
     const toasts = await screen.findAllByText('Échange marqué manqué')
     const toast = toasts[0]?.closest('[data-sonner-toast]') as HTMLElement
     await user.click(within(toast).getByRole('button', { name: 'Annuler' }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(back).toHaveBeenCalledOnce()
     expect(theCommandsSent()).toEqual([])
