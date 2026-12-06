@@ -287,6 +287,27 @@ describe('a contact to attach, as a line to process', () => {
     expect(screen.queryByRole('button', { name: 'Rattacher à ACME' })).not.toBeInTheDocument()
   })
 
+  it('attaches the contact to an organization found, the only one that offers it', async () => {
+    const GLOBEX = '0190a1c0-0000-7000-8000-00000000b100'
+    theApiProposes(null, { found: [anOrganization(ACME, 'ACME', false), anOrganization(GLOBEX, 'Globex')] })
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: 'Rechercher une de mes organisations…' }),
+      'A',
+    )
+    const globex = await screen.findByRole('button', { name: 'Rattacher à Globex' })
+    expect(screen.queryAllByRole('button', { name: /^Rattacher à/ })).toHaveLength(1)
+    await userEvent.click(globex)
+
+    await waitFor(async () =>
+      expect(await Promise.all(sent())).toEqual([
+        [`/api/organizations/${GLOBEX}/contacts`, { personId: ADA }],
+      ]),
+    )
+  })
+
   it('offers no organization found until a text is searched, nor once it is cleared', async () => {
     const GLOBEX = '0190a1c0-0000-7000-8000-00000000b100'
     theApiProposes(null, { found: [anOrganization(GLOBEX, 'Globex')] })
