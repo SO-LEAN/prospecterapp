@@ -1490,7 +1490,7 @@ export const fr = {
     windowTooShort: 'Une plage dure au moins {{minutes}} minutes.',
     windowOffTheQuarterHour:
       'Une plage commence et finit au quart d’heure : 9 h 00, 9 h 15, 9 h 30 ou 9 h 45.',
-    twoWindowsOnADay: 'Une seule plage par jour.',
+    overlappingWindows: 'Les plages d’un même jour ne se chevauchent pas.',
     unknownTimeZone: 'Le fuseau horaire « {{timeZone}} » est inconnu.',
     periodEndsBeforeItStarts: 'Une période inactive finit le jour où elle commence, ou après.',
     unknownInactivePeriod: 'Cette période inactive n’existe plus.',

@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Booking\Domain\Exception\InvalidBookingCode;
+use Prospecter\Core\Booking\Domain\Exception\OverlappingWindows;
 use Prospecter\Core\Booking\Domain\Model\BookingCode;
 use Prospecter\Core\Booking\Domain\Model\Channel;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
@@ -83,6 +84,42 @@ final class BookingSettingsTest extends TestCase
         $windows = new WeeklyWindows(self::windowOn(Weekday::Sunday), self::windowOn(Weekday::Monday), self::windowOn(Weekday::Thursday));
 
         $this->assertSame([Weekday::Monday, Weekday::Thursday, Weekday::Sunday], array_map(static fn (Window $window): Weekday => $window->weekday, $windows->windows));
+    }
+
+    public function testTheWindowsOfADayAreInTheOrderOfTheirHours(): void
+    {
+        $windows = new WeeklyWindows(self::window(Weekday::Monday, '18:00', '20:00'), self::window(Weekday::Monday, '12:00', '14:00'));
+
+        $this->assertSame([['12:00', '14:00'], ['18:00', '20:00']], array_map(static fn (Window $window): array => [$window->from->text(), $window->to->text()], $windows->windows));
+    }
+
+    public function testTwoWindowsOfADayThatOverlapAreRefusedNamingTheDay(): void
+    {
+        try {
+            new WeeklyWindows(self::window(Weekday::Monday, '09:00', '12:00'), self::window(Weekday::Monday, '11:00', '14:00'));
+            $this->fail('The windows should have been refused');
+        } catch (OverlappingWindows $refusal) {
+            $this->assertSame(['A day\'s windows must not overlap', 'windows', ['weekday' => 'monday']], [$refusal->getMessage(), $refusal->field, $refusal->context]);
+        }
+    }
+
+    public function testTwoWindowsOfADayThatTouchAreKept(): void
+    {
+        $windows = new WeeklyWindows(self::window(Weekday::Monday, '12:00', '14:00'), self::window(Weekday::Monday, '09:00', '12:00'));
+
+        $this->assertSame([['09:00', '12:00'], ['12:00', '14:00']], array_map(static fn (Window $window): array => [$window->from->text(), $window->to->text()], $windows->windows));
+    }
+
+    public function testAWindowOverlapsAnotherOfTheSameDayOnlyWhileBothLast(): void
+    {
+        $afternoon = self::window(Weekday::Monday, '13:00', '15:00');
+
+        $this->assertSame([false, true, true, false], array_map($afternoon->overlaps(...), [
+            self::window(Weekday::Monday, '09:00', '12:00'),
+            self::window(Weekday::Monday, '11:00', '14:00'),
+            self::window(Weekday::Monday, '14:00', '16:00'),
+            self::window(Weekday::Monday, '15:00', '16:00'),
+        ]));
     }
 
     public function testAnInactivePeriodCoversItsDaysBoundsIncluded(): void
@@ -168,6 +205,11 @@ final class BookingSettingsTest extends TestCase
 
     private static function windowOn(Weekday $weekday): Window
     {
-        return new Window($weekday, WallClockTime::at('09:00', 'from'), WallClockTime::at('12:00', 'to'));
+        return self::window($weekday, '09:00', '12:00');
+    }
+
+    private static function window(Weekday $weekday, string $from, string $to): Window
+    {
+        return new Window($weekday, WallClockTime::at($from, 'from'), WallClockTime::at($to, 'to'));
     }
 }
