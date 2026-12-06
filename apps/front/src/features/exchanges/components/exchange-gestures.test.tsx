@@ -6,8 +6,9 @@ import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
+import { onAPhone } from '@/test/a-phone'
 import type { Exchange } from '../queries'
-import { ExchangeGestures } from './exchange-gestures'
+import { ExchangeGestureColumns, ExchangeGestures } from './exchange-gestures'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -227,5 +228,87 @@ describe('the gestures of an exchange’s line', () => {
 
     expect(document.querySelector('kbd')).toBeNull()
     expect(document.querySelector('[aria-keyshortcuts]')).toBeNull()
+  })
+})
+
+function showTheGesturesInColumns(links: Exchange['_links']) {
+  const onOpen = vi.fn()
+  const onLeave = vi.fn(() => () => undefined)
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+    mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ExchangeGestureColumns exchange={{ id: EXCHANGE, _links: links }} onOpen={onOpen} onLeave={onLeave} />
+      <Toaster />
+    </QueryClientProvider>,
+  )
+  return { onOpen, onLeave }
+}
+
+const theColumns = () =>
+  [...document.querySelectorAll('[data-column]')].map((column) => [
+    column.getAttribute('data-column'),
+    column.textContent?.trim(),
+  ])
+
+describe('the gestures of an exchange’s line in « À traiter »', () => {
+  it('puts each gesture in its column: « Fait », « Déplacer », « Manqué », then « Annulé »', () => {
+    showTheGesturesInColumns(LINKS)
+
+    expect(theColumns()).toEqual([
+      ['done', 'Fait'],
+      ['move', 'Déplacer'],
+      ['missed', 'Manqué'],
+      ['last', 'Annulé'],
+    ])
+  })
+
+  describe('on a phone', () => {
+    onAPhone()
+
+    it('keeps « Fait » at hand, and puts « Déplacer », « Manqué » and « Annulé » in the line’s menu', async () => {
+      showTheGesturesInColumns(LINKS)
+
+      expect(
+        screen.getAllByRole('button').map((button) => button.textContent?.trim() || button.ariaLabel),
+      ).toEqual(['Fait', 'Autres gestes'])
+      await userEvent.click(screen.getByRole('button', { name: 'Autres gestes' }))
+      expect(
+        within(await screen.findByRole('menu'))
+          .getAllByRole('menuitem')
+          .map((item) => item.textContent?.trim()),
+      ).toEqual(['Déplacer', 'Manqué', 'Annulé'])
+    })
+
+    it('opens its detail on its move from the menu', async () => {
+      const { onOpen } = showTheGesturesInColumns(LINKS)
+
+      await userEvent.click(screen.getByRole('button', { name: 'Autres gestes' }))
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Déplacer' }))
+
+      expect(onOpen).toHaveBeenCalledExactlyOnceWith('move')
+    })
+
+    it.each([
+      ['Manqué', 'Échange marqué manqué', 'missed'],
+      ['Annulé', 'Échange annulé', 'cancellation'],
+    ])(
+      'takes the line away on « %s » from the menu, sent once its toast no longer takes it back',
+      async (gesture, told, command) => {
+        const user = letTimeRun()
+        const { onLeave } = showTheGesturesInColumns(LINKS)
+
+        await user.click(screen.getByRole('button', { name: 'Autres gestes' }))
+        await user.click(await screen.findByRole('menuitem', { name: gesture }))
+
+        expect(await screen.findAllByText(told)).not.toHaveLength(0)
+        expect(onLeave).toHaveBeenCalledOnce()
+        expect(theCommandsSent()).toEqual([])
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+        await waitFor(() => expect(theCommandsSent()).toEqual([`POST /api/exchanges/${EXCHANGE}/${command}`]))
+      },
+    )
   })
 })
