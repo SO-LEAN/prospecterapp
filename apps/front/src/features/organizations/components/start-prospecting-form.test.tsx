@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cardTitled, isOnACard } from '@/test/cards'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { noOrganizationClues } from '../identification'
 import { AlreadyKnownOrganization } from './already-known'
@@ -90,6 +91,36 @@ async function chooseTheHoldingGroupeAcme(user: ReturnType<typeof userEvent.setu
 
 afterEach(() => {
   theApi.mockReset()
+})
+
+describe('StartProspectingForm on cards', () => {
+  it('lays each section on a card under its title', () => {
+    renderForm()
+
+    const fieldOnTheCard = (title: string, label: RegExp) => within(cardTitled(title)).queryByLabelText(label)
+
+    expect(fieldOnTheCard('Identité', /^Raison sociale/)).toBeInTheDocument()
+    expect(fieldOnTheCard('Coordonnées', /^E-mail/)).toBeInTheDocument()
+    expect(fieldOnTheCard('Adresse', /^Ville/)).toBeInTheDocument()
+    expect(fieldOnTheCard('Holding', /^Holding/)).toBeInTheDocument()
+    expect(fieldOnTheCard('Observations', /^Observations/)).toBeInTheDocument()
+  })
+
+  it('puts the buttons below the cards', () => {
+    renderForm()
+
+    const lastCard = cardTitled('Observations')
+    const buttons = [
+      screen.getByRole('button', { name: 'Annuler' }),
+      screen.getByRole('button', { name: 'Commencer à prospecter' }),
+    ]
+
+    expect(buttons.map(isOnACard)).toEqual([false, false])
+    expect(buttons.map((button) => lastCard.compareDocumentPosition(button))).toEqual([
+      Node.DOCUMENT_POSITION_FOLLOWING,
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    ])
+  })
 })
 
 describe('StartProspectingForm', () => {
