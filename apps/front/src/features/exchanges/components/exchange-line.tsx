@@ -20,13 +20,7 @@ import { Button } from '@/shared/ui/button'
 import { CreatedByAnAIBadge } from '@/shared/ui/created-by-an-ai-badge'
 import { ExchangeMarkers, type Marked } from '@/shared/ui/event/markers'
 import { TypeTile } from '@/shared/ui/event/type-tile'
-import {
-  BOX_COLUMN,
-  GESTURES_COLUMN,
-  LINE_COLUMNS,
-  TITLE_COLUMN,
-  WHEN_COLUMN,
-} from '@/shared/ui/line-columns'
+import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN, WHEN_COLUMN } from '@/shared/ui/line-columns'
 import { SHOWN_ON_HOVER } from '@/shared/ui/shown-on-hover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 import { endOf } from '../planning'
@@ -74,7 +68,6 @@ export function ExchangeLine({
   onTheTimeline = false,
   wholeText = onTheTimeline,
   atAGlance = false,
-  keepsTheBoxColumn = false,
   notice,
 }: {
   exchange: Exchange
@@ -94,8 +87,6 @@ export function ExchangeLine({
   wholeText?: boolean
   /** A preview's line: its tile, its day and hours, and its title, nothing more. */
   atAGlance?: boolean
-  /** Leaves an empty space where its neighbours show their box, so its tile lines up with theirs (« À traiter »). */
-  keepsTheBoxColumn?: boolean
 }) {
   const id = useId()
   const parts = { when: `${id}-when`, title: `${id}-title` }
@@ -108,7 +99,6 @@ export function ExchangeLine({
         'group/line relative rounded-row transition-colors hover:bg-accent has-[[data-opens]:focus-visible]:ring-[3px] has-[[data-opens]:focus-visible]:ring-ring/50',
       )}
     >
-      {keepsTheBoxColumn && <span aria-hidden className={BOX_COLUMN} />}
       {onTheTimeline ? (
         <OverTheRule>
           <TypeTile channel={exchange.channel} status={exchange.status} />
