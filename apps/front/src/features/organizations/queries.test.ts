@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { contactsToNoteAToDoFor, type OrganizationContact } from './queries'
+import {
+  asOrganizationContact,
+  type CollectedContact,
+  contactsToNoteAToDoFor,
+  type OrganizationContact,
+} from './queries'
 
 const link = (href: string, method = 'GET') => ({ href, method })
 
@@ -28,5 +33,23 @@ describe('contactsToNoteAToDoFor', () => {
         aContact('b', 'Lou', 'Durand', false),
       ]),
     ).toEqual([{ id: 'a', name: 'Nicolas Bonnet' }])
+  })
+})
+
+describe('asOrganizationContact', () => {
+  it('shows a contact just collected with its own link only, before the API attaches it', () => {
+    const collected: CollectedContact = {
+      id: 'a',
+      revision: 1,
+      name: { firstName: 'Nicolas', lastName: 'Bonnet' },
+      title: 'mr',
+      possibleDuplicates: [],
+      createdByAnAI: false,
+      contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+      masked: false,
+      _links: { self: link('/api/contacts/a'), rename: link('/api/contacts/a/name', 'PUT') },
+    }
+
+    expect(asOrganizationContact(collected)._links).toEqual({ self: link('/api/contacts/a') })
   })
 })
