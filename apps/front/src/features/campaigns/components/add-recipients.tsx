@@ -79,7 +79,7 @@ function ByTags({ campaign, kept, onAdded }: Props & { onAdded: () => void }) {
   const wording = found.hasNextPage ? 'atMost' : 'exactly'
 
   const confirm = async () => {
-    await add.mutateAsync({ params: { path: { id: campaign.id } }, body: { tags: chosen } })
+    await add.mutateAsync({ link: campaign._links.addRecipientsByTags, body: { tags: chosen } })
     onAdded()
   }
 
@@ -140,7 +140,7 @@ function OneContact({ campaign, kept }: Props) {
                 aria-label={t('campaigns.recipients.dialog.addContact', { name: fullNameOf(contact) })}
                 disabled={add.isPending}
                 onClick={() =>
-                  add.mutate({ params: { path: { id: campaign.id } }, body: { contactId: contact.id } })
+                  add.mutate({ link: campaign._links.addRecipient, body: { contactId: contact.id } })
                 }
               >
                 <Plus aria-hidden /> {t('campaigns.recipients.add')}

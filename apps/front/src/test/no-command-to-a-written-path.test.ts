@@ -21,7 +21,6 @@ const SENT_WITHOUT_A_LINK = [
 const NOT_MOVED_YET = [
   '/src/features/account/mutations.ts',
   '/src/features/booking/mutations.ts',
-  '/src/features/campaigns/mutations.ts',
   '/src/features/connectors/mutations.ts',
   '/src/features/platforms/mutations.ts',
   '/src/features/settings/mutations.ts',

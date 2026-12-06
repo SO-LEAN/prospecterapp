@@ -28,7 +28,7 @@ export function FreezeCampaign({ campaign }: { campaign: Campaign }) {
   }
 
   const confirm = async () => {
-    await freeze.mutateAsync({ params: { path: { id: campaign.id } } })
+    await freeze.mutateAsync({ link: campaign._links.freeze })
     setOpen(false)
   }
 

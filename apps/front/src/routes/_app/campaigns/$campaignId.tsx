@@ -128,7 +128,7 @@ function DraftCampaign({ campaign }: { campaign: Campaign }) {
             tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
             onChanged={setChanged}
             onTargetingChange={target.follow}
-            onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
+            onSubmit={(body) => revise.mutateAsync({ link: campaign._links.revise, body })}
           />
         </CardContent>
       </Card>
@@ -174,7 +174,7 @@ function FrozenCampaign({ campaign }: { campaign: Campaign }) {
               </ul>
             )}
             onChanged={setChanged}
-            onSubmit={(body) => revise.mutateAsync({ params: { path: { id: campaign.id } }, body })}
+            onSubmit={(body) => revise.mutateAsync({ link: campaign._links.revise, body })}
           />
         </CardContent>
       </Card>

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { timelineKeys } from '@/features/exchanges/queries'
-import { api } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
 import { type Campaign, campaignKeys, campaignQuery } from './queries'
@@ -11,7 +11,7 @@ export function usePrepareCampaign() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/campaigns', {
+  return useCommand('prepare', {
     meta: { silentValidation: true },
     onSuccess: async (campaign) => {
       queryClient.setQueryData(campaignQuery(campaign.id).queryKey, campaign)
@@ -26,7 +26,7 @@ export function useReviseCampaign() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/campaigns/{id}', {
+  return useCommand('reviseCampaign', {
     meta: { silentValidation: true },
     onSuccess: async (campaign) => {
       queryClient.setQueryData(campaignQuery(campaign.id).queryKey, campaign)
@@ -43,7 +43,7 @@ export function useDiscardCampaign() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('delete', '/api/campaigns/{id}', {
+  return useCommand('discardCampaign', {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: campaignKeys.list })
       toast.success(t('campaigns.discarded'))
@@ -56,7 +56,7 @@ export function useFreezeCampaign() {
   const { t } = useTranslation()
   const recipientsChanged = useRecipientsChanged()
 
-  return api.useMutation('post', '/api/campaigns/{id}/freeze', {
+  return useCommand('freezeCampaign', {
     onSuccess: async (campaign) => {
       await recipientsChanged(campaign)
       toast.success(t('campaigns.freeze.done'))
@@ -68,7 +68,7 @@ export function useAddRecipient() {
   const { t } = useTranslation()
   const recipientsChanged = useRecipientsChanged()
 
-  return api.useMutation('post', '/api/campaigns/{id}/recipients', {
+  return useCommand('addRecipient', {
     onSuccess: async (campaign) => {
       await recipientsChanged(campaign)
       toast.success(t('campaigns.recipients.added'))
@@ -80,7 +80,7 @@ export function useAddRecipientsByTags() {
   const { t } = useTranslation()
   const recipientsChanged = useRecipientsChanged()
 
-  return api.useMutation('post', '/api/campaigns/{id}/recipients/by-tags', {
+  return useCommand('addRecipientsByTags', {
     onSuccess: async (campaign) => {
       await recipientsChanged(campaign)
       toast.success(t('campaigns.recipients.added'))
@@ -93,7 +93,7 @@ export function useRemoveRecipient(campaignId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('delete', '/api/campaigns/{id}/recipients/{contactId}', {
+  return useCommand('removeRecipient', {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: campaignQuery(campaignId).queryKey }),
@@ -113,7 +113,7 @@ export function useStartCampaign() {
   const { t } = useTranslation()
   const recipientsChanged = useRecipientsChanged()
 
-  return api.useMutation('post', '/api/campaigns/{id}/start', {
+  return useCommand('startCampaign', {
     onSuccess: async (campaign) => {
       await recipientsChanged(campaign)
       toast.success(t('campaigns.start.done'))
@@ -126,7 +126,7 @@ export function useStopCampaign() {
   const { t } = useTranslation()
   const recipientsChanged = useRecipientsChanged()
 
-  return api.useMutation('post', '/api/campaigns/{id}/stop', {
+  return useCommand('stopCampaign', {
     onSuccess: async (campaign) => {
       await recipientsChanged(campaign)
       toast.success(t('campaigns.stop.done'))
@@ -143,7 +143,7 @@ export function useNoteCampaignExchange(campaignId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/campaigns/{id}/recipients/{contactId}/exchanges', {
+  return useCommand('noteCampaignExchange', {
     meta: { silentValidation: true },
     onSuccess: () => {
       readAgainAfterTheReactions(
@@ -168,7 +168,7 @@ export function useSetDailyCap() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/campaigns/{id}/daily-cap', {
+  return useCommand('setDailyCap', {
     onSuccess: async (campaign) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: campaignQuery(campaign.id).queryKey }),
@@ -187,7 +187,7 @@ export function useDismissRecipient(campaignId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/campaigns/{id}/recipients/{contactId}/dismissal', {
+  return useCommand('dismissRecipient', {
     meta: { silentValidation: true },
     onSuccess: async () => {
       await Promise.all([

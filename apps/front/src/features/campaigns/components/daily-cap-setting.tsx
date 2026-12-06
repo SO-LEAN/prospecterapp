@@ -23,7 +23,7 @@ export function DailyCapSetting({ campaign }: { campaign: Campaign }) {
   const save = (event: FormEvent) => {
     event.preventDefault()
     setDailyCap.mutate({
-      params: { path: { id: campaign.id } },
+      link: campaign._links.setDailyCap,
       body: { dailyCap: typed.trim() === '' ? null : Number(typed) },
     })
   }

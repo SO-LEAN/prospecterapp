@@ -9,6 +9,7 @@ import { campaignsQuery } from '@/features/campaigns/queries'
 import { newCampaign } from '@/features/campaigns/schema'
 import { useLiveTarget } from '@/features/campaigns/use-live-target'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
+import type { Link } from '@/shared/api/commands'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { Card, CardContent } from '@/shared/ui/card'
@@ -43,7 +44,7 @@ function NewCampaign() {
     )
   }
 
-  return <CampaignPreparation />
+  return <CampaignPreparation prepare={account._links.prepare} />
 }
 
 /**
@@ -51,11 +52,11 @@ function NewCampaign() {
  * targets as the member types. The message's preview comes once the campaign is prepared, on its own page: the core
  * renders the saved message, never the screen.
  */
-function CampaignPreparation() {
+function CampaignPreparation({ prepare }: { prepare: Link }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const cancel = useGoBack(() => navigate({ to: '/campaigns', replace: true }))
-  const prepare = usePrepareCampaign()
+  const preparation = usePrepareCampaign()
   const { data: campaigns } = useSuspenseQuery(campaignsQuery())
   const empty = newCampaign()
   const target = useLiveTarget(empty.tags, empty.channel)
@@ -75,7 +76,7 @@ function CampaignPreparation() {
               tagsField={(chosen, onChange) => <TagsFilter chosen={chosen} onChange={onChange} />}
               onTargetingChange={target.follow}
               onSubmit={async (body) => {
-                const campaign = await prepare.mutateAsync({ body })
+                const campaign = await preparation.mutateAsync({ link: prepare, body })
                 await navigate({
                   to: '/campaigns/$campaignId',
                   params: { campaignId: campaign.id },

@@ -116,7 +116,7 @@ function RecipientItems({ campaignId, recipients, previewed, onPreview }: Recipi
                 size="icon"
                 aria-label={t('campaigns.recipients.remove', { name: fullNameOf(contact) })}
                 disabled={remove.isPending}
-                onClick={() => remove.mutate({ params: { path: { id: campaignId, contactId: contact.id } } })}
+                onClick={() => remove.mutate({ link: _links.remove })}
               >
                 <X aria-hidden />
               </Button>

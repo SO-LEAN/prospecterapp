@@ -51,9 +51,7 @@ export function CampaignMenu({ campaign, onDiscarded }: { campaign: Campaign; on
           {campaign._links.discard && (
             <DropdownMenuItem
               variant="destructive"
-              onSelect={() =>
-                discard.mutate({ params: { path: { id: campaign.id } } }, { onSuccess: onDiscarded })
-              }
+              onSelect={() => discard.mutate({ link: campaign._links.discard }, { onSuccess: onDiscarded })}
             >
               <Trash2 aria-hidden /> {t('common.remove')}
             </DropdownMenuItem>
@@ -72,7 +70,7 @@ function StopCampaign({ campaign, open, onOpenChange }: StopProps) {
   const stop = useStopCampaign()
 
   const confirm = async () => {
-    await stop.mutateAsync({ params: { path: { id: campaign.id } } })
+    await stop.mutateAsync({ link: campaign._links.stop })
     onOpenChange(false)
   }
 
