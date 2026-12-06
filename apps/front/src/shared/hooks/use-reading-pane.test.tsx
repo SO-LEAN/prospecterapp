@@ -141,7 +141,7 @@ describe('a list’s return to the row chosen before leaving it', () => {
     expect(result.current).toMatchObject({ seeks: true, landsOn: undefined })
   })
 
-  it('seeks no more once it holds all its rows, without the chosen row nor the rows around it', () => {
+  it('seeks no more once it holds all its rows, without the chosen row or the rows around it', () => {
     aScreen(false)
 
     const { result } = renderHook(() => useThePane(ROWS, { id: 'third' }, true))
@@ -183,7 +183,7 @@ describe('a list’s return to the row chosen before leaving it', () => {
     expect(result.current).toMatchObject({ seeks: false, landsOn: 'second' })
   })
 
-  it('lands on no row chosen once the list opened', () => {
+  it('does not land on a row the member chooses after the list opened', () => {
     aScreen(false)
     const { result } = renderHook(() => useThePane(ROWS))
 
