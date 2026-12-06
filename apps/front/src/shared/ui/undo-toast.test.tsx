@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from './sonner'
-import { UNDO_TOAST_DURATION_MS, useUndoToast } from './undo-toast'
+import { UNDO_TOAST_DURATION_MS, useUndoable, useUndoToast } from './undo-toast'
 
 vi.mock('@/shared/stores/preferences', () => ({ useResolvedTheme: () => 'light' }))
 
@@ -85,5 +85,62 @@ describe('the undo toast', () => {
     await aGestureJustDone()
 
     expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
+  })
+})
+
+function DeferredGesture({ gesture, takenBack }: { gesture: () => void; takenBack?: () => void }) {
+  const undoable = useUndoable()
+  return (
+    <button type="button" onClick={() => undoable('Action supprimée', gesture, takenBack)}>
+      Supprimer
+    </button>
+  )
+}
+
+async function aDeferredGestureJustDone(gesture: () => void, takenBack?: () => void) {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  const user = userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+  render(
+    <>
+      <DeferredGesture gesture={gesture} takenBack={takenBack} />
+      <Toaster />
+    </>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Supprimer' }))
+  await screen.findByText('Action supprimée')
+  return user
+}
+
+describe('a gesture its toast can take back', () => {
+  afterEach(async () => {
+    vi.useRealTimers()
+    act(() => {
+      toast.dismiss()
+    })
+    await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).toBeNull())
+  })
+
+  it('is carried out once its toast closes, and not before', async () => {
+    const gesture = vi.fn()
+    await aDeferredGestureJustDone(gesture)
+
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS - 100))
+    expect(screen.getByText('Action supprimée')).toBeInTheDocument()
+    expect(gesture).not.toHaveBeenCalled()
+
+    await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(gesture).toHaveBeenCalledOnce()
+  })
+
+  it('is never carried out once « Annuler » takes it back, which says so', async () => {
+    const gesture = vi.fn()
+    const takenBack = vi.fn()
+    const user = await aDeferredGestureJustDone(gesture, takenBack)
+
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    expect(takenBack).toHaveBeenCalledOnce()
+    expect(gesture).not.toHaveBeenCalled()
   })
 })
