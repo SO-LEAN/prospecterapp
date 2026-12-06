@@ -34,7 +34,8 @@ export function ContactDetailsSection({ organization }: { organization: Organiza
           columns={1}
           save={(values, revision) =>
             change.mutateAsync({
-              params: { path: { id: organization.id }, query: { revision } },
+              link: organization._links.changeContactDetails,
+              params: { query: { revision } },
               body: toOrganizationContactDetails(values),
             })
           }

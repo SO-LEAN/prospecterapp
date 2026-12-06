@@ -8,6 +8,7 @@ import { StartProspectingForm } from '@/features/organizations/components/start-
 import { useStartProspecting } from '@/features/organizations/mutations'
 import { TagsField } from '@/features/tags/components/tags-field'
 import { useTagTheNewOrganization } from '@/features/tags/mutations'
+import type { Link } from '@/shared/api/commands'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { PageHeader } from '@/shared/ui/page-header'
 
@@ -30,7 +31,7 @@ function NewOrganization() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t('organizations.start.title')} />
       {account._links.startProspecting ? (
-        <StartProspecting />
+        <StartProspecting startProspecting={account._links.startProspecting} />
       ) : (
         <p className="text-muted-foreground text-sm">{t('organizations.start.mayNot')}</p>
       )}
@@ -38,7 +39,7 @@ function NewOrganization() {
   )
 }
 
-function StartProspecting() {
+function StartProspecting({ startProspecting }: { startProspecting: Link }) {
   const navigate = useNavigate()
   const cancel = useGoBack(() => navigate({ to: '/organizations', replace: true }))
   const start = useStartProspecting()
@@ -53,7 +54,7 @@ function StartProspecting() {
       tags={<TagsField value={tags} onChange={setTags} />}
       alreadyKnown={(clues) => <AlreadyKnownOrganization clues={clues} />}
       onSubmit={async (body) => {
-        const organization = await start.mutateAsync({ body })
+        const organization = await start.mutateAsync({ link: startProspecting, body })
         await tagTheNewOrganization(organization, tags).catch(keepingTheOrganization)
         await showInsteadOfTheForm(organization.id)
       }}

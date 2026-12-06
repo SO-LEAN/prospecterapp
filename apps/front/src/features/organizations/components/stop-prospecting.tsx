@@ -22,10 +22,10 @@ type Props = {
 /** Stopping prospecting erases the contacts that no other organization names, so the member confirms it first. */
 export function StopProspecting({ organization, open, onOpenChange, onStopped }: Props) {
   const { t } = useTranslation()
-  const stop = useStopProspecting()
+  const stop = useStopProspecting(organization.id)
 
   const confirm = async () => {
-    await stop.mutateAsync({ params: { path: { id: organization.id } } })
+    await stop.mutateAsync({ link: organization._links.stopProspecting })
     onOpenChange(false)
     onStopped()
   }

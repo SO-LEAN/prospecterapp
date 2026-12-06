@@ -25,7 +25,6 @@ const NOT_MOVED_YET = [
   '/src/features/exchanges/attachments.ts',
   '/src/features/exchanges/calendar/mutations.ts',
   '/src/features/exchanges/mutations.ts',
-  '/src/features/organizations/mutations.ts',
   '/src/features/platforms/mutations.ts',
   '/src/features/settings/mutations.ts',
 ]

@@ -27,7 +27,8 @@ export function ObservationsSection({ organization }: { organization: Organizati
           revision={organization.revision}
           save={(values, revision) =>
             write.mutateAsync({
-              params: { path: { id: organization.id }, query: { revision } },
+              link: organization._links.writeObservations,
+              params: { query: { revision } },
               body: { observations: orNull(values.observations) },
             })
           }
