@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization, OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
-import { onAWideScreen } from '@/test/a-wide-screen'
+import { onAWideScreen } from '@/test/a-screen'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 

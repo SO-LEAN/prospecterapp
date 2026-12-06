@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { onAPhone } from '@/test/a-phone'
+import { onAPhone } from '@/test/a-screen'
 import { DropdownMenuItem } from './dropdown-menu'
 import { GestureColumns } from './gesture-columns'
 
