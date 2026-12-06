@@ -133,6 +133,28 @@ describe('the name of a contact', () => {
     )
   })
 
+  it("renames and notes the title by the methods of the contact's links", async () => {
+    const sent: Array<{ method: string; url: string }> = []
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      sent.push({ method: request.method, url: new URL(request.url).pathname })
+      return Response.json(camille(theRightToChangeIt, 'ms'))
+    })
+    const user = renderTheSection(camille(theRightToChangeIt))
+
+    await user.click(screen.getByRole('button', { name: /^Modifier\s:\sNom$/ }))
+    await user.click(screen.getByRole('combobox', { name: /^Civilité/ }))
+    await user.click(screen.getByRole('option', { name: 'Madame' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await vi.waitFor(() =>
+      expect(sent).toEqual([
+        { method: 'PATCH', url: `/api/contacts/${CAMILLE}/name` },
+        { method: 'PATCH', url: `/api/contacts/${CAMILLE}/title` },
+      ]),
+    )
+  })
+
   it('removes the civility when none is chosen again', async () => {
     const sent: Array<{ url: string; body: unknown }> = []
     theApi.mockImplementation(async (input) => {
