@@ -385,7 +385,9 @@ describe('ToDosSection', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
 
     await waitFor(() => expect(onTickedOff).toHaveBeenCalledWith(toDo))
-    const told = (await screen.findByText('Action faite')).closest('[data-sonner-toast]') as HTMLElement
+    const told = (await screen.findByText('Envoyer mon CV : fait')).closest(
+      '[data-sonner-toast]',
+    ) as HTMLElement
     expect(within(told).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
   })
 

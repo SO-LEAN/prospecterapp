@@ -139,7 +139,9 @@ const sent = (...methods: string[]) =>
 const theToDoToProcess = () => screen.queryByText('Envoyer le CV à Nicolas Bonnet')
 
 const theToast = async () =>
-  (await screen.findByText('Action faite')).closest('[data-sonner-toast]') as HTMLElement
+  (await screen.findByText('Envoyer le CV à Nicolas Bonnet : fait')).closest(
+    '[data-sonner-toast]',
+  ) as HTMLElement
 
 /** Sonner removes a closed toast after its own timer. Once the test is over, that timer would find no window. */
 afterEach(async () => {

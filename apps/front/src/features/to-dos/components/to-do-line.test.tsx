@@ -67,8 +67,11 @@ const sent = () =>
     new URL((request as Request).url).pathname,
   ])
 
+/** The toast that names the to-do ticked off. */
 const theToast = async () =>
-  (await screen.findByText('Action faite')).closest('[data-sonner-toast]') as HTMLElement
+  (await screen.findByText('Envoyer le CV à Nicolas Bonnet : fait')).closest(
+    '[data-sonner-toast]',
+  ) as HTMLElement
 
 const theLine = () =>
   screen.getByText('Envoyer le CV à Nicolas Bonnet').closest('[data-to-do]') as HTMLElement
@@ -119,7 +122,7 @@ describe('a to-do in « À traiter »', () => {
     expect(theLine()).toHaveClass('border-l-4')
   })
 
-  it('is ticked off in place, and a toast says it is done, offering to take the tick back', async () => {
+  it('is ticked off in place, and a toast names it done, offering to take the tick back', async () => {
     theApi.mockResolvedValue(Response.json(done(aToDo())))
     await showTheLine(aToDo())
 

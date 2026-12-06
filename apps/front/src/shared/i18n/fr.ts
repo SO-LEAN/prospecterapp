@@ -1475,7 +1475,7 @@ export const fr = {
     untick: 'Décocher « {{text}} »',
     menu: 'Actions sur « {{text}} »',
     revise: 'Modifier l’action à faire',
-    tickedOff: 'Action faite',
+    tickedOff: '{{text}} : fait',
     markDone: 'Fait',
     postpone: 'Reporter',
     noteTheExchange: 'Noter l’échange ?',
