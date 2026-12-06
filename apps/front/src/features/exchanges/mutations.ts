@@ -383,28 +383,3 @@ export function useMarkExchangeMissed() {
 export function useCancelExchange() {
   return useCommand('cancelExchange', { onSuccess: useShowTheHandling() })
 }
-
-/** How long a toast lets the member take back the gesture it announces. */
-export const UNDO_DELAY_MS = 5000
-
-/**
- * Carries out a gesture after a few seconds, unless its toast's « Annuler » takes it back. `takenBack` then says
- * so.
- */
-export function useUndoable() {
-  const { t } = useTranslation()
-
-  return (told: string, gesture: () => void, takenBack?: () => void) => {
-    const pending = setTimeout(gesture, UNDO_DELAY_MS)
-    toast(told, {
-      duration: UNDO_DELAY_MS,
-      action: {
-        label: t('common.undo'),
-        onClick: () => {
-          clearTimeout(pending)
-          takenBack?.()
-        },
-      },
-    })
-  }
-}

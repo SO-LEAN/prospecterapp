@@ -3,10 +3,10 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Toaster } from '@/shared/ui/sonner'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
-import { UNDO_DELAY_MS } from '../mutations'
 import { type ExchangeDetail, exchangeQuery, googleSyncQuery } from '../queries'
 import { ExchangeDetailSheet } from './exchange-detail'
 
@@ -331,7 +331,7 @@ describe('handling a planned exchange', () => {
     await user.click(screen.getByRole('button', { name: 'Manqué' }))
     expect(await screen.findByText('Échange marqué manqué')).toBeInTheDocument()
     expect(theApi).not.toHaveBeenCalled()
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(await requestsToTheApi()).toEqual([['POST', `/api/exchanges/${EXCHANGE}/missed`, null]])
   })
@@ -346,7 +346,7 @@ describe('handling a planned exchange', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Annuler l’échange' }))
     const toast = (await screen.findByText('Échange annulé')).closest('li') as HTMLElement
     await user.click(within(toast).getByRole('button', { name: 'Annuler' }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(theApi).not.toHaveBeenCalled()
   })
@@ -360,7 +360,7 @@ describe('handling a planned exchange', () => {
     const dialog = await screen.findByRole('dialog', { name: /Annuler cet échange/ })
     await user.click(within(dialog).getByLabelText('Le contact'))
     await user.click(within(dialog).getByRole('button', { name: 'Annuler l’échange' }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(await requestsToTheApi()).toEqual([
       ['POST', `/api/exchanges/${EXCHANGE}/cancellation`, { canceller: 'contact' }],
@@ -667,7 +667,7 @@ describe('handling a planned exchange', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: /Annuler cet échange/ })).not.toBeInTheDocument(),
     )
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(await requestsToTheApi()).toEqual([
       ['POST', `/api/exchanges/${EXCHANGE}/cancellation`, { canceller: null }],

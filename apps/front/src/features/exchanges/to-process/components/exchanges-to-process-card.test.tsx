@@ -7,9 +7,9 @@ import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 import { CardWithKeys } from '@/shared/ui/card-with-keys'
 import { Toaster } from '@/shared/ui/sonner'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { OpenedExchange } from '../../components/opened-exchange'
-import { UNDO_DELAY_MS } from '../../mutations'
 import type { ExchangeDetail } from '../../queries'
 import {
   type ExchangesToProcess,
@@ -395,7 +395,7 @@ describe('the exchanges to process on the dashboard', () => {
     expect(await screen.findByText('Échange marqué manqué')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ada Lovelace/ })).not.toBeInTheDocument()
     expect(sent('POST')).toEqual([])
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/missed`]))
   })
 
@@ -408,7 +408,7 @@ describe('the exchanges to process on the dashboard', () => {
     await user.click(screen.getByRole('button', { name: 'Annulé' }))
 
     expect(await screen.findByText('Échange annulé')).toBeInTheDocument()
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/cancellation`]))
   })
 
@@ -421,7 +421,7 @@ describe('the exchanges to process on the dashboard', () => {
     const toasts = await screen.findAllByText('Échange marqué manqué')
     const toast = toasts[0]?.closest('[data-sonner-toast]') as HTMLElement
     await user.click(within(toast).getByRole('button', { name: 'Annuler' }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(screen.getByRole('button', { name: /Ada Lovelace/ })).toBeInTheDocument()
     expect(sent('POST')).toEqual([])
@@ -439,7 +439,7 @@ describe('the exchanges to process on the dashboard', () => {
     await showTheCard([call])
 
     await user.click(screen.getByRole('button', { name: 'Manqué' }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/missed`]))
     expect(await screen.findByRole('button', { name: /Ada Lovelace/ })).toBeInTheDocument()
@@ -452,7 +452,7 @@ describe('the exchanges to process on the dashboard', () => {
     await showTheCard([call])
 
     await user.click(screen.getByRole('button', { name: 'Manqué' }))
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(await screen.findByText('Tout est à jour 🎉')).toBeInTheDocument()
     await waitFor(() => expect(within(theCard()).getByText('Tout est traité.')).toBeInTheDocument())
@@ -757,7 +757,7 @@ describe('the queue from the keyboard', () => {
 
     expect(screen.queryByRole('button', { name: /Ada Lovelace/ })).not.toBeInTheDocument()
     expect(sent('POST')).toEqual([])
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/missed`]))
   })
 
@@ -799,7 +799,7 @@ describe('the queue from the keyboard', () => {
     await showTheCard([{ ...call, exchange: { ...call.exchange, _links: links } }])
 
     await user.keyboard('m')
-    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     expect(within(theCard()).queryByRole('button', { name: 'Manqué' })).not.toBeInTheDocument()
     expect(theLines()[0]).not.toHaveAttribute('aria-hidden')
