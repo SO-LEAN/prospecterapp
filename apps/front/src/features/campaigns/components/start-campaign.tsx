@@ -29,7 +29,7 @@ export function StartCampaign({ campaign }: { campaign: Campaign }) {
   }
 
   const confirm = async () => {
-    await start.mutateAsync({ params: { path: { id: campaign.id } } })
+    await start.mutateAsync({ link: campaign._links.start })
     setOpen(false)
   }
 

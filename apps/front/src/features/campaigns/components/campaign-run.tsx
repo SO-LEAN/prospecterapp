@@ -43,6 +43,9 @@ import { OpenTheExchange } from './open-the-exchange'
 import { RecipientStatusMark } from './recipient-status-mark'
 
 type Contact = NonNullable<Recipient['contact']>
+type RecipientLinks = Recipient['_links']
+/** A recipient whose contact is kept, who carries `noteExchange` and whom the page has not handled yet. */
+type ToHandle = Recipient & { contact: Contact }
 type Handled = 'processed' | 'dismissed'
 
 /** The key that moves to the next recipient to handle without logging anything. */
@@ -68,25 +71,20 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
   const { data: recipients } = useSuspenseQuery(campaignRecipientsQuery(campaign.id))
   const [handled, setHandled] = useState<ReadonlyMap<string, Handled>>(new Map())
   const [chosen, choose] = useState<string | null>(null)
-  const isToHandle = (recipient: Recipient) =>
+  const isToHandle = (recipient: Recipient): recipient is ToHandle =>
     recipient.contact !== null &&
     recipient.contact !== undefined &&
     recipient._links.noteExchange !== undefined &&
     !handled.has(recipient.contact.id)
-  const toHandle = recipients.items.filter(isToHandle).flatMap(({ contact }) => (contact ? [contact] : []))
-  const ordered = [
-    ...recipients.items.filter(isToHandle),
-    ...recipients.items.filter((recipient) => !isToHandle(recipient)),
-  ]
-  const current = toHandle.find((contact) => contact.id === chosen) ?? toHandle[0] ?? null
-  const mayDismiss = (contactId: string) =>
-    recipients.items.find(({ contact }) => contact?.id === contactId)?._links.dismiss !== undefined
+  const toHandle = recipients.items.filter(isToHandle)
+  const ordered = [...toHandle, ...recipients.items.filter((recipient) => !isToHandle(recipient))]
+  const current = toHandle.find(({ contact }) => contact.id === chosen) ?? toHandle[0] ?? null
   useShortcutsShown(current ? CAMPAIGN_RUN_SHORTCUTS : NO_SHORTCUTS)
 
   const nextAfter = (contactId: string) => {
-    const following = toHandle[toHandle.findIndex((contact) => contact.id === contactId) + 1]
-    const first = toHandle.find((contact) => contact.id !== contactId)
-    choose((following ?? first)?.id ?? null)
+    const following = toHandle[toHandle.findIndex(({ contact }) => contact.id === contactId) + 1]
+    const first = toHandle.find(({ contact }) => contact.id !== contactId)
+    choose((following ?? first)?.contact.id ?? null)
   }
   const markHandled = (contactId: string, how: Handled) => {
     setHandled((before) => new Map(before).set(contactId, how))
@@ -105,7 +103,7 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
       ) {
         return
       }
-      nextAfter(current.id)
+      nextAfter(current.contact.id)
     }
     window.addEventListener('keydown', skip)
     return () => window.removeEventListener('keydown', skip)
@@ -129,7 +127,7 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
                 key={recipient.contact?.id ?? `erased-${index}`}
                 recipient={recipient}
                 status={(recipient.contact && handled.get(recipient.contact.id)) || recipient.status}
-                current={recipient.contact?.id === current?.id}
+                current={recipient.contact?.id === current?.contact.id}
                 onChoose={isToHandle(recipient) ? choose : undefined}
               />
             ))}
@@ -138,12 +136,12 @@ export function CampaignRun({ campaign }: { campaign: Campaign }) {
       </Card>
       {current ? (
         <RecipientPanel
-          key={current.id}
+          key={current.contact.id}
           campaign={campaign}
-          contact={current}
-          dismissible={mayDismiss(current.id)}
-          onHandled={(how) => markHandled(current.id, how)}
-          onNext={toHandle.length > 1 ? () => nextAfter(current.id) : undefined}
+          contact={current.contact}
+          links={current._links}
+          onHandled={(how) => markHandled(current.contact.id, how)}
+          onNext={toHandle.length > 1 ? () => nextAfter(current.contact.id) : undefined}
         />
       ) : (
         <div className="space-y-4">
@@ -216,14 +214,13 @@ function RecipientLine({
 function RecipientPanel({
   campaign,
   contact,
-  dismissible,
+  links,
   onHandled,
   onNext,
 }: {
   campaign: Campaign
   contact: Contact
-  /** The recipient carries `dismiss`. */
-  dismissible: boolean
+  links: RecipientLinks
   onHandled: (how: Handled) => void
   onNext?: () => void
 }) {
@@ -262,13 +259,7 @@ function RecipientPanel({
       <CardContent className="space-y-6">
         {message.data && <RenderedMessage campaign={campaign} contact={contact} message={message.data} />}
         {!message.isPending && (
-          <RecipientForm
-            campaign={campaign}
-            contact={contact}
-            message={message.data}
-            dismissible={dismissible}
-            onHandled={onHandled}
-          />
+          <RecipientForm campaign={campaign} message={message.data} links={links} onHandled={onHandled} />
         )}
       </CardContent>
     </Card>
@@ -342,15 +333,13 @@ const recipientFields = ['occurredAt', 'text', 'missed', 'reason'] as const
  */
 function RecipientForm({
   campaign,
-  contact,
   message,
-  dismissible,
+  links,
   onHandled,
 }: {
   campaign: Campaign
-  contact: Contact
   message?: CampaignMessage
-  dismissible: boolean
+  links: RecipientLinks
   onHandled: (how: Handled) => void
 }) {
   const { t } = useTranslation()
@@ -367,14 +356,14 @@ function RecipientForm({
     },
   })
   const { isSubmitting } = useFormState({ control: form.control })
-  const path = { id: campaign.id, contactId: contact.id }
+  const dismissible = links.dismiss !== undefined
   const refused = (error: unknown) => setGlobalErrors(applyViolations(error, form.setError, recipientFields))
 
   const save = form.handleSubmit(async (values) => {
     setGlobalErrors([])
     try {
       await note.mutateAsync({
-        params: { path },
+        link: links.noteExchange,
         body: {
           occurredAt: new Date(values.occurredAt).toISOString(),
           text: orNull(values.text),
@@ -391,7 +380,7 @@ function RecipientForm({
   const dismissIt = async () => {
     setGlobalErrors([])
     try {
-      await dismiss.mutateAsync({ params: { path }, body: { reason: orNull(form.getValues('reason')) } })
+      await dismiss.mutateAsync({ link: links.dismiss, body: { reason: orNull(form.getValues('reason')) } })
       onHandled('dismissed')
     } catch (error) {
       refused(error)
