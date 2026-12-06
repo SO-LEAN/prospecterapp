@@ -5,8 +5,9 @@ import { cn } from '@/shared/lib/utils'
 type Props = { name: string; logoUrl?: string | null; className?: string }
 
 /**
- * My account at a glance: its logo on a white tile, which keeps a dark logo readable on the ink and in the dark theme.
- * A wide logo fits a frame of fixed height and capped width. Without a logo, its initials show on a tile of its own.
+ * An account at a glance: mine in the app shell, the host's on the public booking page. Its logo sits on a white tile,
+ * which keeps a dark logo readable on the ink and in the dark theme. A wide logo fits a frame of fixed height and capped
+ * width. Without a logo, its initials show on a tile of its own.
  */
 export function AccountLogo({ name, logoUrl, className }: Props) {
   if (!logoUrl) {

@@ -214,7 +214,7 @@ describe('the public page of a booking', () => {
     expect(within(panel as HTMLElement).queryByText('Prospecter')).not.toBeInTheDocument()
   })
 
-  it('says « Propulsé par Prospecter » discreetly at its foot, with the petrol tile of the brand', async () => {
+  it("says « Propulsé par Prospecter » discreetly at its foot, with the brand's petrol tile", async () => {
     theApiAnswers(200, anOpenPage())
 
     await renderTheSpaAt(`/booking/${CODE}`)
