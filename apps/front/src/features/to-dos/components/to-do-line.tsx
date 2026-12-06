@@ -33,8 +33,8 @@ type Props = {
 const LATE_STRIPE = 'shadow-[inset_4px_0_0_var(--color-warning)]'
 
 /**
- * One to-do in « À traiter », in an exchange's columns: its pill, which is its box, when it is due and since when it is
- * late, its text and for whom, then its gestures, each in its column. A late one has a stripe. Once the to-do is ticked
+ * One to-do in « À traiter », in an exchange's columns: its pill, which is its box, when it is due and how many days
+ * late it is, its text and for whom, then its gestures, each in its column. A late one has a stripe. Once the to-do is ticked
  * off, its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its toast
  * offers to take the tick back. « Fait » ticks it off as its pill does. « Reporter » opens its revision, where a
  * shortcut sets its new day. On a line that answers keys, they show their keys, F and R, which the queue handles. Its
@@ -81,7 +81,7 @@ export function ToDoLine({ toDo, daysOverdue, onTickedOff, onLeave }: Props) {
 type Toggle = ReturnType<typeof useToggle>
 
 /**
- * The to-do's pill, which is its box: a round box, empty while the to-do is to do, which shows its tick on hover and on
+ * The to-do's pill, which is its box: a round box, empty while the to-do is open, which shows its tick on hover and on
  * focus. An exchange shows its square tile in its place.
  */
 function Pill({ toDo, toggle }: { toDo: ToDo; toggle: Toggle }) {
@@ -106,8 +106,8 @@ function Pill({ toDo, toggle }: { toDo: ToDo; toggle: Toggle }) {
 type GesturesProps = Pick<Props, 'toDo' | 'onLeave'> & { toggle: Toggle; onPostpone: () => void }
 
 /**
- * The to-do's gestures in their columns, as its links allow: « Fait », « Reporter », nothing where an exchange is
- * missed, then its bin, which erases it without asking once its toast closes.
+ * The to-do's gestures in their columns, as its links allow: « Fait », « Reporter », an empty column where an exchange
+ * offers « Manqué », then its bin, which erases it without confirmation once its toast closes.
  */
 function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
   const { t } = useTranslation()
