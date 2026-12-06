@@ -397,6 +397,30 @@ describe('ContactsSection', () => {
     expect(screen.getByRole('searchbox', { name: 'Rechercher un de mes contacts…' })).toHaveFocus()
   })
 
+  it('removes a contact from the organization where their link points, once confirmed', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const commands: string[] = []
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      const path = new URL(request.url).pathname
+      if (request.method !== 'GET') {
+        commands.push(`${request.method} ${path}`)
+        return new Response(null, { status: 204 })
+      }
+      return path === `/api/organizations/${QA_CONTACTS}/contacts`
+        ? Response.json({ items: [adaAttached] })
+        : Response.json(theContactsListOffering(false))
+    })
+    const { user } = await renderTheContactsOf(qaContacts, [adaAttached])
+
+    await user.click(screen.getByRole('button', { name: 'Retirer Ada Lovelace des contacts' }))
+    await user.click(await screen.findByRole('button', { name: 'Retirer' }))
+
+    await waitFor(() =>
+      expect(commands).toEqual([`DELETE /api/organizations/${QA_CONTACTS}/contacts/${ADA}`]),
+    )
+  })
+
   it('offers no change of the contacts without a link to collect or to attach one', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     givenTheContactsList(false)
