@@ -97,9 +97,11 @@ const theContactsListOffering = (collect: boolean) => ({
   },
 })
 
-/** The API serves the contacts list, offering or not to collect one. */
+/** The API serves the contacts list, offering or not to collect one. Only the list unsearched offers it. */
 function givenTheContactsList(collect: boolean) {
-  theApi.mockImplementation(async () => Response.json(theContactsListOffering(collect)))
+  theApi.mockImplementation(async (input) =>
+    Response.json(theContactsListOffering(collect && !new URL((input as Request).url).searchParams.get('q'))),
+  )
 }
 
 async function collectAda(user: ReturnType<typeof userEvent.setup>) {
