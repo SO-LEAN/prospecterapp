@@ -116,7 +116,7 @@ describe('CompleteMyProfileForm', () => {
     })
   })
 
-  it('gives the name where the account answered once the email is given points', async () => {
+  it('gives the name by the link the account answers once the email is saved', async () => {
     theApi
       .mockResolvedValueOnce(Response.json(completed('', '', LOGIN_EMAIL)))
       .mockResolvedValueOnce(Response.json(completed('Ada', 'Lovelace', LOGIN_EMAIL)))

@@ -32,7 +32,8 @@ type Props = {
 
 /**
  * Google Calendar: connected, to reconnect once Google refused its access, or to connect. It is unavailable unless
- * the connections carry `connectGoogle`. A connection offers to reconnect or disconnect it while it carries `reconnect` or `disconnect`.
+ * the connections carry `connectGoogle`. A connection offers to reconnect or disconnect it while it carries
+ * `reconnect` or `disconnect`.
  */
 export function GoogleCalendarCard({ connection, connectGoogle, unchecked = false, goTo }: Props) {
   const { t } = useTranslation()
