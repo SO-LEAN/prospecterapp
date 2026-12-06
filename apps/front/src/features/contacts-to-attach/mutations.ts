@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { fetchClient } from '@/shared/api/client'
+import { type Link, perform } from '@/shared/api/commands'
 import { readTheExchangesAgain } from '@/shared/api/exchanges'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
-import { dataOf } from '@/shared/api/slices'
 
+/** The organization that offers to attach the contact (`addContact`), or the one to create (`startProspecting`). */
 type Attachment = { contactId: string } & (
-  | { organizationId: string }
-  | { corporateName: string; email: string }
+  | { addContact: Link }
+  | { startProspecting: Link | undefined; corporateName: string; email: string }
 )
 
 /**
@@ -23,15 +23,10 @@ export function useAttach(onAttached: () => void) {
 
   return useMutation({
     mutationFn: async (attachment: Attachment) => {
-      const organizationId =
-        'organizationId' in attachment ? attachment.organizationId : await createdToAttachTo(attachment)
-      if (organizationId === null) return
-      dataOf(
-        await fetchClient.POST('/api/organizations/{id}/contacts', {
-          params: { path: { id: organizationId } },
-          body: { personId: attachment.contactId },
-        }),
-      )
+      const addContact =
+        'addContact' in attachment ? attachment.addContact : await createdToAttachTo(attachment)
+      if (addContact === undefined) return
+      await perform('addContact', { link: addContact, body: { personId: attachment.contactId } })
     },
     onSuccess: () => {
       toast.success(t('common.saved'))
@@ -49,27 +44,25 @@ export function useAttach(onAttached: () => void) {
   })
 }
 
-/**
- * Creates the organization, then gives its id when it offers to attach a contact (its `addContact` link), or null
- * when it does not.
- */
+/** Creates the organization, then gives its `addContact` link, when it offers to attach a contact. */
 async function createdToAttachTo({
+  startProspecting,
   corporateName,
   email,
 }: {
+  startProspecting: Link | undefined
   corporateName: string
   email: string
-}): Promise<string | null> {
-  const organization = dataOf(
-    await fetchClient.POST('/api/organizations', {
-      body: {
-        legalIdentity: { corporateName, form: null, type: null, siret: null },
-        contactDetails: { email, phoneNumber: null, language: null, links: [], website: null },
-        address: null,
-        observations: null,
-        holdingId: null,
-      },
-    }),
-  )
-  return organization._links.addContact ? organization.id : null
+}): Promise<Link | undefined> {
+  const organization = await perform('startProspecting', {
+    link: startProspecting,
+    body: {
+      legalIdentity: { corporateName, form: null, type: null, siret: null },
+      contactDetails: { email, phoneNumber: null, language: null, links: [], website: null },
+      address: null,
+      observations: null,
+      holdingId: null,
+    },
+  })
+  return organization._links.addContact
 }
