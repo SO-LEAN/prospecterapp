@@ -119,7 +119,11 @@ export function useEraseToDoOnceItsToastCloses() {
 
   return (toDo: Pick<ToDo, '_links'>, onLeave: () => () => void) => {
     const back = onLeave()
-    undoable(t('toDos.erased'), () => erase.mutate({ link: toDo._links.erase }, { onError: back }), back)
+    undoable(
+      t('toDos.erasedAtOnce'),
+      () => erase.mutate({ link: toDo._links.erase }, { onError: back }),
+      back,
+    )
   }
 }
 
