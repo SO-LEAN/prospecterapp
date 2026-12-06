@@ -19,6 +19,7 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 const ACME = '0190a1c0-0000-7000-8000-000000000002'
+const GLOBEX = '0190a1c0-0000-7000-8000-000000000004'
 
 const acme: Organization = {
   id: ACME,
@@ -149,10 +150,11 @@ describe('the intentions on an organization', () => {
     expect(queryClient.getQueryState(toLocate)?.isInvalidated).toBe(true)
   })
 
-  it('drop the record of the organization no longer prospected', async () => {
+  it('drop the record of the organization no longer prospected, and only its own', async () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
     const queryClient = new QueryClient()
     queryClient.setQueryData(organizationQuery(ACME).queryKey, { id: ACME } as Organization)
+    queryClient.setQueryData(organizationQuery(GLOBEX).queryKey, { id: GLOBEX } as Organization)
     const { result } = renderHook(() => useStopProspecting(ACME), { wrapper: withTheCache(queryClient) })
 
     await act(() =>
@@ -160,6 +162,7 @@ describe('the intentions on an organization', () => {
     )
 
     expect(queryClient.getQueryData(organizationQuery(ACME).queryKey)).toBeUndefined()
+    expect(queryClient.getQueryData(organizationQuery(GLOBEX).queryKey)).toEqual({ id: GLOBEX })
   })
 
   it('have the tags of a new organization read again once the reactions recorded where it is', async () => {
