@@ -125,6 +125,14 @@ describe('GoogleClientCard', () => {
     expect(screen.getByLabelText('Secret du client')).toHaveValue('')
   })
 
+  it('shows in its form the id of a client saved meanwhile', () => {
+    const { queryClient, rerender } = renderTheCard(configured('client-of-solean'))
+
+    rerender(theCard(queryClient, configured('another-client')))
+
+    expect(screen.getByLabelText('Identifiant du client')).toHaveValue('another-client')
+  })
+
   it('saves the id and the secret of the client, and keeps the client the API answers', async () => {
     theApi.mockResolvedValue(Response.json(configured('another-client')))
     const { user, queryClient } = renderTheCard(none)

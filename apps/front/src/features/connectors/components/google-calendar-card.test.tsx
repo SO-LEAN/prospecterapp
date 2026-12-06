@@ -251,6 +251,12 @@ describe('GoogleCalendarCard', () => {
     expect(screen.queryByRole('button', { name: 'Connecter' })).not.toBeInTheDocument()
   })
 
+  it('says nothing of a check while Google answered it', () => {
+    renderTheCard(connection('connected'))
+
+    expect(screen.queryByText(/Google ne répond pas/)).not.toBeInTheDocument()
+  })
+
   it('says a connection Google refuses is to reconnect', () => {
     renderTheCard(connection('toReconnect'))
 
