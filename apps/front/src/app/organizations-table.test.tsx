@@ -389,6 +389,37 @@ describe('the organizations’ table', () => {
     const first = Array.from({ length: 20 }, (_, index) => anOrganization(index + 1))
     const next = Array.from({ length: 20 }, (_, index) => anOrganization(index + 21))
 
+    /** The preview buttons scrolled into view, by their name, with how they were scrolled. */
+    function theRowsScrolled() {
+      const scrolled: { row: string | null; options: unknown }[] = []
+      const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+        this: Element,
+        options,
+      ) {
+        scrolled.push({ row: this.getAttribute('aria-label'), options })
+      })
+      onTestFinished(() => spy.mockRestore())
+      return scrolled
+    }
+
+    it('returns to it once only: a search that shows it elsewhere leaves the focus in the search box', async () => {
+      theApiAnswers({
+        '/api/organizations?q=org': aSlice(first, first[19]?.id),
+        [`/api/organizations?q=org&after=${first[19]?.id}`]: aSlice(next),
+        '/api/organizations?q=orga': aSlice([next[9], ...first].filter((organization) => !!organization)),
+      })
+      const scrolled = theRowsScrolled()
+      const router = await renderTheSpaAt(`/organizations?q=org&selected=${next[9]?.id}`)
+      await waitFor(() => expect(previewButtonOf('Organisation 30')).toHaveFocus())
+
+      await userEvent.type(screen.getByRole('searchbox'), 'a')
+
+      await waitFor(() => expect(router.state.location.search).toMatchObject({ q: 'orga' }))
+      await waitFor(() => expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(1 + 21))
+      expect(screen.getByRole('searchbox')).toHaveFocus()
+      expect(scrolled).toEqual([{ row: 'Aperçu d’Organisation 30', options: { block: 'center' } }])
+    })
+
     it('shows it again in the middle of the screen, its row focused, the search kept, on going back', async () => {
       theApiAnswers({
         '/api/organizations?q=org': aSlice(first, first[19]?.id),
@@ -400,14 +431,7 @@ describe('the organizations’ table', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'Aperçu d’Organisation 30' }))
       await router.navigate({ to: '/organizations/new' })
       await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument())
-      const scrolled: unknown[] = []
-      const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
-        this: Element,
-        options,
-      ) {
-        scrolled.push({ row: this.getAttribute('aria-label'), options })
-      })
-      onTestFinished(() => spy.mockRestore())
+      const scrolled = theRowsScrolled()
 
       router.history.back()
 
