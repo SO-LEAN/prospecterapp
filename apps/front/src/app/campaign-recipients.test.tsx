@@ -6,7 +6,6 @@ import type { Campaign, RecipientList, TargetedContact } from '@/features/campai
 import type { ExchangeDetail } from '@/features/exchanges/queries'
 import type { SuggestedTags } from '@/features/tags/queries'
 import { AFTER_THE_REACTIONS_MS } from '@/shared/api/reactions'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A campaign's recipients (ADR 0144). The member confirms and freezes a draft, then changes its list by hand. */
@@ -38,7 +37,6 @@ const me: Account = {
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: {
     self: { href: '/api/me', method: 'GET' },
-    ...THE_RECORDS_TEMPLATES,
     campaigns: { href: '/api/campaigns', method: 'GET' },
   },
 }

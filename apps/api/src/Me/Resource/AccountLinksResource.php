@@ -6,7 +6,6 @@ namespace App\Me\Resource;
 
 use App\Shared\Resource\LinkResource;
 use App\Shared\Resource\Offers;
-use App\Shared\Resource\TemplatedLinkResource;
 use OpenApi\Attributes as OA;
 
 /**
@@ -42,18 +41,12 @@ final readonly class AccountLinksResource
         public ?LinkResource $organizations = null,
         #[OA\Property(description: 'My team\'s contacts. Offered only to a prospector', nullable: false)]
         public ?LinkResource $contacts = null,
-        #[OA\Property(description: 'My calendar over a period: the client fills the template\'s query. Offered only to a prospector', nullable: false)]
-        public ?TemplatedLinkResource $calendar = null,
+        #[OA\Property(description: 'My calendar over a period, read with the query parameters from, to and timeZone. Offered only to a prospector', nullable: false)]
+        public ?LinkResource $calendar = null,
         #[OA\Property(description: 'My team\'s campaigns. Offered only to a prospector with the right to manage personal data', nullable: false)]
         public ?LinkResource $campaigns = null,
         #[OA\Property(description: 'My to-dos. Offered only to a prospector with the right to manage personal data', nullable: false)]
         public ?LinkResource $toDos = null,
-        #[OA\Property(description: 'An organization, read by its id: the client fills the template. Offered only to a prospector', nullable: false)]
-        public ?TemplatedLinkResource $organization = null,
-        #[OA\Property(description: 'A contact, read by its id: the client fills the template. Offered only to a prospector', nullable: false)]
-        public ?TemplatedLinkResource $contact = null,
-        #[OA\Property(description: 'A campaign, read by its id on the reader\'s clock: the client fills the template with the campaign\'s id and the reader\'s time zone. Offered only to a prospector with the right to manage personal data', nullable: false)]
-        public ?TemplatedLinkResource $campaign = null,
         #[OA\Property(description: 'Start prospecting an organization. Offered only to a prospector', nullable: false)]
         #[Offers('api_organizations_start_prospecting')]
         public ?LinkResource $startProspecting = null,

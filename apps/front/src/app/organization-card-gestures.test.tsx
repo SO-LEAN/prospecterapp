@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization } from '@/features/organizations/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The gestures in an organization card's header, on the SPA's routes: « Noter », « Planifier » and « Action ». */
@@ -30,7 +29,7 @@ const me: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: link('/api/me'), ...THE_RECORDS_TEMPLATES },
+  _links: { self: link('/api/me') },
 }
 
 const safran: Organization = {

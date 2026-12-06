@@ -30,7 +30,7 @@ class AccountApiTest extends ApiTestCase
     /** The links of the sections my account may lead me to. */
     private const array SECTIONS = ['dashboard', 'organizations', 'contacts', 'calendar', 'campaigns', 'toDos'];
 
-    /** The templates of the records my account may let me read. */
+    /** The templates of the records that my account no longer gives: the SPA reads a record by its typed path (ADR 0254). */
     private const array RECORDS = ['organization', 'contact', 'campaign'];
 
     protected function setUp(): void
@@ -105,7 +105,7 @@ class AccountApiTest extends ApiTestCase
             'dashboard' => ['href' => '/api/dashboard', 'method' => 'GET'],
             'organizations' => ['href' => '/api/organizations', 'method' => 'GET'],
             'contacts' => ['href' => '/api/contacts', 'method' => 'GET'],
-            'calendar' => ['href' => '/api/me/calendar{?from,to,timeZone}', 'method' => 'GET', 'templated' => true],
+            'calendar' => ['href' => '/api/me/calendar', 'method' => 'GET'],
             'campaigns' => ['href' => '/api/campaigns', 'method' => 'GET'],
             'toDos' => ['href' => '/api/me/to-dos', 'method' => 'GET'],
         ], array_intersect_key($links, array_flip(self::SECTIONS)));
@@ -138,42 +138,11 @@ class AccountApiTest extends ApiTestCase
         $this->assertSame(self::SECTIONS, array_values(array_intersect(array_keys($links), self::SECTIONS)));
     }
 
-    public function testMyAccountGivesAManagerOfThePersonalDataEveryRecordsTemplate(): void
+    public function testMyAccountGivesNoRecordsTemplate(): void
     {
-        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
-
-        $this->assertSame([
-            'organization' => ['href' => '/api/organizations/{id}', 'method' => 'GET', 'templated' => true],
-            'contact' => ['href' => '/api/contacts/{id}', 'method' => 'GET', 'templated' => true],
-            'campaign' => ['href' => '/api/campaigns/{id}{?timeZone}', 'method' => 'GET', 'templated' => true],
-        ], array_intersect_key($links, array_flip(self::RECORDS)));
-    }
-
-    public function testMyAccountGivesAProspectorWithoutTheRightNoCampaignsTemplate(): void
-    {
-        $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
-
-        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
-
-        $this->assertSame(['organization', 'contact'], array_values(array_intersect(array_keys($links), self::RECORDS)));
-    }
-
-    public function testMyAccountGivesNoRecordsTemplateToAMemberWhoDoesNotProspect(): void
-    {
-        $this->login($this->aMemberOfTheFixtures('personal-data-manager', Role::User, Role::PersonalData));
-
         $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
 
         $this->assertSame([], array_values(array_intersect(array_keys($links), self::RECORDS)));
-    }
-
-    public function testMyAccountGivesAnAdministratorEveryRecordsTemplate(): void
-    {
-        $this->login($this->aMemberOfTheFixtures('administrator', Role::Admin));
-
-        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
-
-        $this->assertSame(self::RECORDS, array_values(array_intersect(array_keys($links), self::RECORDS)));
     }
 
     public function testEachIntentionChangesOnlyItsPart(): void

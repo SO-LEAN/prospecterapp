@@ -6,7 +6,6 @@ import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
 import type { Exchange } from '@/features/exchanges/queries'
 import type { ToDo } from '@/features/to-dos/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A contact's card header, on the SPA's routes: what its reader may see, and what comes next. */
@@ -34,7 +33,7 @@ const me: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' }, ...THE_RECORDS_TEMPLATES },
+  _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
 const theContact = (contact: Partial<Contact>): Contact => ({

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact, ContactInList } from '@/features/contacts/queries'
 import type { ContactTags, SuggestedTags } from '@/features/tags/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The contacts that carry every chosen tag, on the SPA's routes. The URL keeps the filter, and the page shows the count. */
@@ -32,7 +31,7 @@ const me: Account = {
   name: { firstName: 'Alan', lastName: 'Turing' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' }, ...THE_RECORDS_TEMPLATES },
+  _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
 const inList = (id: string, firstName: string, lastName: string): ContactInList => ({

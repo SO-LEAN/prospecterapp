@@ -28,7 +28,7 @@ const me: Account = {
   _links: {
     self: { href: '/api/me', method: 'GET' },
     dashboard: { href: '/api/dashboard', method: 'GET' },
-    calendar: { href: '/api/me/calendar{?from,to,timeZone}', method: 'GET', templated: true },
+    calendar: { href: '/api/me/calendar', method: 'GET' },
     organizations: { href: '/api/organizations', method: 'GET' },
     contacts: { href: '/api/contacts', method: 'GET' },
   },

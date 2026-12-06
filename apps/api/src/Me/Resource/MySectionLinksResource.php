@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Me\Resource;
 
 use App\Shared\Resource\LinkResource;
-use App\Shared\Resource\TemplatedLinkResource;
 
 /**
  * The sections my roles let me reach. My account's composition copies them into `AccountLinksResource` (ADR 0251).
@@ -16,7 +15,7 @@ final readonly class MySectionLinksResource
         public ?LinkResource $dashboard = null,
         public ?LinkResource $organizations = null,
         public ?LinkResource $contacts = null,
-        public ?TemplatedLinkResource $calendar = null,
+        public ?LinkResource $calendar = null,
         public ?LinkResource $campaigns = null,
         public ?LinkResource $toDos = null,
     ) {
