@@ -15,7 +15,13 @@ import {
   usePlanExchange,
   usePlanOrganizationExchange,
 } from './mutations'
-import { type ExchangeDetail, exchangeQuery, timelineQuery } from './queries'
+import {
+  type ExchangeDetail,
+  exchangeQuery,
+  organizationUpcomingQuery,
+  timelineQuery,
+  upcomingQuery,
+} from './queries'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -160,6 +166,41 @@ describe('the gestures on the exchanges', () => {
       await act(() => result.current.mutateAsync(planned as Parameters<typeof result.current.mutateAsync>[0]))
 
       expect(calendar.isReadAgain()).toBe(true)
+    },
+  )
+
+  it.each([
+    [
+      'with a contact',
+      () => usePlanExchange(GRACE),
+      upcomingQuery(GRACE).queryKey,
+      {
+        link: { href: `/api/contacts/${GRACE}/upcoming-exchanges`, method: 'POST' },
+        body: { channel: 'call', occurredAt: '2099-11-18T08:00:00+00:00' },
+      },
+    ],
+    [
+      'with an organization',
+      () => usePlanOrganizationExchange(ACME),
+      organizationUpcomingQuery(ACME).queryKey,
+      {
+        link: { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'POST' },
+        body: { exchange: { channel: 'call', occurredAt: '2099-11-18T08:00:00+00:00' } },
+      },
+    ],
+  ] as const)(
+    'show the upcoming exchanges the API answered once an exchange is planned %s',
+    async (_with, usePlan, upcoming, planned) => {
+      const answered = { items: [], _links: { self: { href: '/', method: 'GET' } } }
+      theApi.mockResolvedValue(Response.json(answered, { status: 201 }))
+      const queryClient = new QueryClient()
+      const { result } = renderHook(usePlan as () => ReturnType<typeof usePlanExchange>, {
+        wrapper: withTheCache(queryClient),
+      })
+
+      await act(() => result.current.mutateAsync(planned as Parameters<typeof result.current.mutateAsync>[0]))
+
+      expect(queryClient.getQueryData(upcoming)).toEqual({ pages: [answered], pageParams: [undefined] })
     },
   )
 })
