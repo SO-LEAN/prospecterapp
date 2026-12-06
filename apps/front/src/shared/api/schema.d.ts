@@ -3120,12 +3120,15 @@ export interface components {
             revision: number;
             toAttach?: components["schemas"]["ToAttachResource"];
         };
+        OrganizationOfContactLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
         OrganizationOfContactResource: {
             id: string;
             name: string;
             /** @description Its logo, to recognize it at a glance. None when it has no logo */
             logo?: components["schemas"]["ImageResource"] | null;
-            organization: components["schemas"]["LinkResource"];
+            _links: components["schemas"]["OrganizationOfContactLinksResource"];
         };
         InheritedTagResource: {
             /**
@@ -3146,6 +3149,9 @@ export interface components {
             /** @description Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN */
             automatic: string[];
         };
+        ContactInListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
         ContactInListResource: {
             id: string;
             name: components["schemas"]["PersonNameResource"];
@@ -3161,7 +3167,7 @@ export interface components {
             picture?: components["schemas"]["ImageResource"] | null;
             organizations: components["schemas"]["OrganizationOfContactResource"][];
             tags: components["schemas"]["TagsOfContactResource"];
-            contact: components["schemas"]["LinkResource"];
+            _links: components["schemas"]["ContactInListLinksResource"];
         };
         ContactListLinksResource: {
             self: components["schemas"]["LinkResource"];

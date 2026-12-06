@@ -45,7 +45,7 @@ describe('ContactSummary', () => {
     )
     queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, {
       items: [
-        { id: ACME, name: 'ACME', organization: { href: `/api/organizations/${ACME}`, method: 'GET' } },
+        { id: ACME, name: 'ACME', _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } } },
       ],
     })
 

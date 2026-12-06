@@ -262,8 +262,18 @@ class ContactApiTest extends ApiTestCase
 
         $this->assertCount(1, self::recordsAt($page, 'items'));
         $this->assertSame('Grace', self::valueAt($page, 'items', 0, 'name', 'firstName'));
-        $this->assertSame([['id' => $organization, 'name' => 'Navy', 'logo' => null, 'organization' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]], self::valueAt($page, 'items', 0, 'organizations'));
+        $this->assertSame([['id' => $organization, 'name' => 'Navy', 'logo' => null, '_links' => ['self' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]]], self::valueAt($page, 'items', 0, 'organizations'));
         $this->assertSame(['self', 'search', 'collect', 'recognizeCaller', 'searchByTags'], array_keys(self::recordAt($page, '_links')));
+    }
+
+    public function testEachContactFoundLinksItselfBySelf(): void
+    {
+        $contact = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
+
+        $found = $this->requestJson('GET', '/api/contacts?q=lovel');
+
+        $this->assertSame([$contact, ['self' => ['href' => '/api/contacts/'.$contact, 'method' => 'GET']]], [self::valueAt($found, 'items', 0, 'id'), self::valueAt($found, 'items', 0, '_links')]);
+        $this->assertArrayNotHasKey('contact', self::recordAt($found, 'items', 0));
     }
 
     public function testTheListShowsTheLogoOfEachContactsOrganizationInTheSizesOfTheScreens(): void

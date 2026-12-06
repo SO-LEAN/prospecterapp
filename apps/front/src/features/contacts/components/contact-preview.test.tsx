@@ -22,10 +22,14 @@ const nicolas: ContactInList = {
   },
   masked: false,
   organizations: [
-    { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+    {
+      id: SAFRAN,
+      name: 'Safran SA',
+      _links: { self: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+    },
   ],
   tags: { own: [], inherited: [], automatic: [] },
-  contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
 }
 
 async function renderThePreview(contact: ContactInList, onClose = () => {}) {

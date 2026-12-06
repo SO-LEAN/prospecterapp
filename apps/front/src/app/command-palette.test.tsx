@@ -65,10 +65,14 @@ const sophieFound = {
       contactDetails: { links: [] },
       masked: false,
       organizations: [
-        { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}` } },
+        {
+          id: SAFRAN,
+          name: 'Safran SA',
+          _links: { self: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+        },
       ],
       tags: [],
-      contact: { href: `/api/contacts/${SOPHIE}`, method: 'GET' },
+      _links: { self: { href: `/api/contacts/${SOPHIE}`, method: 'GET' } },
     },
   ],
   _links: { self: { href: '/api/contacts?q=saf', method: 'GET' } },
@@ -183,7 +187,7 @@ const everyGestureOffered = {
         contactDetails: { email: null, phoneNumber: null, links: [] },
         masked: false,
         _links: {
-          contact: { href: `/api/contacts/${SOPHIE}`, method: 'GET' },
+          _links: { self: { href: `/api/contacts/${SOPHIE}`, method: 'GET' } },
           noteToDo: POST(`/api/contacts/${SOPHIE}/to-dos`),
         },
       },
@@ -766,7 +770,7 @@ describe('the ⌘K palette', () => {
           id: NICOLAS,
           name: { firstName: 'Nicolas', lastName: 'Bonnet' },
           jobTitle: 'Directeur des achats',
-          contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+          _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
         },
       ],
     }

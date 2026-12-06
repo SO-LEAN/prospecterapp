@@ -118,11 +118,11 @@ const aContact = (id: string, firstName: string): TargetedContact => ({
     {
       id: '0190a1c0-0000-7000-8000-00000000ac00',
       name: 'ACME',
-      organization: { href: '/api/organizations/0190a1c0-0000-7000-8000-00000000ac00', method: 'GET' },
+      _links: { self: { href: '/api/organizations/0190a1c0-0000-7000-8000-00000000ac00', method: 'GET' } },
     },
   ],
   tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'] },
-  contact: { href: `/api/contacts/${id}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
 const messageFor = (firstName: string): CampaignMessage => ({ subject: null, text: `Bonjour ${firstName}` })

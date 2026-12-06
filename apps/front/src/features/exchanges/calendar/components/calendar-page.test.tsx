@@ -67,7 +67,7 @@ const ACME = '0190a1c0-0000-7000-8000-00000000b000'
 const ACME_OF_THE_CONTACT: CalendarExchange['organization'] = {
   id: ACME,
   name: 'ACME',
-  organization: { href: `/api/organizations/${ACME}`, method: 'GET' },
+  _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
 }
 
 /** The URLs that the calendar asked the API for, with the period in each. They show what it read ahead. */

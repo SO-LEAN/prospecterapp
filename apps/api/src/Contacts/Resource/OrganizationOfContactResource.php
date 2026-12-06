@@ -7,10 +7,10 @@ namespace App\Contacts\Resource;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\ImageResource;
-use App\Shared\Resource\LinkResource;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 final readonly class OrganizationOfContactResource
 {
@@ -19,8 +19,8 @@ final readonly class OrganizationOfContactResource
         public string $name,
         #[OA\Property(description: 'Its logo, to recognize it at a glance. None when it has no logo')]
         public ?ImageResource $logo,
-        #[OA\Property(description: 'The organization, GET /api/organizations/{id}')]
-        public LinkResource $organization,
+        #[SerializedName('_links')]
+        public OrganizationOfContactLinksResource $links,
     ) {
     }
 
@@ -39,6 +39,6 @@ final readonly class OrganizationOfContactResource
 
     public static function of(OrganizationOfContact $organization, Links $links, ImageResourceFactory $images): self
     {
-        return new self($organization->id, $organization->fullName, $images->create($organization->logo?->url), $links->to('api_organizations_show', ['id' => $organization->id]));
+        return new self($organization->id, $organization->fullName, $images->create($organization->logo?->url), new OrganizationOfContactLinksResource($links->to('api_organizations_show', ['id' => $organization->id])));
     }
 }

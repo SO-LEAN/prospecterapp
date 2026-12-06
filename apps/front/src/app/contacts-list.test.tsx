@@ -45,7 +45,7 @@ const nicolas: ContactInList = {
     inherited: [{ name: '#GRAND_EST', from: [], geographic: true }],
     automatic: ['#EMAIL', '#PHONE'],
   },
-  contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
 }
 
 /** The contacts the API finds for each text searched. Any other text finds Nicolas. Each slice follows the cursor `after`. */
