@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/shared/ui/switch'
 import { type BookingPage, useSetWindows } from '../mutations'
 import {
+  canTakeAnotherWindow,
   copiedToWorkingDays,
   type DayWindows,
   type Hours,
@@ -20,6 +21,8 @@ import {
   weekOf,
   windowsOf,
   withAddedWindow,
+  withChangedWindow,
+  withoutWindow,
 } from '../weekly-windows'
 
 type Props = { page: BookingPage }
@@ -76,11 +79,7 @@ function DayRow({ day, windows, onChange }: DayProps) {
   const dayName = t(`booking.windows.weekdays.${day}`)
   const switchId = `window-${day}`
 
-  const changeWindow = (index: number, hours: Partial<Hours>) =>
-    onChange({
-      ...windows,
-      windows: windows.windows.map((window, at) => (at === index ? { ...window, ...hours } : window)),
-    })
+  const removable = windows.windows.length > 1
 
   return (
     <li className="flex flex-wrap items-start gap-3">
@@ -94,43 +93,19 @@ function DayRow({ day, windows, onChange }: DayProps) {
         {dayName}
       </Label>
       <ol className="space-y-2">
-        {windows.windows.map((window, index) => {
-          const which = { day: dayName, number: index + 1 }
-          return (
+        {windows.windows.map((hours, index) => (
+          <WindowRow
             // biome-ignore lint/suspicious/noArrayIndexKey: a day's windows have no identity but their place
-            <li key={index} className="flex items-center gap-3">
-              <TimeSelect
-                label={t('booking.windows.fromOf', which)}
-                value={window.from}
-                disabled={!windows.on}
-                onChange={(from) => changeWindow(index, { from })}
-              />
-              <span aria-hidden className="text-muted-foreground">
-                –
-              </span>
-              <TimeSelect
-                label={t('booking.windows.toOf', which)}
-                value={window.to}
-                disabled={!windows.on}
-                onChange={(to) => changeWindow(index, { to })}
-              />
-              {windows.windows.length > 1 && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('booking.windows.remove', which)}
-                  onClick={() =>
-                    onChange({ ...windows, windows: windows.windows.filter((_, at) => at !== index) })
-                  }
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              )}
-            </li>
-          )
-        })}
+            key={index}
+            which={{ day: dayName, number: index + 1 }}
+            hours={hours}
+            disabled={!windows.on}
+            onChange={(changed) => onChange(withChangedWindow(windows, index, changed))}
+            onRemove={removable ? () => onChange(withoutWindow(windows, index)) : undefined}
+          />
+        ))}
       </ol>
-      {windows.on && (
+      {canTakeAnotherWindow(windows) && (
         <Button
           variant="ghost"
           size="sm"
@@ -139,6 +114,48 @@ function DayRow({ day, windows, onChange }: DayProps) {
         >
           <Plus aria-hidden />
           {t('booking.windows.add')}
+        </Button>
+      )}
+    </li>
+  )
+}
+
+type WindowProps = {
+  which: { day: string; number: number }
+  hours: Hours
+  disabled: boolean
+  onChange: (changed: Partial<Hours>) => void
+  onRemove?: () => void
+}
+
+function WindowRow({ which, hours, disabled, onChange, onRemove }: WindowProps) {
+  const { t } = useTranslation()
+
+  return (
+    <li className="flex items-center gap-3">
+      <TimeSelect
+        label={t('booking.windows.fromOf', which)}
+        value={hours.from}
+        disabled={disabled}
+        onChange={(from) => onChange({ from })}
+      />
+      <span aria-hidden className="text-muted-foreground">
+        –
+      </span>
+      <TimeSelect
+        label={t('booking.windows.toOf', which)}
+        value={hours.to}
+        disabled={disabled}
+        onChange={(to) => onChange({ to })}
+      />
+      {onRemove && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t('booking.windows.remove', which)}
+          onClick={onRemove}
+        >
+          <Trash2 aria-hidden />
         </Button>
       )}
     </li>

@@ -354,6 +354,57 @@ describe('BookingSection', () => {
     expect(await rejectionsLeftUnhandled()).toEqual([])
   })
 
+  it('turns a day on with a window from 9h00 to 12h00', async () => {
+    theApi.mockResolvedValue(Response.json(open))
+    const user = await renderTheSection(neverSet)
+
+    await user.click(screen.getByRole('switch', { name: 'Mardi : on peut me réserver' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect((await sent()).body.windows).toEqual([{ weekday: 'tuesday', from: '09:00', to: '12:00' }])
+  })
+
+  it('ends a window added late in the day at its last quarter hour', async () => {
+    const user = await renderTheSection({
+      ...open,
+      windows: [{ weekday: 'monday', from: '22:00', to: '23:00' }],
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Lundi, ajouter une plage' }))
+
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 2, de' })).toHaveTextContent('23h00')
+    expect(screen.getByRole('combobox', { name: 'Lundi, plage 2, à' })).toHaveTextContent('23h45')
+  })
+
+  it('adds no window to a day whose last one ends at the last quarter hour', async () => {
+    await renderTheSection({ ...open, windows: [{ weekday: 'monday', from: '22:00', to: '23:45' }] })
+
+    expect(screen.queryByRole('button', { name: 'Lundi, ajouter une plage' })).not.toBeInTheDocument()
+  })
+
+  it('tells my windows are saved', async () => {
+    theApi.mockResolvedValue(Response.json(open))
+    const user = await renderTheSection(open)
+
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect(await screen.findByText('Modification enregistrée')).toBeInTheDocument()
+  })
+
+  it('names the button that adds a window to a day', async () => {
+    await renderTheSection(lunchtimeOnMonday)
+
+    expect(screen.getByRole('button', { name: 'Lundi, ajouter une plage' })).toHaveTextContent(
+      'Ajouter une plage',
+    )
+  })
+
+  it('adds no window to a day that is off', async () => {
+    await renderTheSection(lunchtimeOnMonday)
+
+    expect(screen.queryByRole('button', { name: 'Jeudi, ajouter une plage' })).not.toBeInTheDocument()
+  })
+
   it('turns a day off by its switch, not by removing its only window', async () => {
     await renderTheSection(lunchtimeOnMonday)
 
