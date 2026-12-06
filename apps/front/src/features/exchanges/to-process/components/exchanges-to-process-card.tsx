@@ -18,7 +18,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/u
 import { CardWithKeys, KeysReminder } from '@/shared/ui/card-with-keys'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import type { StartWith } from '../../components/exchange-detail'
-import { ExchangeGestures } from '../../components/exchange-gestures'
+import { ExchangeGestureColumns } from '../../components/exchange-gestures'
 import { ExchangeLine } from '../../components/exchange-line'
 import { useOpenTheExchange } from '../../components/opened-exchange'
 import { useActiveLine } from '../active-line'
@@ -33,10 +33,15 @@ import {
 import { type QueueLine, queueOf } from '../queue'
 
 /**
- * A to-do's line, ticked off in place, which says since when it waits. The page that composes the to-dos gives it,
- * because a feature never imports another.
+ * A to-do's line, ticked off in place, which says since when it waits. It takes itself away with `onLeave` while its
+ * erasing can be taken back, and puts itself back with the function `onLeave` returns. The page that composes the
+ * to-dos gives it, because a feature never imports another.
  */
-export type ToDoLineOf = (toDo: ToDoToProcess, onTickedOff: () => void) => ReactNode
+export type ToDoLineOf = (
+  toDo: ToDoToProcess,
+  onTickedOff: () => void,
+  onLeave: () => () => void,
+) => ReactNode
 
 type Props = {
   toDoLine: ToDoLineOf
@@ -103,17 +108,23 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
   const designating = useLinesDesignated(choose)
   const { isActive: isTheActiveCard } = useActiveCard(useContext(KeysCardContext))
 
+  const leave = (key: string) => {
+    onStarted()
+    return leaving.add(key)
+  }
+
   const lineOf = (line: QueueLine) => {
     const isActive = line.key === active
     const item = {
       active: isActive,
       answering: isActive && isTheActiveCard,
       designating: designating(line.key),
+      leaving: leaving.has(line.key),
     }
     if (line.kind === 'toDo')
       return (
         <QueueItem key={line.key} {...item}>
-          {toDoLine(line.toDo, onStarted)}
+          {toDoLine(line.toDo, onStarted, () => leave(line.key))}
         </QueueItem>
       )
     if (line.kind === 'contactToAttach')
@@ -127,12 +138,8 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
         key={line.key}
         {...item}
         item={line.item}
-        leaving={leaving.has(line.key)}
         onOpen={(startWith) => onOpen(line.item, startWith)}
-        onLeave={() => {
-          onStarted()
-          return leaving.add(line.key)
-        }}
+        onLeave={() => leave(line.key)}
       />
     )
   }
@@ -152,7 +159,7 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ul ref={list} aria-label={t('toProcess.title')} className={cn('divide-y', ONE_ROW_PER_LINE)}>
+        <ul ref={list} aria-label={t('toProcess.title')} className="divide-y">
           {shown.map(lineOf)}
         </ul>
         {left > MOST_URGENT && (
@@ -242,16 +249,24 @@ type ItemProps = {
   /** Whether its buttons answer their keys now: it is the active line of the page's active card. */
   answering: boolean
   designating: Designating
+  /** It leaves while its gesture can still be taken back. */
+  leaving: boolean
   children: ReactNode
 }
 
-/** One line of the queue, outlined while the keys act on it. */
-function QueueItem({ active, answering, designating, children }: ItemProps) {
+/** One line of the queue, outlined while the keys act on it. It fades out while it leaves. */
+function QueueItem({ active, answering, designating, leaving, children }: ItemProps) {
   return (
     <li
-      aria-current={active || undefined}
-      className={cn('rounded-lg', active && activeOutline)}
       {...designating}
+      aria-current={active || undefined}
+      aria-hidden={leaving || undefined}
+      inert={leaving}
+      className={cn(
+        'rounded-lg',
+        active && activeOutline,
+        leaving && 'fade-out-0 slide-out-to-right-4 animate-out fill-mode-forwards duration-300',
+      )}
     >
       <LineWithKeys answering={answering}>{children}</LineWithKeys>
     </li>
@@ -259,15 +274,6 @@ function QueueItem({ active, answering, designating, children }: ItemProps) {
 }
 
 const activeOutline = 'ring-2 ring-ring ring-offset-2 ring-offset-background'
-
-/**
- * The queue's lines, on rows the list divides, without the frame a to-do's line has elsewhere. A late to-do keeps
- * its stripe, drawn within its padding, so that its tile stays in line with the others'.
- */
-const ONE_ROW_PER_LINE = cn(
-  '[&_[data-to-do]]:rounded-none [&_[data-to-do]]:border-0 [&_[data-to-do]]:px-2 [&_[data-to-do]]:py-2',
-  '[&_[data-to-do][data-late]]:border-l-4 [&_[data-to-do][data-late]]:pl-1',
-)
 
 /** The handled lines, taken away at once while their gesture can still be taken back. */
 function useLeavingLines() {
@@ -304,46 +310,24 @@ function useEverythingProcessedTold(nothingLeft: boolean) {
 
 type LineProps = Omit<ItemProps, 'children'> & {
   item: ExchangeToProcess
-  leaving: boolean
   onOpen: (startWith?: StartWith) => void
   /** Takes the line away, and returns the function that puts it back. */
   onLeave: () => () => void
 }
 
-/** The exchange's line, with the gestures it offers at hand. It leaves while its gesture can be taken back. */
-function ExchangeToProcessLine({
-  item,
-  active,
-  answering,
-  designating,
-  leaving,
-  onOpen,
-  onLeave,
-}: LineProps) {
+/** The exchange's line, with its gestures in their columns. It leaves while its gesture can be taken back. */
+function ExchangeToProcessLine({ item, onOpen, onLeave, ...line }: LineProps) {
   const { exchange, interlocutor, organization } = item
 
   return (
-    <li
-      {...designating}
-      aria-current={active || undefined}
-      aria-hidden={leaving || undefined}
-      inert={leaving}
-      className={cn(
-        'rounded-lg',
-        active && activeOutline,
-        leaving && 'fade-out-0 slide-out-to-right-4 animate-out fill-mode-forwards duration-300',
-      )}
-    >
-      <LineWithKeys answering={answering}>
-        <ExchangeLine
-          exchange={exchange}
-          interlocutor={interlocutor}
-          organization={organization?.name}
-          onOpen={() => onOpen()}
-          keepsTheBoxColumn
-          actions={<ExchangeGestures exchange={exchange} onOpen={onOpen} onLeave={onLeave} />}
-        />
-      </LineWithKeys>
-    </li>
+    <QueueItem {...line}>
+      <ExchangeLine
+        exchange={exchange}
+        interlocutor={interlocutor}
+        organization={organization?.name}
+        onOpen={() => onOpen()}
+        actions={<ExchangeGestureColumns exchange={exchange} onOpen={onOpen} onLeave={onLeave} />}
+      />
+    </QueueItem>
   )
 }
