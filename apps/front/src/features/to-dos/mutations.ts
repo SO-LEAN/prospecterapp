@@ -60,15 +60,18 @@ export function useReviseToDo({ fromAForm = true } = {}) {
   })
 }
 
-/** Says that the to-do is done. Its « Annuler » unticks it, while the to-do carries the link that does it. */
+/**
+ * Says that the to-do is done, by its text (« Relancer Avila : fait »). Its « Annuler » unticks it, while the to-do
+ * carries the link that does it.
+ */
 function useTickedOffToast() {
   const { t } = useTranslation()
   const untick = useUntickToDo()
   const showTheUndoToast = useUndoToast()
 
-  return (toDo: Pick<ToDo, '_links'>) =>
+  return (toDo: Pick<ToDo, 'text' | '_links'>) =>
     showTheUndoToast(
-      t('toDos.tickedOff'),
+      t('toDos.tickedOff', { text: toDo.text }),
       toDo._links.untick && (() => untick.mutate({ link: toDo._links.untick })),
     )
 }

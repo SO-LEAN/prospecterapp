@@ -216,7 +216,7 @@ describe('a to-do ticked off on the card of a contact', () => {
 
     await userEvent.click(await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer mon CV/ }))
 
-    expect(await screen.findByText('Action faite')).toBeInTheDocument()
+    expect(await screen.findByText('Envoyer mon CV : fait')).toBeInTheDocument()
     await theAnswersRead()
     expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
   })

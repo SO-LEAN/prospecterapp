@@ -172,7 +172,9 @@ describe('a to-do in a record’s feed', () => {
 
     await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
 
-    const told = (await screen.findByText('Action faite')).closest('[data-sonner-toast]') as HTMLElement
+    const told = (await screen.findByText('Envoyer le CV : fait')).closest(
+      '[data-sonner-toast]',
+    ) as HTMLElement
     expect(within(told).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
     expect(onTickedOff).toHaveBeenCalledOnce()
   })

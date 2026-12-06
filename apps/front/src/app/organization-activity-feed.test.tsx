@@ -473,7 +473,7 @@ describe('a to-do ticked off in an organization’s activity feed', () => {
       await screen.findByRole('checkbox', { name: /^Cocher.+Envoyer le CV à Nicolas Bonnet/ }),
     )
 
-    expect(await screen.findByText('Action faite')).toBeInTheDocument()
+    expect(await screen.findByText('Envoyer le CV à Nicolas Bonnet : fait')).toBeInTheDocument()
     await theAnswersRead()
     expect(screen.queryByText('Noter l’échange ?')).not.toBeInTheDocument()
   })

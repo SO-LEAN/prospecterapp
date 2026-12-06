@@ -58,7 +58,7 @@ function theApiTicksItOff(
 }
 
 const theToast = async () =>
-  (await screen.findByText('Action faite')).closest('[data-sonner-toast]') as HTMLElement
+  (await screen.findByText('Envoyer mon CV : fait')).closest('[data-sonner-toast]') as HTMLElement
 
 const sent = () =>
   theApi.mock.calls.map(([request]) => [
@@ -144,10 +144,10 @@ describe('the box of a to-do', () => {
     await user.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
     await theToast()
     await act(() => vi.advanceTimersByTimeAsync(SIX_SECONDS - 500))
-    expect(screen.getByText('Action faite')).toBeInTheDocument()
+    expect(screen.getByText('Envoyer mon CV : fait')).toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(1000))
 
-    await waitFor(() => expect(screen.queryByText('Action faite')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText('Envoyer mon CV : fait')).not.toBeInTheDocument())
     expect(sent()).toEqual([['POST', `/api/to-dos/${ID}/done`]])
   })
 
@@ -174,7 +174,7 @@ describe('the box of a to-do', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
 
     await waitFor(() => expect(invalidated).toHaveBeenCalledWith({ queryKey: ['get', '/api/me/to-dos'] }))
-    expect(screen.queryByText('Action faite')).not.toBeInTheDocument()
+    expect(screen.queryByText('Envoyer mon CV : fait')).not.toBeInTheDocument()
   })
 
   it('ticks it off without a toast, when it is not undoable', async () => {
@@ -185,6 +185,6 @@ describe('the box of a to-do', () => {
 
     await waitFor(() => expect(sent()).toEqual([['POST', `/api/to-dos/${ID}/done`]]))
     await waitFor(() => expect(screen.getByRole('checkbox')).toBeEnabled())
-    expect(screen.queryByText('Action faite')).not.toBeInTheDocument()
+    expect(screen.queryByText('Envoyer mon CV : fait')).not.toBeInTheDocument()
   })
 })
