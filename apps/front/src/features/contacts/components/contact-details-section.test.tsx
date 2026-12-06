@@ -284,6 +284,35 @@ describe('the job title of a contact', () => {
     await vi.waitFor(() => expect(revisions).toEqual(['7']))
   })
 
+  it("is sent where the contact's link points, by its method", async () => {
+    const user = userEvent.setup()
+    const sent: Array<{ method: string; url: string; body: unknown }> = []
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      sent.push({ method: request.method, url: new URL(request.url).pathname, body: await request.json() })
+      return Response.json(ada)
+    })
+    const withItsJobTitle: Contact = {
+      ...ada,
+      _links: { ...ada._links, changeJobTitle: { href: `/api/contacts/${ADA}/job-title`, method: 'PATCH' } },
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <JobTitleSection contact={withItsJobTitle} />
+      </QueryClientProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: /^Modifier\s:\sFonction$/ }))
+    await user.type(screen.getByLabelText('Fonction'), 'CTO')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await vi.waitFor(() =>
+      expect(sent).toEqual([
+        { method: 'PATCH', url: `/api/contacts/${ADA}/job-title`, body: { jobTitle: 'CTO' } },
+      ]),
+    )
+  })
+
   it('invites the member to add it while it is missing, and the invitation opens it', async () => {
     const user = userEvent.setup()
     const withItsJobTitle: Contact = {
