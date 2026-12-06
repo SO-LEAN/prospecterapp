@@ -1,15 +1,17 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { useActiveRow } from './use-active-row'
 
+type Options = { focusesTheFirstRow?: boolean; landsOn?: number }
+
 /** Two rows, each held by its button, as a list renders them. */
-function TwoRows({ focusesTheFirstRow }: { focusesTheFirstRow?: boolean }) {
-  const rows = useActiveRow<HTMLButtonElement>(2, { keys: [], onKey: () => {}, focusesTheFirstRow })
+function TwoRows({ focusesTheFirstRow, landsOn }: Options) {
+  const rows = useActiveRow<HTMLButtonElement>(2, { keys: [], onKey: () => {}, focusesTheFirstRow, landsOn })
 
   return (
     <ul>
       {['Première', 'Seconde'].map((name, index) => (
-        <li key={name}>
+        <li key={name} aria-current={index === rows.active || undefined}>
           <button type="button" ref={rows.holds(index)}>
             {name}
           </button>
@@ -30,5 +32,38 @@ describe('a list’s active row', () => {
     render(<TwoRows focusesTheFirstRow />)
 
     expect(screen.getByRole('button', { name: 'Première' })).toHaveFocus()
+  })
+
+  it('gives the focus to the row it lands on, once it shows', () => {
+    render(<TwoRows focusesTheFirstRow landsOn={1} />)
+
+    expect(screen.getByRole('button', { name: 'Seconde' })).toHaveFocus()
+  })
+
+  it('keeps the first row active while it lands on none', () => {
+    render(<TwoRows />)
+
+    expect(screen.getByRole('listitem', { current: true })).toHaveTextContent('Première')
+  })
+
+  it('makes the row it lands on the active one', () => {
+    render(<TwoRows landsOn={1} />)
+
+    expect(screen.getByRole('listitem', { current: true })).toHaveTextContent('Seconde')
+  })
+
+  it('scrolls the row it lands on to the middle of the screen', () => {
+    const scrolled: { row: string | null; options: unknown }[] = []
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+      options,
+    ) {
+      scrolled.push({ row: this.textContent, options })
+    })
+    onTestFinished(() => spy.mockRestore())
+
+    render(<TwoRows landsOn={1} />)
+
+    expect(scrolled).toEqual([{ row: 'Seconde', options: { block: 'center' } }])
   })
 })

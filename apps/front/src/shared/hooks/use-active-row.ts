@@ -21,6 +21,9 @@ function keyOfTheList(
   return !A_CONTROLS_OWN_KEYS.includes(key) || isThePageOrOneOf(event.target, holders) ? key : undefined
 }
 
+/** The row a list lands on shows in the middle of the screen, with the rows around it. */
+const IN_THE_MIDDLE: ScrollIntoViewOptions = { block: 'center' }
+
 const isThePageOrOneOf = (target: EventTarget | null, holders: readonly (HTMLElement | null)[]) =>
   target === document.body || holders.some((holder) => holder === target)
 
@@ -33,6 +36,8 @@ type Keys = {
   focusesTheFirstRow?: boolean
   /** The row the list shows elsewhere, as its preview does, which the active row becomes; -1 for none. */
   follows?: number
+  /** The row the list returns to once it shows, such as the row chosen before leaving the list; -1 for none. */
+  landsOn?: number
 }
 
 /**
@@ -42,7 +47,7 @@ type Keys = {
  */
 export function useActiveRow<Holder extends HTMLElement>(
   rows: number,
-  { keys, onKey, focusesTheFirstRow = false, follows = -1 }: Keys,
+  { keys, onKey, focusesTheFirstRow = false, follows = -1, landsOn = -1 }: Keys,
 ) {
   const [activated, setActivated] = useState(0)
   const active = Math.min(activated, rows - 1)
@@ -54,6 +59,13 @@ export function useActiveRow<Holder extends HTMLElement>(
   useEffect(() => {
     if (follows >= 0) setActivated(follows)
   }, [follows])
+  useEffect(() => {
+    if (landsOn < 0) return
+    setActivated(landsOn)
+    const holder = holders.current[landsOn]
+    holder?.focus({ preventScroll: true })
+    holder?.scrollIntoView(IN_THE_MIDDLE)
+  }, [landsOn])
   useKeysReadBy(
     (event) => keyOfTheList(event, keys, holders.current),
     (key) => onKey(key, active),
