@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { applyViolations, isProblem, messageOf, type Problem } from '@/shared/api/problem'
 import { AddressFields } from '@/shared/forms/address'
 import { FormField } from '@/shared/forms/form-field'
+import { onCards } from '@/shared/forms/form-layout'
 import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { LegalIdentityFields } from '@/shared/forms/legal-identity'
 import { under } from '@/shared/forms/section-form'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { type OrganizationClues, organizationCluesOf } from '../identification'
@@ -78,14 +78,14 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
   })
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
+    <form onSubmit={submit} noValidate className={onCards.spacing}>
       {globalErrors.length > 0 && (
         <Alert variant="destructive">
           <AlertDescription>{globalErrors.join(' ')}</AlertDescription>
         </Alert>
       )}
 
-      <Section title={t('organizations.sections.legalIdentity')}>
+      <onCards.Group title={t('organizations.sections.legalIdentity')}>
         <LegalIdentityFields form={form} path={under<StartProspectingValues>('legalIdentity')} />
         <FormField
           form={form}
@@ -103,18 +103,18 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
             onChoose={fillFrom}
           />
         </div>
-      </Section>
-      <Section title={t('organizations.sections.contactDetails')}>
+      </onCards.Group>
+      <onCards.Group title={t('organizations.sections.contactDetails')}>
         <OrganizationContactDetailsFields
           form={form}
           path={under<StartProspectingValues>('contactDetails')}
         />
-      </Section>
+      </onCards.Group>
       {alreadyKnown?.(organizationCluesOf({ name, email, links, website, city }))}
-      <Section title={t('organizations.sections.address')}>
+      <onCards.Group title={t('organizations.sections.address')}>
         <AddressFields form={form} path={under<StartProspectingValues>('address')} />
-      </Section>
-      <Section title={t('organizations.sections.holding')}>
+      </onCards.Group>
+      <onCards.Group title={t('organizations.sections.holding')}>
         <Controller
           control={form.control}
           name="holding"
@@ -130,9 +130,9 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
             </FormField>
           )}
         />
-      </Section>
-      {tags && <Section title={t('organizations.sections.tags')}>{tags}</Section>}
-      <Section title={t('organizations.sections.observations')}>
+      </onCards.Group>
+      {tags && <onCards.Group title={t('organizations.sections.tags')}>{tags}</onCards.Group>}
+      <onCards.Group title={t('organizations.sections.observations')}>
         <FormField
           form={form}
           name="observations"
@@ -142,30 +142,19 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
         >
           <Textarea rows={4} {...form.register('observations')} />
         </FormField>
-      </Section>
+      </onCards.Group>
 
-      <div className="sticky bottom-[var(--tab-bar,0px)] -mx-4 flex justify-end gap-2 border-t bg-background/80 px-4 py-4 backdrop-blur md:mx-0 md:rounded-xl md:border">
+      <onCards.Actions>
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting ? t('common.saving') : t('organizations.start.submit')}
         </Button>
-      </div>
+      </onCards.Actions>
     </form>
   )
 }
 
 /** Starting to prospect looks up one organization only, the holding. So a 404 means the API did not find the holding. */
 const isTheHoldingNotFound = (error: unknown): error is Problem => isProblem(error) && error.status === 404
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">{children}</CardContent>
-    </Card>
-  )
-}
