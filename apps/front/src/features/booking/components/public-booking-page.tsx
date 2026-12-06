@@ -16,6 +16,7 @@ import {
 } from '@/shared/lib/format'
 import { readerTimeZone } from '@/shared/lib/time-zone'
 import { cn } from '@/shared/lib/utils'
+import { AccountLogo } from '@/shared/ui/account-logo'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
 import { Button } from '@/shared/ui/button'
 import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
@@ -153,6 +154,7 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days, slotM
           )}
         </div>
       </div>
+      <PoweredByProspecter />
     </main>
   )
 }
@@ -176,17 +178,20 @@ function Booked({ host, channel, email, phone }: BookedProps) {
   )
 }
 
-/** Whom the booker meets, on the ink panel: the brand, the host's photo, name and organization, then what to do. */
+/** Whom the booker meets, on the ink panel: their company's logo when it has one, the host's photo, name and organization, then what to do. */
 function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   const { t } = useTranslation()
   const name = [host.firstName, host.lastName].filter(Boolean).join(' ')
 
   return (
     <header className="grid content-start gap-5 bg-sidebar p-6 text-sidebar-foreground">
-      <div className="flex items-center gap-2">
-        <BrandMark />
-        <span className="font-semibold text-[15px] tracking-tight">{t('app.name')}</span>
-      </div>
+      {host.organizationLogo && (
+        <AccountLogo
+          name={host.organization ?? ''}
+          logoUrl={host.organizationLogo.mediumUrl}
+          className="justify-self-start"
+        />
+      )}
       <Avatar className="size-14">
         {host.picture && <AvatarImage src={host.picture.mediumUrl} alt="" />}
         <AvatarFallback className="bg-gold-soft font-semibold text-gold-foreground dark:text-gold">
@@ -203,6 +208,18 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
         {t('booking.public.introduction', { minutes: slotMinutes })}
       </p>
     </header>
+  )
+}
+
+/** The tool behind the page, said discreetly under it: the panel's top belongs to the host's company. */
+function PoweredByProspecter() {
+  const { t } = useTranslation()
+
+  return (
+    <footer className="mt-6 flex items-center justify-center gap-1.5 text-muted-foreground text-xs">
+      <BrandMark className="size-4" />
+      <span>{t('booking.public.poweredBy')}</span>
+    </footer>
   )
 }
 

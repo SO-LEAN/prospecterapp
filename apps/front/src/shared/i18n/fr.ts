@@ -997,6 +997,7 @@ export const fr = {
     },
     public: {
       title: 'Prendre rendez-vous',
+      poweredBy: 'Propulsé par Prospecter',
       noSlot: 'Aucun créneau n’est disponible pour le moment.',
       introduction:
         'Choisissez un créneau de {{minutes}} minutes. Vous recevez une invitation à l’adresse indiquée.',

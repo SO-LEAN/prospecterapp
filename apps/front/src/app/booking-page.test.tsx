@@ -115,6 +115,17 @@ const twoWeeksOfDays = () =>
 
 const anOpenPageOfTwoWeeks = () => ({ ...anOpenPage(), days: twoWeeksOfDays() })
 
+const SOLEAN_LOGO = {
+  url: 'https://static.test/solean.png',
+  smallUrl: 'https://static.test/small/solean.png',
+  mediumUrl: 'https://static.test/medium/solean.png',
+}
+
+const anOpenPageOfAnAccountWithALogo = () => {
+  const page = anOpenPage()
+  return { ...page, host: { ...page.host, organizationLogo: SOLEAN_LOGO } }
+}
+
 /** The screen the page lays out on: wide from 640 px, a phone below. */
 const theScreenIs = (width: 'wide' | 'a phone') => {
   vi.spyOn(window, 'matchMedia').mockImplementation(
@@ -192,13 +203,37 @@ describe('the public page of a booking', () => {
     expect(document.querySelector('img')).toHaveAttribute('src', 'https://static.test/medium/camille.jpg')
   })
 
-  it('shows the petrol tile of the brand, followed by its name', async () => {
+  it("shows its host's organization by its name only, without Prospecter's brand, when its account has no logo", async () => {
     theApiAnswers(200, anOpenPage())
 
     await renderTheSpaAt(`/booking/${CODE}`)
 
-    const brand = await screen.findByText('Prospecter')
-    expect(brand.previousElementSibling?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    const panel = (await screen.findByRole('heading', { name: 'Camille Martin' })).closest('header')
+    expect(within(panel as HTMLElement).getByText('SOLEAN IT')).toBeInTheDocument()
+    expect(panel?.querySelector('svg rect')).toBeNull()
+    expect(within(panel as HTMLElement).queryByText('Prospecter')).not.toBeInTheDocument()
+  })
+
+  it('says « Propulsé par Prospecter » discreetly at its foot, with the petrol tile of the brand', async () => {
+    theApiAnswers(200, anOpenPage())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    const foot = (await screen.findByText('Propulsé par Prospecter')).closest('footer')
+    expect(foot).toHaveClass('text-muted-foreground')
+    expect(foot?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    expect(foot?.previousElementSibling?.querySelector('header')).toBeInTheDocument()
+  })
+
+  it("shows the logo of its host's account on a white tile at the panel's top", async () => {
+    theApiAnswers(200, anOpenPageOfAnAccountWithALogo())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    await screen.findByRole('heading', { name: 'Camille Martin' })
+    const logo = document.querySelector(`img[src="${SOLEAN_LOGO.mediumUrl}"]`)
+    expect(logo?.parentElement).toHaveClass('bg-white', 'rounded-lg')
+    expect(document.querySelector('header')?.firstElementChild).toBe(logo?.parentElement)
   })
 
   it('shows the free slots of each day on the clock of Paris, a day without slot greyed', async () => {
