@@ -73,9 +73,9 @@ function rowsAround(rows: readonly { id: string }[], { id }: { id: string }): Ch
 const NOWHERE = null
 
 /**
- * The row a list returns to: the chosen row once it holds it. Once the chosen row left the list, the row that followed
- * it, or else, once the list holds all its rows, the row that preceded it. None once it holds all its rows without
- * them, unknown until then.
+ * The row a list returns to: the chosen row once it holds it. Once the chosen row left the list, it returns to the row
+ * that followed it, or else, once the list holds all its rows, to the row that preceded it. It returns to no row once it
+ * holds all its rows and none of these three. Until then, the row is unknown.
  */
 function rowToReturnTo(
   rows: readonly { id: string }[],
