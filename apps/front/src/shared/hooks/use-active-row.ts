@@ -36,7 +36,10 @@ type Keys = {
   focusesTheFirstRow?: boolean
   /** The row the list shows elsewhere, as its preview does, which the active row becomes; -1 for none. */
   follows?: number
-  /** The row the list returns to once it shows, such as the row chosen before leaving the list; -1 for none. */
+  /**
+   * The row the list returns to once it shows, such as the row chosen before leaving the list; -1 for none. The list
+   * returns to it once: the same row shown elsewhere later, by a new search, leaves the focus where it is.
+   */
   landsOn?: number
 }
 
@@ -59,8 +62,10 @@ export function useActiveRow<Holder extends HTMLElement>(
   useEffect(() => {
     if (follows >= 0) setActivated(follows)
   }, [follows])
+  const landed = useRef(false)
   useEffect(() => {
-    if (landsOn < 0) return
+    if (landsOn < 0 || landed.current) return
+    landed.current = true
     setActivated(landsOn)
     const holder = holders.current[landsOn]
     holder?.focus({ preventScroll: true })
