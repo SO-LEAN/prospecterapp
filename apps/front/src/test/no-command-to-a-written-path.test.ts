@@ -30,7 +30,6 @@ const NOT_MOVED_YET = [
   '/src/features/organizations/mutations.ts',
   '/src/features/platforms/mutations.ts',
   '/src/features/settings/mutations.ts',
-  '/src/features/tags/mutations.ts',
   '/src/features/to-dos/mutations.ts',
 ]
 
