@@ -443,11 +443,11 @@ describe('the shell of a signed-in member', () => {
     expect(screen.queryByRole('menuitem', { name: 'Mon compte' })).not.toBeInTheDocument()
   })
 
-  it("shows the page's breadcrumb in the top bar, from my account to the page shown", async () => {
+  it("shows the page's breadcrumb in the top bar, from its section on: the sidebar already names my account", async () => {
     await renderTheSpaAt('/calendar')
 
     const breadcrumb = await screen.findByRole('navigation', { name: "Fil d'Ariane" })
-    expect(breadcrumb).toHaveTextContent(/^Babbage & Co.*Calendrier$/)
+    expect(breadcrumb).toHaveTextContent(/^Calendrier$/)
     expect(within(breadcrumb).getByText('Calendrier')).toHaveAttribute('aria-current', 'page')
     expect(within(breadcrumb).queryByRole('link', { name: 'Calendrier' })).not.toBeInTheDocument()
   })
@@ -459,13 +459,14 @@ describe('the shell of a signed-in member', () => {
     await renderTheSpaAt(path)
 
     const breadcrumb = await screen.findByRole('navigation', { name: "Fil d'Ariane" })
-    expect(breadcrumb).toHaveTextContent(new RegExp(`^Babbage & Co${section}$`))
+    expect(breadcrumb).toHaveTextContent(new RegExp(`^${section}$`))
   })
 
   it('leads by the breadcrumb of a page back to its section', async () => {
     await renderTheSpaAt('/organizations/new')
 
     const breadcrumb = await screen.findByRole('navigation', { name: "Fil d'Ariane" })
+    expect(breadcrumb).toHaveTextContent(/^Organisations$/)
     expect(within(breadcrumb).getByRole('link', { name: 'Organisations' })).toHaveAttribute(
       'href',
       '/organizations',
