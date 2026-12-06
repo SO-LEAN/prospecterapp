@@ -193,8 +193,9 @@ async function showTheCard(
       {beside}
       <Suspense>
         <ExchangesToProcessCard
-          toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
+          toDoLine={({ toDo, daysOverdue }, onTickedOff, onLeave) => (
             <>
+              <button type="button" aria-label={`Supprimer ${toDo.text}`} onClick={() => left(onLeave())} />
               <button
                 type="button"
                 aria-keyshortcuts="F"
@@ -252,6 +253,9 @@ function letTimeRun() {
 /** Each gesture pressed on a to-do's line, with the to-do's id. */
 const pressed = vi.fn<(gesture: 'Fait' | 'Reporter', id: string) => void>()
 
+/** Each to-do's line that left, by the function that puts it back. */
+const left = vi.fn<(back: () => void) => void>()
+
 const theCard = () => screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement
 
 /** The queue's lines the card shows, without its key list. */
@@ -268,6 +272,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   theApi.mockReset()
   pressed.mockReset()
+  left.mockReset()
 })
 
 describe('the exchanges to process on the dashboard', () => {
@@ -330,15 +335,27 @@ describe('the exchanges to process on the dashboard', () => {
     )
 
     const list = screen.getByRole('list', { name: 'À traiter' })
-    expect(list).toHaveClass(
-      'divide-y',
-      '[&_[data-to-do]]:border-0',
-      '[&_[data-to-do][data-late]]:border-l-4',
-    )
+    expect(list).toHaveClass('divide-y')
     const theCall = within(list)
       .getAllByRole('listitem')
       .find((line) => line.textContent?.includes('Appel'))
     expect(theCall).not.toHaveClass('border')
+  })
+
+  it('puts an exchange’s gestures in their columns: « Fait », « Déplacer », « Manqué », then « Annulé »', async () => {
+    await showTheCard([ended('call', new Date(2026, 10, 13, 9, 0))])
+
+    expect(
+      [...theCard().querySelectorAll('[data-column]')].map((column) => [
+        column.getAttribute('data-column'),
+        column.textContent?.trim(),
+      ]),
+    ).toEqual([
+      ['done', 'Fait F'],
+      ['move', 'Déplacer R'],
+      ['missed', 'Manqué M'],
+      ['last', 'Annulé'],
+    ])
   })
 
   it('stays in place when nothing is to process, says so and offers to add a to-do', async () => {
@@ -503,6 +520,21 @@ describe('the queue of what is to process', () => {
     expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
   })
 
+  it('takes a to-do’s line away at once when it leaves, counting one less, and gives it back when told', async () => {
+    await showTheCard(
+      [ended('call', new Date(2026, 10, 12, 14, 30))],
+      [aToDoToProcess('Relancer', '2026-11-09', 4)],
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer Relancer' }))
+
+    expect(screen.queryByRole('button', { name: /^Relancer/ })).not.toBeInTheDocument()
+    expect(within(theCard()).getByText('1 élément à traiter')).toHaveClass('sr-only')
+    act(() => left.mock.calls[0]?.[0]())
+    expect(screen.getByRole('button', { name: /^Relancer/ })).toBeInTheDocument()
+    expect(within(theCard()).getByText('2 éléments à traiter')).toHaveClass('sr-only')
+  })
+
   it('brings the sixth line in at once when a gesture takes one of the five away', async () => {
     const user = letTimeRun()
     await showTheCard(Array.from({ length: 6 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))))
@@ -596,15 +628,15 @@ describe('the queue from the keyboard', () => {
 
     expect(theKeysOf(theLines()[0])).toEqual([
       ['F', false],
+      ['R', false],
       ['M', false],
       [null, null],
-      ['R', false],
     ])
     expect(theKeysOf(theLines()[1])).toEqual([
       [null, true],
       [null, true],
-      [null, null],
       [null, true],
+      [null, null],
     ])
   })
 
@@ -616,8 +648,8 @@ describe('the queue from the keyboard', () => {
     expect(theKeysOf(theLines()[0])).toEqual([
       [null, true],
       [null, true],
-      [null, null],
       [null, true],
+      [null, null],
     ])
   })
 
