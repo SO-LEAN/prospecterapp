@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Building2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { Button } from '@/shared/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
@@ -33,7 +34,7 @@ export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
   const attach = useAttach(onClose)
   const [creating, setCreating] = useState(false)
   const organizations = useQuery({ ...organizationsFoundQuery(''), enabled: open })
-  const mayStartProspecting = organizations.data?._links.startProspecting !== undefined
+  const startProspecting = organizations.data?._links.startProspecting
 
   return (
     <Dialog open={open} onOpenChange={(opened) => !opened && onClose()}>
@@ -49,7 +50,7 @@ export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
             pending={attach.isPending}
             onCancel={() => setCreating(false)}
             onCreate={(corporateName, organizationEmail) =>
-              attach.mutate({ contactId, corporateName, email: organizationEmail })
+              attach.mutate({ contactId, startProspecting, corporateName, email: organizationEmail })
             }
           />
         ) : (
@@ -57,11 +58,11 @@ export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
             {open && (
               <Proposed
                 contactId={contactId}
-                onAttach={(organizationId) => attach.mutate({ contactId, organizationId })}
+                onAttach={(addContact) => attach.mutate({ contactId, addContact })}
               />
             )}
-            <Search onAttach={(organizationId) => attach.mutate({ contactId, organizationId })} />
-            {mayStartProspecting && (
+            <Search onAttach={(addContact) => attach.mutate({ contactId, addContact })} />
+            {startProspecting && (
               <DialogFooter>
                 <Button variant="outline" onClick={() => setCreating(true)}>
                   <Plus aria-hidden /> {t('toAttach.newOrganization')}
@@ -75,20 +76,15 @@ export function AttachDialog({ contactId, name, email, open, onClose }: Props) {
   )
 }
 
-function Proposed({
-  contactId,
-  onAttach,
-}: {
-  contactId: string
-  onAttach: (organizationId: string) => void
-}) {
+function Proposed({ contactId, onAttach }: { contactId: string; onAttach: (addContact: Link) => void }) {
   const { t } = useTranslation()
   const { data } = useQuery(proposedOrganizationQuery(contactId))
   const organization = data?.organization
 
   if (!organization?._links.addContact) return null
+  const { addContact } = organization._links
   return (
-    <Button onClick={() => onAttach(organization.id)}>
+    <Button onClick={() => onAttach(addContact)}>
       <Building2 aria-hidden /> {t('toAttach.attachTo', { name: organization.name })}
     </Button>
   )
@@ -98,12 +94,14 @@ function Proposed({
  * One of my organizations, found by the beginning of its name or its email. A blank search finds none, even though the
  * dialog has already read the organizations list for its link.
  */
-function Search({ onAttach }: { onAttach: (organizationId: string) => void }) {
+function Search({ onAttach }: { onAttach: (addContact: Link) => void }) {
   const { t } = useTranslation()
   const [q, setQ] = useState('')
   const { data } = useQuery({ ...organizationsFoundQuery(q), enabled: q.trim() !== '' })
   const found = q.trim() === '' ? [] : (data?.items ?? [])
-  const offeringToAttach = found.filter((organization) => organization._links?.addContact)
+  const offeringToAttach = found.flatMap(({ _links, ...organization }) =>
+    _links?.addContact ? [{ ...organization, addContact: _links.addContact }] : [],
+  )
 
   return (
     <div className="space-y-2">
@@ -120,7 +118,7 @@ function Search({ onAttach }: { onAttach: (organizationId: string) => void }) {
             <Button
               variant="ghost"
               className="w-full justify-start"
-              onClick={() => onAttach(organization.id)}
+              onClick={() => onAttach(organization.addContact)}
             >
               {t('toAttach.attachTo', { name: organization.name })}
             </Button>
