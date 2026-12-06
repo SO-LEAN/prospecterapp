@@ -1,9 +1,11 @@
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Suspense } from 'react'
+import { type ReactNode, Suspense } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
+import { useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import { CardWithKeys } from '@/shared/ui/card-with-keys'
 import { Toaster } from '@/shared/ui/sonner'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { OpenedExchange } from '../../components/opened-exchange'
@@ -183,9 +185,11 @@ async function showTheCard(
   items: ExchangeToProcess[],
   toDos: ToDoToProcess[] = [],
   contactsToAttach: ExchangesToProcess['contactsToAttach'] = [],
+  beside: ReactNode = null,
 ) {
   await renderInARouter(
     <QueryClientProvider client={aQueryClientWith(items, toDos, contactsToAttach)}>
+      {beside}
       <Suspense>
         <ExchangesToProcessCard
           toDoLine={({ toDo, daysOverdue }, onTickedOff) => (
@@ -216,6 +220,24 @@ async function showTheCard(
       <Toaster />
     </QueryClientProvider>,
   )
+}
+
+/** Another card on the page whose components read keys, as the day's agenda does. */
+function AnotherCardWithKeys() {
+  return (
+    <CardWithKeys>
+      <ReadsKeys />
+      <button type="button">Dans une autre carte</button>
+    </CardWithKeys>
+  )
+}
+
+function ReadsKeys() {
+  useKeysReadBy(
+    () => undefined,
+    () => undefined,
+  )
+  return null
 }
 
 /** Lets time run so that the toasts close. The user waits for them. */
@@ -542,6 +564,48 @@ describe('the queue from the keyboard', () => {
         .getAllByRole('listitem')
         .map((group) => group.textContent),
     ).toEqual(['JKnaviguer', 'Ffait', 'Mmanqué', 'Rreporter'])
+  })
+
+  /** The key each button of a line answers, and whether the button shows it. */
+  const theKeysOf = (line: HTMLElement | undefined) =>
+    within(line as HTMLElement)
+      .getAllByRole('button', { name: /^(Fait|Manqué|Annulé|Déplacer)$/ })
+      .map((button) => [
+        button.getAttribute('aria-keyshortcuts'),
+        button.querySelector('kbd')?.classList.contains('invisible') ?? null,
+      ])
+
+  it('shows the keys of the active line’s buttons only, and keeps their place hidden on the others', async () => {
+    await showTheCard([
+      ended('call', new Date(2026, 10, 12, 14, 30)),
+      ended('videoCall', new Date(2026, 10, 13, 9, 0)),
+    ])
+
+    expect(theKeysOf(theLines()[0])).toEqual([
+      ['F', false],
+      ['M', false],
+      [null, null],
+      ['R', false],
+    ])
+    expect(theKeysOf(theLines()[1])).toEqual([
+      [null, true],
+      [null, true],
+      [null, null],
+      [null, true],
+    ])
+  })
+
+  it('shows no key once another card is active', async () => {
+    await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [], [], <AnotherCardWithKeys />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dans une autre carte' }))
+
+    expect(theKeysOf(theLines()[0])).toEqual([
+      [null, true],
+      [null, true],
+      [null, null],
+      [null, true],
+    ])
   })
 
   it('moves to the next line on J, and back on K', async () => {

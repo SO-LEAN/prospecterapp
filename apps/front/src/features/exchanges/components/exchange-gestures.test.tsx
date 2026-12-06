@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
+import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
 import { UNDO_DELAY_MS } from '../mutations'
 import type { Exchange } from '../queries'
@@ -43,20 +44,22 @@ function showTheGestures(
   links: Exchange['_links'],
   onOpen = vi.fn(),
   onLeave?: () => () => void,
-  withKeys?: boolean,
+  onALineWithKeys?: { answering: boolean },
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
     mutationCache: new MutationCache(theAppQueryClient.getMutationCache().config),
   })
+  const gestures = (
+    <ExchangeGestures exchange={{ id: EXCHANGE, _links: links }} onOpen={onOpen} onLeave={onLeave} />
+  )
   render(
     <QueryClientProvider client={queryClient}>
-      <ExchangeGestures
-        exchange={{ id: EXCHANGE, _links: links }}
-        onOpen={onOpen}
-        onLeave={onLeave}
-        withKeys={withKeys}
-      />
+      {onALineWithKeys ? (
+        <LineWithKeys answering={onALineWithKeys.answering}>{gestures}</LineWithKeys>
+      ) : (
+        gestures
+      )}
       <Toaster />
     </QueryClientProvider>,
   )
@@ -190,7 +193,7 @@ describe('the gestures of an exchange’s line', () => {
     expect(theCommandsSent()).toEqual([])
   })
   it('names the key of each gesture that has one, on a line that answers keys', () => {
-    showTheGestures(LINKS, vi.fn(), undefined, true)
+    showTheGestures(LINKS, vi.fn(), undefined, { answering: true })
 
     expect(
       screen
@@ -202,5 +205,27 @@ describe('the gestures of an exchange’s line', () => {
       ['Annulé', null],
       ['Déplacer R', 'R'],
     ])
+  })
+
+  it('keeps each key’s place, hidden and unnamed, on a line that does not answer keys now', () => {
+    showTheGestures(LINKS, vi.fn(), undefined, { answering: false })
+
+    expect(
+      screen
+        .getAllByRole('button')
+        .map((button) => [button.getAttribute('aria-keyshortcuts'), button.querySelector('kbd')?.className]),
+    ).toEqual([
+      [null, expect.stringContaining('invisible')],
+      [null, expect.stringContaining('invisible')],
+      [null, undefined],
+      [null, expect.stringContaining('invisible')],
+    ])
+  })
+
+  it('shows no key on a line outside a list that answers keys', () => {
+    showTheGestures(LINKS)
+
+    expect(document.querySelector('kbd')).toBeNull()
+    expect(document.querySelector('[aria-keyshortcuts]')).toBeNull()
   })
 })
