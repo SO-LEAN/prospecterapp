@@ -49,11 +49,29 @@ export function windowsOf(week: WeekWindows): Window[] {
   )
 }
 
+/** Whether the day is on and its last window ends before the day's last quarter hour, leaving room for another. */
+export function canTakeAnotherWindow(day: DayWindows): boolean {
+  return day.on && day.windows.at(-1)?.to !== LAST_QUARTER_HOUR
+}
+
 /** The day with one more window, lasting an hour from the end of its last one. */
 export function withAddedWindow(day: DayWindows): DayWindows {
   const from = day.windows.at(-1)?.to ?? LAST_QUARTER_HOUR
   const to = QUARTER_HOURS[QUARTER_HOURS.indexOf(from) + QUARTERS_IN_AN_HOUR] ?? LAST_QUARTER_HOUR
   return { ...day, windows: [...day.windows, { from, to }] }
+}
+
+/** The day with the hours of one of its windows changed. */
+export function withChangedWindow(day: DayWindows, index: number, hours: Partial<Hours>): DayWindows {
+  return {
+    ...day,
+    windows: day.windows.map((window, at) => (at === index ? { ...window, ...hours } : window)),
+  }
+}
+
+/** The day without one of its windows. */
+export function withoutWindow(day: DayWindows, index: number): DayWindows {
+  return { ...day, windows: day.windows.filter((_, at) => at !== index) }
 }
 
 /** Copies the first active day's windows to every working day. The weekend stays as it was. */
