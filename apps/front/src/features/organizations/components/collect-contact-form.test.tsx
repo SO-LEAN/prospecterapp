@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { onCards } from '@/shared/forms/form-layout'
+import { cardTitled, isOnACard } from '@/test/cards'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { noPersonClues } from '../identification'
 import { AlreadyKnownContact } from './already-known'
@@ -50,6 +52,15 @@ describe('CollectContactForm', () => {
       contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
       organizationIds: ['0190a1c0-0000-7000-8000-000000000001'],
     })
+  })
+
+  it('lays its groups under their legends, without a card inside the card that holds it', () => {
+    renderForm()
+
+    const groups = ['Identité', 'Coordonnées'].map((title) => screen.getByRole('group', { name: title }))
+
+    expect(groups.map((group) => group.tagName)).toEqual(['FIELDSET', 'FIELDSET'])
+    expect(groups.map(isOnACard)).toEqual([false, false])
   })
 
   it('leaves the cursor where it is outside an editable section', async () => {
@@ -162,6 +173,42 @@ describe('CollectContactForm without its organization', () => {
       'Choisissez une organisation.',
     )
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+})
+
+describe('CollectContactForm on cards', () => {
+  async function renderTheFormOnCards() {
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <CollectContactForm layout={onCards} onSubmit={vi.fn()} onCancel={vi.fn()} />
+      </QueryClientProvider>,
+    )
+  }
+
+  it('lays the organization, the identity and the contact details each on its card, under its title', async () => {
+    await renderTheFormOnCards()
+
+    expect(cardTitled('Organisation')).toContainElement(
+      screen.getByRole('searchbox', { name: 'Organisation' }),
+    )
+    expect(cardTitled('Identité')).toContainElement(screen.getByLabelText('Prénom'))
+    expect(cardTitled('Coordonnées')).toContainElement(screen.getByLabelText('E-mail'))
+  })
+
+  it('puts the buttons below the cards', async () => {
+    await renderTheFormOnCards()
+
+    const lastCard = cardTitled('Coordonnées')
+    const buttons = [
+      screen.getByRole('button', { name: 'Annuler' }),
+      screen.getByRole('button', { name: 'Enregistrer le contact' }),
+    ]
+
+    expect(buttons.map(isOnACard)).toEqual([false, false])
+    expect(buttons.map((button) => lastCard.compareDocumentPosition(button))).toEqual([
+      Node.DOCUMENT_POSITION_FOLLOWING,
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    ])
   })
 })
 

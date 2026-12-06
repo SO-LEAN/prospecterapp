@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { applyViolations } from '@/shared/api/problem'
 import { CivilityField } from '@/shared/forms/civility'
 import { FormField } from '@/shared/forms/form-field'
+import { type FormLayout, inACard } from '@/shared/forms/form-layout'
 import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PersonContactDetailsFields } from '@/shared/forms/person-contact-details'
 import { PersonNameFields } from '@/shared/forms/person-name'
@@ -28,15 +29,22 @@ type Props = {
   organizationId?: string
   onSubmit: (input: CollectContactInput) => Promise<unknown>
   onCancel: () => void
+  layout?: FormLayout
   /** What the page shows of the contacts that the person being typed may be. */
   alreadyKnown?: (clues: PersonClues) => React.ReactNode
 }
 
 /**
  * Collects a new contact for this organization. Without one, the form chooses it first. Opened in a section's editor,
- * it focuses the first name.
+ * it focuses the first name. It lays itself out for a card by default.
  */
-export function CollectContactForm({ organizationId, onSubmit, onCancel, alreadyKnown }: Props) {
+export function CollectContactForm({
+  organizationId,
+  onSubmit,
+  onCancel,
+  layout: { spacing, Group, Actions } = inACard,
+  alreadyKnown,
+}: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const form = useGuardedForm<CollectContactValues>({
@@ -72,7 +80,7 @@ export function CollectContactForm({ organizationId, onSubmit, onCancel, already
   })
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
+    <form onSubmit={submit} noValidate className={spacing}>
       {globalErrors.length > 0 && (
         <Alert variant="destructive">
           <AlertDescription>{globalErrors.join(' ')}</AlertDescription>
@@ -80,18 +88,24 @@ export function CollectContactForm({ organizationId, onSubmit, onCancel, already
       )}
 
       {organizationId === undefined && (
-        <Controller
-          control={form.control}
-          name="organizationId"
-          render={({ field: { onChange } }) => (
-            <FormField form={form} name="organizationId" label={t('organizations.contacts.organization')}>
-              <OrganizationChoice onChoose={onChange} />
-            </FormField>
-          )}
-        />
+        <Group title={t('organizations.contacts.organization')}>
+          <Controller
+            control={form.control}
+            name="organizationId"
+            render={({ field: { onChange } }) => (
+              <FormField
+                form={form}
+                name="organizationId"
+                label={t('organizations.contacts.organization')}
+                className="sm:col-span-2"
+              >
+                <OrganizationChoice onChoose={onChange} />
+              </FormField>
+            )}
+          />
+        </Group>
       )}
-      <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <legend className="mb-2 font-medium text-sm">{t('organizations.contacts.identity')}</legend>
+      <Group title={t('organizations.contacts.identity')}>
         <PersonNameFields form={form} path={under<CollectContactValues>('name')} />
         <CivilityField form={form} name="title" />
         <FormField
@@ -103,21 +117,20 @@ export function CollectContactForm({ organizationId, onSubmit, onCancel, already
         >
           <Input autoComplete="organization-title" {...form.register('jobTitle')} />
         </FormField>
-      </fieldset>
-      <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <legend className="mb-2 font-medium text-sm">{t('organizations.sections.contactDetails')}</legend>
+      </Group>
+      <Group title={t('organizations.sections.contactDetails')}>
         <PersonContactDetailsFields form={form} path={under<CollectContactValues>('contactDetails')} />
-      </fieldset>
+      </Group>
       {alreadyKnown?.(personCluesOf({ firstName, lastName, email, phoneNumber, links }))}
 
-      <div className="flex justify-end gap-2">
+      <Actions>
         <Button type="button" variant="ghost" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={isSubmitting || !isDirty}>
           {isSubmitting ? t('common.saving') : t('organizations.contacts.collectSubmit')}
         </Button>
-      </div>
+      </Actions>
     </form>
   )
 }
