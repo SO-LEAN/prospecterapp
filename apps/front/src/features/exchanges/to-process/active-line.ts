@@ -31,7 +31,8 @@ export function useActiveLine(present: readonly string[]) {
 
   const chooseAt = (rank: number) => {
     const key = present[rank]
-    if (key !== undefined) setChosen({ key, rank })
+    const alreadyChosen = chosen?.key === key && chosen?.rank === rank
+    if (key !== undefined && !alreadyChosen) setChosen({ key, rank })
   }
 
   return {
