@@ -91,7 +91,7 @@ function Organizations() {
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
-  const pane = useReadingPane(list.items, useChosenRow())
+  const pane = useReadingPane(list.items, { ...useChosenRow(), complete: list.complete })
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
@@ -299,6 +299,8 @@ function useOrganizationList(q: string, tags: string) {
     loaded: shown.data !== undefined,
     found: tags ? byTags.data?.pages[0]?.found : undefined,
     startsProspecting: shown.data?.pages[0]?._links.startProspecting !== undefined,
+    /** Whether the list holds all its items, or can read no more of them. */
+    complete: shown.data !== undefined && (!shown.hasNextPage || shown.isFetchNextPageError),
     isPlaceholderData: shown.isPlaceholderData,
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,
