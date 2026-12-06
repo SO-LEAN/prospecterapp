@@ -2765,7 +2765,7 @@ export interface components {
             _links: components["schemas"]["RemindersLinksResource"];
         };
         OrganizationContactLinksResource: {
-            contact: components["schemas"]["LinkResource"];
+            self: components["schemas"]["LinkResource"];
             removeFromOrganization?: components["schemas"]["LinkResource"];
             noteToDo?: components["schemas"]["LinkResource"];
         };

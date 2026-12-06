@@ -60,7 +60,7 @@ const ada = {
 const adaAttached: OrganizationContact = {
   ...ada,
   _links: {
-    contact: { href: `/api/contacts/${ADA}`, method: 'GET' },
+    self: { href: `/api/contacts/${ADA}`, method: 'GET' },
     removeFromOrganization: { href: `/api/organizations/${QA_CONTACTS}/contacts/${ADA}`, method: 'DELETE' },
   },
 }

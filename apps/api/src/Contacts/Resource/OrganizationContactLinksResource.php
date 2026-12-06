@@ -12,7 +12,7 @@ final readonly class OrganizationContactLinksResource
 {
     public function __construct(
         #[OA\Property(description: 'The contact itself, GET /api/contacts/{id}')]
-        public LinkResource $contact,
+        public LinkResource $self,
         #[OA\Property(nullable: false)]
         #[Offers('api_organizations_remove_contact')]
         public ?LinkResource $removeFromOrganization = null,

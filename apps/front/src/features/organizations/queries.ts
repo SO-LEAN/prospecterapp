@@ -77,7 +77,7 @@ export type CollectedContact = components['schemas']['ContactResource']
 /** A contact just collected, as its organization's contact list shows it before the API attaches it. */
 export const asOrganizationContact = ({ _links, ...contact }: CollectedContact): OrganizationContact => ({
   ...contact,
-  _links: { contact: _links.self },
+  _links: { self: _links.self },
 })
 
 /** A contact's name, first name then last name. It is empty when they have none. */
