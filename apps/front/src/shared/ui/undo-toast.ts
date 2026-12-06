@@ -6,30 +6,27 @@ export const UNDO_TOAST_DURATION_MS = 6000
 
 /**
  * Tells that a gesture just succeeded, with « Annuler » when it can be undone. Escape and the cross close the message
- * without undoing anything (`Toaster`).
+ * without undoing anything (`Toaster`). `closed` hears the message close, by itself, by Escape or by its cross.
  */
 export function useUndoToast() {
   const { t } = useTranslation()
 
-  return (told: string, undo?: () => void) =>
+  return (told: string, undo?: () => void, closed?: () => void) =>
     toast(told, {
       duration: UNDO_TOAST_DURATION_MS,
       action: undo && { label: t('common.undo'), onClick: undo },
+      onAutoClose: closed,
+      onDismiss: closed,
     })
 }
 
 /**
- * Carries out a gesture once its toast closes, unless the toast's « Annuler » takes it back first. `takenBack` then
- * says so.
+ * Carries out a gesture once its toast closes: by itself, by Escape or by its cross. Sonner pauses a toast the pointer
+ * rests on, so the gesture waits with it. « Annuler » takes the gesture back instead, and `takenBack` then says so.
  */
 export function useUndoable() {
   const showTheUndoToast = useUndoToast()
 
-  return (told: string, gesture: () => void, takenBack?: () => void) => {
-    const pending = setTimeout(gesture, UNDO_TOAST_DURATION_MS)
-    showTheUndoToast(told, () => {
-      clearTimeout(pending)
-      takenBack?.()
-    })
-  }
+  return (told: string, gesture: () => void, takenBack: () => void = () => {}) =>
+    showTheUndoToast(told, takenBack, gesture)
 }

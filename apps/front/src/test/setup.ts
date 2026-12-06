@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, vi } from 'vitest'
 import '@/shared/i18n'
 import { THE_MOMENT_OF_THE_TESTS } from './the-moment-of-the-tests'
@@ -54,8 +55,11 @@ beforeEach(() => {
 })
 
 // what a test leaves in the browser's storage (the last exchange logged, the reminders shown, the cards viewed) is not the next one's
+// The same goes for its toasts. Sonner keeps them after their Toaster leaves, and the next test's Toaster would show
+// them again, still open. Dismissed once their Toaster is gone, they close without carrying out their gesture.
 afterEach(() => {
   cleanup()
+  toast.dismiss()
   localStorage.clear()
   sessionStorage.clear()
   vi.useRealTimers()

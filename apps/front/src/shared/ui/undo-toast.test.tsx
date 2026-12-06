@@ -130,6 +130,36 @@ describe('a gesture its toast can take back', () => {
 
     await act(() => vi.advanceTimersByTimeAsync(100))
     expect(gesture).toHaveBeenCalledOnce()
+    expect(screen.getByText('Action supprimée').closest('[data-sonner-toast]')).toHaveAttribute(
+      'data-removed',
+      'true',
+    )
+  })
+
+  it('is carried out at once when Escape closes its toast', async () => {
+    const gesture = vi.fn()
+    const user = await aDeferredGestureJustDone(gesture)
+
+    await user.keyboard('{Escape}')
+    await act(() => vi.advanceTimersByTimeAsync(LEAVING))
+    await act(() => vi.advanceTimersByTimeAsync(LEAVING))
+
+    expect(gesture).toHaveBeenCalledOnce()
+  })
+
+  it('waits while the member keeps the pointer on its toast, which can still take it back', async () => {
+    const gesture = vi.fn()
+    const takenBack = vi.fn()
+    const user = await aDeferredGestureJustDone(gesture, takenBack)
+
+    await user.hover(screen.getByText('Action supprimée'))
+    await act(() => vi.advanceTimersByTimeAsync(2 * UNDO_TOAST_DURATION_MS))
+    expect(gesture).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+    expect(takenBack).toHaveBeenCalledOnce()
+    expect(gesture).not.toHaveBeenCalled()
   })
 
   it('is never carried out once « Annuler » takes it back, which says so', async () => {
