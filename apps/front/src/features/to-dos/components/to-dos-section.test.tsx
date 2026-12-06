@@ -499,10 +499,10 @@ describe('OrganizationToDosSection', () => {
   const theNotes = () =>
     theApi.mock.calls.map(([input]) => input as Request).filter((request) => request.method === 'POST')
 
-  async function noteFrom(recipient: string) {
+  async function noteFrom(recipient: string, recipients: Recipients = SAFRAN) {
     await renderInARouter(
       <QueryClientProvider client={new QueryClient()}>
-        <OrganizationToDosSection organizationId={ORGANIZATION} recipients={SAFRAN} />
+        <OrganizationToDosSection organizationId={ORGANIZATION} recipients={recipients} />
         <Toaster />
       </QueryClientProvider>,
     )
@@ -591,5 +591,26 @@ describe('OrganizationToDosSection', () => {
     const notes = theNotes()
     expect(notes.map((request) => new URL(request.url).pathname)).toEqual([`/api/contacts/${NICOLAS}/to-dos`])
     expect(await notes[0]?.json()).toEqual({ text: 'Envoyer le CV', dueOn: dayOf(inDays(1)), dueAt: null })
+  })
+
+  it("notes the to-do of the contact chosen among several, where that contact's link points", async () => {
+    const CLAIRE = '0190a1c0-0000-7000-8000-0000000000dd'
+    theListThenTheNewToDo()
+
+    await noteFrom('Claire Dubois', {
+      ...SAFRAN,
+      contacts: [
+        ...SAFRAN.contacts,
+        {
+          id: CLAIRE,
+          name: 'Claire Dubois',
+          noteToDo: { href: `/api/contacts/${CLAIRE}/to-dos`, method: 'POST' },
+        },
+      ],
+    })
+
+    expect(theNotes().map((request) => new URL(request.url).pathname)).toEqual([
+      `/api/contacts/${CLAIRE}/to-dos`,
+    ])
   })
 })
