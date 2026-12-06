@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
+import { cardTitled } from '@/test/cards'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A new contact from the contacts list, on the SPA's routes: its organization is chosen in the same form. */
@@ -136,6 +137,17 @@ describe('a new contact from the contacts list', () => {
         },
       },
     ])
+  })
+
+  it('lays the form on cards, as the new organization page does', async () => {
+    theApiAnswers(COLLECT)
+    await renderTheSpaAt('/contacts/new')
+
+    const organization = await screen.findByRole('searchbox', { name: 'Organisation' })
+
+    expect(cardTitled('Organisation')).toContainElement(organization)
+    expect(cardTitled('Identité')).toContainElement(screen.getByLabelText('Prénom'))
+    expect(cardTitled('Coordonnées')).toContainElement(screen.getByLabelText('E-mail'))
   })
 
   it('offers no new contact to a member the list does not offer to collect one', async () => {

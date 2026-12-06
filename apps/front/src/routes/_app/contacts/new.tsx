@@ -6,6 +6,7 @@ import { AlreadyKnownContact } from '@/features/organizations/components/already
 import { CollectContactForm } from '@/features/organizations/components/collect-contact-form'
 import { useCollectContact } from '@/features/organizations/mutations'
 import type { Link } from '@/shared/api/commands'
+import { onCards } from '@/shared/forms/form-layout'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { PageHeader } from '@/shared/ui/page-header'
 
@@ -43,6 +44,7 @@ function Collection({ collect: collectLink }: { collect: Link }) {
 
   return (
     <CollectContactForm
+      layout={onCards}
       onCancel={cancel}
       alreadyKnown={(clues) => <AlreadyKnownContact clues={clues} />}
       onSubmit={async (body) => {
