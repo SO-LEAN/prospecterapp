@@ -47,19 +47,22 @@ export type Answer<C extends Command> = Answered<C>['data']
 /** What the API answers when it refuses the command, as the contract types it. */
 export type Refusal<C extends Command> = Answered<C>['error']
 
-/** What the SPA sends: the link it follows, and the command's body and query as the contract types them. */
-export type Sent<C extends Command> = { link: Link } & Omit<Init<C>, 'params'> &
+/**
+ * What the SPA sends: the link it follows, and the command's body and query as the contract types them. A gesture
+ * shows only while its link is there, so a link may be read where its type says it may be missing.
+ */
+export type Sent<C extends Command> = { link: Link | undefined } & Omit<Init<C>, 'params'> &
   ([QueryOf<C>] extends [never] ? unknown : { params?: { query?: QueryOf<C> } })
 
 /**
  * Sends a command where its link points, by its link's method. The link's path is none of the contract's literal
  * paths, so the typed client takes it through the only cast of the SPA's commands. The command names the body, query
- * and answer the contract gives it.
+ * and answer the contract gives it. Without its link, nothing is sent.
  */
-export async function perform<C extends Command>(
-  _command: C,
-  { link, ...init }: Sent<C>,
-): Promise<Answer<C>> {
+export async function perform<C extends Command>(command: C, { link, ...init }: Sent<C>): Promise<Answer<C>> {
+  if (link === undefined) {
+    throw new Error(`No link offers ${command}`)
+  }
   const { data, error } = await fetchClient.request(link.method as never, link.href as never, init as never)
   if (error !== undefined) {
     throw error
