@@ -8,6 +8,8 @@ import { type KeyShortcut, type ShortcutAction, shortcutsIn, useShortcutsShown }
  */
 export type Preview<Row> = {
   previewed: string | null
+  /** The row the table returns to once it shows, such as the row chosen before the member left the list. */
+  landsOn?: string
   onPreview: (row: Row) => void
   onOpen: (row: Row) => void
   onClose: () => void
@@ -72,7 +74,7 @@ type Options<Row> = { preview: Preview<Row>; onGesture: OnRowGesture<Row> }
  * A table whose rows open their preview. One row is active, the one the preview shows once it shows one. The keys
  * move the active row, and the open preview follows it. Enter previews the active row, then opens its card. Escape
  * closes the preview. L, P and A start their gesture on the active row. The first row takes the focus once the table
- * opens.
+ * opens, and the row it returns to once it shows.
  */
 export function usePreviewedRows<Row extends { id: string }>(
   rows: readonly Row[],
@@ -83,6 +85,7 @@ export function usePreviewedRows<Row extends { id: string }>(
     keys: KEYS,
     focusesTheFirstRow: true,
     follows: rows.findIndex((row) => row.id === preview.previewed),
+    landsOn: rows.findIndex((row) => row.id === preview.landsOn),
     onKey: (key, index) => {
       const move = MOVES[key]
       const gesture = GESTURES[key]

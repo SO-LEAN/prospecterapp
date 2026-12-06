@@ -1,4 +1,5 @@
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useLocation, useNavigate, useSearch } from '@tanstack/react-router'
+import { z } from 'zod'
 import type { ChosenRow } from './use-reading-pane'
 
 /**
@@ -7,14 +8,34 @@ import type { ChosenRow } from './use-reading-pane'
  */
 const IN_PLACE = { replace: true, resetScroll: false } as const
 
-/** The row a list's address names (`?selected=<id>`), and how to choose another one. */
+/** Where the tab's history keeps the rows around the chosen one, which the address does not name. */
+const AROUND = 'aroundTheChosenRow'
+
+/** The rows around the chosen one, as the tab's history kept them. Anything else counts as none. */
+const around = z
+  .object({ following: z.string().optional(), preceding: z.string().optional() })
+  .optional()
+  .catch(undefined)
+
+const aroundIn = (state: object) => around.parse(AROUND in state ? state[AROUND] : undefined)
+
+/**
+ * The row a list's address names (`?selected=<id>`), and how to choose another one. The tab's history keeps the rows
+ * that followed and preceded it, so that the list can return to one of them once the chosen row left it.
+ */
 export function useChosenRow() {
   const { selected } = useSearch({ strict: false })
+  const rowsAround = useLocation({ select: ({ state }) => aroundIn(state) })
   const navigate = useNavigate()
 
   return {
-    chosen: selected === undefined ? undefined : { id: selected },
-    choose: ({ id }: ChosenRow) =>
-      void navigate({ to: '.', search: (search) => ({ ...search, selected: id }), ...IN_PLACE }),
+    chosen: selected === undefined ? undefined : { id: selected, ...rowsAround },
+    choose: ({ id, following, preceding }: ChosenRow) =>
+      void navigate({
+        to: '.',
+        search: (search) => ({ ...search, selected: id }),
+        state: (state) => ({ ...state, [AROUND]: { following, preceding } }),
+        ...IN_PLACE,
+      }),
   }
 }

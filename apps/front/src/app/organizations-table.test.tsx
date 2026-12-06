@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization, OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
 import { onAWideScreen } from '@/test/a-wide-screen'
@@ -380,6 +380,54 @@ describe('the organizations’ table', () => {
 
       expect(previewButtonOf('Organisation 20')).toHaveFocus()
       expect(await screen.findByRole('link', { name: 'Organisation 40' })).toBeInTheDocument()
+    })
+  })
+
+  describe('the organization chosen before leaving the list', () => {
+    scrollingTheListsByHand()
+
+    const first = Array.from({ length: 20 }, (_, index) => anOrganization(index + 1))
+    const next = Array.from({ length: 20 }, (_, index) => anOrganization(index + 21))
+
+    it('shows it again in the middle of the screen, its row focused, the search kept, on going back', async () => {
+      theApiAnswers({
+        '/api/organizations?q=org': aSlice(first, first[19]?.id),
+        [`/api/organizations?q=org&after=${first[19]?.id}`]: aSlice(next),
+      })
+      const router = await renderTheSpaAt('/organizations?q=org')
+      await screen.findByRole('link', { name: 'Organisation 20' })
+      theEndIsInView(true)
+      await userEvent.click(await screen.findByRole('button', { name: 'Aperçu d’Organisation 30' }))
+      await router.navigate({ to: '/organizations/new' })
+      await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument())
+      const scrolled: unknown[] = []
+      const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+        this: Element,
+        options,
+      ) {
+        scrolled.push({ row: this.getAttribute('aria-label'), options })
+      })
+      onTestFinished(() => spy.mockRestore())
+
+      router.history.back()
+
+      await waitFor(() =>
+        expect(scrolled).toContainEqual({ row: 'Aperçu d’Organisation 30', options: { block: 'center' } }),
+      )
+      expect(previewButtonOf('Organisation 30')).toHaveFocus()
+      expect(screen.getByRole('searchbox')).toHaveValue('org')
+      expect(router.state.location.search).toMatchObject({ q: 'org', selected: next[9]?.id })
+    })
+
+    it('reads the slices up to it when a link names it', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice(first, first[19]?.id),
+        [`/api/organizations?q=&after=${first[19]?.id}`]: aSlice(next),
+      })
+
+      await renderTheSpaAt(`/organizations?selected=${next[9]?.id}`)
+
+      await waitFor(() => expect(previewButtonOf('Organisation 30')).toHaveFocus())
     })
   })
 
