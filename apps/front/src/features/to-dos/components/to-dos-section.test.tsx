@@ -462,6 +462,38 @@ describe('ContactToDosSection', () => {
     expect(section.closest('[data-slot="card"]')).toBeNull()
   })
 
+  it("notes a to-do for the contact where their to-dos' link points", async () => {
+    const CONTACT_TO_DOS = `/api/contacts/${CONTACT}/to-dos`
+    theApi.mockImplementation(async (input) =>
+      (input as Request).method === 'POST'
+        ? Response.json(aToDo({}), { status: 201 })
+        : Response.json({
+            toDos: [],
+            _links: { self: link(CONTACT_TO_DOS), noteToDo: link(CONTACT_TO_DOS, 'POST') },
+          }),
+    )
+    await renderInARouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <ContactToDosSection contactId={CONTACT} />
+      </QueryClientProvider>,
+    )
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
+    await userEvent.type(
+      within(await screen.findByRole('dialog')).getByLabelText('Ce qu’il y a à faire'),
+      'Envoyer le CV{Enter}',
+    )
+
+    await waitFor(() =>
+      expect(
+        theApi.mock.calls
+          .map(([input]) => input as Request)
+          .filter((request) => request.method === 'POST')
+          .map((request) => new URL(request.url).pathname),
+      ).toEqual([CONTACT_TO_DOS]),
+    )
+  })
+
   it('tells the page the to-do is ticked off, though the list read again has taken its line away', async () => {
     const toDo = aToDo({})
     theApiBeforeAndAfterTheTick(toDo)
