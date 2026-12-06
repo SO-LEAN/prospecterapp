@@ -69,7 +69,7 @@ function Contacts() {
   const chosen = chosenTagsIn(search.tags)
   const list = useContactList(search.q, search.tags)
   const [query, setQuery] = useSearchAsYouType(search.q, (q) => navigate({ search: { q }, replace: true }))
-  const pane = useReadingPane(list.items, useChosenRow())
+  const pane = useReadingPane(list.items, { ...useChosenRow(), complete: list.complete })
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started, which gets it back once the dialog closes. */
@@ -219,6 +219,8 @@ function useContactList(q: string, tags: string) {
     searchesByText: !tags && links?.search !== undefined,
     searchesByTags: links?.searchByTags !== undefined,
     collects: links?.collect !== undefined,
+    /** Whether the list holds all its items, or can read no more of them. */
+    complete: shown.data !== undefined && (!shown.hasNextPage || shown.isFetchNextPageError),
     isPlaceholderData: shown.isPlaceholderData,
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,

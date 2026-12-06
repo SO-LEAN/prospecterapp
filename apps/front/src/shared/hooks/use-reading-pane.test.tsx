@@ -33,9 +33,9 @@ function aScreen(wide: boolean) {
 }
 
 /** The reading pane of a list, whose chosen row the test keeps as the address would. */
-function useThePane(rows: readonly { id: string }[], initially?: ChosenRow) {
+function useThePane(rows: readonly { id: string }[], initially?: ChosenRow, complete = true) {
   const [chosen, choose] = useState(initially)
-  return { ...useReadingPane(rows, { chosen, choose }), chosen }
+  return { ...useReadingPane(rows, { chosen, choose, complete }), chosen }
 }
 
 afterEach(() => {
@@ -121,5 +121,94 @@ describe('a list’s reading pane', () => {
     act(() => theScreen.becomes(true))
 
     expect(result.current.previewed).toBe(FIRST)
+  })
+})
+
+describe('a list’s return to the row chosen before leaving it', () => {
+  it('lands on the chosen row once it holds it', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() => useThePane(ROWS, { id: 'second' }))
+
+    expect(result.current.landsOn).toBe('second')
+  })
+
+  it('seeks the chosen row while it does not hold it and more rows follow', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() => useThePane(ROWS, { id: 'third' }, false))
+
+    expect(result.current).toMatchObject({ seeks: true, landsOn: undefined })
+  })
+
+  it('seeks no more once it holds all its rows, without the chosen row nor the rows around it', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() => useThePane(ROWS, { id: 'third' }, true))
+
+    expect(result.current).toMatchObject({ seeks: false, landsOn: undefined })
+  })
+
+  it('lands on the row that followed the chosen one once the chosen row left the list, more rows to come', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() =>
+      useThePane([FIRST, THIRD], { id: 'second', following: 'third', preceding: 'first' }, false),
+    )
+
+    expect(result.current).toMatchObject({ seeks: false, landsOn: 'third' })
+  })
+
+  it('chooses the row it lands on in place of the chosen row that left the list', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() =>
+      useThePane([FIRST, THIRD], { id: 'second', following: 'third', preceding: 'first' }),
+    )
+
+    expect(result.current.chosen).toEqual({ id: 'third', following: undefined, preceding: 'first' })
+  })
+
+  it('seeks no more once it landed, whatever rows a new search shows', () => {
+    aScreen(false)
+    const { result, rerender } = renderHook(
+      ({ rows, complete }) => useThePane(rows, { id: 'second' }, complete),
+      {
+        initialProps: { rows: ROWS, complete: true },
+      },
+    )
+
+    rerender({ rows: [THIRD], complete: false })
+
+    expect(result.current).toMatchObject({ seeks: false, landsOn: 'second' })
+  })
+
+  it('lands on no row chosen once the list opened', () => {
+    aScreen(false)
+    const { result } = renderHook(() => useThePane(ROWS))
+
+    act(() => result.current.preview(SECOND))
+
+    expect(result.current).toMatchObject({ seeks: false, landsOn: undefined })
+  })
+
+  it('lands on the row that preceded the chosen one once it holds all its rows, without the row that followed', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() =>
+      useThePane([FIRST], { id: 'second', following: 'third', preceding: 'first' }),
+    )
+
+    expect(result.current).toMatchObject({ seeks: false, landsOn: 'first' })
+  })
+
+  it('seeks the row that followed the chosen one while more rows may hold it', () => {
+    aScreen(false)
+
+    const { result } = renderHook(() =>
+      useThePane([FIRST], { id: 'second', following: 'third', preceding: 'first' }, false),
+    )
+
+    expect(result.current).toMatchObject({ seeks: true, landsOn: undefined })
   })
 })
