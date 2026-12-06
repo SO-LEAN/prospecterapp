@@ -13,9 +13,16 @@ type HttpMethod = 'post' | 'patch' | 'put' | 'delete'
  * body, query and answer.
  */
 type Commands = Table<{
+  changeContactDetailsOfContact: ['patch', '/api/contacts/{id}/contact-details']
+  changeContactJobTitle: ['patch', '/api/contacts/{id}/job-title']
+  changeContactPicture: ['post', '/api/contacts/{id}/picture']
+  changeContactTitle: ['patch', '/api/contacts/{id}/title']
+  dismissPossibleDuplicateOfContact: ['delete', '/api/contacts/{id}/possible-duplicates/{duplicateId}']
   eraseToDo: ['delete', '/api/to-dos/{id}']
+  forgetContact: ['delete', '/api/contacts/{id}']
   noteOrganizationToDo: ['post', '/api/organizations/{id}/to-dos']
   noteToDo: ['post', '/api/contacts/{id}/to-dos']
+  renameContact: ['patch', '/api/contacts/{id}/name']
   reviseToDo: ['patch', '/api/to-dos/{id}']
   tagContact: ['post', '/api/contacts/{id}/tags']
   tagOrganization: ['post', '/api/organizations/{id}/tags']

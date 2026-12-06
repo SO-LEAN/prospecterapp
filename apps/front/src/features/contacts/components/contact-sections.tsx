@@ -46,7 +46,6 @@ export function NameSection({ contact }: { contact: Contact }) {
   const rename = useRenameContact()
   const changeTitle = useChangeTitle()
   const { title } = contact
-  const path = { path: { id: contact.id } }
 
   return (
     <EditableSection
@@ -60,12 +59,14 @@ export function NameSection({ contact }: { contact: Contact }) {
           revision={contact.revision}
           save={async (values, revision) => {
             const renamed = await rename.mutateAsync({
-              params: { ...path, query: { revision } },
+              link: contact._links.rename,
+              params: { query: { revision } },
               body: toPersonName(values),
             })
-            if (contact._links.changeTitle && values.title !== title) {
+            if (renamed._links.changeTitle && values.title !== title) {
               await changeTitle.mutateAsync({
-                params: { ...path, query: { revision: renamed?.revision } },
+                link: renamed._links.changeTitle,
+                params: { query: { revision: renamed.revision } },
                 body: { title: values.title },
               })
             }
@@ -115,7 +116,8 @@ export function JobTitleSection({ contact }: { contact: Contact }) {
           columns={1}
           save={(values, revision) =>
             change.mutateAsync({
-              params: { path: { id: contact.id }, query: { revision } },
+              link: contact._links.changeJobTitle,
+              params: { query: { revision } },
               body: { jobTitle: orNull(values.jobTitle) },
             })
           }
@@ -154,7 +156,8 @@ export function ContactDetailsSection({ contact }: { contact: Contact }) {
           columns={1}
           save={(values, revision) =>
             change.mutateAsync({
-              params: { path: { id: contact.id }, query: { revision } },
+              link: contact._links.changeContactDetails,
+              params: { query: { revision } },
               body: toPersonContactDetails(values),
             })
           }

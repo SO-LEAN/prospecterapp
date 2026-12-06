@@ -28,8 +28,7 @@ export function PossibleDuplicatesOfContact({ contact }: { contact: Contact }) {
           ),
           dismiss: duplicate._links.dismiss && {
             pending: dismiss.isPending,
-            onDismiss: () =>
-              dismiss.mutate({ params: { path: { id: contact.id, duplicateId: duplicate.id } } }),
+            onDismiss: () => dismiss.mutate({ link: duplicate._links.dismiss }),
           },
         }
       })}

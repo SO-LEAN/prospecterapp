@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { fileBody } from '@/shared/api/upload'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
@@ -14,7 +15,7 @@ const IN_THE_HEADER = 'size-14 text-lg'
  */
 export function ContactPicture({ contact, name }: { contact: Contact; name: string }) {
   const { t } = useTranslation()
-  const change = useChangeContactPicture(contact.id)
+  const change = useChangeContactPicture()
   const avatar = (
     <ContactAvatar
       id={contact.id}
@@ -43,7 +44,7 @@ export function ContactPicture({ contact, name }: { contact: Contact; name: stri
           alt={name}
           label={label}
           pending={change.isPending}
-          onUpload={(file) => change.mutate(file)}
+          onUpload={(file) => change.mutate({ link: contact._links.changePicture, ...fileBody(file) })}
           fallback={<ContactAvatar id={contact.id} name={name} className="size-full rounded-none" />}
         />
       </PopoverContent>

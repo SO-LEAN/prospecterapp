@@ -1,11 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api, fetchClient } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import { readTheExchangesAgain } from '@/shared/api/exchanges'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
-import { fileBody } from '@/shared/api/upload'
 import { type Contact, contactQuery } from './queries'
 
 /** The contacts listed elsewhere (the list, the organizations' contacts) show what changed. */
@@ -37,21 +36,21 @@ function useStoreContact() {
 const formIntention = { meta: { silentValidation: true } }
 
 export function useRenameContact() {
-  return api.useMutation('patch', '/api/contacts/{id}/name', {
+  return useCommand('renameContact', {
     ...formIntention,
     onSuccess: useStoreContact(),
   })
 }
 
 export function useChangeTitle() {
-  return api.useMutation('patch', '/api/contacts/{id}/title', {
+  return useCommand('changeContactTitle', {
     ...formIntention,
     onSuccess: useStoreContact(),
   })
 }
 
 export function useChangeJobTitle() {
-  return api.useMutation('patch', '/api/contacts/{id}/job-title', {
+  return useCommand('changeContactJobTitle', {
     ...formIntention,
     onSuccess: useStoreContact(),
   })
@@ -62,7 +61,7 @@ export function useChangeContactDetailsOfContact() {
   const queryClient = useQueryClient()
   const store = useStoreContact()
 
-  return api.useMutation('patch', '/api/contacts/{id}/contact-details', {
+  return useCommand('changeContactDetailsOfContact', {
     ...formIntention,
     onSuccess: (contact) => {
       store(contact)
@@ -76,7 +75,7 @@ export function useDismissPossibleDuplicateOfContact() {
   const queryClient = useQueryClient()
   const store = useStoreContact()
 
-  return api.useMutation('delete', '/api/contacts/{id}/possible-duplicates/{duplicateId}', {
+  return useCommand('dismissPossibleDuplicateOfContact', {
     onSuccess: (contact) => {
       store(contact)
       readAgainAfterTheReactions(queryClient, queryKeys.contact)
@@ -84,28 +83,17 @@ export function useDismissPossibleDuplicateOfContact() {
   })
 }
 
-export function useChangeContactPicture(id: string) {
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const { data, error } = await fetchClient.POST('/api/contacts/{id}/picture', {
-        params: { path: { id } },
-        ...fileBody(file),
-      })
-      if (error || !data) {
-        throw error
-      }
-      return data
-    },
-    onSuccess: useStoreContact(),
-  })
+/** The picture goes as a file, in a form with a single `file` field (`fileBody`). */
+export function useChangeContactPicture() {
+  return useCommand('changeContactPicture', { onSuccess: useStoreContact() })
 }
 
-export function useForgetContact() {
+export function useForgetContact(contactId: string) {
   const queryClient = useQueryClient()
 
-  return api.useMutation('delete', '/api/contacts/{id}', {
-    onSuccess: (_nothing, { params }) => {
-      queryClient.removeQueries({ queryKey: contactQuery(params.path.id).queryKey })
+  return useCommand('forgetContact', {
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: contactQuery(contactId).queryKey })
       readAgainAfterTheReactions(
         queryClient,
         queryKeys.contactList,
