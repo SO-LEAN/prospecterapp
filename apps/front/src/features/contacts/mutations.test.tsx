@@ -17,6 +17,7 @@ vi.mock('@/shared/auth/session', () => ({
 }))
 
 const GRACE = '0190a1c0-0000-7000-8000-000000000003'
+const ADA = '0190a1c0-0000-7000-8000-000000000001'
 
 function withTheCache(queryClient: QueryClient) {
   return ({ children }: { children: ReactNode }) => (
@@ -44,10 +45,11 @@ describe('the gestures on a contact', () => {
     expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
   })
 
-  it("drop the forgotten contact's record", async () => {
+  it("drop the forgotten contact's record, and only theirs", async () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
     const queryClient = new QueryClient()
     queryClient.setQueryData(contactQuery(GRACE).queryKey, { id: GRACE } as Contact)
+    queryClient.setQueryData(contactQuery(ADA).queryKey, { id: ADA } as Contact)
     const { result } = renderHook(() => useForgetContact(GRACE), { wrapper: withTheCache(queryClient) })
 
     await act(() =>
@@ -55,5 +57,6 @@ describe('the gestures on a contact', () => {
     )
 
     expect(queryClient.getQueryData(contactQuery(GRACE).queryKey)).toBeUndefined()
+    expect(queryClient.getQueryData(contactQuery(ADA).queryKey)).toEqual({ id: ADA })
   })
 })
