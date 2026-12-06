@@ -34,6 +34,11 @@ const acme: Organization = {
   _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
 }
 
+const START_PROSPECTING = { href: '/api/organizations', method: 'POST' }
+
+/** A link that the organization gives to change one of its parts. */
+const linkTo = (part: string, method: string) => ({ href: `/api/organizations/${ACME}/${part}`, method })
+
 const legalIdentity = { corporateName: 'ACME', form: null, type: null, siret: null }
 
 function withACache({ children }: { children: ReactNode }) {
@@ -72,6 +77,7 @@ describe('the intentions on an organization', () => {
 
     await act(() =>
       result.current.mutateAsync({
+        link: START_PROSPECTING,
         body: { legalIdentity, address: null, observations: null, holdingId: null },
       }),
     )
@@ -84,7 +90,9 @@ describe('the intentions on an organization', () => {
     givenTheApiAnswers(acme)
     const { result } = renderHook(useReviseLegalIdentity, { wrapper: withACache })
 
-    await act(() => result.current.mutateAsync({ params: { path: { id: ACME } }, body: legalIdentity }))
+    await act(() =>
+      result.current.mutateAsync({ link: linkTo('legal-identity', 'PATCH'), body: legalIdentity }),
+    )
 
     expect(await screen.findByText('Modification enregistrée')).toBeInTheDocument()
   })
@@ -98,6 +106,7 @@ describe('the intentions on an organization', () => {
 
     await act(() =>
       result.current.mutateAsync({
+        link: START_PROSPECTING,
         body: { legalIdentity, address: null, observations: null, holdingId: null },
       }),
     )
@@ -114,7 +123,7 @@ describe('the intentions on an organization', () => {
 
     await act(() =>
       result.current.mutateAsync({
-        params: { path: { id: ACME } },
+        link: linkTo('address', 'PATCH'),
         body: { street: null, postalCode: null, city: 'Strasbourg', country: null },
       }),
     )
@@ -129,9 +138,11 @@ describe('the intentions on an organization', () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
     const queryClient = new QueryClient()
     const toLocate = organizationsToLocateSlicesQuery().queryKey
-    const { result } = renderHook(useStopProspecting, { wrapper: withTheCache(queryClient) })
+    const { result } = renderHook(() => useStopProspecting(ACME), { wrapper: withTheCache(queryClient) })
 
-    await act(() => result.current.mutateAsync({ params: { path: { id: ACME } } }))
+    await act(() =>
+      result.current.mutateAsync({ link: { href: `/api/organizations/${ACME}`, method: 'DELETE' } }),
+    )
     queryClient.setQueryData(toLocate, { pages: [], pageParams: [] })
     await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
 
@@ -147,6 +158,7 @@ describe('the intentions on an organization', () => {
 
     await act(() =>
       result.current.mutateAsync({
+        link: START_PROSPECTING,
         body: { legalIdentity, address: null, observations: null, holdingId: null },
       }),
     )
@@ -166,7 +178,7 @@ describe('the intentions on an organization', () => {
 
     await act(() =>
       result.current.mutateAsync({
-        params: { path: { id: ACME } },
+        link: linkTo('address', 'PATCH'),
         body: { street: null, postalCode: null, city: 'Illkirch-Graffenstaden', country: null },
       }),
     )

@@ -33,7 +33,8 @@ export function LegalIdentitySection({ organization }: { organization: Organizat
           revision={organization.revision}
           save={(values, revision) =>
             revise.mutateAsync({
-              params: { path: { id: organization.id }, query: { revision } },
+              link: organization._links.reviseLegalIdentity,
+              params: { query: { revision } },
               body: toOrganizationIdentity(values),
             })
           }

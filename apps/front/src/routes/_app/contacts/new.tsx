@@ -5,6 +5,7 @@ import { accountQuery } from '@/features/account/queries'
 import { AlreadyKnownContact } from '@/features/organizations/components/already-known'
 import { CollectContactForm } from '@/features/organizations/components/collect-contact-form'
 import { useCollectContact } from '@/features/organizations/mutations'
+import type { Link } from '@/shared/api/commands'
 import { useGoBack } from '@/shared/hooks/use-go-back'
 import { PageHeader } from '@/shared/ui/page-header'
 
@@ -25,7 +26,7 @@ function NewContact() {
     <div className="mx-auto max-w-3xl space-y-6">
       <PageHeader title={t('contacts.new')} />
       {account._links.collect ? (
-        <Collection />
+        <Collection collect={account._links.collect} />
       ) : (
         <p className="text-muted-foreground text-sm">{t('contacts.mayNotCollect')}</p>
       )}
@@ -33,7 +34,7 @@ function NewContact() {
   )
 }
 
-function Collection() {
+function Collection({ collect: collectLink }: { collect: Link }) {
   const navigate = useNavigate()
   const cancel = useGoBack(() => navigate({ to: '/contacts', replace: true }))
   const collect = useCollectContact()
@@ -45,7 +46,7 @@ function Collection() {
       onCancel={cancel}
       alreadyKnown={(clues) => <AlreadyKnownContact clues={clues} />}
       onSubmit={async (body) => {
-        const contact = await collect.mutateAsync({ body })
+        const contact = await collect.mutateAsync({ link: collectLink, body })
         await showInsteadOfTheForm(contact.id)
       }}
     />

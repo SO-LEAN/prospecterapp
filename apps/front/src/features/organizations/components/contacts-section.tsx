@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Link as CommandLink } from '@/shared/api/commands'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -41,36 +42,26 @@ type Reach = (contact: OrganizationContact) => ReactNode
 export function ContactsSection({ organization, reach }: { organization: Organization; reach?: Reach }) {
   const { t } = useTranslation()
   const contacts = useQuery(organizationContactsQuery(organization.id))
-  const mayCollect = useQuery(contactCandidatesQuery('')).data?._links.collect !== undefined
+  const collect = useQuery(contactCandidatesQuery('')).data?._links.collect
 
   return (
     <EditableSection
       title={t('organizations.sections.contacts')}
-      editable={mayCollect || Boolean(organization._links.addContact)}
+      editable={Boolean(collect ?? organization._links.addContact)}
       editInADialog={{
         title: t('organizations.contacts.add'),
         description: t('organizations.contacts.addDescription'),
       }}
-      editor={(close) => <ContactAdder organization={organization} mayCollect={mayCollect} onDone={close} />}
+      editor={(close) => <ContactAdder organization={organization} collect={collect} onDone={close} />}
     >
       {contacts.isPending && <ContactsSkeleton contactIds={organization.contactIds} />}
-      {contacts.data && (
-        <ContactList organization={organization} contacts={contacts.data.items} reach={reach} />
-      )}
+      {contacts.data && <ContactList contacts={contacts.data.items} reach={reach} />}
     </EditableSection>
   )
 }
 
 /** Lists the organization's contacts once they are read, or says it has none. */
-function ContactList({
-  organization,
-  contacts,
-  reach,
-}: {
-  organization: Organization
-  contacts: OrganizationContact[]
-  reach?: Reach
-}) {
+function ContactList({ contacts, reach }: { contacts: OrganizationContact[]; reach?: Reach }) {
   const { t } = useTranslation()
 
   if (contacts.length === 0) {
@@ -104,9 +95,7 @@ function ContactList({
           <div className="flex items-center gap-2">
             {reach?.(contact)}
             {contact.masked && <Badge variant="outline">{t('organizations.contacts.masked')}</Badge>}
-            {contact._links.removeFromOrganization && (
-              <RemoveContact organization={organization} contact={contact} />
-            )}
+            {contact._links.removeFromOrganization && <RemoveContact contact={contact} />}
           </div>
         </li>
       ))}
@@ -154,23 +143,23 @@ type Adding = 'new' | 'existing'
  */
 function ContactAdder({
   organization,
-  mayCollect,
+  collect,
   onDone,
 }: {
   organization: Organization
-  mayCollect: boolean
+  collect: CommandLink | undefined
   onDone: () => void
 }) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<Adding | null>(null)
-  const adding = chosen ?? (mayCollect ? 'new' : 'existing')
-  const collect = useCollectContact()
+  const adding = chosen ?? (collect ? 'new' : 'existing')
+  const collectContact = useCollectContact()
 
   return (
     <div className="space-y-4">
       <fieldset className="flex gap-2">
         <legend className="sr-only">{t('organizations.contacts.add')}</legend>
-        {mayCollect && (
+        {collect && (
           <Button
             type="button"
             size="sm"
@@ -198,7 +187,7 @@ function ContactAdder({
           organizationId={organization.id}
           onCancel={onDone}
           onSubmit={async (body) => {
-            await collect.mutateAsync({ body })
+            await collectContact.mutateAsync({ link: collect, body })
             onDone()
           }}
         />
@@ -210,20 +199,14 @@ function ContactAdder({
 }
 
 /** Removing a contact from its last organization erases the contact, so the member confirms it first. */
-function RemoveContact({
-  organization,
-  contact,
-}: {
-  organization: Organization
-  contact: OrganizationContact
-}) {
+function RemoveContact({ contact }: { contact: OrganizationContact }) {
   const { t } = useTranslation()
   const remove = useRemoveContact()
   const [open, setOpen] = useState(false)
   const name = fullNameOf(contact) || t('organizations.contacts.unnamed')
 
   const confirm = async () => {
-    await remove.mutateAsync({ params: { path: { id: organization.id, personId: contact.id } } })
+    await remove.mutateAsync({ link: contact._links.removeFromOrganization })
     setOpen(false)
   }
 
@@ -262,7 +245,7 @@ function ContactPicker({ organization, onDone }: { organization: Organization; o
   )
 
   const addContact = async (personId: string) => {
-    await add.mutateAsync({ params: { path: { id: organization.id } }, body: { personId } })
+    await add.mutateAsync({ link: organization._links.addContact, body: { personId } })
     onDone()
   }
 

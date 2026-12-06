@@ -1,11 +1,11 @@
-import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api, fetchClient } from '@/shared/api/client'
+import { fetchClient } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import { readTheExchangesAgain } from '@/shared/api/exchanges'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
-import { fileBody } from '@/shared/api/upload'
 import {
   asOrganizationContact,
   type CollectedContact,
@@ -55,7 +55,7 @@ export function useStartProspecting() {
   const queryClient = useQueryClient()
   const store = useStoreOrganization(({ name }) => t('organizations.start.started', { name }))
 
-  return api.useMutation('post', '/api/organizations', {
+  return useCommand('startProspecting', {
     ...formIntention,
     onSuccess: (organization) => {
       store(organization)
@@ -65,14 +65,14 @@ export function useStartProspecting() {
 }
 
 export function useReviseLegalIdentity() {
-  return api.useMutation('patch', '/api/organizations/{id}/legal-identity', {
+  return useCommand('reviseLegalIdentity', {
     ...formIntention,
     onSuccess: useStoreChangedOrganization(),
   })
 }
 
 export function useChangeContactDetails() {
-  return api.useMutation('patch', '/api/organizations/{id}/contact-details', {
+  return useCommand('changeContactDetails', {
     ...formIntention,
     onSuccess: useStoreChangedOrganization(),
   })
@@ -82,7 +82,7 @@ export function useRelocate() {
   const queryClient = useQueryClient()
   const store = useStoreChangedOrganization()
 
-  return api.useMutation('patch', '/api/organizations/{id}/address', {
+  return useCommand('relocate', {
     ...formIntention,
     onSuccess: (organization) => {
       store(organization)
@@ -92,20 +92,20 @@ export function useRelocate() {
 }
 
 export function useWriteObservations() {
-  return api.useMutation('patch', '/api/organizations/{id}/observations', {
+  return useCommand('writeObservations', {
     ...formIntention,
     onSuccess: useStoreChangedOrganization(),
   })
 }
 
 export function useAttachToHolding() {
-  return api.useMutation('patch', '/api/organizations/{id}/holding', {
+  return useCommand('attachToHolding', {
     onSuccess: useStoreChangedOrganization(),
   })
 }
 
 export function useDetachFromHolding() {
-  return api.useMutation('delete', '/api/organizations/{id}/holding', {
+  return useCommand('detachFromHolding', {
     onSuccess: useStoreChangedOrganization(),
   })
 }
@@ -117,7 +117,7 @@ export function useDismissPossibleDuplicate() {
   const queryClient = useQueryClient()
   const store = useStoreChangedOrganization()
 
-  return api.useMutation('delete', '/api/organizations/{id}/possible-duplicates/{duplicateId}', {
+  return useCommand('dismissPossibleDuplicate', {
     onSuccess: (organization) => {
       store(organization)
       readAgainAfterTheReactions(queryClient, queryKeys.organization, queryKeys.organizationList)
@@ -126,7 +126,7 @@ export function useDismissPossibleDuplicate() {
 }
 
 export function useRemoveLogo() {
-  return api.useMutation('delete', '/api/organizations/{id}/logo', {
+  return useCommand('removeLogo', {
     onSuccess: useStoreChangedOrganization(),
   })
 }
@@ -160,7 +160,7 @@ export function useCollectContact() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/contacts', {
+  return useCommand('collect', {
     ...formIntention,
     onSuccess: (contact, { body }) => {
       for (const organizationId of body.organizationIds ?? []) {
@@ -223,12 +223,12 @@ function readTheContactAgain(queryClient: QueryClient, id: string) {
  * The organization is gone. The gesture's reactions erase the contacts it leaves alone, and the exchanges that only
  * it kept.
  */
-export function useStopProspecting() {
+export function useStopProspecting(organizationId: string) {
   const queryClient = useQueryClient()
 
-  return api.useMutation('delete', '/api/organizations/{id}', {
-    onSuccess: (_nothing, { params }) => {
-      queryClient.removeQueries({ queryKey: organizationQuery(params.path.id).queryKey })
+  return useCommand('stopProspecting', {
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: organizationQuery(organizationId).queryKey })
       readAgainAfterTheReactions(
         queryClient,
         queryKeys.organizationList,
@@ -244,31 +244,18 @@ export function useStopProspecting() {
 }
 
 export function useAddContact() {
-  return api.useMutation('post', '/api/organizations/{id}/contacts', {
+  return useCommand('addContact', {
     onSuccess: useStoreOrganizationAndItsContacts(),
   })
 }
 
 export function useRemoveContact() {
-  return api.useMutation('delete', '/api/organizations/{id}/contacts/{personId}', {
+  return useCommand('removeFromOrganization', {
     onSuccess: useStoreOrganizationAndItsContacts(),
   })
 }
 
-export function useChangeLogo(id: string) {
-  const store = useStoreChangedOrganization()
-
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const { data, error } = await fetchClient.POST('/api/organizations/{id}/logo', {
-        params: { path: { id } },
-        ...fileBody(file),
-      })
-      if (error || !data) {
-        throw error
-      }
-      return data
-    },
-    onSuccess: store,
-  })
+/** The logo goes as a file, in a form with a single `file` field (`fileBody`). */
+export function useChangeLogo() {
+  return useCommand('changeLogo', { onSuccess: useStoreChangedOrganization() })
 }

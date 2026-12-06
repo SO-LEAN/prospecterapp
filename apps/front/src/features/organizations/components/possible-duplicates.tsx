@@ -26,8 +26,7 @@ export function PossibleDuplicates({ organization }: { organization: Organizatio
         ),
         dismiss: duplicate._links.dismiss && {
           pending: dismiss.isPending,
-          onDismiss: () =>
-            dismiss.mutate({ params: { path: { id: organization.id, duplicateId: duplicate.id } } }),
+          onDismiss: () => dismiss.mutate({ link: duplicate._links.dismiss }),
         },
       }))}
     />

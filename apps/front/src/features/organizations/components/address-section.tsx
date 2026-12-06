@@ -46,7 +46,8 @@ export function AddressSection({
           revision={organization.revision}
           save={(values, revision) =>
             relocate.mutateAsync({
-              params: { path: { id: organization.id }, query: { revision } },
+              link: organization._links.relocate,
+              params: { query: { revision } },
               body: toAddress(values),
             })
           }

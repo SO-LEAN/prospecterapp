@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { fileBody } from '@/shared/api/upload'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
@@ -13,7 +14,7 @@ const IN_THE_HEADER = 'size-14 rounded-card text-lg'
  */
 export function OrganizationLogo({ organization }: { organization: Organization }) {
   const { t } = useTranslation()
-  const change = useChangeLogo(organization.id)
+  const change = useChangeLogo()
   const remove = useRemoveLogo()
   const { changeLogo, removeLogo } = organization._links
   const avatar = (
@@ -44,10 +45,8 @@ export function OrganizationLogo({ organization }: { organization: Organization 
           alt={organization.name}
           label={label}
           pending={change.isPending || remove.isPending}
-          onUpload={(file) => change.mutate(file)}
-          onRemove={
-            removeLogo ? () => remove.mutate({ params: { path: { id: organization.id } } }) : undefined
-          }
+          onUpload={(file) => change.mutate({ link: changeLogo, ...fileBody(file) })}
+          onRemove={removeLogo ? () => remove.mutate({ link: removeLogo }) : undefined}
           fallback={
             <OrganizationAvatar
               id={organization.id}
