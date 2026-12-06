@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AFTER_THE_REACTIONS_MS } from '@/shared/api/reactions'
 import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
 import { useRelocate, useReviseLegalIdentity, useStartProspecting, useStopProspecting } from './mutations'
-import { type Organization, organizationsToLocateSlicesQuery } from './queries'
+import { type Organization, organizationQuery, organizationsToLocateSlicesQuery } from './queries'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -147,6 +147,19 @@ describe('the intentions on an organization', () => {
     await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
 
     expect(queryClient.getQueryState(toLocate)?.isInvalidated).toBe(true)
+  })
+
+  it('drop the record of the organization no longer prospected', async () => {
+    theApi.mockResolvedValue(new Response(null, { status: 204 }))
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(organizationQuery(ACME).queryKey, { id: ACME } as Organization)
+    const { result } = renderHook(() => useStopProspecting(ACME), { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({ link: { href: `/api/organizations/${ACME}`, method: 'DELETE' } }),
+    )
+
+    expect(queryClient.getQueryData(organizationQuery(ACME).queryKey)).toBeUndefined()
   })
 
   it('have the tags of a new organization read again once the reactions recorded where it is', async () => {
