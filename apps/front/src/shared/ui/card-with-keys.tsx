@@ -36,7 +36,7 @@ export function CardWithKeys({ opensActive = false, className, ...props }: Props
 }
 
 /**
- * The enclosing card's keys, in its header. Each word shows once, after the keys that do it (« J K naviguer · F E
+ * The enclosing card's keys, in its header. Each word shows once, after the keys that do it (« J K naviguer · F
  * fait »). In an inactive card, the list keeps its place, hidden, so that the card does not grow once it becomes active.
  */
 export function KeysReminder() {

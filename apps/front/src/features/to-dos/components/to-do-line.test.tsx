@@ -251,7 +251,7 @@ describe('a to-do in « À traiter »', () => {
         .getAllByRole('button', { name: /^(Fait|Reporter)$/ })
         .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
     ).toEqual([
-      ['Fait E', 'E'],
+      ['Fait F', 'F'],
       ['Reporter R', 'R'],
     ])
   })

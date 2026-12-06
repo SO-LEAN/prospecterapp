@@ -171,9 +171,9 @@ function Publishes({ shortcuts }: { shortcuts: readonly KeyShortcut[] }) {
 const MOVES_AND_DONE: readonly KeyShortcut[] = [
   { keys: ['J'], does: 'nextLine' },
   { keys: ['K'], does: 'previousLine' },
-  { keys: ['F'], does: 'exchangeDone' },
-  { keys: ['R'], does: 'postpone' },
-  { keys: ['E'], does: 'toDoDone' },
+  { keys: ['F'], does: 'done' },
+  { keys: ['R'], does: 'postponeOrMove' },
+  { keys: ['E'], does: 'done' },
 ]
 
 describe('the list of a card’s keys', () => {
