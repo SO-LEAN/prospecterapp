@@ -547,6 +547,36 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.getByRole('button', { name: 'Retirer cahier-des-charges.pdf' })).toBeInTheDocument()
   })
 
+  it('removes a file where its link points, by its method', async () => {
+    const attachment = `${self.href}/attachments/0190a1c0-0000-7000-8000-000000000020`
+    const exchange = anExchange({
+      attachments: [
+        {
+          id: '0190a1c0-0000-7000-8000-000000000020',
+          name: 'cahier-des-charges.pdf',
+          size: 1572864,
+          mediaType: 'application/pdf',
+          toRedact: false,
+          _links: {
+            download: { href: attachment, method: 'GET' },
+            removeAttachment: { href: attachment, method: 'DELETE' },
+          },
+        },
+      ],
+    })
+    const sent: Array<{ method: string; path: string }> = []
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      sent.push({ method: request.method, path: new URL(request.url).pathname })
+      return Response.json({ ...exchange, attachments: [] })
+    })
+    const user = await renderTheDetail(exchange)
+
+    await user.click(screen.getByRole('button', { name: 'Retirer cahier-des-charges.pdf' }))
+
+    await vi.waitFor(() => expect(sent).toEqual([{ method: 'DELETE', path: attachment }]))
+  })
+
   it('only counts the files hidden to a reader without the right to personal data', async () => {
     await renderTheDetail(
       anExchange({
