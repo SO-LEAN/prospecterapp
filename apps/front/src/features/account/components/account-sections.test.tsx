@@ -5,7 +5,7 @@ import { type ReactNode, Suspense } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import type { Account } from '../mutations'
-import { signInQuery } from '../queries'
+import { accountQuery, signInQuery } from '../queries'
 import {
   ContactDetailsSection,
   LoginEmailSection,
@@ -42,8 +42,14 @@ const myNewAccount: Account = {
   },
 }
 
+let theCache: QueryClient
+
+/** My account as the cache keeps it once a change answered. */
+const myAccountKept = () => theCache.getQueryData(accountQuery().queryKey)
+
 function renderTheSection(section: ReactNode) {
-  render(<QueryClientProvider client={new QueryClient()}>{section}</QueryClientProvider>)
+  theCache = new QueryClient()
+  render(<QueryClientProvider client={theCache}>{section}</QueryClientProvider>)
   return userEvent.setup()
 }
 
@@ -186,6 +192,7 @@ describe('my account’s changes', () => {
 
     await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
     expect(await theFileSent()).toEqual({ path: '/api/me/picture', method: 'POST', size: aPng().size })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
   it('change my organization’s logo where my account’s link points', async () => {
@@ -200,6 +207,7 @@ describe('my account’s changes', () => {
       method: 'POST',
       size: aPng().size,
     })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
   it('change my name where my account’s link points', async () => {
@@ -217,6 +225,7 @@ describe('my account’s changes', () => {
       method: 'PATCH',
       body: { firstName: 'Ada', lastName: 'Lovelace' },
     })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
   it('change my contact details where my account’s link points', async () => {
@@ -233,6 +242,7 @@ describe('my account’s changes', () => {
       method: 'PATCH',
       body: { email: 'ada@solean-it.test', phoneNumber: null, language: null, links: [] },
     })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
   it('revise my organization’s identity where my account’s link points', async () => {
@@ -249,6 +259,7 @@ describe('my account’s changes', () => {
       method: 'PATCH',
       body: { corporateName: 'SO-LEAN', form: null, type: null },
     })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
   it('relocate my organization where my account’s link points', async () => {
@@ -267,6 +278,7 @@ describe('my account’s changes', () => {
       method: 'PATCH',
       body: { street: '1 rue de la Paix', postalCode: '75002', city: 'Paris', country: null },
     })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountToChange))
   })
 
   it('change my login email where my sign-in’s link points', async () => {
