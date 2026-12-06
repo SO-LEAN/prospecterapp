@@ -373,6 +373,30 @@ describe('ExchangeDetailSheet', () => {
     await vi.waitFor(() => expect(revisions).toContainEqual({ path: `${self.href}/facts`, revision: '7' }))
   })
 
+  it('corrects its facts by the method of its link, with `redacted: false`', async () => {
+    const exchange = anExchange({})
+    const sent: Array<{ method: string; path: string; body: unknown }> = []
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      sent.push({ method: request.method, path: new URL(request.url).pathname, body: await request.json() })
+      return Response.json(exchange)
+    })
+    const user = await renderTheDetail(exchange)
+
+    await user.click(screen.getByRole('button', { name: 'Corriger' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await vi.waitFor(() =>
+      expect(sent).toEqual([
+        {
+          method: 'PATCH',
+          path: `${self.href}/facts`,
+          body: expect.objectContaining({ channel: 'linkedIn', redacted: false }),
+        },
+      ]),
+    )
+  })
+
   it('shows who noted it as a member without a name while their profile has neither name nor email', async () => {
     await renderTheDetail(
       anExchange({ noted: { at: '2026-10-15T12:35:00+00:00', by: { name: {}, email: null } } }),
