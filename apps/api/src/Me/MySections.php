@@ -9,11 +9,10 @@ use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
 use App\Shared\Resource\LinkResource;
-use App\Shared\Resource\TemplatedLinkResource;
 
 /**
- * The sections my account leads me to, each under the roles its controller requires (ADR 0251). The calendar reads a
- * period that I bring, so its link is a template of its query.
+ * The sections my account leads me to, each under the roles its controller requires (ADR 0251). A link only says that
+ * I may reach the section (ADR 0254).
  */
 final readonly class MySections
 {
@@ -27,9 +26,6 @@ final readonly class MySections
         'toDos' => ['api_me_to_dos', ['ROLE_PROSPECTOR', User::PERSONAL_DATA]],
     ];
 
-    /** The values the calendar's reader brings: the period, and their time zone. */
-    private const array CALENDAR_QUERY = ['from', 'to', 'timeZone'];
-
     public function __construct(private Links $routes, private IntentLinks $intentLinks)
     {
     }
@@ -40,7 +36,7 @@ final readonly class MySections
             dashboard: $this->linkTo('dashboard'),
             organizations: $this->linkTo('organizations'),
             contacts: $this->linkTo('contacts'),
-            calendar: $this->calendar(),
+            calendar: $this->linkTo('calendar'),
             campaigns: $this->linkTo('campaigns'),
             toDos: $this->linkTo('toDos'),
         );
@@ -51,12 +47,5 @@ final readonly class MySections
         [$route, $roles] = self::SECTIONS[$section];
 
         return $this->intentLinks->holdsAll($roles) ? $this->routes->to($route) : null;
-    }
-
-    private function calendar(): ?TemplatedLinkResource
-    {
-        [$route, $roles] = self::SECTIONS['calendar'];
-
-        return $this->intentLinks->holdsAll($roles) ? $this->routes->templated($route, ...self::CALENDAR_QUERY) : null;
     }
 }

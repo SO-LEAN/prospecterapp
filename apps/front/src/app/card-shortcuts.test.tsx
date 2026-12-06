@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact } from '@/features/contacts/queries'
 import type { Organization } from '@/features/organizations/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The shortcuts of an organization's or a contact's card, on the SPA's routes: L notes an exchange, P plans one. */
@@ -31,7 +30,7 @@ const me: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' }, ...THE_RECORDS_TEMPLATES },
+  _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
 const safran: Organization = {

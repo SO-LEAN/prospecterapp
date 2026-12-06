@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Campaign, CampaignList, CampaignMessage, TargetedContact } from '@/features/campaigns/queries'
 import type { SuggestedTags } from '@/features/tags/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The team's campaigns, on the SPA's routes (ADR 0144): the list, and a draft that is prepared, revised and discarded. */
@@ -34,7 +33,6 @@ const meAllowedToRunCampaigns: Account = {
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: {
     self: { href: '/api/me', method: 'GET' },
-    ...THE_RECORDS_TEMPLATES,
     campaigns: { href: '/api/campaigns', method: 'GET' },
     prepare: { href: '/api/campaigns', method: 'POST' },
   },

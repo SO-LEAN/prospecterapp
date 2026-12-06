@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Campaign } from '@/features/campaigns/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A campaign's daily cap. The member sets this guard on the campaign's sheet. While the campaign runs, the page shows the recipients processed today. */
@@ -32,7 +31,6 @@ const me: Account = {
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: {
     self: { href: '/api/me', method: 'GET' },
-    ...THE_RECORDS_TEMPLATES,
     campaigns: { href: '/api/campaigns', method: 'GET' },
   },
 }

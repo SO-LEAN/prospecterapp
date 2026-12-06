@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization } from '@/features/organizations/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** Creating a subsidiary on the SPA's routes, its holding chosen in the form. */
@@ -33,7 +32,6 @@ const me: Account = {
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: {
     self: { href: '/api/me', method: 'GET' },
-    ...THE_RECORDS_TEMPLATES,
     startProspecting: { href: '/api/organizations', method: 'POST' },
   },
 }

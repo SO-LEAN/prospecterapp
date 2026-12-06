@@ -6,7 +6,6 @@ import type { Contact } from '@/features/contacts/queries'
 import type { DayExchange } from '@/features/exchanges/my-day/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
 import type { Organization } from '@/features/organizations/queries'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The exchange's panel, on the SPA's routes: the same on every page, its address naming the exchange it shows. */
@@ -37,7 +36,7 @@ const me: Account = {
   name: { firstName: 'Grace', lastName: 'Hopper' },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' }, ...THE_RECORDS_TEMPLATES },
+  _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
 const ada: Contact = {

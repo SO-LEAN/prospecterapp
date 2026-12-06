@@ -2665,12 +2665,6 @@ export interface components {
             href: string;
             method: string;
         };
-        TemplatedLinkResource: {
-            href: string;
-            method: string;
-            /** @enum {boolean} */
-            templated: true;
-        };
         AccountLinksResource: {
             self: components["schemas"]["LinkResource"];
             changeMyName?: components["schemas"]["LinkResource"];
@@ -2682,12 +2676,9 @@ export interface components {
             dashboard?: components["schemas"]["LinkResource"];
             organizations?: components["schemas"]["LinkResource"];
             contacts?: components["schemas"]["LinkResource"];
-            calendar?: components["schemas"]["TemplatedLinkResource"];
+            calendar?: components["schemas"]["LinkResource"];
             campaigns?: components["schemas"]["LinkResource"];
             toDos?: components["schemas"]["LinkResource"];
-            organization?: components["schemas"]["TemplatedLinkResource"];
-            contact?: components["schemas"]["TemplatedLinkResource"];
-            campaign?: components["schemas"]["TemplatedLinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
             prepare?: components["schemas"]["LinkResource"];
@@ -3168,6 +3159,12 @@ export interface components {
             organizations: components["schemas"]["OrganizationOfContactResource"][];
             tags: components["schemas"]["TagsOfContactResource"];
             _links: components["schemas"]["ContactInListLinksResource"];
+        };
+        TemplatedLinkResource: {
+            href: string;
+            method: string;
+            /** @enum {boolean} */
+            templated: true;
         };
         ContactListLinksResource: {
             self: components["schemas"]["LinkResource"];

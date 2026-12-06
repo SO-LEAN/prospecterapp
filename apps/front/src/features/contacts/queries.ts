@@ -1,7 +1,5 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions } from '@tanstack/react-query'
 import { api, fetchClient } from '@/shared/api/client'
-import { queryKeys } from '@/shared/api/keys'
-import { readRecord } from '@/shared/api/records'
 import type { components } from '@/shared/api/schema'
 import { dataOf, nextSliceOf } from '@/shared/api/slices'
 
@@ -20,12 +18,8 @@ export const contactSlicesQuery = (q: string) =>
     getNextPageParam: (slice) => nextSliceOf(slice._links),
   })
 
-/** A contact, read through my account's template: no result gave its address (ADR 0251). */
 export const contactQuery = (id: string) =>
-  queryOptions({
-    queryKey: [...queryKeys.contact, { params: { path: { id } } }] as const,
-    queryFn: (reading) => readRecord('contact', { id }, reading),
-  })
+  api.queryOptions('get', '/api/contacts/{id}', { params: { path: { id } } })
 
 export const organizationsOfContactQuery = (id: string) =>
   api.queryOptions('get', '/api/contacts/{id}/organizations', { params: { path: { id } } })

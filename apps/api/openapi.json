@@ -10226,28 +10226,6 @@
                 },
                 "type": "object"
             },
-            "TemplatedLinkResource": {
-                "required": [
-                    "href",
-                    "method",
-                    "templated"
-                ],
-                "properties": {
-                    "href": {
-                        "type": "string"
-                    },
-                    "method": {
-                        "type": "string"
-                    },
-                    "templated": {
-                        "type": "boolean",
-                        "enum": [
-                            true
-                        ]
-                    }
-                },
-                "type": "object"
-            },
             "AccountLinksResource": {
                 "required": [
                     "self"
@@ -10284,22 +10262,13 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "calendar": {
-                        "$ref": "#/components/schemas/TemplatedLinkResource"
+                        "$ref": "#/components/schemas/LinkResource"
                     },
                     "campaigns": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "toDos": {
                         "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "organization": {
-                        "$ref": "#/components/schemas/TemplatedLinkResource"
-                    },
-                    "contact": {
-                        "$ref": "#/components/schemas/TemplatedLinkResource"
-                    },
-                    "campaign": {
-                        "$ref": "#/components/schemas/TemplatedLinkResource"
                     },
                     "startProspecting": {
                         "$ref": "#/components/schemas/LinkResource"
@@ -11820,6 +11789,28 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/ContactInListLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TemplatedLinkResource": {
+                "required": [
+                    "href",
+                    "method",
+                    "templated"
+                ],
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "templated": {
+                        "type": "boolean",
+                        "enum": [
+                            true
+                        ]
                     }
                 },
                 "type": "object"

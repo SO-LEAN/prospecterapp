@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Campaign, Recipient, RecipientList, TargetedContact } from '@/features/campaigns/queries'
 import { AFTER_THE_REACTIONS_MS } from '@/shared/api/reactions'
-import { THE_RECORDS_TEMPLATES } from '@/test/my-account'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A started campaign, run contact by contact (ADR 0145). The member picks a recipient, reaches them, then logs or dismisses them. */
@@ -38,7 +37,6 @@ const me: Account = {
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
   _links: {
     self: { href: '/api/me', method: 'GET' },
-    ...THE_RECORDS_TEMPLATES,
     campaigns: { href: '/api/campaigns', method: 'GET' },
   },
 }
