@@ -374,7 +374,7 @@ function originOf(exchange: ExchangeDetail, t: TFunction): string {
   return t(MEMBER_ORIGIN_BY_STATUS[exchange.status], { moment, author: memberName(exchange.noted.by) })
 }
 
-/** The link to plan an exchange with the interlocutor, that their upcoming exchanges offer, read once the report checked it. */
+/** The `planExchange` link of the interlocutor's upcoming exchanges. The report has already read them to check that it may plan. */
 function usePlanExchangeLinkOf(interlocutor: ExchangeDetail['interlocutor']) {
   const ofAContact = interlocutor.kind === 'person'
   const contact = useInfiniteQuery({ ...upcomingQuery(interlocutor.id), enabled: ofAContact })
