@@ -156,7 +156,7 @@ describe('a to-do in « À traiter »', () => {
     await renderTheSpaAt('/')
 
     const row = (await screen.findByText('Envoyer le CV à Nicolas Bonnet')).closest('[data-to-do]')
-    expect(row).toHaveTextContent(/Pour aujourd’hui Fait EReporter R$/)
+    expect(row).toHaveTextContent(/Pour aujourd’hui Fait FReporter R$/)
   })
 
   it('leaves once ticked off, and comes back when its toast takes the tick back', async () => {
@@ -174,12 +174,12 @@ describe('a to-do in « À traiter »', () => {
     ])
   })
 
-  it('is ticked off by E once J made it active, by that request alone, and its toast offers « Annuler »', async () => {
+  it('is ticked off by F once J made it active, by that request alone, and its toast offers « Annuler »', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
     await screen.findByText('Envoyer le CV à Nicolas Bonnet')
 
-    await userEvent.keyboard('je')
+    await userEvent.keyboard('jf')
 
     expect(within(await theToast()).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
     expect(sent('POST', 'PATCH', 'DELETE')).toEqual([['POST', `/api/to-dos/${TO_DO}/done`]])

@@ -404,11 +404,9 @@ describe('the help on « ? »', () => {
       [
         'Ligne suivante J',
         'Ligne précédente K',
-        'Échange fait F',
+        'Action ou échange fait F',
         'Échange manqué M',
-        'Déplacer l’échange D',
-        'Action faite E',
-        'Reporter l’action R',
+        'Reporter l’action, déplacer l’échange R',
         'Planifier un échange P',
       ],
     ],

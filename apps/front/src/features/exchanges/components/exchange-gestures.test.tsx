@@ -200,7 +200,7 @@ describe('the gestures of an exchange’s line', () => {
       ['Fait F', 'F'],
       ['Manqué M', 'M'],
       ['Annulé', null],
-      ['Déplacer D', 'D'],
+      ['Déplacer R', 'R'],
     ])
   })
 })

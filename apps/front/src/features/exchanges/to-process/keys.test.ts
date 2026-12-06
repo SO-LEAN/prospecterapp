@@ -27,8 +27,12 @@ describe('queueKeyOf', () => {
     expect(pressed('J')).toEqual({ kind: 'move', step: 1 })
   })
 
-  it.each(['F', 'M', 'D', 'E', 'R'])('reads %s as the key of a gesture on the active line', (key) => {
+  it.each(['F', 'M', 'R'])('reads %s as the key of a gesture on the active line', (key) => {
     expect(pressed(key.toLowerCase())).toEqual({ kind: 'gesture', key })
+  })
+
+  it.each(['E', 'D'])('reads %s as no gesture: each intention has one key', (key) => {
+    expect(pressed(key.toLowerCase())).toBeUndefined()
   })
 
   it('leaves the keys to a field being typed in', () => {
@@ -68,9 +72,9 @@ describe('useQueueKeys', () => {
     const onKey = vi.fn()
     renderHook(() => useQueueKeys(onKey))
 
-    const event = press('e')
+    const event = press('r')
 
-    expect(onKey).toHaveBeenCalledWith({ kind: 'gesture', key: 'E' })
+    expect(onKey).toHaveBeenCalledWith({ kind: 'gesture', key: 'R' })
     expect(event.defaultPrevented).toBe(true)
   })
 

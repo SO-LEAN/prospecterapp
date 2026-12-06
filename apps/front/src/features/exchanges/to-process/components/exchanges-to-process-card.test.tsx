@@ -192,7 +192,7 @@ async function showTheCard(
             <>
               <button
                 type="button"
-                aria-keyshortcuts="E"
+                aria-keyshortcuts="F"
                 onClick={() => {
                   pressed('Fait', toDo.id)
                   onTickedOff()
@@ -262,7 +262,7 @@ describe('the exchanges to process on the dashboard', () => {
       within(lines[0] as HTMLElement)
         .getAllByRole('button')
         .map((button) => button.textContent?.trim()),
-    ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé', 'Déplacer D']))
+    ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé', 'Déplacer R']))
   })
 
   it('shows the five most urgent lines, and counts them all', async () => {
@@ -541,7 +541,7 @@ describe('the queue from the keyboard', () => {
       within(reminder)
         .getAllByRole('listitem')
         .map((group) => group.textContent),
-    ).toEqual(['JKnaviguer', 'FEfait', 'Mmanqué', 'Ddéplacer', 'Rreporter'])
+    ).toEqual(['JKnaviguer', 'Ffait', 'Mmanqué', 'Rreporter'])
   })
 
   it('moves to the next line on J, and back on K', async () => {
@@ -599,12 +599,12 @@ describe('the queue from the keyboard', () => {
     await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/missed`]))
   })
 
-  it('opens the active call on its move on D', async () => {
+  it('opens the active call on its move on R', async () => {
     const call = ended('call', new Date(2026, 10, 12, 14, 30))
     theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
     await showTheCard([call])
 
-    await userEvent.keyboard('d')
+    await userEvent.keyboard('r')
 
     expect(
       await within(await screen.findByRole('dialog')).findByText('Déplacer l’échange'),
@@ -612,11 +612,11 @@ describe('the queue from the keyboard', () => {
     expect(sent('PATCH')).toEqual([])
   })
 
-  it('presses the active to-do’s « Fait » on E', async () => {
+  it('presses the active to-do’s « Fait » on F', async () => {
     const toDo = aToDoToProcess('Relancer', '2026-11-13', 0)
     await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [toDo])
 
-    await userEvent.keyboard('je')
+    await userEvent.keyboard('jf')
 
     expect(pressed.mock.calls).toEqual([['Fait', toDo.toDo.id]])
   })

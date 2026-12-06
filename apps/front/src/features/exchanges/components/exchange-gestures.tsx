@@ -36,8 +36,8 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace, w
       {_links.markMissed && <MarkMissed link={_links.markMissed} onLeave={onLeave} shortcut={keyOf('M')} />}
       {_links.cancel && <Cancel link={_links.cancel} onLeave={onLeave} />}
       {_links.move && (
-        <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('D')} onClick={() => onOpen('move')}>
-          <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <KbdOf shortcut={keyOf('D')} />
+        <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('R')} onClick={() => onOpen('move')}>
+          <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <KbdOf shortcut={keyOf('R')} />
         </Button>
       )}
     </div>

@@ -18,15 +18,13 @@ const MOVES: Record<string, { step: 1 | -1; does: ShortcutAction }> = {
 }
 
 /**
- * The keys of the gestures on the active line: F done, M missed, D move for an exchange, E done and R postpone for a
- * to-do. Each line's button names its key with `aria-keyshortcuts`.
+ * The keys of the gestures on the active line, one per intention: F marks a to-do or an exchange done, M marks an
+ * exchange missed, R postpones a to-do or moves an exchange. Each line's button names its key with `aria-keyshortcuts`.
  */
 const GESTURES = {
-  F: { does: 'exchangeDone' },
+  F: { does: 'done' },
   M: { does: 'missed' },
-  D: { does: 'move' },
-  E: { does: 'toDoDone' },
-  R: { does: 'postpone' },
+  R: { does: 'postponeOrMove' },
 } as const satisfies Record<string, { does: ShortcutAction }>
 
 export type GestureKey = keyof typeof GESTURES
