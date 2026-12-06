@@ -242,7 +242,7 @@ describe('the to-dos of my calendar', () => {
     })
     fireEvent.drop(screen.getByRole('listitem', { name: 'lundi 16 novembre 2026' }), { dataTransfer: drag })
 
-    expect(reviseToDo).toHaveBeenCalledWith(toDo.id, {
+    expect(reviseToDo).toHaveBeenCalledWith(toDo._links.revise, {
       text: 'Appeler la RH',
       dueOn: '2026-11-16',
       dueAt: '10:00',

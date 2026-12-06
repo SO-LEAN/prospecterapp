@@ -21,10 +21,7 @@ export function useToDoAfterAnExchangeWithTheContact(
 
   if (!data?._links.noteToDo) return undefined
   return (onDone) => (
-    <AddToDoForm
-      onNote={(body) => note.mutateAsync({ params: { path: { id: contactId } }, body })}
-      onDone={onDone}
-    />
+    <AddToDoForm onNote={(body) => note.mutateAsync({ link: data._links.noteToDo, body })} onDone={onDone} />
   )
 }
 
@@ -37,7 +34,7 @@ export function useToDoAfterAnExchangeWithTheOrganization(
   recipients: Recipients,
 ): (personId: string | null) => ToDoForm | undefined {
   const { data } = useQuery(organizationToDosQuery(organizationId))
-  const note = useNoteForTheOrganization(organizationId)
+  const note = useNoteForTheOrganization(data, recipients)
   const mayNoteFor = (personId: string | null) =>
     personId === null
       ? Boolean(data?._links.noteToDo)

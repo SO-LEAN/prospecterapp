@@ -1,7 +1,7 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import { useUndoToast } from '@/shared/ui/undo-toast'
 import { type ToDo, toDoKeys } from './queries'
@@ -24,7 +24,7 @@ export function useNoteToDo() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/contacts/{id}/to-dos', {
+  return useCommand('noteToDo', {
     meta: { silentValidation: true },
     onSuccess: async () => {
       await readTheListsAgain(queryClient)
@@ -37,7 +37,7 @@ export function useNoteOrganizationToDo() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/organizations/{id}/to-dos', {
+  return useCommand('noteOrganizationToDo', {
     meta: { silentValidation: true },
     onSuccess: async () => {
       await readTheListsAgain(queryClient)
@@ -51,7 +51,7 @@ export function useReviseToDo({ fromAForm = true } = {}) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/to-dos/{id}', {
+  return useCommand('reviseToDo', {
     meta: { silentValidation: fromAForm },
     onSuccess: async () => {
       await readTheListsAgain(queryClient)
@@ -66,10 +66,10 @@ function useTickedOffToast() {
   const untick = useUntickToDo()
   const showTheUndoToast = useUndoToast()
 
-  return (toDo: Pick<ToDo, 'id' | '_links'>) =>
+  return (toDo: Pick<ToDo, '_links'>) =>
     showTheUndoToast(
       t('toDos.tickedOff'),
-      toDo._links.untick && (() => untick.mutate({ params: { path: { id: toDo.id } } })),
+      toDo._links.untick && (() => untick.mutate({ link: toDo._links.untick })),
     )
 }
 
@@ -87,7 +87,7 @@ export function useTickOffToDo({ undoable = false, onTickedOff }: TickOffOptions
   const queryClient = useQueryClient()
   const showTheToast = useTickedOffToast()
 
-  return api.useMutation('post', '/api/to-dos/{id}/done', {
+  return useCommand('tickOffToDo', {
     onSuccess: async (toDo) => {
       if (undoable) showTheToast(toDo)
       onTickedOff?.()
@@ -99,7 +99,7 @@ export function useTickOffToDo({ undoable = false, onTickedOff }: TickOffOptions
 export function useUntickToDo() {
   const queryClient = useQueryClient()
 
-  return api.useMutation('delete', '/api/to-dos/{id}/done', {
+  return useCommand('untickToDo', {
     onSuccess: () => readTheListsAgain(queryClient),
   })
 }
@@ -108,7 +108,7 @@ export function useEraseToDo() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('delete', '/api/to-dos/{id}', {
+  return useCommand('eraseToDo', {
     onSuccess: async () => {
       await readTheListsAgain(queryClient)
       toast.success(t('toDos.erased'))

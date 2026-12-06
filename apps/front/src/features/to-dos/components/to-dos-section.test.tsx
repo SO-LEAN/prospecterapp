@@ -82,7 +82,16 @@ const inDays = (days: number) => {
 }
 
 const NICOLAS = '0190a1c0-0000-7000-8000-0000000000aa'
-const SAFRAN: Recipients = { organization: 'Safran SA', contacts: [{ id: NICOLAS, name: 'Nicolas Bonnet' }] }
+const SAFRAN: Recipients = {
+  organization: 'Safran SA',
+  contacts: [
+    {
+      id: NICOLAS,
+      name: 'Nicolas Bonnet',
+      noteToDo: { href: `/api/contacts/${NICOLAS}/to-dos`, method: 'POST' },
+    },
+  ],
+}
 
 const dayOf = (date: Date) =>
   [date.getFullYear(), date.getMonth() + 1, date.getDate()]
@@ -474,11 +483,17 @@ describe('ContactToDosSection', () => {
 describe('OrganizationToDosSection', () => {
   const ORGANIZATION = '0190a1c0-0000-7000-8000-0000000000bb'
 
+  const ORGANIZATION_TO_DOS = `/api/organizations/${ORGANIZATION}/to-dos`
+  const theOrganizationsList: ToDoList = {
+    toDos: [],
+    _links: { self: link(ORGANIZATION_TO_DOS), noteToDo: link(ORGANIZATION_TO_DOS, 'POST') },
+  }
+
   const theListThenTheNewToDo = () =>
     theApi.mockImplementation(async (input) =>
       (input as Request).method === 'POST'
         ? Response.json(aToDo({}), { status: 201 })
-        : Response.json(listOf([])),
+        : Response.json(theOrganizationsList),
     )
 
   const theNotes = () =>

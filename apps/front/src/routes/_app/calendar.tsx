@@ -64,7 +64,7 @@ function Calendar() {
       onFilter={(hide) => navigate({ search: (former) => ({ ...former, hide }) })}
       interlocutorSearch={(onChoose) => <InterlocutorSearch onChoose={onChoose} />}
       toDoBox={(toDo) => <ToDoBox toDo={toDo} undoable />}
-      reviseToDo={(id, body) => revise.mutate({ params: { path: { id } }, body })}
+      reviseToDo={(link, body) => revise.mutate({ link, body })}
     />
   )
 }

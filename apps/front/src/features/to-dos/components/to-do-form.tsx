@@ -3,6 +3,7 @@ import { Building2, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { applyViolations } from '@/shared/api/problem'
 import { Choice, Choices } from '@/shared/forms/choices'
 import { DateTimeField } from '@/shared/forms/date-time-field'
@@ -15,7 +16,8 @@ import type { ToDoInput } from '../queries'
 import { contactIdOf, ITSELF, newToDo, type ToDoValues, toDoFields, toDoSchema, toToDoInput } from '../schema'
 
 /** Who a to-do can be for on an organization's card: the organization itself, first and by default, or one of its contacts. */
-export type Recipients = { organization: string; contacts: { id: string; name: string }[] }
+/** Whom a to-do may be for: the organization, or one of its contacts, through the link that notes a to-do for them. */
+export type Recipients = { organization: string; contacts: { id: string; name: string; noteToDo: Link }[] }
 
 /** Gets the to-do and the contact chosen. The contact is null for the organization itself, or when the form offers no choice. */
 type Submit = (toDo: ToDoInput, contactId: string | null) => Promise<unknown>

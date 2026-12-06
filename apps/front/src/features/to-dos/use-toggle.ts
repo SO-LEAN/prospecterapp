@@ -22,17 +22,16 @@ export function useToggle<Item extends Toggled>(toDo: Item, { onTickedOff, undoa
   const untick = useUntickToDo()
   const [clicked, setClicked] = useState<boolean | null>(null)
   const done = Boolean(toDo.doneAt)
-  const params = { params: { path: { id: toDo.id } } }
 
   const onToggle = () => {
     setClicked(!done)
     const shownAsItIs = { onSettled: () => setClicked(null) }
 
     if (done) {
-      untick.mutate(params, shownAsItIs)
+      untick.mutate({ link: toDo._links.untick }, shownAsItIs)
       return
     }
-    tickOff.mutate(params, shownAsItIs)
+    tickOff.mutate({ link: toDo._links.tickOff }, shownAsItIs)
   }
 
   return {

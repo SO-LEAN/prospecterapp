@@ -102,10 +102,7 @@ export function EraseMenu({ toDo }: { toDo: ToDo }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          variant="destructive"
-          onSelect={() => erase.mutate({ params: { path: { id: toDo.id } } })}
-        >
+        <DropdownMenuItem variant="destructive" onSelect={() => erase.mutate({ link: toDo._links.erase })}>
           <Trash2 aria-hidden /> {t('common.remove')}
         </DropdownMenuItem>
       </DropdownMenuContent>
