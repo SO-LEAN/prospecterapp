@@ -13838,6 +13838,14 @@
                     "organization": {
                         "type": "string",
                         "nullable": true
+                    },
+                    "organizationLogo": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
                     }
                 },
                 "type": "object"

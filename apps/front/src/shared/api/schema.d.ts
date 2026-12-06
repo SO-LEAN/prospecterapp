@@ -3850,6 +3850,7 @@ export interface components {
             lastName?: string | null;
             picture?: components["schemas"]["ImageResource"] | null;
             organization?: string | null;
+            organizationLogo?: components["schemas"]["ImageResource"] | null;
         };
         PublicBookingPageResource: {
             /** @description Whether the page offers slots. A closed, changed, unknown or suspended page offers none and says nothing else */

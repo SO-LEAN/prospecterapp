@@ -30,7 +30,7 @@ final readonly class DynamoMemberRetriever implements MemberRetriever
     public function ofIds(array $ids): array
     {
         $documents = array_map(static fn (array $item): array => Typed::document($item['member']), $this->accountsTable->items(array_map(static fn (MemberId $id): array => [AccountsKeys::member($id->value), AccountsKeys::MEMBER], $ids)));
-        $accountNames = $this->accountNamesOf($documents);
+        $accounts = $this->accountsOf($documents);
         $members = [];
 
         foreach ($documents as $document) {
@@ -38,28 +38,28 @@ final readonly class DynamoMemberRetriever implements MemberRetriever
             $accountId = Typed::string($document['accountId']);
             $roles = array_map(Role::from(...), Typed::strings($document['roles']));
             $reminders = RemindersDocument::restore($document['reminders'] ?? null);
-            $members[$id] = new MemberResponse($id, $accountId, Typed::string($document['personId']), PersonalDataRight::isGrantedBy(...$roles), AdministrationRight::isGrantedBy(...$roles), $reminders->enabled ? $reminders->delay->value : null, $accountNames[$accountId] ?? null, null);
+            $members[$id] = new MemberResponse($id, $accountId, Typed::string($document['personId']), PersonalDataRight::isGrantedBy(...$roles), AdministrationRight::isGrantedBy(...$roles), $reminders->enabled ? $reminders->delay->value : null, $accounts[$accountId]['name'] ?? null, $accounts[$accountId]['logoUrl'] ?? null);
         }
 
         return $members;
     }
 
     /**
-     * Reads the corporate names of these members' accounts, each account once.
+     * Reads the corporate names and the logos of these members' accounts, each account once.
      *
      * @param list<array<string, mixed>> $members
      *
-     * @return array<string, ?string> by account id
+     * @return array<string, array{name: ?string, logoUrl: ?string}> by account id
      */
-    private function accountNamesOf(array $members): array
+    private function accountsOf(array $members): array
     {
         $accountIds = array_values(array_unique(array_map(static fn (array $member): string => Typed::string($member['accountId']), $members)));
-        $names = [];
+        $accounts = [];
         foreach ($this->accountsTable->items(array_map(static fn (string $id): array => [AccountsKeys::account($id), AccountsKeys::ACCOUNT], $accountIds)) as $item) {
             $account = Typed::document($item['account']);
-            $names[Typed::string($account['id'])] = Documents::legalIdentityOf($account['legalIdentity'])->corporateName;
+            $accounts[Typed::string($account['id'])] = ['name' => Documents::legalIdentityOf($account['legalIdentity'])->corporateName, 'logoUrl' => Documents::fileOf($account['logo'])?->url];
         }
 
-        return $names;
+        return $accounts;
     }
 }
