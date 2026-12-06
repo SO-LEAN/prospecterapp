@@ -15,8 +15,10 @@ import { Input } from '@/shared/ui/input'
 import type { ToDoInput } from '../queries'
 import { contactIdOf, ITSELF, newToDo, type ToDoValues, toDoFields, toDoSchema, toToDoInput } from '../schema'
 
-/** Who a to-do can be for on an organization's card: the organization itself, first and by default, or one of its contacts. */
-/** Whom a to-do may be for: the organization, or one of its contacts, through the link that notes a to-do for them. */
+/**
+ * Whom a to-do on an organization's card may be for: the organization itself, first and by default, or one of its
+ * contacts, through the contact's `noteToDo` link.
+ */
 export type Recipients = { organization: string; contacts: { id: string; name: string; noteToDo: Link }[] }
 
 /** Gets the to-do and the contact chosen. The contact is null for the organization itself, or when the form offers no choice. */
