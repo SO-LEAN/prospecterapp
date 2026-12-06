@@ -27,7 +27,7 @@ type Options = {
   /** The list's rows within it: a table's by default, a feed's part passes its own ordered list's items (ADR 0249). */
   rows?: string
   /** Whether the list seeks a row it does not hold yet, which it reads its slices for, its end in view or not. */
-  seeks?: boolean
+  seeks: boolean
 }
 
 /**
@@ -35,11 +35,7 @@ type Options = {
  * list seeks a row it does not hold yet. It reads one slice at a time, and stops once a slice fails. The rows a slice
  * adds arrive with a short animation.
  */
-export function useNextSlices(
-  slices: Slices,
-  loaded: number,
-  { rows = TABLE_ROWS, seeks = false }: Options = {},
-) {
+export function useNextSlices(slices: Slices, loaded: number, { rows = TABLE_ROWS, seeks }: Options) {
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = slices
   const [endInView, setEndInView] = useState(false)
   const end = useEndInView(setEndInView)
