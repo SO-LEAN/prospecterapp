@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Booking\Application\PublicLink;
 
 /**
- * Who a booker meets: the host's name and picture, and the organization they work for (ADR 0153).
+ * Who a booker meets: the host's name and picture, and the organization they work for with its logo (ADR 0153).
  */
 final readonly class PublicHost
 {
@@ -14,6 +14,7 @@ final readonly class PublicHost
         public ?string $lastName,
         public ?string $pictureUrl,
         public ?string $organization,
+        public ?string $organizationLogoUrl,
     ) {
     }
 }

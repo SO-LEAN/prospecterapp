@@ -12,7 +12,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * How a host presents themselves to the people they give their link to: their name and picture from PersonalData,
- * and their account's organization from Accounts (ADR 0153, 0223).
+ * and their account's organization and its logo from Accounts (ADR 0153, 0223).
  */
 final readonly class HostIdentities
 {
@@ -30,6 +30,6 @@ final readonly class HostIdentities
         $membership = $this->hosts->membershipOf($host);
         $presented = $this->presentations->presentationOf($membership->personId);
 
-        return new HostIdentity($presented?->firstName, $presented?->lastName, $presented?->pictureUrl, $membership->accountName);
+        return new HostIdentity($presented?->firstName, $presented?->lastName, $presented?->pictureUrl, $membership->accountName, $membership->accountLogoUrl);
     }
 }

@@ -16,7 +16,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * Anticorruption layer (ADR 0045, 0089, 0153, 0223). Booking learns from Accounts a host's account, its organization's
- * name, the person the host is and their right on personal data. It asks about a set of one.
+ * name and logo, the person the host is and their right on personal data. It asks about a set of one.
  */
 final readonly class AccountsHosts implements Hosts
 {
@@ -33,7 +33,7 @@ final readonly class AccountsHosts implements Hosts
     {
         $member = $this->memberOf($host);
 
-        return new HostMembership($member->personId, $member->accountName);
+        return new HostMembership($member->personId, $member->accountName, $member->accountLogoUrl);
     }
 
     public function readsPersonalData(MemberId $host): bool

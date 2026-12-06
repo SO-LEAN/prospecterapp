@@ -439,6 +439,19 @@ final class BookingContext implements Context
         Expect::same([$name, $organization, $picture], [trim(sprintf('%s %s', $host?->firstName, $host?->lastName)), $host?->organization, $host?->pictureUrl]);
     }
 
+    #[Then('il montre le logo :logo')]
+    public function itShowsTheLogo(string $logo): void
+    {
+        Expect::same($logo, $this->opened?->host?->organizationLogoUrl);
+    }
+
+    #[Then('il montre l\'organisation :organization, sans logo')]
+    public function itShowsTheOrganizationWithoutLogo(string $organization): void
+    {
+        $host = $this->opened?->host;
+        Expect::same([$organization, null], [$host?->organization, $host?->organizationLogoUrl]);
+    }
+
     #[Then('ses créneaux sont à l\'heure de :timeZone')]
     public function itsSlotsAreInTimeZone(string $timeZone): void
     {
