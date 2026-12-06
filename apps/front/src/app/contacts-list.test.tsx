@@ -236,6 +236,56 @@ describe('the contact chosen before leaving the list', () => {
     expect(router.state.location.search).toMatchObject({ selected: aContact(31).id })
   })
 
+  /** Chooses a contact of the two slices, then leaves the list for another page. */
+  async function chooseThenLeave(name: string) {
+    twoSlices()
+    const router = await renderTheSpaAt('/contacts')
+    await screen.findByRole('link', { name: 'Contact 20' })
+    theEndIsInView(true)
+    await userEvent.click(await screen.findByRole('button', { name: `Aperçu de ${name}` }))
+    await router.navigate({ to: '/contacts/new' })
+    await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument())
+    return router
+  }
+
+  const without = (contacts: ContactInList[], ...left: number[]) =>
+    contacts.filter(({ id }) => !left.some((index) => aContact(index).id === id))
+
+  it('shows the contact that preceded it once every slice is read without it or the contact after it', async () => {
+    const router = await chooseThenLeave('Contact 30')
+    theApiAnswers({ '': first }, { [first[19]?.id ?? '']: without(next, 30, 31) })
+    router.options.context.queryClient.removeQueries()
+    const scrolled = theRowsScrolled()
+
+    router.history.back()
+
+    await waitFor(() =>
+      expect(scrolled).toContainEqual({ row: 'Aperçu de Contact 29', options: { block: 'center' } }),
+    )
+    expect(router.state.location.search).toMatchObject({ selected: aContact(29).id })
+  })
+
+  it('shows the contact that preceded it once the next slice fails, without it', async () => {
+    const router = await chooseThenLeave('Contact 20')
+    const theFirstWithout20 = without(first, 20)
+    theApiAnswers({ '': theFirstWithout20 }, { [theFirstWithout20.at(-1)?.id ?? '']: next })
+    const answered = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input) => {
+      const url = new URL(input instanceof Request ? input.url : String(input))
+      if (url.searchParams.has('after')) return Response.json({}, { status: 500 })
+      return answered ? answered(input) : Response.json({})
+    })
+    router.options.context.queryClient.removeQueries()
+    const scrolled = theRowsScrolled()
+
+    router.history.back()
+
+    await waitFor(() =>
+      expect(scrolled).toContainEqual({ row: 'Aperçu de Contact 19', options: { block: 'center' } }),
+    )
+    expect(router.state.location.search).toMatchObject({ selected: aContact(19).id })
+  })
+
   describe('on a wide screen', () => {
     onAWideScreen()
 

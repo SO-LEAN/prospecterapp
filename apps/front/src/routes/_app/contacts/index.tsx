@@ -21,6 +21,7 @@ import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
 import { useChosenRow } from '@/shared/hooks/use-chosen-row'
+import { holdsAllItsItems } from '@/shared/hooks/use-next-slices'
 import { useReadingPane } from '@/shared/hooks/use-reading-pane'
 import { useSearchAsYouType } from '@/shared/hooks/use-search-as-you-type'
 import { chosenRowSearch } from '@/shared/lib/route-params'
@@ -221,8 +222,7 @@ function useContactList(q: string, tags: string) {
     searchesByText: !tags && links?.search !== undefined,
     searchesByTags: links?.searchByTags !== undefined,
     collects: links?.collect !== undefined,
-    /** Whether the list holds all its items, or can read no more of them. */
-    complete: shown.data !== undefined && (!shown.hasNextPage || shown.isFetchNextPageError),
+    complete: holdsAllItsItems(shown),
     isPlaceholderData: shown.isPlaceholderData,
     hasNextPage: shown.hasNextPage,
     fetchNextPage: shown.fetchNextPage,
