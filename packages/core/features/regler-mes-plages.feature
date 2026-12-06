@@ -42,13 +42,6 @@ Fonctionnalité: Régler mes plages
     Quand je règle une plage le lundi de 14h05 à 17h00
     Alors c'est refusé : "A window must start and end on a quarter hour"
 
-  Scénario: Deux plages le même jour
-    Quand je règle mes plages :
-      | jour  | de    | à     |
-      | lundi | 09:00 | 12:00 |
-      | lundi | 14:00 | 17:00 |
-    Alors c'est refusé : "A day can hold only one window"
-
   Scénario: Je règle mes plages depuis New York
     Soit je lis l'heure de "America/New_York"
     Quand je règle une plage le lundi de 14h00 à 17h00

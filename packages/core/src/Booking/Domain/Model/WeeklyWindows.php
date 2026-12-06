@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Booking\Domain\Model;
 
-use Prospecter\Core\Booking\Domain\Exception\TwoWindowsOnADay;
+use Prospecter\Core\Booking\Domain\Exception\OverlappingWindows;
 
 /**
- * The host's weekly windows, Monday first. A day holds one window at most (several windows a day are out of scope,
- * #177).
+ * The host's weekly windows, Monday first, each day's in the order of their hours. A day's windows do not overlap.
  */
 final readonly class WeeklyWindows
 {
@@ -19,16 +18,24 @@ final readonly class WeeklyWindows
 
     public function __construct(Window ...$windows)
     {
-        $weekdays = array_map(static fn (Window $window): Weekday => $window->weekday, $windows);
-        if (array_any(Weekday::cases(), static fn (Weekday $weekday): bool => count(array_keys($weekdays, $weekday, true)) > 1)) {
-            throw TwoWindowsOnADay::refused();
+        usort($windows, static fn (Window $one, Window $other): int => self::placeOf($one) <=> self::placeOf($other));
+        $overlapping = array_find(array_keys($windows), static fn (int $index): bool => $index > 0 && $windows[$index - 1]->overlaps($windows[$index]));
+        if (null !== $overlapping) {
+            throw OverlappingWindows::on($windows[$overlapping]->weekday);
         }
-        usort($windows, static fn (Window $one, Window $other): int => array_search($one->weekday, Weekday::cases(), true) <=> array_search($other->weekday, Weekday::cases(), true));
         $this->windows = $windows;
     }
 
     public function eachHoldsASlotOf(SlotDuration $duration): bool
     {
         return array_all($this->windows, static fn (Window $window): bool => $window->holdsASlotOf($duration));
+    }
+
+    /**
+     * @return array{int|string|false, int}
+     */
+    private static function placeOf(Window $window): array
+    {
+        return [array_search($window->weekday, Weekday::cases(), true), $window->from->minutesOfTheDay];
     }
 }
