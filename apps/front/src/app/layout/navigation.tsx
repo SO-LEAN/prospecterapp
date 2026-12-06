@@ -22,9 +22,9 @@ import { platformNameOf } from '@/features/platforms/known-platforms'
 import { myPlatformsQuery } from '@/features/platforms/queries'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
+import { AccountLogo } from '@/shared/ui/account-logo'
 import { Kbd } from '@/shared/ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
-import { BrandMark } from './brand'
 import { UserMenu } from './user-menu'
 
 type Item = {
@@ -62,7 +62,7 @@ const ENTRY = cn(
 type Props = { collapsed?: boolean; onNavigate?: () => void; onSearch: () => void }
 
 /**
- * Brand, my account, the palette's entry, the main links, then the settings and my avatar: the desktop sidebar and the
+ * My account, the palette's entry, the main links, then the settings and my avatar: the desktop sidebar and the
  * mobile sheet.
  */
 export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
@@ -73,20 +73,8 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
 
   return (
     <div className="flex h-full flex-col gap-6 p-3 text-sidebar-foreground">
-      <div className={cn('flex items-center gap-3 px-1.5 py-1', collapsed && 'justify-center px-0')}>
-        <Link to="/" onClick={onNavigate} aria-label={t('app.name')}>
-          <BrandMark />
-        </Link>
-        {!collapsed && (
-          <div className="min-w-0 leading-tight">
-            <p className="font-semibold text-[15px] tracking-tight">{t('app.name')}</p>
-            {account.data && (
-              <p className="truncate text-sidebar-muted-foreground text-xs">
-                {account.data.organization.legalIdentity.corporateName}
-              </p>
-            )}
-          </div>
-        )}
+      <div className={cn('flex min-h-10 items-center gap-3 px-1.5 py-1', collapsed && 'justify-center px-0')}>
+        {account.data && <MyAccount account={account.data} collapsed={collapsed} onNavigate={onNavigate} />}
       </div>
 
       <Explained collapsed={collapsed} label={t('palette.title')}>
@@ -156,6 +144,38 @@ export function Navigation({ collapsed = false, onNavigate, onSearch }: Props) {
         )}
       </div>
     </div>
+  )
+}
+
+/** The folded sidebar is 64 px wide, so 40 px fit inside its padding. A wide logo narrows to that width. */
+const FOLDED_LOGO_WIDTH = 'max-w-10'
+
+/**
+ * My account at the sidebar's top. It anchors the account's space: its logo, which leads to « Aujourd’hui », then its
+ * name.
+ */
+function MyAccount({
+  account,
+  collapsed,
+  onNavigate,
+}: {
+  account: Account
+  collapsed: boolean
+  onNavigate?: () => void
+}) {
+  const name = account.organization.legalIdentity.corporateName ?? ''
+
+  return (
+    <>
+      <Link to="/" onClick={onNavigate} aria-label={name}>
+        <AccountLogo
+          name={name}
+          logoUrl={account.organization.logo?.mediumUrl}
+          className={cn(collapsed && FOLDED_LOGO_WIDTH)}
+        />
+      </Link>
+      {!collapsed && <p className="min-w-0 truncate font-semibold text-[15px] tracking-tight">{name}</p>}
+    </>
   )
 }
 

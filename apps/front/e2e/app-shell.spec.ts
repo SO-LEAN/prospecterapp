@@ -72,15 +72,15 @@ function expectEachDayOverItsColumn(days: DayEdges[], how: string) {
   }
 }
 
-test('signed in, the shell keeps its logo, takes the screen’s width and keeps a phone’s margins', async ({
+test('signed in, the shell keeps my account’s logo, takes the screen’s width and keeps a phone’s margins', async ({
   page,
 }) => {
-  const SIDEBAR_LOGO_SIDE = 32
+  const ACCOUNT_LOGO_HEIGHT = 32
   const MOBILE_HEADER_LOGO_SIDE = 28
   await signInOnTheSignInScreen(page)
 
-  const sidebarLogo = page.getByRole('link', { name: 'Prospecter', exact: true }).locator('svg')
-  await expect(sidebarLogo).toHaveCSS('width', `${SIDEBAR_LOGO_SIDE}px`)
+  const sidebarLogo = page.getByRole('complementary').locator('a[href="/"]').first().locator(':scope > *')
+  await expect(sidebarLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
   await expect(page.getByRole('navigation', { name: 'Onglets' })).toBeHidden()
   const content = page.getByRole('main').locator(':scope > *')
 

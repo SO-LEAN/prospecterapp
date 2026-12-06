@@ -41,6 +41,21 @@ const myAccount: Account = {
   },
 }
 
+const MY_LOGO = 'https://static.test/medium/accounts/babbage.png'
+
+/** My account with its organization's logo. */
+const myAccountWithItsLogo: Account = {
+  ...myAccount,
+  organization: {
+    ...myAccount.organization,
+    logo: {
+      url: 'https://static.test/accounts/babbage.png',
+      smallUrl: 'https://static.test/small/accounts/babbage.png',
+      mediumUrl: MY_LOGO,
+    },
+  },
+}
+
 /** My account as it links only the dashboard and the organizations. */
 const myAccountLinkingTwoSections: Account = {
   ...myAccount,
@@ -177,12 +192,57 @@ describe('the shell of a signed-in member', () => {
     theApiAnswersMyPages()
   })
 
-  it('shows the brand, then the name of my account, above the navigation', async () => {
+  it("shows my account's logo, then its name, above the navigation, in place of Prospecter's brand", async () => {
+    answers['/api/me'] = myAccountWithItsLogo
     await renderTheSpaAt('/')
 
-    await screen.findByRole('navigation', { name: 'Navigation principale' })
-    expect(within(theSidebar()).getByRole('link', { name: 'Prospecter' })).toHaveAttribute('href', '/')
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const myAccountsLogo = within(theSidebar()).getByRole('link', { name: 'Babbage & Co' })
+    expect(myAccountsLogo).toHaveAttribute('href', '/')
+    expect(myAccountsLogo.querySelector('img')).toHaveAttribute('src', MY_LOGO)
+    expect(myAccountsLogo.firstElementChild).toHaveClass('max-w-28')
     expect(within(theSidebar()).getByText('Babbage & Co')).toBeInTheDocument()
+    expect(within(theSidebar()).queryByText('Prospecter')).not.toBeInTheDocument()
+  })
+
+  it('shows the initials of my account on a tile when it has no logo', async () => {
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const myAccountsLogo = within(theSidebar()).getByRole('link', { name: 'Babbage & Co' })
+    expect(myAccountsLogo).toHaveTextContent(/^BC$/)
+    expect(myAccountsLogo.querySelector('img')).not.toBeInTheDocument()
+  })
+
+  it('shows the new logo of my account in the sidebar once I change it, without reloading the page', async () => {
+    const CHANGE_MY_LOGO = { href: '/api/me/organization/logo', method: 'POST' }
+    answers['/api/me'] = {
+      ...myAccount,
+      _links: { ...myAccount._links, changeMyOrganizationLogo: CHANGE_MY_LOGO },
+    }
+    answers[CHANGE_MY_LOGO.href] = myAccountWithItsLogo
+    await renderTheSpaAt('/settings/organization')
+    await screen.findByText('Logo de mon organisation')
+
+    await userEvent.upload(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      new File(['png'], 'babbage.png', { type: 'image/png' }),
+    )
+
+    const myAccountsLogo = within(theSidebar()).getByRole('link', { name: 'Babbage & Co' })
+    await vi.waitFor(() => expect(myAccountsLogo.querySelector('img')).toHaveAttribute('src', MY_LOGO))
+  })
+
+  it('keeps only the logo of my account in the folded sidebar, narrowed to its width', async () => {
+    usePreferences.setState({ sidebarCollapsed: true })
+    answers['/api/me'] = myAccountWithItsLogo
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const myAccountsLogo = within(theSidebar()).getByRole('link', { name: 'Babbage & Co' })
+    expect(myAccountsLogo.querySelector('img')).toHaveAttribute('src', MY_LOGO)
+    expect(myAccountsLogo.firstElementChild).toHaveClass('max-w-10')
+    expect(within(theSidebar()).queryByText('Babbage & Co')).not.toBeInTheDocument()
   })
 
   it('shows in the navigation only the sections my account links', async () => {

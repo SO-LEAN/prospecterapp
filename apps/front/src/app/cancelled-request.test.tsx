@@ -1,5 +1,5 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
@@ -357,7 +357,9 @@ describe('a search the next one replaces', () => {
     await userEvent.type(searchBox, 'ran')
 
     expect(await screen.findByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Babbage & Co' })).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('main')).queryByRole('link', { name: 'Babbage & Co' }),
+    ).not.toBeInTheDocument()
     expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
   })
 })
