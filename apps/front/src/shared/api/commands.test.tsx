@@ -68,6 +68,13 @@ describe('perform', () => {
     expect(answer).toEqual({ id: ACME, observations: 'Rappeler en mars' })
   })
 
+  it('sends nothing without its link, as a gesture shown only while its link is there', async () => {
+    await expect(
+      perform('writeObservations', { link: undefined, body: { observations: null } }),
+    ).rejects.toThrow('No link offers writeObservations')
+    expect(theApi).not.toHaveBeenCalled()
+  })
+
   it("throws the API's refusal", async () => {
     const refusal = {
       type: 'about:blank',
