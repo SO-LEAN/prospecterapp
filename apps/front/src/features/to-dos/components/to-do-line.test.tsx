@@ -3,7 +3,10 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN } from '@/shared/ui/line-columns'
 import { LineWithKeys } from '@/shared/ui/line-keys'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
+import { onAPhone } from '@/test/a-phone'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
@@ -39,10 +42,15 @@ const aToDo = (toDo: Partial<ToDo> = {}): ToDo => ({
   ...toDo,
 })
 
-async function showTheLine(toDo: ToDo, daysOverdue = 0, onALineWithKeys?: { answering: boolean }) {
+async function showTheLine(
+  toDo: ToDo,
+  daysOverdue = 0,
+  onALineWithKeys?: { answering: boolean },
+  onLeave = () => () => undefined,
+) {
   const queryClient = new QueryClient()
   myAccountIs(queryClient)
-  const line = <ToDoLine toDo={toDo} daysOverdue={daysOverdue} />
+  const line = <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onLeave={onLeave} />
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
       {onALineWithKeys ? <LineWithKeys answering={onALineWithKeys.answering}>{line}</LineWithKeys> : line}
@@ -89,11 +97,11 @@ afterEach(async () => {
 })
 
 describe('a to-do in « À traiter »', () => {
-  it('shows its due day and hour in their column, its text and its contact, then a pill saying it is for today', async () => {
+  it('shows its due day and hour in their column, its text and its contact, then its gestures, without a badge', async () => {
     await showTheLine(aToDo())
 
     expect(theLine()).toHaveTextContent(
-      /^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas BonnetNicolas BonnetPour aujourd’hui/,
+      /^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas BonnetNicolas Bonnet Fait/,
     )
     expect(within(theLine()).getByText('mer. 18 nov.').closest('time')).toHaveAttribute(
       'dateTime',
@@ -105,28 +113,39 @@ describe('a to-do in « À traiter »', () => {
   it('names no one for a to-do for the organization itself', async () => {
     await showTheLine(aToDo({ contact: null }))
 
-    expect(theLine()).toHaveTextContent(/^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas BonnetPour aujourd’hui/)
+    expect(theLine()).toHaveTextContent(/^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas Bonnet Fait/)
   })
 
-  it('says since when it is late, set apart by a stripe', async () => {
+  it('says since when it is late in red under its day, without a badge, set apart by a stripe that shifts nothing', async () => {
     await showTheLine(aToDo({ dueOn: '2026-11-09', dueAt: null }), 4)
 
     expect(theLine()).toHaveTextContent(
-      /^lun\. 9 nov\.Envoyer le CV à Nicolas BonnetNicolas BonnetEn retard de 4 jours/,
+      /^lun\. 9 nov\. il y a 4 jEnvoyer le CV à Nicolas BonnetNicolas Bonnet Fait/,
     )
-    expect(within(theLine()).getByText('lun. 9 nov.').closest('time')).toHaveAttribute(
-      'dateTime',
-      '2026-11-09',
-    )
+    const day = within(theLine()).getByText('lun. 9 nov.').closest('time')
+    expect(day).toHaveAttribute('dateTime', '2026-11-09')
+    expect(within(day as HTMLElement).getByText('il y a 4 j')).toHaveClass('text-destructive')
     expect(theLine()).toHaveAttribute('data-late')
-    expect(theLine()).toHaveClass('border-l-4')
+    expect(theLine()).toHaveClass('shadow-[inset_4px_0_0_var(--color-warning)]')
+    expect(theLine()).not.toHaveClass('border-l-4')
   })
 
-  it('is ticked off in place, and a toast names it done, offering to take the tick back', async () => {
+  it('has its pill as its one box, round, where an exchange has its tile', async () => {
+    await showTheLine(aToDo())
+
+    const box = within(theLine()).getByRole('checkbox')
+    expect(box).toHaveAccessibleName(/^Marquer «\sEnvoyer le CV à Nicolas Bonnet\s» comme fait$/)
+    expect(box).toHaveClass('size-6.5', 'rounded-full')
+    expect(theLine().querySelector('[data-tile]')).toBeNull()
+  })
+
+  it('is ticked off in place by its pill, and a toast names it done, offering to take the tick back', async () => {
     theApi.mockResolvedValue(Response.json(done(aToDo())))
     await showTheLine(aToDo())
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher.+Envoyer le CV à Nicolas Bonnet/ }))
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: /^Marquer «\sEnvoyer le CV à Nicolas Bonnet\s» comme fait$/ }),
+    )
 
     expect(sent()).toEqual([['POST', `/api/to-dos/${ID}/done`]])
     const told = await theToast()
@@ -152,16 +171,31 @@ describe('a to-do in « À traiter »', () => {
     expect(within(theLine()).getByRole('button', { name: 'Fait' })).toBeDisabled()
   })
 
-  it('moves its pill and its gestures under its text on a phone, its layout set by classes jsdom does not compute', async () => {
+  it('lays its title and its gestures out in an exchange’s columns, its layout set by classes jsdom does not compute', async () => {
     await showTheLine(aToDo())
 
     const text = screen.getByText('Envoyer le CV à Nicolas Bonnet').parentElement as HTMLElement
-    const gestures = within(theLine()).getByRole('button', { name: 'Fait' }).parentElement as HTMLElement
-    expect(theLine()).toHaveClass('flex-wrap')
-    expect(text).toHaveClass('min-w-0', 'flex-1', 'basis-40')
-    expect(gestures).toHaveClass('ms-auto', 'flex', 'flex-wrap', 'items-center', 'justify-end')
-    expect(gestures).toContainElement(screen.getByText('Pour aujourd’hui'))
-    expect(gestures).toContainElement(within(theLine()).getByRole('button', { name: 'Reporter' }))
+    const gestures = theLine().querySelector('[data-column="done"]')?.parentElement
+      ?.parentElement as HTMLElement
+    expect(theLine()).toHaveClass(...LINE_COLUMNS.split(' '))
+    expect(text).toHaveClass(...TITLE_COLUMN.split(' '))
+    expect(gestures).toHaveClass(...GESTURES_COLUMN.split(' '))
+  })
+
+  it('puts each gesture in its column: « Fait », « Reporter », nothing where an exchange is missed, then its bin', async () => {
+    await showTheLine(aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } }))
+
+    expect(
+      [...theLine().querySelectorAll('[data-column]')].map((column) => [
+        column.getAttribute('data-column'),
+        column.textContent?.trim() || column.querySelector('button')?.ariaLabel,
+      ]),
+    ).toEqual([
+      ['done', 'Fait'],
+      ['move', 'Reporter'],
+      ['missed', undefined],
+      ['last', expect.stringMatching(/^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/)],
+    ])
   })
 
   it('offers no « Fait » when the to-do does not carry the link that ticks it off', async () => {
@@ -174,7 +208,7 @@ describe('a to-do in « À traiter »', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await showTheLine(aToDo())
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Marquer/ }))
 
     expect(screen.getByText('Envoyer le CV à Nicolas Bonnet')).toHaveClass('line-through')
     expect(theFold()).toHaveClass('grid-rows-[0fr]')
@@ -184,7 +218,7 @@ describe('a to-do in « À traiter »', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await showTheLine(aToDo())
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Marquer/ }))
 
     expect(theFold()).toHaveClass('opacity-0', 'motion-reduce:grid-rows-[1fr]')
   })
@@ -194,7 +228,7 @@ describe('a to-do in « À traiter »', () => {
       .mockResolvedValueOnce(Response.json(done(aToDo())))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
     await showTheLine(aToDo())
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Marquer/ }))
 
     await userEvent.click(within(await theToast()).getByRole('button', { name: 'Annuler' }))
 
@@ -210,7 +244,7 @@ describe('a to-do in « À traiter »', () => {
     theApi.mockResolvedValue(Response.json(done(aToDo(), false)))
     await showTheLine(aToDo())
 
-    await userEvent.click(screen.getByRole('checkbox', { name: /^Cocher/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: /^Marquer/ }))
 
     expect(within(await theToast()).queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
   })
@@ -244,7 +278,7 @@ describe('a to-do in « À traiter »', () => {
     const { revise: _, ...links } = aToDo()._links
     await showTheLine(aToDo({ _links: links }))
 
-    expect(screen.getByRole('checkbox', { name: /^Cocher/ })).toBeEnabled()
+    expect(screen.getByRole('checkbox', { name: /^Marquer/ })).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 
@@ -290,22 +324,123 @@ describe('a to-do in « À traiter »', () => {
     expect(theFold()).not.toHaveClass('grid-rows-[0fr]')
   })
 
-  it('erases the to-do from its menu, by that request alone', async () => {
-    theApi.mockResolvedValue(new Response(null, { status: 204 }))
-    await showTheLine(aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } }))
-
-    await userEvent.click(
-      screen.getByRole('button', { name: /^Actions sur «\sEnvoyer le CV à Nicolas Bonnet\s»$/ }),
-    )
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Supprimer' }))
-
-    await waitFor(() => expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]]))
-  })
-
   it('offers no erasing when the to-do does not carry the link that erases it', async () => {
     await showTheLine(aToDo())
 
     expect(screen.getByRole('button', { name: 'Fait' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Envoyer le CV à Nicolas Bonnet/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('erasing a to-do in « À traiter »', () => {
+  const erasable = () => aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } })
+  const theBin = () =>
+    screen.getByRole('button', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/ })
+  const theErasedToast = async () =>
+    (await screen.findByText('Action supprimée')).closest('[data-sonner-toast]') as HTMLElement
+
+  /** Lets time run so that the toasts close. The user waits for them. */
+  function letTimeRun() {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+  }
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('takes the line away at once on its bin, without asking, and erases it once its toast closes', async () => {
+    theApi.mockResolvedValue(new Response(null, { status: 204 }))
+    const user = letTimeRun()
+    const onLeave = vi.fn(() => () => undefined)
+    await showTheLine(erasable(), 0, undefined, onLeave)
+
+    await user.click(theBin())
+
+    expect(onLeave).toHaveBeenCalledOnce()
+    expect(within(await theErasedToast()).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(sent()).toEqual([])
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+    await waitFor(() => expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]]))
+  })
+
+  it('puts the line back on « Annuler », the to-do never erased', async () => {
+    const user = letTimeRun()
+    const back = vi.fn()
+    await showTheLine(erasable(), 0, undefined, () => back)
+
+    await user.click(theBin())
+    await user.click(within(await theErasedToast()).getByRole('button', { name: 'Annuler' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    expect(back).toHaveBeenCalledOnce()
+    expect(sent()).toEqual([])
+  })
+
+  it('puts the line back when the API refuses the erasing', async () => {
+    theApi.mockResolvedValue(
+      Response.json(
+        { title: 'Refused' },
+        { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    const user = letTimeRun()
+    const back = vi.fn()
+    await showTheLine(erasable(), 0, undefined, () => back)
+
+    await user.click(theBin())
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    await waitFor(() => expect(back).toHaveBeenCalledOnce())
+    expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]])
+  })
+
+  describe('on a phone', () => {
+    onAPhone()
+
+    const theMenu = async () => {
+      await userEvent.click(
+        screen.getByRole('button', { name: /^Actions sur «\sEnvoyer le CV à Nicolas Bonnet\s»$/ }),
+      )
+      return screen.findByRole('menu')
+    }
+
+    it('keeps its pill and « Fait » at hand, and puts « Reporter » and « Supprimer » in its menu', async () => {
+      await showTheLine(erasable())
+
+      expect(within(theLine()).getAllByRole('checkbox')).toHaveLength(1)
+      expect(
+        within(theLine())
+          .getAllByRole('button')
+          .map((button) => button.textContent?.trim()),
+      ).toEqual(['Fait', ''])
+      expect(
+        within(await theMenu())
+          .getAllByRole('menuitem')
+          .map((item) => item.textContent?.trim()),
+      ).toEqual(['Reporter', 'Supprimer'])
+    })
+
+    it('opens its revision from its menu', async () => {
+      theApi.mockResolvedValue(Response.json({ items: [] }))
+      await showTheLine(erasable())
+
+      await userEvent.click(within(await theMenu()).getByRole('menuitem', { name: 'Reporter' }))
+
+      expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    })
+
+    it('takes the line away from its menu, erased once its toast closes', async () => {
+      theApi.mockResolvedValue(new Response(null, { status: 204 }))
+      const onLeave = vi.fn(() => () => undefined)
+      await showTheLine(erasable(), 0, undefined, onLeave)
+
+      await userEvent.click(within(await theMenu()).getByRole('menuitem', { name: 'Supprimer' }))
+
+      expect(onLeave).toHaveBeenCalledOnce()
+      expect(await theErasedToast()).toBeInTheDocument()
+      expect(sent()).toEqual([])
+    })
   })
 })
