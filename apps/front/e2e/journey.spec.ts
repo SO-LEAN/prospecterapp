@@ -30,6 +30,7 @@ test('sign in, start prospecting an organization, change it section by section, 
   test.setTimeout(LONGER_THAN_A_JOURNEY_MS)
   const name = `E2E ${unique()}`
   const organizationPage = page.getByRole('heading', { name })
+  const theBreadcrumb = page.getByRole('navigation', { name: "Fil d'Ariane" })
   let organizationUrl = ''
 
   async function myOrganizationIn(city: string) {
@@ -73,7 +74,7 @@ test('sign in, start prospecting an organization, change it section by section, 
   await test.step('back from the organization returns to the filtered list', async () => {
     await page.getByRole('link', { name: new RegExp(name) }).click()
     await expect(organizationPage).toBeVisible()
-    await page.getByRole('button', { name: 'Retour' }).click()
+    await theBreadcrumb.getByRole('link', { name: 'Organisations' }).click()
     await expect(page.getByRole('searchbox')).toHaveValue(name)
   })
 
@@ -111,7 +112,7 @@ test('sign in, start prospecting an organization, change it section by section, 
     await page.getByRole('button', { name: 'Modifier : Observations' }).click()
     await page.getByRole('button', { name: 'Annuler' }).click()
     await expect(organizationPage).toBeVisible()
-    await page.getByRole('button', { name: 'Retour' }).click()
+    await theBreadcrumb.getByRole('link', { name: 'Organisations' }).click()
     await expect(page.getByRole('tab', { name: 'Carte' })).toHaveAttribute('aria-selected', 'true')
   })
 
