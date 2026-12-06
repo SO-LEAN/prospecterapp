@@ -48,6 +48,24 @@ describe('the active line of « À traiter »', () => {
     expect(result.current.active).toBe('b')
   })
 
+  it('stays the first line by its key, before any choice, when the list inserts a line above it', () => {
+    const { result, rerender } = theLines(['a', 'b'])
+
+    rerender({ lines: ['new', 'a', 'b'] })
+
+    expect(result.current.active).toBe('a')
+  })
+
+  it('keeps the line that took its place by its key in turn', () => {
+    const { result, rerender } = theLines(['a', 'b', 'c'])
+    act(() => result.current.move(1))
+    rerender({ lines: ['a', 'c'] })
+
+    rerender({ lines: ['new', 'a', 'c'] })
+
+    expect(result.current.active).toBe('c')
+  })
+
   it('becomes the line that takes its place once it leaves', () => {
     const { result, rerender } = theLines(['a', 'b', 'c'])
     act(() => result.current.move(1))
