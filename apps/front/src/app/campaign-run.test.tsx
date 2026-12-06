@@ -110,6 +110,20 @@ const recipients: RecipientList = {
   _links: { self: { href: `/api/campaigns/${CAMPAIGN}/recipients`, method: 'GET' } },
 }
 
+const threeToHandle: RecipientList = {
+  ...recipients,
+  items: [
+    pending(ADA, 'Ada', 'Lovelace', '+33 6 12 34 56 78'),
+    pending(ALAN, 'Alan', 'Turing', '+33 6 98 76 54 32'),
+    pending(MARGARET, 'Margaret', 'Hamilton', '+33 6 00 00 00 00'),
+  ],
+}
+
+/** The button that opens a recipient from the list. */
+function theRecipientLine(name: RegExp) {
+  return within(screen.getByRole('list', { name: 'Destinataires' })).getByRole('button', { name })
+}
+
 type Call = { method: string; pathname: string; body: unknown }
 
 function theApiAnswers({
@@ -400,6 +414,75 @@ describe('a started campaign', () => {
 
     expect(await screen.findByRole('heading', { name: 'Alan Turing' })).toBeInTheDocument()
     expect(calls.filter((call) => call.method === 'POST')).toEqual([])
+  })
+
+  it('moves by its key from a recipient chosen to the one listed after them', async () => {
+    theApiAnswers({ toLead: threeToHandle })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+    await userEvent.click(theRecipientLine(/Alan Turing/))
+    await screen.findByRole('heading', { name: 'Alan Turing' })
+
+    await userEvent.keyboard('s')
+
+    expect(await screen.findByRole('heading', { name: 'Margaret Hamilton' })).toBeInTheDocument()
+  })
+
+  it('moves by its key from the last recipient to handle back to the first', async () => {
+    theApiAnswers({ toLead: threeToHandle })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+    await userEvent.click(theRecipientLine(/Margaret Hamilton/))
+    await screen.findByRole('heading', { name: 'Margaret Hamilton' })
+
+    await userEvent.keyboard('s')
+
+    expect(await screen.findByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
+  })
+
+  it('stays on the only recipient left to handle when its key is pressed', async () => {
+    theApiAnswers({
+      toLead: { ...recipients, items: [pending(ADA, 'Ada', 'Lovelace', '+33 6 12 34 56 78')] },
+    })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+
+    await userEvent.keyboard('s')
+
+    expect(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
+  })
+
+  it('marks the line of the recipient opened, and only theirs', async () => {
+    theApiAnswers({ toLead: threeToHandle })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+
+    await userEvent.click(theRecipientLine(/Alan Turing/))
+
+    await screen.findByRole('heading', { name: 'Alan Turing' })
+    expect(theRecipientLine(/Alan Turing/)).toHaveAttribute('aria-current', 'true')
+    expect(theRecipientLine(/Ada Lovelace/)).not.toHaveAttribute('aria-current')
+    expect(theRecipientLine(/Margaret Hamilton/)).not.toHaveAttribute('aria-current')
+  })
+
+  it('moves to the next recipient by « Suivant »', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+
+    expect(await screen.findByRole('heading', { name: 'Alan Turing' })).toBeInTheDocument()
+  })
+
+  it('offers no « Suivant » while only one recipient is left to handle', async () => {
+    theApiAnswers({
+      toLead: { ...recipients, items: [pending(ADA, 'Ada', 'Lovelace', '+33 6 12 34 56 78')] },
+    })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+    await screen.findByRole('heading', { name: 'Ada Lovelace' })
+
+    expect(screen.queryByRole('button', { name: 'Suivant' })).not.toBeInTheDocument()
   })
 
   it('says it is ended once nobody is left to handle', async () => {
