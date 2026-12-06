@@ -236,6 +236,17 @@ describe("a contact's preview beside the contacts list", () => {
     expect(router.state.matches.at(-1)?.loaderDeps).toEqual({ q: 'bo', tags: '' })
   })
 
+  it('chooses the contact whose card the member opens from their row, for going back to it', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/contacts?q=bo')
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Julie Martin' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/contacts/${JULIE}`))
+    router.history.back()
+
+    await waitFor(() => expect(router.state.location.search).toEqual({ q: 'bo', tags: '', selected: JULIE }))
+  })
+
   it('moves to the next contact with the down arrow, then opens their card with Enter', async () => {
     theApiAnswers()
     const router = await renderTheSpaAt('/contacts')

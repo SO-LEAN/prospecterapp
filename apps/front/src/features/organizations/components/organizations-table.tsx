@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import {
   type RowGesture as AnyRowGesture,
   isOnAControl,
+  isOnALink,
   type OnRowGesture,
   PREVIEWED_ROWS_SHORTCUTS,
   type Previewing,
@@ -76,10 +77,19 @@ type RowProps = {
   active: boolean
   onActivate: () => void
   onPointerEnter: () => void
+  /** Chooses the row, as following one of its links does. */
+  onChoose: () => void
   previewing: Previewing
 }
 
-function OrganizationRow({ organization, active, onActivate, onPointerEnter, previewing }: RowProps) {
+function OrganizationRow({
+  organization,
+  active,
+  onActivate,
+  onPointerEnter,
+  onChoose,
+  previewing,
+}: RowProps) {
   const { t } = useTranslation()
 
   return (
@@ -87,6 +97,7 @@ function OrganizationRow({ organization, active, onActivate, onPointerEnter, pre
       data-active={active || undefined}
       data-previewed={previewing.previewed || undefined}
       className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2.5 transition-colors duration-120 last:border-b-0 data-active:bg-accent/60 data-previewed:bg-accent md:table-row md:h-11 md:p-0"
+      onClickCapture={(event) => isOnALink(event) && onChoose()}
       onClick={(event) => !isOnAControl(event) && previewing.onPreview()}
       onFocus={onActivate}
       onPointerEnter={onPointerEnter}

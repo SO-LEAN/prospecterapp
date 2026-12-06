@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   isOnAControl,
+  isOnALink,
   type OnRowGesture,
   PREVIEWED_ROWS_SHORTCUTS,
   type Previewing,
@@ -81,10 +82,12 @@ type RowProps = {
   active: boolean
   onActivate: () => void
   onPointerEnter: () => void
+  /** Chooses the row, as following one of its links does. */
+  onChoose: () => void
   previewing: Previewing
 }
 
-function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }: RowProps) {
+function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, previewing }: RowProps) {
   const { t } = useTranslation()
   const name = fullNameOf(contact) || t('contacts.unnamed')
 
@@ -93,6 +96,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, previewing }:
       data-active={active || undefined}
       data-previewed={previewing.previewed || undefined}
       className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-2 transition-colors duration-120 last:border-b-0 data-active:bg-accent/60 data-previewed:bg-accent md:table-row md:p-0"
+      onClickCapture={(event) => isOnALink(event) && onChoose()}
       onClick={(event) => !isOnAControl(event) && previewing.onPreview()}
       onFocus={onActivate}
       onPointerEnter={onPointerEnter}

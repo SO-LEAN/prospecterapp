@@ -27,7 +27,7 @@ const nicolas = aContact(NICOLAS, 'Nicolas', 'Bonnet')
 const julie = aContact(JULIE, 'Julie', 'Martin')
 
 async function renderTheTableWithItsHandlers(previewed: string | null = null) {
-  const handlers = { onPreview: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
+  const handlers = { onPreview: vi.fn(), onChoose: vi.fn(), onOpen: vi.fn(), onClose: vi.fn() }
   const onGesture = vi.fn<OnContactGesture>()
   await renderInARouter(
     <TooltipProvider>

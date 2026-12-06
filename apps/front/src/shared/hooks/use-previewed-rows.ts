@@ -11,6 +11,8 @@ export type Preview<Row> = {
   /** The row the table returns to once it shows, such as the row chosen before the member left the list. */
   landsOn?: string
   onPreview: (row: Row) => void
+  /** Chooses a row without previewing it, as following one of its links does, so that going back returns to it. */
+  onChoose: (row: Row) => void
   onOpen: (row: Row) => void
   onClose: () => void
 }
@@ -60,6 +62,10 @@ const WHERE_THE_LIST_IS: FocusOptions = { preventScroll: true }
 /** A click on a link or a button of a row does what that control does, and opens no preview. */
 export const isOnAControl = (event: MouseEvent) =>
   event.target instanceof Element && event.target.closest('a, button') !== null
+
+/** A click on a link of a row leaves the list: it chooses the row first, so that going back returns to it. */
+export const isOnALink = (event: MouseEvent) =>
+  event.target instanceof Element && event.target.closest('a') !== null
 
 /** How a row previews its contact or organization: from a click on it, or from its button, which answers the keys. */
 export type Previewing = {
@@ -123,6 +129,10 @@ export function usePreviewedRows<Row extends { id: string }>(
       active: index === active.active,
       onActivate: () => active.activate(index),
       onPointerEnter: () => active.pointAt(index),
+      onChoose: () => {
+        const row = rows[index]
+        if (row) preview.onChoose(row)
+      },
       previewing: {
         previewed: preview.previewed === rows[index]?.id,
         buttonRef: active.holds(index),

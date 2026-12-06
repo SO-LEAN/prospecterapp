@@ -419,6 +419,20 @@ describe('the organizations’ table', () => {
       expect(router.state.location.search).toMatchObject({ q: 'org', selected: next[9]?.id })
     })
 
+    it('is the organization whose card the member opened from its row', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        [`/api/organizations/${SAFRAN}`]: SAFRANS_RECORD,
+      })
+      const router = await renderTheSpaAt('/organizations')
+
+      await userEvent.click(await screen.findByRole('link', { name: 'Safran SA' }))
+      await waitFor(() => expect(router.state.location.pathname).toBe(`/organizations/${SAFRAN}`))
+      router.history.back()
+
+      await waitFor(() => expect(router.state.location.search).toMatchObject({ selected: SAFRAN }))
+    })
+
     it('reads the slices up to it when a link names it', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice(first, first[19]?.id),

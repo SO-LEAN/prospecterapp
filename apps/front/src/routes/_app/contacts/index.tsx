@@ -138,6 +138,7 @@ function Contacts() {
                   previewed: previewed?.id ?? null,
                   landsOn: pane.landsOn,
                   onPreview: pane.preview,
+                  onChoose: pane.choose,
                   onOpen: (contact) =>
                     navigate({ to: '/contacts/$contactId', params: { contactId: contact.id } }),
                   onClose: pane.close,
