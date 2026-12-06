@@ -10,8 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import { KbdOf } from '@/shared/ui/kbd'
 import { BOX_COLUMN } from '@/shared/ui/line-columns'
+import { LineKbd, useKeysOfTheLine } from '@/shared/ui/line-keys'
 import { useEraseToDo } from '../mutations'
 import { contactNameOf, type ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
@@ -32,7 +32,7 @@ type Props = {
  * waited. Its tile and its text line up with an exchange's tile and title. A late one has a stripe. Once the to-do is
  * ticked off, its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its
  * toast offers to take the tick back. « Fait » ticks it off as its box does. « Reporter » opens its revision, where a
- * shortcut sets its new day. They show their keys, F and R, which the queue handles. Its links decide which gestures
+ * shortcut sets its new day. On a line that answers keys, they show their keys, F and R, which the queue handles. Its links decide which gestures
  * it offers. A record's feed shows a to-do its own way (`ToDoInTheFeed`).
  */
 export function ToDoLine({ toDo, daysOverdue, onTickedOff }: Props) {
@@ -41,6 +41,7 @@ export function ToDoLine({ toDo, daysOverdue, onTickedOff }: Props) {
   const [postponing, setPostponing] = useState(false)
   const ticked = toggle.checked
   const late = daysOverdue > 0
+  const keyOf = useKeysOfTheLine()
 
   return (
     <FoldsOnceTicked folded={ticked && !toDo.doneAt}>
@@ -72,13 +73,23 @@ export function ToDoLine({ toDo, daysOverdue, onTickedOff }: Props) {
         <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
           <SinceWhenItWaits daysOverdue={daysOverdue} />
           {toDo._links.tickOff && (
-            <Button size="sm" aria-keyshortcuts="F" disabled={toggle.disabled} onClick={toggle.onChange}>
-              <CircleCheck aria-hidden /> {t('toDos.markDone')} <KbdOf shortcut="F" />
+            <Button
+              size="sm"
+              aria-keyshortcuts={keyOf('F')}
+              disabled={toggle.disabled}
+              onClick={toggle.onChange}
+            >
+              <CircleCheck aria-hidden /> {t('toDos.markDone')} <LineKbd shortcut="F" />
             </Button>
           )}
           {toDo._links.revise && (
-            <Button variant="outline" size="sm" aria-keyshortcuts="R" onClick={() => setPostponing(true)}>
-              {t('toDos.postpone')} <KbdOf shortcut="R" />
+            <Button
+              variant="outline"
+              size="sm"
+              aria-keyshortcuts={keyOf('R')}
+              onClick={() => setPostponing(true)}
+            >
+              {t('toDos.postpone')} <LineKbd shortcut="R" />
             </Button>
           )}
           {toDo._links.erase && <EraseMenu toDo={toDo} />}

@@ -2,7 +2,7 @@ import { Ban, CalendarClock, CircleCheck, PhoneMissed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Link } from '@/shared/api/commands'
 import { Button } from '@/shared/ui/button'
-import { KbdOf } from '@/shared/ui/kbd'
+import { LineKbd, useKeysOfTheLine } from '@/shared/ui/line-keys'
 import { useCancelExchange, useMarkExchangeMissed, useUndoable } from '../mutations'
 import type { Exchange } from '../queries'
 import type { StartWith } from './exchange-detail'
@@ -13,31 +13,32 @@ type Props = {
   onOpen: (startWith: StartWith) => void
   /** Takes the line away while its gesture can be taken back, and returns the function that puts it back. */
   onLeave?: () => () => void
-  /** Shows each gesture's key, on a line that handles keys (« À traiter »). */
-  withKeys?: boolean
 }
 
 /** A line that stays in place while its gesture can be taken back has nothing to put back. */
 const stayingInPlace = () => () => undefined
 
-/** What an exchange's line offers at hand, as its links allow. */
-export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace, withKeys = false }: Props) {
+/**
+ * What an exchange's line offers at hand, as its links allow. On a line that answers keys (« À traiter »), each gesture
+ * that has a key names it.
+ */
+export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace }: Props) {
   const { t } = useTranslation()
   const { _links } = exchange
-  const keyOf = (key: string) => (withKeys ? key : undefined)
+  const keyOf = useKeysOfTheLine()
 
   return (
     <div className="flex flex-wrap gap-2 empty:hidden">
       {_links.markDone && (
         <Button size="sm" aria-keyshortcuts={keyOf('F')} onClick={() => onOpen('report')}>
-          <CircleCheck aria-hidden /> {t('exchanges.handling.done')} <KbdOf shortcut={keyOf('F')} />
+          <CircleCheck aria-hidden /> {t('exchanges.handling.done')} <LineKbd shortcut="F" />
         </Button>
       )}
-      {_links.markMissed && <MarkMissed link={_links.markMissed} onLeave={onLeave} shortcut={keyOf('M')} />}
+      {_links.markMissed && <MarkMissed link={_links.markMissed} onLeave={onLeave} />}
       {_links.cancel && <Cancel link={_links.cancel} onLeave={onLeave} />}
       {_links.move && (
         <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('R')} onClick={() => onOpen('move')}>
-          <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <KbdOf shortcut={keyOf('R')} />
+          <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <LineKbd shortcut="R" />
         </Button>
       )}
     </div>
@@ -48,16 +49,17 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace, w
 type GestureProps = { link: Link; onLeave: NonNullable<Props['onLeave']> }
 
 /** Marks the exchange missed once its toast no longer lets the member take it back. The line puts itself back on a refusal. */
-function MarkMissed({ link, onLeave, shortcut }: GestureProps & { shortcut?: string }) {
+function MarkMissed({ link, onLeave }: GestureProps) {
   const { t } = useTranslation()
   const markMissed = useMarkExchangeMissed()
   const undoable = useUndoable()
+  const keyOf = useKeysOfTheLine()
 
   return (
     <Button
       variant="outline"
       size="sm"
-      aria-keyshortcuts={shortcut}
+      aria-keyshortcuts={keyOf('M')}
       onClick={() => {
         const back = onLeave()
         undoable(
@@ -67,7 +69,7 @@ function MarkMissed({ link, onLeave, shortcut }: GestureProps & { shortcut?: str
         )
       }}
     >
-      <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')} <KbdOf shortcut={shortcut} />
+      <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')} <LineKbd shortcut="M" />
     </Button>
   )
 }

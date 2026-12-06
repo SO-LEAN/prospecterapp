@@ -1,12 +1,14 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { KeysCardContext, useActiveCard } from '@/shared/hooks/use-active-card'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { CardWithKeys, KeysReminder } from '@/shared/ui/card-with-keys'
+import { LineWithKeys } from '@/shared/ui/line-keys'
 import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestures } from '../../components/exchange-gestures'
 import { ExchangeLine } from '../../components/exchange-line'
@@ -89,18 +91,20 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
   const shown = unfolded ? queue : mostUrgentOf(queue, isPresent)
   const list = useRef<HTMLUListElement>(null)
   const active = useKeysOnTheQueue(shown.filter(isPresent), list)
+  const { isActive: isTheActiveCard } = useActiveCard(useContext(KeysCardContext))
 
   const lineOf = (line: QueueLine) => {
     const isActive = line.key === active
+    const answering = isActive && isTheActiveCard
     if (line.kind === 'toDo')
       return (
-        <QueueItem key={line.key} active={isActive}>
+        <QueueItem key={line.key} active={isActive} answering={answering}>
           {toDoLine(line.toDo, onStarted)}
         </QueueItem>
       )
     if (line.kind === 'contactToAttach')
       return (
-        <QueueItem key={line.key} active={isActive}>
+        <QueueItem key={line.key} active={isActive} answering={answering}>
           {contactToAttachLine(line.contact)}
         </QueueItem>
       )
@@ -109,6 +113,7 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
         key={line.key}
         item={line.item}
         active={isActive}
+        answering={answering}
         leaving={leaving.has(line.key)}
         onOpen={(startWith) => onOpen(line.item, startWith)}
         onLeave={() => {
@@ -202,11 +207,18 @@ function useKeysOnTheQueue(present: QueueLine[], list: RefObject<HTMLUListElemen
   return present[current]?.key
 }
 
+type ItemProps = {
+  active: boolean
+  /** Whether its buttons answer their keys now: it is the active line of the page's active card. */
+  answering: boolean
+  children: ReactNode
+}
+
 /** One line of the queue, outlined while the keys act on it. */
-function QueueItem({ active, children }: { active: boolean; children: ReactNode }) {
+function QueueItem({ active, answering, children }: ItemProps) {
   return (
     <li aria-current={active || undefined} className={cn('rounded-lg', active && activeOutline)}>
-      {children}
+      <LineWithKeys answering={answering}>{children}</LineWithKeys>
     </li>
   )
 }
@@ -255,9 +267,8 @@ function useEverythingProcessedTold(nothingLeft: boolean) {
   return { started: () => setProcessing(true) }
 }
 
-type LineProps = {
+type LineProps = Omit<ItemProps, 'children'> & {
   item: ExchangeToProcess
-  active: boolean
   leaving: boolean
   onOpen: (startWith?: StartWith) => void
   /** Takes the line away, and returns the function that puts it back. */
@@ -265,7 +276,7 @@ type LineProps = {
 }
 
 /** The exchange's line, with the gestures it offers at hand. It leaves while its gesture can be taken back. */
-function ExchangeToProcessLine({ item, active, leaving, onOpen, onLeave }: LineProps) {
+function ExchangeToProcessLine({ item, active, answering, leaving, onOpen, onLeave }: LineProps) {
   const { exchange, interlocutor, organization } = item
 
   return (
@@ -279,14 +290,16 @@ function ExchangeToProcessLine({ item, active, leaving, onOpen, onLeave }: LineP
         leaving && 'fade-out-0 slide-out-to-right-4 animate-out fill-mode-forwards duration-300',
       )}
     >
-      <ExchangeLine
-        exchange={exchange}
-        interlocutor={interlocutor}
-        organization={organization?.name}
-        onOpen={() => onOpen()}
-        keepsTheBoxColumn
-        actions={<ExchangeGestures exchange={exchange} onOpen={onOpen} onLeave={onLeave} withKeys />}
-      />
+      <LineWithKeys answering={answering}>
+        <ExchangeLine
+          exchange={exchange}
+          interlocutor={interlocutor}
+          organization={organization?.name}
+          onOpen={() => onOpen()}
+          keepsTheBoxColumn
+          actions={<ExchangeGestures exchange={exchange} onOpen={onOpen} onLeave={onLeave} />}
+        />
+      </LineWithKeys>
     </li>
   )
 }

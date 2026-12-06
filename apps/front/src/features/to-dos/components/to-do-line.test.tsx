@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { LineWithKeys } from '@/shared/ui/line-keys'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
@@ -38,12 +39,13 @@ const aToDo = (toDo: Partial<ToDo> = {}): ToDo => ({
   ...toDo,
 })
 
-async function showTheLine(toDo: ToDo, daysOverdue = 0) {
+async function showTheLine(toDo: ToDo, daysOverdue = 0, onALineWithKeys?: { answering: boolean }) {
   const queryClient = new QueryClient()
   myAccountIs(queryClient)
+  const line = <ToDoLine toDo={toDo} daysOverdue={daysOverdue} />
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      <ToDoLine toDo={toDo} daysOverdue={daysOverdue} />
+      {onALineWithKeys ? <LineWithKeys answering={onALineWithKeys.answering}>{line}</LineWithKeys> : line}
       <Toaster />
     </QueryClientProvider>,
   )
@@ -243,8 +245,8 @@ describe('a to-do in « À traiter »', () => {
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 
-  it('names the keys of « Fait » and « Reporter », which « À traiter » answers', async () => {
-    await showTheLine(aToDo())
+  it('names the keys of « Fait » and « Reporter » on a line that answers keys', async () => {
+    await showTheLine(aToDo(), 0, { answering: true })
 
     expect(
       within(theLine())
@@ -254,6 +256,26 @@ describe('a to-do in « À traiter »', () => {
       ['Fait F', 'F'],
       ['Reporter R', 'R'],
     ])
+  })
+
+  it('keeps the keys’ place, hidden and unnamed, on a line that does not answer keys now', async () => {
+    await showTheLine(aToDo(), 0, { answering: false })
+
+    expect(
+      within(theLine())
+        .getAllByRole('button', { name: /^(Fait|Reporter)$/ })
+        .map((button) => [button.getAttribute('aria-keyshortcuts'), button.querySelector('kbd')?.className]),
+    ).toEqual([
+      [null, expect.stringContaining('invisible')],
+      [null, expect.stringContaining('invisible')],
+    ])
+  })
+
+  it('shows no key outside a list that answers keys', async () => {
+    await showTheLine(aToDo())
+
+    expect(theLine().querySelector('kbd')).toBeNull()
+    expect(theLine().querySelector('[aria-keyshortcuts]')).toBeNull()
   })
 
   it('shows a to-do already done ticked and struck through, without folding it away', async () => {
