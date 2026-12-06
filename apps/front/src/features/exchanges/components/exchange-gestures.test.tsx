@@ -153,6 +153,28 @@ describe('the gestures of an exchange’s line', () => {
     expect(await theBodySent()).toEqual({ canceller: null })
   })
 
+  it.each([
+    ['Manqué', 'missed'],
+    ['Annulé', 'cancellation'],
+  ])('puts the line back when the API refuses it %s', async (gesture, command) => {
+    theApi.mockImplementation(async (input) =>
+      new URL((input as Request).url).pathname.endsWith(command)
+        ? Response.json(
+            { title: 'Refused' },
+            { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+          )
+        : Response.json({}),
+    )
+    const user = letTimeRun()
+    const back = vi.fn()
+    showTheGestures(LINKS, vi.fn(), () => back)
+
+    await user.click(screen.getByRole('button', { name: gesture }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_DELAY_MS))
+
+    await waitFor(() => expect(back).toHaveBeenCalledOnce())
+  })
+
   it('puts the line back when its toast takes the gesture back', async () => {
     const user = letTimeRun()
     const back = vi.fn()
