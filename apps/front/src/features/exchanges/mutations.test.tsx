@@ -6,6 +6,7 @@ import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
 import { parseDay, periodOf } from './calendar/dates'
 import { calendarQuery } from './calendar/queries'
 import {
+  useAttachFiles,
   useCancelExchange,
   useEraseExchange,
   useMarkExchangeDone,
@@ -203,4 +204,31 @@ describe('the gestures on the exchanges', () => {
       expect(queryClient.getQueryData(upcoming)).toEqual({ pages: [answered], pageParams: [undefined] })
     },
   )
+
+  it('show in its detail the exchange that each attached file answered', async () => {
+    const attachFile = { href: `/api/exchanges/${A_CALL}/attachments`, method: 'POST' }
+    const anExchangeWith = (attachments: string[]) =>
+      ({ id: A_CALL, attachments, _links: { attachFile } }) as unknown as ExchangeDetail
+    theApi.mockImplementation(async (input) => {
+      if (!(input instanceof Request)) return new Response(null, { status: 204 })
+      if (new URL(input.url).pathname === '/api/uploads') {
+        return Response.json({
+          upload: 'an-upload',
+          url: 'https://storage.test/upload',
+          fields: {},
+          heaviest: 1_000,
+        })
+      }
+      return Response.json(anExchangeWith([((await input.json()) as { name: string }).name]))
+    })
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(exchangeQuery(A_CALL).queryKey, anExchangeWith([]))
+    const { result } = renderHook(useAttachFiles, { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({ exchangeId: A_CALL, files: [new File(['brief'], 'brief.pdf')] }),
+    )
+
+    expect(queryClient.getQueryData(exchangeQuery(A_CALL).queryKey)).toEqual(anExchangeWith(['brief.pdf']))
+  })
 })
