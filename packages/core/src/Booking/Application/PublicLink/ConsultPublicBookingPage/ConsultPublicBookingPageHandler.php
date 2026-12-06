@@ -56,7 +56,7 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
     {
         $identity = $this->hosts->identityOf(new MemberId($schedule->host));
 
-        return new PublicHost($identity->firstName, $identity->lastName, $identity->pictureUrl, $identity->organization);
+        return new PublicHost($identity->firstName, $identity->lastName, $identity->pictureUrl, $identity->organization, $identity->organizationLogoUrl);
     }
 
     /**

@@ -13,6 +13,7 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\Accounts\Domain\Rule\PersonalDataRight;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -37,7 +38,8 @@ final readonly class InMemoryMemberRetriever implements MemberRetriever
             $reminders = $state->object('reminders', Reminders::class);
             $account = $this->database->account($member->accountId()->value);
             $accountName = null === $account ? null : StateOf::the($account)->object('legalIdentity', LegalIdentity::class)->corporateName;
-            $members[$member->id()->value] = new MemberResponse($member->id()->value, $member->accountId()->value, $state->object('personId', ProfileId::class)->value, PersonalDataRight::isGrantedBy(...$state->listOf('roles', Role::class)), AdministrationRight::isGrantedBy(...$state->listOf('roles', Role::class)), $reminders->enabled ? $reminders->delay->value : null, $accountName);
+            $accountLogoUrl = null === $account ? null : StateOf::the($account)->objectOrNull('logo', File::class)?->url;
+            $members[$member->id()->value] = new MemberResponse($member->id()->value, $member->accountId()->value, $state->object('personId', ProfileId::class)->value, PersonalDataRight::isGrantedBy(...$state->listOf('roles', Role::class)), AdministrationRight::isGrantedBy(...$state->listOf('roles', Role::class)), $reminders->enabled ? $reminders->delay->value : null, $accountName, $accountLogoUrl);
         }
 
         return $members;

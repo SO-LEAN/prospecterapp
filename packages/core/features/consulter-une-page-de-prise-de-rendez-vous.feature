@@ -41,6 +41,27 @@ Fonctionnalité: Consulter une page de prise de rendez-vous
     Alors il présente "Grace Hopper" de "SOLEAN IT", avec la photo "https://storage.test/grace.jpg"
     Et ses créneaux sont à l'heure de "Europe/Paris"
 
+  Scénario: La page montre le logo du compte de son prospecteur
+    Soit j'ai une image "solean.png" de 2048 octets
+    Et je change le logo de mon organisation avec "solean.png"
+    Et ma prise de rendez-vous est active
+    Quand on ouvre mon lien public
+    Alors il montre le logo "https://storage.test/solean.png"
+
+  Scénario: Sans logo, la page montre le nom de l'organisation de son prospecteur
+    Soit ma prise de rendez-vous est active
+    Quand on ouvre mon lien public
+    Alors il montre l'organisation "SOLEAN IT", sans logo
+
+  Scénario: La page montre le nouveau logo du compte
+    Soit j'ai une image "solean.png" de 2048 octets
+    Et je change le logo de mon organisation avec "solean.png"
+    Et j'ai une image "solean-2027.png" de 4096 octets
+    Et je change le logo de mon organisation avec "solean-2027.png"
+    Et ma prise de rendez-vous est active
+    Quand on ouvre mon lien public
+    Alors il montre le logo "https://storage.test/solean-2027.png"
+
   Scénario: Pas de créneau le jour même
     Soit ma prise de rendez-vous est active
     Quand on ouvre mon lien public
