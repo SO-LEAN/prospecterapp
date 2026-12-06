@@ -19,9 +19,4 @@ function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
   )
 }
 
-/** Shows a gesture's key when the gesture has one here, and nothing otherwise. */
-function KbdOf({ shortcut }: { shortcut?: string }) {
-  return shortcut && <Kbd>{shortcut}</Kbd>
-}
-
-export { Kbd, KbdOf }
+export { Kbd }

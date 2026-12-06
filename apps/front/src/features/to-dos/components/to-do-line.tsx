@@ -32,8 +32,8 @@ type Props = {
  * waited. Its tile and its text line up with an exchange's tile and title. A late one has a stripe. Once the to-do is
  * ticked off, its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its
  * toast offers to take the tick back. « Fait » ticks it off as its box does. « Reporter » opens its revision, where a
- * shortcut sets its new day. On a line that answers keys, they show their keys, F and R, which the queue handles. Its links decide which gestures
- * it offers. A record's feed shows a to-do its own way (`ToDoInTheFeed`).
+ * shortcut sets its new day. On a line that answers keys, they show their keys, F and R, which the queue handles. Its
+ * links decide which gestures it offers. A record's feed shows a to-do its own way (`ToDoInTheFeed`).
  */
 export function ToDoLine({ toDo, daysOverdue, onTickedOff }: Props) {
   const { t } = useTranslation()
