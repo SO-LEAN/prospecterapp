@@ -8599,7 +8599,7 @@
                 "tags": [
                     "Booking"
                 ],
-                "summary": "Set my weekly windows in my clock's time zone. They replace the former ones. A day holds one window at most. A window starts and ends on a quarter hour and lasts at least 15 minutes",
+                "summary": "Set my weekly windows in my clock's time zone. They replace the former ones. A day may hold several windows that do not overlap. A window starts and ends on a quarter hour and lasts at least 15 minutes",
                 "operationId": "patch_api_booking_page_set_windows",
                 "requestBody": {
                     "required": true,
@@ -8626,7 +8626,7 @@
                         "description": "Missing or invalid access token"
                     },
                     "422": {
-                        "description": "A window too short or off the quarter hour, two windows on one day, or an unknown day or time zone",
+                        "description": "A window too short or off the quarter hour, two overlapping windows on the same day, or an unknown day or time zone",
                         "content": {
                             "application/json": {
                                 "schema": {

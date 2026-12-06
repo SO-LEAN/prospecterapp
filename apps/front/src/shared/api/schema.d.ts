@@ -1850,7 +1850,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Set my weekly windows in my clock's time zone. They replace the former ones. A day holds one window at most. A window starts and ends on a quarter hour and lasts at least 15 minutes */
+        /** Set my weekly windows in my clock's time zone. They replace the former ones. A day may hold several windows that do not overlap. A window starts and ends on a quarter hour and lasts at least 15 minutes */
         patch: operations["patch_api_booking_page_set_windows"];
         trace?: never;
     };
@@ -11128,7 +11128,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A window too short or off the quarter hour, two windows on one day, or an unknown day or time zone */
+            /** @description A window too short or off the quarter hour, two overlapping windows on the same day, or an unknown day or time zone */
             422: {
                 headers: {
                     [name: string]: unknown;

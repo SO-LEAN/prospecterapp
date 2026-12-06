@@ -22,7 +22,7 @@ final readonly class SetWeeklyWindowsTool
 
     /**
      * @param string                                                 $timeZone the member's time zone, by its name (Europe/Paris). The windows are read on its clock
-     * @param list<array{weekday: string, from: string, to: string}> $windows  every window, each with a weekday (monday…sunday) and its hours (14:00 to 17:00). A window left out is removed
+     * @param list<array{weekday: string, from: string, to: string}> $windows  every window, each with a weekday (monday…sunday) and its hours (14:00 to 17:00). A day may hold several windows that do not overlap. A window left out is removed
      *
      * @return array<string, mixed>
      */
