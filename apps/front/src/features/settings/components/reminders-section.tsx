@@ -33,7 +33,7 @@ export function RemindersSection({ reminders }: Props) {
   const changeMyReminders = useChangeMyReminders()
   const changeable = Boolean(reminders._links.changeMyReminders) && !changeMyReminders.isPending
   const change = (next: Pick<Reminders, 'enabled' | 'minutesBefore'>) =>
-    changeMyReminders.mutate({ body: next })
+    changeMyReminders.mutate({ link: reminders._links.changeMyReminders, body: next })
 
   return (
     <Card>

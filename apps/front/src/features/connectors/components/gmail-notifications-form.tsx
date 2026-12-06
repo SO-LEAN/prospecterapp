@@ -5,6 +5,7 @@ import { useFormState } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import type { Link } from '@/shared/api/commands'
 import { applyViolations } from '@/shared/api/problem'
 import { FormField } from '@/shared/forms/form-field'
 import { useGuardedForm } from '@/shared/forms/guarded-form'
@@ -54,7 +55,9 @@ export function GmailNotificationsForm({ client }: Props) {
       </div>
       <NotificationEndpoint address={client.gmailNotificationEndpoint} />
       <NotificationsForm key={savedValuesOf(client)} client={client} />
-      {client._links.removeGmailNotifications && <RemoveTopicButton />}
+      {client._links.removeGmailNotifications && (
+        <RemoveTopicButton link={client._links.removeGmailNotifications} />
+      )}
     </div>
   )
 }
@@ -104,7 +107,7 @@ function NotificationsForm({ client }: Props) {
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
     try {
-      await configure.mutateAsync({ body: values })
+      await configure.mutateAsync({ link: client._links.configureGmailNotifications, body: values })
       toast.success(t('settings.connectors.client.gmail.saved'))
     } catch (error) {
       setGlobalErrors(applyViolations(error, form.setError, NOTIFICATIONS_FIELDS))
@@ -140,12 +143,12 @@ function NotificationsForm({ client }: Props) {
 }
 
 /** The import is no longer offered once its topic is removed. The watches expire within their week. */
-function RemoveTopicButton() {
+function RemoveTopicButton({ link }: { link: Link }) {
   const { t } = useTranslation()
   const remove = useRemoveGmailNotifications()
 
   const removeIt = () =>
-    remove.mutate({}, { onSuccess: () => toast.success(t('settings.connectors.client.gmail.removed')) })
+    remove.mutate({ link }, { onSuccess: () => toast.success(t('settings.connectors.client.gmail.removed')) })
 
   return (
     <Button variant="ghost" disabled={remove.isPending} onClick={removeIt}>

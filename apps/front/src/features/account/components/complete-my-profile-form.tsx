@@ -46,6 +46,7 @@ export function CompleteMyProfileForm({ account, loginEmail, onCompleted }: Prop
     setGlobalErrors([])
     try {
       await complete.mutateAsync({
+        account,
         name: { firstName, lastName },
         contactDetails: {
           email,

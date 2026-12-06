@@ -4,7 +4,7 @@
 - Type: architecture
 - Status: Accepted
 - Supersedes: for the reads, the points of [0251](0251-my-account-is-the-entry-point-that-links-every-section-i-may-reach.md) that my account gives the records' templates, that a section gives its search templates, that the calendar's link is a template, that the SPA knows only `/api/me` and that it follows an item's `self` to open it
-- Implemented by: `ContactInListLinksResource`, `OrganizationOfContactLinksResource` and `OrganizationContactLinksResource`'s `self`; the plain `calendar` link of `MySectionLinksResource`; `App\Me\MyRecords` and the SPA's `shared/api/records.ts` removed, with the `url-template` dependency
+- Implemented by: `ContactInListLinksResource`, `OrganizationOfContactLinksResource` and `OrganizationContactLinksResource`'s `self`; the plain `calendar` link of `MySectionLinksResource`; `App\Me\MyRecords` and the SPA's `shared/api/records.ts` removed, with the `url-template` dependency; the SPA's commands, sent where their links point through `apps/front/src/shared/api/commands.ts` (`perform`, `useCommand`): the prospecting commands (#552), the campaigns' (#553), then the account's, the booking page's, the connectors', the platforms' and the settings'; `apps/front/src/test/no-command-to-a-written-path.test.ts`
 
 ## Context
 

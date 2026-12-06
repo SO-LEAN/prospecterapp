@@ -74,7 +74,11 @@ function renderTheCard(shown: Connection | undefined, offered = true) {
   const goTo = vi.fn()
   render(
     <QueryClientProvider client={queryClient}>
-      <GoogleCalendarCard connection={shown} offered={offered} goTo={goTo} />
+      <GoogleCalendarCard
+        connection={shown}
+        connectGoogle={offered ? noConnection._links.connectGoogle : undefined}
+        goTo={goTo}
+      />
       <Toaster />
     </QueryClientProvider>,
   )

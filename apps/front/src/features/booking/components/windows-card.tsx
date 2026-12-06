@@ -33,7 +33,7 @@ export function WindowsCard({ page }: Props) {
 
   const save = () =>
     setWindows.mutate(
-      { body: { timeZone, windows: windowsOf(week) } },
+      { link: page._links.setWindows, body: { timeZone, windows: windowsOf(week) } },
       { onSuccess: () => toast.success(t('common.saved')) },
     )
 

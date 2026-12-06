@@ -17,7 +17,7 @@ export function ChannelsCard({ page }: Props) {
 
   const toggle = (channel: Channel, checked: boolean) => {
     const channels = CHANNELS.filter((one) => (one === channel ? checked : offered.includes(one)))
-    offerChannels.mutate({ body: { channels } })
+    offerChannels.mutate({ link: page._links.offerChannels, body: { channels } })
   }
 
   return (

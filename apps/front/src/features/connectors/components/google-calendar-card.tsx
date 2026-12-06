@@ -2,6 +2,7 @@ import { CircleAlert, CircleCheck, CircleSlash, CloudOff, Link2, RefreshCw, Unli
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import type { Link } from '@/shared/api/commands'
 import { formatMoment } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -22,8 +23,8 @@ import { GmailImport } from './gmail-import'
 
 type Props = {
   connection: Connection | undefined
-  /** False while no Prospecter client at Google serves the account. Then Google cannot be connected. */
-  offered: boolean
+  /** The link that connects Google. It is absent while no Prospecter client at Google serves the account. */
+  connectGoogle: Link | undefined
   /** Google did not answer the check. The connection's state is the one last seen. */
   unchecked?: boolean
   goTo?: (address: string) => void
@@ -31,9 +32,9 @@ type Props = {
 
 /**
  * Google Calendar: connected, to reconnect once Google refused its access, or to connect. It is unavailable unless
- * offered. A connection offers to reconnect or disconnect it while it carries `reconnect` or `disconnect`.
+ * the connections carry `connectGoogle`. A connection offers to reconnect or disconnect it while it carries `reconnect` or `disconnect`.
  */
-export function GoogleCalendarCard({ connection, offered, unchecked = false, goTo }: Props) {
+export function GoogleCalendarCard({ connection, connectGoogle, unchecked = false, goTo }: Props) {
   const { t } = useTranslation()
 
   return (
@@ -51,11 +52,11 @@ export function GoogleCalendarCard({ connection, offered, unchecked = false, goT
         {connection && <ConnectionState connection={connection} />}
         {connection && <ExchangesSynced connection={connection} />}
         {connection && unchecked && <Unchecked />}
-        {!offered && <Unavailable />}
+        {!connectGoogle && <Unavailable />}
         <div className="flex flex-wrap gap-2">
-          {!connection && offered && <ConnectButton goTo={goTo} />}
+          {!connection && connectGoogle && <ConnectButton link={connectGoogle} goTo={goTo} />}
           {connection?._links.reconnect && <ReconnectButton connection={connection} goTo={goTo} />}
-          {connection?._links.disconnect && <DisconnectButton />}
+          {connection?._links.disconnect && <DisconnectButton link={connection._links.disconnect} />}
         </div>
         {connection && <GmailImport connection={connection} goTo={goTo} />}
       </CardContent>
@@ -105,7 +106,12 @@ function ExchangesSynced({ connection }: { connection: Connection }) {
           : synced}
       </span>
       {connection._links.retryFailed && (
-        <Button variant="outline" size="sm" disabled={retry.isPending} onClick={() => retry.mutate({})}>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={retry.isPending}
+          onClick={() => retry.mutate({ link: connection._links.retryFailed })}
+        >
           <RefreshCw aria-hidden /> {t('settings.connectors.retryFailed')}
         </Button>
       )}
@@ -135,12 +141,12 @@ function Unavailable() {
   )
 }
 
-function ConnectButton({ goTo }: Pick<Props, 'goTo'>) {
+function ConnectButton({ link, goTo }: Pick<Props, 'goTo'> & { link: Link }) {
   const { t } = useTranslation()
   const connect = useConnectGoogle(goTo)
 
   return (
-    <Button disabled={connect.isPending} onClick={() => connect.mutate({})}>
+    <Button disabled={connect.isPending} onClick={() => connect.mutate({ link })}>
       <Link2 aria-hidden /> {t('settings.connectors.connect')}
     </Button>
   )
@@ -154,7 +160,7 @@ function ReconnectButton({ connection, goTo }: { connection: Connection; goTo: P
     <Button
       variant={connection.state === 'toReconnect' ? 'default' : 'outline'}
       disabled={connect.isPending}
-      onClick={() => connect.mutate({})}
+      onClick={() => connect.mutate({ link: connection._links.reconnect })}
     >
       <RefreshCw aria-hidden /> {t('settings.connectors.reconnect')}
     </Button>
@@ -162,13 +168,13 @@ function ReconnectButton({ connection, goTo }: { connection: Connection; goTo: P
 }
 
 /** Disconnecting revokes the access at Google, so the member confirms it first. */
-function DisconnectButton() {
+function DisconnectButton({ link }: { link: Link }) {
   const { t } = useTranslation()
   const disconnect = useDisconnectGoogle()
   const [open, setOpen] = useState(false)
 
   const confirm = async () => {
-    await disconnect.mutateAsync({})
+    await disconnect.mutateAsync({ link })
     setOpen(false)
     toast.success(t('settings.connectors.disconnected'))
   }

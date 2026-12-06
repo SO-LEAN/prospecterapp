@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
+import { useCommand } from '@/shared/api/commands'
 import type { components } from '@/shared/api/schema'
 import { myBookingPageQuery } from './queries'
 
@@ -17,33 +18,31 @@ function useKeepMyPage() {
 }
 
 export function useSetWindows() {
-  return api.useMutation('patch', '/api/me/booking-page/windows', { onSuccess: useKeepMyPage() })
+  return useCommand('setWindows', { onSuccess: useKeepMyPage() })
 }
 
 export function useAddInactivePeriod() {
-  return api.useMutation('post', '/api/me/booking-page/inactive-periods', { onSuccess: useKeepMyPage() })
+  return useCommand('addInactivePeriod', { onSuccess: useKeepMyPage() })
 }
 
 export function useRemoveInactivePeriod() {
-  return api.useMutation('delete', '/api/me/booking-page/inactive-periods/{id}', {
-    onSuccess: useKeepMyPage(),
-  })
+  return useCommand('removeInactivePeriod', { onSuccess: useKeepMyPage() })
 }
 
 export function useOfferChannels() {
-  return api.useMutation('patch', '/api/me/booking-page/channels', { onSuccess: useKeepMyPage() })
+  return useCommand('offerChannels', { onSuccess: useKeepMyPage() })
 }
 
 export function useChooseSlotDuration() {
-  return api.useMutation('patch', '/api/me/booking-page/slot-duration', { onSuccess: useKeepMyPage() })
+  return useCommand('chooseSlotDuration', { onSuccess: useKeepMyPage() })
 }
 
 export function useOpenBooking() {
-  return api.useMutation('post', '/api/me/booking-page/opening', { onSuccess: useKeepMyPage() })
+  return useCommand('openBooking', { onSuccess: useKeepMyPage() })
 }
 
 export function useCloseBooking() {
-  return api.useMutation('delete', '/api/me/booking-page/opening', { onSuccess: useKeepMyPage() })
+  return useCommand('closeBooking', { onSuccess: useKeepMyPage() })
 }
 
 /** Books a slot through its public link. The booker's form shows the refusals. */
@@ -54,5 +53,5 @@ export function useBookSlot() {
 }
 
 export function useChangeBookingLink() {
-  return api.useMutation('post', '/api/me/booking-page/link', { onSuccess: useKeepMyPage() })
+  return useCommand('changeBookingLink', { onSuccess: useKeepMyPage() })
 }

@@ -17,15 +17,6 @@ const SENT_WITHOUT_A_LINK = [
   'POST /api/uploads',
 ]
 
-/** The sources whose commands still write their paths, until the next steps of #523 move them to their links. */
-const NOT_MOVED_YET = [
-  '/src/features/account/mutations.ts',
-  '/src/features/booking/mutations.ts',
-  '/src/features/connectors/mutations.ts',
-  '/src/features/platforms/mutations.ts',
-  '/src/features/settings/mutations.ts',
-]
-
 /** The SPA's code, without its tests and the contract's types. */
 const SOURCES = import.meta.glob<string>(
   ['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/test/**', '!/src/shared/api/schema.d.ts'],
@@ -64,13 +55,11 @@ describe('a command sent to a path the SPA writes', () => {
 })
 
 it('the SPA sends every command by its link, never to a path it writes (ADR 0254)', () => {
-  const written = Object.entries(SOURCES)
-    .filter(([file]) => !NOT_MOVED_YET.includes(file))
-    .flatMap(([file, source]) =>
-      commandsToAWrittenPath(source)
-        .filter((command) => !SENT_WITHOUT_A_LINK.includes(command))
-        .map((command) => `${file}: ${command}`),
-    )
+  const written = Object.entries(SOURCES).flatMap(([file, source]) =>
+    commandsToAWrittenPath(source)
+      .filter((command) => !SENT_WITHOUT_A_LINK.includes(command))
+      .map((command) => `${file}: ${command}`),
+  )
 
   expect(written).toEqual([])
 })

@@ -22,7 +22,11 @@ const anEmptyProfile: Account = {
   name: { firstName: null, lastName: null },
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
-  _links: { self: { href: '/api/me', method: 'GET' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    changeMyName: { href: '/api/me/name', method: 'PATCH' },
+    changeMyContactDetails: { href: '/api/me/contact-details', method: 'PATCH' },
+  },
 }
 
 const completed = (firstName: string, lastName: string, email: string): Account => ({
@@ -41,12 +45,12 @@ const emailAlreadyUsed = {
   ],
 }
 
-function renderTheForm() {
+function renderTheForm(account = anEmptyProfile) {
   const queryClient = new QueryClient()
   const onCompleted = vi.fn()
   render(
     <QueryClientProvider client={queryClient}>
-      <CompleteMyProfileForm account={anEmptyProfile} loginEmail={LOGIN_EMAIL} onCompleted={onCompleted} />
+      <CompleteMyProfileForm account={account} loginEmail={LOGIN_EMAIL} onCompleted={onCompleted} />
     </QueryClientProvider>,
   )
 
@@ -110,6 +114,20 @@ describe('CompleteMyProfileForm', () => {
       firstName: 'Ada',
       lastName: 'Lovelace',
     })
+  })
+
+  it('gives the name where the account answered once the email is given points', async () => {
+    theApi
+      .mockResolvedValueOnce(Response.json(completed('', '', LOGIN_EMAIL)))
+      .mockResolvedValueOnce(Response.json(completed('Ada', 'Lovelace', LOGIN_EMAIL)))
+    const { changeMyName: _, ...onlyTheEmail } = anEmptyProfile._links
+    const { user, onCompleted } = renderTheForm({ ...anEmptyProfile, _links: onlyTheEmail })
+
+    await fillInMyName(user)
+    await user.click(screen.getByRole('button', { name: 'Continuer' }))
+
+    await waitFor(() => expect(onCompleted).toHaveBeenCalled())
+    expect(sent(1)).toMatchObject({ path: '/api/me/name', method: 'PATCH' })
   })
 
   it('gives the profile another email when the member changes it', async () => {

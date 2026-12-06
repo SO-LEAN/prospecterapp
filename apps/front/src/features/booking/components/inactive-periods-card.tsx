@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { DateField } from '@/shared/forms/date-field'
 import { formatCalendarDay } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
@@ -40,7 +41,7 @@ export function InactivePeriodsCard({ page }: Props) {
                       size="icon"
                       aria-label={t('booking.periods.remove', days)}
                       disabled={remove.isPending}
-                      onClick={() => remove.mutate({ params: { path: { id: period.id } } })}
+                      onClick={() => remove.mutate({ link: period._links.remove })}
                     >
                       <Trash2 aria-hidden />
                     </Button>
@@ -50,13 +51,13 @@ export function InactivePeriodsCard({ page }: Props) {
             })}
           </ul>
         )}
-        {page._links.addInactivePeriod && <AddPeriod />}
+        {page._links.addInactivePeriod && <AddPeriod link={page._links.addInactivePeriod} />}
       </CardContent>
     </Card>
   )
 }
 
-function AddPeriod() {
+function AddPeriod({ link }: { link: Link }) {
   const { t } = useTranslation()
   const add = useAddInactivePeriod()
   const [firstDay, setFirstDay] = useState('')
@@ -69,7 +70,7 @@ function AddPeriod() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
-    add.mutate({ body: { firstDay, lastDay } }, { onSuccess: emptied })
+    add.mutate({ link, body: { firstDay, lastDay } }, { onSuccess: emptied })
   }
 
   return (
