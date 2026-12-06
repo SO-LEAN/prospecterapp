@@ -14,14 +14,24 @@ type Props = {
   rows?: string
   /** It says « Fin de la liste » once nothing follows, unless it is one part of a longer whole. */
   saysItsEnd?: boolean
+  /** It reads one slice after another, its end out of view, while it seeks a row it does not hold yet. */
+  seeks?: boolean
   /** Where its status and its « Charger plus » sit, such as a feed's rule. */
   className?: string
   children: ReactNode
 }
 
 /** A list that continues by itself once the member reaches its end (ADR 0246): a table, or a feed's part (ADR 0249). */
-export function ContinuousList({ slices, loaded, rows, saysItsEnd = true, className, children }: Props) {
-  const { list, end, loadNext } = useNextSlices(slices, loaded, rows)
+export function ContinuousList({
+  slices,
+  loaded,
+  rows,
+  saysItsEnd = true,
+  seeks = false,
+  className,
+  children,
+}: Props) {
+  const { list, end, loadNext } = useNextSlices(slices, loaded, { rows, seeks })
 
   return (
     <div ref={list}>

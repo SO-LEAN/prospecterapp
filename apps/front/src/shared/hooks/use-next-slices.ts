@@ -12,19 +12,30 @@ export type Slices = {
 /** A table's rows, the rows a list holds unless it says otherwise. */
 export const TABLE_ROWS = 'tbody > tr'
 
+type Options = {
+  /** The list's rows within it: a table's by default, a feed's part passes its own ordered list's items (ADR 0249). */
+  rows?: string
+  /** Whether the list seeks a row it does not hold yet, which it reads its slices for, its end in view or not. */
+  seeks?: boolean
+}
+
 /**
- * Loads a list's next slice by itself while the element that marks the list's end is in view (ADR 0246). It reads one
- * slice at a time, and stops once a slice fails. The rows a slice adds arrive with a short animation. `rows` selects
- * the list's rows within it: a table's by default, a feed's part passes its own ordered list's items (ADR 0249).
+ * Loads a list's next slice by itself while the element that marks the list's end is in view (ADR 0246), or while the
+ * list seeks a row it does not hold yet. It reads one slice at a time, and stops once a slice fails. The rows a slice
+ * adds arrive with a short animation.
  */
-export function useNextSlices(slices: Slices, loaded: number, rows = TABLE_ROWS) {
+export function useNextSlices(
+  slices: Slices,
+  loaded: number,
+  { rows = TABLE_ROWS, seeks = false }: Options = {},
+) {
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = slices
   const [endInView, setEndInView] = useState(false)
   const end = useEndInView(setEndInView)
   const list = useRef<HTMLDivElement>(null)
   const loadNext = useArrivals(list, loaded, fetchNextPage, rows)
   const readable = hasNextPage && !isFetchingNextPage && !isFetchNextPageError
-  const readsNext = endInView && readable
+  const readsNext = (endInView || seeks) && readable
 
   useEffect(() => {
     if (readsNext) loadNext()

@@ -20,8 +20,8 @@ function renderTheList(slices: Slices, rows = 3) {
   return render(theList(slices, rows))
 }
 
-const theList = (slices: Slices, rows: number) => (
-  <ContinuousList slices={slices} loaded={rows}>
+const theList = (slices: Slices, rows: number, seeks = false) => (
+  <ContinuousList slices={slices} loaded={rows} seeks={seeks}>
     <Rows count={rows} />
   </ContinuousList>
 )
@@ -100,6 +100,16 @@ describe('ContinuousList', () => {
     rerender(theList(slices, 6))
 
     expect(slices.fetchNextPage).toHaveBeenCalledOnce()
+  })
+
+  it('reads one slice after another while it seeks a row it does not hold yet, its end out of view', () => {
+    const slices = someSlices()
+    const { rerender } = render(theList(slices, 3, true))
+    rerender(theList({ ...slices, isFetchingNextPage: true }, 3, true))
+
+    rerender(theList(slices, 6, true))
+
+    expect(slices.fetchNextPage).toHaveBeenCalledTimes(2)
   })
 
   it('counts the end as reached 200 px before it shows, so that the next slice arrives in time', () => {
