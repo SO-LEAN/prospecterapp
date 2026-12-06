@@ -301,4 +301,11 @@ describe('a to-do in « À traiter »', () => {
 
     await waitFor(() => expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]]))
   })
+
+  it('offers no erasing when the to-do does not carry the link that erases it', async () => {
+    await showTheLine(aToDo())
+
+    expect(screen.getByRole('button', { name: 'Fait' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Envoyer le CV à Nicolas Bonnet/ })).not.toBeInTheDocument()
+  })
 })
