@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
 import { CampaignEnded } from '@/features/campaigns/components/campaign-ended'
 import { CampaignForm } from '@/features/campaigns/components/campaign-form'
 import { CampaignMenu } from '@/features/campaigns/components/campaign-menu'
@@ -27,7 +28,6 @@ import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
 import { memberName } from '@/shared/lib/member-name'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
-import { BackButton } from '@/shared/ui/back-button'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent } from '@/shared/ui/card'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
@@ -67,10 +67,10 @@ function CampaignPage() {
   const navigate = useNavigate()
   const { campaignId } = Route.useParams()
   const { data: campaign } = useSuspenseQuery(campaignQuery(campaignId))
+  useNameInTheBreadcrumb(campaign.name)
 
   return (
     <div className="space-y-6">
-      <BackButton fallback="/campaigns" />
       <PageHeader
         title={campaign.name}
         description={

@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
+import { useNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
 import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { accountQuery } from '@/features/account/queries'
 import { ContactReach } from '@/features/contacts/components/contact-reach'
@@ -46,7 +47,6 @@ import { placeOf } from '@/shared/lib/address'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { holidayCalendarOf } from '@/shared/lib/sales-calendar'
-import { BackButton } from '@/shared/ui/back-button'
 import { FeedAndRail, Rail } from '@/shared/ui/feed-and-rail'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { LandOnTheLinkedSection } from '@/shared/ui/land-on-the-linked-section'
@@ -84,6 +84,7 @@ function OrganizationPage() {
   const { t } = useTranslation()
   const name = nameOfTheOrganization(organization)
   useRememberTheCard({ kind: 'organization', id: organization.id })
+  useNameInTheBreadcrumb(name)
   const rail = (
     <Rail label={t('organizations.rail')}>
       <ContactsSection organization={organization} reach={(contact) => <ContactReach contact={contact} />} />
@@ -97,8 +98,6 @@ function OrganizationPage() {
 
   return (
     <div className="space-y-8">
-      <BackButton fallback="/organizations" />
-
       <PageHeader
         media={<OrganizationLogo organization={organization} />}
         title={name}

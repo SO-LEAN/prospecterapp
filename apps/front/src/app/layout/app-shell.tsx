@@ -57,9 +57,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
           <MyAccountLogoOnAPhone />
-          <div className="hidden min-w-0 items-center gap-3 sm:flex">
+          <div className="flex min-w-0 items-center gap-3">
             <Breadcrumb />
-            <span className="shrink-0 rounded-full border bg-card px-2.5 py-0.5 text-muted-foreground text-xs tabular-nums">
+            <span className="hidden shrink-0 rounded-full border bg-card px-2.5 py-0.5 text-muted-foreground text-xs tabular-nums sm:inline">
               {formatDayAndWeek(new Date())}
             </span>
           </div>

@@ -19,7 +19,7 @@ type Page = (typeof PAGES)[number]
 /** The lists that Backspace leads to from a card or a creation page when the tab opened on it. */
 const LISTS = ['/organizations', '/contacts', '/campaigns'] as const
 
-/** The list a card or a creation page belongs to, as its « Retour » leads to it. */
+/** The list a card or a creation page belongs to, as its breadcrumb leads to it. */
 const listOf = (path: string) => LISTS.find((list) => path.startsWith(`${list}/`))
 
 /** The key that starts going to a page. */

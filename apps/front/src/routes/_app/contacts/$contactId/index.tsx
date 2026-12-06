@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
+import { useNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
 import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { ContactMenu } from '@/features/contacts/components/contact-menu'
 import { ContactPicture } from '@/features/contacts/components/contact-picture'
@@ -39,7 +40,6 @@ import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { contactToDosQuery } from '@/features/to-dos/queries'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
-import { BackButton } from '@/shared/ui/back-button'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { CivilityMark } from '@/shared/ui/civility-mark'
@@ -76,12 +76,11 @@ function ContactPage() {
   const { data: contact } = useSuspenseQuery(contactQuery(contactId))
   const name = fullNameOf(contact) || t('contacts.unnamed')
   useRememberTheCard({ kind: 'person', id: contact.id })
+  useNameInTheBreadcrumb(name)
   const rail = <ContactRail contact={contact} />
 
   return (
     <div className="space-y-8">
-      <BackButton fallback="/contacts" />
-
       <PageHeader
         media={<ContactPicture contact={contact} name={name} />}
         title={
