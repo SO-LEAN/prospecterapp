@@ -22,9 +22,6 @@ const NOT_MOVED_YET = [
   '/src/features/booking/mutations.ts',
   '/src/features/campaigns/mutations.ts',
   '/src/features/connectors/mutations.ts',
-  '/src/features/exchanges/attachments.ts',
-  '/src/features/exchanges/calendar/mutations.ts',
-  '/src/features/exchanges/mutations.ts',
   '/src/features/platforms/mutations.ts',
   '/src/features/settings/mutations.ts',
 ]

@@ -1,5 +1,6 @@
 import { Ban, CalendarClock, CircleCheck, PhoneMissed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { Button } from '@/shared/ui/button'
 import { KbdOf } from '@/shared/ui/kbd'
 import { useCancelExchange, useMarkExchangeMissed, useUndoable } from '../mutations'
@@ -32,8 +33,8 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace, w
           <CircleCheck aria-hidden /> {t('exchanges.handling.done')} <KbdOf shortcut={keyOf('F')} />
         </Button>
       )}
-      {_links.markMissed && <MarkMissed exchangeId={exchange.id} onLeave={onLeave} shortcut={keyOf('M')} />}
-      {_links.cancel && <Cancel exchangeId={exchange.id} onLeave={onLeave} />}
+      {_links.markMissed && <MarkMissed link={_links.markMissed} onLeave={onLeave} shortcut={keyOf('M')} />}
+      {_links.cancel && <Cancel link={_links.cancel} onLeave={onLeave} />}
       {_links.move && (
         <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('D')} onClick={() => onOpen('move')}>
           <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <KbdOf shortcut={keyOf('D')} />
@@ -43,10 +44,11 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace, w
   )
 }
 
-type GestureProps = { exchangeId: string; onLeave: NonNullable<Props['onLeave']> }
+/** The gesture's link on the exchange, which it follows. */
+type GestureProps = { link: Link; onLeave: NonNullable<Props['onLeave']> }
 
 /** Marks the exchange missed once its toast no longer lets the member take it back. The line puts itself back on a refusal. */
-function MarkMissed({ exchangeId, onLeave, shortcut }: GestureProps & { shortcut?: string }) {
+function MarkMissed({ link, onLeave, shortcut }: GestureProps & { shortcut?: string }) {
   const { t } = useTranslation()
   const markMissed = useMarkExchangeMissed()
   const undoable = useUndoable()
@@ -60,7 +62,7 @@ function MarkMissed({ exchangeId, onLeave, shortcut }: GestureProps & { shortcut
         const back = onLeave()
         undoable(
           t('exchanges.handling.markedMissed'),
-          () => markMissed.mutate({ params: { path: { id: exchangeId } } }, { onError: back }),
+          () => markMissed.mutate({ link }, { onError: back }),
           back,
         )
       }}
@@ -74,7 +76,7 @@ function MarkMissed({ exchangeId, onLeave, shortcut }: GestureProps & { shortcut
  * Cancels the exchange, without saying who called it off, once its toast no longer lets the member take it back. The
  * line puts itself back on a refusal.
  */
-function Cancel({ exchangeId, onLeave }: GestureProps) {
+function Cancel({ link, onLeave }: GestureProps) {
   const { t } = useTranslation()
   const cancel = useCancelExchange()
   const undoable = useUndoable()
@@ -87,11 +89,7 @@ function Cancel({ exchangeId, onLeave }: GestureProps) {
         const back = onLeave()
         undoable(
           t('exchanges.handling.cancelled'),
-          () =>
-            cancel.mutate(
-              { params: { path: { id: exchangeId } }, body: { canceller: null } },
-              { onError: back },
-            ),
+          () => cancel.mutate({ link, body: { canceller: null } }, { onError: back }),
           back,
         )
       }}

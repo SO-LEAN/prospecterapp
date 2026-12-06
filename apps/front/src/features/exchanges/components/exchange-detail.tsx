@@ -1,8 +1,9 @@
-import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { formatMoment, telUrl } from '@/shared/lib/format'
 import { memberName } from '@/shared/lib/member-name'
 import type { OPENED_ON } from '@/shared/lib/route-params'
@@ -174,11 +175,7 @@ function Exchange({
   const attach = useAttachFiles()
   const correctVenue = useCorrectExchangeVenue()
   const queryClient = useQueryClient()
-  const params = { path: { id: exchange.id } }
-  const onTheRevisionRead = {
-    ...params,
-    query: { revision: useRevisionWhenOpened(correcting, exchange.revision) },
-  }
+  const onTheRevisionRead = { query: { revision: useRevisionWhenOpened(correcting, exchange.revision) } }
   const mayDeclareConform = Boolean(exchange._links.redact)
 
   if (correcting === 'facts') {
@@ -189,7 +186,11 @@ function Exchange({
           mayDeclareConform={mayDeclareConform}
           onCancel={() => setCorrecting(null)}
           onSubmit={async (body) => {
-            await correct.mutateAsync({ params: onTheRevisionRead, body: { redacted: false, ...body } })
+            await correct.mutateAsync({
+              link: exchange._links.correctExchange,
+              params: onTheRevisionRead,
+              body: { redacted: false, ...body },
+            })
             setCorrecting(null)
           }}
         />
@@ -205,7 +206,11 @@ function Exchange({
           mayDeclareConform={mayDeclareConform}
           onCancel={() => setCorrecting(null)}
           onSubmit={async (body) => {
-            await correctText.mutateAsync({ params: onTheRevisionRead, body })
+            await correctText.mutateAsync({
+              link: exchange._links.correctText,
+              params: onTheRevisionRead,
+              body,
+            })
             setCorrecting(null)
           }}
         />
@@ -220,7 +225,7 @@ function Exchange({
           exchange={exchange}
           onCancel={() => setCorrecting(null)}
           onSubmit={async (body, files) => {
-            await markDone.mutateAsync({ params, body })
+            await markDone.mutateAsync({ link: exchange._links.markDone, body })
             attachTheFiles(attach, exchange.id, files)
             setCorrecting((await mayPlanWithTheInterlocutor(queryClient, exchange)) ? 'followUp' : null)
           }}
@@ -244,7 +249,7 @@ function Exchange({
           exchange={exchange}
           onCancel={() => setCorrecting(null)}
           onSubmit={async (body) => {
-            await move.mutateAsync({ params, body })
+            await move.mutateAsync({ link: exchange._links.move, body })
             setCorrecting(null)
           }}
         />
@@ -259,7 +264,11 @@ function Exchange({
           exchange={exchange}
           onCancel={() => setCorrecting(null)}
           onSubmit={async (body) => {
-            await correctVenue.mutateAsync({ params: onTheRevisionRead, body })
+            await correctVenue.mutateAsync({
+              link: exchange._links.correctVenue,
+              params: onTheRevisionRead,
+              body,
+            })
             setCorrecting(null)
           }}
         />
@@ -339,7 +348,9 @@ function Exchange({
             </a>
           </Button>
         )}
-        {exchange._links.eraseExchange && <EraseExchange exchangeId={exchange.id} onErased={onErased} />}
+        {exchange._links.eraseExchange && (
+          <EraseExchange exchangeId={exchange.id} link={exchange._links.eraseExchange} onErased={onErased} />
+        )}
       </div>
     </div>
   )
@@ -361,6 +372,18 @@ function originOf(exchange: ExchangeDetail, t: TFunction): string {
   if (exchange.bookedByLink) return t('exchanges.detail.booked', { moment })
   if (exchange.importedFrom === 'google') return t('exchanges.detail.importedFromGmail', { moment })
   return t(MEMBER_ORIGIN_BY_STATUS[exchange.status], { moment, author: memberName(exchange.noted.by) })
+}
+
+/** The link to plan an exchange with the interlocutor, that their upcoming exchanges offer, read once the report checked it. */
+function usePlanExchangeLinkOf(interlocutor: ExchangeDetail['interlocutor']) {
+  const ofAContact = interlocutor.kind === 'person'
+  const contact = useInfiniteQuery({ ...upcomingQuery(interlocutor.id), enabled: ofAContact })
+  const organization = useInfiniteQuery({
+    ...organizationUpcomingQuery(interlocutor.id),
+    enabled: !ofAContact,
+  })
+
+  return (ofAContact ? contact : organization).data?.pages[0]?._links.planExchange
 }
 
 /**
@@ -388,9 +411,10 @@ async function mayPlanWithTheInterlocutor(
  * the contact or the organization itself.
  */
 function PlanTheFollowUp({ exchange, onDone }: { exchange: ExchangeDetail; onDone: () => void }) {
-  const planWithTheContact = usePlanExchange()
-  const planWithTheOrganization = usePlanOrganizationExchange()
   const { interlocutor } = exchange
+  const planWithTheContact = usePlanExchange(interlocutor.id)
+  const planWithTheOrganization = usePlanOrganizationExchange(interlocutor.id)
+  const planExchange = usePlanExchangeLinkOf(interlocutor)
 
   return (
     <FollowUp
@@ -398,9 +422,9 @@ function PlanTheFollowUp({ exchange, onDone }: { exchange: ExchangeDetail; onDon
       onDone={onDone}
       plan={(planned) =>
         interlocutor.kind === 'person'
-          ? planWithTheContact.mutateAsync({ params: { path: { id: interlocutor.id } }, body: planned })
+          ? planWithTheContact.mutateAsync({ link: planExchange, body: planned })
           : planWithTheOrganization.mutateAsync({
-              params: { path: { id: interlocutor.id } },
+              link: planExchange,
               body: { personId: null, exchange: planned },
             })
       }
@@ -453,13 +477,21 @@ const venueCorrectionOf = (exchange: ExchangeDetail) =>
       : 'exchanges.detail.addLink'
 
 /** Erasing an exchange cannot be undone, so the member confirms it first. */
-function EraseExchange({ exchangeId, onErased }: { exchangeId: string; onErased: () => void }) {
+function EraseExchange({
+  exchangeId,
+  link,
+  onErased,
+}: {
+  exchangeId: string
+  link: Link
+  onErased: () => void
+}) {
   const { t } = useTranslation()
-  const erase = useEraseExchange()
+  const erase = useEraseExchange(exchangeId)
   const [open, setOpen] = useState(false)
 
   const confirm = async () => {
-    await erase.mutateAsync({ params: { path: { id: exchangeId } } })
+    await erase.mutateAsync({ link })
     setOpen(false)
     onErased()
   }

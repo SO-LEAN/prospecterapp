@@ -41,7 +41,7 @@ export function PlanWith(props: PlanWithProps) {
 }
 
 function PlanWithTheContact({ chosen, slot, onCancel, onPlanned }: PlanWithProps) {
-  const plan = usePlanExchange()
+  const plan = usePlanExchange(chosen.id)
   const timeline = useInfiniteQuery(timelineQuery(chosen.id))
 
   return (
@@ -51,7 +51,7 @@ function PlanWithTheContact({ chosen, slot, onCancel, onPlanned }: PlanWithProps
         slot={slot}
         onCancel={onCancel}
         onSubmit={async (body) => {
-          await plan.mutateAsync({ params: { path: { id: chosen.id } }, body })
+          await plan.mutateAsync({ link: timeline.data?.pages[0]?._links.planExchange, body })
           onPlanned()
         }}
       />
@@ -60,7 +60,7 @@ function PlanWithTheContact({ chosen, slot, onCancel, onPlanned }: PlanWithProps
 }
 
 function PlanWithTheOrganization({ chosen, slot, onCancel, onPlanned }: PlanWithProps) {
-  const plan = usePlanOrganizationExchange()
+  const plan = usePlanOrganizationExchange(chosen.id)
   const timeline = useInfiniteQuery(organizationTimelineQuery(chosen.id))
 
   return (
@@ -69,7 +69,10 @@ function PlanWithTheOrganization({ chosen, slot, onCancel, onPlanned }: PlanWith
         slot={slot}
         onCancel={onCancel}
         onSubmit={async (exchange) => {
-          await plan.mutateAsync({ params: { path: { id: chosen.id } }, body: { personId: null, exchange } })
+          await plan.mutateAsync({
+            link: timeline.data?.pages[0]?._links.planExchange,
+            body: { personId: null, exchange },
+          })
           onPlanned()
         }}
       />
@@ -136,7 +139,11 @@ function NoteWithTheContact({ chosen, onCancel, onNoted }: NoteWithProps) {
         name={chosen.name}
         onCancel={onCancel}
         onSubmit={async (body, _itself, files) => {
-          const { noted } = await note.mutateAsync({ contactId: chosen.id, body })
+          const { noted } = await note.mutateAsync({
+            contactId: chosen.id,
+            link: timeline.data?.pages[0]?._links.noteExchange,
+            body,
+          })
           onNoted()
           attachTheFiles(attach, noted, files)
         }}
@@ -158,6 +165,7 @@ function NoteWithTheOrganization({ chosen, onCancel, onNoted }: NoteWithProps) {
         onSubmit={async (exchange, _itself, files) => {
           const { noted } = await note.mutateAsync({
             organizationId: chosen.id,
+            link: timeline.data?.pages[0]?._links.noteExchange,
             body: { exchange, personId: null },
           })
           onNoted()

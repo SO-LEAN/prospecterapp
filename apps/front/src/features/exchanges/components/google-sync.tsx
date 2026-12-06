@@ -15,7 +15,7 @@ import { googleSyncQuery } from '../queries'
 export function GoogleSync({ exchangeId }: { exchangeId: string }) {
   const { t } = useTranslation()
   const { data } = useQuery(googleSyncQuery(exchangeId))
-  const retry = useRetryGooglePush()
+  const retry = useRetryGooglePush(exchangeId)
 
   if (!data?.sync) {
     return null
@@ -34,7 +34,7 @@ export function GoogleSync({ exchangeId }: { exchangeId: string }) {
           variant="outline"
           size="sm"
           disabled={retry.isPending}
-          onClick={() => retry.mutate({ params: { path: { id: exchangeId } } })}
+          onClick={() => retry.mutate({ link: data._links.retry })}
         >
           <RefreshCw aria-hidden /> {t('common.retry')}
         </Button>

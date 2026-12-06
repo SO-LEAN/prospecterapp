@@ -1,10 +1,9 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { api, fetchClient } from '@/shared/api/client'
+import { type Link, perform, performWithItsResponse, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import { readAgainAfterTheReactions } from '@/shared/api/reactions'
-import { dataOf } from '@/shared/api/slices'
 import { attachFile } from './attachments'
 import {
   type ExchangeDetail,
@@ -35,12 +34,19 @@ export function useNoteExchange() {
 
   return useMutation({
     meta: { silentValidation: true },
-    mutationFn: async ({ contactId, body }: { contactId: string; body: ExchangeInput }) => {
-      const { data, error, response } = await fetchClient.POST('/api/contacts/{id}/exchanges', {
-        params: { path: { id: contactId } },
+    mutationFn: async ({
+      link,
+      body,
+    }: {
+      contactId: string
+      link: Link | undefined
+      body: ExchangeInput
+    }) => {
+      const { answer, response } = await performWithItsResponse('noteExchange', {
+        link,
         body: { ...body, ...NOTED_BY_HAND },
       })
-      return { timeline: dataOf({ data, error }), noted: notedIn(response) }
+      return { timeline: answer, noted: notedIn(response) }
     },
     onSuccess: ({ timeline }, { contactId }) => {
       queryClient.setQueryData(timelineQuery(contactId).queryKey, {
@@ -67,17 +73,18 @@ export function useNoteOrganizationExchange() {
   return useMutation({
     meta: { silentValidation: true },
     mutationFn: async ({
-      organizationId,
+      link,
       body,
     }: {
       organizationId: string
+      link: Link | undefined
       body: OrganizationExchangeInput
     }) => {
-      const { data, error, response } = await fetchClient.POST('/api/organizations/{id}/exchanges', {
-        params: { path: { id: organizationId } },
+      const { answer, response } = await performWithItsResponse('noteOrganizationExchange', {
+        link,
         body: { ...body, exchange: { ...body.exchange, ...NOTED_BY_HAND } },
       })
-      return { timeline: dataOf({ data, error }), noted: notedIn(response) }
+      return { timeline: answer, noted: notedIn(response) }
     },
     onSuccess: ({ timeline }, { organizationId }) => {
       void queryClient.invalidateQueries({ queryKey: timelineKeys.ofContacts, refetchType: 'none' })
@@ -98,14 +105,14 @@ export function useNoteOrganizationExchange() {
  * The API returns the upcoming exchanges with the contact, the new one among them. The upcoming exchanges of the
  * contact's organizations and my agenda will be read again.
  */
-export function usePlanExchange() {
+export function usePlanExchange(contactId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/contacts/{id}/upcoming-exchanges', {
+  return useCommand('planExchange', {
     meta: { silentValidation: true },
-    onSuccess: (upcoming, { params }) => {
-      queryClient.setQueryData(upcomingQuery(params.path.id).queryKey, {
+    onSuccess: (upcoming) => {
+      queryClient.setQueryData(upcomingQuery(contactId).queryKey, {
         pages: [upcoming],
         pageParams: [undefined],
       })
@@ -122,13 +129,13 @@ export function usePlanExchange() {
  * Plans an exchange from an organization's card. The API returns the organization's upcoming exchanges. Those of its
  * contacts and of their other organizations, and my agenda, will be read again.
  */
-export function usePlanOrganizationExchange() {
+export function usePlanOrganizationExchange(organizationId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/organizations/{id}/upcoming-exchanges', {
+  return useCommand('planOrganizationExchange', {
     meta: { silentValidation: true },
-    onSuccess: (upcoming, { params }) => {
+    onSuccess: (upcoming) => {
       void queryClient.invalidateQueries({ queryKey: timelineKeys.upcomingOfContacts })
       void queryClient.invalidateQueries({
         queryKey: timelineKeys.upcomingOfOrganizations,
@@ -137,7 +144,7 @@ export function usePlanOrganizationExchange() {
       void queryClient.invalidateQueries({ queryKey: timelineKeys.myPlanned })
       void queryClient.invalidateQueries({ queryKey: timelineKeys.myCalendar })
       void queryClient.invalidateQueries({ queryKey: timelineKeys.myDay })
-      queryClient.setQueryData(organizationUpcomingQuery(params.path.id).queryKey, {
+      queryClient.setQueryData(organizationUpcomingQuery(organizationId).queryKey, {
         pages: [upcoming],
         pageParams: [undefined],
       })
@@ -191,7 +198,7 @@ function useShowTheCorrection() {
 export function useCorrectExchange() {
   const showTheCorrection = useShowTheCorrection()
 
-  return api.useMutation('patch', '/api/exchanges/{id}/facts', {
+  return useCommand('correctExchange', {
     meta: { silentValidation: true },
     onSuccess: showTheCorrection,
   })
@@ -200,7 +207,7 @@ export function useCorrectExchange() {
 export function useCorrectExchangeText() {
   const showTheCorrection = useShowTheCorrection()
 
-  return api.useMutation('patch', '/api/exchanges/{id}/text', {
+  return useCommand('correctText', {
     meta: { silentValidation: true },
     onSuccess: showTheCorrection,
   })
@@ -209,19 +216,19 @@ export function useCorrectExchangeText() {
 export function useCorrectExchangeVenue() {
   const showTheCorrection = useShowTheCorrection()
 
-  return api.useMutation('patch', '/api/exchanges/{id}/venue', {
+  return useCommand('correctVenue', {
     meta: { silentValidation: true },
     onSuccess: showTheCorrection,
   })
 }
 
-export function useEraseExchange() {
+export function useEraseExchange(exchangeId: string) {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('delete', '/api/exchanges/{id}', {
-    onSuccess: (_nothing, { params }) => {
-      queryClient.removeQueries({ queryKey: exchangeQuery(params.path.id).queryKey })
+  return useCommand('eraseExchange', {
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: exchangeQuery(exchangeId).queryKey })
       readTheTimelinesAgain(queryClient)
       readTheFiguresAgain(queryClient)
       readTheCampaignsAgain(queryClient)
@@ -232,8 +239,9 @@ export function useEraseExchange() {
 
 /**
  * Sends the files one after the other, while the exchange offers to attach them. The exchange is the one its detail
- * holds, or else the one read at its address: a logged exchange is read once its logging returned that address. The
- * exchange, as the last answer shows it, goes straight into its detail. A refused file stops the others.
+ * holds, or else the one read at its address: a logged exchange is read once its logging returned that address. Each
+ * file follows the `attachFile` link of the exchange as the answer before it shows it, and that exchange goes straight
+ * into its detail. A refused file stops the others.
  */
 export function useAttachFiles() {
   const queryClient = useQueryClient()
@@ -241,12 +249,13 @@ export function useAttachFiles() {
 
   return useMutation({
     mutationFn: async ({ exchangeId, files }: { exchangeId: string; files: File[] }) => {
-      const exchange = await queryClient.ensureQueryData(exchangeQuery(exchangeId))
+      let exchange = await queryClient.ensureQueryData(exchangeQuery(exchangeId))
       if (!exchange._links.attachFile) {
         return false
       }
       for (const file of files) {
-        queryClient.setQueryData(exchangeQuery(exchangeId).queryKey, await attachFile(exchangeId, file))
+        exchange = await attachFile(exchange._links.attachFile, file)
+        queryClient.setQueryData(exchangeQuery(exchangeId).queryKey, exchange)
       }
       return true
     },
@@ -270,7 +279,7 @@ export function useRemoveAttachment() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('delete', '/api/exchanges/{id}/attachments/{attachmentId}', {
+  return useCommand('removeAttachment', {
     onSuccess: (exchange: ExchangeDetail) => {
       queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
       readTheTimelinesAgain(queryClient)
@@ -279,8 +288,11 @@ export function useRemoveAttachment() {
   })
 }
 
-/** Whose e-mails the catch-up imports: a contact's, or an organization's own. */
-export type CatchUpCorrespondent = { contactId: string } | { organizationId: string }
+/** Whose e-mails the catch-up imports, a contact's or an organization's own, and the link that imports them. */
+export type CatchUpCorrespondent = { reimportGmail: Link } & (
+  | { contactId: string }
+  | { organizationId: string }
+)
 
 /**
  * The Gmail catch-up answers at once, and the import logs the e-mails a moment later. Once the reactions have run,
@@ -292,17 +304,10 @@ export function useCatchUpGmail() {
 
   return useMutation({
     mutationFn: async (correspondent: CatchUpCorrespondent) => {
-      const { error } =
-        'contactId' in correspondent
-          ? await fetchClient.POST('/api/contacts/{id}/gmail-reimports', {
-              params: { path: { id: correspondent.contactId } },
-            })
-          : await fetchClient.POST('/api/organizations/{id}/gmail-reimports', {
-              params: { path: { id: correspondent.organizationId } },
-            })
-      if (error) {
-        throw error
-      }
+      const link = correspondent.reimportGmail
+      await ('contactId' in correspondent
+        ? perform('reimportContactGmail', { link })
+        : perform('reimportOrganizationGmail', { link }))
     },
     onSuccess: (_nothing, correspondent) => {
       readAgainAfterTheReactions(
@@ -318,12 +323,11 @@ export function useCatchUpGmail() {
 }
 
 /** Its holder pushes the exchange into my Google calendar again. It then shows where its push currently stands (ADR 0133). */
-export function useRetryGooglePush() {
+export function useRetryGooglePush(exchangeId: string) {
   const queryClient = useQueryClient()
 
-  return api.useMutation('post', '/api/exchanges/{id}/google-sync/retries', {
-    onSuccess: (sync: GoogleSync, { params }) =>
-      queryClient.setQueryData(googleSyncQuery(params.path.id).queryKey, sync),
+  return useCommand('retryGooglePush', {
+    onSuccess: (sync: GoogleSync) => queryClient.setQueryData(googleSyncQuery(exchangeId).queryKey, sync),
   })
 }
 
@@ -332,7 +336,7 @@ export function useMarkExchangeDone() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('post', '/api/exchanges/{id}/done', {
+  return useCommand('markDone', {
     meta: { silentValidation: true },
     onSuccess: (exchange: ExchangeDetail) => {
       queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
@@ -347,7 +351,7 @@ export function useMoveExchange() {
   const queryClient = useQueryClient()
   const { t } = useTranslation()
 
-  return api.useMutation('patch', '/api/exchanges/{id}/moment', {
+  return useCommand('move', {
     meta: { silentValidation: true },
     onSuccess: (exchange: ExchangeDetail) => {
       queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
@@ -373,11 +377,11 @@ function useShowTheHandling() {
 }
 
 export function useMarkExchangeMissed() {
-  return api.useMutation('post', '/api/exchanges/{id}/missed', { onSuccess: useShowTheHandling() })
+  return useCommand('markMissed', { onSuccess: useShowTheHandling() })
 }
 
 export function useCancelExchange() {
-  return api.useMutation('post', '/api/exchanges/{id}/cancellation', { onSuccess: useShowTheHandling() })
+  return useCommand('cancelExchange', { onSuccess: useShowTheHandling() })
 }
 
 /** How long a toast lets the member take back the gesture it announces. */

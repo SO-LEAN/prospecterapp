@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type OrganizationOfContact, organizationsOfContactQuery } from '@/features/contacts/queries'
+import type { Link } from '@/shared/api/commands'
 import { placeOf } from '@/shared/lib/address'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { cn } from '@/shared/lib/utils'
@@ -15,6 +16,7 @@ import {
   type PlannedExchangeInput,
   timelineQuery,
   upcomingQuery,
+  useContactTimelineLinks,
 } from '../queries'
 import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
@@ -50,6 +52,7 @@ type ProposedProps = { contactId: string; contactName: string; open: boolean; on
 /** The exchange with the contact that a gesture led to. It is logged now when the member accepts. */
 export function NoteTheExchangeWithTheContact({ contactId, contactName, open, onClose }: ProposedProps) {
   const note = useNoteExchange()
+  const timeline = useContactTimelineLinks(contactId)
   const attach = useAttachFiles()
 
   return (
@@ -58,7 +61,7 @@ export function NoteTheExchangeWithTheContact({ contactId, contactName, open, on
         name={contactName}
         onCancel={onClose}
         onSubmit={async (body, _itself, files) => {
-          const { noted } = await note.mutateAsync({ contactId, body })
+          const { noted } = await note.mutateAsync({ contactId, link: timeline?.noteExchange, body })
           onClose()
           attachTheFiles(attach, noted, files)
         }}
@@ -69,8 +72,8 @@ export function NoteTheExchangeWithTheContact({ contactId, contactName, open, on
 
 type FeedProps = {
   contactId: string
-  /** The contact gives the link to catch up the e-mails exchanged with them. */
-  mayCatchUpGmail: boolean
+  /** The contact's link to catch up the e-mails exchanged with them, when it gives one. */
+  reimportGmail?: Link
   /** The public holidays of the account's region, to warn about an exchange planned on a day off. */
   holidayCalendar: HolidayCalendar
   /** The contact's to-dos, between what is to come and what is past. */
@@ -94,7 +97,7 @@ export function useContactFeedStillReading(contactId: string): boolean {
  */
 export function ContactActivityFeed({
   contactId,
-  mayCatchUpGmail,
+  reimportGmail,
   holidayCalendar,
   toDos,
   stillReading,
@@ -110,7 +113,9 @@ export function ContactActivityFeed({
   const toCome = upcoming.data.pages.flatMap((slice) => slice.items)
 
   return (
-    <ActivityFeedCard actions={mayCatchUpGmail && <CatchUpGmail contactId={contactId} />}>
+    <ActivityFeedCard
+      actions={reimportGmail && <CatchUpGmail contactId={contactId} reimportGmail={reimportGmail} />}
+    >
       {toCome.length > 0 && (
         <FeedSection title={t('exchanges.upcoming')}>
           <ContinuedPart slices={upcoming} loaded={toCome.length}>
@@ -181,7 +186,8 @@ type GestureProps = {
 
 /** Plans an exchange with the contact, at their organization's address when it is a meeting. */
 export function PlanAnExchangeWithTheContact({ contactId, contactName, openedByThePage }: GestureProps) {
-  const plan = usePlanExchange()
+  const plan = usePlanExchange(contactId)
+  const timeline = useContactTimelineLinks(contactId)
 
   return (
     <PlanExchangeDialog name={contactName} openedByThePage={openedByThePage}>
@@ -190,7 +196,7 @@ export function PlanAnExchangeWithTheContact({ contactId, contactName, openedByT
           contactId={contactId}
           onCancel={close}
           onSubmit={async (body) => {
-            await plan.mutateAsync({ params: { path: { id: contactId } }, body })
+            await plan.mutateAsync({ link: timeline?.planExchange, body })
             close()
           }}
         />
@@ -214,8 +220,9 @@ export function NoteAnExchangeWithTheContact({
   openedByThePage,
 }: NoteProps) {
   const note = useNoteExchange()
-  const plan = usePlanExchange()
+  const plan = usePlanExchange(contactId)
   const attach = useAttachFiles()
+  const timeline = useContactTimelineLinks(contactId)
 
   return (
     <NoteExchangeDialog name={contactName} openedByThePage={openedByThePage}>
@@ -227,12 +234,10 @@ export function NoteAnExchangeWithTheContact({
           toDoFor={() => toDo}
           close={close}
           note={async (body, _itself, files) => {
-            const { noted } = await note.mutateAsync({ contactId, body })
+            const { noted } = await note.mutateAsync({ contactId, link: timeline?.noteExchange, body })
             attachTheFiles(attach, noted, files)
           }}
-          plan={
-            mayPlan ? (body) => plan.mutateAsync({ params: { path: { id: contactId } }, body }) : undefined
-          }
+          plan={mayPlan ? (body) => plan.mutateAsync({ link: timeline?.planExchange, body }) : undefined}
         />
       )}
     </NoteExchangeDialog>

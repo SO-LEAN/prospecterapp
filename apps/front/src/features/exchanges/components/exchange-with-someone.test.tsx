@@ -53,9 +53,13 @@ const aTimelineOffering = (path: string, links: Omit<Links, 'self'>) => ({
   _links: { self: { href: path, method: 'GET' }, ...links },
 })
 
+/** Where an interlocutor's exchanges are logged, and where they are planned, from either of their timelines' paths. */
+const loggedAt = (path: string) => path.replace(/\/upcoming-exchanges$/, '/exchanges')
+const plannedAt = (path: string) => loggedAt(path).replace(/\/exchanges$/, '/upcoming-exchanges')
+
 const OFFERS_ALL = (path: string) => ({
-  noteExchange: { href: path, method: 'POST' },
-  planExchange: { href: path, method: 'POST' },
+  noteExchange: { href: loggedAt(path), method: 'POST' },
+  planExchange: { href: plannedAt(path), method: 'POST' },
 })
 
 type Sent = { path: string; body: unknown }
@@ -236,7 +240,7 @@ describe('noting an exchange with someone chosen first', () => {
   it.each([ada, acme])(
     'says when $name may not be noted with, and goes back to the search',
     async ({ name }) => {
-      theApiAnswers((path) => ({ planExchange: { href: path, method: 'POST' } }))
+      theApiAnswers((path) => ({ planExchange: { href: plannedAt(path), method: 'POST' } }))
       const dialog = await open('note')
 
       await userEvent.click(within(dialog).getByRole('button', { name }))
@@ -406,7 +410,7 @@ describe('an exchange with someone already chosen, from a row', () => {
   })
 
   it('says when the organization may not be noted with, and closes on « Retour »', async () => {
-    theApiAnswers((path) => ({ planExchange: { href: path, method: 'POST' } }))
+    theApiAnswers((path) => ({ planExchange: { href: plannedAt(path), method: 'POST' } }))
     const onClose = vi.fn()
     const dialog = await openFromTheRow('note', onClose)
 

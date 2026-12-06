@@ -2,20 +2,23 @@ import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-q
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { fetchClient } from '@/shared/api/client'
+import { type Link, perform } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
-import { dataOf } from '@/shared/api/slices'
 import { readTheTimelinesAgain } from '../mutations'
 import { exchangeQuery } from '../queries'
 import { withTheGesture } from './gestures'
 import type { CalendarExchange } from './queries'
 
-/** Where a calendar exchange goes, for how long, and whether the toast moves it back where it was. */
+/**
+ * Where a calendar exchange goes, for how long, and whether the toast moves it back where it was. A move follows the
+ * exchange's `move` link. Moving it back follows `moveBack`, the link that the move answered.
+ */
 export type CalendarMove = {
   item: CalendarExchange
   occurredAt: Date
   durationInMinutes: number | null
   undoing?: boolean
+  moveBack?: Link
 }
 
 type Calendar = { items: CalendarExchange[] }
@@ -43,13 +46,11 @@ export function useMoveInTheCalendar() {
   const calendarLeft = useRef(false)
 
   const move = useMutation({
-    mutationFn: async ({ item, occurredAt, durationInMinutes }: CalendarMove) =>
-      dataOf(
-        await fetchClient.PATCH('/api/exchanges/{id}/moment', {
-          params: { path: { id: item.exchange.id } },
-          body: { occurredAt: occurredAt.toISOString(), durationInMinutes },
-        }),
-      ),
+    mutationFn: ({ item, occurredAt, durationInMinutes, moveBack }: CalendarMove) =>
+      perform('move', {
+        link: moveBack ?? item.exchange._links.move,
+        body: { occurredAt: occurredAt.toISOString(), durationInMinutes },
+      }),
     onMutate: async (moved: CalendarMove) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.myCalendar })
       const before = queryClient.getQueriesData<Calendar>({ queryKey: queryKeys.myCalendar })
@@ -72,7 +73,8 @@ export function useMoveInTheCalendar() {
         toast.success(t('calendar.moveUndone'))
         return
       }
-      if (calendarLeft.current || !exchange._links.moveBack) {
+      const { moveBack } = exchange._links
+      if (calendarLeft.current || !moveBack) {
         withdrawTheOfferToMoveBack()
         toast.success(t('exchanges.handling.moved'))
         return
@@ -80,7 +82,7 @@ export function useMoveInTheCalendar() {
       toast.success(t('exchanges.handling.moved'), {
         id: LAST_MOVE_TOAST,
         duration: Number.POSITIVE_INFINITY,
-        action: { label: t('common.undo'), onClick: () => move.mutate(backWhereItWas(item)) },
+        action: { label: t('common.undo'), onClick: () => move.mutate(backWhereItWas(item, moveBack)) },
       })
     },
   })
@@ -96,9 +98,10 @@ export function useMoveInTheCalendar() {
   return move
 }
 
-function backWhereItWas(item: CalendarExchange): CalendarMove {
+function backWhereItWas(item: CalendarExchange, moveBack: Link): CalendarMove {
   return {
     item,
+    moveBack,
     occurredAt: new Date(item.exchange.occurredAt),
     durationInMinutes: item.exchange.durationInMinutes ?? null,
     undoing: true,

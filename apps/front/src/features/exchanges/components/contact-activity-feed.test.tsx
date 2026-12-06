@@ -122,7 +122,9 @@ async function renderTheSection(
     <QueryClientProvider client={queryClient}>
       <ContactActivityFeed
         contactId={ADA}
-        mayCatchUpGmail={mayCatchUpGmail}
+        reimportGmail={
+          mayCatchUpGmail ? { href: `/api/contacts/${ADA}/gmail-reimports`, method: 'POST' } : undefined
+        }
         holidayCalendar="national"
         toDos={toDos}
         stillReading={stillReading}
@@ -479,7 +481,7 @@ describe('ContactActivityFeed', () => {
     theApi.mockReturnValue(new Promise(() => {}))
     await renderInARouter(
       <QueryClientProvider client={new QueryClient()}>
-        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} holidayCalendar="national" />
+        <ContactActivityFeed contactId={ADA} holidayCalendar="national" />
       </QueryClientProvider>,
     )
 
@@ -497,7 +499,7 @@ describe('ContactActivityFeed', () => {
     })
     await renderInARouter(
       <QueryClientProvider client={queryClient}>
-        <ContactActivityFeed contactId={ADA} mayCatchUpGmail={false} holidayCalendar="national" />
+        <ContactActivityFeed contactId={ADA} holidayCalendar="national" />
       </QueryClientProvider>,
     )
 

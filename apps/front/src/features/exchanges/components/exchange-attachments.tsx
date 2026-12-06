@@ -87,7 +87,7 @@ function AttachmentLine({ exchangeId, attachment }: { exchangeId: string; attach
           size="icon"
           aria-label={t('exchanges.attachments.remove', { name: attachment.name })}
           disabled={remove.isPending}
-          onClick={() => remove.mutate({ params: { path: { id: exchangeId, attachmentId: attachment.id } } })}
+          onClick={() => remove.mutate({ link: removeLink })}
         >
           <X aria-hidden />
         </Button>

@@ -66,6 +66,7 @@ describe('the gestures on the exchanges', () => {
     await act(() =>
       result.current.mutateAsync({
         contactId: GRACE,
+        link: { href: `/api/contacts/${GRACE}/exchanges`, method: 'POST' },
         body: {
           channel: 'call',
           direction: 'inbound',
@@ -85,9 +86,11 @@ describe('the gestures on the exchanges', () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
     const queryClient = new QueryClient()
     const dashboard = theDashboardInTheCacheOf(queryClient)
-    const { result } = renderHook(useEraseExchange, { wrapper: withTheCache(queryClient) })
+    const { result } = renderHook(() => useEraseExchange(A_CALL), { wrapper: withTheCache(queryClient) })
 
-    await act(() => result.current.mutateAsync({ params: { path: { id: A_CALL } } }))
+    await act(() =>
+      result.current.mutateAsync({ link: { href: `/api/exchanges/${A_CALL}`, method: 'DELETE' } }),
+    )
 
     expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
   })
@@ -112,9 +115,10 @@ describe('the gestures on the exchanges', () => {
       })
 
       await act(() =>
-        result.current.mutateAsync({ params: { path: { id: A_CALL } }, body } as Parameters<
-          typeof result.current.mutateAsync
-        >[0]),
+        result.current.mutateAsync({
+          link: { href: `/api/exchanges/${A_CALL}/gesture`, method: 'POST' },
+          body,
+        } as Parameters<typeof result.current.mutateAsync>[0]),
       )
 
       expect(queryClient.getQueryData(exchangeQuery(A_CALL).queryKey)).toEqual(handled)
@@ -127,14 +131,17 @@ describe('the gestures on the exchanges', () => {
   it.each([
     [
       'with a contact',
-      usePlanExchange,
-      { params: { path: { id: GRACE } }, body: { channel: 'call', occurredAt: '2099-11-18T08:00:00+00:00' } },
+      () => usePlanExchange(GRACE),
+      {
+        link: { href: `/api/contacts/${GRACE}/upcoming-exchanges`, method: 'POST' },
+        body: { channel: 'call', occurredAt: '2099-11-18T08:00:00+00:00' },
+      },
     ],
     [
       'from the card of an organization',
-      usePlanOrganizationExchange,
+      () => usePlanOrganizationExchange(ACME),
       {
-        params: { path: { id: ACME } },
+        link: { href: `/api/organizations/${ACME}/upcoming-exchanges`, method: 'POST' },
         body: { exchange: { channel: 'call', occurredAt: '2099-11-18T08:00:00+00:00' } },
       },
     ],
@@ -146,7 +153,9 @@ describe('the gestures on the exchanges', () => {
       )
       const queryClient = new QueryClient()
       const calendar = myCalendarInTheCacheOf(queryClient)
-      const { result } = renderHook(usePlan as typeof usePlanExchange, { wrapper: withTheCache(queryClient) })
+      const { result } = renderHook(usePlan as () => ReturnType<typeof usePlanExchange>, {
+        wrapper: withTheCache(queryClient),
+      })
 
       await act(() => result.current.mutateAsync(planned as Parameters<typeof result.current.mutateAsync>[0]))
 
