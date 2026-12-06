@@ -6,7 +6,7 @@ import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
-import { onAPhone } from '@/test/a-phone'
+import { onAPhone } from '@/test/a-screen'
 import type { Exchange } from '../queries'
 import { ExchangeGestureColumns, ExchangeGestures } from './exchange-gestures'
 

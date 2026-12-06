@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN } from '@/shared/ui/line-columns'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
-import { onAPhone } from '@/test/a-phone'
+import { onAPhone } from '@/test/a-screen'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
@@ -116,7 +116,7 @@ describe('a to-do in « À traiter »', () => {
     expect(theLine()).toHaveTextContent(/^mer\. 18 nov\. 11h00Envoyer le CV à Nicolas Bonnet Fait/)
   })
 
-  it('says since when it is late in red under its day, without a badge, set apart by a stripe that shifts nothing', async () => {
+  it('says how many days late it is, in red under its day, without a badge, set apart by a stripe that shifts nothing', async () => {
     await showTheLine(aToDo({ dueOn: '2026-11-09', dueAt: null }), 4)
 
     expect(theLine()).toHaveTextContent(
@@ -182,7 +182,7 @@ describe('a to-do in « À traiter »', () => {
     expect(gestures).toHaveClass(...GESTURES_COLUMN.split(' '))
   })
 
-  it('puts each gesture in its column: « Fait », « Reporter », nothing where an exchange is missed, then its bin', async () => {
+  it('puts each gesture in its column: « Fait », « Reporter », an empty column where an exchange offers « Manqué », then its bin', async () => {
     await showTheLine(aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } }))
 
     expect(

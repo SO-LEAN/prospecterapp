@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Contact, ContactInList } from '@/features/contacts/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
-import { onAWideScreen } from '@/test/a-wide-screen'
+import { onAWideScreen } from '@/test/a-screen'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** A contact's preview beside the contacts list, on the SPA's routes. */

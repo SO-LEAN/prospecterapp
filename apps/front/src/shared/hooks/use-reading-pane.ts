@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useMatchesMedia } from './use-matches-media'
-
-/** A screen wide enough for the preview beside the list, as `BesideTheList` lays them out. */
-const A_WIDE_SCREEN = '(min-width: 64rem)'
+import { A_WIDE_SCREEN, useMatchesMedia } from './use-matches-media'
 
 /** The row the member chose in a list, with the rows that followed and preceded it then. */
 export type ChosenRow = { id: string; following?: string; preceding?: string }

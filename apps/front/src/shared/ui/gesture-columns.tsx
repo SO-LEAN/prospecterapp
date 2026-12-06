@@ -1,12 +1,9 @@
 import { Ellipsis } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useMatchesMedia } from '@/shared/hooks/use-matches-media'
+import { A_PHONE, useMatchesMedia } from '@/shared/hooks/use-matches-media'
 import { cn } from '@/shared/lib/utils'
 import { Button } from './button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from './dropdown-menu'
-
-/** A phone's screen, too narrow for a column per gesture. */
-const A_PHONE = '(max-width: 767px)'
 
 /** A gesture as a button in its column, and as an item of the line's menu on a phone. */
 export type Gesture = { button: ReactNode; item: ReactNode }
