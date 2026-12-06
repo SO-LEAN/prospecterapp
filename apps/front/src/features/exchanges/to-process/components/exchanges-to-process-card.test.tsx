@@ -361,6 +361,17 @@ describe('the exchanges to process on the dashboard', () => {
     expect(await within(await screen.findByRole('dialog')).findByText('Compte rendu')).toBeInTheDocument()
   })
 
+  it('opens one on a click on its line', async () => {
+    const call = ended('call', new Date(2026, 10, 13, 9, 0))
+    theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
+    await showTheCard([call])
+
+    await userEvent.click(screen.getByRole('button', { name: /Ada Lovelace/ }))
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    expect(within(screen.getByRole('dialog')).queryByText('Compte rendu')).not.toBeInTheDocument()
+  })
+
   it('moves one from the form of its move', async () => {
     const call = ended('call', new Date(2026, 10, 13, 9, 0))
     theApiAnswers({ [`/api/exchanges/${call.exchange.id}`]: theDetail(call) })
@@ -638,6 +649,15 @@ describe('the queue from the keyboard', () => {
     thePointerMovesOn(theLines()[1], { clientX: 10, clientY: 10 })
 
     expect(theActiveLines()).toEqual([theLines()[0]])
+  })
+
+  it('follows the pointer as it moves from line to line, even straight down', async () => {
+    await showTheCard([], threeToDos())
+    thePointerMovesOn(theLines()[0], { clientX: 10, clientY: 10 })
+
+    thePointerMovesOn(theLines()[2], { clientX: 10, clientY: 90 })
+
+    expect(theActiveLines()).toEqual([theLines()[2]])
   })
 
   it('makes the line pressed active, by a touch that moved no pointer first', async () => {
