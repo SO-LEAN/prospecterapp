@@ -247,6 +247,22 @@ describe('BookingSection', () => {
     expect((await sent()).body.windows).toEqual([{ weekday: 'thursday', from: '09:00', to: '11:30' }])
   })
 
+  it('saves my windows where my page’s link points', async () => {
+    theApi.mockResolvedValue(Response.json(open))
+    const user = await renderTheSection(open)
+
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les plages' }))
+
+    expect(await sent()).toEqual({
+      path: '/api/me/booking-page/windows',
+      method: 'PATCH',
+      body: {
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        windows: [{ weekday: 'monday', from: '14:00', to: '17:00' }],
+      },
+    })
+  })
+
   it('adds an inactive period', async () => {
     theApi.mockResolvedValue(Response.json(open, { status: 201 }))
     const user = await renderTheSection(neverSet)
