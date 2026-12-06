@@ -94,7 +94,7 @@ const sophieFound = {
       masked: false,
       organizations: [],
       tags: { own: [], automatic: [], inherited: [] },
-      contact: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b001', method: 'GET' },
+      _links: { self: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b001', method: 'GET' } },
     },
   ],
   _links: self('/api/contacts'),

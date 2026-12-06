@@ -11653,11 +11653,22 @@
                 },
                 "type": "object"
             },
+            "OrganizationOfContactLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationOfContactResource": {
                 "required": [
                     "id",
                     "name",
-                    "organization"
+                    "_links"
                 ],
                 "properties": {
                     "id": {
@@ -11675,8 +11686,8 @@
                             }
                         ]
                     },
-                    "organization": {
-                        "$ref": "#/components/schemas/LinkResource"
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationOfContactLinksResource"
                     }
                 },
                 "type": "object"
@@ -11741,6 +11752,17 @@
                 },
                 "type": "object"
             },
+            "ContactInListLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
             "ContactInListResource": {
                 "required": [
                     "id",
@@ -11750,7 +11772,7 @@
                     "masked",
                     "organizations",
                     "tags",
-                    "contact"
+                    "_links"
                 ],
                 "properties": {
                     "id": {
@@ -11796,8 +11818,8 @@
                     "tags": {
                         "$ref": "#/components/schemas/TagsOfContactResource"
                     },
-                    "contact": {
-                        "$ref": "#/components/schemas/LinkResource"
+                    "_links": {
+                        "$ref": "#/components/schemas/ContactInListLinksResource"
                     }
                 },
                 "type": "object"

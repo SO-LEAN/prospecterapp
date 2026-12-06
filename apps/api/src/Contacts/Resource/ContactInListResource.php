@@ -7,8 +7,8 @@ namespace App\Contacts\Resource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Shared\Resource\ImageResource;
-use App\Shared\Resource\LinkResource;
 use OpenApi\Attributes as OA;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
  * A contact in the list, with the organizations they work for and the tags they carry.
@@ -30,8 +30,8 @@ final readonly class ContactInListResource
         public ?ImageResource $picture,
         public array $organizations,
         public TagsOfContactResource $tags,
-        #[OA\Property(description: 'The contact, GET /api/contacts/{id}')]
-        public LinkResource $contact,
+        #[SerializedName('_links')]
+        public ContactInListLinksResource $links,
     ) {
     }
 }

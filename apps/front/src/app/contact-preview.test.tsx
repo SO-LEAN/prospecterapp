@@ -43,7 +43,7 @@ const aContact = (id: string, firstName: string, lastName: string, jobTitle: str
   masked: false,
   organizations: [],
   tags: { own: [], inherited: [], automatic: [] },
-  contact: { href: `/api/contacts/${id}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
 const nicolas = aContact(NICOLAS, 'Nicolas', 'Bonnet', 'Engineering Manager')

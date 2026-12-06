@@ -44,7 +44,7 @@ const inList = (id: string, firstName: string, lastName: string): ContactInList 
   masked: false,
   organizations: [],
   tags: { own: ['#ESN'], inherited: [], automatic: [] },
-  contact: { href: `/api/contacts/${id}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
 const ada = inList(ADA, 'Ada', 'Lovelace')

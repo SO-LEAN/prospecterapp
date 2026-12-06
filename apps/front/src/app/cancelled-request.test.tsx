@@ -77,7 +77,7 @@ const ada: ContactInList = {
   masked: false,
   organizations: [],
   tags: { own: [], inherited: [], automatic: [] },
-  contact: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b000', method: 'GET' },
+  _links: { self: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b000', method: 'GET' } },
 }
 
 const myEmptyDashboard: components['schemas']['DashboardResource'] = {

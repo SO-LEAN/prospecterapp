@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Contacts;
 
+use App\Contacts\Resource\ContactInListLinksResource;
 use App\Contacts\Resource\ContactInListResource;
 use App\Contacts\Resource\OrganizationOfContactResource;
 use App\Contacts\Resource\TagsOfContactResource;
@@ -37,7 +38,7 @@ final readonly class ContactInListResourceFactory
             picture: $this->images->create($contact->picture?->url),
             organizations: $organizations,
             tags: $tags,
-            contact: $this->links->to('api_contacts_show', ['id' => $contact->id]),
+            links: new ContactInListLinksResource($this->links->to('api_contacts_show', ['id' => $contact->id])),
         );
     }
 }

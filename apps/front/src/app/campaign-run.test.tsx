@@ -79,11 +79,11 @@ const aContact = (id: string, firstName: string, lastName: string, phoneNumber: 
     {
       id: '0190a1c0-0000-7000-8000-0000000000aa',
       name: 'ACME',
-      organization: { href: '/api/organizations/0190a1c0-0000-7000-8000-0000000000aa', method: 'GET' },
+      _links: { self: { href: '/api/organizations/0190a1c0-0000-7000-8000-0000000000aa', method: 'GET' } },
     },
   ],
   tags: { own: ['#ESN'], inherited: [], automatic: ['#PHONE'] },
-  contact: { href: `/api/contacts/${id}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
 const pending = (id: string, firstName: string, lastName: string, phoneNumber: string): Recipient => ({

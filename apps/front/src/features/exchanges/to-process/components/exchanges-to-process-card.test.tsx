@@ -79,7 +79,7 @@ function ended(channel: ExchangeToProcess['exchange']['channel'], occurredAt: Da
     organization: {
       id: ACME,
       name: 'ACME',
-      organization: { href: `/api/organizations/${ACME}`, method: 'GET' },
+      _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
     },
   }
 }

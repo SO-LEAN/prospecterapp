@@ -106,7 +106,7 @@ const aContact = (id: string, firstName: string, lastName: string): TargetedCont
   masked: false,
   organizations: [],
   tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'] },
-  contact: { href: `/api/contacts/${id}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
 const recipients: RecipientList = {

@@ -18,14 +18,18 @@ const nicolas: ContactInList = {
   contactDetails: { email: 'n.bonnet@safran.test', phoneNumber: '+33 6 12 00 00 00', links: [] },
   masked: false,
   organizations: [
-    { id: SAFRAN, name: 'Safran SA', organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+    {
+      id: SAFRAN,
+      name: 'Safran SA',
+      _links: { self: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+    },
   ],
   tags: {
     own: ['#DECIDEUR'],
     inherited: [{ name: '#INDUSTRIE', from: [SAFRAN], geographic: false }],
     automatic: ['#EMAIL'],
   },
-  contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+  _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
 }
 
 async function renderTheTable(contacts: ContactInList[]) {

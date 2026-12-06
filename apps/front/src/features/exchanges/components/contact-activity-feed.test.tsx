@@ -81,7 +81,7 @@ const ACME = '0190a1c0-0000-7000-8000-00000000a002'
 const anOrganization = (id: string, name: string): OrganizationOfContact => ({
   id,
   name,
-  organization: { href: `/api/organizations/${id}`, method: 'GET' },
+  _links: { self: { href: `/api/organizations/${id}`, method: 'GET' } },
 })
 
 const upcomingLink = { href: `/api/contacts/${ADA}/upcoming-exchanges`, method: 'GET' }
