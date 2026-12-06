@@ -152,6 +152,21 @@ describe('the tags of an organization or of a contact', () => {
     })
   })
 
+  it('puts a tag picked on the contact, and shows the tags the api answers', async () => {
+    const calls = theApiAnswers(`/api/contacts/${ADA}`, [], ['#CLIENT'])
+    await renderWithACache(<ContactTags contactId={ADA} organizations={ADA_WORKS_FOR} />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#CLIENT' }))
+
+    expect(await screen.findByText('#CLIENT')).toBeInTheDocument()
+    expect(calls).toContainEqual({
+      method: 'POST',
+      pathname: `/api/contacts/${ADA}/tags`,
+      body: { tags: ['#CLIENT'] },
+    })
+  })
+
   it("offers no « Ajouter un tag » on an organization's tags without the tag link", async () => {
     theApi.mockImplementation(async () =>
       Response.json(offeringNoTag(tagsOf(`/api/organizations/${ACME}`, ['#ESN']))),
