@@ -394,6 +394,17 @@ describe('a contact to attach, as a line to process', () => {
     expect((await Promise.all(sent())).map(([path]) => path)).toEqual(['/api/organizations'])
   })
 
+  it('closes once it created an organization that does not offer to attach the contact', async () => {
+    theApiProposes(null, { created: anOrganization(CREATED, 'Acme', false) })
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Rattacher' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle organisation' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('offers no attachment without the right to manage personal data', async () => {
     await showTheLine(ada(new Date(2026, 11, 20), '*****', false))
 
