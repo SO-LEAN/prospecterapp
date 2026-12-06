@@ -427,6 +427,7 @@ export const fr = {
   toProcess: {
     title: 'À traiter',
     cancelled: 'Annulé',
+    otherGestures: 'Autres gestes',
     allDone: 'Tout est à jour 🎉',
     nothingLeft: 'Tout est traité.',
     addAToDo: 'Ajouter une action',
