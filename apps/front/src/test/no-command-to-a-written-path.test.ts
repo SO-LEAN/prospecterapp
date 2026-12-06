@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-/** A command written with its path: a typed mutation, or a call of the typed client. */
+/** A command written with its path: a typed mutation, a call of the typed client, or a request of it. */
 const WRITTEN_COMMANDS = [
   /useMutation\(\s*'(post|patch|put|delete)',\s*'(\/api\/[^']*)'/g,
   /\.(POST|PATCH|PUT|DELETE)\(\s*'(\/api\/[^']*)'/g,
+  /\.request\(\s*'(post|patch|put|delete)',\s*'(\/api\/[^']*)'/g,
 ]
 
 /**
@@ -50,6 +51,12 @@ describe('a command sent to a path the SPA writes', () => {
     expect(commandsToAWrittenPath("await fetchClient.POST('/api/organizations/{id}/logo', {")).toEqual([
       'POST /api/organizations/{id}/logo',
     ])
+  })
+
+  it('is found in a request of the typed client', () => {
+    expect(
+      commandsToAWrittenPath("await fetchClient.request('delete', '/api/organizations/{id}/logo', {"),
+    ).toEqual(['DELETE /api/organizations/{id}/logo'])
   })
 
   it('is not a read', () => {
