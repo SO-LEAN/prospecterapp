@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { myAccountIs } from '@/test/my-account'
 import type { BookingPage } from '../mutations'
+import { myBookingPageQuery } from '../queries'
 import { BookingSection } from './booking-section'
 
 const theApi = vi.hoisted(() => {
@@ -72,8 +73,14 @@ const open: BookingPage = {
   },
 }
 
+let theCache: QueryClient
+
+/** My page as the cache keeps it once a command answered. */
+const myPageKept = () => theCache.getQueryData(myBookingPageQuery().queryKey)
+
 async function renderTheSection(page: BookingPage) {
   const queryClient = new QueryClient({ mutationCache: mutationsToastingTheirRefusals() })
+  theCache = queryClient
   myAccountIs(queryClient)
   const rootRoute = createRootRoute({ component: () => <BookingSection page={page} /> })
   const router = createRouter({
@@ -186,6 +193,7 @@ describe('BookingSection', () => {
 
     expect(await sent()).toEqual({ path: '/api/me/booking-page/opening', method: 'POST', body: null })
     expect(await screen.findByText('Votre lien de prise de rendez-vous est actif.')).toBeInTheDocument()
+    expect(myPageKept()).toEqual(open)
   })
 
   it('tells an opening refused, leaving no rejection unhandled', async () => {
@@ -205,6 +213,8 @@ describe('BookingSection', () => {
     await user.click(screen.getByRole('switch', { name: 'Lien de prise de rendez-vous actif' }))
 
     expect(await sent()).toEqual({ path: '/api/me/booking-page/opening', method: 'DELETE', body: null })
+    expect(await screen.findByText('Votre lien de prise de rendez-vous est coupé.')).toBeInTheDocument()
+    expect(myPageKept()).toEqual({ ...open, open: false })
   })
 
   it('copies the window of my first day to the working days, then saves them in my time zone', async () => {
@@ -261,6 +271,7 @@ describe('BookingSection', () => {
         windows: [{ weekday: 'monday', from: '14:00', to: '17:00' }],
       },
     })
+    await waitFor(() => expect(myPageKept()).toEqual(open))
   })
 
   it('adds an inactive period', async () => {
@@ -276,6 +287,8 @@ describe('BookingSection', () => {
       method: 'POST',
       body: { firstDay: '2026-12-21', lastDay: '2027-01-04' },
     })
+    await waitFor(() => expect(myPageKept()).toEqual(open))
+    expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
   })
 
   it('offers to add an inactive period once both its days are chosen', async () => {
@@ -315,6 +328,7 @@ describe('BookingSection', () => {
       method: 'DELETE',
       body: null,
     })
+    await waitFor(() => expect(myPageKept()).toEqual({ ...open, inactivePeriods: [] }))
   })
 
   it('does not offer to remove an inactive period that does not carry the link that removes it', async () => {
@@ -353,6 +367,7 @@ describe('BookingSection', () => {
       method: 'PATCH',
       body: { minutes: 60 },
     })
+    await waitFor(() => expect(myPageKept()).toEqual({ ...open, slotMinutes: 60 }))
   })
 
   it('lets me choose no other duration while the chosen one is being saved', async () => {
@@ -394,6 +409,7 @@ describe('BookingSection', () => {
       method: 'PATCH',
       body: { channels: ['call', 'videoCall'] },
     })
+    await waitFor(() => expect(myPageKept()).toEqual({ ...open, channels: ['call', 'videoCall'] }))
   })
 
   it('shows my link, to copy, to preview and as a QR code to download', async () => {
@@ -431,6 +447,7 @@ describe('BookingSection', () => {
 
     expect(await sent()).toEqual({ path: '/api/me/booking-page/link', method: 'POST', body: null })
     await waitFor(() => expect(screen.getByText('Votre lien a changé.')).toBeInTheDocument())
+    expect(myPageKept()).toEqual({ ...open, code: 'ZyXwVuTsRqPoNmLkJiHgFe' })
   })
 
   it('tells a change of my link refused, leaving no rejection unhandled', async () => {
