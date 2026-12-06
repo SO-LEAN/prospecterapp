@@ -22,10 +22,10 @@ type Props = {
 /** Erasing a person cannot be undone, so the member confirms it first. */
 export function ForgetContact({ contact, open, onOpenChange, onForgotten }: Props) {
   const { t } = useTranslation()
-  const forget = useForgetContact()
+  const forget = useForgetContact(contact.id)
 
   const confirm = async () => {
-    await forget.mutateAsync({ params: { path: { id: contact.id } } })
+    await forget.mutateAsync({ link: contact._links.forget })
     onOpenChange(false)
     onForgotten()
   }

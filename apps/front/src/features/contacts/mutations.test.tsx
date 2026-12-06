@@ -34,9 +34,11 @@ describe('the gestures on a contact', () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
     const queryClient = new QueryClient()
     const dashboard = theDashboardInTheCacheOf(queryClient)
-    const { result } = renderHook(useForgetContact, { wrapper: withTheCache(queryClient) })
+    const { result } = renderHook(() => useForgetContact(GRACE), { wrapper: withTheCache(queryClient) })
 
-    await act(() => result.current.mutateAsync({ params: { path: { id: GRACE } } }))
+    await act(() =>
+      result.current.mutateAsync({ link: { href: `/api/contacts/${GRACE}`, method: 'DELETE' } }),
+    )
 
     expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
   })
