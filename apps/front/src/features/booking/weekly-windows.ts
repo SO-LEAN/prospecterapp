@@ -13,43 +13,55 @@ export type Weekday = (typeof WEEKDAYS)[number]
 
 const WORKING_DAYS: readonly Weekday[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']
 
-/** A weekday as the form edits it: whether bookers can book on that day, and from when to when. */
-export type DayWindow = { on: boolean; from: string; to: string }
-export type WeekWindows = Record<Weekday, DayWindow>
+/** A window's hours on a day, from when to when. */
+export type Hours = { from: string; to: string }
+/** A weekday as the form edits it: whether bookers can book on that day, and its windows. */
+export type DayWindows = { on: boolean; windows: Hours[] }
+export type WeekWindows = Record<Weekday, DayWindows>
 
-const A_DAY_OFF: DayWindow = { on: false, from: '09:00', to: '12:00' }
+const A_DAY_OFF: DayWindows = { on: false, windows: [{ from: '09:00', to: '12:00' }] }
+const QUARTERS_IN_AN_HOUR = 4
 
 /** Every quarter hour of a day, written HH:MM. A window starts and ends on one of these times. */
-export const QUARTER_HOURS = Array.from({ length: 24 * 4 }, (_, quarter) => {
-  const hours = String(Math.floor(quarter / 4)).padStart(2, '0')
-  const minutes = String((quarter % 4) * 15).padStart(2, '0')
+export const QUARTER_HOURS = Array.from({ length: 24 * QUARTERS_IN_AN_HOUR }, (_, quarter) => {
+  const hours = String(Math.floor(quarter / QUARTERS_IN_AN_HOUR)).padStart(2, '0')
+  const minutes = String((quarter % QUARTERS_IN_AN_HOUR) * 15).padStart(2, '0')
   return `${hours}:${minutes}`
 })
+const LAST_QUARTER_HOUR = '23:45'
 
 /** The week as the form shows it, built from the windows that the API answers. A day without a window is off. */
 export function weekOf(windows: Window[]): WeekWindows {
   return Object.fromEntries(
     WEEKDAYS.map((day) => {
-      const window = windows.find((one) => one.weekday === day)
-      return [day, window ? { on: true, from: window.from, to: window.to } : A_DAY_OFF]
+      const ofTheDay = windows
+        .filter((window) => window.weekday === day)
+        .map(({ from, to }) => ({ from, to }))
+      return [day, ofTheDay.length > 0 ? { on: true, windows: ofTheDay } : A_DAY_OFF]
     }),
   ) as WeekWindows
 }
 
-/** The windows that the API takes: one for each day that is on. */
+/** The windows that the API takes: those of each day that is on. */
 export function windowsOf(week: WeekWindows): Window[] {
-  return WEEKDAYS.filter((day) => week[day].on).map((day) => ({
-    weekday: day,
-    from: week[day].from,
-    to: week[day].to,
-  }))
+  return WEEKDAYS.filter((day) => week[day].on).flatMap((day) =>
+    week[day].windows.map(({ from, to }) => ({ weekday: day, from, to })),
+  )
 }
 
-/** Copies the first active day's window to every working day. The weekend stays as it was. */
+/** The day with one more window, lasting an hour from the end of its last one. */
+export function withAddedWindow(day: DayWindows): DayWindows {
+  const from = day.windows.at(-1)?.to ?? LAST_QUARTER_HOUR
+  const to = QUARTER_HOURS[QUARTER_HOURS.indexOf(from) + QUARTERS_IN_AN_HOUR] ?? LAST_QUARTER_HOUR
+  return { ...day, windows: [...day.windows, { from, to }] }
+}
+
+/** Copies the first active day's windows to every working day. The weekend stays as it was. */
 export function copiedToWorkingDays(week: WeekWindows): WeekWindows {
-  const first = WEEKDAYS.map((day) => week[day]).find((window) => window.on)
+  const first = WEEKDAYS.map((day) => week[day]).find((day) => day.on)
   if (!first) {
     return week
   }
-  return { ...week, ...Object.fromEntries(WORKING_DAYS.map((day) => [day, { ...first }])) }
+  const copy = () => ({ on: true, windows: first.windows.map((hours) => ({ ...hours })) })
+  return { ...week, ...Object.fromEntries(WORKING_DAYS.map((day) => [day, copy()])) }
 }

@@ -937,10 +937,14 @@ export const fr = {
     },
     windows: {
       title: 'Plages',
-      description: 'Une plage par jour, au quart d’heure, à l’heure de votre fuseau ({{timeZone}}).',
+      description:
+        'Une ou plusieurs plages par jour, sans chevauchement, au quart d’heure, à l’heure de votre fuseau ({{timeZone}}).',
       day: '{{day}} : on peut me réserver',
-      fromOf: '{{day}}, de',
-      toOf: '{{day}}, à',
+      fromOf: '{{day}}, plage {{number}}, de',
+      toOf: '{{day}}, plage {{number}}, à',
+      add: 'Ajouter une plage',
+      addTo: '{{day}}, ajouter une plage',
+      remove: '{{day}}, retirer la plage {{number}}',
       copyToWorkingDays: 'Copier sur les jours ouvrés',
       save: 'Enregistrer les plages',
       weekdays: {
