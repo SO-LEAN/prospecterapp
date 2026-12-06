@@ -488,6 +488,19 @@ describe('the shell of a signed-in member', () => {
     expect(theNewButton).toHaveAttribute('data-variant', 'gold')
   })
 
+  it("shows my account's logo in the top bar of a phone, in place of Prospecter's brand", async () => {
+    answers['/api/me'] = myAccountWithItsLogo
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const theTopBar = screen
+      .getByRole('navigation', { name: "Fil d'Ariane" })
+      .closest('header') as HTMLElement
+    const myAccountsLogo = theTopBar.querySelector(`img[src="${MY_LOGO}"]`)
+    expect(myAccountsLogo?.parentElement).toHaveClass('md:hidden')
+    expect(theTopBar.querySelector('svg[viewBox="0 0 64 64"]')).not.toBeInTheDocument()
+  })
+
   it('closes the mobile menu once I pick a page in it', async () => {
     const router = await renderTheSpaAt('/')
     await userEvent.click(await screen.findByRole('button', { name: 'Ouvrir le menu' }))
