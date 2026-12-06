@@ -110,16 +110,24 @@ final class BookingSettingsTest extends TestCase
         $this->assertSame([['09:00', '12:00'], ['12:00', '14:00']], array_map(static fn (Window $window): array => [$window->from->text(), $window->to->text()], $windows->windows));
     }
 
-    public function testAWindowOverlapsAnotherOfTheSameDayOnlyWhileBothLast(): void
+    #[DataProvider('otherWindowsOfTheAfternoonsDay')]
+    public function testAWindowOverlapsAnotherOfTheSameDayOnlyWhileBothLast(string $from, string $to, bool $overlaps): void
     {
         $afternoon = self::window(Weekday::Monday, '13:00', '15:00');
 
-        $this->assertSame([false, true, true, false], array_map($afternoon->overlaps(...), [
-            self::window(Weekday::Monday, '09:00', '12:00'),
-            self::window(Weekday::Monday, '11:00', '14:00'),
-            self::window(Weekday::Monday, '14:00', '16:00'),
-            self::window(Weekday::Monday, '15:00', '16:00'),
-        ]));
+        $this->assertSame($overlaps, $afternoon->overlaps(self::window(Weekday::Monday, $from, $to)));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, bool}>
+     */
+    public static function otherWindowsOfTheAfternoonsDay(): iterable
+    {
+        yield 'ends before it starts' => ['09:00', '12:00', false];
+        yield 'ends as it starts' => ['12:00', '13:00', false];
+        yield 'crosses its start' => ['11:00', '14:00', true];
+        yield 'crosses its end' => ['14:00', '16:00', true];
+        yield 'starts as it ends' => ['15:00', '16:00', false];
     }
 
     public function testAnInactivePeriodCoversItsDaysBoundsIncluded(): void
