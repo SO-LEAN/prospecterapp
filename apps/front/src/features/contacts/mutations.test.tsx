@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
 import { useForgetContact } from './mutations'
+import { type Contact, contactQuery } from './queries'
 
 const theApi = vi.hoisted(() => {
   const fetch = vi.fn<typeof globalThis.fetch>()
@@ -41,5 +42,18 @@ describe('the gestures on a contact', () => {
     )
 
     expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
+  })
+
+  it("drop the forgotten contact's record", async () => {
+    theApi.mockResolvedValue(new Response(null, { status: 204 }))
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(contactQuery(GRACE).queryKey, { id: GRACE } as Contact)
+    const { result } = renderHook(() => useForgetContact(GRACE), { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({ link: { href: `/api/contacts/${GRACE}`, method: 'DELETE' } }),
+    )
+
+    expect(queryClient.getQueryData(contactQuery(GRACE).queryKey)).toBeUndefined()
   })
 })
