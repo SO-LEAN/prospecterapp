@@ -187,7 +187,7 @@ const everyGestureOffered = {
         contactDetails: { email: null, phoneNumber: null, links: [] },
         masked: false,
         _links: {
-          _links: { self: { href: `/api/contacts/${SOPHIE}`, method: 'GET' } },
+          self: { href: `/api/contacts/${SOPHIE}`, method: 'GET' },
           noteToDo: POST(`/api/contacts/${SOPHIE}/to-dos`),
         },
       },

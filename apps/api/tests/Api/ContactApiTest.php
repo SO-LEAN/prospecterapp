@@ -385,7 +385,7 @@ class ContactApiTest extends ApiTestCase
         $masked = self::recordsAt($this->requestJson('GET', '/api/organizations/'.$organization.'/contacts'), 'items');
 
         $this->assertSame([$contact, false, 'Directrice commerciale', 'ada@analytical-engine.test'], [self::valueAt($read, 0, 'id'), self::valueAt($read, 0, 'masked'), self::valueAt($read, 0, 'jobTitle'), self::valueAt($read, 0, 'contactDetails', 'email')]);
-        $this->assertSame([$contact, true, 'D***e', 'a***@***', ['contact']], [self::valueAt($masked, 0, 'id'), self::valueAt($masked, 0, 'masked'), self::valueAt($masked, 0, 'jobTitle'), self::valueAt($masked, 0, 'contactDetails', 'email'), array_keys(self::recordAt($masked[0], '_links'))]);
+        $this->assertSame([$contact, true, 'D***e', 'a***@***', ['self']], [self::valueAt($masked, 0, 'id'), self::valueAt($masked, 0, 'masked'), self::valueAt($masked, 0, 'jobTitle'), self::valueAt($masked, 0, 'contactDetails', 'email'), array_keys(self::recordAt($masked[0], '_links'))]);
         $this->assertSame([['+33 3 88 00 00 42', 'FR'], ['******42', 'FR']], array_map(static fn (array $contacts): array => [self::valueAt($contacts, 0, 'contactDetails', 'phoneNumber'), self::valueAt($contacts, 0, 'contactDetails', 'language')], [$read, $masked]));
     }
 
@@ -404,12 +404,12 @@ class ContactApiTest extends ApiTestCase
     public function testWithoutTheRightAnOrganizationsContactsOfferNoToDoForThem(): void
     {
         $organization = $this->anOrganization('ACME');
-        $this->collect(self::ADA, $organization);
+        $contact = $this->collectedId(self::ADA, $organization);
         $this->login($this->aMemberOfTheFixtures('prospector-without-the-right', Role::User, Role::Prospector));
 
         $contacts = self::recordsAt($this->requestJson('GET', '/api/organizations/'.$organization.'/contacts'), 'items');
 
-        $this->assertSame(['contact'], array_keys(self::recordAt($contacts[0], '_links')));
+        $this->assertSame(['self' => ['href' => '/api/contacts/'.$contact, 'method' => 'GET']], self::recordAt($contacts[0], '_links'));
     }
 
     public function testRemovedFromAnotherOrganizationTheContactStays(): void

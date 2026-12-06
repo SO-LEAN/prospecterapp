@@ -10510,10 +10510,10 @@
             },
             "OrganizationContactLinksResource": {
                 "required": [
-                    "contact"
+                    "self"
                 ],
                 "properties": {
-                    "contact": {
+                    "self": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "removeFromOrganization": {

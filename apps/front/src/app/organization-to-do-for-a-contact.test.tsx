@@ -66,7 +66,7 @@ const aContact = (
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   masked: false,
   _links: {
-    contact: link(`/api/contacts/${id}`),
+    self: link(`/api/contacts/${id}`),
     ...(mayNoteAToDo && { noteToDo: link(`/api/contacts/${id}/to-dos`, 'POST') }),
   },
 })

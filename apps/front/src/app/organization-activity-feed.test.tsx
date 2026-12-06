@@ -487,7 +487,7 @@ const nicolasAmongTheContacts: OrganizationContact = {
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   masked: false,
   _links: {
-    contact: link(`/api/contacts/${NICOLAS}`),
+    self: link(`/api/contacts/${NICOLAS}`),
     noteToDo: link(`/api/contacts/${NICOLAS}/to-dos`, 'POST'),
   },
 }

@@ -78,7 +78,7 @@ const nicolas: OrganizationContact = {
   contactDetails: { email: null, phoneNumber: null, links: [] },
   masked: false,
   _links: {
-    contact: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
+    self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' },
     noteToDo: { href: `/api/contacts/${NICOLAS}/to-dos`, method: 'POST' },
   },
 }
