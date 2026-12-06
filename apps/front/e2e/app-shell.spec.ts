@@ -167,8 +167,11 @@ test('on a large screen, the calendar’s header and whole-day band keep each da
 
 const AN_ENDED_CALL_ID = '0190a1c0-0000-7000-8000-0000000e2e01'
 const A_LATE_TO_DO_ID = '0190a1c0-0000-7000-8000-0000000e2e02'
+const A_TO_DO_OF_TODAY_ID = '0190a1c0-0000-7000-8000-0000000e2e03'
 
-/** A call whose end has passed, still to process, which offers no gesture. */
+const link = (href: string, method = 'GET') => ({ href, method })
+
+/** A call whose end has passed, still to process, which offers its gestures. The journey presses none of them. */
 const anEndedCall = {
   exchange: {
     id: AN_ENDED_CALL_ID,
@@ -185,63 +188,106 @@ const anEndedCall = {
     contactToAttach: false,
     bookedByLink: false,
     createdByAnAI: false,
-    _links: { self: { href: `/api/exchanges/${AN_ENDED_CALL_ID}`, method: 'GET' } },
+    _links: {
+      self: link(`/api/exchanges/${AN_ENDED_CALL_ID}`),
+      markDone: link(`/api/exchanges/${AN_ENDED_CALL_ID}/done`, 'POST'),
+      move: link(`/api/exchanges/${AN_ENDED_CALL_ID}/moment`, 'PATCH'),
+      markMissed: link(`/api/exchanges/${AN_ENDED_CALL_ID}/missed`, 'POST'),
+      cancel: link(`/api/exchanges/${AN_ENDED_CALL_ID}/cancellation`, 'POST'),
+    },
   },
   interlocutor: { kind: 'organization', id: AN_ENDED_CALL_ID, name: 'Babbage & Co', presence: 'present' },
 }
 
-/** A to-do a day late, with its box to tick it off. */
-const aLateToDo = {
+/** A to-do that offers « Fait », « Reporter » and its bin. The journey presses none of them. */
+const aToDo = (id: string, text: string, dueOn: string, daysOverdue: number) => ({
   toDo: {
-    id: A_LATE_TO_DO_ID,
-    text: 'Rappeler Babbage & Co',
-    dueOn: '2026-01-05',
+    id,
+    text,
+    dueOn,
     dueAt: '09:00',
     doneAt: null,
     heldBy: { name: { firstName: 'Ada', lastName: 'Lovelace' } },
     contact: null,
     _links: {
-      self: { href: `/api/to-dos/${A_LATE_TO_DO_ID}`, method: 'GET' },
-      tickOff: { href: `/api/to-dos/${A_LATE_TO_DO_ID}/done`, method: 'POST' },
+      self: link(`/api/to-dos/${id}`),
+      tickOff: link(`/api/to-dos/${id}/done`, 'POST'),
+      revise: link(`/api/to-dos/${id}`, 'PATCH'),
+      erase: link(`/api/to-dos/${id}`, 'DELETE'),
     },
   },
-  daysOverdue: 1,
-}
+  daysOverdue,
+})
 
-/** « À traiter » holds an ended call and a late to-do, whatever the local data say. */
-async function aCallAndAToDoToProcess(page: Page) {
+/** « À traiter » holds a late to-do, a to-do of today and an ended call, whatever the local data say. */
+async function twoToDosAndACallToProcess(page: Page) {
   await page.route(
     (url) => url.pathname === '/api/me/exchanges-to-process',
     async (route) => {
       const response = await route.fetch()
       await route.fulfill({
         response,
-        json: { ...(await response.json()), items: [anEndedCall], toDos: [aLateToDo], contactsToAttach: [] },
+        json: {
+          ...(await response.json()),
+          items: [anEndedCall],
+          toDos: [
+            aToDo(A_LATE_TO_DO_ID, 'Rappeler Babbage & Co', '2026-01-02', 3),
+            aToDo(A_TO_DO_OF_TODAY_ID, 'Préparer un chiffrage pour Babbage & Co', '2026-01-05', 0),
+          ],
+          contactsToAttach: [],
+        },
       })
     },
   )
 }
 
-/** The left edge of each line's tile and title, in the order « À traiter » lists them. */
+/**
+ * The left edge of each line's parts, in the order « À traiter » lists them: its tile or its pill, its day, its title,
+ * its « Fait », its « Reporter » or « Déplacer », and its « Annulé » or its bin.
+ */
 const columnsOfWhatIsToProcess = (list: Locator) =>
   list.locator(':scope > li').evaluateAll((lines) =>
-    lines.map((line) => ({
-      tile: line.querySelector('[data-tile], [role=img]')?.getBoundingClientRect().left ?? Number.NaN,
-      title: line.querySelector('[data-slot=line-title]')?.getBoundingClientRect().left ?? Number.NaN,
-    })),
+    lines.map((line) => {
+      const leftOf = (selector: string) =>
+        line.querySelector(selector)?.getBoundingClientRect().left ?? Number.NaN
+      return {
+        lead: leftOf('[role=img], [type=checkbox]'),
+        day: leftOf('time'),
+        title: leftOf('[data-slot=line-title]'),
+        done: leftOf('[data-column=done] button'),
+        move: leftOf('[data-column=move] button'),
+        last: leftOf('[data-column=last] button'),
+      }
+    }),
   )
 
-test('on a large screen, « À traiter » lines up a call’s and a to-do’s tiles in one column, and their titles in another', async ({
+/** The gestures wider than their column, which would push the next columns aside. */
+const gesturesWiderThanTheirColumn = (list: Locator) =>
+  list
+    .locator('[data-column]')
+    .evaluateAll((columns) =>
+      columns
+        .filter((column) => (column.firstElementChild?.scrollWidth ?? 0) > column.clientWidth)
+        .map((column) => column.textContent),
+    )
+
+test('on a large screen, « À traiter » keeps each part of its lines and each gesture in its column', async ({
   page,
 }) => {
-  await aCallAndAToDoToProcess(page)
+  await twoToDosAndACallToProcess(page)
   await page.setViewportSize({ width: 1920, height: 1080 })
   await signInOnTheSignInScreen(page)
   const list = page.getByRole('list', { name: 'À traiter' })
-  await expect(list.getByRole('checkbox')).toBeVisible()
+  await expect(list.getByRole('checkbox')).toHaveCount(2)
 
-  const [call, toDo] = await columnsOfWhatIsToProcess(list)
-  if (!call || !toDo) throw new Error('« À traiter » does not list the call and the to-do')
-  expect(Math.abs(call.tile - toDo.tile), 'their tiles on one column').toBeLessThanOrEqual(ONE_PIXEL)
-  expect(Math.abs(call.title - toDo.title), 'their titles on one column').toBeLessThanOrEqual(ONE_PIXEL)
+  const lines = await columnsOfWhatIsToProcess(list)
+  expect(lines, '« À traiter » lists the two to-dos and the call').toHaveLength(3)
+  await list.locator(':scope > li').first().hover()
+  expect(await gesturesWiderThanTheirColumn(list), 'each gesture, its key shown, fits its column').toEqual([])
+  for (const part of ['lead', 'day', 'title', 'done', 'move', 'last'] as const) {
+    const edges = lines.map((line) => line[part])
+    expect(Math.max(...edges) - Math.min(...edges), `their ${part} on one column`).toBeLessThanOrEqual(
+      ONE_PIXEL,
+    )
+  }
 })
