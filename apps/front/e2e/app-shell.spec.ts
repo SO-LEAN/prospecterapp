@@ -76,7 +76,6 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
   page,
 }) => {
   const ACCOUNT_LOGO_HEIGHT = 32
-  const MOBILE_HEADER_LOGO_SIDE = 28
   await signInOnTheSignInScreen(page)
 
   const sidebarLogo = page.getByRole('complementary').locator('a[href="/"]').first().locator(':scope > *')
@@ -122,8 +121,8 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
-  const mobileHeaderLogo = page.getByRole('banner').locator('svg[viewBox="0 0 64 64"]')
-  await expect(mobileHeaderLogo).toHaveCSS('width', `${MOBILE_HEADER_LOGO_SIDE}px`)
+  const mobileHeaderLogo = page.getByRole('banner').locator(':scope > span')
+  await expect(mobileHeaderLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
 
   await test.step('on a phone, the tab bar takes the sidebar’s place, each tab under a thumb', async () => {
     const tabBar = page.getByRole('navigation', { name: 'Onglets' })

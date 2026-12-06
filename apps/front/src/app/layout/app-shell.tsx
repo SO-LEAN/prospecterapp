@@ -1,12 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
 import { Menu } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { accountQuery } from '@/features/account/queries'
 import { formatDayAndWeek } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
+import { AccountLogo } from '@/shared/ui/account-logo'
 import { Button } from '@/shared/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet'
-import { BrandMark } from './brand'
 import { Breadcrumb } from './breadcrumb'
 import { CommandPalette } from './command-palette'
 import { useGlobalShortcuts } from './global-shortcuts'
@@ -54,7 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               />
             </SheetContent>
           </Sheet>
-          <BrandMark className="size-7 md:hidden" />
+          <MyAccountLogoOnAPhone />
           <div className="hidden min-w-0 items-center gap-3 sm:flex">
             <Breadcrumb />
             <span className="shrink-0 rounded-full border bg-card px-2.5 py-0.5 text-muted-foreground text-xs tabular-nums">
@@ -74,5 +76,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <ShortcutsHelp open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
+  )
+}
+
+/** On a phone, the top bar shows my account's logo: the sidebar that names it is folded into the menu. */
+function MyAccountLogoOnAPhone() {
+  const account = useQuery(accountQuery())
+  if (!account.data) return null
+  const { legalIdentity, logo } = account.data.organization
+
+  return (
+    <AccountLogo name={legalIdentity.corporateName ?? ''} logoUrl={logo?.mediumUrl} className="md:hidden" />
   )
 }
