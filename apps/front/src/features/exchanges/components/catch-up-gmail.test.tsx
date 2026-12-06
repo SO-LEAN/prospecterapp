@@ -21,12 +21,21 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const GLOBEX = '0190a1c0-0000-7000-8000-000000000002'
 
+/** The link to catch up the e-mails, as the contact or the organization's timeline gives it. */
+const reimportGmail = (correspondent: { contactId: string } | { organizationId: string }) => ({
+  href:
+    'contactId' in correspondent
+      ? `/api/contacts/${correspondent.contactId}/gmail-reimports`
+      : `/api/organizations/${correspondent.organizationId}/gmail-reimports`,
+  method: 'POST',
+})
+
 function renderTheButton(correspondent: { contactId: string } | { organizationId: string }) {
   const queryClient = new QueryClient()
   const invalidated = vi.spyOn(queryClient, 'invalidateQueries')
   render(
     <QueryClientProvider client={queryClient}>
-      <CatchUpGmail {...correspondent} />
+      <CatchUpGmail {...correspondent} reimportGmail={reimportGmail(correspondent)} />
     </QueryClientProvider>,
   )
 

@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions, useInfiniteQuery } from '@tanstack/react-query'
 import { api, fetchClient } from '@/shared/api/client'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
@@ -209,3 +209,13 @@ export const isGoogleConnected = (connections: Connections | undefined) =>
 /** Where to meet a contact: their organization's address, proposed while the member plans a meeting. */
 export const meetingPlaceQuery = (contactId: string) =>
   api.queryOptions('get', '/api/contacts/{id}/meeting-place', { params: { path: { id: contactId } } })
+
+/** The links of a contact's past exchanges, whose first slice offers to log and to plan an exchange with them. */
+export function useContactTimelineLinks(contactId: string) {
+  return useInfiniteQuery(timelineQuery(contactId)).data?.pages[0]?._links
+}
+
+/** The links of an organization's past exchanges, whose first slice offers to log and to plan an exchange with it. */
+export function useOrganizationTimelineLinks(organizationId: string) {
+  return useInfiniteQuery(organizationTimelineQuery(organizationId)).data?.pages[0]?._links
+}

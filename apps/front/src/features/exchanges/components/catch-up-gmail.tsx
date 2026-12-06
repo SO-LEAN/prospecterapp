@@ -6,7 +6,7 @@ import { type CatchUpCorrespondent, useCatchUpGmail } from '../mutations'
 /**
  * Catches up the e-mails that my Gmail mailbox exchanged with a contact, or with an organization itself. It takes
  * the 200 newest ones from the last 12 months. They arrive in the timeline as the import logs them. The button shows
- * when the timeline gives its link.
+ * when the contact or the organization's timeline gives its link, and follows it.
  */
 export function CatchUpGmail(correspondent: CatchUpCorrespondent) {
   const { t } = useTranslation()

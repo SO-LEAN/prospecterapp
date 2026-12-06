@@ -3,6 +3,7 @@ import { CalendarClock, CalendarX2, CircleCheck, PhoneMissed } from 'lucide-reac
 import { useState } from 'react'
 import { useFormState, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import type { Link } from '@/shared/api/commands'
 import { applyViolations } from '@/shared/api/problem'
 import { DateTimeField } from '@/shared/forms/date-time-field'
 import { FormField } from '@/shared/forms/form-field'
@@ -40,7 +41,6 @@ export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsPr
   const { t } = useTranslation()
   const markMissed = useMarkExchangeMissed()
   const undoable = useUndoable()
-  const params = { path: { id: exchange.id } }
 
   return (
     <>
@@ -52,7 +52,11 @@ export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsPr
       {exchange._links.markMissed && (
         <Button
           variant="outline"
-          onClick={() => undoable(t('exchanges.handling.markedMissed'), () => markMissed.mutate({ params }))}
+          onClick={() =>
+            undoable(t('exchanges.handling.markedMissed'), () =>
+              markMissed.mutate({ link: exchange._links.markMissed }),
+            )
+          }
         >
           <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')}
         </Button>
@@ -62,7 +66,7 @@ export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsPr
           <CalendarClock aria-hidden /> {t('exchanges.handling.move')}
         </Button>
       )}
-      {exchange._links.cancel && <CancelExchange exchangeId={exchange.id} />}
+      {exchange._links.cancel && <CancelExchange link={exchange._links.cancel} />}
     </>
   )
 }
@@ -73,7 +77,7 @@ const NOT_SAID = ''
 const CANCELLER_CHOICES: readonly (Canceller | typeof NOT_SAID)[] = [NOT_SAID, ...CANCELLERS]
 
 /** Cancels the exchange once confirmed, and says who called it off if the prospector wants. It stays struck through in the timeline. */
-function CancelExchange({ exchangeId }: { exchangeId: string }) {
+function CancelExchange({ link }: { link: Link }) {
   const { t } = useTranslation()
   const cancel = useCancelExchange()
   const undoable = useUndoable()
@@ -83,7 +87,7 @@ function CancelExchange({ exchangeId }: { exchangeId: string }) {
   const confirm = () => {
     setOpen(false)
     undoable(t('exchanges.handling.cancelled'), () =>
-      cancel.mutate({ params: { path: { id: exchangeId } }, body: { canceller: canceller || null } }),
+      cancel.mutate({ link, body: { canceller: canceller || null } }),
     )
   }
 

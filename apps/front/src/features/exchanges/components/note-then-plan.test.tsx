@@ -35,27 +35,32 @@ const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const ACME = '0190a1c0-0000-7000-8000-000000000002'
 const NOTED = '0190a1c0-0000-7000-8000-000000000010'
 
+/** Where an interlocutor's exchanges are logged, and where they are planned, from either of their timelines' paths. */
+const loggedAt = (path: string) => path.replace(/\/upcoming-exchanges$/, '/exchanges')
+const plannedAt = (path: string) => loggedAt(path).replace(/\/exchanges$/, '/upcoming-exchanges')
+
 /** A timeline with no exchange yet, which offers to log and to plan. */
 const anEmptyTimeline = (path: string): Timeline => ({
   items: [],
   _links: {
     self: { href: path, method: 'GET' },
-    noteExchange: { href: path, method: 'POST' },
-    planExchange: { href: path, method: 'POST' },
+    noteExchange: { href: loggedAt(path), method: 'POST' },
+    planExchange: { href: plannedAt(path), method: 'POST' },
   },
 })
 
-/** The API logs and plans. Any other reading returns nothing. */
+/** The API logs and plans. The timelines are empty, and any other reading returns nothing. */
 function theApiAnswers() {
   theApi.mockImplementation(async (request) => {
     const { method, url } = request as Request
     const path = new URL(url).pathname
-    return method === 'POST'
-      ? Response.json(
-          { ...anEmptyTimeline(path), toRedact: 0 },
-          { status: 201, headers: { Location: `/api/exchanges/${NOTED}` } },
-        )
-      : Response.json({ items: [], _links: { self: { href: path, method: 'GET' } } })
+    if (method === 'POST')
+      return Response.json(
+        { ...anEmptyTimeline(path), toRedact: 0 },
+        { status: 201, headers: { Location: `/api/exchanges/${NOTED}` } },
+      )
+    if (path.endsWith('exchanges')) return Response.json({ ...anEmptyTimeline(path), toRedact: 0 })
+    return Response.json({ items: [], _links: { self: { href: path, method: 'GET' } } })
   })
 }
 

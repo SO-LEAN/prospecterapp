@@ -18,6 +18,7 @@ import {
   type OrganizationTimeline,
   organizationTimelineQuery,
   organizationUpcomingQuery,
+  useOrganizationTimelineLinks,
 } from '../queries'
 import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
@@ -82,6 +83,7 @@ export function NoteTheExchangeWithTheOrganization({
 }: ProposedProps) {
   const note = useNoteOrganizationExchange()
   const attach = useAttachFiles()
+  const timeline = useOrganizationTimelineLinks(organizationId)
 
   return (
     <ProposedExchangeDialog name={interlocutors.organization} open={open} onClose={onClose}>
@@ -91,7 +93,11 @@ export function NoteTheExchangeWithTheOrganization({
         personId={personId}
         onCancel={onClose}
         onSubmit={async (exchange, chosen, files) => {
-          const { noted } = await note.mutateAsync({ organizationId, body: { exchange, personId: chosen } })
+          const { noted } = await note.mutateAsync({
+            organizationId,
+            link: timeline?.noteExchange,
+            body: { exchange, personId: chosen },
+          })
           onClose()
           attachTheFiles(attach, noted, files)
         }}
@@ -141,7 +147,12 @@ export function OrganizationActivityFeed({
           {toMakeConform > 0 && (
             <ToMakeConformBadge count={toMakeConform} pressed={onlyToMakeConform} onPress={setNarrowed} />
           )}
-          {all.data?.pages[0]?._links.reimportGmail && <CatchUpGmail organizationId={organizationId} />}
+          {all.data?.pages[0]?._links.reimportGmail && (
+            <CatchUpGmail
+              organizationId={organizationId}
+              reimportGmail={all.data.pages[0]._links.reimportGmail}
+            />
+          )}
         </>
       }
     >
@@ -225,7 +236,8 @@ export function PlanAnExchangeWithTheOrganization({
   meetingPlace,
   openedByThePage,
 }: PlanProps) {
-  const plan = usePlanOrganizationExchange()
+  const plan = usePlanOrganizationExchange(organizationId)
+  const timeline = useOrganizationTimelineLinks(organizationId)
 
   return (
     <PlanExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
@@ -235,7 +247,7 @@ export function PlanAnExchangeWithTheOrganization({
           proposedPlace={meetingPlace}
           onCancel={close}
           onSubmit={async (exchange, personId) => {
-            await plan.mutateAsync({ params: { path: { id: organizationId } }, body: { exchange, personId } })
+            await plan.mutateAsync({ link: timeline?.planExchange, body: { exchange, personId } })
             close()
           }}
         />
@@ -259,8 +271,9 @@ export function NoteAnExchangeWithTheOrganization({
   openedByThePage,
 }: NoteProps) {
   const note = useNoteOrganizationExchange()
-  const plan = usePlanOrganizationExchange()
+  const plan = usePlanOrganizationExchange(organizationId)
   const attach = useAttachFiles()
+  const timeline = useOrganizationTimelineLinks(organizationId)
 
   return (
     <NoteExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
@@ -273,13 +286,17 @@ export function NoteAnExchangeWithTheOrganization({
           interlocutors={interlocutors}
           close={close}
           note={async (exchange, personId, files) => {
-            const { noted } = await note.mutateAsync({ organizationId, body: { exchange, personId } })
+            const { noted } = await note.mutateAsync({
+              organizationId,
+              link: timeline?.noteExchange,
+              body: { exchange, personId },
+            })
             attachTheFiles(attach, noted, files)
           }}
           plan={
             mayPlan
               ? (exchange, personId) =>
-                  plan.mutateAsync({ params: { path: { id: organizationId } }, body: { exchange, personId } })
+                  plan.mutateAsync({ link: timeline?.planExchange, body: { exchange, personId } })
               : undefined
           }
         />

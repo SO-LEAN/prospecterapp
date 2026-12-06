@@ -232,7 +232,7 @@ function ActivityFeed({ contact, name }: OfTheContact) {
     <>
       <ContactActivityFeed
         contactId={contact.id}
-        mayCatchUpGmail={Boolean(contact._links.reimportGmail)}
+        reimportGmail={contact._links.reimportGmail}
         holidayCalendar={holidayCalendar}
         stillReading={toDosStillReading}
         toDos={
