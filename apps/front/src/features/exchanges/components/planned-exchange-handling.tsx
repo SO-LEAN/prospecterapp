@@ -26,9 +26,10 @@ import { Textarea } from '@/shared/ui/textarea'
 import { useUndoable } from '@/shared/ui/undo-toast'
 import { useCancelExchange, useMarkExchangeMissed } from '../mutations'
 import { dateAndTimeOf, type MoveValues, moveFields, moveSchema, toMoment } from '../planning'
-import type { Canceller, ExchangeDetail, Moment, Report } from '../queries'
+import { type Canceller, type ExchangeDetail, type Moment, type Report, useProspectPlaces } from '../queries'
 import { type ReportValues, reportFields, reportOf, reportSchema, toReport } from '../schema'
 import { type ChosenFile, FilesField } from './exchange-form'
+import { ProspectOnHoliday } from './prospect-on-holiday'
 import { QuickDurations } from './quick-durations'
 
 type ActionsProps = { exchange: ExchangeDetail; onReport: () => void; onMove: () => void }
@@ -193,7 +194,8 @@ type MoveProps = {
 
 /**
  * Moves the exchange to another upcoming moment, from its own moment or a shortcut. Its duration changes in the same
- * gesture, or stays when the member leaves it as it is.
+ * gesture, or stays when the member leaves it as it is. It warns that the prospect's school zone is on holiday on the
+ * day chosen.
  */
 export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
   const { t } = useTranslation()
@@ -206,7 +208,8 @@ export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
     },
   })
   const { isSubmitting } = useFormState({ control: form.control })
-  const duration = useWatch({ control: form.control, name: 'duration' })
+  const [date, duration] = useWatch({ control: form.control, name: ['date', 'duration'] })
+  const prospectPlaces = useProspectPlaces(exchange.interlocutor)
 
   const submit = form.handleSubmit(async (values) => {
     setGlobalErrors([])
@@ -241,6 +244,7 @@ export function MoveForm({ exchange, onSubmit, onCancel }: MoveProps) {
         chosen={duration}
         onChoose={(minutes) => form.setValue('duration', minutes, { shouldValidate: true })}
       />
+      <ProspectOnHoliday places={prospectPlaces} date={date} />
       <Actions onCancel={onCancel} submitting={isSubmitting} />
     </form>
   )

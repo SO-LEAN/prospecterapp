@@ -7,7 +7,8 @@ import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { myAccountIs } from '@/test/my-account'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
-import { type ExchangeDetail, exchangeQuery, googleSyncQuery } from '../queries'
+import type { ProspectPlace } from '../prospect-holidays'
+import { type ExchangeDetail, exchangeQuery, googleSyncQuery, organizationsOfContactQuery } from '../queries'
 import { ExchangeDetailSheet } from './exchange-detail'
 
 const theApi = vi.hoisted(() => {
@@ -78,11 +79,13 @@ const aPlannedExchange = (exchange: Partial<ExchangeDetail>): ExchangeDetail => 
   ...exchange,
 })
 
-async function renderTheDetail(exchange: ExchangeDetail) {
+/** The exchange's detail, with Ada's organizations at the places given. */
+async function renderTheDetail(exchange: ExchangeDetail, placesOfAda: ProspectPlace[] = []) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
   })
   queryClient.setQueryData(exchangeQuery(exchange.id).queryKey, exchange)
+  queryClient.setQueryData(organizationsOfContactQuery(ADA).queryKey, organizationsAt(placesOfAda))
   queryClient.setQueryData(googleSyncQuery(exchange.id).queryKey, { sync: null, _links: { self } })
   myAccountIs(queryClient)
   await renderInARouter(
@@ -224,6 +227,16 @@ describe('handling a planned exchange', () => {
         { occurredAt: new Date(2026, 10, 19, 14, 0).toISOString(), durationInMinutes: 60 },
       ],
     ])
+  })
+
+  it('warns, while it moves, that its contact’s school zone is on holiday on the day chosen', async () => {
+    const user = await renderTheDetail(aPlannedExchange({ occurredAt: '2028-03-01T09:00:00+00:00' }), [
+      { postalCode: '69002', city: 'Lyon', country: 'FR' },
+    ])
+
+    await user.click(screen.getByRole('button', { name: 'Déplacer' }))
+
+    expect(await screen.findByText('Lyon est en zone A, en vacances d’hiver ce jour-là.')).toBeInTheDocument()
   })
 
   it('refuses a move without a duration, sending nothing', async () => {
@@ -673,6 +686,17 @@ describe('handling a planned exchange', () => {
       ['POST', `/api/exchanges/${EXCHANGE}/cancellation`, { canceller: null }],
     ])
   })
+})
+
+/** ACME at each place given, as the API lists a contact's organizations. */
+const organizationsAt = (places: ProspectPlace[]) => ({
+  items: places.map((place) => ({
+    id: ACME,
+    name: 'ACME',
+    logo: null,
+    ...place,
+    _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } },
+  })),
 })
 
 /** Leaves the page the time to act on the answers it was given. */
