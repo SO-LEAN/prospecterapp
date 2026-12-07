@@ -62,6 +62,14 @@ Fonctionnalité: Consulter une page de prise de rendez-vous
     Quand on ouvre mon lien public
     Alors il montre le logo "https://storage.test/solean-2027.png"
 
+  Scénario: La page n'a plus le logo que le compte a retiré
+    Soit j'ai une image "solean.png" de 2048 octets
+    Et je change le logo de mon organisation avec "solean.png"
+    Et je retire le logo de mon organisation
+    Et ma prise de rendez-vous est active
+    Quand on ouvre mon lien public
+    Alors il montre l'organisation "SOLEAN IT", sans logo
+
   Scénario: Pas de créneau le jour même
     Soit ma prise de rendez-vous est active
     Quand on ouvre mon lien public
