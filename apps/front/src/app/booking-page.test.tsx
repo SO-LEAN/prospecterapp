@@ -226,15 +226,22 @@ describe('the public page of a booking', () => {
     expect(document.querySelector('img')).toHaveAttribute('src', 'https://static.test/medium/camille.jpg')
   })
 
-  it("shows its host's organization by its name only, without Prospecter's brand, when its account has no logo", async () => {
+  it("shows Prospecter's brand at the panel's top when its host's account has no logo", async () => {
     theApiAnswers(200, anOpenPage())
 
     await renderTheSpaAt(`/booking/${CODE}`)
 
     const panel = (await screen.findByRole('heading', { name: 'Camille Martin' })).closest('header')
-    expect(within(panel as HTMLElement).getByText('SOLEAN IT')).toBeInTheDocument()
-    expect(panel?.querySelector('svg rect')).toBeNull()
-    expect(within(panel as HTMLElement).queryByText('Prospecter')).not.toBeInTheDocument()
+    expect(panel?.firstElementChild?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+  })
+
+  it("names its host's organization under the host's name when its account has no logo", async () => {
+    theApiAnswers(200, anOpenPage())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    const name = await screen.findByRole('heading', { name: 'Camille Martin' })
+    expect(name.nextElementSibling).toHaveTextContent('SOLEAN IT')
   })
 
   it("says « Propulsé par Prospecter » discreetly at its foot, with the brand's petrol tile", async () => {

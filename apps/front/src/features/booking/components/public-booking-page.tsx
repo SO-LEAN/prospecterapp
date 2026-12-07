@@ -185,8 +185,8 @@ function Booked({ host, channel, email, phone }: BookedProps) {
 }
 
 /**
- * Whom the booker meets, on the ink panel: the host's company logo when it has one, then the host's photo, name and
- * organization, then what to do.
+ * Whom the booker meets, on the ink panel: the host's company logo, or Prospecter's brand while the company has none,
+ * then the host's photo, name and organization, then what to do.
  */
 function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   const { t } = useTranslation()
@@ -194,8 +194,10 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
 
   return (
     <header className="grid content-start gap-5 bg-sidebar p-6 text-sidebar-foreground">
-      {host.organizationLogo && (
+      {host.organizationLogo ? (
         <AccountLogo logoUrl={host.organizationLogo.mediumUrl} className="justify-self-start" />
+      ) : (
+        <BrandMark className="justify-self-start" />
       )}
       <Avatar className="size-14">
         {host.picture && <AvatarImage src={host.picture.mediumUrl} alt="" />}
@@ -216,7 +218,7 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   )
 }
 
-/** Credits Prospecter discreetly at the page's foot. The panel's top belongs to the host's company. */
+/** Credits Prospecter discreetly at the page's foot, whether the panel's top shows the host's company logo or not. */
 function PoweredByProspecter() {
   const { t } = useTranslation()
 
