@@ -408,6 +408,28 @@ describe('my organization’s logo removal', () => {
     )
   })
 
+  it('offers no second « Retirer le logo » while the toast may take the removal back', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = renderMyOrganizationLogo(myAccountWithALogo)
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le logo' }))
+
+    expect(await screen.findByText('Logo retiré')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retirer le logo' })).not.toBeInTheDocument()
+  })
+
+  it('disables « Changer le logo » while the removal is sent', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockReturnValue(new Promise<Response>(() => {}))
+    const user = renderMyOrganizationLogo(myAccountWithALogo)
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le logo' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Changer le logo' })).toBeDisabled())
+  })
+
   it('offers no « Retirer le logo » when my account does not offer to remove it', () => {
     renderMyOrganizationLogo({ ...myAccountWithALogo, _links: myAccountToChange._links })
 
