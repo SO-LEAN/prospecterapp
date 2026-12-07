@@ -9,10 +9,14 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\ComparedField;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\CompareWithDirectory;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\DirectoryComparison;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
 use Prospecter\Core\Prospecting\Domain\Model\Establishment;
+use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Tests\Core\Acceptance\Expect;
@@ -21,15 +25,19 @@ final class EstablishmentContext implements Context
 {
     use SharesTheScenario;
 
+    private const array FIELDS = ['corporateName' => 'raison sociale', 'legalForm' => 'forme juridique', 'siret' => 'SIRET', 'address' => 'adresse'];
+    private const array DIFFERENCES = ['none' => 'aucune', 'caseOnly' => 'à la casse près', 'toAdd' => 'à ajouter', 'toReplace' => 'à remplacer'];
+
     /** @var list<FoundEstablishment>|null */
     private ?array $proposed = null;
     private bool $unanswered = false;
+    private ?DirectoryComparison $comparison = null;
 
     #[Given('l\'annuaire des entreprises connaît les établissements :')]
     public function theDirectoryKnows(TableNode $table): void
     {
         foreach ($table->getHash() as $row) {
-            $this->application->directory->know(new Establishment(new Siret($row['SIRET']), $row['dénomination'], new Address($row['rue'], $row['code postal'], $row['ville'], $row['pays'] ?? null), $row['activité'], 'fermé' === $row['état'], $row['commune']));
+            $this->application->directory->know(new Establishment(new Siret($row['SIRET']), $row['dénomination'], new Address($row['rue'], $row['code postal'], $row['ville'], $row['pays'] ?? null), $row['activité'] ?? null, 'fermé' === $row['état'], $row['commune'] ?? null, $row['nature juridique'] ?? null));
         }
     }
 
@@ -88,5 +96,84 @@ final class EstablishmentContext implements Context
     public function theDirectoryProposesNothingForWantOfAnAnswer(): void
     {
         Expect::that($this->unanswered, 'The directory was expected not to answer');
+    }
+
+    #[When('je compare :name à l\'annuaire')]
+    public function iCompareWithTheDirectory(string $name): void
+    {
+        $this->compare(new CompareWithDirectory($this->scenario->idOf($name)));
+    }
+
+    #[When('je compare :name à l\'établissement :siret de l\'annuaire')]
+    public function iCompareWithTheEstablishment(string $name, string $siret): void
+    {
+        $this->compare(new CompareWithDirectory($this->scenario->idOf($name), $siret));
+    }
+
+    private function compare(CompareWithDirectory $query): void
+    {
+        try {
+            $this->comparison = $this->application->compareWithDirectory($query);
+        } catch (\RuntimeException) {
+            $this->unanswered = true;
+        }
+    }
+
+    #[Then('l\'annuaire propose :')]
+    public function theDirectoryOffers(TableNode $table): void
+    {
+        Expect::same($table->getHash(), array_map(static fn (ComparedField $field): array => [
+            'champ' => self::FIELDS[$field->field],
+            'dans Prospecter' => (string) $field->inProspecter,
+            'dans l\'annuaire' => $field->inDirectory,
+            'différence' => self::DIFFERENCES[$field->difference],
+        ], $this->compared()->fields));
+    }
+
+    #[Then('l\'annuaire propose d\'ajouter le SIRET :siret')]
+    public function theDirectoryOffersToAddTheSiret(string $siret): void
+    {
+        Expect::same([null, $siret, 'toAdd'], $this->comparedSiret());
+    }
+
+    #[Then('l\'annuaire propose de remplacer le SIRET :recorded par :siret')]
+    public function theDirectoryOffersToReplaceTheSiret(string $recorded, string $siret): void
+    {
+        Expect::same([$recorded, $siret, 'toReplace'], $this->comparedSiret());
+    }
+
+    /**
+     * @return array{?string, ?string, ?string} what Prospecter records, what the directory gives, and their difference
+     */
+    private function comparedSiret(): array
+    {
+        $field = array_find($this->compared()->fields, static fn (ComparedField $field): bool => 'siret' === $field->field);
+
+        return [$field?->inProspecter, $field?->inDirectory, $field?->difference];
+    }
+
+    #[Then('l\'annuaire signale que l\'établissement est fermé')]
+    public function theDirectoryTellsTheEstablishmentHasClosed(): void
+    {
+        Expect::that($this->compared()->establishment->closed, 'The establishment was expected to be closed');
+    }
+
+    #[Then('c\'est refusé : l\'annuaire ne connaît pas ce SIRET')]
+    public function itIsRefusedForAnUnknownSiret(): void
+    {
+        $refusal = $this->application->refusal();
+        Expect::that(ErrorType::NotFound === $refusal?->type, sprintf('Not found was expected, got: %s', $refusal?->getMessage() ?? 'no refusal'));
+        Expect::same('unknownEstablishment', $refusal?->reason);
+    }
+
+    #[Then('c\'est refusé, faute de réponse de l\'annuaire')]
+    public function itIsRefusedForWantOfAnAnswer(): void
+    {
+        Expect::that($this->unanswered, 'The directory was expected not to answer');
+    }
+
+    private function compared(): DirectoryComparison
+    {
+        return Expect::present($this->comparison, sprintf('A comparison was expected, got: %s', $this->unanswered ? 'no answer' : $this->application->refusal()?->getMessage()));
     }
 }

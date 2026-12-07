@@ -1510,6 +1510,8 @@ export const fr = {
     invalidPhoneNumber: 'Le numéro « {{phoneNumber}} » n’est pas un numéro de téléphone valide.',
     invalidSiret: 'Ce SIRET n’est pas valide : 14 chiffres, dont le dernier est une clé de contrôle.',
     siretAlreadyUsed: 'Ce SIRET est déjà celui {{organization, de}}.',
+    noEstablishmentToCompare:
+      '{{organization}} n’a pas de SIRET : choisissez son établissement dans l’annuaire.',
     notAWebAddress: 'Ce n’est pas l’adresse d’une page web.',
     referenceOfAnotherKind: '$t(links.ofAnotherKind.{{source}})',
     unrecognizedPage: 'Cette page de {{host}} ne désigne ni une personne ni une organisation.',
@@ -1569,6 +1571,7 @@ export const fr = {
     unknownAccount: 'Compte introuvable.',
     unknownMember: 'Membre introuvable.',
     unknownOrganization: 'Organisation introuvable.',
+    unknownEstablishment: 'L’annuaire des entreprises ne connaît pas ce SIRET.',
     unknownPerson: 'Personne introuvable.',
     unknownContact: 'Contact introuvable.',
     invalidTag: '« {{tag}} » ne fait pas un tag : de 1 à 30 lettres, chiffres ou « _ ».',

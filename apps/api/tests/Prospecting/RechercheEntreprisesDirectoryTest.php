@@ -31,6 +31,43 @@ class RechercheEntreprisesDirectoryTest extends TestCase
         $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', true, '69383')], $directory->named('ACME'));
     }
 
+    public function testAnEstablishmentIsFoundByItsSiret(): void
+    {
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383'))))), self::SEARCH_URL);
+
+        $this->assertEquals(new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', false, '69383'), $directory->withSiret(new Siret('55210055400021')));
+    }
+
+    public function testAnEstablishmentHasItsCompanysLegalCategory(): void
+    {
+        $company = self::company('SAFRAN', self::establishment('56208213000013', '2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS', '75115'));
+        $company['nature_juridique'] = '5599';
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL);
+
+        $this->assertSame('5599', $directory->named('SAFRAN')[0]->legalCategory);
+    }
+
+    public function testAnotherEstablishmentOfTheCompanyIsNotTheOneWithTheSiret(): void
+    {
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400013', '1 RUE DE LA PAIX 75002 PARIS', '75102'))))), self::SEARCH_URL);
+
+        $this->assertNull($directory->withSiret(new Siret('55210055400021')));
+    }
+
+    public function testAnEstablishmentIsSearchedByItsSiret(): void
+    {
+        $asked = [];
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(static function (string $method, string $url) use (&$asked): JsonMockResponse {
+            $asked[] = $url;
+
+            return new JsonMockResponse(self::companies());
+        }), self::SEARCH_URL);
+
+        $directory->withSiret(new Siret('55210055400021'));
+
+        $this->assertSame([self::SEARCH_URL.'?q=55210055400021&per_page=10&limite_matching_etablissements=10'], $asked);
+    }
+
     #[DataProvider('countriesAbroad')]
     public function testAHeadOfficeAbroadIsInTheCountryTheDirectoryNames(string $name, ?string $country): void
     {
