@@ -55,6 +55,14 @@ describe('warningOn', () => {
     })
   })
 
+  it('proposes the working days that none of the zones on holiday spends on holiday', () => {
+    expect(warningOn(day('2027-02-15'), 'national')).toEqual({
+      reason: { about: 'schoolHolidays', zonesOnHoliday: [{ holidays: 'winter', zones: ['A', 'C'] }] },
+      before: day('2027-02-05'),
+      after: day('2027-03-01'),
+    })
+  })
+
   it.each([
     ['a working day', '2026-11-26'],
     ['a likely bridge, which stays a working day', '2026-07-13'],
