@@ -242,7 +242,27 @@ describe('the « … » menu in an organization card’s header', () => {
     expect(stopping && new URL(stopping.url).pathname).toBe(`/api/organizations/${SAFRAN}`)
   })
 
-  it('is left out while the card does not offer to stop prospecting', async () => {
+  it('holds « Mettre à jour depuis l’annuaire », which opens the comparison', async () => {
+    theApiAnswers(
+      {},
+      {
+        reviseFromDirectory: link(`/api/organizations/${SAFRAN}/directory-revision`, 'POST'),
+        compareWithDirectory: link(`/api/organizations/${SAFRAN}/directory-comparison`),
+        searchEstablishments: link(`/api/organizations/${SAFRAN}/establishments`),
+      },
+    )
+    const header = await theHeader()
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Autres actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Mettre à jour depuis l’annuaire' }))
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Mettre à jour Safran SA depuis l’annuaire' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Arrêter de prospecter' })).not.toBeInTheDocument()
+  })
+
+  it('is left out while the card offers none of its gestures', async () => {
     theApiAnswers()
     const header = await theHeader()
 

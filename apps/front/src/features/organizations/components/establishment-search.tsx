@@ -73,7 +73,8 @@ function EstablishmentsOfTheName({ name, onChoose }: { name: string } & Choosing
   return <Establishments establishments={data?.establishments} error={error} onChoose={onChoose} />
 }
 
-function EstablishmentsOfTheOrganization({
+/** The establishments the organization may be, for the member to choose one. */
+export function EstablishmentsOfTheOrganization({
   organizationId,
   onChoose,
 }: { organizationId: string } & Choosing) {

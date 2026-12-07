@@ -103,6 +103,21 @@ export const establishmentsQuery = (id: string) =>
     { retry: false },
   )
 
+export type DirectoryComparison = components['schemas']['DirectoryComparisonResource']
+export type ComparedField = components['schemas']['ComparedFieldResource']
+
+/**
+ * The organization compared with an establishment of the directory: the one chosen, or else the one of its SIRET. As
+ * above, without a retry.
+ */
+export const directoryComparisonQuery = (id: string, siret?: string) =>
+  api.queryOptions(
+    'get',
+    '/api/organizations/{id}/directory-comparison',
+    { params: { path: { id }, query: siret ? { siret } : {} } },
+    { retry: false },
+  )
+
 /** The establishments named like the organization a member is about to prospect. As above, without a retry. */
 export const establishmentsNamedQuery = (name: string) =>
   api.queryOptions('get', '/api/establishments', { params: { query: { name } } }, { retry: false })
