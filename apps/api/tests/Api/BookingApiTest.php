@@ -486,6 +486,8 @@ class BookingApiTest extends ApiTestCase
 
         $this->assertResponseHeaderSame('Content-Type', 'text/html; charset=UTF-8');
         $this->assertSame([
+            'title' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT',
+            'link' => 'https://front.test.prospecter.io/booking/'.$code,
             'og:title' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT',
             'og:description' => '15 min, en visio ou par téléphone',
             'og:type' => 'website',
@@ -575,9 +577,12 @@ class BookingApiTest extends ApiTestCase
             $this->previewTagsOf('/booking/'.self::A_CODE);
         }
 
-        $this->client->request('GET', '/booking/'.self::A_CODE);
+        $problem = $this->requestJson('GET', '/booking/'.self::A_CODE);
 
         $this->assertResponseStatusCodeSame(429);
+        $this->assertSame('tooManyRequests', $problem['reason']);
+        $this->assertResponseHasHeader('Retry-After');
+        $this->assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
     }
 
     public function testASlotJustTakenIsRefused(): void
@@ -731,6 +736,8 @@ class BookingApiTest extends ApiTestCase
     private static function siteTagsOf(string $path): array
     {
         return [
+            'title' => 'Prospecter',
+            'link' => 'https://front.test.prospecter.io'.$path,
             'og:title' => 'Prospecter',
             'og:description' => 'Vos prospects, vos échanges et vos rendez-vous, au même endroit.',
             'og:type' => 'website',
@@ -746,7 +753,8 @@ class BookingApiTest extends ApiTestCase
     }
 
     /**
-     * The Open Graph and Twitter tags of the page a preview robot reads, by their name.
+     * The page a preview robot reads: its title, its link to the SPA's page, and its Open Graph and Twitter tags by
+     * their name.
      *
      * @return array<string, string>
      */
@@ -755,7 +763,7 @@ class BookingApiTest extends ApiTestCase
         $page = $this->client->request('GET', $uri, server: ['HTTP_USER_AGENT' => 'LinkedInBot/1.0']);
         $this->assertResponseIsSuccessful();
 
-        $tags = [];
+        $tags = ['title' => $page->filterXPath('//title')->text(), 'link' => Typed::string($page->filterXPath('//body//a')->attr('href'))];
         foreach ($page->filterXPath('//meta[@property or @name]') as $meta) {
             \assert($meta instanceof \DOMElement);
             $tags[$meta->getAttribute('property') ?: $meta->getAttribute('name')] = $meta->getAttribute('content');
