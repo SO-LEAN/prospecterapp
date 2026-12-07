@@ -15,6 +15,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
+use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
@@ -74,6 +75,20 @@ class DynamoOrganizationOfContactRetrieverTest extends ApiTestCase
         $organizations = self::service(OrganizationOfContactRetriever::class)->ofContacts([$ada], $prospector->accountId);
 
         $this->assertEqualsCanonicalizing([['ACME', self::LOGO, 'png', 2048], ['Globex', null, null, null]], array_map(static fn (OrganizationOfContact $organization): array => [$organization->fullName, $organization->logo?->url, $organization->logo?->extension, $organization->logo?->size], $organizations[$ada->value]));
+    }
+
+    public function testEachOrganizationComesWithItsPostalCodeCityAndCountry(): void
+    {
+        $prospector = new Prospector(new MemberId(self::newIdentity()), new AccountId(self::newIdentity()));
+        $ada = new ContactId(self::newIdentity());
+        $acme = $this->prospect($prospector, 'ACME', $ada);
+        $acme->relocateTo(new Address('12 rue de la République', '69002', 'Lyon', 'FR'), null, by: $prospector->id, at: new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(OrganizationRepository::class)->save($acme);
+        $this->prospect($prospector, 'Globex', $ada);
+
+        $organizations = self::service(OrganizationOfContactRetriever::class)->ofContacts([$ada], $prospector->accountId);
+
+        $this->assertEqualsCanonicalizing([['ACME', '69002', 'Lyon', 'FR'], ['Globex', null, null, null]], array_map(static fn (OrganizationOfContact $organization): array => [$organization->fullName, $organization->postalCode, $organization->city, $organization->country], $organizations[$ada->value]));
     }
 
     public function testAnAttachmentWrittenBeforeTheMomentWasKeptHasNone(): void
