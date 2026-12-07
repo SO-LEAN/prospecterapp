@@ -12,7 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
- * The preview card of a booking link, painted for the API on the test bucket of MiniStack, recreated before each test.
+ * A booking link's preview card, painted for the API in MiniStack's test bucket, recreated before each test.
  */
 class BookingCardsTest extends WebTestCase
 {
@@ -154,6 +154,7 @@ class BookingCardsTest extends WebTestCase
         $this->client->request('POST', '/booking-cards', server: ['HTTP_X_STORAGE_TOKEN' => 'test-storage-token', 'CONTENT_TYPE' => 'application/json'], content: (string) json_encode($card));
 
         $this->assertResponseStatusCodeSame(400);
+        $this->assertStringStartsWith('A booking card is expected', $this->client->getCrawler()->filterXPath('//title')->text());
     }
 
     /**
