@@ -1,18 +1,31 @@
-/** A known platform's mark: LinkedIn's logo, or initials in the platform's colour. */
-export type Mark = 'linkedIn' | { initials: string; color: string }
+import collectiveWorkLogo from '@/assets/platforms/collective-work.png'
+import freeWorkLogo from '@/assets/platforms/free-work.svg'
+import maltLogo from '@/assets/platforms/malt.png'
+import welcomeToTheJungleLogo from '@/assets/platforms/welcome-to-the-jungle.png'
+
+/**
+ * A known platform's mark: LinkedIn's logo, or the platform's favicon on a plain ground. The ground is the brand's colour
+ * or white, so that nothing shows through the logo.
+ */
+export type Mark = 'linkedIn' | { logo: string; ground: string }
 
 /** A platform the application recognizes by its domain: its name and its mark. */
 export type KnownPlatform = { name: string; mark: Mark }
 
-const MALT: KnownPlatform = { name: 'Malt', mark: { initials: 'M', color: '#FC5757' } }
+const WHITE = '#FFFFFF'
+
+const MALT: KnownPlatform = { name: 'Malt', mark: { logo: maltLogo, ground: '#FF5C57' } }
 
 const KNOWN: Record<string, KnownPlatform> = {
   'linkedin.com': { name: 'LinkedIn', mark: 'linkedIn' },
   'malt.fr': MALT,
   'malt.com': MALT,
-  'collective.work': { name: 'Collective.work', mark: { initials: 'C', color: '#2B2B2B' } },
-  'free-work.com': { name: 'Free-Work', mark: { initials: 'F', color: '#1F6FEB' } },
-  'welcometothejungle.com': { name: 'Welcome to the Jungle', mark: { initials: 'W', color: '#1C1C1C' } },
+  'collective.work': { name: 'Collective.work', mark: { logo: collectiveWorkLogo, ground: WHITE } },
+  'free-work.com': { name: 'Free-Work', mark: { logo: freeWorkLogo, ground: WHITE } },
+  'welcometothejungle.com': {
+    name: 'Welcome to the Jungle',
+    mark: { logo: welcomeToTheJungleLogo, ground: '#FFCD00' },
+  },
 }
 
 /** The platform a domain belongs to, its subdomains included (`fr.linkedin.com`), or none. */
