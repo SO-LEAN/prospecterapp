@@ -151,7 +151,7 @@
                         "description": "Missing or invalid access token"
                     },
                     "403": {
-                        "description": "The signed-in user is not a user",
+                        "description": "The signed-in member does not administer their account (administratorsOnly)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -193,7 +193,7 @@
                         "description": "Missing or invalid access token"
                     },
                     "403": {
-                        "description": "The signed-in user is not a user",
+                        "description": "The signed-in member does not administer their account (administratorsOnly)",
                         "content": {
                             "application/json": {
                                 "schema": {

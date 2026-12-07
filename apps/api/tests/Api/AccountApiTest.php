@@ -57,7 +57,6 @@ class AccountApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/me', 'method' => 'GET'], $links['self']);
         $this->assertSame(['href' => '/api/me/name', 'method' => 'PATCH'], $links['changeMyName']);
         $this->assertSame(['href' => '/api/me/picture', 'method' => 'POST'], $links['changeMyPicture']);
-        $this->assertSame(['href' => '/api/me/organization/logo', 'method' => 'POST'], $links['changeMyOrganizationLogo']);
         $this->assertSame(['href' => '/api/me/organization/address', 'method' => 'PATCH'], $links['relocateMyOrganization']);
     }
 
@@ -186,12 +185,15 @@ class AccountApiTest extends ApiTestCase
 
     public function testChangeMyPictureAndMyOrganizationLogo(): void
     {
+        $this->signInAsAnAdministrator();
+
         $this->assertStringEndsWith('.png', self::stringAt($this->uploadImage('/api/me/picture'), 'picture', 'url'));
         $this->assertStringEndsWith('.png', self::stringAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo', 'url'));
     }
 
     public function testRemoveMyOrganizationLogoAndItsFile(): void
     {
+        $this->signInAsAnAdministrator();
         $logo = self::stringAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo', 'url');
 
         $account = $this->requestJson('DELETE', '/api/me/organization/logo');
@@ -201,9 +203,12 @@ class AccountApiTest extends ApiTestCase
         $this->assertFalse(self::service(InMemoryStorage::class)->has($logo), 'removed from the storage');
     }
 
-    public function testMyAccountOffersToRemoveTheLogoOnlyWhenTheOrganizationHasOne(): void
+    public function testMyAccountOffersAnAdministratorToChangeTheLogoAndToRemoveItOnlyWhenTheOrganizationHasOne(): void
     {
-        $this->assertArrayNotHasKey('removeMyOrganizationLogo', self::recordAt($this->requestJson('GET', '/api/me'), '_links'), 'no logo to remove');
+        $this->signInAsAnAdministrator();
+        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
+        $this->assertSame(['href' => '/api/me/organization/logo', 'method' => 'POST'], $links['changeMyOrganizationLogo']);
+        $this->assertArrayNotHasKey('removeMyOrganizationLogo', $links, 'no logo to remove');
 
         $withLogo = $this->uploadImage('/api/me/organization/logo');
 
@@ -213,36 +218,52 @@ class AccountApiTest extends ApiTestCase
     /**
      * @param list<Role> $roles
      */
-    #[DataProvider('everyMember')]
-    public function testEveryMemberWhoMayChangeTheLogoMayRemoveIt(string $member, array $roles): void
+    #[DataProvider('everyMemberButAnAdministrator')]
+    public function testOnlyAnAdministratorChangesOrRemovesTheLogo(string $member, array $roles): void
     {
+        $this->signInAsAnAdministrator();
         $this->uploadImage('/api/me/organization/logo');
         $this->login($this->aMemberOfTheFixtures($member, ...$roles));
 
-        $this->assertArrayHasKey('changeMyOrganizationLogo', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
-        $account = $this->requestJson('DELETE', '/api/me/organization/logo');
+        $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
+        $this->assertArrayNotHasKey('changeMyOrganizationLogo', $links);
+        $this->assertArrayNotHasKey('removeMyOrganizationLogo', $links);
 
-        $this->assertResponseIsSuccessful();
-        $this->assertNull(self::valueAt($account, 'organization', 'logo'));
+        $changed = $this->uploadImage('/api/me/organization/logo');
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('administratorsOnly', $changed['reason']);
+        $this->assertSame('Only the account\'s administrators can change its logo', $changed['detail']);
+
+        $removed = $this->requestJson('DELETE', '/api/me/organization/logo');
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('administratorsOnly', $removed['reason']);
+        $this->assertSame('Only the account\'s administrators can remove its logo', $removed['detail']);
     }
 
     /**
      * @return iterable<string, array{string, list<Role>}>
      */
-    public static function everyMember(): iterable
+    public static function everyMemberButAnAdministrator(): iterable
     {
+        yield 'a prospector managing the personal data' => ['prospector-with-the-right', [Role::User, Role::Prospector, Role::PersonalData]];
         yield 'a prospector without the right to manage personal data' => ['prospector-without-the-right', [Role::User, Role::Prospector]];
-        yield 'an administrator' => ['administrator', [Role::User, Role::Prospector, Role::Admin]];
         yield 'a member who does not prospect' => ['member-who-does-not-prospect', [Role::User]];
     }
 
     public function testRemovingALogoMyOrganizationDoesNotHaveIsAConflict(): void
     {
+        $this->signInAsAnAdministrator();
+
         $problem = $this->requestJson('DELETE', '/api/me/organization/logo');
 
         $this->assertResponseStatusCodeSame(409);
         $this->assertSame('noLogoToRemove', $problem['reason']);
         $this->assertSame(['logo'], $this->violatedFields($problem));
+    }
+
+    private function signInAsAnAdministrator(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::Admin));
     }
 
     private function aPersonWithTheEmail(string $email, AccountId $account): void

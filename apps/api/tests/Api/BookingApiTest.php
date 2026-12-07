@@ -156,7 +156,10 @@ class BookingApiTest extends ApiTestCase
 
     public function testAPublicPageShowsTheLogoOfItsHostsAccount(): void
     {
+        $administrator = $this->bearerOf($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
         $code = $this->anOpenPage();
+
+        $this->signInWith($administrator);
         $logo = self::recordAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo');
 
         $this->signOut();

@@ -12,7 +12,9 @@ use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
+use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Rule\AccountPossibilities;
+use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -51,7 +53,7 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
             organizationCountry: $address?->country,
             organizationLongitude: $geoPoint?->longitude,
             organizationLatitude: $geoPoint?->latitude,
-            accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account['id'] === $accountId, null !== Documents::fileOf($account['logo']))),
+            accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account['id'] === $accountId, AdministrationRight::isGrantedBy(...array_map(Role::from(...), Typed::strings($member['roles']))), null !== Documents::fileOf($account['logo']))),
             createdAt: Documents::momentOf(Typed::string($account['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($account['modifiedAt'])),
         );

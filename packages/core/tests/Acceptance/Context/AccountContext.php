@@ -17,6 +17,7 @@ use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\Remove
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentity;
 use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Model\Account;
+use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
@@ -39,6 +40,9 @@ final class AccountContext implements Context
 
     private ?MyAccount $account = null;
     private ?PersonCard $myPerson = null;
+
+    /** @var array<string, Member> by account name */
+    private array $administrators = [];
 
     #[Given('mon profil est :')]
     public function myProfileIs(TableNode $table): void
@@ -120,7 +124,15 @@ final class AccountContext implements Context
     public function theAccountHasTheLogo(string $name, string $fileName): void
     {
         $account = $this->application->accounts->get($this->scenario->accountIdOf($name));
-        $account->changeLogo($this->storedImage($fileName), by: $this->scenario->aMemberOf('l\'administrateur de '.$name, $name, ...Role::cases()), at: $this->application->now());
+        $account->changeLogo($this->storedImage($fileName), by: $this->administratorOf($name), at: $this->application->now());
+        $this->application->accounts->save($account);
+    }
+
+    #[Given('le logo du compte :name a été retiré')]
+    public function theAccountLogoWasRemoved(string $name): void
+    {
+        $account = $this->application->accounts->get($this->scenario->accountIdOf($name));
+        $account->removeLogo(by: $this->administratorOf($name), at: $this->application->now());
         $this->application->accounts->save($account);
     }
 
@@ -189,6 +201,14 @@ final class AccountContext implements Context
         $account = $this->application->accounts->get($this->scenario->accountIdOf($name));
 
         Expect::same(null, StateOf::the($account)->objectOrNull('logo', File::class));
+    }
+
+    /**
+     * The account's administrator who changes its logo behind the scenario, registered at their first gesture.
+     */
+    private function administratorOf(string $account): Member
+    {
+        return $this->administrators[$account] ??= $this->scenario->aMemberOf('l\'administrateur de '.$account, $account, ...Role::cases());
     }
 
     private function storedImage(string $fileName): File
