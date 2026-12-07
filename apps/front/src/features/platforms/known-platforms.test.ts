@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import collectiveWorkLogo from '@/assets/platforms/collective-work.png'
+import freeWorkLogo from '@/assets/platforms/free-work.svg'
+import maltLogo from '@/assets/platforms/malt.png'
+import welcomeToTheJungleLogo from '@/assets/platforms/welcome-to-the-jungle.png'
 import { knownPlatformOf, platformNameOf } from './known-platforms'
 
 describe('platformNameOf', () => {
@@ -18,11 +22,14 @@ describe('platformNameOf', () => {
 describe('knownPlatformOf', () => {
   it.each([
     ['linkedin.com', { name: 'LinkedIn', mark: 'linkedIn' }],
-    ['malt.fr', { name: 'Malt', mark: { initials: 'M', color: '#FC5757' } }],
-    ['malt.com', { name: 'Malt', mark: { initials: 'M', color: '#FC5757' } }],
-    ['collective.work', { name: 'Collective.work', mark: { initials: 'C', color: '#2B2B2B' } }],
-    ['free-work.com', { name: 'Free-Work', mark: { initials: 'F', color: '#1F6FEB' } }],
-    ['welcometothejungle.com', { name: 'Welcome to the Jungle', mark: { initials: 'W', color: '#1C1C1C' } }],
+    ['malt.fr', { name: 'Malt', mark: { logo: maltLogo, ground: '#FF5C57' } }],
+    ['malt.com', { name: 'Malt', mark: { logo: maltLogo, ground: '#FF5C57' } }],
+    ['collective.work', { name: 'Collective.work', mark: { logo: collectiveWorkLogo, ground: '#FFFFFF' } }],
+    ['free-work.com', { name: 'Free-Work', mark: { logo: freeWorkLogo, ground: '#FFFFFF' } }],
+    [
+      'welcometothejungle.com',
+      { name: 'Welcome to the Jungle', mark: { logo: welcomeToTheJungleLogo, ground: '#FFCD00' } },
+    ],
   ])('knows %s by its name and its mark', (domain, platform) => {
     expect(knownPlatformOf(domain)).toEqual(platform)
   })

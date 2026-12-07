@@ -1,22 +1,43 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import maltLogo from '@/assets/platforms/malt.png'
 import { PlatformMark } from './platform-mark'
 
-const theMarkOf = (host: string) => render(<PlatformMark host={host} />).container.querySelector('svg')
+const theMarkOf = (host: string) => render(<PlatformMark host={host} />).container.firstElementChild
+
+/** A small logo is inlined in the bundle as a `data:` address, which the browser reads without asking anyone. */
+const originAskedFor = (source: string) =>
+  source.startsWith('data:') ? window.location.origin : new URL(source, window.location.origin).origin
+
+const DOMAINS_WITH_A_FAVICON = [
+  'malt.fr',
+  'malt.com',
+  'collective.work',
+  'free-work.com',
+  'welcometothejungle.com',
+]
 
 describe('PlatformMark', () => {
   it('shows LinkedIn’s logo', () => {
     expect(theMarkOf('fr.linkedin.com')?.querySelector('path')).toHaveAttribute('fill', '#0A66C2')
   })
 
-  it('shows a known platform’s initials in its colour', () => {
-    const mark = theMarkOf('malt.fr')
-
-    expect([
-      mark?.querySelector('text')?.textContent,
-      mark?.querySelector('rect')?.getAttribute('fill'),
-    ]).toEqual(['M', '#FC5757'])
+  it('shows a known platform’s logo', () => {
+    expect(theMarkOf('malt.fr')?.querySelector('img')).toHaveAttribute('src', maltLogo)
   })
+
+  it('lays a known platform’s logo on its brand’s plain ground', () => {
+    expect(theMarkOf('malt.fr')).toHaveStyle({ backgroundColor: '#FF5C57' })
+  })
+
+  it.each(DOMAINS_WITH_A_FAVICON)(
+    'asks no other domain than the application’s for the logo of %s',
+    (domain) => {
+      const logo = theMarkOf(domain)?.querySelector('img')?.getAttribute('src') ?? 'https://nowhere.test'
+
+      expect(originAskedFor(logo)).toBe(window.location.origin)
+    },
+  )
 
   it('shows the web for a platform it does not know', () => {
     expect(theMarkOf('annuaire-xyz.com')).toHaveClass('lucide-globe')
