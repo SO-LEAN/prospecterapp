@@ -411,3 +411,43 @@ test('on a phone, a contact read masked shows « Données masquées » beside it
     'no line for no organization',
   ).toHaveCSS('display', 'none')
 })
+
+const A_BOOKING_CODE = 'e2e-phone-rows'
+
+/**
+ * A public page on the journey browser's clock, UTC: its first day has slots at 9h00, 9h15 and 9h30, its second day
+ * only at 9h30.
+ */
+const aPublicPageWithTwoDaysApart = {
+  open: true,
+  slotMinutes: 15,
+  host: { firstName: 'Camille', lastName: 'Martin', organization: 'SOLEAN IT' },
+  channels: ['call'],
+  timeZone: 'UTC',
+  days: [
+    {
+      day: '2099-03-02',
+      slots: ['09:00', '09:15', '09:30'].map((time) => ({ start: `2099-03-02T${time}:00Z`, taken: false })),
+    },
+    { day: '2099-03-03', slots: [{ start: '2099-03-03T09:30:00Z', taken: false }] },
+  ],
+}
+
+test('on a phone, the public booking page keeps an hour on the same row from one day to the next', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.pathname === `/api/booking-pages/${A_BOOKING_CODE}`,
+    (route) => route.fulfill({ json: aPublicPageWithTwoDaysApart }),
+  )
+  await page.goto(`/booking/${A_BOOKING_CODE}`)
+  const atHalfPastNine = page.getByRole('button', { name: /9h30/ })
+  await expect(atHalfPastNine).toHaveCount(2)
+
+  const [first, second] = [
+    await atHalfPastNine.first().boundingBox(),
+    await atHalfPastNine.last().boundingBox(),
+  ]
+  if (!first || !second) throw new Error('a slot at 9h30 is not on the screen')
+  expect(second.y).toBe(first.y)
+})
