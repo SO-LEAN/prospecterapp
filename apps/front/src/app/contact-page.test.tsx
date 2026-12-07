@@ -565,7 +565,10 @@ async function theHeader() {
 }
 
 describe('the gestures in a contact card’s header', () => {
-  afterEach(() => theApi.mockReset())
+  afterEach(() => {
+    vi.useRealTimers()
+    theApi.mockReset()
+  })
 
   it('offers « Noter » first, then « Planifier » and « Action », each with its key', async () => {
     theApiServesTheCard()
@@ -647,6 +650,39 @@ describe('the gestures in a contact card’s header', () => {
     expect(within(planning).getByLabelText(/^Lieu/)).toHaveValue(
       '2 boulevard du Général Martial Valin, 75015 Paris, France',
     )
+  })
+
+  it('warns from « Planifier » that the zone of one of the contact’s organizations is on holiday that day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-02-08T08:00'))
+    theApiServesTheCard()
+    const theCard = theApi.getMockImplementation() as typeof fetch
+    theApi.mockImplementation(async (input) =>
+      new URL((input as Request).url).pathname === `/api/contacts/${ADA}/organizations`
+        ? Response.json({
+            items: [
+              { id: ADA, name: 'Safran', postalCode: '75015', city: 'Paris', country: 'FR', _links: {} },
+              {
+                id: ADA,
+                name: 'Alsatis',
+                postalCode: '67000',
+                city: 'Strasbourg',
+                country: 'FR',
+                _links: {},
+              },
+            ],
+          })
+        : theCard(input),
+    )
+    const header = await theHeader()
+
+    await userEvent.click(await within(header).findByRole('button', { name: /^Planifier/ }))
+    const planning = await screen.findByRole('dialog', { name: 'Planifier' })
+
+    expect(
+      await within(planning).findByText('Paris est en zone C, en vacances d’hiver ce jour-là.'),
+    ).toBeInTheDocument()
+    expect(within(planning).queryByText(/Strasbourg/)).not.toBeInTheDocument()
   })
 
   it('closes « Nouvelle action à faire » on Escape, and opens it again on A', async () => {

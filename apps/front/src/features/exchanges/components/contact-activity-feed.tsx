@@ -17,6 +17,7 @@ import {
   timelineQuery,
   upcomingQuery,
   useContactTimelineLinks,
+  useProspectPlaces,
 } from '../queries'
 import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
@@ -254,6 +255,7 @@ type ContactPlanFormProps = {
 /** Plans once the place to meet the contact is known. That place is their organization's address, read when planning. */
 export function ContactPlanForm({ contactId, onSubmit, onCancel, slot }: ContactPlanFormProps) {
   const meetingPlace = useQuery(meetingPlaceQuery(contactId))
+  const prospectPlaces = useProspectPlaces({ kind: 'person', id: contactId })
 
   if (meetingPlace.isPending) {
     return null
@@ -262,6 +264,7 @@ export function ContactPlanForm({ contactId, onSubmit, onCancel, slot }: Contact
   return (
     <PlanForm
       proposedPlace={placeOf(meetingPlace.data?.address)}
+      prospectPlaces={prospectPlaces}
       slot={slot}
       onSubmit={onSubmit}
       onCancel={onCancel}
