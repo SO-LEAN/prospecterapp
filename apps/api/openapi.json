@@ -11655,6 +11655,19 @@
                             }
                         ]
                     },
+                    "postalCode": {
+                        "description": "Its postal code, which tells its school holiday zone. None when its address has none",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "country": {
+                        "type": "string",
+                        "nullable": true
+                    },
                     "_links": {
                         "$ref": "#/components/schemas/OrganizationOfContactLinksResource"
                     }

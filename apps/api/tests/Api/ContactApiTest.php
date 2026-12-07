@@ -50,6 +50,16 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame(['ACME'], array_column(self::recordsAt($this->requestJson('GET', '/api/contacts/'.self::stringAt($collected, 'id').'/organizations'), 'items'), 'name'));
     }
 
+    public function testAContactsOrganizationsComeWithTheirPostalCodeCityAndCountry(): void
+    {
+        $organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME'], 'address' => ['street' => '12 rue de la République', 'postalCode' => '69002', 'city' => 'Lyon', 'country' => 'FR']]), 'id');
+        $ada = $this->collectedId(self::ADA, $organization);
+
+        $organizations = self::recordsAt($this->requestJson('GET', '/api/contacts/'.$ada.'/organizations'), 'items');
+
+        $this->assertSame([['name' => 'ACME', 'postalCode' => '69002', 'city' => 'Lyon', 'country' => 'FR']], array_map(static fn (array $item): array => array_intersect_key($item, array_flip(['name', 'postalCode', 'city', 'country'])), $organizations));
+    }
+
     public function testWithoutTheRightAProspectorDoesNotCollectAContact(): void
     {
         $organization = $this->anOrganization('ACME');
@@ -262,7 +272,7 @@ class ContactApiTest extends ApiTestCase
 
         $this->assertCount(1, self::recordsAt($page, 'items'));
         $this->assertSame('Grace', self::valueAt($page, 'items', 0, 'name', 'firstName'));
-        $this->assertSame([['id' => $organization, 'name' => 'Navy', 'logo' => null, '_links' => ['self' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]]], self::valueAt($page, 'items', 0, 'organizations'));
+        $this->assertSame([['id' => $organization, 'name' => 'Navy', 'logo' => null, 'postalCode' => null, 'city' => null, 'country' => null, '_links' => ['self' => ['href' => '/api/organizations/'.$organization, 'method' => 'GET']]]], self::valueAt($page, 'items', 0, 'organizations'));
         $this->assertSame(['self', 'search', 'collect', 'recognizeCaller', 'searchByTags'], array_keys(self::recordAt($page, '_links')));
     }
 
