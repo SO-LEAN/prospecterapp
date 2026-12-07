@@ -43,6 +43,9 @@ const DAYS_ON_A_PHONE = 3
 /** Half a slot's height between two hours that do not touch: a slot is 2rem high, and the column's gap adds 0.5rem. */
 const GAP_BETWEEN_HOURS = 'h-2'
 
+/** An empty cell is as tall as a slot: 2rem, and 2.75rem below 48rem, where every button is a thumb's target (`styles.css`). */
+const AS_TALL_AS_A_SLOT = 'h-8 max-md:h-11'
+
 /**
  * The page that a public link leads to, read without signing in (ADR 0153, 0256): who the booker meets, the offered
  * channels, then the next 14 days' slots, free or taken, on the visitor's clock. A page that offers nothing says nothing else.
@@ -385,7 +388,7 @@ type CellProps = Omit<DayProps, 'day' | 'rows'> & { slot?: Slot }
 /** A day's cell on a row: its slot at that hour, free or taken, or nothing, as tall as a slot. */
 function CellOfTheRow({ slot, timeZone, choosable, chosen, onChoose }: CellProps) {
   if (!slot) {
-    return <span data-cell="empty" aria-hidden className="h-8" />
+    return <span data-cell="empty" aria-hidden className={AS_TALL_AS_A_SLOT} />
   }
   if (slot.taken) {
     return <TakenSlot start={slot.start} timeZone={timeZone} />
