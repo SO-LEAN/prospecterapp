@@ -174,6 +174,19 @@ describe("a card's breadcrumb", () => {
     expect(screen.getByRole('navigation', { name: "Fil d'Ariane" })).toHaveTextContent(/^Organisations$/)
   })
 
+  it('goes back to the list I came from, however far in the history the list is', async () => {
+    theApiServes({ [`/api/organizations/${MOSAIK}`]: atelierMosaik })
+    const router = await renderTheSpaAt('/campaigns')
+    await router.navigate({ to: '/organizations', search: { q: 'mosa' } })
+    await router.navigate({ to: '/organizations/$organizationId', params: { organizationId: MOSAIK } })
+
+    const breadcrumb = await theBreadcrumbOnceTheCardShows('Atelier Mosaïk')
+    await userEvent.click(within(breadcrumb).getByRole('link', { name: 'Organisations' }))
+
+    expect(await screen.findByRole('searchbox')).toHaveValue('mosa')
+    expect(router.history.location.state.__TSR_index).toBe(1)
+  })
+
   it('opens the list when the card was opened from a link, without history before it', async () => {
     theApiServes({ [`/api/contacts/${PAULINE}`]: paulineWendling })
     const router = await renderTheSpaAt(`/contacts/${PAULINE}`)
