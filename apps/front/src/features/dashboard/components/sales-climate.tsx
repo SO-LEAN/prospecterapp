@@ -25,6 +25,7 @@ import { cn } from '@/shared/lib/utils'
 import { listOfZones, namesOfZonesOnHoliday } from '@/shared/lib/zones-on-holiday-names'
 import { usePreferences } from '@/shared/stores/preferences'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 
 type Props = {
   today: Date
@@ -221,9 +222,6 @@ function Weekday({
   )
 }
 
-/** Each zone's tint, as the calendar's bands and legend draw it. */
-const ZONE_TINTS: Record<SchoolZone, string> = { A: 'bg-zone-a', B: 'bg-zone-b', C: 'bg-zone-c' }
-
 /** A zone's letter, then a segment for each weekday, in the zone's tint when the zone is on holiday that day. */
 function ZoneRow({ zone, weekdays }: { zone: SchoolZone; weekdays: Date[] }) {
   return (
@@ -235,7 +233,7 @@ function ZoneRow({ zone, weekdays }: { zone: SchoolZone; weekdays: Date[] }) {
           <span
             key={day.getTime()}
             data-on-holiday={onHoliday}
-            className={cn('h-1.5 flex-1 rounded-full', onHoliday ? ZONE_TINTS[zone] : 'bg-secondary')}
+            className={cn('h-1.5 flex-1 rounded-full', onHoliday ? SCHOOL_ZONE_TINTS[zone] : 'bg-secondary')}
           />
         )
       })}
