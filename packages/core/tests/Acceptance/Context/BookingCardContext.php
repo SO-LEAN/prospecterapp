@@ -63,7 +63,7 @@ final class BookingCardContext implements Context
     #[Then('la carte est celle du site')]
     public function theCardIsTheSites(): void
     {
-        Expect::same(get_object_vars(PublicBookingCard::unavailable()), null === $this->card ? null : get_object_vars($this->card));
+        Expect::same(['open' => false, 'host' => null, 'channels' => [], 'slotMinutes' => null], null === $this->card ? null : get_object_vars($this->card));
     }
 
     private function myCode(): string
