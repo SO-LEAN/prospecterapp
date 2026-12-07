@@ -179,6 +179,19 @@ describe('the gestures in an organization card’s header', () => {
     ).toBeInTheDocument()
   })
 
+  it('says nothing of school holidays from « Planifier » while the organization has no address', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(ONLY_ZONE_C_ON_HOLIDAY)
+    theApiAnswers()
+    const header = await theHeader()
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Planifier' }))
+    const planning = await screen.findByRole('dialog', { name: 'Planifier' })
+
+    expect(await within(planning).findByLabelText('Quand')).toBeInTheDocument()
+    expect(within(planning).queryByText(/ce jour-là/)).not.toBeInTheDocument()
+  })
+
   it.each([
     ['Noter', { note: false }, ['Planifier', 'Action']],
     ['Planifier', { plan: false }, ['Noter', 'Action']],
