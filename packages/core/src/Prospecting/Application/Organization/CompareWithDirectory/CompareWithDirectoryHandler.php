@@ -70,7 +70,7 @@ final readonly class CompareWithDirectoryHandler implements QueryHandler
      */
     private static function compared(string $field, ?string $inProspecter, ?string $inDirectory): ?ComparedField
     {
-        return null === $inDirectory ? null : new ComparedField($field, $inProspecter, $inDirectory, lcfirst(Difference::between($inProspecter, $inDirectory)->name));
+        return null === $inDirectory ? null : new ComparedField($field, $inProspecter, $inDirectory, Difference::between($inProspecter, $inDirectory)->value);
     }
 
     /**

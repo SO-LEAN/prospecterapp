@@ -7,15 +7,15 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 
 /**
- * How a value the company directory gives differs from the one an organization records. A value that differs only by
- * its case, its accents, its spaces or its punctuation is the same to the case.
+ * How a value the company directory gives differs from the one an organization records. A value that differs only in
+ * case, accents, spacing or punctuation counts as the same, up to case.
  */
-enum Difference
+enum Difference: string
 {
-    case None;
-    case CaseOnly;
-    case ToAdd;
-    case ToReplace;
+    case None = 'none';
+    case CaseOnly = 'caseOnly';
+    case ToAdd = 'toAdd';
+    case ToReplace = 'toReplace';
 
     #[\NoDiscard]
     public static function between(?string $recorded, string $inDirectory): self

@@ -19,7 +19,7 @@ class DifferenceTest extends TestCase
         $this->assertSame(Difference::None, Difference::between('56208213000013', '56208213000013'));
     }
 
-    public function testAValueThatDiffersOnlyByCaseAccentsOrSpacesIsTheSameToTheCase(): void
+    public function testAValueThatDiffersOnlyInCaseAccentsOrSpacingIsTheSameUpToCase(): void
     {
         $this->assertSame(Difference::CaseOnly, Difference::between('Électricité  du Rhône', 'ELECTRICITE DU RHONE'));
     }
