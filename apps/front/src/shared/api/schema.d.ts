@@ -1793,7 +1793,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the booking page that a public link leads to, without signing in: its free slots for 14 days from tomorrow, and how its host meets bookers. A closed, changed or unknown link, an oversized code, or a host without a connected calendar shows nothing, and the answer does not say why */
+        /** Get the booking page that a public link leads to, without signing in: its slots for 14 days from tomorrow, free or taken, and how its host meets bookers. A closed, changed or unknown link, an oversized code, or a host without a connected calendar shows nothing, and the answer does not say why */
         get: operations["get_api_public_booking_page"];
         put?: never;
         post?: never;

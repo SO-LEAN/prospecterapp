@@ -44,8 +44,8 @@ const DAYS_ON_A_PHONE = 3
 const GAP_BETWEEN_HOURS = 'h-2'
 
 /**
- * The page that a public link leads to, read without signing in (ADR 0153): who the booker meets, the offered channels,
- * then the free slots of the next 14 days, on the visitor's clock. A page that offers nothing says nothing else.
+ * The page that a public link leads to, read without signing in (ADR 0153, 0256): who the booker meets, the offered
+ * channels, then the next 14 days' slots, free or taken, on the visitor's clock. A page that offers nothing says nothing else.
  */
 export function PublicBookingPage({ code }: Props) {
   const { t } = useTranslation()
@@ -408,7 +408,7 @@ function CellOfTheRow({ slot, timeZone, choosable, chosen, onChoose }: CellProps
   )
 }
 
-/** A slot when the host is busy: at its place, struck through, and never chosen. It does not say why it is taken. */
+/** A slot when the host is busy: in its place, struck through, and never chosen. It does not say why it is taken. */
 function TakenSlot({ start, timeZone }: { start: string; timeZone: string }) {
   const { t } = useTranslation()
 
