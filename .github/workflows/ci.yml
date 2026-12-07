@@ -293,11 +293,83 @@ jobs:
           path: mutation/
           if-no-files-found: error
 
+  # A re-run (re-run failed jobs) keeps the earlier attempts' artifacts under the same names. download-artifact and gh
+  # run download then take one artifact per name by its id, which does not follow its date: a summary once read the
+  # empty artifact a shard left in its failed attempt, though the shard passed in the next one. So, from the second
+  # attempt on, once the mutation jobs end, this job lists the mutation artifacts the re-run left stale (make
+  # mutation-stale-artifacts): each artifact that a newer one with the same name replaced, and every summary of a part
+  # mutated in shards, which mutation-summary publishes again. It may only read the run's artifacts. A pull request
+  # from a fork gets a token that removes nothing, so it keeps its artifacts
+  mutation-stale-artifacts:
+    needs: [changes, mutation]
+    if: always() && github.run_attempt > 1 && needs.changes.outputs.mutations != '[]' && !github.event.pull_request.head.repo.fork
+    name: mutation stale artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ids: ${{ steps.stale.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Name the images
+        run: make images-env >> "$GITHUB_ENV"
+
+      - name: Cache the Node image
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/images/node.tar
+          key: image-${{ env.NODE_IMAGE }}
+
+      - name: Load the Node image
+        run: make image-load IMAGE=node ARCHIVE="$RUNNER_TEMP/images/node.tar"
+
+      - name: List the run's artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" --jq '.artifacts[]' \
+            | jq -s . > artifacts.json
+
+      - id: stale
+        name: Find the stale mutation artifacts
+        env:
+          SHARDED: ${{ needs.changes.outputs.merges || '[]' }}
+        # the ids only, whatever else the Node container prints; a failure of the command fails the step
+        run: |
+          stale=$(make -s mutation-stale-artifacts ARTIFACTS=artifacts.json SHARDED="$SHARDED")
+          echo "ids=$(grep -E '^[0-9]+$' <<<"$stale" | xargs)" >> "$GITHUB_OUTPUT"
+
+  # The only job that may remove the run's artifacts: it checks out no code, so none of the pull request's code runs
+  # with its token
+  mutation-attempts:
+    needs: mutation-stale-artifacts
+    if: always() && needs.mutation-stale-artifacts.outputs.ids != ''
+    name: mutation attempts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Remove the stale mutation artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDS: ${{ needs.mutation-stale-artifacts.outputs.ids }}
+        run: |
+          for id in $IDS; do
+            echo "Removing the artifact $id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+          done
+
   # The summary of a part mutated in shards: their counts, their survivors and the score of all their mutants, as the
   # artifact mutation-<part> that a part's only job publishes. Each shard's artifact is kept in it, in a folder of its own.
-  # A job cannot wait for some jobs of a matrix only: the summaries wait for every mutation job, the other parts' too
+  # A job cannot wait for some jobs of a matrix only: the summaries wait for every mutation job, the other parts' too,
+  # and for the removal of the stale artifacts of a re-run
   mutation-summary:
-    needs: [changes, mutation]
+    needs: [changes, mutation, mutation-stale-artifacts, mutation-attempts]
     if: always() && needs.changes.outputs.merges != '[]' && needs.changes.outputs.merges != ''
     name: mutation ${{ matrix.part }} summary
     runs-on: ubuntu-24.04
