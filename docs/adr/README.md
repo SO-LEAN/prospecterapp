@@ -7,7 +7,7 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | architecture | Accepted | 2026-10-15 |
 | [0002](0002-monorepo-with-a-local-core-package.md) | One repository: front, API and core, the core as a local Composer package | architecture | Accepted | 2026-10-13 |
 | [0003](0003-single-linear-main-branch.md) | A single linear `main`, short-lived branches, fast-forward only | architecture | Superseded by [0057](0057-continuous-integration-around-dev.md) | 2026-10-13 |
-| [0004](0004-php-8-5-and-symfony-8-1.md) | PHP 8.5 and Symfony 8.1, native types, PHPStan level 5 | architecture | Accepted | 2026-10-13 |
+| [0004](0004-php-8-5-and-symfony-8-1.md) | PHP 8.5 and Symfony 8.1, native types, PHPStan level 5 | architecture | Accepted, the Doctrine mapping superseded by [0048](0048-dynamodb-one-table-per-context-on-ministack.md), PHPStan level 5 superseded by [0192](0192-phpstan-checks-the-core-at-its-highest-level.md) | 2026-10-13 |
 | [0005](0005-clean-architecture-with-the-core-as-hexagon.md) | Clean architecture: the core is the hexagon, the API adapts, the front presents | architecture | Accepted | 2026-10-13 |
 | [0006](0006-react-spa-and-json-api.md) | A React SPA and a JSON API replace the server-rendered application | architecture | Accepted | 2026-10-14 |
 | [0007](0007-plain-symfony-controllers-one-per-endpoint.md) | Plain Symfony controllers, one per endpoint, resource-oriented URLs | architecture | Superseded by [0025](0025-one-business-intent-per-use-case-and-endpoint.md) | 2026-10-14 |
@@ -25,7 +25,7 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0019](0019-organizations-reachable-only-by-their-prospector.md) | An organization is reachable only by the organization prospecting it | domain | Superseded by [0026](0026-roles-in-the-api-ownership-and-state-in-the-aggregate.md) | 2026-10-15 |
 | [0020](0020-command-bus-instead-of-the-facade.md) | Use cases as commands on a command bus, no query bus | architecture | Superseded by [0029](0029-cqrs-with-a-synchronous-messenger-command-bus.md) | 2026-10-15 |
 | [0021](0021-use-cases-named-after-business-intents.md) | Use cases named after business intents | architecture | Superseded by [0025](0025-one-business-intent-per-use-case-and-endpoint.md) | 2026-10-14 |
-| [0022](0022-clean-code-conventions.md) | Clean code, as taught by Robert C. Martin, applied to PHP and TypeScript | architecture | Accepted | 2026-10-13, completed on 2026-10-15 |
+| [0022](0022-clean-code-conventions.md) | Clean code, as taught by Robert C. Martin, applied to PHP and TypeScript | architecture | Accepted, PHPStan level 5 superseded by [0192](0192-phpstan-checks-the-core-at-its-highest-level.md) | 2026-10-13, completed on 2026-10-15 |
 | [0023](0023-tactical-ddd-in-the-core.md) | Tactical DDD in the core: aggregates, value objects, repositories | architecture | Accepted | 2026-10-15 |
 | [0024](0024-uuid-v7-identities-given-by-the-repository.md) | Identities are UUID v7 given by the repository | architecture | Superseded by [0036](0036-client-gives-identity-and-moment-of-a-command.md) | 2026-10-15 |
 | [0025](0025-one-business-intent-per-use-case-and-endpoint.md) | One business intent per use case and per endpoint; edition by section | architecture | Accepted | 2026-10-15 |
