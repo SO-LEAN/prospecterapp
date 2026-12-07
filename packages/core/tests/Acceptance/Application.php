@@ -380,6 +380,10 @@ use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrgan
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHoldingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetailsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeLogo\ChangeLogoHandler;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\CompareWithDirectory;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\CompareWithDirectoryHandler;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\DirectoryComparison;
+use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\KeptDirectoryComparison;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithOrganization\CompareWithOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithOrganization\CompareWithOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithOrganization\KeptComparison as KeptOrganizationComparison;
@@ -1418,6 +1422,16 @@ final class Application
         $kept = new KeptEstablishments();
 
         return $this->ask(new SearchEstablishmentsHandler($this->organizationSheetRetriever, $this->directory), $query, $kept) ? $kept->establishments : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     */
+    public function compareWithDirectory(CompareWithDirectory $query): ?DirectoryComparison
+    {
+        $kept = new KeptDirectoryComparison();
+
+        return $this->ask(new CompareWithDirectoryHandler($this->organizationSheetRetriever, $this->directory), $query, $kept) ? $kept->comparison : null;
     }
 
     /**

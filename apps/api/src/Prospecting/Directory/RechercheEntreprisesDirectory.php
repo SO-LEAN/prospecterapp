@@ -21,7 +21,8 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 /**
  * The French State's company directory (Recherche d'entreprises). It is free, needs no key, and takes a few requests a
  * second. It answers the companies with a similar name, the closest first. Each company comes with its establishments
- * that match the search. An establishment's activity is its NAF code, because the directory gives no label.
+ * that match the search, and its legal category (`nature_juridique`, INSEE's code). An establishment's activity is its
+ * NAF code, because the directory gives no label.
  *
  * @see https://recherche-entreprises.api.gouv.fr/docs/
  */
@@ -58,6 +59,15 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     public function namedIn(string $name, string $municipalityCode): array
     {
         return $this->search($name, ['code_commune' => implode(',', self::municipalitiesOf($municipalityCode))]);
+    }
+
+    /**
+     * The directory searches a SIRET as it searches a name. It answers the establishment's company, with the
+     * establishment among those that match.
+     */
+    public function withSiret(Siret $siret): ?Establishment
+    {
+        return array_find($this->search($siret->value), static fn (Establishment $establishment): bool => $establishment->siret->value === $siret->value);
     }
 
     /**
@@ -149,10 +159,11 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     private static function establishmentsOf(array $company): array
     {
         $name = Typed::string($company['nom_complet']);
+        $legalCategory = Typed::stringOrNull($company['nature_juridique'] ?? null);
         $headOffice = Typed::document($company['siege'] ?? []);
 
         return array_values(array_filter(array_map(
-            static fn (array $establishment): ?Establishment => self::establishmentOf($name, $establishment, self::countryOf($establishment, $headOffice)),
+            static fn (array $establishment): ?Establishment => self::establishmentOf($name, $legalCategory, $establishment, self::countryOf($establishment, $headOffice)),
             Typed::documents($company['matching_etablissements']),
         )));
     }
@@ -191,7 +202,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
      *
      * @param array<string, mixed> $establishment
      */
-    private static function establishmentOf(string $name, array $establishment, ?string $country): ?Establishment
+    private static function establishmentOf(string $name, ?string $legalCategory, array $establishment, ?string $country): ?Establishment
     {
         try {
             $siret = new Siret(Typed::string($establishment['siret']));
@@ -199,7 +210,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
             return null;
         }
 
-        return new Establishment($siret, $name, self::addressOf($establishment, $country), Typed::stringOrNull($establishment['activite_principale']), self::CLOSED === $establishment['etat_administratif'], Typed::stringOrNull($establishment['commune']));
+        return new Establishment($siret, $name, self::addressOf($establishment, $country), Typed::stringOrNull($establishment['activite_principale']), self::CLOSED === $establishment['etat_administratif'], Typed::stringOrNull($establishment['commune']), $legalCategory);
     }
 
     /**
