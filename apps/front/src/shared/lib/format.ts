@@ -270,7 +270,7 @@ export function formatWeekdayName(day: Date): string {
   return weekdayNameFormat.format(day)
 }
 
-const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+export const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 const DAY_MS = 86_400_000
 const startOfDay = (moment: Date) =>
