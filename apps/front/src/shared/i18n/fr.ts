@@ -257,6 +257,7 @@ export const fr = {
     },
     schoolZones_one: 'zone {{zones}}',
     schoolZones_other: 'zones {{zones}}',
+    everyZone: 'toutes zones',
     salesDay: {
       weekend: 'week-end',
       bridge: 'pont probable',
