@@ -19,7 +19,6 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
-use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -121,7 +120,7 @@ final class Account implements ReleasesEvents
      *
      * @throws UnknownAccount
      * @throws AdministratorsOnly
-     * @throws NotPossibleInItsState
+     * @throws NoLogoToRemove
      */
     private function ensurePossible(AccountIntent $intent, Member $by): void
     {
@@ -129,29 +128,26 @@ final class Account implements ReleasesEvents
             throw UnknownAccount::identifiedBy($this->id);
         }
 
-        if (!$this->offers($intent, $by->administers())) {
-            throw $this->offers($intent, true) ? $this->administratorsOnly($intent) : $this->notPossibleInItsState($intent);
+        if (!$this->offers($intent, $by->administers(), true)) {
+            throw $this->administratorsOnly($intent);
+        }
+
+        if (!$this->offers($intent, $by->administers(), null !== $this->logo)) {
+            throw NoLogoToRemove::because('There is no logo to remove', 'logo');
         }
     }
 
-    private function offers(AccountIntent $intent, bool $toAnAdministrator): bool
+    private function offers(AccountIntent $intent, bool $toAnAdministrator, bool $withALogo): bool
     {
-        return in_array($intent, AccountPossibilities::given(true, $toAnAdministrator, null !== $this->logo), true);
+        return in_array($intent, AccountPossibilities::given(true, $toAnAdministrator, $withALogo), true);
     }
 
     private function administratorsOnly(AccountIntent $intent): AdministratorsOnly
     {
         return AdministratorsOnly::because(match ($intent) {
+            AccountIntent::ChangeLogo => 'Only the account\'s administrators can change its logo',
             AccountIntent::RemoveLogo => 'Only the account\'s administrators can remove its logo',
-            default => 'Only the account\'s administrators can change its logo',
+            default => throw new \LogicException(sprintf('%s is open to every member', $intent->name)),
         });
-    }
-
-    private function notPossibleInItsState(AccountIntent $intent): NotPossibleInItsState
-    {
-        return match ($intent) {
-            AccountIntent::RemoveLogo => NoLogoToRemove::because('There is no logo to remove', 'logo'),
-            default => NotPossibleInItsState::because(sprintf('%s is not possible now', $intent->name)),
-        };
     }
 }
