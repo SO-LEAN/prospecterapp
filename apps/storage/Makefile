@@ -12,7 +12,7 @@ db: ministack ## Recreate in MiniStack the buckets of the files (destroys local 
 	@$(call timed,Storage/buckets recreated,$(PHP) sh -c 'bin/console cache:clear >/dev/null && bin/console app:bucket:recreate')
 
 test: ministack-test ## Run the tests of the storage (on MiniStack); FILTER= a test by name; FAILED=1, FAIL_FAST=1
-	@$(PHP) bin/phpunit $(if $(FILTER),--filter='$(FILTER)') $(PHPUNIT_FAILED_FAST)
+	@$(PHP) sh -c '$(REFRESH_AUTOLOAD) && bin/phpunit $(if $(FILTER),--filter="$(FILTER)") $(PHPUNIT_FAILED_FAST)'
 
 lint: lint-phpstan lint-style lint-rector ## Check the code of the storage: PHPStan, php-cs-fixer, Rector; FILTER= paths of the project, for php-cs-fixer and Rector
 

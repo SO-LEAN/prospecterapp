@@ -18,7 +18,7 @@ PHPUNIT = vendor/bin/phpunit $(if $(FILTER),--filter="$(FILTER)" --do-not-fail-o
 # business rules (Gherkin scenarios on the use cases, in-memory ports) then the unit tests
 test: ## Run the business rules (Behat) and the unit tests of the core; FILTER= a scenario or a test by name; FAILED=1, FAIL_FAST=1
 	@mkdir -p var
-	@$(PHP) sh -c '{ $(UNLESS_NO_SCENARIO_MATCHES) $(BEHAT); } && $(PHPUNIT)'
+	@$(PHP) sh -c '$(REFRESH_AUTOLOAD) && { $(UNLESS_NO_SCENARIO_MATCHES) $(BEHAT); } && $(PHPUNIT)'
 
 # the summary and the report Infection writes (infection.json5), removed before each run: a run mutating nothing reads
 # no former one
