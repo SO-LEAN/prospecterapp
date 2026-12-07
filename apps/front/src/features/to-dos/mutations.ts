@@ -108,8 +108,8 @@ export function useUntickToDo() {
 }
 
 /**
- * Erases a to-do without asking, once its toast no longer lets the member take it back. Its line leaves meanwhile, and
- * comes back on « Annuler » or on a refusal.
+ * Erases a to-do without asking, once its toast no longer lets the member take it back, or at once when the page
+ * leaves. Its line leaves meanwhile, and comes back on « Annuler » or on a refusal.
  */
 export function useEraseToDoOnceItsToastCloses() {
   const queryClient = useQueryClient()
@@ -121,7 +121,7 @@ export function useEraseToDoOnceItsToastCloses() {
     const back = onLeave()
     undoable(
       t('toDos.erasedAtOnce'),
-      () => erase.mutate({ link: toDo._links.erase }, { onError: back }),
+      (sending) => erase.mutate({ link: toDo._links.erase, ...sending }, { onError: back }),
       back,
     )
   }
