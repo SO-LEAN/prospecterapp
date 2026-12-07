@@ -104,7 +104,8 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
   const [unfolded, setUnfolded] = useState(false)
   const shown = unfolded ? queue : mostUrgentOf(queue, isPresent)
   const list = useRef<HTMLUListElement>(null)
-  const { active, choose } = useKeysOnTheQueue(shown.filter(isPresent), list)
+  const present = shown.filter(isPresent)
+  const { active, choose } = useKeysOnTheQueue(present, list)
   const designating = useLinesDesignated(choose)
   const { isActive: isTheActiveCard } = useActiveCard(useContext(KeysCardContext))
 
@@ -155,7 +156,7 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
           </Badge>
         </CardTitle>
         <CardAction>
-          <KeysReminder />
+          <KeysReminder lines={present.length} />
         </CardAction>
       </CardHeader>
       <CardContent>
