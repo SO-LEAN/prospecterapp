@@ -27,6 +27,14 @@ resource "aws_apigatewayv2_route" "public_booking_page" {
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 
+# The page a link preview robot reads on a public booking link, which the front's edge sends to the API: a route of
+# its own, its rate capped as the reading of the page
+resource "aws_apigatewayv2_route" "public_booking_card" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "GET /booking/{code}"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+}
+
 # A slot booked by a public link, without signing in (ADR 0164): a route of its own, its rate capped lower than the
 # reading of the page
 resource "aws_apigatewayv2_route" "public_booking" {
@@ -63,6 +71,12 @@ resource "aws_apigatewayv2_stage" "default" {
 
   route_settings {
     route_key              = aws_apigatewayv2_route.public_booking_page.route_key
+    throttling_rate_limit  = var.public_booking_rate_limit
+    throttling_burst_limit = var.public_booking_burst_limit
+  }
+
+  route_settings {
+    route_key              = aws_apigatewayv2_route.public_booking_card.route_key
     throttling_rate_limit  = var.public_booking_rate_limit
     throttling_burst_limit = var.public_booking_burst_limit
   }
