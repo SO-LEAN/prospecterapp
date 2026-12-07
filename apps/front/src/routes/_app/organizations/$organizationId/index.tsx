@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
-import { useNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
+import { CardNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
 import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { accountQuery } from '@/features/account/queries'
 import { ContactReach } from '@/features/contacts/components/contact-reach'
@@ -74,7 +74,15 @@ export const Route = createFileRoute('/_app/organizations/$organizationId/')({
   pendingComponent: () => <PageSkeleton />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: OrganizationPage,
+  staticData: { nameInTheBreadcrumb: TheOrganizationsName },
 })
+
+function TheOrganizationsName() {
+  const { organizationId } = Route.useParams()
+  const { data: organization } = useQuery(organizationQuery(organizationId))
+
+  return <CardNameInTheBreadcrumb name={organization && nameOfTheOrganization(organization)} />
+}
 
 function OrganizationPage() {
   const { organizationId } = Route.useParams()
@@ -84,7 +92,6 @@ function OrganizationPage() {
   const { t } = useTranslation()
   const name = nameOfTheOrganization(organization)
   useRememberTheCard({ kind: 'organization', id: organization.id })
-  useNameInTheBreadcrumb(name)
   const rail = (
     <Rail label={t('organizations.rail')}>
       <ContactsSection organization={organization} reach={(contact) => <ContactReach contact={contact} />} />

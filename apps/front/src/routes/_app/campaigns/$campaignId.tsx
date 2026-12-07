@@ -1,8 +1,8 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
+import { CardNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
 import { CampaignEnded } from '@/features/campaigns/components/campaign-ended'
 import { CampaignForm } from '@/features/campaigns/components/campaign-form'
 import { CampaignMenu } from '@/features/campaigns/components/campaign-menu'
@@ -60,14 +60,21 @@ export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: CampaignPage,
+  staticData: { nameInTheBreadcrumb: TheCampaignsName },
 })
+
+function TheCampaignsName() {
+  const { campaignId } = Route.useParams()
+  const { data: campaign } = useQuery(campaignQuery(campaignId))
+
+  return <CardNameInTheBreadcrumb name={campaign?.name} />
+}
 
 function CampaignPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { campaignId } = Route.useParams()
   const { data: campaign } = useSuspenseQuery(campaignQuery(campaignId))
-  useNameInTheBreadcrumb(campaign.name)
 
   return (
     <div className="space-y-6">

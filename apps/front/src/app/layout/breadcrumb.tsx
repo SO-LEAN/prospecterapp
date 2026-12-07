@@ -1,6 +1,6 @@
-import { Link, useRouter, useRouterState } from '@tanstack/react-router'
+import { Link, useMatches, useRouter, useRouterState } from '@tanstack/react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { createContext, type MouseEvent, type ReactNode, use, useEffect, useRef, useState } from 'react'
+import { type ComponentType, type MouseEvent, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAIN_ENTRIES } from './navigation'
 
@@ -8,27 +8,25 @@ type Section = { to: string; label: (typeof MAIN_ENTRIES)[number]['label'] | 'na
 
 const SECTIONS: Section[] = [...MAIN_ENTRIES, { to: '/settings', label: 'nav.settings' }]
 
-const NameOfThePageShown = createContext<string | undefined>(undefined)
-const NameThePageShown = createContext<(name: string | undefined) => void>(() => {})
-
-/** Holds the name the page shown gives itself, for the breadcrumb around it. */
-export function PageNames({ children }: { children: ReactNode }) {
-  const [name, setName] = useState<string>()
-
-  return (
-    <NameThePageShown value={setName}>
-      <NameOfThePageShown value={name}>{children}</NameOfThePageShown>
-    </NameThePageShown>
-  )
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    /** A card's name in the breadcrumb, after its section. It reads the name through the card's own query. */
+    nameInTheBreadcrumb?: ComponentType
+  }
 }
 
-/** The page shown names itself in the breadcrumb, after its section, as long as it shows. */
-export function useNameInTheBreadcrumb(name: string) {
-  const nameThePageShown = use(NameThePageShown)
-  useEffect(() => {
-    nameThePageShown(name)
-    return () => nameThePageShown(undefined)
-  }, [nameThePageShown, name])
+/** A card's name, after its section: the current page, never a link. Nothing while the card's query has no answer. */
+export function CardNameInTheBreadcrumb({ name }: { name: string | undefined }) {
+  if (name === undefined) return null
+
+  return (
+    <>
+      <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-muted-foreground sm:block" />
+      <span aria-current="page" className="hidden truncate font-medium sm:block">
+        {name}
+      </span>
+    </>
+  )
 }
 
 /**
@@ -38,7 +36,8 @@ export function useNameInTheBreadcrumb(name: string) {
  */
 export function Breadcrumb() {
   const { t } = useTranslation()
-  const pageName = use(NameOfThePageShown)
+  const CardName = useMatches({ select: (matches) => matches.findLast(namesItsCard) })?.staticData
+    .nameInTheBreadcrumb
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const section = sectionOf(pathname)
   const backToTheSection = useBackToTheSection()
@@ -61,14 +60,7 @@ export function Breadcrumb() {
             {t(section.label)}
           </Link>
         ))}
-      {pageName && (
-        <>
-          <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-muted-foreground sm:block" />
-          <span aria-current="page" className="hidden truncate font-medium sm:block">
-            {pageName}
-          </span>
-        </>
-      )}
+      {CardName && <CardName />}
     </nav>
   )
 }
@@ -89,7 +81,10 @@ function useBackToTheSection() {
   }
 }
 
-/** The path of the tab's history entry before the one shown, when the app showed it. A reload forgets them. */
+/**
+ * The path of the history entry before the one shown, when the app showed that entry. A reload forgets the paths learnt
+ * before it.
+ */
 function usePathOfTheEntryBefore() {
   const location = useRouterState({ select: (state) => state.location })
   const pathsByEntry = useRef(new Map<number, string>())
@@ -100,10 +95,13 @@ function usePathOfTheEntryBefore() {
   return () => pathsByEntry.current.get(location.state.__TSR_index - 1)
 }
 
-/** A click that opens no new tab nor window: the browser keeps the others. */
+/** A click without a modifier key. With one, the browser opens the link in a new tab or window. */
 function isAPlainClick(event: MouseEvent) {
   return !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
 }
+
+const namesItsCard = ({ staticData }: { staticData: { nameInTheBreadcrumb?: ComponentType } }) =>
+  staticData.nameInTheBreadcrumb !== undefined
 
 function sectionOf(pathname: string): Section | undefined {
   return SECTIONS.find(({ to }) =>

@@ -111,7 +111,7 @@ function theApiServes(records: Record<string, unknown>) {
 const pathOf = (input: Parameters<typeof globalThis.fetch>[0]) =>
   new URL(input instanceof Request ? input.url : String(input), window.location.origin).pathname
 
-/** The breadcrumb of the card that shows the record named so, once its card shows. */
+/** The breadcrumb, once the card of the record with this name shows. */
 async function theBreadcrumbOnceTheCardShows(name: string) {
   await screen.findByRole('heading', { name, level: 1 })
   return screen.getByRole('navigation', { name: "Fil d'Ariane" })

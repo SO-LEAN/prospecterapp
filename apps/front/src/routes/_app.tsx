@@ -4,7 +4,6 @@ import { zodValidator } from '@tanstack/zod-adapter'
 import { useTranslation } from 'react-i18next'
 import { AppShell } from '@/app/layout/app-shell'
 import { theBannersReads } from '@/app/layout/banners-reads'
-import { PageNames } from '@/app/layout/breadcrumb'
 import { CardPage } from '@/app/layout/card-page'
 import { SignOutButton } from '@/app/layout/sign-out'
 import { CompleteMyProfileForm } from '@/features/account/components/complete-my-profile-form'
@@ -88,16 +87,14 @@ function SignedIn() {
   }
 
   return (
-    <PageNames>
-      <AppShell>
-        <ReconnectBanner />
-        <BookingSuspendedBanner />
-        <Outlet />
-        <OpenedExchange contactSummary={(contactId) => <ContactSummary contactId={contactId} />} />
-        <MyReminders />
-        <NewBookings />
-      </AppShell>
-    </PageNames>
+    <AppShell>
+      <ReconnectBanner />
+      <BookingSuspendedBanner />
+      <Outlet />
+      <OpenedExchange contactSummary={(contactId) => <ContactSummary contactId={contactId} />} />
+      <MyReminders />
+      <NewBookings />
+    </AppShell>
   )
 }
 
