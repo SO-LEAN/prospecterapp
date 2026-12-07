@@ -53,6 +53,8 @@ export const fr = {
       done: 'fait',
       missed: 'manqué',
       postponeOrMove: 'reporter',
+      cancel: 'annuler',
+      erase: 'supprimer',
       plan: 'planifier',
     },
     keys: {
@@ -94,6 +96,8 @@ export const fr = {
       done: 'Action ou échange fait',
       missed: 'Échange manqué',
       postponeOrMove: 'Reporter l’action, déplacer l’échange',
+      cancel: 'Annuler l’échange',
+      erase: 'Supprimer l’action',
       nextRecipient: 'Destinataire suivant',
     },
   },
