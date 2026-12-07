@@ -130,6 +130,12 @@ const anOpenPageOfAnAccountWithALogo = () => {
   return { ...page, host: { ...page.host, organizationLogo: SOLEAN_LOGO } }
 }
 
+/** The API says an account without a logo by a null logo. */
+const anOpenPageOfAnAccountWithoutLogo = () => {
+  const page = anOpenPage()
+  return { ...page, host: { ...page.host, organizationLogo: null } }
+}
+
 /** The screen the page lays out on: wide from 640 px, a phone below. */
 const theScreenIs = (width: 'wide' | 'a phone') => {
   vi.spyOn(window, 'matchMedia').mockImplementation(
@@ -575,6 +581,49 @@ describe('the public page of a booking', () => {
 
     expect(await screen.findByText('Ce champ est obligatoire.')).toBeInTheDocument()
     expect(sent).toEqual([])
+  })
+})
+
+describe('the confirmation of a booking', () => {
+  /** The booker books a video call on the given page, then the page says « C'est réservé ! ». */
+  async function iBookASlotOn(page: ReturnType<typeof anOpenPage>) {
+    theApiBooks(201, { slot: '2026-11-24T09:00:00+01:00', channel: 'videoCall', email: 'ada@acme.fr' }, page)
+    const user = await iFillTheFormFor('Visio', 'mardi 24 novembre 2026 à 9h00')
+    await user.click(screen.getByRole('button', { name: 'Réserver ce créneau' }))
+    await screen.findByText('C’est réservé !')
+  }
+
+  /** What the confirmation shows above its card. */
+  const theConfirmationTop = () => screen.getByRole('main').firstElementChild?.firstElementChild
+
+  it("shows the logo of its host's account at its top, outlined by a thin white contour", async () => {
+    await iBookASlotOn(anOpenPageOfAnAccountWithALogo())
+
+    const logo = theConfirmationTop()?.querySelector(`img[src="${SOLEAN_LOGO.mediumUrl}"]`)
+    expect(logo).toHaveClass('white-contour')
+  })
+
+  it("shows no Prospecter brand at its top when its host's account has a logo", async () => {
+    await iBookASlotOn(anOpenPageOfAnAccountWithALogo())
+
+    expect(theConfirmationTop()?.querySelector('rect')).toBeNull()
+    expect(theConfirmationTop()).not.toHaveTextContent('Prospecter')
+  })
+
+  it("shows Prospecter's brand at its top when its host's account has no logo", async () => {
+    await iBookASlotOn(anOpenPageOfAnAccountWithoutLogo())
+
+    expect(theConfirmationTop()?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    expect(theConfirmationTop()).toHaveTextContent('Prospecter')
+  })
+
+  it("says « Propulsé par Prospecter » discreetly at its foot, with the brand's petrol tile", async () => {
+    await iBookASlotOn(anOpenPageOfAnAccountWithALogo())
+
+    const foot = screen.getByText('Propulsé par Prospecter').closest('footer')
+    expect(foot).toHaveClass('text-muted-foreground')
+    expect(foot?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    expect(foot?.previousElementSibling).toHaveTextContent('C’est réservé !')
   })
 })
 
