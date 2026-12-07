@@ -358,16 +358,14 @@ describe('« Aujourd’hui »', () => {
       expect(theAgenda()).not.toHaveAttribute('data-active')
     })
 
-    it('gives the keys to my day’s agenda once I click in it, and its header lists them', async () => {
+    it('gives the keys to my day’s agenda once I click in it, whose header recalls no key', async () => {
       await openToday()
       await userEvent.click(screen.getByText('Aucun rendez-vous à venir'))
       await userEvent.keyboard('m')
 
       expect(theLineLeft()).not.toHaveAttribute('aria-hidden')
       expect(theAgenda()).toHaveAttribute('data-active')
-      expect(within(theAgenda()).getByRole('list', { name: 'Touches de la carte' })).toHaveTextContent(
-        'Pplanifier',
-      )
+      expect(within(theAgenda()).queryByLabelText('Touches de la carte')).not.toBeInTheDocument()
       expect(within(theQueue()).queryByRole('list', { name: 'Touches de la carte' })).not.toBeInTheDocument()
 
       await userEvent.keyboard('p')
