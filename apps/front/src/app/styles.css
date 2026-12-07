@@ -231,7 +231,7 @@
   }
 }
 
-/* A toast's bar empties while its « Annuler » lasts: UNDO_TOAST_DURATION_MS (shared/ui/undo-toast.tsx). */
+/* A toast's bar empties while its « Annuler » lasts: its duration must equal UNDO_TOAST_DURATION_MS (shared/ui/undo-toast.tsx, whose test checks it). */
 @theme {
   --animate-undo-countdown: undo-countdown 6s linear forwards;
 
