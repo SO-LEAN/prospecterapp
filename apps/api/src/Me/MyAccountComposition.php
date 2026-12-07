@@ -60,6 +60,7 @@ final readonly class MyAccountComposition
                 changeMyPicture: $profile->links->changeMyPicture,
                 reviseMyOrganizationIdentity: $organization->links->reviseMyOrganizationIdentity,
                 changeMyOrganizationLogo: $organization->links->changeMyOrganizationLogo,
+                removeMyOrganizationLogo: $organization->links->removeMyOrganizationLogo,
                 relocateMyOrganization: $organization->links->relocateMyOrganization,
                 dashboard: $sections->dashboard,
                 organizations: $sections->organizations,

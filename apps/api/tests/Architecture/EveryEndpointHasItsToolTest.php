@@ -44,6 +44,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_me_revise_organization_identity',
         'api_me_relocate_organization',
         'api_me_change_organization_logo',
+        'api_me_remove_organization_logo',
         'api_uploads_prepare',
     ];
 

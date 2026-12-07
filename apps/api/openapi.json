@@ -171,6 +171,48 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Remove my organization's logo",
+                "operationId": "delete_api_me_remove_organization_logo",
+                "responses": {
+                    "200": {
+                        "description": "My account, its organization without a logo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a user",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "My organization has no logo (no removeMyOrganizationLogo link)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/me/picture": {
@@ -10247,6 +10289,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "changeMyOrganizationLogo": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "removeMyOrganizationLogo": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "relocateMyOrganization": {

@@ -18,6 +18,8 @@ final readonly class MyOrganizationLinksResource
         public ?LinkResource $reviseMyOrganizationIdentity = null,
         #[Offers('api_me_change_organization_logo')]
         public ?LinkResource $changeMyOrganizationLogo = null,
+        #[Offers('api_me_remove_organization_logo')]
+        public ?LinkResource $removeMyOrganizationLogo = null,
         #[Offers('api_me_relocate_organization')]
         public ?LinkResource $relocateMyOrganization = null,
     ) {
