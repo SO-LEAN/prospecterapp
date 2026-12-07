@@ -229,14 +229,27 @@ class RechercheEntreprisesDirectoryTest extends TestCase
         $this->assertEquals(new MockClock(self::NOW)->now()->modify('+2 seconds'), $clock->now());
     }
 
-    public function testWithoutADelayAskedTheSecondTryWaitsASecond(): void
+    /**
+     * @param array<string, string> $headers
+     */
+    #[DataProvider('noDelayInSeconds')]
+    public function testWithoutADelayAskedInSecondsTheSecondTryWaitsASecond(array $headers): void
     {
         $clock = new MockClock(self::NOW);
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => $headers]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
 
         $directory->named('ACME');
 
         $this->assertEquals(new MockClock(self::NOW)->now()->modify('+1 second'), $clock->now());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>}>
+     */
+    public static function noDelayInSeconds(): iterable
+    {
+        yield 'no delay' => [[]];
+        yield 'a date' => [['Retry-After' => 'Mon, 07 Dec 2026 19:25:42 GMT']];
     }
 
     public function testADelayOfMoreThanTwoSecondsIsNotWaitedForASecondTry(): void
