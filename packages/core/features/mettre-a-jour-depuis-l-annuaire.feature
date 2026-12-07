@@ -59,12 +59,13 @@ Fonctionnalité: Mettre à jour une organisation depuis l'annuaire
     Soit l'organisation "Safran" fait partie de mes organisations
     Quand je compare "Safran" à l'annuaire
     Alors c'est refusé : "Safran has no SIRET to compare with the directory"
+    Et le refus porte sur le SIRET de "Safran"
 
   Scénario: Un établissement que l'annuaire ne connaît pas
     Soit l'organisation "Safran" fait partie de mes organisations avec :
       | SIRET | 55210055400013 |
     Quand je compare "Safran" à l'annuaire
-    Alors c'est refusé : l'annuaire ne connaît pas ce SIRET
+    Alors c'est refusé : l'annuaire ne connaît pas le SIRET "55210055400013"
 
   Scénario: Sans annuaire, pas de comparaison
     Soit l'annuaire des entreprises ne répond pas
