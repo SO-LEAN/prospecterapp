@@ -10,12 +10,13 @@ function theTile(container: HTMLElement) {
 }
 
 describe('AccountLogo', () => {
-  it('shows the logo on a white tile with rounded corners, in both themes', () => {
+  it('shows the logo with its own shape, without rounded corners, framed by a thin white border in both themes', () => {
     const { container } = render(<AccountLogo name="Babbage & Co" logoUrl={LOGO} />)
+    const logo = container.querySelector('img') as HTMLImageElement
 
-    expect(container.querySelector('img')).toHaveAttribute('src', LOGO)
-    expect(theTile(container)).toHaveClass('bg-white', 'rounded-lg')
-    expect(theTile(container).className).not.toMatch(/dark:/)
+    expect(logo).toHaveAttribute('src', LOGO)
+    expect(logo).toHaveClass('border-2', 'border-white')
+    expect(`${theTile(container).className} ${logo.className}`).not.toMatch(/rounded|bg-|dark:/)
   })
 
   it('fits a wide logo in a frame of fixed height and capped width, without distorting it', () => {

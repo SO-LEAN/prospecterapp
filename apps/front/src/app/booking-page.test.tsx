@@ -248,14 +248,14 @@ describe('the public page of a booking', () => {
     expect(foot?.previousElementSibling?.querySelector('header')).toBeInTheDocument()
   })
 
-  it("shows the logo of its host's account on a white tile at the panel's top", async () => {
+  it("shows the logo of its host's account at the panel's top, framed by a thin white border", async () => {
     theApiAnswers(200, anOpenPageOfAnAccountWithALogo())
 
     await renderTheSpaAt(`/booking/${CODE}`)
 
     await screen.findByRole('heading', { name: 'Camille Martin' })
     const logo = document.querySelector(`img[src="${SOLEAN_LOGO.mediumUrl}"]`)
-    expect(logo?.parentElement).toHaveClass('bg-white', 'rounded-lg')
+    expect(logo).toHaveClass('border-2', 'border-white')
     expect(document.querySelector('header')?.firstElementChild).toBe(logo?.parentElement)
   })
 
