@@ -4,13 +4,19 @@
 // Behind an edge (ADR 0067), only the requests carrying its secret are answered, compared by their digest.
 // The documents generated from the code, under /docs/ in every release, are served only by the instances that
 // open them (docs/architecture/event-storming.md): a folder is its index.html; elsewhere they are not found.
+// A link preview robot reads the raw HTML: on a booking page's public link, it is sent to the API by the same path,
+// which answers the host's card. Elsewhere, it reads the index.html and its site card.
 import crypto from 'crypto'
+import cf from 'cloudfront'
 
 const release = '/releases/${version}'
 const config = ${config}
 const originSecretDigest = '${origin_secret_digest}'
 const servesTheDocuments = ${serves_the_documents}
 const aDocument = /^(\/releases\/[^/]+)?\/docs\//
+const aBookingLink = /^\/booking\/[^/]+$/
+const aPreviewRobot =
+  /LinkedInBot|facebookexternalhit|Twitterbot|Slackbot|WhatsApp|Discordbot|TelegramBot|SkypeUriPreview|Googlebot/
 
 function handler(event) {
   const request = event.request
@@ -28,6 +34,10 @@ function handler(event) {
       body: { encoding: 'text', data: 'window.prospecter = ' + JSON.stringify(config) + '\n' },
     }
   }
+  if (aBookingLink.test(request.uri) && isAPreviewRobot(request)) {
+    cf.selectRequestOriginById('api')
+    return request
+  }
   if (aDocument.test(request.uri)) {
     if (!servesTheDocuments) {
       return { statusCode: 404, statusDescription: 'Not Found' }
@@ -40,6 +50,11 @@ function handler(event) {
     request.uri = release + (request.uri.includes('.') ? request.uri : '/index.html')
   }
   return request
+}
+
+function isAPreviewRobot(request) {
+  const userAgent = request.headers['user-agent']
+  return userAgent !== undefined && aPreviewRobot.test(userAgent.value)
 }
 
 function comesThroughTheEdge(request) {
