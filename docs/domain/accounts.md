@@ -26,6 +26,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - The founder opens an account, from the console until members can open their own. The founder registers themselves with every role, like any member, and gets their own empty profile (`OpenAccount`, `RegisterTheFounder`; ADR 0064, 0239), which they complete at their first sign-in (ADR 0100).
 - An administrator of the account registers a member, with their own profile and at least one role among prospector, personal data and administrator. Every member signs in (`RegisterAMember`, `Member::registerBy()`; ADR 0075) and completes their empty profile at their first sign-in (ADR 0100). The aggregate decides who has the right to register.
 - A member may change anything in their own account and nothing in another one: other accounts are unknown to them (`AccountPossibilities`; ADR 0088).
+- A member removes their organization's logo while it has one, and `NoLogoToRemove` refuses it otherwise (`RemoveMyOrganizationLogo`, `Account::removeLogo()`, `AccountLogoRemoved`). Once the removal is written, `DiscardRemovedAccountLogoPolicy` sends `DiscardRemovedAccountLogo`, which takes the file out of the storage. A removal that fails keeps the file (ADR 0101).
 - A member reads and manages personal data if they have the right to, or as an administrator (`PersonalDataRight`; ADR 0031).
 - An administrator administers their account: they register its members and configure its clients with the providers (`AdministrationRight`; ADR 0125; Connectors keeps the clients themselves).
 - A member chooses their own reminders:
@@ -55,7 +56,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -68,8 +69,8 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
 - `src/Accounts/Application` groups its use cases in four modules (ADR 0206):
-  - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
+  - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
   - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
-  - at the application's root, the ports (`Port/`) and the policy (`Policy/RegisterTheFounderPolicy`).
+  - at the application's root, the ports (`Port/`) and the policies (`Policy/RegisterTheFounderPolicy`, `Policy/DiscardRemovedAccountLogoPolicy`).
