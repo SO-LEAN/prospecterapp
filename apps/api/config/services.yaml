@@ -46,6 +46,7 @@ services:
             - '../src/Dashboard/DashboardResource.php'
             - '../src/Security/User.php'
             - '../src/Kernel.php'
+            - '../src/Booking/BookingCard.php'
             - '../src/Shared/Persistence/Table.php'
             - '../src/Shared/Persistence/Write.php'
 
@@ -459,6 +460,10 @@ when@test:
         # the files stay in memory: the storage app is tested on its own
         Prospecter\Core\SharedKernel\Application\Port\Storage: '@Tests\App\Double\InMemoryStorage'
         Tests\App\Double\InMemoryStorage:
+            public: true
+        # the booking cards are not painted: the storage app paints them in its own tests
+        App\Booking\BookingCards: '@Tests\App\Double\InMemoryBookingCards'
+        Tests\App\Double\InMemoryBookingCards:
             public: true
         # the data of the demonstration each API test starts from, made once in each process of the tests
         Tests\App\Base\DataOfTheDemonstration:
