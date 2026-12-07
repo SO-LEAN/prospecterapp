@@ -243,7 +243,7 @@ const anEndedCall = {
   interlocutor: { kind: 'organization', id: AN_ENDED_CALL_ID, name: 'Babbage & Co', presence: 'present' },
 }
 
-/** A to-do that offers « Fait », « Reporter » and its bin. The journey presses none of them. */
+/** A to-do that offers « Fait », « Reporter » and « Supprimer ». The journey presses none of them. */
 const aToDo = (id: string, text: string, dueOn: string, daysOverdue: number) => ({
   toDo: {
     id,
@@ -287,7 +287,7 @@ async function twoToDosAndACallToProcess(page: Page) {
 
 /**
  * The left edge of each line's parts, in the order « À traiter » lists them: its tile or its pill, its day, its title,
- * its « Fait », its « Reporter » or « Déplacer », and its « Annulé » or its bin.
+ * its « Fait », its « Reporter » or « Déplacer », and its « Annulé » or « Supprimer ».
  */
 const columnsOfWhatIsToProcess = (list: Locator) =>
   list.locator(':scope > li').evaluateAll((lines) =>

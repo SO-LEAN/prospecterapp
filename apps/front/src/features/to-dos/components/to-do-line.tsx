@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { Confirmation } from '@/shared/ui/confirmation'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,8 +38,9 @@ const LATE_STRIPE = 'shadow-[inset_4px_0_0_var(--color-warning)]'
  * late it is, its text and for whom, then its gestures, each in its column. A late one has a stripe. Once the to-do is ticked
  * off, its text is struck through and the line folds away. Under reduced motion, the line only fades out. Its toast
  * offers to take the tick back. « Fait » ticks it off as its pill does. « Reporter » opens its revision, where a
- * shortcut sets its new day. On a line that answers keys, they show their keys, F and R, which the queue handles. Its
- * links decide which gestures it offers. A record's feed shows a to-do its own way (`ToDoInTheFeed`).
+ * shortcut sets its new day. « Supprimer » asks first. On a line that answers keys, they show their keys, F, R and Suppr,
+ * which the queue handles. Its links decide which gestures it offers. A record's feed shows a to-do its own way
+ * (`ToDoInTheFeed`).
  */
 export function ToDoLine({ toDo, daysOverdue, onTickedOff, onLeave }: Props) {
   const toggle = useToggle(toDo, { onTickedOff, undoable: true })
@@ -107,64 +109,77 @@ type GesturesProps = Pick<Props, 'toDo' | 'onLeave'> & { toggle: Toggle; onPostp
 
 /**
  * The to-do's gestures in their columns, as its links allow: « Fait », « Reporter », an empty column where an exchange
- * offers « Manqué », then its bin, which erases it without confirmation once its toast closes.
+ * offers « Manqué », then « Supprimer », which asks first, then erases the to-do once its toast closes.
  */
 function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
   const { t } = useTranslation()
   const keyOf = useKeysOfTheLine()
+  const [confirming, setConfirming] = useState(false)
   const eraseOnceItsToastCloses = useEraseToDoOnceItsToastCloses()
-  const erase = () => eraseOnceItsToastCloses(toDo, onLeave)
+  const askToErase = () => setConfirming(true)
 
   return (
-    <GestureColumns
-      label={t('toDos.menu', { text: toDo.text })}
-      done={
-        toDo._links.tickOff && (
-          <Button
-            size="sm"
-            aria-keyshortcuts={keyOf('F')}
-            disabled={toggle.disabled}
-            onClick={toggle.onChange}
-          >
-            <CircleCheck aria-hidden /> {t('toDos.markDone')} <LineKbd shortcut="F" />
-          </Button>
-        )
-      }
-      move={
-        toDo._links.revise && {
-          button: (
-            <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('R')} onClick={onPostpone}>
-              <CalendarClock aria-hidden /> {t('toDos.postpone')} <LineKbd shortcut="R" />
-            </Button>
-          ),
-          item: (
-            <DropdownMenuItem onSelect={onPostpone}>
-              <CalendarClock aria-hidden /> {t('toDos.postpone')}
-            </DropdownMenuItem>
-          ),
-        }
-      }
-      last={
-        toDo._links.erase && {
-          button: (
+    <>
+      <GestureColumns
+        label={t('toDos.menu', { text: toDo.text })}
+        done={
+          toDo._links.tickOff && (
             <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('toDos.erase', { text: toDo.text })}
-              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-              onClick={erase}
+              size="sm"
+              aria-keyshortcuts={keyOf('F')}
+              disabled={toggle.disabled}
+              onClick={toggle.onChange}
             >
-              <Trash2 aria-hidden />
+              <CircleCheck aria-hidden /> {t('toDos.markDone')} <LineKbd shortcut="F" />
             </Button>
-          ),
-          item: (
-            <DropdownMenuItem variant="destructive" onSelect={erase}>
-              <Trash2 aria-hidden /> {t('common.remove')}
-            </DropdownMenuItem>
-          ),
+          )
         }
-      }
-    />
+        move={
+          toDo._links.revise && {
+            button: (
+              <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('R')} onClick={onPostpone}>
+                <CalendarClock aria-hidden /> {t('toDos.postpone')} <LineKbd shortcut="R" />
+              </Button>
+            ),
+            item: (
+              <DropdownMenuItem onSelect={onPostpone}>
+                <CalendarClock aria-hidden /> {t('toDos.postpone')}
+              </DropdownMenuItem>
+            ),
+          }
+        }
+        last={
+          toDo._links.erase && {
+            button: (
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={t('toDos.erase', { text: toDo.text })}
+                aria-keyshortcuts={keyOf('Delete')}
+                className="hover:bg-destructive/10 hover:text-destructive"
+                onClick={askToErase}
+              >
+                <Trash2 aria-hidden /> {t('common.remove')} <LineKbd shortcut="Delete" />
+              </Button>
+            ),
+            item: (
+              <DropdownMenuItem variant="destructive" onSelect={askToErase}>
+                <Trash2 aria-hidden /> {t('common.remove')}
+              </DropdownMenuItem>
+            ),
+          }
+        }
+      />
+      <Confirmation
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t('toDos.eraseTitle', { text: toDo.text })}
+        description={t('toDos.eraseDescription')}
+        keep={t('toDos.keep')}
+        confirm={t('toDos.eraseConfirm')}
+        onConfirm={() => eraseOnceItsToastCloses(toDo, onLeave)}
+      />
+    </>
   )
 }
 
