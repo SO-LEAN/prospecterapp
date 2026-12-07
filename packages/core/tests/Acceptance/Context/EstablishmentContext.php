@@ -47,6 +47,18 @@ final class EstablishmentContext implements Context
         $this->application->directory->stopAnswering();
     }
 
+    #[Given('l\'annuaire des entreprises ne répond qu\'à la recherche dans une commune')]
+    public function theDirectoryAnswersOnlyInAMunicipality(): void
+    {
+        $this->application->directory->answerOnlyInAMunicipality();
+    }
+
+    #[Given('l\'annuaire des entreprises ne répond qu\'à la recherche partout')]
+    public function theDirectoryAnswersOnlyEverywhere(): void
+    {
+        $this->application->directory->answerOnlyEverywhere();
+    }
+
     #[When('je cherche le SIRET de :name')]
     public function iSearchTheSiretOf(string $name): void
     {

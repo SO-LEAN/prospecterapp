@@ -37,15 +37,34 @@ final readonly class SearchEstablishmentsHandler implements QueryHandler
     {
         $name = $organization->corporateName;
 
-        return null === $name ? [] : [...$this->inItsMunicipality($name, $organization->municipalityCode), ...$this->directory->named($name)];
+        if (null === $name) {
+            return [];
+        }
+
+        $municipalityCode = $organization->municipalityCode;
+
+        return null === $municipalityCode ? $this->directory->named($name) : $this->inItsMunicipalityThenAnywhere($name, $municipalityCode);
     }
 
     /**
+     * The directory may answer one search and refuse the other, when it limits the requests: the establishments of the
+     * search it answered are still worth proposing.
+     *
      * @return list<Establishment>
      */
-    private function inItsMunicipality(string $name, ?string $municipalityCode): array
+    private function inItsMunicipalityThenAnywhere(string $name, string $municipalityCode): array
     {
-        return null === $municipalityCode ? [] : $this->directory->namedIn($name, $municipalityCode);
+        try {
+            $inItsMunicipality = $this->directory->namedIn($name, $municipalityCode);
+        } catch (\RuntimeException) {
+            return $this->directory->named($name);
+        }
+
+        try {
+            return [...$inItsMunicipality, ...$this->directory->named($name)];
+        } catch (\RuntimeException) {
+            return $inItsMunicipality;
+        }
     }
 
     /**

@@ -52,6 +52,32 @@ Fonctionnalité: Rechercher l'établissement d'une organisation dans l'annuaire 
     Alors l'organisation "ACME" est enregistrée avec :
       | SIRET | 55210055400013 |
 
+  Scénario: Une réponse partielle de l'annuaire propose les établissements de sa ville
+    Soit l'organisation "ACME" fait partie de mes organisations avec :
+      | ville | Lyon |
+    Et l'annuaire des entreprises ne répond qu'à la recherche dans une commune
+    Quand je cherche le SIRET de "ACME"
+    Alors l'annuaire me propose :
+      | SIRET          | dénomination | adresse                           | activité | fermé |
+      | 55210055400021 | ACME         | 17 RUE DOCTEUR BOUCHUT 69003 LYON | 62.02A   | oui   |
+
+  Scénario: Une réponse partielle de l'annuaire propose les établissements de partout
+    Soit l'organisation "ACME" fait partie de mes organisations avec :
+      | ville | Lyon |
+    Et l'annuaire des entreprises ne répond qu'à la recherche partout
+    Quand je cherche le SIRET de "ACME"
+    Alors l'annuaire me propose :
+      | SIRET          | dénomination | adresse                           | activité | fermé |
+      | 55210055400013 | ACME         | 1 RUE DE LA PAIX 75002 PARIS      | 62.02A   | non   |
+      | 55210055400021 | ACME         | 17 RUE DOCTEUR BOUCHUT 69003 LYON | 62.02A   | oui   |
+
+  Scénario: Pas même une réponse partielle de l'annuaire, rien à proposer
+    Soit l'organisation "ACME" fait partie de mes organisations avec :
+      | ville | Lyon |
+    Et l'annuaire des entreprises ne répond pas
+    Quand je cherche le SIRET de "ACME"
+    Alors l'annuaire ne me propose rien, faute de réponse
+
   Scénario: Sans raison sociale, rien à chercher
     Soit l'organisation sans raison sociale "contact@acme.test" fait partie de mes organisations
     Quand je cherche le SIRET de "contact@acme.test"
