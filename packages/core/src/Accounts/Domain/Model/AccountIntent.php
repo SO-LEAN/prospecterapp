@@ -8,5 +8,6 @@ enum AccountIntent
 {
     case ReviseLegalIdentity;
     case ChangeLogo;
+    case RemoveLogo;
     case Relocate;
 }
