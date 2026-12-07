@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import collectiveWorkLogo from '@/assets/platforms/collective-work.png'
 import freeWorkLogo from '@/assets/platforms/free-work.svg'
+import linkedInLogo from '@/assets/platforms/linkedin.svg'
 import maltLogo from '@/assets/platforms/malt.png'
 import welcomeToTheJungleLogo from '@/assets/platforms/welcome-to-the-jungle.png'
 import { knownPlatformOf, platformNameOf } from './known-platforms'
@@ -21,7 +22,7 @@ describe('platformNameOf', () => {
 
 describe('knownPlatformOf', () => {
   it.each([
-    ['linkedin.com', { name: 'LinkedIn', mark: 'linkedIn' }],
+    ['linkedin.com', { name: 'LinkedIn', mark: { logo: linkedInLogo, ground: '#0A66C2' } }],
     ['malt.fr', { name: 'Malt', mark: { logo: maltLogo, ground: '#FF5C57' } }],
     ['malt.com', { name: 'Malt', mark: { logo: maltLogo, ground: '#FF5C57' } }],
     ['collective.work', { name: 'Collective.work', mark: { logo: collectiveWorkLogo, ground: '#FFFFFF' } }],

@@ -10,7 +10,8 @@ const theMarkOf = (host: string) => render(<PlatformMark host={host} />).contain
 const originAskedFor = (source: string) =>
   source.startsWith('data:') ? window.location.origin : new URL(source, window.location.origin).origin
 
-const DOMAINS_WITH_A_FAVICON = [
+const KNOWN_DOMAINS = [
+  'linkedin.com',
   'malt.fr',
   'malt.com',
   'collective.work',
@@ -20,10 +21,7 @@ const DOMAINS_WITH_A_FAVICON = [
 
 describe('PlatformMark', () => {
   it('shows LinkedIn’s logo', () => {
-    expect(render(<PlatformMark host="fr.linkedin.com" />).container.querySelector('img')).toHaveAttribute(
-      'src',
-      linkedInLogo,
-    )
+    expect(theMarkOf('fr.linkedin.com')?.querySelector('img')).toHaveAttribute('src', linkedInLogo)
   })
 
   it('shows a known platform’s logo', () => {
@@ -34,14 +32,11 @@ describe('PlatformMark', () => {
     expect(theMarkOf('malt.fr')).toHaveStyle({ backgroundColor: '#FF5C57' })
   })
 
-  it.each(DOMAINS_WITH_A_FAVICON)(
-    'asks no other domain than the application’s for the logo of %s',
-    (domain) => {
-      const logo = theMarkOf(domain)?.querySelector('img')?.getAttribute('src') ?? 'https://nowhere.test'
+  it.each(KNOWN_DOMAINS)('asks no other domain than the application’s for the logo of %s', (domain) => {
+    const logo = theMarkOf(domain)?.querySelector('img')?.getAttribute('src') ?? 'https://nowhere.test'
 
-      expect(originAskedFor(logo)).toBe(window.location.origin)
-    },
-  )
+    expect(originAskedFor(logo)).toBe(window.location.origin)
+  })
 
   it('shows the web for a platform it does not know', () => {
     expect(theMarkOf('annuaire-xyz.com')).toHaveClass('lucide-globe')
