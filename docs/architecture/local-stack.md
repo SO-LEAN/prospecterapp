@@ -111,7 +111,7 @@ The authority may sign only for `prospecter.localhost` and its subdomains. This 
 
 ## The storage
 
-- Both entry points reach the app in its `prospecter-dev-storage` Lambda, through `docker/nginx/storage-lambda.conf` (ADR 0054, 0055). The Lambda mounts the repository and uses Bref's PHP and imagick layers, with `BREF_BINARY_RESPONSES` for the images.
+- Both entry points reach the app in its `prospecter-dev-storage` Lambda, through `docker/nginx/storage-lambda.conf` (ADR 0054, 0055). The Lambda mounts the repository and uses Bref's PHP, imagick and GD layers (GD paints the booking cards, ADR 0259), with `BREF_BINARY_RESPONSES` for the images.
 
 ## The journeys' doubles
 
