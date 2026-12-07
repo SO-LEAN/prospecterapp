@@ -50,6 +50,28 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  # the API, which answers the link preview robots on a booking page's public link (functions/release.js.tftpl),
+  # with the edge's secret when the API only answers the edge
+  origin {
+    origin_id   = "api"
+    domain_name = trimprefix(local.api_url, "https://")
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+
+    dynamic "custom_header" {
+      for_each = local.has_origin_secret ? [local.edge["origin-secret"]] : []
+      content {
+        name  = "X-Origin-Verify"
+        value = custom_header.value
+      }
+    }
+  }
+
   default_cache_behavior {
     target_origin_id           = "bucket"
     viewer_protocol_policy     = "redirect-to-https"
