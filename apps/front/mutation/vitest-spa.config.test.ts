@@ -60,3 +60,34 @@ describe("the tests the SPA's mutation runs", () => {
     TIMEOUT_OF_A_LISTING,
   )
 })
+
+/** The setup files of each project Vitest resolves from a configuration, by their path from the front. */
+function setupFilesOf(config: string): Record<string, string[]> {
+  const resolving = spawnSync(
+    'node',
+    [
+      '--input-type=module',
+      '--eval',
+      `import { createVitest } from 'vitest/node'
+const vitest = await createVitest('test', { config: '${config}', watch: false })
+const files = vitest.projects.map((project) => [project.name, project.config.setupFiles.map((file) => file.replace('${FRONT}/', ''))])
+await vitest.close()
+console.log(JSON.stringify(Object.fromEntries(files)))`,
+    ],
+    { cwd: FRONT, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: process.env.HOME } },
+  )
+  if (resolving.status !== 0) throw new Error(`Vitest did not resolve ${config}: ${resolving.stderr}`)
+  return JSON.parse(resolving.stdout.trim().split('\n').at(-1) ?? '{}')
+}
+
+describe("the SPA's tests under mutation", () => {
+  it(
+    "wait 5 s for a screen, which Stryker's first run slows down, after the SPA's own setup",
+    () => {
+      expect(setupFilesOf(THE_SPAS_MUTATION_CONFIG)).toEqual({
+        spa: ['src/test/setup.ts', 'mutation/screen-waits.ts'],
+      })
+    },
+    TIMEOUT_OF_A_LISTING,
+  )
+})
