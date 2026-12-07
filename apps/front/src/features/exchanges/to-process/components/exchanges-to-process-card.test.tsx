@@ -608,7 +608,7 @@ describe('the queue from the keyboard', () => {
       within(reminder)
         .getAllByRole('listitem')
         .map((group) => group.textContent),
-    ).toEqual(['JKnaviguer', 'Ffait', 'Mmanqué', 'Rreporter'])
+    ).toEqual(['JKnaviguer', 'Ffait', 'Mmanqué', 'Rreporter', 'Xannuler', 'Deletesupprimer'])
   })
 
   /** The key each button of a line answers, and whether the button shows it. */

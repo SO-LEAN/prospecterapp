@@ -27,8 +27,12 @@ describe('queueKeyOf', () => {
     expect(pressed('J')).toEqual({ kind: 'move', step: 1 })
   })
 
-  it.each(['F', 'M', 'R'])('reads %s as the key of a gesture on the active line', (key) => {
+  it.each(['F', 'M', 'R', 'X'])('reads %s as the key of a gesture on the active line', (key) => {
     expect(pressed(key.toLowerCase())).toEqual({ kind: 'gesture', key })
+  })
+
+  it('reads Delete as the key of a gesture on the active line', () => {
+    expect(pressed('Delete')).toEqual({ kind: 'gesture', key: 'Delete' })
   })
 
   it.each(['E', 'D'])('reads %s as no gesture: each intention has one key', (key) => {
@@ -55,7 +59,8 @@ describe('queueKeyOf', () => {
   )
 
   it('knows no other key', () => {
-    expect(pressed('x')).toBeUndefined()
+    expect(pressed('q')).toBeUndefined()
+    expect(pressed('Backspace')).toBeUndefined()
     expect(pressed('Enter')).toBeUndefined()
   })
 })
@@ -91,7 +96,7 @@ describe('useQueueKeys', () => {
     const onKey = vi.fn()
     renderHook(() => useQueueKeys(onKey))
 
-    expect(press('x').defaultPrevented).toBe(false)
+    expect(press('q').defaultPrevented).toBe(false)
     expect(onKey).not.toHaveBeenCalled()
   })
 
