@@ -1,6 +1,7 @@
 import { useContext, useEffect, useEffectEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { create } from 'zustand'
-import type { fr } from '@/shared/i18n/fr'
+import { fr } from '@/shared/i18n/fr'
 import { type KeysCard, KeysCardContext, mayReadKeysIn, useCountAsReadingKeys } from './use-active-card'
 
 /** What a shortcut does, as the help names it. */
@@ -11,6 +12,16 @@ export type KeyShortcut = { keys: readonly string[]; does: ShortcutAction }
 
 /** A key as a table reads it and the help lists it: a letter in upper case, whatever its case, a named key by its name. */
 export const keyNamed = (key: string) => (key.length === 1 ? key.toUpperCase() : key)
+
+/** A key that the help, a card's key list and a button show by a symbol or a word, such as ↓ for ArrowDown. */
+const isNamed = (key: string): key is keyof (typeof fr)['shortcuts']['keys'] =>
+  Object.hasOwn(fr.shortcuts.keys, key)
+
+/** Shows a key by its symbol or its word when it has one (« Suppr » for Delete), and any other as it is. */
+export function useKeyShown(): (key: string) => string {
+  const { t } = useTranslation()
+  return (key) => (isNamed(key) ? t(`shortcuts.keys.${key}`) : key)
+}
 
 /** The shortcuts of a table that maps each key it reads to what the key does. */
 export function shortcutsIn(table: Record<string, { does: ShortcutAction }>): KeyShortcut[] {

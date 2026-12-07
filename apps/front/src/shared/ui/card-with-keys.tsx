@@ -2,7 +2,12 @@ import type * as React from 'react'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { choose, type KeysCard, KeysCardContext, useActiveCard } from '@/shared/hooks/use-active-card'
-import { type KeyShortcut, type ShortcutAction, useCardShortcuts } from '@/shared/hooks/use-shortcuts'
+import {
+  type KeyShortcut,
+  type ShortcutAction,
+  useCardShortcuts,
+  useKeyShown,
+} from '@/shared/hooks/use-shortcuts'
 import { fr } from '@/shared/i18n/fr'
 import { cn } from '@/shared/lib/utils'
 import { Card } from './card'
@@ -43,6 +48,7 @@ export function KeysReminder() {
   const { t } = useTranslation()
   const card = useContext(KeysCardContext)
   const shortcuts = useCardShortcuts()
+  const shown = useKeyShown()
   const { isActive } = useActiveCard(card)
 
   return (
@@ -58,7 +64,7 @@ export function KeysReminder() {
         <li key={says} className="flex items-center gap-1 [&:not(:first-child)]:before:content-['·']">
           {keys.map((key) => (
             <Kbd key={key} aria-hidden={false}>
-              {key}
+              {shown(key)}
             </Kbd>
           ))}
           {says}
