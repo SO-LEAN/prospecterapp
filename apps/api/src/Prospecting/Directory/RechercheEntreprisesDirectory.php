@@ -36,7 +36,10 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     private const int CLIENT_ERROR = 400;
     private const int TOO_MANY_REQUESTS = 429;
     private const int SERVER_ERROR = 500;
-    /** In seconds, both between two bytes and for the whole request. A search makes two requests. */
+    /**
+     * In seconds, both between two bytes and for the whole request. An organization's establishments take two
+     * searches, each of up to two requests and one wait: 24 s at worst, under the API's timeout.
+     */
     private const float TIMEOUT = 5.0;
     /** In seconds, before the second try at a search the directory rate limits without saying how long to wait. */
     private const float SHORT_DELAY = 1.0;
@@ -113,7 +116,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     private function companies(array $query): array
     {
         $response = $this->request($query);
-        $delay = self::delayBeforeTryingAgain($response);
+        $delay = $this->delayBeforeTryingAgain($response);
 
         if (null !== $delay) {
             $this->clock->sleep($delay);
@@ -139,29 +142,34 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
 
     /**
      * In seconds. The directory limits the requests from a whole network, such as a public cloud's, so a search it
-     * refuses for now gets a second try once. Null for a search it did not rate limit, or that it asks to try again
-     * too late for the member to wait.
+     * refuses for now gets one more try. Null for a search it did not rate limit, or that it asks to try again too
+     * late for the member to wait.
      */
-    private static function delayBeforeTryingAgain(ResponseInterface $response): ?float
+    private function delayBeforeTryingAgain(ResponseInterface $response): ?float
     {
         if (self::TOO_MANY_REQUESTS !== self::statusOf($response)) {
             return null;
         }
 
-        $delay = self::delayAskedBy($response);
+        $delay = $this->delayAskedBy($response);
 
         return $delay <= self::LONGEST_DELAY ? $delay : null;
     }
 
     /**
-     * In seconds: what the directory's `Retry-After` asks, or else a short delay. A date in that header counts as no
-     * delay asked.
+     * In seconds: what the directory's `Retry-After` asks, as a number of seconds or as a date, or else a short delay.
      */
-    private static function delayAskedBy(ResponseInterface $response): float
+    private function delayAskedBy(ResponseInterface $response): float
     {
         $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? null;
 
-        return is_numeric($retryAfter) ? (float) $retryAfter : self::SHORT_DELAY;
+        if (is_numeric($retryAfter)) {
+            return (float) $retryAfter;
+        }
+
+        $date = null === $retryAfter ? false : strtotime($retryAfter);
+
+        return false === $date ? self::SHORT_DELAY : (float) ($date - $this->clock->now()->getTimestamp());
     }
 
     /**

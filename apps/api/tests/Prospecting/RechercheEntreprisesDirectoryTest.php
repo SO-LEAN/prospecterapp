@@ -219,10 +219,11 @@ class RechercheEntreprisesDirectoryTest extends TestCase
         $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', false, '69383')], $directory->named('ACME'));
     }
 
-    public function testTheSecondTryWaitsTheDelayTheDirectoryAsks(): void
+    #[DataProvider('delaysOfTwoSeconds')]
+    public function testTheSecondTryWaitsTheDelayTheDirectoryAsks(string $retryAfter): void
     {
         $clock = new MockClock(self::NOW);
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After' => '2']]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After' => $retryAfter]]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
 
         $directory->named('ACME');
 
@@ -230,10 +231,19 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string}>
+     */
+    public static function delaysOfTwoSeconds(): iterable
+    {
+        yield 'in seconds' => ['2'];
+        yield 'as a date' => ['Mon, 07 Dec 2026 19:25:43 GMT'];
+    }
+
+    /**
      * @param array<string, string> $headers
      */
-    #[DataProvider('noDelayInSeconds')]
-    public function testWithoutADelayAskedInSecondsTheSecondTryWaitsASecond(array $headers): void
+    #[DataProvider('noDelayReadable')]
+    public function testWithoutADelayItCanReadTheSecondTryWaitsASecond(array $headers): void
     {
         $clock = new MockClock(self::NOW);
         $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => $headers]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
@@ -246,16 +256,17 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     /**
      * @return iterable<string, array{array<string, string>}>
      */
-    public static function noDelayInSeconds(): iterable
+    public static function noDelayReadable(): iterable
     {
         yield 'no delay' => [[]];
-        yield 'a date' => [['Retry-After' => 'Mon, 07 Dec 2026 19:25:42 GMT']];
+        yield 'a delay neither in seconds nor a date' => [['Retry-After' => 'later']];
     }
 
-    public function testADelayOfMoreThanTwoSecondsIsNotWaitedForASecondTry(): void
+    #[DataProvider('delaysOverTwoSeconds')]
+    public function testADelayOfMoreThanTwoSecondsIsNotWaitedForASecondTry(string $retryAfter): void
     {
         $clock = new MockClock(self::NOW);
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After' => '3']]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After' => $retryAfter]]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
 
         try {
             $directory->named('ACME');
@@ -263,6 +274,15 @@ class RechercheEntreprisesDirectoryTest extends TestCase
         } catch (ServiceUnavailable $unavailable) {
             $this->assertEquals(['directoryUnreachable', new MockClock(self::NOW)->now()], [$unavailable->reason, $clock->now()]);
         }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function delaysOverTwoSeconds(): iterable
+    {
+        yield 'in seconds' => ['3'];
+        yield 'as a date' => ['Mon, 07 Dec 2026 19:25:44 GMT'];
     }
 
     public function testADirectoryThatRateLimitsTheSecondTryMakesTheSearchUnavailable(): void
