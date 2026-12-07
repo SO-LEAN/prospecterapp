@@ -105,10 +105,10 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
   const breadcrumb = page.getByRole('navigation', { name: "Fil d'Ariane" })
   const theListInTheBreadcrumb = breadcrumb.getByRole('link', { name: 'Organisations' })
   const theCardsLongName = breadcrumb.getByText(A_NAME_TOO_LONG_FOR_THE_TOP_BAR)
-  let anOrganizationsCard = ''
 
   await test.step('on a large screen, the organizations’ table and its reading pane spread to the widest content', async () => {
     await page.setViewportSize({ width: 1920, height: 1080 })
+    await organizationsWithANameTooLong(page)
     await page.goto('/organizations')
     const table = page.getByRole('table')
     const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
@@ -136,20 +136,26 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
   })
 
   await test.step('on a computer, the card’s breadcrumb keeps a long name on the list’s line, cut', async () => {
-    anOrganizationsCard = new URL(page.url()).pathname
-    await organizationsWithANameTooLong(page)
     await page.setViewportSize({ width: 1280, height: 720 })
-    await page.reload()
     await expect(theCardsLongName).toBeVisible()
     await expect.poll(() => widthCutOff(theCardsLongName), 'the name cut').toBeGreaterThan(0)
     const [list, name] = [await theListInTheBreadcrumb.boundingBox(), await theCardsLongName.boundingBox()]
     if (!list || !name) throw new Error('The breadcrumb shows no list or no name.')
     expect(Math.abs(name.y - list.y), 'the name on the list’s line').toBeLessThanOrEqual(ONE_PIXEL)
     expect(name.height, 'one line').toBeLessThanOrEqual(list.height + ONE_PIXEL)
+  })
+
+  await test.step('on a phone, a card’s top bar keeps « ‹ Organisations », which leads to the list', async () => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(theListInTheBreadcrumb).toBeVisible()
+    await expect(theCardsLongName, 'the card’s header names it').toBeHidden()
+    await theListInTheBreadcrumb.click()
+    await expect(page).toHaveURL(/\/organizations(\?.*)?$/)
     await page.unroute(AN_ORGANIZATION)
   })
 
   await test.step('« Nouvelle organisation » keeps its reading width', async () => {
+    await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/organizations/new')
     const form = page.getByRole('main').locator('form').first()
     await expect(form).toBeVisible()
@@ -185,15 +191,6 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
     for (const button of await page.getByRole('main').locator('[data-slot="button"]:visible').all()) {
       expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
     }
-  })
-
-  await test.step('on a phone, a card’s top bar keeps « ‹ Organisations », which leads to the list', async () => {
-    await page.goto(anOrganizationsCard)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(theListInTheBreadcrumb).toBeVisible()
-    await expect(breadcrumb.locator('[aria-current="page"]'), 'the card’s header names it').toBeHidden()
-    await theListInTheBreadcrumb.click()
-    await expect(page).toHaveURL(/\/organizations(\?.*)?$/)
   })
 })
 
