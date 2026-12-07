@@ -75,6 +75,11 @@ server {
         include /etc/nginx/storage-lambda.conf;
     }
 
+    # the booking cards the API asks for (ADR 0259)
+    location = /booking-cards {
+        include /etc/nginx/storage-lambda.conf;
+    }
+
     location / {
         return 404;
     }
