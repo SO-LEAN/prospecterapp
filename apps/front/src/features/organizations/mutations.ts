@@ -71,6 +71,19 @@ export function useReviseLegalIdentity() {
   })
 }
 
+/** `summary`: what the toast says changed. A new address moves the organization, as `useRelocate` does. */
+export function useReviseFromDirectory(summary: () => string) {
+  const queryClient = useQueryClient()
+  const store = useStoreOrganization(summary)
+
+  return useCommand('reviseFromDirectory', {
+    onSuccess: (organization) => {
+      store(organization)
+      readTheTagsOfWhereItIsAgain(queryClient)
+    },
+  })
+}
+
 export function useChangeContactDetails() {
   return useCommand('changeContactDetails', {
     ...formIntention,

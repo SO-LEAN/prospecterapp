@@ -83,6 +83,7 @@ type Commands = Table<{
   retryFailedPushes: ['post', '/api/me/connections/google/retries']
   retryGooglePush: ['post', '/api/exchanges/{id}/google-sync/retries']
   reviseCampaign: ['patch', '/api/campaigns/{id}']
+  reviseFromDirectory: ['post', '/api/organizations/{id}/directory-revision']
   reviseLegalIdentity: ['patch', '/api/organizations/{id}/legal-identity']
   reviseMyOrganizationIdentity: ['patch', '/api/me/organization/legal-identity']
   reviseToDo: ['patch', '/api/to-dos/{id}']
