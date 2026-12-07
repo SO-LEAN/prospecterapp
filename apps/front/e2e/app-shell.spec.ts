@@ -315,6 +315,22 @@ const gesturesWiderThanTheirColumn = (list: Locator) =>
         .map((column) => column.textContent),
     )
 
+/** The room a column leaves beside its widest gesture, by column, across the lines. */
+const roomBesideTheWidestGesture = (list: Locator) =>
+  list.locator('[data-column]').evaluateAll((columns) => {
+    const room: Record<string, number> = {}
+    for (const column of columns) {
+      const name = column.getAttribute('data-column') ?? ''
+      const gesture = column.firstElementChild?.scrollWidth
+      if (gesture === undefined) continue
+      room[name] = Math.min(room[name] ?? Number.POSITIVE_INFINITY, column.clientWidth - gesture)
+    }
+    return room
+  })
+
+/** What a column may leave beside its widest gesture: less than a key, which shows in the gesture's tooltip. */
+const LESS_THAN_A_KEY = 16
+
 test('on a large screen, « À traiter » keeps each part of its lines and each gesture in its column', async ({
   page,
 }) => {
@@ -326,8 +342,9 @@ test('on a large screen, « À traiter » keeps each part of its lines and each 
 
   const lines = await columnsOfWhatIsToProcess(list)
   expect(lines, '« À traiter » lists the two to-dos and the call').toHaveLength(3)
-  await list.locator(':scope > li').first().hover()
-  expect(await gesturesWiderThanTheirColumn(list), 'each gesture, its key shown, fits its column').toEqual([])
+  expect(await gesturesWiderThanTheirColumn(list), 'each gesture fits its column').toEqual([])
+  for (const [column, room] of Object.entries(await roomBesideTheWidestGesture(list)))
+    expect(room, `the ${column} column keeps no room for a key`).toBeLessThan(LESS_THAN_A_KEY)
   for (const part of ['lead', 'day', 'title', 'done', 'move', 'last'] as const) {
     const edges = lines.map((line) => line[part])
     expect(Math.max(...edges) - Math.min(...edges), `their ${part} on one column`).toBeLessThanOrEqual(
