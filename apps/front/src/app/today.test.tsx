@@ -319,6 +319,17 @@ describe('« Aujourd’hui »', () => {
     expect(await screen.findByRole('dialog', { name: 'Planifier un échange' })).toBeInTheDocument()
   })
 
+  it('shows P in « Planifier »’s tooltip, and not in the button, while the agenda’s keys act', async () => {
+    theApiAnswersMyDay({ '/api/me/day': { today: [], next: [], upcoming: 0, _links: self('/api/me/day') } })
+    await renderTheSpaAt('/')
+    const plan = await screen.findByRole('button', { name: 'Planifier' })
+
+    await userEvent.hover(plan)
+
+    expect(plan).toHaveTextContent(/^Planifier$/)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/^PlanifierP$/)
+  })
+
   it('marks the first line to process missed on M as the page opens, without a click', async () => {
     theApiAnswersMyDay({ '/api/me/exchanges-to-process': AN_ENDED_MEETING_TO_PROCESS })
     await renderTheSpaAt('/')
@@ -356,6 +367,16 @@ describe('« Aujourd’hui »', () => {
       expect(screen.queryByRole('dialog', { name: 'Planifier un échange' })).not.toBeInTheDocument()
       expect(theQueue()).toHaveAttribute('data-active')
       expect(theAgenda()).not.toHaveAttribute('data-active')
+    })
+
+    it('neither names nor shows P on « Planifier » while « À traiter »’s keys act', async () => {
+      await openToday()
+      const plan = screen.getByRole('button', { name: 'Planifier' })
+
+      await userEvent.hover(plan)
+
+      expect(plan).not.toHaveAttribute('aria-keyshortcuts')
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
     })
 
     it('gives the keys to my day’s agenda once I click in it, whose header recalls no key', async () => {
