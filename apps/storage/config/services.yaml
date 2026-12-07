@@ -5,6 +5,7 @@ services:
         bind:
             string $publicUrl: '%env(STORAGE_PUBLIC_URL)%'
             string $token: '%env(STORAGE_TOKEN)%'
+            string $fonts: '%kernel.project_dir%/fonts'
 
     App\:
         resource: '../src/'
@@ -12,6 +13,9 @@ services:
             - '../src/Kernel.php'
             - '../src/StoredFile.php'
             - '../src/ObjectDescription.php'
+            - '../src/BookingCard.php'
+            - '../src/Canvas.php'
+            - '../src/Font.php'
 
     # S3 (ADR 0051): MiniStack locally (S3_ENDPOINT, its buckets by path), AWS in a Lambda (no endpoint, the
     # temporary credentials of its role, valid only with their session token)
