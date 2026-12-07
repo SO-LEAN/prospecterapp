@@ -269,6 +269,7 @@ class AccountApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame('administratorsOnly', $problem['reason']);
+        $this->assertSame('Only the account\'s administrators can remove its logo', $problem['detail']);
     }
 
     private function signInAsAnAdministrator(): void
