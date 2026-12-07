@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { Button } from '@/shared/ui/button'
 import { Toaster } from '@/shared/ui/sonner'
 import { type Organization, organizationQuery } from '../queries'
 import { DirectoryRevision } from './directory-revision'
@@ -66,7 +68,8 @@ const aComparison = (establishment = SAFRAN_IN_PARIS) => ({
   ],
 })
 
-type Answers = { comparison?: () => Response; establishments?: () => Response; revision?: () => Response }
+type Answer = () => Response | Promise<Response>
+type Answers = { comparison?: Answer; establishments?: Answer; revision?: Answer }
 
 function theApiAnswers({ comparison, establishments, revision }: Answers) {
   theApi.mockImplementation(async (input) => {
@@ -93,6 +96,18 @@ function renderTheRevision(organization: Organization) {
     </QueryClientProvider>,
   )
   return { user: userEvent.setup(), queryClient, onOpenChange }
+}
+
+/** The dialog as the card's menu opens it: closed, then opened by the member, as many times as they like. */
+function TheMenuOpening({ organization }: { organization: Organization }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Ouvrir</Button>
+      <DirectoryRevision organization={organization} open={open} onOpenChange={setOpen} />
+    </>
+  )
 }
 
 const requestsTo = (path: string) =>
@@ -204,5 +219,85 @@ describe('updating an organization from the directory', () => {
 
     expect(await screen.findByText(/L’annuaire des entreprises ne répond pas/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Appliquer/ })).not.toBeInTheDocument()
+  })
+
+  it('no longer strikes the value of a field the member unchecks', async () => {
+    theApiAnswers({ comparison: () => Response.json(aComparison()) })
+    const { user } = renderTheRevision(anOrganization())
+
+    await user.click(await screen.findByRole('checkbox', { name: /Adresse/ }))
+
+    expect(screen.getByText('10 rue de Lyon 75012 Paris').tagName).not.toBe('DEL')
+  })
+
+  it('says nothing of the fields up to date when every field differs', async () => {
+    const [corporateName, legalForm, , address] = aComparison().fields
+    theApiAnswers({
+      comparison: () => Response.json({ ...aComparison(), fields: [corporateName, legalForm, address] }),
+    })
+    renderTheRevision(anOrganization())
+
+    await screen.findByRole('checkbox', { name: /Adresse/ })
+
+    expect(screen.queryByText(/déjà à jour/)).not.toBeInTheDocument()
+  })
+
+  it('disables its button while the changes are sent', async () => {
+    theApiAnswers({ comparison: () => Response.json(aComparison()), revision: () => new Promise(() => {}) })
+    const { user } = renderTheRevision(anOrganization())
+
+    await user.click(await screen.findByRole('button', { name: 'Appliquer 2 modifications' }))
+
+    expect(screen.getByRole('button', { name: 'Appliquer 2 modifications' })).toBeDisabled()
+  })
+
+  it('sends no address when the member unchecks it', async () => {
+    theApiAnswers({
+      comparison: () => Response.json(aComparison()),
+      revision: () => Response.json(anOrganization()),
+    })
+    const { user, onOpenChange } = renderTheRevision(anOrganization())
+
+    await user.click(await screen.findByRole('checkbox', { name: /Adresse/ }))
+    await user.click(screen.getByRole('button', { name: 'Appliquer 1 modification' }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    const [sent] = requestsTo(`/api/organizations/${SAFRAN}/directory-revision`)
+    expect(await sent?.json()).toEqual({ corporateName: null, form: 'SA', siret: null, address: null })
+  })
+
+  it('without a SIRET, lists the establishments again when the member opens it again', async () => {
+    theApiAnswers({
+      establishments: () => Response.json({ establishments: [SAFRAN_IN_PARIS] }),
+      comparison: () => Response.json(aComparison()),
+    })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <TheMenuOpening
+          organization={anOrganization({ legalIdentity: { corporateName: 'Safran', siret: null } })}
+        />
+      </QueryClientProvider>,
+    )
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Ouvrir' }))
+    await user.click(await screen.findByRole('button', { name: /2 BOULEVARD DU GENERAL 75015 PARIS/ }))
+    await user.click(await screen.findByRole('button', { name: 'Annuler' }))
+
+    await user.click(screen.getByRole('button', { name: 'Ouvrir' }))
+
+    expect(
+      await screen.findByRole('button', { name: /2 BOULEVARD DU GENERAL 75015 PARIS/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('says that the server cannot be reached', async () => {
+    theApiAnswers({ comparison: () => Promise.reject(new TypeError('Failed to fetch')) })
+    renderTheRevision(anOrganization())
+
+    expect(
+      await screen.findByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
+    ).toBeInTheDocument()
   })
 })

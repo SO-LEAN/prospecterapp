@@ -5,7 +5,13 @@ import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AFTER_THE_REACTIONS_MS } from '@/shared/api/reactions'
 import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
-import { useRelocate, useReviseLegalIdentity, useStartProspecting, useStopProspecting } from './mutations'
+import {
+  useRelocate,
+  useReviseFromDirectory,
+  useReviseLegalIdentity,
+  useStartProspecting,
+  useStopProspecting,
+} from './mutations'
 import { type Organization, organizationQuery, organizationsToLocateSlicesQuery } from './queries'
 
 const theApi = vi.hoisted(() => {
@@ -204,5 +210,31 @@ describe('the intentions on an organization', () => {
 
     expect(queryClient.getQueryState(organizationTags)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(contactTags)?.isInvalidated).toBe(true)
+  })
+
+  it('have the tags of the organization read again once the reactions recorded where the directory moved it', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheApiAnswers(acme)
+    const queryClient = new QueryClient()
+    const organizationTags = ['get', '/api/organizations/{id}/tags', { params: { path: { id: ACME } } }]
+    const { result } = renderHook(() => useReviseFromDirectory(() => 'Mise à jour'), {
+      wrapper: withTheCache(queryClient),
+    })
+
+    await act(() =>
+      result.current.mutateAsync({
+        link: linkTo('directory-revision', 'POST'),
+        body: {
+          corporateName: null,
+          form: null,
+          siret: null,
+          address: { street: '2 RUE DES CLEFS', postalCode: '68000', city: 'COLMAR', country: 'FR' },
+        },
+      }),
+    )
+    queryClient.setQueryData(organizationTags, { tags: [], automatic: [] })
+    await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
+
+    expect(queryClient.getQueryState(organizationTags)?.isInvalidated).toBe(true)
   })
 })
