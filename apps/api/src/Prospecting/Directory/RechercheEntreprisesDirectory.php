@@ -11,6 +11,7 @@ use Prospecter\Core\Prospecting\Domain\Port\EstablishmentDirectory;
 use Prospecter\Core\SharedKernel\Domain\Company\InvalidSiret;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
@@ -37,6 +38,10 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     private const int SERVER_ERROR = 500;
     /** In seconds, both between two bytes and for the whole request. A search makes two requests. */
     private const float TIMEOUT = 5.0;
+    /** In seconds, before the second try at a search the directory rate limits without saying how long to wait. */
+    private const float SHORT_DELAY = 1.0;
+    /** In seconds, the longest delay the member waits for the second try at a search. */
+    private const float LONGEST_DELAY = 2.0;
     /** For each city with arrondissements: its INSEE code, its first arrondissement's code, and their number. */
     private const array ARRONDISSEMENTS = ['75056' => [75101, 20], '69123' => [69381, 9], '13055' => [13201, 16]];
     /** The directory lists the French companies' establishments, so an establishment is in France unless it says otherwise. */
@@ -48,6 +53,7 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
         private HttpClientInterface $httpClient,
         #[Autowire(env: 'APP_DIRECTORY_URL')]
         private string $searchUrl,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -106,7 +112,14 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
      */
     private function companies(array $query): array
     {
-        $response = $this->httpClient->request('GET', $this->searchUrl, ['query' => $query, 'timeout' => self::TIMEOUT, 'max_duration' => self::TIMEOUT]);
+        $response = $this->request($query);
+        $delay = self::delayBeforeTryingAgain($response);
+
+        if (null !== $delay) {
+            $this->clock->sleep($delay);
+            $response = $this->request($query);
+        }
+
         $status = self::statusOf($response);
 
         if (self::isOutOfReach($status)) {
@@ -114,6 +127,40 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
         }
 
         return self::isRefused($status) ? [] : self::resultsOf($response);
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     */
+    private function request(array $query): ResponseInterface
+    {
+        return $this->httpClient->request('GET', $this->searchUrl, ['query' => $query, 'timeout' => self::TIMEOUT, 'max_duration' => self::TIMEOUT]);
+    }
+
+    /**
+     * In seconds. The directory limits the requests from a whole network, such as a public cloud's, so a search it
+     * refuses for now gets a second try once. Null for a search it did not rate limit, or that it asks to try again
+     * too late for the member to wait.
+     */
+    private static function delayBeforeTryingAgain(ResponseInterface $response): ?float
+    {
+        if (self::TOO_MANY_REQUESTS !== self::statusOf($response)) {
+            return null;
+        }
+
+        $delay = self::delayAskedBy($response);
+
+        return $delay <= self::LONGEST_DELAY ? $delay : null;
+    }
+
+    /**
+     * In seconds: what the directory's `Retry-After` asks, or else a short delay.
+     */
+    private static function delayAskedBy(ResponseInterface $response): float
+    {
+        $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? null;
+
+        return null === $retryAfter ? self::SHORT_DELAY : (float) $retryAfter;
     }
 
     /**

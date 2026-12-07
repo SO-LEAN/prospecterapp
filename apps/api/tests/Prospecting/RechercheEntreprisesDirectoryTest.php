@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\Establishment;
 use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\JsonMockResponse;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -23,17 +24,18 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 class RechercheEntreprisesDirectoryTest extends TestCase
 {
     private const string SEARCH_URL = 'https://directory.test/search';
+    private const string NOW = '2026-12-07 19:25:41';
 
     public function testAnEstablishmentIsListedWithTheNameOfItsCompany(): void
     {
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383', closed: true))))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383', closed: true))))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', true, '69383')], $directory->named('ACME'));
     }
 
     public function testAnEstablishmentIsFoundByItsSiret(): void
     {
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383'))))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383'))))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertEquals(new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', false, '69383'), $directory->withSiret(new Siret('55210055400021')));
     }
@@ -42,14 +44,14 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     {
         $company = self::company('SAFRAN', self::establishment('56208213000013', '2 BOULEVARD DU GENERAL MARTIAL VALIN 75015 PARIS', '75115'));
         $company['nature_juridique'] = '5599';
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertSame('5599', $directory->named('SAFRAN')[0]->legalCategory);
     }
 
     public function testAnotherEstablishmentOfTheCompanyIsNotTheOneWithTheSiret(): void
     {
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400013', '1 RUE DE LA PAIX 75002 PARIS', '75102'))))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400013', '1 RUE DE LA PAIX 75002 PARIS', '75102'))))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertNull($directory->withSiret(new Siret('55210055400021')));
     }
@@ -61,7 +63,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
             $asked[] = $url;
 
             return new JsonMockResponse(self::companies());
-        }), self::SEARCH_URL);
+        }), self::SEARCH_URL, new MockClock(self::NOW));
 
         $directory->withSiret(new Siret('55210055400021'));
 
@@ -73,7 +75,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     {
         $company = self::company('GOOGLE IRELAND LIMITED', ['siret' => '79976916100016', 'adresse' => 'GORDON HOUSE BARROW STREET DUBLIN', 'commune' => null, 'activite_principale' => '73.11Z', 'etat_administratif' => 'A']);
         $company['siege'] = ['siret' => '79976916100016', 'libelle_pays_etranger' => $name];
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertEquals(new Address('GORDON HOUSE BARROW STREET DUBLIN', null, null, $country), $directory->named('GOOGLE IRELAND')[0]->address);
     }
@@ -92,7 +94,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     {
         $company = self::company('GOOGLE IRELAND LIMITED', self::establishment('79976916100024', '8 RUE DE LONDRES 75009 PARIS', '75109'));
         $company['siege'] = ['siret' => '79976916100016', 'libelle_pays_etranger' => 'IRLANDE'];
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies($company))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertEquals(new Address('8 RUE DE LONDRES', '75009', 'PARIS', 'FR'), $directory->named('GOOGLE IRELAND')[0]->address);
     }
@@ -100,7 +102,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     #[DataProvider('addresses')]
     public function testAnEstablishmentsStreetIsItsAddressBeforeItsPostalCode(string $address, ?string $postalCode, ?string $city, Address $expected): void
     {
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', ['siret' => '55210055400021', 'adresse' => $address, 'code_postal' => $postalCode, 'libelle_commune' => $city, 'commune' => '69383', 'activite_principale' => '62.02A', 'etat_administratif' => 'A'])))), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(self::companies(self::company('ACME', ['siret' => '55210055400021', 'adresse' => $address, 'code_postal' => $postalCode, 'libelle_commune' => $city, 'commune' => '69383', 'activite_principale' => '62.02A', 'etat_administratif' => 'A'])))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $found = $directory->named('ACME')[0]->address;
 
@@ -126,7 +128,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
             'ACME',
             self::establishment('55210055400014', '1 RUE DE LA PAIX 75002 PARIS', '75102'),
             self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383'),
-        )))), self::SEARCH_URL);
+        )))), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertSame(['55210055400021'], array_map(static fn (Establishment $establishment): string => $establishment->siret->value, $directory->named('ACME')));
     }
@@ -138,7 +140,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
             $asked[] = $url;
 
             return new JsonMockResponse(self::companies());
-        }), self::SEARCH_URL);
+        }), self::SEARCH_URL, new MockClock(self::NOW));
 
         $directory->named('ACME');
 
@@ -152,7 +154,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
             $durations[] = $options['max_duration'];
 
             return new JsonMockResponse(self::companies());
-        }), self::SEARCH_URL);
+        }), self::SEARCH_URL, new MockClock(self::NOW));
 
         $directory->named('ACME');
 
@@ -166,7 +168,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
             $asked[] = $url;
 
             return new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383'))));
-        }), self::SEARCH_URL);
+        }), self::SEARCH_URL, new MockClock(self::NOW));
 
         $found = $directory->namedIn('ACME', '69383');
 
@@ -176,7 +178,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
 
     public function testASearchTheDirectoryRefusesFindsNothing(): void
     {
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(['erreur' => 'Veuillez indiquer au moins 3 caractères.'], ['http_code' => 400])), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient(new JsonMockResponse(['erreur' => 'Veuillez indiquer au moins 3 caractères.'], ['http_code' => 400])), self::SEARCH_URL, new MockClock(self::NOW));
 
         $this->assertSame([], $directory->named('AB'));
     }
@@ -189,7 +191,7 @@ class RechercheEntreprisesDirectoryTest extends TestCase
             $asked[] = urldecode((string) parse_url($url, PHP_URL_QUERY));
 
             return new JsonMockResponse(self::companies());
-        }), self::SEARCH_URL);
+        }), self::SEARCH_URL, new MockClock(self::NOW));
 
         $directory->namedIn('ACME', $city);
 
@@ -207,10 +209,65 @@ class RechercheEntreprisesDirectoryTest extends TestCase
         yield 'Marseille' => ['13055', '13201,13202,13203,13204,13205,13206,13207,13208,13209,13210,13211,13212,13213,13214,13215,13216'];
     }
 
+    public function testASearchTheDirectoryRateLimitsIsTriedAgain(): void
+    {
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([
+            new MockResponse('', ['http_code' => 429]),
+            new JsonMockResponse(self::companies(self::company('ACME', self::establishment('55210055400021', '17 RUE DOCTEUR BOUCHUT 69003 LYON', '69383')))),
+        ]), self::SEARCH_URL, new MockClock(self::NOW));
+
+        $this->assertEquals([new Establishment(new Siret('55210055400021'), 'ACME', new Address('17 RUE DOCTEUR BOUCHUT', '69003', 'LYON', 'FR'), '62.02A', false, '69383')], $directory->named('ACME'));
+    }
+
+    public function testTheSecondTryWaitsTheDelayTheDirectoryAsks(): void
+    {
+        $clock = new MockClock(self::NOW);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After' => '2']]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
+
+        $directory->named('ACME');
+
+        $this->assertEquals(new MockClock(self::NOW)->now()->modify('+2 seconds'), $clock->now());
+    }
+
+    public function testWithoutADelayAskedTheSecondTryWaitsASecond(): void
+    {
+        $clock = new MockClock(self::NOW);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
+
+        $directory->named('ACME');
+
+        $this->assertEquals(new MockClock(self::NOW)->now()->modify('+1 second'), $clock->now());
+    }
+
+    public function testADelayOfMoreThanTwoSecondsIsNotWaitedForASecondTry(): void
+    {
+        $clock = new MockClock(self::NOW);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After' => '3']]), new JsonMockResponse(self::companies())]), self::SEARCH_URL, $clock);
+
+        try {
+            $directory->named('ACME');
+            $this->fail('The directory was expected out of reach');
+        } catch (ServiceUnavailable $unavailable) {
+            $this->assertEquals(['directoryUnreachable', new MockClock(self::NOW)->now()], [$unavailable->reason, $clock->now()]);
+        }
+    }
+
+    public function testADirectoryThatRateLimitsTheSecondTryMakesTheSearchUnavailable(): void
+    {
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient([new MockResponse('', ['http_code' => 429]), new MockResponse('', ['http_code' => 429])]), self::SEARCH_URL, new MockClock(self::NOW));
+
+        try {
+            $directory->named('ACME');
+            $this->fail('The directory was expected out of reach');
+        } catch (ServiceUnavailable $unavailable) {
+            $this->assertSame('directoryUnreachable', $unavailable->reason);
+        }
+    }
+
     #[DataProvider('outOfReach')]
     public function testADirectoryOutOfReachMakesTheSearchUnavailable(MockResponse $answer): void
     {
-        $directory = new RechercheEntreprisesDirectory(new MockHttpClient($answer), self::SEARCH_URL);
+        $directory = new RechercheEntreprisesDirectory(new MockHttpClient($answer), self::SEARCH_URL, new MockClock(self::NOW));
 
         try {
             $directory->named('ACME');
@@ -226,7 +283,6 @@ class RechercheEntreprisesDirectoryTest extends TestCase
     public static function outOfReach(): iterable
     {
         yield 'failing' => [new MockResponse('', ['http_code' => 503])];
-        yield 'limiting the requests' => [new MockResponse('', ['http_code' => 429])];
         yield 'not answering' => [new MockResponse('', ['error' => 'The directory does not answer'])];
         yield 'answering no JSON' => [new MockResponse('<html>Maintenance</html>')];
         yield 'breaking off its answer' => [new MockResponse((static function (): \Generator {
