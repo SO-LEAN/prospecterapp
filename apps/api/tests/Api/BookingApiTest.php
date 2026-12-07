@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Booking\BookingCard;
 use App\Booking\Persistence\BookingKeys;
 use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -12,6 +13,7 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 use Tests\App\Double\GoogleDouble;
+use Tests\App\Double\InMemoryBookingCards;
 
 /**
  * My booking page, mine only whatever my role (ADR 0148, 0151): my windows, my inactive periods, my channels, opened
@@ -475,6 +477,109 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame('bookingUnavailable', $problem['reason']);
     }
 
+    public function testAPreviewRobotReadsTheHostsCardOnAnOpenLink(): void
+    {
+        $code = $this->anOpenPage();
+
+        $this->signOut();
+        $tags = $this->previewTagsOf('/booking/'.$code);
+
+        $this->assertResponseHeaderSame('Content-Type', 'text/html; charset=UTF-8');
+        $this->assertSame([
+            'og:title' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT',
+            'og:description' => '15 min, en visio ou par téléphone',
+            'og:type' => 'website',
+            'og:site_name' => 'Prospecter',
+            'og:locale' => 'fr_FR',
+            'og:url' => 'https://front.test.prospecter.io/booking/'.$code,
+            'og:image' => self::service(InMemoryBookingCards::class)->urlOf(new BookingCard('Camille Martin', 'CM', 'SOLEAN IT', '15 min', 'Visio · Téléphone', null, null)),
+            'og:image:width' => '1200',
+            'og:image:height' => '630',
+            'og:image:alt' => 'Prendre rendez-vous avec Camille Martin · SOLEAN IT, 15 min, en visio ou par téléphone',
+            'twitter:card' => 'summary_large_image',
+        ], $tags);
+    }
+
+    public function testAPreviewRobotReadsTheSiteCardOnAClosedLink(): void
+    {
+        $code = $this->anOpenPage();
+        $this->requestJson('DELETE', '/api/me/booking-page/opening');
+
+        $this->signOut();
+
+        $this->assertSame(self::siteTagsOf('/booking/'.$code), $this->previewTagsOf('/booking/'.$code));
+    }
+
+    public function testAPreviewRobotReadsTheSiteCardOnALinkNobodyDrew(): void
+    {
+        $this->assertSame(self::siteTagsOf('/booking/'.self::A_CODE), $this->previewTagsOf('/booking/'.self::A_CODE));
+    }
+
+    public function testAPreviewRobotReadsTheSiteCardOnAnOversizedLink(): void
+    {
+        $oversized = str_repeat('A', self::LENGTH_OF_AN_OVERSIZED_CODE);
+
+        $this->assertSame(self::siteTagsOf('/booking/'.$oversized), $this->previewTagsOf('/booking/'.$oversized));
+    }
+
+    public function testTheCardOfAHostOfferingOneChannelNamesIt(): void
+    {
+        $code = $this->anOpenPage();
+        $this->requestJson('PATCH', '/api/me/booking-page/channels', ['channels' => ['call']]);
+
+        $this->signOut();
+        $tags = $this->previewTagsOf('/booking/'.$code);
+
+        $this->assertSame('15 min, par téléphone', $tags['og:description']);
+        $this->assertSame(self::service(InMemoryBookingCards::class)->urlOf(new BookingCard('Camille Martin', 'CM', 'SOLEAN IT', '15 min', 'Téléphone', null, null)), $tags['og:image']);
+    }
+
+    public function testTheCardShowsTheHostsPictureAndTheirAccountsLogo(): void
+    {
+        $administrator = $this->bearerOf($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $code = $this->anOpenPage();
+        $picture = self::stringAt($this->uploadImage('/api/me/picture'), 'picture', 'url');
+        $this->signInWith($administrator);
+        $logo = self::stringAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo', 'url');
+
+        $this->signOut();
+        $tags = $this->previewTagsOf('/booking/'.$code);
+
+        $this->assertSame(self::service(InMemoryBookingCards::class)->urlOf(new BookingCard('Camille Martin', 'CM', 'SOLEAN IT', '15 min', 'Visio · Téléphone', $picture, $logo)), $tags['og:image']);
+    }
+
+    public function testTheCardsPictureChangesWithTheHostsPhoto(): void
+    {
+        $code = $this->anOpenPage();
+        $me = $this->currentBearer();
+        $this->signOut();
+        $before = $this->previewTagsOf('/booking/'.$code)['og:image'];
+
+        $this->signInWith($me);
+        $this->uploadImage('/api/me/picture');
+        $this->signOut();
+
+        $this->assertNotSame($before, $this->previewTagsOf('/booking/'.$code)['og:image']);
+    }
+
+    public function testACardIsKeptFiveMinutes(): void
+    {
+        $this->previewTagsOf('/booking/'.self::A_CODE);
+
+        $this->assertSame('max-age=300, public', $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
+    public function testACardReadTooOftenIsRefusedForAWhile(): void
+    {
+        foreach (range(1, self::OPENINGS_OF_A_LINK_A_MINUTE) as $reading) {
+            $this->previewTagsOf('/booking/'.self::A_CODE);
+        }
+
+        $this->client->request('GET', '/booking/'.self::A_CODE);
+
+        $this->assertResponseStatusCodeSame(429);
+    }
+
     public function testASlotJustTakenIsRefused(): void
     {
         $code = $this->anOpenPageOnFridayMorning();
@@ -616,6 +721,47 @@ class BookingApiTest extends ApiTestCase
         $document = Typed::document($item['page']);
         unset($document['slotMinutes']);
         self::tableOf('booking')->batch([['page' => $document] + $item]);
+    }
+
+    /**
+     * The site card's tags, as `index.html` gives them, on the link's address.
+     *
+     * @return array<string, string>
+     */
+    private static function siteTagsOf(string $path): array
+    {
+        return [
+            'og:title' => 'Prospecter',
+            'og:description' => 'Vos prospects, vos échanges et vos rendez-vous, au même endroit.',
+            'og:type' => 'website',
+            'og:site_name' => 'Prospecter',
+            'og:locale' => 'fr_FR',
+            'og:url' => 'https://front.test.prospecter.io'.$path,
+            'og:image' => 'https://front.test.prospecter.io/site-card.png',
+            'og:image:width' => '1200',
+            'og:image:height' => '630',
+            'og:image:alt' => 'Prospecter : vos prospects, vos échanges et vos rendez-vous, au même endroit.',
+            'twitter:card' => 'summary_large_image',
+        ];
+    }
+
+    /**
+     * The Open Graph and Twitter tags of the page a preview robot reads, by their name.
+     *
+     * @return array<string, string>
+     */
+    private function previewTagsOf(string $uri): array
+    {
+        $page = $this->client->request('GET', $uri, server: ['HTTP_USER_AGENT' => 'LinkedInBot/1.0']);
+        $this->assertResponseIsSuccessful();
+
+        $tags = [];
+        foreach ($page->filterXPath('//meta[@property or @name]') as $meta) {
+            \assert($meta instanceof \DOMElement);
+            $tags[$meta->getAttribute('property') ?: $meta->getAttribute('name')] = $meta->getAttribute('content');
+        }
+
+        return $tags;
     }
 
     private function signOut(): void
