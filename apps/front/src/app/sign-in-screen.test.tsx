@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 
 const theUserPool = vi.hoisted(() => ({
   signIn: vi.fn<(email: string, password: string) => Promise<void>>(),
@@ -18,6 +19,24 @@ describe('the sign-in screen', () => {
     await renderTheSpaAt('/auth/sign-in')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Se connecter' })).toBeInTheDocument()
+  })
+
+  it("shows Prospecter's brand, its petrol tile and its name, above its card", async () => {
+    await renderTheSpaAt('/auth/sign-in')
+
+    await screen.findByRole('heading', { level: 1, name: 'Se connecter' })
+    const top = screen.getByRole('main').firstElementChild?.firstElementChild
+    expect(top?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    expect(top).toHaveTextContent('Prospecter')
+  })
+
+  it("ends with SoLean IT's copyright of the current year", async () => {
+    await renderTheSpaAt('/auth/sign-in')
+
+    await screen.findByRole('heading', { level: 1, name: 'Se connecter' })
+    const foot = screen.getByRole('contentinfo')
+    expect(foot).toHaveTextContent(`© SoLean IT ${theMomentOfTheTest().getFullYear()}`)
+    expect(foot.previousElementSibling).toHaveTextContent('Se connecter')
   })
 
   it('reassures the visitor that their password stays in their browser', async () => {
