@@ -158,12 +158,20 @@ final class EstablishmentContext implements Context
         Expect::that($this->compared()->establishment->closed, 'The establishment was expected to be closed');
     }
 
-    #[Then('c\'est refusé : l\'annuaire ne connaît pas ce SIRET')]
-    public function itIsRefusedForAnUnknownSiret(): void
+    #[Then('c\'est refusé : l\'annuaire ne connaît pas le SIRET :siret')]
+    public function itIsRefusedForAnUnknownSiret(string $siret): void
     {
         $refusal = $this->application->refusal();
         Expect::that(ErrorType::NotFound === $refusal?->type, sprintf('Not found was expected, got: %s', $refusal?->getMessage() ?? 'no refusal'));
         Expect::same('unknownEstablishment', $refusal?->reason);
+        Expect::same(sprintf('The directory knows no establishment with SIRET %s', $siret), $refusal?->getMessage());
+    }
+
+    #[Then('le refus porte sur le SIRET de :name')]
+    public function theRefusalConcernsTheSiretOf(string $name): void
+    {
+        $refusal = $this->application->refusal();
+        Expect::same(['siret', ['organization' => $name]], [$refusal?->field, $refusal?->context]);
     }
 
     #[Then('c\'est refusé, faute de réponse de l\'annuaire')]
