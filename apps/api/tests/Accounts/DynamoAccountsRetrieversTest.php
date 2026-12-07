@@ -15,7 +15,6 @@ use Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyRemindersRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Account;
-use Prospecter\Core\Accounts\Domain\Model\AccountIntent;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Platforms;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -46,7 +45,17 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
         $this->assertSame([$me->id()->value, $account->id()->value, Typed::object(Hydrator::stateOf($me)['personId'], ProfileId::class)->value], [$myAccount->memberId, $myAccount->accountId, $myAccount->personId]);
         $this->assertSame(['ROLE_USER', 'ROLE_PROSPECTOR'], $myAccount->roles);
         $this->assertSame(['SOLEAN IT', 'Strasbourg'], [$myAccount->organizationCorporateName, $myAccount->organizationCity]);
-        $this->assertSame(array_map(static fn (AccountIntent $intent): string => $intent->name, AccountIntent::cases()), $myAccount->accountIntents);
+        $this->assertSame(['ReviseLegalIdentity', 'Relocate'], $myAccount->accountIntents);
+    }
+
+    public function testMyAccountOffersItsAdministratorToChangeTheLogo(): void
+    {
+        $account = $this->anAccount();
+        $me = $this->aMemberOf($account, Role::User, Role::Admin);
+
+        $myAccount = self::service(MyAccountRetriever::class)->of($me->id());
+
+        $this->assertSame(['ReviseLegalIdentity', 'ChangeLogo', 'Relocate'], $myAccount->accountIntents);
     }
 
     public function testAMemberNeverRegisteredHasNoAccount(): void

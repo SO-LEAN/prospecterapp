@@ -10,6 +10,7 @@ use Prospecter\Core\Accounts\Domain\Event\AccountLogoRemoved;
 use Prospecter\Core\Accounts\Domain\Event\AccountOpened;
 use Prospecter\Core\Accounts\Domain\Event\AccountRelocated;
 use Prospecter\Core\Accounts\Domain\Exception\AccountWithoutCorporateName;
+use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\NoLogoToRemove;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Rule\AccountPossibilities;
@@ -115,18 +116,35 @@ final class Account implements ReleasesEvents
     }
 
     /**
-     * An account is unknown to anyone who does not belong to it. Its members are refused what its state does not offer.
+     * An account is unknown to anyone who does not belong to it. Only its administrators change or remove its logo.
+     * Its members are refused what its state does not offer.
      *
      * @throws UnknownAccount
+     * @throws AdministratorsOnly
      * @throws NotPossibleInItsState
      */
     private function ensurePossible(AccountIntent $intent, Member $by): void
     {
-        $isAMember = $this->id->equals($by->accountId());
-
-        if (!in_array($intent, AccountPossibilities::given($isAMember, null !== $this->logo), true)) {
-            throw $isAMember ? $this->notPossibleInItsState($intent) : UnknownAccount::identifiedBy($this->id);
+        if (!$this->id->equals($by->accountId())) {
+            throw UnknownAccount::identifiedBy($this->id);
         }
+
+        if (!$this->offers($intent, $by->administers())) {
+            throw $this->offers($intent, true) ? $this->administratorsOnly($intent) : $this->notPossibleInItsState($intent);
+        }
+    }
+
+    private function offers(AccountIntent $intent, bool $toAnAdministrator): bool
+    {
+        return in_array($intent, AccountPossibilities::given(true, $toAnAdministrator, null !== $this->logo), true);
+    }
+
+    private function administratorsOnly(AccountIntent $intent): AdministratorsOnly
+    {
+        return AdministratorsOnly::because(match ($intent) {
+            AccountIntent::RemoveLogo => 'Only the account\'s administrators can remove its logo',
+            default => 'Only the account\'s administrators can change its logo',
+        });
     }
 
     private function notPossibleInItsState(AccountIntent $intent): NotPossibleInItsState

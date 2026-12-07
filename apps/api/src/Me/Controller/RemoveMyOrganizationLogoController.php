@@ -35,7 +35,7 @@ final readonly class RemoveMyOrganizationLogoController
     #[OA\Delete(summary: 'Remove my organization\'s logo')]
     #[OA\Response(response: 200, description: 'My account, its organization without a logo', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in member does not administer their account (administratorsOnly)', content: new Model(type: ProblemResource::class))]
     #[OA\Response(response: 409, description: 'My organization has no logo (no removeMyOrganizationLogo link)', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {

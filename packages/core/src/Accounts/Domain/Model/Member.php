@@ -121,14 +121,18 @@ final class Member implements ReleasesEvents
         return $this->accountId;
     }
 
-    private function isAdministrator(): bool
+    /**
+     * Whether the member administers their account: they register its members, configure its clients and change its
+     * logo.
+     */
+    public function administers(): bool
     {
         return AdministrationRight::isGrantedBy(...$this->roles);
     }
 
     private function ensureAdministrator(): void
     {
-        if (!$this->isAdministrator()) {
+        if (!$this->administers()) {
             throw AdministratorsOnly::because('Only the account\'s administrators can register a member');
         }
     }

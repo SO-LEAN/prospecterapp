@@ -4038,7 +4038,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The signed-in user is not a user */
+            /** @description The signed-in member does not administer their account (administratorsOnly) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4083,7 +4083,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The signed-in user is not a user */
+            /** @description The signed-in member does not administer their account (administratorsOnly) */
             403: {
                 headers: {
                     [name: string]: unknown;

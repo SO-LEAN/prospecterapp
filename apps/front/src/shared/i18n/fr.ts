@@ -1527,7 +1527,7 @@ export const fr = {
     loginEmailTaken: 'Cette adresse e-mail de connexion est déjà utilisée.',
     roleNotAllowed: 'Votre rôle ne vous permet pas cette action.',
     accountWithoutCorporateName: 'Un compte a besoin de la raison sociale de son organisation.',
-    administratorsOnly: 'Seul un administrateur du compte peut inscrire un membre.',
+    administratorsOnly: 'Seul un administrateur du compte peut le faire.',
     memberWithoutRole: 'Un membre a au moins un rôle : prospecteur, données personnelles ou administrateur.',
     organizationWithoutNameNorEmail: 'Renseignez au moins une raison sociale ou un e-mail.',
     contactToAttachOfAnother:
