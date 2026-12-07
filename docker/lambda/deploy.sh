@@ -6,6 +6,8 @@
 # service of the IGN of apps/api/.env with no url; then as many functions of the API warmed as asked.
 # deploy relay: only the bus, the relay of the outbox and the mappings of the streams of the tables, which make db
 # recreates, and the worker with the rules of the subscriptions.
+# deploy rule <subscription> <invocations queue arn>: only one subscription's rule, which deploy relay runs for
+# several at once.
 # deploy apps: deploys only the API's and the storage's functions, and keeps and recycles the relay and the worker.
 # make check-e2e runs it before a branch's journeys on a running stack.
 # deploy warm: only a first call to the relay and to the worker, before the journeys.
@@ -21,9 +23,12 @@ for second in $(seq 1 30); do
     sleep 1
 done
 
-role=$(aws iam get-role --role-name prospecter-dev-lambda --query Role.Arn 2>/dev/null) || role=$(aws iam create-role --role-name prospecter-dev-lambda \
-    --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}' \
-    --query Role.Arn)
+# the ARN of the functions' role, created once
+lambda_role() {
+    aws iam get-role --role-name prospecter-dev-lambda --query Role.Arn 2>/dev/null || aws iam create-role --role-name prospecter-dev-lambda \
+        --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}' \
+        --query Role.Arn
+}
 
 # the ARN of a layer, published once per version
 layer() {
@@ -150,6 +155,8 @@ deploy_relay() {
 # again until their third receive when it fails, then into the failures (QueuedIntegrationEventConsumer); invoked
 # asynchronously directly (app:integration:redrive), the worker gets the retries and the destination of Lambda.
 WORKER_CONCURRENCY=10
+# the rules deployed at once: each AWS CLI call spends most of its second starting the CLI
+RULES_AT_ONCE=8
 deploy_worker() {
     failures=$(aws sqs create-queue --queue-name prospecter-dev-integration-failures --attributes MessageRetentionPeriod=1209600 --query QueueUrl)
     failures=$(aws sqs get-queue-attributes --queue-url "$failures" --attribute-names QueueArn --query Attributes.QueueArn)
@@ -174,20 +181,29 @@ deploy_worker() {
     aws lambda create-event-source-mapping --function-name "$worker" --event-source-arn "$invocations" --batch-size 1 \
         --scaling-config "MaximumConcurrency=$WORKER_CONCURRENCY" >/dev/null
 
+    subscriptions=$(jq -r 'keys[]' /build/subscriptions.json)
     for rule in $(aws events list-rules --event-bus-name prospecter-dev-integration --query 'Rules[].Name'); do
+        echo "$subscriptions" | grep -qxF "$rule" && continue
         aws events remove-targets --rule "$rule" --event-bus-name prospecter-dev-integration --ids worker >/dev/null 2>&1 || true
         aws events delete-rule --name "$rule" --event-bus-name prospecter-dev-integration
     done
-    for subscription in $(jq -r 'keys[]' /build/subscriptions.json); do
-        aws events put-rule --name "$subscription" --event-bus-name prospecter-dev-integration \
-            --event-pattern "$(jq -c --arg name "$subscription" '.[$name] | {source: .sources, "detail-type": .events} + (if .payload then {detail: {payload: .payload}} else {} end)' /build/subscriptions.json)" >/dev/null
-        aws events put-targets --rule "$subscription" --event-bus-name prospecter-dev-integration \
-            --targets "$(jq -c -n --arg name "$subscription" --arg invocations "$invocations" '[{Id: "worker", Arn: $invocations, InputTransformer: {
-                InputPathsMap: {source: "$.source", detailType: "$.detail-type", detail: "$.detail"},
-                InputTemplate: ("{\"subscription\": \"" + $name + "\", \"source\": <source>, \"detailType\": <detailType>, \"detail\": <detail>}")}}]')" >/dev/null
-    done
+    echo "$subscriptions" | xargs -P "$RULES_AT_ONCE" -I {} "$0" rule {} "$invocations"
 
     echo "Lambda prospecter-dev-worker reacting to the subscriptions of the bus prospecter-dev-integration"
+}
+
+# subscription_rule <subscription> <invocations queue arn>: a subscription's rule, created or replaced, that puts the
+# subscription's name and the event in the worker's queue. deploy_worker runs several at once (deploy rule)
+subscription_rule() {
+    aws events put-rule --name "$1" --event-bus-name prospecter-dev-integration \
+        --event-pattern "$(jq -c --arg name "$1" '.[$name] | {source: .sources, "detail-type": .events} + (if .payload then {detail: {payload: .payload}} else {} end)' /build/subscriptions.json)" >/dev/null \
+        && aws events put-targets --rule "$1" --event-bus-name prospecter-dev-integration \
+            --targets "$(jq -c -n --arg name "$1" --arg invocations "$2" '[{Id: "worker", Arn: $invocations, InputTransformer: {
+                InputPathsMap: {source: "$.source", detailType: "$.detail-type", detail: "$.detail"},
+                InputTemplate: ("{\"subscription\": \"" + $name + "\", \"source\": <source>, \"detailType\": <detailType>, \"detail\": <detail>}")}}]')" >/dev/null \
+        && return
+    echo "Subscription $1's rule could not be deployed" >&2
+    exit 1
 }
 
 # deploy_apps: the functions of the API and the storage behind their HTTP APIs, warmed
@@ -252,16 +268,21 @@ purge_failures() {
 if [ "${1:-}" = geocoder ]; then
     api_geocoder "${2:-}"
     warm_api "${3:-0}"
+elif [ "${1:-}" = rule ]; then
+    subscription_rule "$2" "$3"
 elif [ "${1:-}" = relay ]; then
+    role=$(lambda_role)
     deploy_relay
 elif [ "${1:-}" = purge ]; then
     purge_failures
 elif [ "${1:-}" = warm ]; then
     warm_reactions
 elif [ "${1:-}" = apps ]; then
+    role=$(lambda_role)
     deploy_apps
     recycle_reactions
 else
+    role=$(lambda_role)
     deploy_apps
     deploy_relay
 fi
