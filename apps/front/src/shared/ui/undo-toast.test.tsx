@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
@@ -9,6 +10,9 @@ vi.mock('@/shared/stores/preferences', () => ({ useResolvedTheme: () => 'light' 
 
 /** How long sonner lets a toast leave before it takes it out of the page. */
 const LEAVING = 400
+
+/** Read from the disk, from the front's root where Vitest runs: Vitest empties a stylesheet it imports. */
+const styles = readFileSync('src/app/styles.css', 'utf8')
 
 function Gesture({ undo }: { undo?: () => void }) {
   const showTheUndoToast = useUndoToast()
@@ -89,6 +93,12 @@ describe('the undo toast', () => {
     const told = await aGestureJustDone(vi.fn())
 
     expect(theCountdownOf(told)).toHaveClass('animate-undo-countdown')
+  })
+
+  it('empties its bar in the time « Annuler » lasts', () => {
+    expect(styles).toContain(
+      `--animate-undo-countdown: undo-countdown ${UNDO_TOAST_DURATION_MS / 1000}s linear forwards;`,
+    )
   })
 
   it('pauses its bar while sonner expands the toasts and pauses them, on hover or by its hotkey', async () => {
