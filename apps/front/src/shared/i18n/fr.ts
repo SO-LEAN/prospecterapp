@@ -997,6 +997,7 @@ export const fr = {
       hoursOf: 'Heures de {{city}} ({{timeZone}})',
       hoursConverted: 'Heures de {{city}} ({{timeZone}}), converties depuis l’heure de {{hostCity}}',
       noSlotThatDay: 'Aucun créneau',
+      takenSlot: '{{moment}}, pris',
       previousDays: 'Jours précédents',
       nextDays: 'Jours suivants',
       recap: '{{range}} · {{channel}}',

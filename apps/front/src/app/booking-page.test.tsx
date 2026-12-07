@@ -85,8 +85,9 @@ const theBrowserLoadsEveryImage = () => {
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1)
 }
 
-/** A slot the booker may choose. */
+/** A slot the booker may choose, or one when the host is busy. */
 const free = (start: string) => ({ start, taken: false })
+const taken = (start: string) => ({ start, taken: true })
 
 const anOpenPage = (channels: string[] = ['call', 'videoCall'], slotMinutes = 15) => ({
   open: true,
@@ -145,6 +146,25 @@ const theScreenIs = (width: 'wide' | 'a phone') => {
       }) as MediaQueryList,
   )
 }
+
+/** A week from Tuesday 24 November, each day with the slots given at its hours of Paris, the others without any. */
+const aWeekWith = (slotsByDay: Record<string, string[]>) =>
+  Array.from({ length: 7 }, (_, offset) => {
+    const day = new Date(Date.UTC(2026, 10, 24 + offset)).toISOString().slice(0, 10)
+    return { day, slots: (slotsByDay[day] ?? []).map((time) => free(`${day}T${time}:00+01:00`)) }
+  })
+
+/** What a day's column shows, row by row: a slot's hour, '' for an empty cell, '…' for the gap between two hours. */
+const theCellsOf = (dayName: string) =>
+  Array.from(screen.getByRole('group', { name: dayName }).children)
+    .filter((cell) => cell.tagName !== 'LEGEND')
+    .map((cell) =>
+      cell.getAttribute('data-cell') === 'gap'
+        ? '…'
+        : cell.getAttribute('data-cell') === 'empty'
+          ? ''
+          : cell.textContent,
+    )
 
 /** The days the booker sees, by their names. */
 const theDaysShown = async () => {
@@ -255,6 +275,37 @@ describe('the public page of a booking', () => {
       within(screen.getByRole('group', { name: 'mer. 25 nov.' })).getByText('Aucun créneau'),
     ).toBeInTheDocument()
     expect(screen.getByText('Heures de Paris (Europe/Paris)')).toBeInTheDocument()
+  })
+
+  it('keeps a taken slot at its place, which the booker cannot choose and which says only that it is taken', async () => {
+    theApiAnswers(200, {
+      ...anOpenPage(),
+      days: [
+        {
+          day: '2026-11-24',
+          slots: [
+            free('2026-11-24T09:00:00+01:00'),
+            taken('2026-11-24T09:15:00+01:00'),
+            free('2026-11-24T09:30:00+01:00'),
+          ],
+        },
+      ],
+    })
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await userEvent.click(await screen.findByRole('radio', { name: 'Appel' }))
+
+    const tuesday = screen.getByRole('group', { name: 'mar. 24 nov.' })
+    expect(
+      within(tuesday)
+        .getAllByRole('button')
+        .map((slot) => [slot.textContent, slot.getAttribute('aria-label'), slot.hasAttribute('disabled')]),
+    ).toEqual([
+      ['9h00', 'mardi 24 novembre 2026 à 9h00', false],
+      ['9h15', 'mardi 24 novembre 2026 à 9h15, pris', true],
+      ['9h30', 'mardi 24 novembre 2026 à 9h30', false],
+    ])
+    expect(within(tuesday).getByRole('button', { name: /pris$/ })).toHaveClass('bg-muted', 'line-through')
   })
 
   it('converts the slots to the clock of a visitor elsewhere', async () => {
@@ -596,6 +647,50 @@ describe('the days on a booking’s public page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Jours suivants' }))
 
     expect(await theDaysShown()).toEqual(['ven. 27 nov.', 'sam. 28 nov.', 'dim. 29 nov.'])
+  })
+
+  it('aligns the hours of the days shown, a day leaving empty the hours it has no slot at', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, {
+      ...anOpenPage(),
+      days: aWeekWith({ '2026-11-24': ['09:00', '09:15'], '2026-11-30': ['09:30', '09:45'] }),
+    })
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await screen.findByRole('group', { name: 'mar. 24 nov.' })
+
+    expect([theCellsOf('mar. 24 nov.'), theCellsOf('lun. 30 nov.')]).toEqual([
+      ['9h00', '9h15', '', ''],
+      ['', '', '9h30', '9h45'],
+    ])
+  })
+
+  it('leaves a gap between two windows of a day, where the hours follow without touching', async () => {
+    theScreenIs('wide')
+    theApiAnswers(200, {
+      ...anOpenPage(),
+      days: aWeekWith({ '2026-11-30': ['13:30', '13:45', '18:00', '18:15'] }),
+    })
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await screen.findByRole('group', { name: 'lun. 30 nov.' })
+
+    expect(theCellsOf('lun. 30 nov.')).toEqual(['13h30', '13h45', '…', '18h00', '18h15'])
+  })
+
+  it('takes its rows from the days now shown once the booker goes to the next days', async () => {
+    theScreenIs('wide')
+    const twoWeeks = twoWeeksOfDays().map((each) => ({
+      ...each,
+      slots: [free(`${each.day}T${each.day < '2026-12-01' ? '09:00' : '14:00'}:00+01:00`)],
+    }))
+    theApiAnswers(200, { ...anOpenPage(), days: twoWeeks })
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+    await userEvent.click(await screen.findByRole('button', { name: 'Jours suivants' }))
+    await screen.findByRole('group', { name: 'mar. 1 déc.' })
+
+    expect(theCellsOf('mar. 1 déc.')).toEqual(['14h00'])
   })
 
   it('brings the first days back once a phone turned wide', async () => {

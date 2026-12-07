@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react'
-import { type ReactNode, useId, useState } from 'react'
+import { Fragment, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrandMark } from '@/app/layout/brand'
 import { CardPage } from '@/app/layout/card-page'
@@ -13,6 +13,7 @@ import {
   formatMoment,
   formatRange,
   initials,
+  minutesOnTheClock,
 } from '@/shared/lib/format'
 import { readerTimeZone } from '@/shared/lib/time-zone'
 import { cn } from '@/shared/lib/utils'
@@ -23,13 +24,14 @@ import { CHANNEL_ICONS } from '@/shared/ui/event/channel'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { publicBookingPageQuery } from '../queries'
-import { cityOf, endOf } from '../slots'
+import { cityOf, endOf, type Row, rowsOf } from '../slots'
 import { BookingForm, type BookingOutcome } from './booking-form'
 
 type PublicPage = components['schemas']['PublicBookingPageResource']
 type Host = NonNullable<PublicPage['host']>
 type Channel = PublicPage['channels'][number]
 type Day = PublicPage['days'][number]
+type Slot = Day['slots'][number]
 
 type Props = { code: string }
 
@@ -37,6 +39,9 @@ type Props = { code: string }
 const A_WIDE_SCREEN = '(min-width: 40rem)'
 const DAYS_ON_A_WIDE_SCREEN = 7
 const DAYS_ON_A_PHONE = 3
+
+/** Half a slot's height between two hours that do not touch: a slot is 2rem high, and the column's gap adds 0.5rem. */
+const GAP_BETWEEN_HOURS = 'h-2'
 
 /**
  * The page that a public link leads to, read without signing in (ADR 0153): who the booker meets, the offered channels,
@@ -126,6 +131,7 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days, slotM
             </h2>
             <DaysOfTheRow
               days={days}
+              slotMinutes={slotMinutes}
               timeZone={visitorTimeZone}
               choosable={channel !== undefined}
               chosen={slot}
@@ -282,6 +288,7 @@ function ClockOfTheSlots({ visitorTimeZone, hostTimeZone }: ClockProps) {
 
 type DaysProps = {
   days: Day[]
+  slotMinutes: number
   timeZone: string
   choosable: boolean
   chosen?: string
@@ -293,11 +300,13 @@ type DaysProps = {
  * The days offered, one row at a time: a week on a wide screen, three days on a phone. The arrows beside the slots'
  * clock go from one row to the next, and stop at the first and the last days.
  */
-function DaysOfTheRow({ days, children, ...slots }: DaysProps) {
+function DaysOfTheRow({ days, slotMinutes, children, ...slots }: DaysProps) {
   const { t } = useTranslation()
   const [first, setFirst] = useState(0)
   const daysInARow = useMatchesMedia(A_WIDE_SCREEN) ? DAYS_ON_A_WIDE_SCREEN : DAYS_ON_A_PHONE
   const next = first + daysInARow
+  const shown = days.slice(first, next)
+  const rows = rowsOf(shown, slotMinutes, slots.timeZone)
 
   return (
     <>
@@ -330,8 +339,8 @@ function DaysOfTheRow({ days, children, ...slots }: DaysProps) {
         </div>
       </div>
       <div className="grid grid-cols-3 gap-x-2 sm:grid-cols-7">
-        {days.slice(first, next).map((day) => (
-          <DayOfSlots key={day.day} day={day} {...slots} />
+        {shown.map((day) => (
+          <DayOfSlots key={day.day} day={day} rows={rows} {...slots} />
         ))}
       </div>
     </>
@@ -340,13 +349,15 @@ function DaysOfTheRow({ days, children, ...slots }: DaysProps) {
 
 type DayProps = {
   day: Day
+  rows: Row[]
   timeZone: string
   choosable: boolean
   chosen?: string
   onChoose: (moment: string) => void
 }
 
-function DayOfSlots({ day, timeZone, choosable, chosen, onChoose }: DayProps) {
+/** A day's column: one cell per row of the days shown, its slot at that hour or an empty cell. */
+function DayOfSlots({ day, rows, ...cells }: DayProps) {
   const { t } = useTranslation()
   const label = formatCalendarDay(day.day)
   const empty = day.slots.length === 0
@@ -357,23 +368,60 @@ function DayOfSlots({ day, timeZone, choosable, chosen, onChoose }: DayProps) {
       {empty ? (
         <span className="text-xs">{t('booking.public.noSlotThatDay')}</span>
       ) : (
-        day.slots
-          .filter((slot) => !slot.taken)
-          .map(({ start: moment }) => (
-            <Button
-              key={moment}
-              type="button"
-              size="sm"
-              variant={chosen === moment ? 'default' : 'outline'}
-              aria-label={formatFullMoment(moment, timeZone)}
-              aria-pressed={chosen === moment}
-              disabled={!choosable}
-              onClick={() => onChoose(moment)}
-            >
-              {formatHour(moment, timeZone)}
-            </Button>
-          ))
+        rows.map((row) => (
+          <Fragment key={row.minutes}>
+            {row.afterAGap && <span data-cell="gap" aria-hidden className={GAP_BETWEEN_HOURS} />}
+            <CellOfTheRow
+              slot={day.slots.find((slot) => minutesOnTheClock(slot.start, cells.timeZone) === row.minutes)}
+              {...cells}
+            />
+          </Fragment>
+        ))
       )}
     </fieldset>
+  )
+}
+
+type CellProps = Omit<DayProps, 'day' | 'rows'> & { slot?: Slot }
+
+/** A day's cell on a row: its slot at that hour, free or taken, or nothing, as tall as a slot. */
+function CellOfTheRow({ slot, timeZone, choosable, chosen, onChoose }: CellProps) {
+  if (!slot) {
+    return <span data-cell="empty" aria-hidden className="h-8" />
+  }
+  if (slot.taken) {
+    return <TakenSlot start={slot.start} timeZone={timeZone} />
+  }
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={chosen === slot.start ? 'default' : 'outline'}
+      aria-label={formatFullMoment(slot.start, timeZone)}
+      aria-pressed={chosen === slot.start}
+      disabled={!choosable}
+      onClick={() => onChoose(slot.start)}
+    >
+      {formatHour(slot.start, timeZone)}
+    </Button>
+  )
+}
+
+/** A slot when the host is busy: at its place, struck through, and never chosen. It does not say why it is taken. */
+function TakenSlot({ start, timeZone }: { start: string; timeZone: string }) {
+  const { t } = useTranslation()
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      aria-label={t('booking.public.takenSlot', { moment: formatFullMoment(start, timeZone) })}
+      disabled
+      className="bg-muted text-muted-foreground line-through disabled:opacity-100"
+    >
+      {formatHour(start, timeZone)}
+    </Button>
   )
 }
