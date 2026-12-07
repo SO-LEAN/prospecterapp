@@ -22,16 +22,6 @@ final class EstablishmentsPresenter implements SearchEstablishmentsOutput, FindE
      */
     public function present(array $establishments): void
     {
-        $this->resource = new EstablishmentsResource(array_map(static fn (FoundEstablishment $establishment): EstablishmentResource => new EstablishmentResource(
-            $establishment->siret,
-            $establishment->name,
-            $establishment->address,
-            $establishment->activity,
-            $establishment->closed,
-            $establishment->street,
-            $establishment->postalCode,
-            $establishment->city,
-            $establishment->country,
-        ), $establishments));
+        $this->resource = new EstablishmentsResource(array_map(EstablishmentResource::of(...), $establishments));
     }
 }

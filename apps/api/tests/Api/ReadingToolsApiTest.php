@@ -80,6 +80,15 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-company-directory', ['id' => $babbage], '/api/organizations/'.$babbage.'/establishments');
     }
 
+    public function testTheAiComparesAnOrganizationWithItsEstablishmentInTheDirectory(): void
+    {
+        $babbage = $this->babbage();
+        $this->keepTheKernel();
+        self::service(OutsideServices::class)->directoryLists(self::BABBAGE_COMPANY);
+
+        $this->assertTheToolAnswersAsItsEndpoint('get-directory-comparison', ['id' => $babbage, 'siret' => '55210055400021'], '/api/organizations/'.$babbage.'/directory-comparison?siret=55210055400021');
+    }
+
     public function testTheAiFindsTheEstablishmentsOfANameInTheDirectory(): void
     {
         $this->keepTheKernel();
