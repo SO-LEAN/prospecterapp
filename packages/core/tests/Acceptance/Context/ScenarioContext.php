@@ -100,6 +100,12 @@ final class ScenarioContext implements Context
         $this->application->signIn($this->aMemberOf('moi', $account, Role::User, Role::Prospector, Role::PersonalData)->id());
     }
 
+    #[Given('je suis connecté en tant qu\'administrateur de :organization')]
+    public function iAmSignedInAsAdministratorOf(string $account): void
+    {
+        $this->application->signIn($this->aMemberOf('moi', $account, ...Role::cases())->id());
+    }
+
     #[Given('je suis connecté en tant que prospecteur de :organization sans le droit aux données personnelles')]
     public function iAmSignedInWithoutThePersonalDataRight(string $account): void
     {

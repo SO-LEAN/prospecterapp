@@ -137,6 +137,7 @@ Every event, domain or integration, travels as an EventBridge event:
 | Subscription | Listens to | Inbox | Effect |
 |---|---|---|---|
 | `accounts-register-the-founder` | `AccountOpened` (.internal) | yes | the founder becomes a member |
+| `accounts-discard-removed-logo` | `AccountLogoRemoved` (.internal) | no | the file leaves the storage |
 | `personal-data-collect-member-profile` | `MemberRegistered` (.v1, .v2) | yes | a member's empty profile, the founder's included (ADR 0239) |
 | `personal-data-forget-contacts-left-without-organization` | `ContactsLeftWithoutOrganization` | yes | each contact no organization names is erased, one command per contact (ADR 0243) |
 | `prospecting-attach-collected-contact` | `ContactCollected` | yes | the contact is attached to its organizations, one command per organization (ADR 0243) |

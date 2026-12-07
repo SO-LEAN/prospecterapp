@@ -6,6 +6,13 @@
     "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
     "inbox": true
   },
+  "accounts-discard-removed-logo": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["AccountLogoRemoved.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\DiscardRemovedAccountLogoPolicy",
+    "inbox": false
+  },
   "prospecting-stop-keeping-exchanges": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
