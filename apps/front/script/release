@@ -15,8 +15,8 @@ bucket=$(aws ssm get-parameter --name "/prospecter/$instance/front/bucket" --que
     exit 0
 }
 release="s3://$bucket/releases/$version"
-# the site card's tags give absolute addresses: the instance's index.html writes its own in place of the build's
-# (apps/front/vite/site-address.ts), and the build stays the same for every instance
+# the site card's tags need absolute addresses: the release writes the instance's address in its index.html in place
+# of the build's (apps/front/vite/site-address.ts), so one build serves every instance
 site_address_of_the_build=https://prospecter.invalid
 site_address=$(aws ssm get-parameter --name "/prospecter/$instance/front/url" --query Parameter.Value --output text)
 index=$(mktemp -d)/index.html

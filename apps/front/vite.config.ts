@@ -6,7 +6,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, type Rolldown } from 'vite'
 import type { TestProjectConfiguration } from 'vitest/config'
-import { siteAddressOfTheStack } from './vite/site-address'
+import { siteAddressOfTheStack } from './vite/site-address.ts'
 
 const PUBLIC_HOST = 'prospecter.localhost'
 /** The port of the host the stack is published on: 443 for the main checkout, its own for a worktree (ADR 0116). */
@@ -37,11 +37,12 @@ const ONE_DOM_PER_WORKER = 'vmThreads'
 const MEMORY_A_WORKER_HOLDS_BEFORE_ITS_RESTART = '50%'
 
 /**
- * The code beside the SPA: the CloudFront function, the mutation summary, the list of the checks a change needs and the
- * lint rules, then the event storming's generator, a project of its own that make check-event-storming runs alone. Their
- * tests once held hundreds of megabytes, which a VM worker beside the SPA's tests kept until it outgrew the container.
- * So each of their files runs in a process of its own, which gives its memory back when it ends (ADR 0210, 0227). None
- * covers a line of the SPA, so the SPA's mutation runs none of them (ADR 0233).
+ * The code beside the SPA: the CloudFront function, the mutation summary, the list of the checks a change needs, the
+ * lint rules, the release script and the dev server's plugin, then the event storming's generator, a project of its own
+ * that make check-event-storming runs alone. Their tests once held hundreds of megabytes, which a VM worker beside the
+ * SPA's tests kept until it outgrew the container. So each of their files runs in a process of its own, which gives its
+ * memory back when it ends (ADR 0210, 0227). None covers a line of the SPA, so the SPA's mutation runs none of them
+ * (ADR 0233).
  */
 const TOOLS_TESTED_APART = [
   'infra/**/*.test.ts',
