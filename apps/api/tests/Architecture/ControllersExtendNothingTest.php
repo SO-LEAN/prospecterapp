@@ -6,8 +6,6 @@ namespace Tests\App\Architecture;
 
 use App\Shared\Typed;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Symfony\Component\Routing\Route;
-use Symfony\Component\Routing\RouterInterface;
 
 /**
  * A controller shows its dependencies in its constructor (ADR 0044). Extending `AbstractController` would hand it a
@@ -15,7 +13,7 @@ use Symfony\Component\Routing\RouterInterface;
  */
 final class ControllersExtendNothingTest extends KernelTestCase
 {
-    private const string API_NAMESPACE = 'App\\';
+    use ListsTheApiControllers;
 
     private const string ITS_OWN_JSON = 'new JsonResponse(';
 
@@ -30,32 +28,6 @@ final class ControllersExtendNothingTest extends KernelTestCase
     public function testNoControllerWritesItsJsonItself(): void
     {
         $this->assertSame([], array_values(array_filter($this->controllers(), static fn (string $controller): bool => self::writesItsJsonItself(new \ReflectionClass($controller)))), 'Controllers that write their JSON without Shared\\JsonResponses');
-    }
-
-    /**
-     * @return list<class-string>
-     */
-    private function controllers(): array
-    {
-        return array_values(array_unique(array_filter(array_map(self::controllerOf(...), $this->routes()))));
-    }
-
-    /**
-     * @return list<Route>
-     */
-    private function routes(): array
-    {
-        return array_values(Typed::object(self::getContainer()->get(RouterInterface::class), RouterInterface::class)->getRouteCollection()->all());
-    }
-
-    /**
-     * @return class-string|null
-     */
-    private static function controllerOf(Route $route): ?string
-    {
-        $controller = explode('::', Typed::string($route->getDefault('_controller')))[0];
-
-        return str_starts_with($controller, self::API_NAMESPACE) && class_exists($controller) ? $controller : null;
     }
 
     /**
