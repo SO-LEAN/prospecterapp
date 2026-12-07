@@ -336,6 +336,8 @@ describe('erasing a to-do in « À traiter »', () => {
   const erasable = () => aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } })
   const theBin = () =>
     screen.getByRole('button', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/ })
+  /** How long sonner lets a toast leave before it takes it out of the page. */
+  const TOAST_LEAVING = 400
   const theErasedToast = async () =>
     (await screen.findByText('Action supprimée')).closest('[data-sonner-toast]') as HTMLElement
 
@@ -343,6 +345,15 @@ describe('erasing a to-do in « À traiter »', () => {
   function letTimeRun() {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+  }
+
+  /** A reload, a closed tab or another address: the browser tells the page it leaves, and its toasts then leave. */
+  async function thePageLeaves() {
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide'))
+    })
+    await act(() => vi.advanceTimersByTimeAsync(TOAST_LEAVING))
+    await act(() => vi.advanceTimersByTimeAsync(TOAST_LEAVING))
   }
 
   afterEach(() => {
@@ -363,6 +374,19 @@ describe('erasing a to-do in « À traiter »', () => {
     expect(sent()).toEqual([])
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]]))
+  })
+
+  it('erases it at once when the page leaves before its toast closes, by a request that outlives the page', async () => {
+    theApi.mockResolvedValue(new Response(null, { status: 204 }))
+    const user = letTimeRun()
+    await showTheLine(erasable(), 0, undefined, () => () => undefined)
+
+    await user.click(theBin())
+    await theErasedToast()
+    await thePageLeaves()
+
+    await waitFor(() => expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]]))
+    expect(theApi.mock.calls.map(([request]) => (request as Request).keepalive)).toEqual([true])
   })
 
   it('puts the line back on « Annuler », the to-do never erased', async () => {
