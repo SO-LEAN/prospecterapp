@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import { Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { formatFullDay } from '@/shared/lib/format'
+import { capitalized, formatFullDay } from '@/shared/lib/format'
 import type { SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
 import { namesOfZonesOnHoliday } from '@/shared/lib/zones-on-holiday-names'
@@ -113,5 +113,3 @@ function ZoneBandOfTheDay({ band }: { band: ZoneBand }) {
     </span>
   )
 }
-
-const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)

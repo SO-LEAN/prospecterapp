@@ -2,9 +2,10 @@ import type { TFunction } from 'i18next'
 import { TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDay, formatWeekdayName } from '@/shared/lib/format'
+import { capitalized, formatDay, formatWeekdayName } from '@/shared/lib/format'
 import { type WarningReason, warningOn } from '@/shared/lib/non-working-day-warning'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
+import { nameOfSchoolHolidays } from '@/shared/lib/zones-on-holiday-names'
 import { Button } from '@/shared/ui/button'
 
 type Props = {
@@ -61,7 +62,7 @@ function textOf(reason: WarningReason, day: Date, t: TFunction): string {
         holiday: t(`dates.publicHolidays.${reason.holiday}`),
       })
     case 'schoolHolidays':
-      return t(`dates.warning.schoolHolidays.${reason.holidays}`)
+      return capitalized(nameOfSchoolHolidays(reason.zonesOnHoliday, t))
     case 'weekend':
       return t('dates.warning.weekend', { weekday: formatWeekdayName(day) })
   }

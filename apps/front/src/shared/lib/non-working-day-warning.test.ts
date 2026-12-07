@@ -38,9 +38,20 @@ describe('warningOn', () => {
 
   it('warns of the school holidays, and proposes the last working day before them and the first one after', () => {
     expect(warningOn(day('2026-12-21'), 'alsaceMoselle')).toEqual({
-      reason: { about: 'schoolHolidays', holidays: 'christmas' },
+      reason: {
+        about: 'schoolHolidays',
+        zonesOnHoliday: [{ holidays: 'christmas', zones: ['A', 'B', 'C'] }],
+      },
       before: day('2026-12-18'),
       after: day('2027-01-04'),
+    })
+  })
+
+  it('names the zones on holiday, and proposes the working days out of their holidays', () => {
+    expect(warningOn(day('2027-02-08'), 'national')).toEqual({
+      reason: { about: 'schoolHolidays', zonesOnHoliday: [{ holidays: 'winter', zones: ['C'] }] },
+      before: day('2027-02-05'),
+      after: day('2027-02-22'),
     })
   })
 

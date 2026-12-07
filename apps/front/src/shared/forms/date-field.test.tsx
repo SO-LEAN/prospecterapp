@@ -527,12 +527,24 @@ describe('DateField warning of a non-working day', () => {
     renderTheMoment('2026-12-21', '10:00')
 
     const warning = screen.getByRole('status')
-    expect(within(warning).getByText('Vacances de Noël, zone B')).toBeInTheDocument()
+    expect(within(warning).getByText('Vacances de Noël, toutes zones')).toBeInTheDocument()
     expect(
       within(warning)
         .getAllByRole('button')
         .map((button) => button.textContent),
     ).toEqual(['ven. 18 déc.', 'lun. 4 janv. 2027', 'Garder'])
+  })
+
+  it('names the only zone on holiday, and proposes the working days out of its holidays or to keep the day', () => {
+    renderTheMoment('2027-02-08', '10:00')
+
+    const warning = screen.getByRole('status')
+    expect(within(warning).getByText('Vacances d’hiver, zone C')).toBeInTheDocument()
+    expect(
+      within(warning)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['ven. 5 févr. 2027', 'lun. 22 févr. 2027', 'Garder'])
   })
 
   it('says a Sunday is not a working day', () => {
