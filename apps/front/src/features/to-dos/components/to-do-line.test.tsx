@@ -5,6 +5,7 @@ import { Toaster, toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN } from '@/shared/ui/line-columns'
 import { LineWithKeys } from '@/shared/ui/line-keys'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { onAPhone } from '@/test/a-screen'
 import { myAccountIs } from '@/test/my-account'
@@ -53,7 +54,9 @@ async function showTheLine(
   const line = <ToDoLine toDo={toDo} daysOverdue={daysOverdue} onLeave={onLeave} />
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      {onALineWithKeys ? <LineWithKeys answering={onALineWithKeys.answering}>{line}</LineWithKeys> : line}
+      <TooltipProvider>
+        {onALineWithKeys ? <LineWithKeys answering={onALineWithKeys.answering}>{line}</LineWithKeys> : line}
+      </TooltipProvider>
       <Toaster />
     </QueryClientProvider>,
   )
@@ -285,35 +288,43 @@ describe('a to-do in « À traiter »', () => {
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 
-  it('names the keys of « Fait », « Reporter » and « Supprimer » on a line that answers keys', async () => {
-    await showTheLine(
-      aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } }),
-      0,
-      { answering: true },
-    )
+  const anErasableToDo = () =>
+    aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } })
+
+  it('names the keys of « Fait », « Reporter » and « Supprimer » on a line that answers keys, without showing them in the buttons', async () => {
+    await showTheLine(anErasableToDo(), 0, { answering: true })
 
     expect(
       within(theLine())
         .getAllByRole('button', { name: /^(Fait|Reporter|Supprimer)/ })
         .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
     ).toEqual([
-      ['Fait F', 'F'],
-      ['Reporter R', 'R'],
-      ['Supprimer Suppr', 'Delete'],
+      ['Fait', 'F'],
+      ['Reporter', 'R'],
+      ['Supprimer', 'Delete'],
     ])
   })
 
-  it('keeps the keys’ place, hidden and unnamed, on a line that does not answer keys now', async () => {
+  it.each([
+    [/^Fait$/, 'FaitF'],
+    [/^Reporter$/, 'ReporterR'],
+    [/^Supprimer/, 'SupprimerSuppr'],
+  ])('shows the key of %s in its tooltip on a line that answers keys', async (gesture, tooltip) => {
+    await showTheLine(anErasableToDo(), 0, { answering: true })
+
+    await userEvent.hover(within(theLine()).getByRole('button', { name: gesture }))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(new RegExp(`^${tooltip}$`))
+  })
+
+  it('neither shows nor names a key on a line that does not answer keys now', async () => {
     await showTheLine(aToDo(), 0, { answering: false })
 
-    expect(
-      within(theLine())
-        .getAllByRole('button', { name: /^(Fait|Reporter)$/ })
-        .map((button) => [button.getAttribute('aria-keyshortcuts'), button.querySelector('kbd')?.className]),
-    ).toEqual([
-      [null, expect.stringContaining('invisible')],
-      [null, expect.stringContaining('invisible')],
-    ])
+    await userEvent.hover(within(theLine()).getByRole('button', { name: /^Fait$/ }))
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    expect(theLine().querySelector('kbd')).toBeNull()
+    expect(theLine().querySelector('[aria-keyshortcuts]')).toBeNull()
   })
 
   it('shows no key outside a list that answers keys', async () => {
