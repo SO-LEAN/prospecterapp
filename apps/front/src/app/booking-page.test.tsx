@@ -266,6 +266,15 @@ describe('the public page of a booking', () => {
     expect(document.querySelector('header')?.firstElementChild).toBe(logo?.parentElement)
   })
 
+  it("shows no Prospecter brand in its panel when its host's account has a logo", async () => {
+    theApiAnswers(200, anOpenPageOfAnAccountWithALogo())
+
+    await renderTheSpaAt(`/booking/${CODE}`)
+
+    const panel = (await screen.findByRole('heading', { name: 'Camille Martin' })).closest('header')
+    expect(panel?.querySelector('rect')).toBeNull()
+  })
+
   it('shows the free slots of each day on the clock of Paris, a day without slot greyed', async () => {
     theApiAnswers(200, anOpenPage())
 
