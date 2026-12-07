@@ -171,6 +171,28 @@ describe('a gesture its toast can take back', () => {
     expect(gesture).not.toHaveBeenCalled()
   })
 
+  it('outlives the screen it was done on, its toast still there, and is carried out once its toast closes', async () => {
+    const gesture = vi.fn()
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+    const { rerender } = render(
+      <>
+        <DeferredGesture gesture={gesture} />
+        <Toaster />
+      </>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Supprimer' }))
+    await screen.findByText('Action supprimée')
+
+    rerender(<Toaster />)
+    expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS - 100))
+    expect(screen.getByText('Action supprimée')).toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(gesture).toHaveBeenCalledExactlyOnceWith({ keepalive: false })
+  })
+
   it('is carried out as the page leaves, by a request that outlives the page', async () => {
     const gesture = vi.fn()
     await aDeferredGestureJustDone(gesture)
