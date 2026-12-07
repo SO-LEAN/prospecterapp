@@ -12,7 +12,7 @@ import {
   usePlanOrganizationExchange,
 } from '../mutations'
 import type { Slot } from '../planning'
-import { organizationTimelineQuery, timelineQuery } from '../queries'
+import { organizationTimelineQuery, timelineQuery, useProspectPlaces } from '../queries'
 import { ContactPlanForm } from './contact-activity-feed'
 import { NoteForm } from './note-form'
 import { PlanForm } from './plan-form'
@@ -62,11 +62,13 @@ function PlanWithTheContact({ chosen, slot, onCancel, onPlanned }: PlanWithProps
 function PlanWithTheOrganization({ chosen, slot, onCancel, onPlanned }: PlanWithProps) {
   const plan = usePlanOrganizationExchange(chosen.id)
   const timeline = useInfiniteQuery(organizationTimelineQuery(chosen.id))
+  const prospectPlaces = useProspectPlaces({ kind: 'organization', id: chosen.id })
 
   return (
     <May chosen={chosen} gesture="planExchange" timeline={timeline.data?.pages[0]} onCancel={onCancel}>
       <PlanForm
         slot={slot}
+        prospectPlaces={prospectPlaces}
         onCancel={onCancel}
         onSubmit={async (exchange) => {
           await plan.mutateAsync({
