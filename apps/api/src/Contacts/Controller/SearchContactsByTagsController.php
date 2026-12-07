@@ -13,6 +13,7 @@ use App\Tags\Input\ChosenTagsQuery;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -35,8 +36,8 @@ final readonly class SearchContactsByTagsController
     #[OA\Response(response: 200, description: 'A slice of contacts, most recent first, the next one at the link next', content: new Model(type: TaggedContactListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'No tag, more than five, or one that makes no tag', content: new Model(type: ProblemResource::class))]
-    public function __invoke(#[CurrentUser] User $user, #[MapQueryString] ChosenTagsQuery $query = new ChosenTagsQuery()): JsonResponse
+    #[OA\Response(response: 422, description: 'No tag, more than five, one that makes no tag, or an unknown query parameter', content: new Model(type: ProblemResource::class))]
+    public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] ChosenTagsQuery $query = new ChosenTagsQuery()): JsonResponse
     {
         return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query->chosen(), $query->tags, $query->after));
     }

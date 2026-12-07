@@ -1373,6 +1373,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1541,6 +1551,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -1691,6 +1711,16 @@
                     },
                     "404": {
                         "description": "Unknown contact, or one in another account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2327,7 +2357,7 @@
                         }
                     },
                     "422": {
-                        "description": "No tag, more than five, or one that makes no tag",
+                        "description": "No tag, more than five, one that makes no tag, or an unknown query parameter",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2385,6 +2415,16 @@
                     },
                     "403": {
                         "description": "The signed-in user is not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3215,6 +3255,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -3417,6 +3467,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -3567,6 +3627,16 @@
                     },
                     "404": {
                         "description": "The organization is unknown or belongs to another account",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3879,7 +3949,7 @@
                         }
                     },
                     "422": {
-                        "description": "No tag, more than five, or one that makes no tag",
+                        "description": "No tag, more than five, one that makes no tag, or an unknown query parameter",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4099,6 +4169,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter, or an invalid value",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -4277,7 +4357,7 @@
                         }
                     },
                     "422": {
-                        "description": "Invalid slot: no start, or a duration outside 5 minutes to 8 hours",
+                        "description": "An invalid slot (no start, or a duration outside 5 minutes to 8 hours), or an unknown query parameter",
                         "content": {
                             "application/json": {
                                 "schema": {

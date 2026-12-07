@@ -5172,6 +5172,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     post_api_campaigns_note_exchange: {
@@ -5293,6 +5302,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     post_api_contacts_note_exchange: {
@@ -5406,6 +5424,15 @@ export interface operations {
             };
             /** @description Unknown contact, or one in another account */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5894,7 +5921,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description No tag, more than five, or one that makes no tag */
+            /** @description No tag, more than five, one that makes no tag, or an unknown query parameter */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5935,6 +5962,15 @@ export interface operations {
             };
             /** @description The signed-in user is not a prospector */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6610,6 +6646,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     post_api_contacts_collect: {
@@ -6774,6 +6819,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     post_api_organizations_note_exchange: {
@@ -6887,6 +6941,15 @@ export interface operations {
             };
             /** @description The organization is unknown or belongs to another account */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7127,7 +7190,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description No tag, more than five, or one that makes no tag */
+            /** @description No tag, more than five, one that makes no tag, or an unknown query parameter */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7291,6 +7354,15 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
+            /** @description An unknown query parameter, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
         };
     };
     get_api_me_day: {
@@ -7419,7 +7491,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Invalid slot: no start, or a duration outside 5 minutes to 8 hours */
+            /** @description An invalid slot (no start, or a duration outside 5 minutes to 8 hours), or an unknown query parameter */
             422: {
                 headers: {
                     [name: string]: unknown;
