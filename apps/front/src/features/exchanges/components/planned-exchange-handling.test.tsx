@@ -729,6 +729,25 @@ describe('handling a planned exchange', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/Cet échange n’est plus à venir/)
   })
 
+  it('asks first, saying it stays struck through, offering who called it off, and keeps it on « Garder l’échange »', async () => {
+    const user = await renderTheDetail(aPlannedExchange({}))
+
+    await user.click(screen.getByRole('button', { name: 'Annuler l’échange' }))
+    const dialog = await screen.findByRole('dialog', { name: /Annuler cet échange/ })
+    expect(dialog).toHaveAccessibleDescription('Il restera barré dans la timeline.')
+    expect(
+      within(within(dialog).getByRole('group', { name: /^Qui annule/ }))
+        .getAllByRole('radio')
+        .map((choice) => choice.closest('label')?.textContent),
+    ).toEqual(['Ne pas préciser', 'Moi', 'Le contact'])
+    await user.click(within(dialog).getByRole('button', { name: 'Garder l’échange' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /Annuler cet échange/ })).not.toBeInTheDocument(),
+    )
+    expect(theApi).not.toHaveBeenCalled()
+  })
+
   it('cancels it without saying who called it off, the choice by default, the dialog closed', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'cancelled', _links: { self } })))
