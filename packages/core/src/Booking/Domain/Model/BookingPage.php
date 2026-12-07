@@ -22,7 +22,7 @@ use Prospecter\Core\Booking\Domain\Exception\SlotNotFree;
 use Prospecter\Core\Booking\Domain\Exception\UnknownInactivePeriod;
 use Prospecter\Core\Booking\Domain\Exception\WindowTooShort;
 use Prospecter\Core\Booking\Domain\Rule\BookingPagePossibilities;
-use Prospecter\Core\Booking\Domain\Rule\FreeSlots;
+use Prospecter\Core\Booking\Domain\Rule\Slots;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
@@ -201,9 +201,9 @@ final class BookingPage implements ReleasesEvents
      */
     private function offers(\DateTimeImmutable $slot, array $busyPeriods, HostTimeZone $timeZone, \DateTimeImmutable $at): bool
     {
-        $days = FreeSlots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), $this->slotDuration), $busyPeriods, $at);
+        $days = Slots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), $this->slotDuration), $busyPeriods, $at);
 
-        return array_any($days, static fn (BookableDay $day): bool => array_any($day->slots, static fn (\DateTimeImmutable $free): bool => $free == $slot));
+        return array_any($days, static fn (BookableDay $day): bool => array_any($day->slots, static fn (Slot $offered): bool => !$offered->taken && $offered->start == $slot));
     }
 
     public function host(): MemberId
