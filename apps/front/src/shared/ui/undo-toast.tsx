@@ -12,12 +12,33 @@ export function useUndoToast() {
   const { t } = useTranslation()
 
   return (told: string, undo?: () => void, closed?: () => void) =>
-    toast(told, {
-      duration: UNDO_TOAST_DURATION_MS,
-      action: undo && { label: t('common.undo'), onClick: undo },
-      onAutoClose: closed,
-      onDismiss: closed,
-    })
+    toast(
+      <>
+        {told}
+        {undo && <UndoCountdown />}
+      </>,
+      {
+        duration: UNDO_TOAST_DURATION_MS,
+        action: undo && { label: t('common.undo'), onClick: undo },
+        onAutoClose: closed,
+        onDismiss: closed,
+      },
+    )
+}
+
+/**
+ * A bar along the toast's foot that empties while « Annuler » lasts. It pauses with the toast while the pointer rests
+ * on the toasts. Its animation lasts `UNDO_TOAST_DURATION_MS` (`app/styles.css`). Only drawn: a screen reader does not
+ * hear time running.
+ */
+function UndoCountdown() {
+  return (
+    <span
+      data-countdown
+      aria-hidden
+      className="pointer-events-none absolute inset-x-3 bottom-1 h-0.5 origin-left animate-undo-countdown rounded-full bg-primary group-hover:[animation-play-state:paused]"
+    />
+  )
 }
 
 /** How a gesture's command is sent. `keepalive` lets its request outlive the page the member leaves. */

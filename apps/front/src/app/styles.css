@@ -231,6 +231,20 @@
   }
 }
 
+/* A toast's bar empties while its « Annuler » lasts: UNDO_TOAST_DURATION_MS (shared/ui/undo-toast.tsx). */
+@theme {
+  --animate-undo-countdown: undo-countdown 6s linear forwards;
+
+  @keyframes undo-countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+}
+
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   /* Inter Display is Inter at its largest optical size: the titles and the key figures. */
