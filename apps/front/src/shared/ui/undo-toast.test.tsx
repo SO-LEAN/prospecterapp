@@ -91,11 +91,11 @@ describe('the undo toast', () => {
     expect(theCountdownOf(told)).toHaveClass('animate-undo-countdown')
   })
 
-  it('pauses its bar while the pointer rests on the toasts, as sonner pauses the toast', async () => {
+  it('pauses its bar while sonner expands the toasts and pauses them, on hover or by its hotkey', async () => {
     const told = await aGestureJustDone(vi.fn())
 
-    expect(told.closest('[data-sonner-toaster]')).toHaveClass('group')
-    expect(theCountdownOf(told)).toHaveClass('group-hover:[animation-play-state:paused]')
+    expect(told.closest('[data-sonner-toast]')).toHaveAttribute('data-expanded', 'false')
+    expect(theCountdownOf(told)).toHaveClass('in-data-[expanded=true]:[animation-play-state:paused]')
   })
 
   it('offers nothing to undo when the gesture cannot be undone, and no bar', async () => {
