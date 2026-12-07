@@ -94,6 +94,12 @@ Fonctionnalité: Réserver un créneau
     Quand on réserve un appel par mon lien public le 24/11/2026 à 9h00
     Alors c'est refusé : "This slot was just taken"
 
+  Scénario: Un créneau où j'ai un échange planifié est refusé
+    Soit le contact "Grace Hopper" de "ACME"
+    Et j'ai planifié un appel avec "Grace Hopper" le 24/11/2026 à 9h15
+    Quand on réserve un appel par mon lien public le 24/11/2026 à 9h15
+    Alors c'est refusé : "This slot was just taken"
+
   Scénario: Un créneau que le lien ne propose pas est refusé
     Quand on réserve un appel par mon lien public le 24/11/2026 à 10h00
     Alors c'est refusé : "This slot was just taken"

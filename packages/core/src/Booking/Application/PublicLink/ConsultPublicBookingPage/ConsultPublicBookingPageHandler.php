@@ -12,12 +12,13 @@ use Prospecter\Core\Booking\Domain\Model\BookableDay;
 use Prospecter\Core\Booking\Domain\Model\HostTimeZone;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriod;
 use Prospecter\Core\Booking\Domain\Model\InactivePeriodId;
+use Prospecter\Core\Booking\Domain\Model\Slot;
 use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Model\WallClockTime;
 use Prospecter\Core\Booking\Domain\Model\Weekday;
 use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
 use Prospecter\Core\Booking\Domain\Model\Window;
-use Prospecter\Core\Booking\Domain\Rule\FreeSlots;
+use Prospecter\Core\Booking\Domain\Rule\Slots;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
 use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
@@ -65,9 +66,9 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
     private function freeDaysOf(BookingSchedule $schedule, \DateTimeImmutable $at): array
     {
         $busyPeriods = $this->busyPeriods->of(new AccountId($schedule->accountId), new MemberId($schedule->host), $at);
-        $days = FreeSlots::given(self::availabilityOf($schedule), $busyPeriods, $at);
+        $days = Slots::given(self::availabilityOf($schedule), $busyPeriods, $at);
 
-        return array_map(static fn (BookableDay $day): array => ['day' => $day->day, 'slots' => array_map(static fn (\DateTimeImmutable $slot): string => $slot->format(\DATE_ATOM), $day->slots)], $days);
+        return array_map(static fn (BookableDay $day): array => ['day' => $day->day, 'slots' => array_values(array_map(static fn (Slot $slot): string => $slot->start->format(\DATE_ATOM), array_filter($day->slots, static fn (Slot $slot): bool => !$slot->taken)))], $days);
     }
 
     private static function availabilityOf(BookingSchedule $schedule): Availability
