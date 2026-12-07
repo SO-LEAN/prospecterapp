@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs'
-import type { IndexHtmlTransformHook } from 'vite'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { build, type IndexHtmlTransformHook } from 'vite'
 import { describe, expect, it } from 'vitest'
-import { siteAddressOfTheStack } from './site-address'
+import { SITE_ADDRESS_OF_THE_BUILD, siteAddressOfTheStack } from './site-address'
 
 /** The index.html the dev server of a stack published on this port serves. */
 function indexServedOn(port: number): Document {
@@ -50,5 +52,23 @@ describe("the site card's tags on a local stack", () => {
     expect(page.querySelector('meta[name="twitter:card"]')?.getAttribute('content')).toBe(
       'summary_large_image',
     )
+  })
+})
+
+describe("the site card's tags in the build", () => {
+  it("keep the build's address, which each instance's release replaces", async () => {
+    const root = mkdtempSync(join(tmpdir(), 'site-card-'))
+    writeFileSync(
+      join(root, 'index.html'),
+      `<html><head><meta property="og:url" content="${SITE_ADDRESS_OF_THE_BUILD}/" /></head></html>`,
+    )
+
+    await build({ root, configFile: false, logLevel: 'silent', plugins: [siteAddressOfTheStack(443)] })
+
+    const page = new DOMParser().parseFromString(
+      readFileSync(join(root, 'dist/index.html'), 'utf8'),
+      'text/html',
+    )
+    expect(contentOf(page, 'og:url')).toBe('https://prospecter.invalid/')
   })
 })
