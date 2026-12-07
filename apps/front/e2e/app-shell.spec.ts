@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { signInOnTheSignInScreen } from './sign-in'
+import { signInOncePerFile, signInOnTheSignInScreen } from './sign-in'
 
 /** The smallest target a thumb hits without aiming. */
 const A_THUMB = 44
@@ -92,11 +92,35 @@ async function organizationsWithANameTooLong(page: Page) {
 
 const widthCutOff = (element: Locator) => element.evaluate((cut) => cut.scrollWidth - cut.clientWidth)
 
-test('signed in, the shell keeps my account’s logo, takes the screen’s width and keeps a phone’s margins', async ({
+const widthOf = async (element: Locator) => (await element.boundingBox())?.width
+
+/**
+ * The targets a thumb misses, measured in one pass on the page: a target that leaves the page between two measures
+ * would otherwise have no box.
+ */
+const targetsSmallerThanAThumb = (targets: Locator) =>
+  targets.evaluateAll(
+    (elements, thumb) =>
+      elements
+        .filter((element) => element.checkVisibility({ visibilityProperty: true }))
+        .map((element) => ({
+          name: element.getAttribute('aria-label') ?? element.textContent,
+          box: element.getBoundingClientRect(),
+        }))
+        .filter(({ box }) => box.width > 0 && box.height > 0 && box.height < thumb)
+        .map(({ name }) => name),
+    A_THUMB,
+  )
+
+const ACCOUNT_LOGO_HEIGHT = 32
+const A_PHONE = { width: 390, height: 844 }
+
+const openSignedIn = signInOncePerFile()
+
+test('signed in, the shell keeps my account’s logo and spreads the organizations to the screen’s width', async ({
   page,
 }) => {
-  const ACCOUNT_LOGO_HEIGHT = 32
-  await signInOnTheSignInScreen(page)
+  await openSignedIn(page)
 
   const sidebarLogo = page.getByRole('complementary').locator('a[href="/"]').first().locator(':scope > *')
   await expect(sidebarLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
@@ -114,10 +138,11 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
     const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
     await expect(table).toBeVisible()
     await expect(readingPane).toBeVisible()
-    const list = await table.boundingBox()
-    const pane = await readingPane.boundingBox()
-    if (!list || !pane) throw new Error('The page shows no list or no reading pane.')
-    expect(pane.x + pane.width - list.x).toBe(WIDEST_CONTENT)
+    const fromTheListToThePane = async () => {
+      const [list, pane] = [await table.boundingBox(), await readingPane.boundingBox()]
+      return list && pane ? pane.x + pane.width - list.x : undefined
+    }
+    await expect.poll(fromTheListToThePane, 'from the list to the pane').toBe(WIDEST_CONTENT)
   })
 
   await test.step('on a very large screen, an organization’s card stops at the widest content, centred', async () => {
@@ -125,10 +150,10 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
     await page.getByRole('table').getByRole('link').first().click()
     await expect(page).toHaveURL(/\/organizations\/[^/]+$/)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect.poll(() => widthOf(content), 'the card').toBe(WIDEST_CONTENT)
     const main = await page.getByRole('main').boundingBox()
     const card = await content.boundingBox()
     if (!main || !card) throw new Error('The page shows no content.')
-    expect(card.width).toBe(WIDEST_CONTENT)
     expect(card.x - main.x, 'as much room on the left as on the right').toBeCloseTo(
       main.x + main.width - (card.x + card.width),
       0,
@@ -146,7 +171,7 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
   })
 
   await test.step('on a phone, a card’s top bar keeps « ‹ Organisations », which leads to the list', async () => {
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize(A_PHONE)
     await expect(theListInTheBreadcrumb).toBeVisible()
     await expect(theCardsLongName, 'the card’s header names it').toBeHidden()
     await theListInTheBreadcrumb.click()
@@ -159,39 +184,48 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
     await page.goto('/organizations/new')
     const form = page.getByRole('main').locator('form').first()
     await expect(form).toBeVisible()
-    expect((await form.boundingBox())?.width).toBe(READING_WIDTH)
+    await expect.poll(() => widthOf(form), 'the form').toBe(READING_WIDTH)
   })
+})
 
-  await page.goto('/')
+test('signed in on a phone, the shell keeps my account’s logo, each tab under a thumb and the phone’s margins', async ({
+  page,
+}) => {
+  await page.setViewportSize(A_PHONE)
+  await openSignedIn(page)
   await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
-  await page.setViewportSize({ width: 390, height: 844 })
   const mobileHeaderLogo = page.getByRole('banner').locator(':scope > span, :scope > svg')
   await expect(mobileHeaderLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
 
-  await test.step('on a phone, the tab bar takes the sidebar’s place, each tab under a thumb', async () => {
-    const tabBar = page.getByRole('navigation', { name: 'Onglets' })
-    await expect(tabBar).toBeVisible()
-    await expect(page.getByRole('complementary')).toBeHidden()
-    await expect(
-      page.getByRole('banner').getByRole('button', { name: 'Nouveau' }),
-      '« + » replaces it',
-    ).toBeHidden()
-    const tabBarHeight = (await tabBar.boundingBox())?.height ?? Number.POSITIVE_INFINITY
-    const roomAtThePageFoot = await page
-      .getByRole('main')
-      .evaluate((main) => Number.parseFloat(getComputedStyle(main).paddingBottom))
-    expect(roomAtThePageFoot, 'the page leaves room for the tab bar').toBeGreaterThanOrEqual(tabBarHeight)
-    await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/)
-    const thePage = await content.boundingBox()
-    expect(thePage?.x, 'the page keeps its margin on the left').toBe(PHONE_MARGIN)
-    expect(thePage?.width, 'and on the right').toBe(390 - 2 * PHONE_MARGIN)
-    for (const tab of await tabBar.locator('a, button').all()) {
-      expect((await tab.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
-    }
-    for (const button of await page.getByRole('main').locator('[data-slot="button"]:visible').all()) {
-      expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(A_THUMB)
-    }
-  })
+  const tabBar = page.getByRole('navigation', { name: 'Onglets' })
+  await expect(tabBar, 'the tab bar takes the sidebar’s place').toBeVisible()
+  await expect(page.getByRole('complementary')).toBeHidden()
+  await expect(
+    page.getByRole('banner').getByRole('button', { name: 'Nouveau' }),
+    '« + » replaces it',
+  ).toBeHidden()
+  const tabBarHeight = (await tabBar.boundingBox())?.height ?? Number.POSITIVE_INFINITY
+  const roomAtThePageFoot = await page
+    .getByRole('main')
+    .evaluate((main) => Number.parseFloat(getComputedStyle(main).paddingBottom))
+  expect(roomAtThePageFoot, 'the page leaves room for the tab bar').toBeGreaterThanOrEqual(tabBarHeight)
+  await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/)
+  const thePage = await page.getByRole('main').locator(':scope > *').boundingBox()
+  expect(thePage?.x, 'the page keeps its margin on the left').toBe(PHONE_MARGIN)
+  expect(thePage?.width, 'and on the right').toBe(A_PHONE.width - 2 * PHONE_MARGIN)
+  await expect
+    .poll(() => targetsSmallerThanAThumb(tabBar.locator('a, button')), 'the tabs a thumb misses')
+    .toEqual([])
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'Ouvrir la carte' }),
+    'the dashboard’s buttons, once it has answered',
+  ).toBeVisible()
+  await expect
+    .poll(
+      () => targetsSmallerThanAThumb(page.getByRole('main').locator('[data-slot="button"]')),
+      'the page’s buttons a thumb misses',
+    )
+    .toEqual([])
 })
 
 test('on a large screen, the calendar’s header and whole-day band keep each day over its column of hours', async ({
