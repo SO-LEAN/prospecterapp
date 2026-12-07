@@ -19,6 +19,10 @@ function Gesture({ undo }: { undo?: () => void }) {
   )
 }
 
+/** The bar a toast empties while its « Annuler » lasts. It is drawn only, so a screen reader does not hear it. */
+const theCountdownOf = (told: HTMLElement) =>
+  told.closest('[data-sonner-toast]')?.querySelector('[data-countdown][aria-hidden="true"]')
+
 async function aGestureJustDone(undo?: () => void) {
   render(
     <>
@@ -81,10 +85,24 @@ describe('the undo toast', () => {
     expect(undo).not.toHaveBeenCalled()
   })
 
-  it('offers nothing to undo when the gesture cannot be undone', async () => {
-    await aGestureJustDone()
+  it('shows a bar that empties until « Annuler » is no longer offered', async () => {
+    const told = await aGestureJustDone(vi.fn())
+
+    expect(theCountdownOf(told)).toHaveClass('animate-undo-countdown')
+  })
+
+  it('pauses its bar while the pointer rests on the toasts, as sonner pauses the toast', async () => {
+    const told = await aGestureJustDone(vi.fn())
+
+    expect(told.closest('[data-sonner-toaster]')).toHaveClass('group')
+    expect(theCountdownOf(told)).toHaveClass('group-hover:[animation-play-state:paused]')
+  })
+
+  it('offers nothing to undo when the gesture cannot be undone, and no bar', async () => {
+    const told = await aGestureJustDone()
 
     expect(screen.queryByRole('button', { name: 'Annuler' })).not.toBeInTheDocument()
+    expect(theCountdownOf(told)).toBeNull()
   })
 })
 
