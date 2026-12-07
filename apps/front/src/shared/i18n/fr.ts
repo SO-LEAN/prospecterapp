@@ -261,7 +261,6 @@ export const fr = {
     salesDay: {
       weekend: 'week-end',
       bridge: 'pont probable',
-      schoolHolidays: 'vacances scolaires',
     },
     publicHolidays: {
       newYearsDay: 'Jour de l’an',
