@@ -25,7 +25,7 @@ const cloudfront = {
 const A_BROWSER = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36'
 
 /** The function as Terraform writes it for an instance (cloudfront.tf), run as CloudFront runs it. */
-function releaseFunctionOf(servesTheDocuments: boolean): Handler {
+function releaseFunctionOf(servesTheDocuments: boolean, knowsTheApi = true): Handler {
   chosenOrigins.length = 0
   const template = readFileSync('infra/functions/release.js.tftpl', 'utf8')
   const values: Record<string, string> = {
@@ -33,6 +33,7 @@ function releaseFunctionOf(servesTheDocuments: boolean): Handler {
     config: '{}',
     origin_secret_digest: '',
     serves_the_documents: String(servesTheDocuments),
+    knows_the_api: String(knowsTheApi),
   }
   const code = template
     .replace("import crypto from 'crypto'", '')
@@ -94,6 +95,13 @@ describe('the function choosing the release of the front', () => {
 
     expect(answer.uri).toBe('/booking/Xk3t9QzP')
     expect(chosenOrigins).toEqual(['api'])
+  })
+
+  it('answers a robot by the index.html on an instance whose API is not published yet', () => {
+    const answer = releaseFunctionOf(false, false)(asked('/booking/Xk3t9QzP', 'LinkedInBot/1.0'))
+
+    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+    expect(chosenOrigins).toEqual([])
   })
 
   it("answers a robot elsewhere by the index.html, which holds the site card's tags", () => {
