@@ -1,8 +1,9 @@
 # The address of the SPA: the domain the edge gives (ADR 0067), else the AWS address of CloudFront. Its function
 # chooses the release (functions/release.js.tftpl): deploying a release is changing its version there.
 locals {
-  url     = local.edge_domains.front != "" ? "https://${local.edge_domains.front}" : "https://${aws_cloudfront_distribution.site.domain_name}"
-  api_url = local.edge_domains.api != "" ? "https://${local.edge_domains.api}" : nonsensitive(lookup(local.api_parameters, "url", ""))
+  url           = local.edge_domains.front != "" ? "https://${local.edge_domains.front}" : "https://${aws_cloudfront_distribution.site.domain_name}"
+  api_url       = local.edge_domains.api != "" ? "https://${local.edge_domains.api}" : nonsensitive(lookup(local.api_parameters, "url", ""))
+  knows_the_api = local.api_url != ""
   # the first 12 characters of the version of the code, as make names the release
   release = substr(var.code_version, 0, 12)
 }
@@ -33,6 +34,7 @@ resource "aws_cloudfront_function" "release" {
     config               = jsonencode({ apiUrl = local.api_url })
     origin_secret_digest = local.origin_secret_digest
     serves_the_documents = var.serves_the_documents
+    knows_the_api        = local.knows_the_api
   })
 }
 
@@ -51,23 +53,26 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   # the API, which answers the link preview robots on a booking page's public link (functions/release.js.tftpl),
-  # with the edge's secret when the API only answers the edge
-  origin {
-    origin_id   = "api"
-    domain_name = trimprefix(local.api_url, "https://")
+  # with the edge's secret when the API only answers the edge. None while the API is not published yet (ADR 0069)
+  dynamic "origin" {
+    for_each = local.knows_the_api ? [trimprefix(local.api_url, "https://")] : []
+    content {
+      origin_id   = "api"
+      domain_name = origin.value
 
-    custom_origin_config {
-      http_port              = 80
-      https_port             = 443
-      origin_protocol_policy = "https-only"
-      origin_ssl_protocols   = ["TLSv1.2"]
-    }
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
 
-    dynamic "custom_header" {
-      for_each = local.has_origin_secret ? [local.edge["origin-secret"]] : []
-      content {
-        name  = "X-Origin-Verify"
-        value = custom_header.value
+      dynamic "custom_header" {
+        for_each = local.has_origin_secret ? [local.edge["origin-secret"]] : []
+        content {
+          name  = "X-Origin-Verify"
+          value = custom_header.value
+        }
       }
     }
   }

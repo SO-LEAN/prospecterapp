@@ -40,6 +40,9 @@ The storage resizes pictures with Imagick, but its Imagick has no FreeType, so i
   already shows them. A copy of their picture lives in the card for 30 days at most.
 - The storage Lambda gets one more layer.
 - A new robot appears in the list only by changing the function.
+- On a new instance, the front's first apply knows no API yet (ADR 0069). Robots get the site's card until the front is
+  applied again after the API.
+- The robots' readings count against the same per-link limit as the visitors' readings of the public page.
 
 ## Alternatives considered
 
