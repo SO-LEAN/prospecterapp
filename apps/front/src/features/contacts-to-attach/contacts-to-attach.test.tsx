@@ -3,7 +3,9 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { ContactToAttachLine } from './components/contact-to-attach-line'
 import { ErasureReminders } from './components/erasure-reminders'
@@ -231,6 +233,40 @@ describe('a contact to attach, as a line to process', () => {
     await showTheLine(ada(new Date(2026, 11, 20)))
 
     expect(screen.getByRole('button', { name: 'Rattacher' })).toHaveAttribute('data-variant', 'outline')
+  })
+
+  /** The contact's line in « À traiter », answering keys now or not. */
+  const showTheLineWithKeys = (answering: boolean) =>
+    show(
+      <TooltipProvider>
+        <ul>
+          <li>
+            <LineWithKeys answering={answering}>
+              <ContactToAttachLine contact={ada(new Date(2026, 11, 20))} />
+            </LineWithKeys>
+          </li>
+        </ul>
+      </TooltipProvider>,
+    )
+
+  it('names T as the key of « Rattacher », and shows it in its tooltip, on a line that answers keys', async () => {
+    await showTheLineWithKeys(true)
+    const attach = screen.getByRole('button', { name: 'Rattacher' })
+
+    await userEvent.hover(attach)
+
+    expect(attach).toHaveAttribute('aria-keyshortcuts', 'T')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/^RattacherT$/)
+  })
+
+  it('neither names nor shows a key on a line that does not answer keys now', async () => {
+    await showTheLineWithKeys(false)
+    const attach = screen.getByRole('button', { name: 'Rattacher' })
+
+    await userEvent.hover(attach)
+
+    expect(attach).not.toHaveAttribute('aria-keyshortcuts')
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
   it('names the contact in the dialog that attaches them, and Échap closes it', async () => {
