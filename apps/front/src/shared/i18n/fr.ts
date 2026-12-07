@@ -1191,6 +1191,8 @@ export const fr = {
     },
     chooseDuration: 'Une durée de 5 minutes à 8 heures.',
     overlap: 'Vous avez déjà {{exchange}} avec {{name}} le {{range}}.',
+    prospectOnHoliday_one: '{{places}} est en zone {{zone}}, en {{holidays}} ce jour-là.',
+    prospectOnHoliday_other: '{{places}} sont en zone {{zone}}, en {{holidays}} ce jour-là.',
     anExchange: {
       call: 'un appel',
       sms: 'un SMS',
