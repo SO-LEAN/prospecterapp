@@ -77,6 +77,7 @@ type Commands = Table<{
   removeGoogleClient: ['delete', '/api/me/organization/clients/google']
   removeInactivePeriod: ['delete', '/api/me/booking-page/inactive-periods/{id}']
   removeLogo: ['delete', '/api/organizations/{id}/logo']
+  removeMyOrganizationLogo: ['delete', '/api/me/organization/logo']
   removeRecipient: ['delete', '/api/campaigns/{id}/recipients/{contactId}']
   renameContact: ['patch', '/api/contacts/{id}/name']
   retryFailedPushes: ['post', '/api/me/connections/google/retries']

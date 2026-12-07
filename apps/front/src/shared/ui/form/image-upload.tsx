@@ -13,6 +13,7 @@ type Props = {
   label: string
   onUpload?: (file: File) => void
   onRemove?: () => void
+  removeLabel?: string
   pending?: boolean
   shape?: 'square' | 'circle'
   fallback?: React.ReactNode
@@ -28,6 +29,7 @@ export function ImageUpload({
   label,
   onUpload,
   onRemove,
+  removeLabel,
   pending = false,
   shape = 'square',
   fallback,
@@ -114,7 +116,7 @@ export function ImageUpload({
               disabled={pending}
               className="text-muted-foreground"
             >
-              <Trash2 /> {t('common.remove')}
+              <Trash2 /> {removeLabel ?? t('common.remove')}
             </Button>
           )}
         </div>

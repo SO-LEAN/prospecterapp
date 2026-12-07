@@ -1042,6 +1042,8 @@ export const fr = {
       'Le point de départ des itinéraires vers les organisations que vous prospectez, à défaut la position de votre appareil.',
     changePicture: 'Changer la photo',
     changeLogo: 'Changer le logo',
+    removeLogo: 'Retirer le logo',
+    logoRemoved: 'Logo retiré',
     wrongCurrentPassword: 'Ce n’est pas votre mot de passe actuel.',
     passwordChangeFailed: 'Le changement du mot de passe a échoué, réessayez.',
   },
