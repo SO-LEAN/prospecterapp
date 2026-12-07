@@ -90,6 +90,7 @@ export const fr = {
       postponeOrMove: 'Reporter l’action, déplacer l’échange',
       cancel: 'Annuler l’échange',
       erase: 'Supprimer l’action',
+      attach: 'Rattacher le contact',
       nextRecipient: 'Destinataire suivant',
     },
   },

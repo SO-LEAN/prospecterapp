@@ -27,7 +27,7 @@ describe('queueKeyOf', () => {
     expect(pressed('J')).toEqual({ kind: 'move', step: 1 })
   })
 
-  it.each(['F', 'M', 'R', 'X'])('reads %s as the key of a gesture on the active line', (key) => {
+  it.each(['F', 'M', 'R', 'X', 'T'])('reads %s as the key of a gesture on the active line', (key) => {
     expect(pressed(key.toLowerCase())).toEqual({ kind: 'gesture', key })
   })
 

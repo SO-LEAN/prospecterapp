@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { formatMoment } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { KeyOfTheLine } from '@/shared/ui/line-keys'
 import { daysBeforeErasure, type Urgency, urgencyOf } from '../erasure'
 import { type ContactToAttach, nameOf } from '../queries'
 import { AttachDialog } from './attach-dialog'
@@ -19,7 +20,7 @@ const URGENCY_LOOKS: Record<Urgency, string> = {
  * A contact who waits for me to attach them, as a line of what I have to process. It shows their name, then their
  * email and their last meeting on one line, and the days left before their erasure. The days turn orange a week before
  * and red the day before. With the right to manage personal data, I attach them from here, in a dialog (ADR 0146). On
- * a phone, the days sit above the attachment.
+ * a phone, the days sit above the attachment. In « À traiter », T attaches the contact of the line that answers keys.
  */
 export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
   const { t } = useTranslation()
@@ -59,9 +60,11 @@ export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
           <span className="sr-only">{t('toAttach.erasedIn', { count: days })}</span>
         </span>
         {contact._links.proposedOrganization && (
-          <Button variant="outline" size="sm" className="h-11 sm:h-8" onClick={() => setAttaching(true)}>
-            <Link2 aria-hidden className="max-sm:hidden" /> {t('toAttach.attach')}
-          </Button>
+          <KeyOfTheLine shortcut="T" label={t('toAttach.attach')}>
+            <Button variant="outline" size="sm" className="h-11 sm:h-8" onClick={() => setAttaching(true)}>
+              <Link2 aria-hidden className="max-sm:hidden" /> {t('toAttach.attach')}
+            </Button>
+          </KeyOfTheLine>
         )}
       </div>
       <AttachDialog
