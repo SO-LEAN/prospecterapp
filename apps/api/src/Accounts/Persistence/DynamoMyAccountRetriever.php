@@ -51,7 +51,7 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
             organizationCountry: $address?->country,
             organizationLongitude: $geoPoint?->longitude,
             organizationLatitude: $geoPoint?->latitude,
-            accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account['id'] === $accountId)),
+            accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account['id'] === $accountId, null !== Documents::fileOf($account['logo']))),
             createdAt: Documents::momentOf(Typed::string($account['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($account['modifiedAt'])),
         );

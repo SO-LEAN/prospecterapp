@@ -6,9 +6,11 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\Accounts\Domain\Event\AccountIdentityRevised;
 use Prospecter\Core\Accounts\Domain\Event\AccountLogoChanged;
+use Prospecter\Core\Accounts\Domain\Event\AccountLogoRemoved;
 use Prospecter\Core\Accounts\Domain\Event\AccountOpened;
 use Prospecter\Core\Accounts\Domain\Event\AccountRelocated;
 use Prospecter\Core\Accounts\Domain\Exception\AccountWithoutCorporateName;
+use Prospecter\Core\Accounts\Domain\Exception\NoLogoToRemove;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownAccount;
 use Prospecter\Core\Accounts\Domain\Rule\AccountPossibilities;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
@@ -16,6 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
+use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -87,6 +90,18 @@ final class Account implements ReleasesEvents
     }
 
     /**
+     * @throws NoLogoToRemove
+     */
+    public function removeLogo(Member $by, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(AccountIntent::RemoveLogo, $by);
+        $removed = $this->logo ?? throw new \LogicException(sprintf('The account %s has no logo to remove', $this->id));
+        $this->logo = null;
+        $this->modifiedAt = $at;
+        $this->recordThat(new AccountLogoRemoved($this->id, $by->id(), $removed->url, $at));
+    }
+
+    /**
      * Sets where the account's organization is. The routes to the organizations it prospects start there. An address
      * without any part erases it.
      */
@@ -100,14 +115,25 @@ final class Account implements ReleasesEvents
     }
 
     /**
-     * An account is unknown to anyone who does not belong to it.
+     * An account is unknown to anyone who does not belong to it. Its members are refused what its state does not offer.
      *
      * @throws UnknownAccount
+     * @throws NotPossibleInItsState
      */
     private function ensurePossible(AccountIntent $intent, Member $by): void
     {
-        if (!in_array($intent, AccountPossibilities::given($this->id->equals($by->accountId())), true)) {
-            throw UnknownAccount::identifiedBy($this->id);
+        $isAMember = $this->id->equals($by->accountId());
+
+        if (!in_array($intent, AccountPossibilities::given($isAMember, null !== $this->logo), true)) {
+            throw $isAMember ? $this->notPossibleInItsState($intent) : UnknownAccount::identifiedBy($this->id);
         }
+    }
+
+    private function notPossibleInItsState(AccountIntent $intent): NotPossibleInItsState
+    {
+        return match ($intent) {
+            AccountIntent::RemoveLogo => NoLogoToRemove::because('There is no logo to remove', 'logo'),
+            default => NotPossibleInItsState::because(sprintf('%s is not possible now', $intent->name)),
+        };
     }
 }

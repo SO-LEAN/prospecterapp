@@ -15,6 +15,7 @@ use Prospecter\Core\Accounts\Domain\Rule\AccountPossibilities;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\Address;
 use Prospecter\Core\SharedKernel\Domain\Exception\NotFound;
+use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -30,11 +31,11 @@ class AccountIntentsTest extends TestCase
     private const string THEIRS = '0190a1c0-0000-7000-8000-000000000002';
 
     #[DataProvider('situations')]
-    public function testAnIntentionIsRefusedExactlyWhenItIsNotOffered(AccountIntent $intent, string $memberAccount): void
+    public function testAnIntentionIsRefusedExactlyWhenItIsNotOffered(AccountIntent $intent, string $memberAccount, bool $hasLogo): void
     {
         $member = Member::register(new MemberId('0190a1c0-0000-7000-8000-0000000000aa'), new AccountId($memberAccount), new ProfileId('0190a1c0-0000-7000-8000-0000000000bb'), Role::User);
-        $account = Account::open(new AccountId(self::MINE), new LegalIdentity('SOLEAN IT'), new \DateTimeImmutable(self::AT));
-        $offered = in_array($intent, AccountPossibilities::given(self::MINE === $memberAccount), true);
+        $account = $this->anAccount($hasLogo);
+        $offered = in_array($intent, AccountPossibilities::given(self::MINE === $memberAccount, $hasLogo), true);
 
         $accepted = $this->isAccepted($intent, $account, $member);
 
@@ -43,15 +44,30 @@ class AccountIntentsTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{AccountIntent, string}>
+     * @return iterable<string, array{AccountIntent, string, bool}>
      */
     public static function situations(): iterable
     {
         foreach (AccountIntent::cases() as $intent) {
             foreach (['member' => self::MINE, 'outsider' => self::THEIRS] as $who => $account) {
-                yield sprintf('%s by a %s', $intent->name, $who) => [$intent, $account];
+                foreach (['with a logo' => true, 'without a logo' => false] as $state => $hasLogo) {
+                    yield sprintf('%s by a %s, %s', $intent->name, $who, $state) => [$intent, $account, $hasLogo];
+                }
             }
         }
+    }
+
+    private function anAccount(bool $hasLogo): Account
+    {
+        $account = Account::open(new AccountId(self::MINE), new LegalIdentity('SOLEAN IT'), new \DateTimeImmutable(self::AT));
+
+        if ($hasLogo) {
+            $founder = Member::register(new MemberId('0190a1c0-0000-7000-8000-0000000000cc'), new AccountId(self::MINE), new ProfileId('0190a1c0-0000-7000-8000-0000000000dd'), Role::User);
+            $account->changeLogo($this->logo(), $founder, new \DateTimeImmutable(self::AT));
+            $account->releaseEvents();
+        }
+
+        return $account;
     }
 
     private function isAccepted(AccountIntent $intent, Account $account, Member $by): bool
@@ -59,13 +75,19 @@ class AccountIntentsTest extends TestCase
         try {
             match ($intent) {
                 AccountIntent::ReviseLegalIdentity => $account->reviseLegalIdentity(new LegalIdentity('SO-LEAN'), $by, new \DateTimeImmutable(self::AT)),
-                AccountIntent::ChangeLogo => $account->changeLogo(new File('https://storage.test/logo.png', 'png', 1024), $by, new \DateTimeImmutable(self::AT)),
+                AccountIntent::ChangeLogo => $account->changeLogo($this->logo(), $by, new \DateTimeImmutable(self::AT)),
+                AccountIntent::RemoveLogo => $account->removeLogo($by, new \DateTimeImmutable(self::AT)),
                 AccountIntent::Relocate => $account->relocateTo(new Address(city: 'Strasbourg'), null, $by, new \DateTimeImmutable(self::AT)),
             };
-        } catch (NotFound) {
+        } catch (NotFound|NotPossibleInItsState) {
             return false;
         }
 
         return true;
+    }
+
+    private function logo(): File
+    {
+        return new File('https://storage.test/logo.png', 'png', 1024);
     }
 }
