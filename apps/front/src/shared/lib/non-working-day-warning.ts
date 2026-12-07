@@ -33,7 +33,7 @@ function reasonOf(salesDay: SalesDay, day: Date): WarningReason | null {
     case 'publicHoliday':
       return publicHoliday(salesDay.holiday, day)
     case 'schoolHolidays':
-      return { about: 'schoolHolidays', holidays: salesDay.holidays }
+      return { about: 'schoolHolidays', holidays: salesDay.zonesOnHoliday[0]?.holidays ?? 'summer' }
     default:
       return null
   }
