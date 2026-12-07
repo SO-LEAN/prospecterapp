@@ -259,3 +259,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0254](0254-the-spa-reads-by-its-typed-paths-and-the-links-say-what-i-may-reach-and-do.md) | The SPA reads by its typed paths, and the links say what I may reach and do | architecture | Accepted | 2026-12-06 |
 | [0255](0255-a-day-holds-several-booking-windows-that-do-not-overlap.md) | A day holds several booking windows that do not overlap | domain | Accepted | 2026-12-06 |
 | [0256](0256-a-public-booking-page-shows-its-hosts-taken-slots-without-saying-why.md) | A public booking page shows its host's taken slots, without saying why | domain | Accepted | 2026-12-07 |
+| [0257](0257-only-an-accounts-administrators-change-or-remove-its-logo.md) | Only an account's administrators change or remove its logo | domain | Accepted | 2026-12-07 |
