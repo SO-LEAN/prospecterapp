@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
+import type { ProspectPlace } from '../prospect-holidays'
 import { type Connections, myConnectionsQuery, overlappingQuery, type PlannedExchanges } from '../queries'
 import { PlanForm } from './plan-form'
 
@@ -69,6 +70,32 @@ function renderForm(
   )
   return { onSubmit, user: userEvent.setup() }
 }
+
+/** The form proposing a slot, with the prospect's places. */
+function renderFormAt(startsAt: string, prospectPlaces: ProspectPlace[]) {
+  theApiAnswersMyPlannedExchanges()
+  const onSubmit = vi.fn().mockResolvedValue(undefined)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PlanForm
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+        slot={{ startsAt: new Date(startsAt), durationInMinutes: 30 }}
+        prospectPlaces={prospectPlaces}
+      />
+    </QueryClientProvider>,
+  )
+  return { onSubmit, user: userEvent.setup() }
+}
+
+const LYON = { postalCode: '69002', city: 'Lyon', country: 'FR' }
+const STRASBOURG = { postalCode: '67000', city: 'Strasbourg', country: 'FR' }
+
+/** Zone A's winter holidays, while zones B and C are at school. */
+const ONLY_ZONE_A = '2028-03-01T10:00'
+
+/** Zone B's winter holidays, while zones A and C are at school. */
+const ONLY_ZONE_B = '2028-02-08T10:00'
 
 const save = () => screen.getByRole('button', { name: 'Enregistrer' })
 
@@ -425,6 +452,47 @@ describe('PlanForm', () => {
     await user.click(screen.getByLabelText('Appel'))
     await user.click(save())
     expect(onSubmit).toHaveBeenCalled()
+  })
+
+  it('warns that the prospect’s zone is on holiday that day, without stopping the planning', async () => {
+    const { onSubmit, user } = renderFormAt(ONLY_ZONE_A, [LYON])
+
+    expect(await screen.findByText('Lyon est en zone A, en vacances d’hiver ce jour-là.')).toBeInTheDocument()
+    await user.click(screen.getByLabelText('Appel'))
+    await user.click(save())
+    expect(onSubmit).toHaveBeenCalled()
+  })
+
+  it('says nothing of holidays while only another zone than the prospect’s is on holiday', async () => {
+    renderFormAt(ONLY_ZONE_B, [LYON])
+
+    expect(await screen.findByLabelText('Quand')).toBeInTheDocument()
+    expect(screen.queryByText(/ce jour-là/)).not.toBeInTheDocument()
+  })
+
+  it('names only the zone on holiday among a contact’s organizations', async () => {
+    renderFormAt(ONLY_ZONE_A, [LYON, STRASBOURG])
+
+    expect(await screen.findByText('Lyon est en zone A, en vacances d’hiver ce jour-là.')).toBeInTheDocument()
+    expect(screen.queryByText(/Strasbourg/)).not.toBeInTheDocument()
+  })
+
+  it('names together the organizations of one zone on holiday', async () => {
+    renderFormAt(ONLY_ZONE_A, [LYON, { postalCode: '38000', city: 'Grenoble', country: 'FR' }])
+
+    expect(
+      await screen.findByText('Lyon et Grenoble sont en zone A, en vacances d’hiver ce jour-là.'),
+    ).toBeInTheDocument()
+  })
+
+  it('withdraws the warning once a day out of the prospect’s holidays is chosen', async () => {
+    const { user } = renderFormAt(ONLY_ZONE_A, [LYON])
+    await screen.findByText('Lyon est en zone A, en vacances d’hiver ce jour-là.')
+
+    await user.click(screen.getByLabelText('Quand'))
+    await user.click(screen.getByRole('button', { name: 'lundi 6 mars 2028' }))
+
+    await waitFor(() => expect(screen.queryByText(/ce jour-là/)).not.toBeInTheDocument())
   })
 
   it('checks the overlaps only once the duration is typed, not for 12 on the way to 120', async () => {

@@ -31,6 +31,7 @@ import {
   toPlannedExchange,
   USUAL_DURATION,
 } from '../planning'
+import type { ProspectPlace } from '../prospect-holidays'
 import {
   isGoogleConnected,
   myConnectionsQuery,
@@ -42,6 +43,7 @@ import {
 import { ITSELF } from '../schema'
 import { INTERLOCUTOR_ICONS } from './exchange-line'
 import type { Interlocutors } from './note-form'
+import { ProspectOnHoliday } from './prospect-on-holiday'
 import { QuickDurations } from './quick-durations'
 import { VideoCallLinkInput } from './video-call-link-input'
 
@@ -56,6 +58,8 @@ type Props = {
   proposedPlace?: string
   /** The proposed slot, chosen in the calendar, instead of the next quarter hour for half an hour. */
   slot?: Slot
+  /** Where the prospect is: their organizations' addresses, whose school zones may be on holiday. */
+  prospectPlaces?: readonly ProspectPlace[]
 }
 
 /**
@@ -63,7 +67,15 @@ type Props = {
  * Shortcuts set the usual moments and durations, and a meeting gets a proposed place. The form warns me of an exchange
  * of mine that it overlaps, without stopping me.
  */
-export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedPlace, slot }: Props) {
+export function PlanForm({
+  onSubmit,
+  onCancel,
+  interlocutors,
+  channel,
+  proposedPlace,
+  slot,
+  prospectPlaces = [],
+}: Props) {
   const { t } = useTranslation()
   const [globalErrors, setGlobalErrors] = useState<string[]>([])
   const [now] = useState(() => new Date())
@@ -146,6 +158,7 @@ export function PlanForm({ onSubmit, onCancel, interlocutors, channel, proposedP
       <PlanDurations form={form} />
 
       <Overlaps form={form} />
+      <ProspectOnTheDayChosen form={form} places={prospectPlaces} />
 
       <FormField form={form} name="text" label={t('exchanges.agenda')} optional={t('common.optional')}>
         <Textarea rows={3} {...form.register('text')} />
@@ -265,6 +278,19 @@ function PlanDurations({ form }: { form: UseFormReturn<PlanValues> }) {
       onChoose={(minutes) => form.setValue('durationInMinutes', minutes, { shouldValidate: true })}
     />
   )
+}
+
+/** The prospect's school zones on holiday on the day being chosen. */
+function ProspectOnTheDayChosen({
+  form,
+  places,
+}: {
+  form: UseFormReturn<PlanValues>
+  places: readonly ProspectPlace[]
+}) {
+  const date = useWatch({ control: form.control, name: 'date' })
+
+  return <ProspectOnHoliday places={places} date={date} />
 }
 
 /**
