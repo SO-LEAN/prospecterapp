@@ -409,6 +409,20 @@ describe('handling a planned exchange', () => {
     expect(await screen.findByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
   })
 
+  it('warns, planning what follows, that the contact’s school zone is on holiday on the day proposed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-02-08T08:00'))
+    const user = await renderTheReport(aPlannedExchange({ occurredAt: ITS_TIME_HAS_COME }), true, [
+      { postalCode: '75015', city: 'Paris', country: 'FR' },
+    ])
+
+    await user.click(await screen.findByRole('button', { name: 'Planifier la suite' }))
+
+    expect(
+      await screen.findByText('Paris est en zone C, en vacances d’hiver ce jour-là.'),
+    ).toBeInTheDocument()
+  })
+
   it('plans what follows with the organization itself it was with', async () => {
     const user = await renderTheReport(
       aPlannedExchange({
@@ -744,9 +758,13 @@ function theApiAnswersTheReport(exchange: ExchangeDetail, offerPlanning = true) 
 }
 
 /** Saves the exchange's report as it was planned. */
-async function renderTheReport(exchange: ExchangeDetail, offerPlanning = true) {
+async function renderTheReport(
+  exchange: ExchangeDetail,
+  offerPlanning = true,
+  placesOfAda: ProspectPlace[] = [],
+) {
   theApiAnswersTheReport(exchange, offerPlanning)
-  const user = await renderTheDetail(exchange)
+  const user = await renderTheDetail(exchange, placesOfAda)
   await user.click(screen.getByRole('button', { name: 'Fait' }))
   await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
 

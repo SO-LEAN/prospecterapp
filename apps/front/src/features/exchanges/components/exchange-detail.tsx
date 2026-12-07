@@ -34,7 +34,13 @@ import {
   usePlanExchange,
   usePlanOrganizationExchange,
 } from '../mutations'
-import { type ExchangeDetail, exchangeQuery, organizationUpcomingQuery, upcomingQuery } from '../queries'
+import {
+  type ExchangeDetail,
+  exchangeQuery,
+  organizationUpcomingQuery,
+  upcomingQuery,
+  useProspectPlaces,
+} from '../queries'
 import { correctionOf } from '../schema'
 import { CampaignOfTheExchange } from './campaign-of-the-exchange'
 import { ExchangeAttachments } from './exchange-attachments'
@@ -415,11 +421,13 @@ function PlanTheFollowUp({ exchange, onDone }: { exchange: ExchangeDetail; onDon
   const planWithTheContact = usePlanExchange(interlocutor.id)
   const planWithTheOrganization = usePlanOrganizationExchange(interlocutor.id)
   const planExchange = usePlanExchangeLinkOf(interlocutor)
+  const prospectPlaces = useProspectPlaces(interlocutor)
 
   return (
     <FollowUp
       channel={exchange.channel}
       onDone={onDone}
+      prospectPlaces={prospectPlaces}
       plan={(planned) =>
         interlocutor.kind === 'person'
           ? planWithTheContact.mutateAsync({ link: planExchange, body: planned })
