@@ -260,3 +260,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0255](0255-a-day-holds-several-booking-windows-that-do-not-overlap.md) | A day holds several booking windows that do not overlap | domain | Accepted | 2026-12-06 |
 | [0256](0256-a-public-booking-page-shows-its-hosts-taken-slots-without-saying-why.md) | A public booking page shows its host's taken slots, without saying why | domain | Accepted | 2026-12-07 |
 | [0257](0257-only-an-accounts-administrators-change-or-remove-its-logo.md) | Only an account's administrators change or remove its logo | domain | Accepted | 2026-12-07 |
+| [0258](0258-a-write-from-the-directory-takes-the-chosen-values-through-the-existing-intentions.md) | A write from the directory takes the chosen values through the existing intentions | architecture | Accepted | 2026-12-07 |
