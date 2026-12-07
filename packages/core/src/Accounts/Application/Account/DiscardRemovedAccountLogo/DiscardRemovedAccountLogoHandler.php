@@ -8,8 +8,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Port\Storage;
 
 /**
- * Removes the file of an account's logo from the storage once the removal is written, never before. So a gesture that
- * fails keeps its logo whole. When the command comes again, it removes nothing more.
+ * Removes an account logo's file from the storage, only once the removal is saved. A removal that fails keeps the file.
+ * When the command comes again, it removes nothing more.
  */
 final readonly class DiscardRemovedAccountLogoHandler implements CommandHandler
 {

@@ -37,23 +37,26 @@ final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
         $identity = Documents::legalIdentityOf($account['legalIdentity']);
         $address = Documents::addressOf($account['address'] ?? null);
         $geoPoint = Documents::geoPointOf($account['geoPoint'] ?? null);
+        $roles = Typed::strings($member['roles']);
+        $logo = Documents::fileOf($account['logo']);
+        $administers = AdministrationRight::isGrantedBy(...array_map(Role::from(...), $roles));
 
         return new MyAccount(
             memberId: Typed::string($member['id']),
             accountId: Typed::string($account['id']),
             personId: Typed::string($member['personId']),
-            roles: Typed::strings($member['roles']),
+            roles: $roles,
             organizationCorporateName: $identity->corporateName,
             organizationForm: $identity->form,
             organizationType: $identity->type,
-            organizationLogo: FileResponse::orNone(Documents::fileOf($account['logo'])),
+            organizationLogo: FileResponse::orNone($logo),
             organizationStreet: $address?->street,
             organizationPostalCode: $address?->postalCode,
             organizationCity: $address?->city,
             organizationCountry: $address?->country,
             organizationLongitude: $geoPoint?->longitude,
             organizationLatitude: $geoPoint?->latitude,
-            accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given($account['id'] === $accountId, AdministrationRight::isGrantedBy(...array_map(Role::from(...), Typed::strings($member['roles']))), null !== Documents::fileOf($account['logo']))),
+            accountIntents: array_map(static fn (AccountIntent $intent): string => $intent->name, AccountPossibilities::given(isAMember: $account['id'] === $accountId, isAnAdministrator: $administers, hasLogo: null !== $logo)),
             createdAt: Documents::momentOf(Typed::string($account['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($account['modifiedAt'])),
         );

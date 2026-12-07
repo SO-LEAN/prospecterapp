@@ -204,7 +204,7 @@ final class AccountContext implements Context
     }
 
     /**
-     * The account's administrator who changes its logo behind the scenario, registered at their first gesture.
+     * The administrator who sets the account's logo for the scenario. They are registered the first time they act.
      */
     private function administratorOf(string $account): Member
     {

@@ -410,8 +410,8 @@ export function MyOrganizationLogoSection({ account }: { account: Account }) {
 }
 
 /**
- * Removes my organization's logo once its toast no longer lets me take it back. The logo leaves meanwhile, and comes
- * back on « Annuler » or on a refusal. Once the removal is answered, the account shows what it became.
+ * Removes my organization's logo once its toast can no longer undo it. Until then the logo is hidden. It comes back on
+ * « Annuler » or when the API refuses. Once the API answers, the section shows the account it returns.
  */
 function useMyOrganizationLogoRemoval() {
   const { t } = useTranslation()

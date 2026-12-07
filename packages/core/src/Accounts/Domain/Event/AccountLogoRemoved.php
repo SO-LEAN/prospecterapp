@@ -8,7 +8,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * A member removed the logo of the account's organization. Its file, its URL in the storage, remains to be discarded.
+ * A member removed the account's logo. The storage still holds its file, at the URL this event carries.
  */
 final readonly class AccountLogoRemoved extends AccountEvent
 {
