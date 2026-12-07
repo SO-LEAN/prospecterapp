@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { formatFullDay, formatMonthTitle, formatWeekday } from '@/shared/lib/format'
 import type { HolidayCalendar } from '@/shared/lib/public-holidays'
 import { type SalesDay, salesDayOf, workingDayAfter } from '@/shared/lib/sales-calendar'
+import { SCHOOL_ZONES, type SchoolZone } from '@/shared/lib/school-holidays'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
+import { SCHOOL_ZONE_TINTS } from '@/shared/ui/school-zone-tints'
 import { noteOf } from './sales-day-note'
 
 type Props = {
@@ -125,7 +127,7 @@ export function MonthGrid({ month, chosen, calendar, onChoose, onMove, onBrowse 
                       aria-pressed={chosen?.getTime() === day.getTime()}
                       title={holiday ? t(`dates.publicHolidays.${holiday}`) : undefined}
                       className={cn(
-                        'size-8 rounded-chip text-sm tabular-nums hover:bg-accent',
+                        'relative size-8 rounded-chip text-sm tabular-nums hover:bg-accent',
                         LOOKS[salesDay.nature],
                         holiday && 'bg-day-holiday-soft text-day-holiday',
                         chosen?.getTime() === day.getTime() &&
@@ -134,6 +136,7 @@ export function MonthGrid({ month, chosen, calendar, onChoose, onMove, onBrowse 
                       onClick={() => onChoose(day)}
                     >
                       {day.getDate()}
+                      <ZoneMarks zones={zonesOnHolidayOf(salesDay)} />
                     </button>
                   </td>
                 )
@@ -152,8 +155,29 @@ const LOOKS: Record<SalesDay['nature'], string> = {
   weekend: 'bg-day-weekend text-muted-foreground',
   publicHoliday: '',
   bridge: '',
-  schoolHolidays: 'underline decoration-2 decoration-day-vacation underline-offset-4',
+  schoolHolidays: '',
 }
+
+/** A short line in each zone's colour at the foot of a day, for each zone on holiday that day, in the order A, B, C. */
+function ZoneMarks({ zones }: { zones: SchoolZone[] }) {
+  return (
+    <span aria-hidden className="absolute inset-x-0 bottom-0.5 flex justify-center gap-0.5">
+      {zones.map((zone) => (
+        <span
+          key={zone}
+          data-zone={zone}
+          className={cn('h-0.5 w-1.5 rounded-full', SCHOOL_ZONE_TINTS[zone])}
+        />
+      ))}
+    </span>
+  )
+}
+
+/** The zones on holiday on a day, in the order A, B, C, even when they spend different holidays. */
+const zonesOnHolidayOf = (salesDay: SalesDay): SchoolZone[] =>
+  salesDay.nature === 'schoolHolidays'
+    ? SCHOOL_ZONES.filter((zone) => salesDay.zonesOnHoliday.some(({ zones }) => zones.includes(zone)))
+    : []
 
 const holidayOf = (salesDay: SalesDay) =>
   salesDay.nature === 'weekend' || salesDay.nature === 'publicHoliday' ? salesDay.holiday : null

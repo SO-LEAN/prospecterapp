@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { components } from '@/shared/api/schema'
+import { usePreferences } from '@/shared/stores/preferences'
 import { Field } from '@/shared/ui/form/field'
 import { myAccountIs } from '@/test/my-account'
 import { aPlannedMeeting, plannedOn } from '@/test/planned-exchanges'
@@ -95,6 +96,13 @@ function renderTheField(day: string) {
   return userEvent.setup()
 }
 
+/** Each zone a day marks as on holiday, with the colour it marks it in. */
+const zoneMarksOf = (day: HTMLElement) =>
+  [...day.querySelectorAll('[data-zone]')].map((mark) => [
+    mark.getAttribute('data-zone'),
+    [...mark.classList].find((name) => name.startsWith('bg-zone-')),
+  ])
+
 describe('DateField', () => {
   it('reads the chosen day in bold, with what it is worth for selling under it', () => {
     renderTheField('2026-12-21')
@@ -145,15 +153,45 @@ describe('DateField', () => {
     }
   })
 
-  it('underlines the school holidays in sand, and leaves the other working days plain', async () => {
+  it('marks a day of school holidays with the colour of its zone', async () => {
+    const user = renderTheField('2027-02-08')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const theDay = screen.getByRole('button', { name: 'lundi 8 février 2027, vacances d’hiver, zone C' })
+    expect(zoneMarksOf(theDay)).toEqual([['C', 'bg-zone-c']])
+  })
+
+  it('marks a day that several zones spend on holiday with the colour of each, in the order A, B, C', async () => {
+    const user = renderTheField('2027-02-22')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const theDay = screen.getByRole('button', {
+      name: 'lundi 22 février 2027, vacances d’hiver, zones A et B',
+    })
+    expect(zoneMarksOf(theDay)).toEqual([
+      ['A', 'bg-zone-a'],
+      ['B', 'bg-zone-b'],
+    ])
+  })
+
+  it('marks the school holidays of every zone, whatever zones the member chose to show', async () => {
+    act(() => usePreferences.setState({ schoolZones: ['B'] }))
+    const user = renderTheField('2026-02-09')
+
+    await user.click(screen.getByLabelText('Date'))
+
+    const theDay = screen.getByRole('button', { name: 'lundi 9 février 2026, vacances d’hiver, zone A' })
+    expect(zoneMarksOf(theDay)).toEqual([['A', 'bg-zone-a']])
+  })
+
+  it('leaves the other working days unmarked', async () => {
     const user = renderTheField('2026-12-21')
 
     await user.click(screen.getByLabelText('Date'))
 
-    expect(screen.getByRole('button', { name: 'vendredi 18 décembre 2026' })).not.toHaveClass('underline')
-    expect(
-      screen.getByRole('button', { name: 'lundi 21 décembre 2026, vacances de Noël, toutes zones' }),
-    ).toHaveClass('underline', 'decoration-day-vacation')
+    expect(zoneMarksOf(screen.getByRole('button', { name: 'vendredi 18 décembre 2026' }))).toEqual([])
   })
 
   it('chooses the day clicked, and closes', async () => {
