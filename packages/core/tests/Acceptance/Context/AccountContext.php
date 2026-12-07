@@ -13,9 +13,11 @@ use Prospecter\Core\Accounts\Application\Account\ChangeMyOrganizationLogo\Change
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\OpenAccount\OpenAccount;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganization;
+use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogo;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentity;
 use Prospecter\Core\Accounts\Contract\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Model\Account;
+use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonContactDetails\ChangePersonContactDetails;
 use Prospecter\Core\PersonalData\Application\Person\ChangePersonPicture\ChangePersonPicture;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
@@ -24,10 +26,12 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
+use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
+use Tests\Core\Double\StateOf;
 
 final class AccountContext implements Context
 {
@@ -112,6 +116,20 @@ final class AccountContext implements Context
         $this->application->dispatch(new ChangeMyOrganizationLogo($this->application->signedIn(), $this->scenario->upload($fileName), $this->application->now()));
     }
 
+    #[Given('le compte :name a le logo :fileName')]
+    public function theAccountHasTheLogo(string $name, string $fileName): void
+    {
+        $account = $this->application->accounts->get($this->scenario->accountIdOf($name));
+        $account->changeLogo($this->storedImage($fileName), by: $this->scenario->aMemberOf('l\'administrateur de '.$name, $name, ...Role::cases()), at: $this->application->now());
+        $this->application->accounts->save($account);
+    }
+
+    #[When('je retire le logo de mon organisation')]
+    public function iRemoveMyOrganizationLogo(): void
+    {
+        $this->application->dispatch(new RemoveMyOrganizationLogo($this->application->signedIn(), $this->application->now()));
+    }
+
     #[When('je déménage mon organisation à l\'adresse :')]
     public function iRelocateMyOrganization(TableNode $table): void
     {
@@ -163,5 +181,20 @@ final class AccountContext implements Context
         $me = $this->scenario->me();
 
         Expect::describes(Vocabulary::rows($table), Vocabulary::describeAccount($me, $this->application->accounts->get($me->accountId()), $this->scenario->myPerson()));
+    }
+
+    #[Then('le compte :name n\'a plus de logo')]
+    public function theAccountHasNoLogoAnyMore(string $name): void
+    {
+        $account = $this->application->accounts->get($this->scenario->accountIdOf($name));
+
+        Expect::same(null, StateOf::the($account)->objectOrNull('logo', File::class));
+    }
+
+    private function storedImage(string $fileName): File
+    {
+        $this->scenario->iHaveAnImage($fileName, 1024);
+
+        return new File($this->application->storage->add($this->scenario->upload($fileName)), 'png', 1024);
     }
 }

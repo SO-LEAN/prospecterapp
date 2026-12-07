@@ -8,11 +8,13 @@ use Prospecter\Core\Accounts\Application\Account\ChangeMyOrganizationLogo\Change
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccountHandler;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
+use Prospecter\Core\Accounts\Application\Account\DiscardRemovedAccountLogo\DiscardRemovedAccountLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ListAccounts\ListAccountsHandler;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\OpenAccount\OpenAccountHandler;
 use Prospecter\Core\Accounts\Application\Account\PublishAccountOpened\PublishAccountOpenedHandler;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganizationHandler;
+use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentityHandler;
 use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
@@ -23,6 +25,7 @@ use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyP
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\KeptPlatforms;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
+use Prospecter\Core\Accounts\Application\Policy\DiscardRemovedAccountLogoPolicy;
 use Prospecter\Core\Accounts\Application\Policy\RegisterTheFounderPolicy;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyReminders;
@@ -1651,6 +1654,8 @@ final class Application
             new ReviseMyOrganizationIdentityHandler($this->accounts, $this->members, $this->events),
             new RelocateMyOrganizationHandler($this->accounts, $this->members, $this->events, $this->geoLocalizer),
             new ChangeMyOrganizationLogoHandler($this->accounts, $this->members, $this->events, $this->files),
+            new RemoveMyOrganizationLogoHandler($this->accounts, $this->members, $this->events),
+            new DiscardRemovedAccountLogoHandler($this->storage),
             new OpenAccountHandler($this->accounts, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
@@ -2056,6 +2061,7 @@ final class Application
             new EraseToDoLeftWithoutOrganizationPolicy(),
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new DiscardRemovedLogoPolicy(),
+            new DiscardRemovedAccountLogoPolicy(),
             new DiscardRemovedPicturePolicy(),
             new DiscardRemovedAttachmentPolicy(),
             new KeepImportedAttachmentPolicy(),

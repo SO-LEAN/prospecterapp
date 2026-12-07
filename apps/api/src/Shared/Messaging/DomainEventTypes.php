@@ -20,6 +20,7 @@ final readonly class DomainEventTypes extends EventTypes
         'prospecter.accounts.internal' => [
             'AccountIdentityRevised.v1' => Accounts\AccountIdentityRevised::class,
             'AccountLogoChanged.v1' => Accounts\AccountLogoChanged::class,
+            'AccountLogoRemoved.v1' => Accounts\AccountLogoRemoved::class,
             'AccountOpened.v1' => Accounts\AccountOpened::class,
             'AccountRelocated.v1' => Accounts\AccountRelocated::class,
             'MemberRegistered.v1' => Accounts\MemberRegistered::class,
