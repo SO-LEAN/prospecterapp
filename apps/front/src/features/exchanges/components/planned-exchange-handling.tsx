@@ -55,8 +55,8 @@ export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsPr
         <Button
           variant="outline"
           onClick={() =>
-            undoable(t('exchanges.handling.markedMissed'), () =>
-              markMissed.mutate({ link: exchange._links.markMissed }),
+            undoable(t('exchanges.handling.markedMissed'), (sending) =>
+              markMissed.mutate({ link: exchange._links.markMissed, ...sending }),
             )
           }
         >
@@ -88,8 +88,8 @@ function CancelExchange({ link }: { link: Link }) {
 
   const confirm = () => {
     setOpen(false)
-    undoable(t('exchanges.handling.cancelled'), () =>
-      cancel.mutate({ link, body: { canceller: canceller || null } }),
+    undoable(t('exchanges.handling.cancelled'), (sending) =>
+      cancel.mutate({ link, body: { canceller: canceller || null }, ...sending }),
     )
   }
 

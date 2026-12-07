@@ -127,6 +127,21 @@ async function requestsToTheApi(): Promise<Sent[]> {
   )
 }
 
+/** Each gesture the API received by a request that outlives its page, by its method and its path. */
+const theGesturesKeptAlive = () =>
+  theApi.mock.calls
+    .filter(isAGesture)
+    .map(([request]) => request as Request)
+    .filter((request) => request.keepalive)
+    .map((request) => `${request.method} ${new URL(request.url).pathname}`)
+
+/** A reload, a closed tab or another address: the browser tells the page it leaves. */
+function thePageLeaves() {
+  act(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide'))
+  })
+}
+
 /** What the API was asked to attach to the exchange once the storage received the file. */
 async function joinedToTheExchange() {
   const joining = theApi.mock.calls
@@ -375,6 +390,38 @@ describe('handling a planned exchange', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Annuler l’échange' }))
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
+    expect(await requestsToTheApi()).toEqual([
+      ['POST', `/api/exchanges/${EXCHANGE}/cancellation`, { canceller: 'contact' }],
+    ])
+  })
+
+  it('marks it missed at once when the page leaves before its toast closes, by a request that outlives the page', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'missed', _links: { self } })))
+    const user = await renderTheDetail(aPlannedExchange({}))
+
+    await user.click(screen.getByRole('button', { name: 'Manqué' }))
+    await screen.findByText('Échange marqué manqué')
+    thePageLeaves()
+
+    await waitFor(() => expect(theGesturesKeptAlive()).toEqual([`POST /api/exchanges/${EXCHANGE}/missed`]))
+  })
+
+  it('cancels it at once, saying who called it off, when the page leaves before its toast closes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'cancelled', _links: { self } })))
+    const user = await renderTheDetail(aPlannedExchange({}))
+
+    await user.click(screen.getByRole('button', { name: 'Annuler l’échange' }))
+    const dialog = await screen.findByRole('dialog', { name: /Annuler cet échange/ })
+    await user.click(within(dialog).getByLabelText('Le contact'))
+    await user.click(within(dialog).getByRole('button', { name: 'Annuler l’échange' }))
+    await screen.findByText('Échange annulé')
+    thePageLeaves()
+
+    await waitFor(() =>
+      expect(theGesturesKeptAlive()).toEqual([`POST /api/exchanges/${EXCHANGE}/cancellation`]),
+    )
     expect(await requestsToTheApi()).toEqual([
       ['POST', `/api/exchanges/${EXCHANGE}/cancellation`, { canceller: 'contact' }],
     ])
