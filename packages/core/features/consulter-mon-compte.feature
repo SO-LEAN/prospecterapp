@@ -32,3 +32,12 @@ Fonctionnalité: Consulter mon compte
       | réviser l'identité |
       | changer le logo    |
       | déménager          |
+
+  Scénario: Je peux retirer le logo de mon organisation quand elle en a un
+    Soit le compte "SOLEAN IT" a le logo "solean.png"
+    Quand je consulte mon compte
+    Alors je peux sur mon organisation :
+      | réviser l'identité |
+      | changer le logo    |
+      | retirer le logo    |
+      | déménager          |
