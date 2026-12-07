@@ -183,6 +183,12 @@
   --tile-10-foreground: oklch(0.9 0.06 355);
 }
 
+/* An account's logo keeps its own shape: a white contour follows it, so a dark logo on a transparent ground reads on the ink. */
+@utility white-contour {
+  filter: drop-shadow(1px 0 0 white) drop-shadow(-1px 0 0 white) drop-shadow(0 1px 0 white)
+    drop-shadow(0 -1px 0 white);
+}
+
 /* A missed exchange is hatched in red, on top of its family's tint. */
 @utility missed-hatching {
   background-image: repeating-linear-gradient(

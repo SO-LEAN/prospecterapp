@@ -350,6 +350,14 @@ describe('the « Le Filon » matter', () => {
     expect(rest).toBeLessThan(float ?? 0)
     expect(float).toBeLessThan(lift ?? 0)
   })
+
+  it('outlines a logo with a 1 px white contour that follows its shape, on each of its four sides', () => {
+    const contour = blockOf('@utility white-contour')
+
+    expect(contour).toMatch(
+      /filter:\s*drop-shadow\(1px 0 0 white\)\s+drop-shadow\(-1px 0 0 white\)\s+drop-shadow\(0 1px 0 white\)\s+drop-shadow\(0 -1px 0 white\);/,
+    )
+  })
 })
 
 describe('the « Le Filon » motion', () => {
