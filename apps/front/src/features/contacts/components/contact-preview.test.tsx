@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { LinkedInLogo } from '@/shared/ui/linkedin-logo'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { ContactInList } from '../queries'
 import { ContactPreview } from './contact-preview'
@@ -67,6 +68,13 @@ describe("a contact's preview", () => {
       'https://www.linkedin.com/in/nbonnet',
     )
     expect(within(preview).getByText('Ses échanges')).toBeInTheDocument()
+  })
+
+  it('shows LinkedIn’s logo beside the link to their profile', async () => {
+    const logo = render(<LinkedInLogo className="size-4 shrink-0" />).container.innerHTML
+    const preview = await renderThePreview(nicolas)
+
+    expect(within(preview).getByRole('link', { name: 'Profil LinkedIn' })).toContainHTML(logo)
   })
 
   it('keeps the gestures it offers on one line', async () => {

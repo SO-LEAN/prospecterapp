@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ExternalLinks } from './external-links'
+import { LinkedInLogo } from './linkedin-logo'
 
 const wttj = {
   source: 'welcomeToTheJungle',
@@ -31,6 +32,13 @@ describe('the links of a sheet', () => {
     render(<ExternalLinks links={[{ ...wttj, source }]} masked={false} />)
 
     expect(screen.getByRole('img', { name })).toBeInTheDocument()
+  })
+
+  it('show LinkedIn’s logo as the mark of a LinkedIn profile', () => {
+    const logo = render(<LinkedInLogo className="size-4" />).container.innerHTML
+    render(<ExternalLinks links={[{ ...wttj, source: 'linkedInProfile' }]} masked={false} />)
+
+    expect(screen.getByRole('img', { name: 'LinkedIn' })).toContainHTML(logo)
   })
 
   it('show a web mark for a source it does not know', () => {

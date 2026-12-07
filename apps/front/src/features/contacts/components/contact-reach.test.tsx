@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { LinkedInLogo } from '@/shared/ui/linkedin-logo'
 import type { ContactInList } from '../queries'
 import { ContactReach } from './contact-reach'
 
@@ -59,6 +60,25 @@ describe('how to reach a listed contact', () => {
     expect(profile).toHaveAttribute('href', 'https://www.linkedin.com/in/nbonnet')
     expect(profile).toHaveAttribute('target', '_blank')
     expect(profile).toHaveAttribute('rel', 'noreferrer')
+  })
+
+  it('shows LinkedIn’s logo in the link to their profile', () => {
+    const logo = render(<LinkedInLogo className="size-4" />).container.innerHTML
+    render(
+      <ContactReach
+        contact={nicolas({
+          links: [
+            {
+              source: 'linkedInProfile',
+              identifier: 'nbonnet',
+              address: 'https://www.linkedin.com/in/nbonnet',
+            },
+          ],
+        })}
+      />,
+    )
+
+    expect(screen.getByRole('link', { name: 'Profil LinkedIn de Nicolas Bonnet' })).toContainHTML(logo)
   })
 
   it('offers only what their details hold: a call and an e-mail, without LinkedIn', () => {
