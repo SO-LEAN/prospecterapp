@@ -1,9 +1,10 @@
-import { infiniteQueryOptions, queryOptions, useInfiniteQuery } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api, fetchClient } from '@/shared/api/client'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
 import { dataOf, nextSliceOf } from '@/shared/api/slices'
 import { pauseBeforeReadingAgain } from './awaited-push'
+import type { ProspectPlace } from './prospect-holidays'
 
 export type Timeline = components['schemas']['TimelineResource']
 export type Exchange = components['schemas']['ExchangeResource']
@@ -209,6 +210,20 @@ export const isGoogleConnected = (connections: Connections | undefined) =>
 /** Where to meet a contact: their organization's address, proposed while the member plans a meeting. */
 export const meetingPlaceQuery = (contactId: string) =>
   api.queryOptions('get', '/api/contacts/{id}/meeting-place', { params: { path: { id: contactId } } })
+
+/** The organizations a contact works for, each with its postal code and city. */
+export const organizationsOfContactQuery = (contactId: string) =>
+  api.queryOptions('get', '/api/contacts/{id}/organizations', { params: { path: { id: contactId } } })
+
+/**
+ * Where the prospect is, read while planning an exchange with them: the address of each of a contact's organizations.
+ * None until it is read.
+ */
+export function useProspectPlaces({ kind, id }: Pick<Interlocutor, 'kind' | 'id'>): ProspectPlace[] {
+  const ofTheContact = useQuery({ ...organizationsOfContactQuery(id), enabled: kind === 'person' })
+
+  return ofTheContact.data?.items ?? []
+}
 
 /** The links of a contact's past exchanges, whose first slice offers to log and to plan an exchange with them. */
 export function useContactTimelineLinks(contactId: string) {
