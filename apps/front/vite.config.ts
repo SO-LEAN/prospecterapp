@@ -6,6 +6,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, type Rolldown } from 'vite'
 import type { TestProjectConfiguration } from 'vitest/config'
+import { siteAddressOfTheStack } from './vite/site-address'
 
 const PUBLIC_HOST = 'prospecter.localhost'
 /** The port of the host the stack is published on: 443 for the main checkout, its own for a worktree (ADR 0116). */
@@ -47,6 +48,8 @@ const TOOLS_TESTED_APART = [
   'mutation/**/*.test.ts',
   'checks/**/*.test.ts',
   'lint/**/*.test.ts',
+  'script/**/*.test.ts',
+  'vite/**/*.test.ts',
 ]
 const THE_GENERATOR_TESTS = ['event-storming/**/*.test.ts']
 const A_PROCESS_PER_FILE = 'forks'
@@ -90,7 +93,13 @@ const keepAllButTheMissingSourcemapOfTailwind: NonNullable<Rolldown.InputOptions
 }
 
 export default defineConfig({
-  plugins: [typedRoutesSplitByRoute, react(), reactCompiler, tailwindcss()],
+  plugins: [
+    typedRoutesSplitByRoute,
+    react(),
+    reactCompiler,
+    tailwindcss(),
+    siteAddressOfTheStack(PUBLIC_PORT),
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

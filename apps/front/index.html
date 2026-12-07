@@ -10,6 +10,19 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <title>Prospecter</title>
+    <!-- The site card the link previews show (docs/architecture/design-system.md, "Site card"). Its addresses start
+         with https://prospecter.invalid, which make release-front and the dev server replace (vite/site-address.ts) -->
+    <meta property="og:title" content="Prospecter" />
+    <meta property="og:description" content="Vos prospects, vos échanges et vos rendez-vous, au même endroit." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prospecter" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="https://prospecter.invalid/" />
+    <meta property="og:image" content="https://prospecter.invalid/site-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Prospecter : vos prospects, vos échanges et vos rendez-vous, au même endroit." />
+    <meta name="twitter:card" content="summary_large_image" />
     <script src="/config.js"></script>
     <script>
       // Apply the theme before the first paint, to avoid a flash of the wrong theme. useThemeClass keeps it in sync after.
