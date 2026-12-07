@@ -107,7 +107,7 @@ export type DirectoryComparison = components['schemas']['DirectoryComparisonReso
 export type ComparedField = components['schemas']['ComparedFieldResource']
 
 /**
- * The organization compared with an establishment of the directory: the one chosen, or else the one of its SIRET. As
+ * The organization compared with an establishment of the directory: the one chosen, or else the one with its SIRET. As
  * above, without a retry.
  */
 export const directoryComparisonQuery = (id: string, siret?: string) =>

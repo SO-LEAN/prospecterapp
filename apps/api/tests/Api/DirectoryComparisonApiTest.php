@@ -19,7 +19,7 @@ use Tests\App\Base\ReadsResources;
 use Tests\App\Double\OutsideServices;
 
 /**
- * An organization compared with its establishment in the directory of the companies, asked to its double (ADR 0092).
+ * Compares an organization with its establishment in the company directory, answered by the directory's double (ADR 0092).
  */
 #[Group('api')]
 class DirectoryComparisonApiTest extends ApiTestCase
@@ -88,8 +88,8 @@ class DirectoryComparisonApiTest extends ApiTestCase
     }
 
     /**
-     * Saved without a request: the double of the directory, told what to answer, keeps it for the first request of the
-     * test only, the kernel resetting it when it boots again for the next one.
+     * Saves the organization without a request. The directory's double keeps its answer for the test's first request
+     * only, because the kernel resets the double when it boots again.
      */
     private function anOrganizationOfTheAccount(string $corporateName): string
     {
