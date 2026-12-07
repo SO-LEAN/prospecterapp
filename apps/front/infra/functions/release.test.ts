@@ -58,4 +58,10 @@ describe('the function choosing the release of the front', () => {
 
     expect(answer.uri).toBe('/releases/0123456789ab/index.html')
   })
+
+  it("answers a booking page's public link by the index.html, which holds the site card's tags", () => {
+    const answer = releaseFunctionOf(false)(asked('/booking/Xk3t9QzP'))
+
+    expect(answer.uri).toBe('/releases/0123456789ab/index.html')
+  })
 })
