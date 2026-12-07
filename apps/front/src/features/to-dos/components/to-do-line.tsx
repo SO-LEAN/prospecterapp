@@ -12,7 +12,7 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { GestureColumns } from '@/shared/ui/gesture-columns'
 import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN } from '@/shared/ui/line-columns'
-import { LineKbd, useKeysOfTheLine } from '@/shared/ui/line-keys'
+import { KeyOfTheLine } from '@/shared/ui/line-keys'
 import { useEraseToDo, useEraseToDoOnceItsToastCloses } from '../mutations'
 import { contactNameOf, type ToDo } from '../queries'
 import { useToggle } from '../use-toggle'
@@ -113,7 +113,6 @@ type GesturesProps = Pick<Props, 'toDo' | 'onLeave'> & { toggle: Toggle; onPostp
  */
 function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
   const { t } = useTranslation()
-  const keyOf = useKeysOfTheLine()
   const [confirming, setConfirming] = useState(false)
   const eraseOnceItsToastCloses = useEraseToDoOnceItsToastCloses()
   const askToErase = () => setConfirming(true)
@@ -124,22 +123,21 @@ function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
         label={t('toDos.menu', { text: toDo.text })}
         done={
           toDo._links.tickOff && (
-            <Button
-              size="sm"
-              aria-keyshortcuts={keyOf('F')}
-              disabled={toggle.disabled}
-              onClick={toggle.onChange}
-            >
-              <CircleCheck aria-hidden /> {t('toDos.markDone')} <LineKbd shortcut="F" />
-            </Button>
+            <KeyOfTheLine shortcut="F" label={t('toDos.markDone')}>
+              <Button size="sm" disabled={toggle.disabled} onClick={toggle.onChange}>
+                <CircleCheck aria-hidden /> {t('toDos.markDone')}
+              </Button>
+            </KeyOfTheLine>
           )
         }
         move={
           toDo._links.revise && {
             button: (
-              <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('R')} onClick={onPostpone}>
-                <CalendarClock aria-hidden /> {t('toDos.postpone')} <LineKbd shortcut="R" />
-              </Button>
+              <KeyOfTheLine shortcut="R" label={t('toDos.postpone')}>
+                <Button variant="outline" size="sm" onClick={onPostpone}>
+                  <CalendarClock aria-hidden /> {t('toDos.postpone')}
+                </Button>
+              </KeyOfTheLine>
             ),
             item: (
               <DropdownMenuItem onSelect={onPostpone}>
@@ -151,16 +149,17 @@ function ToDoGestures({ toDo, toggle, onPostpone, onLeave }: GesturesProps) {
         last={
           toDo._links.erase && {
             button: (
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label={t('toDos.erase', { text: toDo.text })}
-                aria-keyshortcuts={keyOf('Delete')}
-                className="hover:bg-destructive/10 hover:text-destructive"
-                onClick={askToErase}
-              >
-                <Trash2 aria-hidden /> {t('common.remove')} <LineKbd shortcut="Delete" />
-              </Button>
+              <KeyOfTheLine shortcut="Delete" label={t('common.remove')}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={t('toDos.erase', { text: toDo.text })}
+                  className="hover:bg-destructive/10 hover:text-destructive"
+                  onClick={askToErase}
+                >
+                  <Trash2 aria-hidden /> {t('common.remove')}
+                </Button>
+              </KeyOfTheLine>
             ),
             item: (
               <DropdownMenuItem variant="destructive" onSelect={askToErase}>

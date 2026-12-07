@@ -168,12 +168,19 @@ afterEach(async () => {
 })
 
 describe('a to-do in « À traiter »', () => {
-  it('shows on one row, which offers « Fait », « Reporter » and « Supprimer » with their keys', async () => {
+  it('shows on one row, which offers « Fait », « Reporter » and « Supprimer » and names their keys', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
 
-    const row = (await screen.findByText('Envoyer le CV à Nicolas Bonnet')).closest('[data-to-do]')
-    expect(row).toHaveTextContent(/Nicolas Bonnet Fait F Reporter R Supprimer Suppr$/)
+    const row = (await screen.findByText('Envoyer le CV à Nicolas Bonnet')).closest(
+      '[data-to-do]',
+    ) as HTMLElement
+    expect(row).toHaveTextContent(/Nicolas Bonnet Fait Reporter Supprimer$/)
+    expect(
+      [...row.querySelectorAll('[aria-keyshortcuts]')].map((button) =>
+        button.getAttribute('aria-keyshortcuts'),
+      ),
+    ).toEqual(['F', 'R', 'Delete'])
   })
 
   it('leaves once ticked off, and comes back when its toast takes the tick back', async () => {
