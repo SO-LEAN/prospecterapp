@@ -13,6 +13,7 @@ use App\Shared\Resource\ProblemResource;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
@@ -31,7 +32,8 @@ final readonly class SearchOrganizationsController
     #[OA\Response(response: 200, description: 'A slice of organizations, most recent first. The link next leads to the next slice', content: new Model(type: OrganizationListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    public function __invoke(#[CurrentUser] User $user, #[MapQueryString] OrganizationListQuery $query = new OrganizationListQuery()): JsonResponse
+    #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new Model(type: ProblemResource::class))]
+    public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] OrganizationListQuery $query = new OrganizationListQuery()): JsonResponse
     {
         return $this->jsonResponses->of($this->organizations->search($user->memberId(), $query->q, $query->after));
     }
