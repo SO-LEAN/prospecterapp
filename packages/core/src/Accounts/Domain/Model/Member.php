@@ -122,8 +122,8 @@ final class Member implements ReleasesEvents
     }
 
     /**
-     * Whether the member administers their account: they register its members, configure its clients and change its
-     * logo.
+     * Whether the member administers their account: they register its members, configure its clients, and change or
+     * remove its logo.
      */
     public function administers(): bool
     {
