@@ -19,6 +19,7 @@ import {
   organizationTimelineQuery,
   organizationUpcomingQuery,
   useOrganizationTimelineLinks,
+  useProspectPlaces,
 } from '../queries'
 import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
@@ -238,6 +239,7 @@ export function PlanAnExchangeWithTheOrganization({
 }: PlanProps) {
   const plan = usePlanOrganizationExchange(organizationId)
   const timeline = useOrganizationTimelineLinks(organizationId)
+  const prospectPlaces = useProspectPlaces({ kind: 'organization', id: organizationId })
 
   return (
     <PlanExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
@@ -245,6 +247,7 @@ export function PlanAnExchangeWithTheOrganization({
         <PlanForm
           interlocutors={interlocutors}
           proposedPlace={meetingPlace}
+          prospectPlaces={prospectPlaces}
           onCancel={close}
           onSubmit={async (exchange, personId) => {
             await plan.mutateAsync({ link: timeline?.planExchange, body: { exchange, personId } })
