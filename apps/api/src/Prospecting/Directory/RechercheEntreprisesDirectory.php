@@ -154,13 +154,14 @@ final readonly class RechercheEntreprisesDirectory implements EstablishmentDirec
     }
 
     /**
-     * In seconds: what the directory's `Retry-After` asks, or else a short delay.
+     * In seconds: what the directory's `Retry-After` asks, or else a short delay. A date in that header counts as no
+     * delay asked.
      */
     private static function delayAskedBy(ResponseInterface $response): float
     {
         $retryAfter = $response->getHeaders(false)['retry-after'][0] ?? null;
 
-        return null === $retryAfter ? self::SHORT_DELAY : (float) $retryAfter;
+        return is_numeric($retryAfter) ? (float) $retryAfter : self::SHORT_DELAY;
     }
 
     /**
