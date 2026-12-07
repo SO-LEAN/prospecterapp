@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * A line's gestures, one column per intention, so that each gesture sits in the same place from one line to the next:
- * « Fait », then « Reporter » or « Déplacer », then « Manqué », then « Annulé » or the bin. A gesture the line does not
+ * « Fait », then « Reporter » or « Déplacer », then « Manqué », then « Annulé » or « Supprimer ». A gesture the line does not
  * offer leaves its column empty. A phone keeps « Fait » at hand, and puts the other gestures in the line's menu « ⋯ ».
  */
 export function GestureColumns({ label, done, move, missed, last }: Props) {
@@ -57,12 +57,15 @@ export function GestureColumns({ label, done, move, missed, last }: Props) {
   )
 }
 
-/** Each column is as wide as its widest gesture with its key: « Fait F », « Déplacer R », « Manqué M », « Annulé ». */
+/**
+ * Each column is as wide as its widest gesture with its key: « Fait F », « Déplacer R », « Manqué M », « Supprimer
+ * Suppr ».
+ */
 const WIDTHS = {
   done: 'w-26',
   move: 'w-34',
   missed: 'w-32',
-  last: 'w-24',
+  last: 'w-42',
 } as const
 
 function Column({ name, children }: { name: keyof typeof WIDTHS; children: ReactNode }) {

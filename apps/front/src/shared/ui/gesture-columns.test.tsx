@@ -55,7 +55,7 @@ describe('the gestures of a line in columns, on a wide screen', () => {
       [...document.querySelectorAll('[data-column]')].map((column) =>
         [...column.classList].find((name) => name.startsWith('w-')),
       ),
-    ).toEqual(['w-26', 'w-34', 'w-32', 'w-24'])
+    ).toEqual(['w-26', 'w-34', 'w-32', 'w-42'])
   })
 })
 

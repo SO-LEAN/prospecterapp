@@ -182,20 +182,23 @@ describe('a to-do in « À traiter »', () => {
     expect(gestures).toHaveClass(...GESTURES_COLUMN.split(' '))
   })
 
-  it('puts each gesture in its column: « Fait », « Reporter », an empty column where an exchange offers « Manqué », then its bin', async () => {
+  it('puts each gesture in its column: « Fait », « Reporter », an empty column where an exchange offers « Manqué », then « Supprimer »', async () => {
     await showTheLine(aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } }))
 
     expect(
       [...theLine().querySelectorAll('[data-column]')].map((column) => [
         column.getAttribute('data-column'),
-        column.textContent?.trim() || column.querySelector('button')?.ariaLabel,
+        column.textContent?.trim(),
       ]),
     ).toEqual([
       ['done', 'Fait'],
       ['move', 'Reporter'],
-      ['missed', undefined],
-      ['last', expect.stringMatching(/^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/)],
+      ['missed', ''],
+      ['last', 'Supprimer'],
     ])
+    expect(within(theLine()).getByRole('button', { name: /^Supprimer/ })).toHaveAccessibleName(
+      /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/,
+    )
   })
 
   it('offers no « Fait » when the to-do does not carry the link that ticks it off', async () => {
@@ -282,16 +285,21 @@ describe('a to-do in « À traiter »', () => {
     expect(screen.queryByRole('button', { name: 'Reporter' })).not.toBeInTheDocument()
   })
 
-  it('names the keys of « Fait » and « Reporter » on a line that answers keys', async () => {
-    await showTheLine(aToDo(), 0, { answering: true })
+  it('names the keys of « Fait », « Reporter » and « Supprimer » on a line that answers keys', async () => {
+    await showTheLine(
+      aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } }),
+      0,
+      { answering: true },
+    )
 
     expect(
       within(theLine())
-        .getAllByRole('button', { name: /^(Fait|Reporter)$/ })
+        .getAllByRole('button', { name: /^(Fait|Reporter|Supprimer)/ })
         .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
     ).toEqual([
       ['Fait F', 'F'],
       ['Reporter R', 'R'],
+      ['Supprimer Suppr', 'Delete'],
     ])
   })
 
@@ -336,6 +344,15 @@ describe('erasing a to-do in « À traiter »', () => {
   const erasable = () => aToDo({ _links: { ...aToDo()._links, erase: link(`/api/to-dos/${ID}`, 'DELETE') } })
   const theBin = () =>
     screen.getByRole('button', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»$/ })
+  const theConfirmation = () =>
+    screen.findByRole('dialog', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»\s\?$/ })
+
+  /** Presses « Supprimer », then confirms with Enter. */
+  async function eraseIt(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(theBin())
+    await theConfirmation()
+    await user.keyboard('{Enter}')
+  }
   /** How long sonner lets a toast leave before it takes it out of the page. */
   const TOAST_LEAVING = 400
   const theErasedToast = async () =>
@@ -360,17 +377,42 @@ describe('erasing a to-do in « À traiter »', () => {
     vi.useRealTimers()
   })
 
-  it('takes the line away at once on its bin, without asking, and erases it once its toast closes', async () => {
+  it('asks first, naming the to-do, and leaves it in place until confirmed', async () => {
+    const onLeave = vi.fn(() => () => undefined)
+    await showTheLine(erasable(), 0, undefined, onLeave)
+
+    await userEvent.click(theBin())
+
+    const confirmation = await theConfirmation()
+    expect(confirmation).toHaveAccessibleDescription('Elle disparaîtra de vos actions à faire.')
+    expect(within(confirmation).getByRole('button', { name: 'Supprimer l’action' })).toHaveFocus()
+    expect(onLeave).not.toHaveBeenCalled()
+    expect(sent()).toEqual([])
+  })
+
+  it('keeps the to-do when the member gives up with Escape', async () => {
+    const onLeave = vi.fn(() => () => undefined)
+    await showTheLine(erasable(), 0, undefined, onLeave)
+
+    await userEvent.click(theBin())
+    await theConfirmation()
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(onLeave).not.toHaveBeenCalled()
+    expect(sent()).toEqual([])
+  })
+
+  it('takes the line away once confirmed with Enter, and erases it once its toast closes', async () => {
     theApi.mockResolvedValue(new Response(null, { status: 204 }))
     const user = letTimeRun()
     const onLeave = vi.fn(() => () => undefined)
     await showTheLine(erasable(), 0, undefined, onLeave)
 
-    await user.click(theBin())
+    await eraseIt(user)
 
     expect(onLeave).toHaveBeenCalledOnce()
     expect(within(await theErasedToast()).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(sent()).toEqual([])
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(sent()).toEqual([['DELETE', `/api/to-dos/${ID}`]]))
@@ -381,7 +423,7 @@ describe('erasing a to-do in « À traiter »', () => {
     const user = letTimeRun()
     await showTheLine(erasable(), 0, undefined, () => () => undefined)
 
-    await user.click(theBin())
+    await eraseIt(user)
     await theErasedToast()
     await thePageLeaves()
 
@@ -394,7 +436,7 @@ describe('erasing a to-do in « À traiter »', () => {
     const back = vi.fn()
     await showTheLine(erasable(), 0, undefined, () => back)
 
-    await user.click(theBin())
+    await eraseIt(user)
     await user.click(within(await theErasedToast()).getByRole('button', { name: 'Annuler' }))
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
@@ -413,7 +455,7 @@ describe('erasing a to-do in « À traiter »', () => {
     const back = vi.fn()
     await showTheLine(erasable(), 0, undefined, () => back)
 
-    await user.click(theBin())
+    await eraseIt(user)
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     await waitFor(() => expect(back).toHaveBeenCalledOnce())
@@ -455,12 +497,14 @@ describe('erasing a to-do in « À traiter »', () => {
       expect(await screen.findByRole('dialog')).toBeInTheDocument()
     })
 
-    it('takes the line away from its menu, erased once its toast closes', async () => {
+    it('takes the line away from its menu once confirmed, erased once its toast closes', async () => {
       theApi.mockResolvedValue(new Response(null, { status: 204 }))
       const onLeave = vi.fn(() => () => undefined)
       await showTheLine(erasable(), 0, undefined, onLeave)
 
       await userEvent.click(within(await theMenu()).getByRole('menuitem', { name: 'Supprimer' }))
+      expect(onLeave).not.toHaveBeenCalled()
+      await userEvent.keyboard('{Enter}')
 
       expect(onLeave).toHaveBeenCalledOnce()
       expect(await theErasedToast()).toBeInTheDocument()

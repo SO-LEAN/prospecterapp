@@ -168,12 +168,12 @@ afterEach(async () => {
 })
 
 describe('a to-do in « À traiter »', () => {
-  it('shows on one row, which offers « Fait » and « Reporter » with their keys', async () => {
+  it('shows on one row, which offers « Fait », « Reporter » and « Supprimer » with their keys', async () => {
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
 
     const row = (await screen.findByText('Envoyer le CV à Nicolas Bonnet')).closest('[data-to-do]')
-    expect(row).toHaveTextContent(/Nicolas Bonnet Fait F Reporter R$/)
+    expect(row).toHaveTextContent(/Nicolas Bonnet Fait F Reporter R Supprimer Suppr$/)
   })
 
   it('leaves once ticked off, and comes back when its toast takes the tick back', async () => {
@@ -250,13 +250,32 @@ describe('a to-do erased from « À traiter »', () => {
     vi.useRealTimers()
   })
 
-  it('leaves at once, without asking, and comes back, never erased, when its toast takes the erasing back', async () => {
+  const theConfirmation = () =>
+    screen.findByRole('dialog', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»\s\?$/ })
+
+  it('asks first on Delete, as the active line, and stays when the member gives up with Escape', async () => {
+    theApiKeeps(theToDo())
+    await renderTheSpaAt('/')
+    await theBin()
+
+    await userEvent.keyboard('{Delete}')
+    await theConfirmation()
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(theToDoToProcess()?.closest('li')).not.toHaveAttribute('aria-hidden')
+    expect(sent('DELETE')).toEqual([])
+  })
+
+  it('leaves once confirmed with Enter, and comes back, never erased, when its toast takes the erasing back', async () => {
     const user = letTimeRun()
     theApiKeeps(theToDo())
     await renderTheSpaAt('/')
+    await theBin()
 
-    await user.click(await theBin())
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.keyboard('{Delete}')
+    await theConfirmation()
+    await user.keyboard('{Enter}')
     expect(theToDoToProcess()?.closest('li')).toHaveAttribute('aria-hidden', 'true')
     await user.click(within(await theErasedToast()).getByRole('button', { name: 'Annuler' }))
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
@@ -271,6 +290,8 @@ describe('a to-do erased from « À traiter »', () => {
     await renderTheSpaAt('/')
 
     await user.click(await theBin())
+    await theConfirmation()
+    await user.keyboard('{Enter}')
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     await waitFor(() => expect(sent('DELETE')).toEqual([['DELETE', `/api/to-dos/${TO_DO}`]]))
