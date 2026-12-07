@@ -154,6 +154,7 @@ const pathsAsked = () =>
 const theAnswersRead = () => new Promise((resolve) => setTimeout(resolve, 50))
 
 afterEach(() => {
+  vi.useRealTimers()
   theApi.mockReset()
   vi.mocked(toast.success).mockClear()
 })
@@ -385,6 +386,23 @@ describe('an exchange with someone already chosen, from a row', () => {
         body: { personId: null, exchange: aCallTomorrowAtNine() },
       },
     ])
+  })
+
+  it('warns that the organization’s school zone is on holiday on the day proposed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-02-08T08:00'))
+    theApiAnswers()
+    const timelines = theApi.getMockImplementation() as typeof fetch
+    theApi.mockImplementation(async (input) =>
+      input instanceof Request && new URL(input.url).pathname === `/api/organizations/${ACME}`
+        ? Response.json({ id: ACME, address: { postalCode: '75015', city: 'Paris', country: 'FR' } })
+        : timelines(input),
+    )
+    const dialog = await openFromTheRow('plan')
+
+    expect(
+      await within(dialog).findByText('Paris est en zone C, en vacances d’hiver ce jour-là.'),
+    ).toBeInTheDocument()
   })
 
   it('logs it with the row’s organization, without a search', async () => {
