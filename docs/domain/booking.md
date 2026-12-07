@@ -53,6 +53,8 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
+- A link preview robot that reads a link gets its card (`ConsultPublicBookingCard`, ADR 0259). The card of a link that offers slots presents its host: their name, picture and organization, their account's logo, the slots' duration and the channels. It shows no slot, since the platforms keep a preview for days. A link that offers nothing names nobody: it gets the site's card.
+
 - The link of a host who may not hold the contacts their bookers become, a member without the right to manage personal data, offers nothing and books nothing (`LinkAvailability`, ADR 0146, 0164).
 - Anyone holding a link books a slot without signing in (`BookSlot`, ADR 0164), through the page the link leads to (`BookingPage::book`, an `AppointmentRequest` against the `HostAgenda`):
   - a link offering nothing books nothing (`BookingUnavailable`, « This booking link offers no slots »);
@@ -77,7 +79,7 @@ It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged
 
 ## Features
 
-`regler-mes-plages`, `choisir-la-duree-de-mes-creneaux`, `ajouter-une-periode-inactive`, `proposer-des-canaux`, `activer-et-couper-ma-prise-de-rendez-vous`, `changer-de-lien`, `consulter-ma-prise-de-rendez-vous`, `consulter-une-page-de-prise-de-rendez-vous`, `reserver-un-creneau`, `liberer-le-rendez-vous-d-un-echange-efface`. Each is tagged with the use cases it describes.
+`regler-mes-plages`, `choisir-la-duree-de-mes-creneaux`, `ajouter-une-periode-inactive`, `proposer-des-canaux`, `activer-et-couper-ma-prise-de-rendez-vous`, `changer-de-lien`, `consulter-ma-prise-de-rendez-vous`, `consulter-une-page-de-prise-de-rendez-vous`, `consulter-la-carte-d-un-lien-de-rendez-vous`, `reserver-un-creneau`, `liberer-le-rendez-vous-d-un-echange-efface`. Each is tagged with the use cases it describes.
 
 ## In the code
 
@@ -93,6 +95,7 @@ It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged
     - `ConsultMyBookingPage` (`MyBookingPage`, the port `MyBookingPageRetriever`);
   - `PublicLink`, anyone holding the link:
     - `ConsultPublicBookingPage` (`PublicBookingPage`, `PublicHost`, the port `PublicBookingPageRetriever` reading a `BookingSchedule`);
+    - `ConsultPublicBookingCard` (`PublicBookingCard`, what a link's preview card shows, from the same retriever);
     - `BookSlot`;
   - `Appointment`, what was booked, until its exchange is erased:
     - `ConsultAppointments`, the published service;

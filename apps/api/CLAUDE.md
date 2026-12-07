@@ -2,7 +2,7 @@
 
 ## Role
 
-A JSON API that exposes the use cases of `packages/core`. It is a resource server for the SPA (`apps/front`). Members sign in with a Cognito user pool. The API checks the pool's tokens and adapts its credentials (ADR 0052). There are no server-rendered pages. The full contract is `openapi.json`, which is generated: do not edit it. Swagger UI shows it at `https://api.prospecter.localhost/api/doc`.
+A JSON API that exposes the use cases of `packages/core`. It is a resource server for the SPA (`apps/front`). Members sign in with a Cognito user pool. The API checks the pool's tokens and adapts its credentials (ADR 0052). The only page it renders on the server is the one that link preview robots read on a public booking link (`GET /booking/{code}`, Twig, outside the contract, ADR 0259). The full contract is `openapi.json`, which is generated: do not edit it. Swagger UI shows it at `https://api.prospecter.localhost/api/doc`.
 
 ## Project rules
 

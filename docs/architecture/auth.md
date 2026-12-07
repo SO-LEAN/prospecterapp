@@ -50,6 +50,7 @@ SPA (prospecter.localhost)                                   API (api.prospecter
 - `GET /api/user-pool` is public (firewall `user_pool`): the SPA calls it before anyone signs in. Two booking endpoints are public too:
   - `GET /api/booking-pages/{code}` (firewall `booking_page`, whatever the code). A truncated code, or one that the API did not generate, leads to no page, like an unknown one. It is the page a public booking link leads to. Anyone holding the link can read it. It says who the host is and lists their slots, free or taken, or returns nothing for a link that offers none. It is rate limited by the link's code (ADR 0151, 0153).
   - `POST /api/booking-pages/{code}/appointments`, behind the same firewall: anyone holding the link books a slot, also rate limited by its code (ADR 0164).
+- `GET /booking/{code}`, the page that link preview robots read on a public booking link, lies outside `/api/` and every firewall (ADR 0259). It shows what the public booking page shows of its host, and is rate limited by the link's code too.
 - `POST /api/accounts/{account}/gmail-notifications` has its own firewall (`gmail_notifications`, ADR 0154). Pub/Sub pushes Gmail notifications there, with a token that Google signed for the service account of the account's subscription. `Connectors\Google\GmailPushAuthenticator` checks it without calling Google, except to fetch its keys (`Connectors\Google\GoogleSigningKeys`, `GOOGLE_CERTS_URL`, cached like Cognito's):
   - RS256 with the key its `kid` names;
   - issuer `https://accounts.google.com` or `accounts.google.com`;

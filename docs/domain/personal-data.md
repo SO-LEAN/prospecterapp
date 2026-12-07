@@ -85,7 +85,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
 - A contact is found by the beginning of their last name or of their first name, with or without an email. A contact is never found by the first name followed by the last name (ADR 0071, 0149).
 - A contact's picture is personal data. A member with the right changes it, from the contact's sheet or through an AI (`ChangePersonPicture`). A reader who reads the contact masked sees no picture.
 - Forgetting a contact erases their person. Their exchanges stay in Prospecting, to be redacted (ADR 0079). Their picture leaves the storage once the erasure is written (`PersonPictureRemoved`, `DiscardRemovedPicture`, ADR 0101).
-- A member presents themselves to the people they give a link to. They show their name and their picture unmasked, which are theirs to give. A person the account prospects is never presented (the rule `MemberPresentation`, ADR 0153).
+- A member presents themselves to the people they give a link to. They show their name and their picture unmasked, which are theirs to give. A person the account prospects is never presented (the rule `MemberPresentation`, ADR 0153). The card that link preview robots read on a public booking link presents its host the same way; the storage keeps the card's picture, a copy of theirs, 30 days at most (ADR 0259).
 
 ## What it publishes
 

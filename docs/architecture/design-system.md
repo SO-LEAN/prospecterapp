@@ -135,7 +135,7 @@ docker compose run --rm --no-deps -w /var/www/src/apps/front/public node sh -c '
 
 ## Site card
 
-Every link to Prospecter shared on LinkedIn, Slack, WhatsApp or elsewhere shows the site card, whichever page it opens. A booking page's public link shows it too. The preview robots read the raw HTML and run no script, so the card's Open Graph and Twitter tags are written in `index.html`: the title « Prospecter », the card's sentence, its picture with its size and its text, the site's name, the `fr_FR` locale and the large picture card. Their addresses (`og:url`, `og:image`) must be absolute. `index.html` gives them the build's address, `https://prospecter.invalid`. `make release-front` writes the instance's address in its place (`docs/architecture/infra.md`), and the dev server writes the stack's (`vite/site-address.ts`).
+Every link to Prospecter shared on LinkedIn, Slack, WhatsApp or elsewhere shows the site card, whichever page it opens. A booking page's public link shows it when it offers nothing; otherwise it shows its host's card ("Booking card"). The preview robots read the raw HTML and run no script, so the card's Open Graph and Twitter tags are written in `index.html`: the title « Prospecter », the card's sentence, its picture with its size and its text, the site's name, the `fr_FR` locale and the large picture card. Their addresses (`og:url`, `og:image`) must be absolute. `index.html` gives them the build's address, `https://prospecter.invalid`. `make release-front` writes the instance's address in its place (`docs/architecture/infra.md`), and the dev server writes the stack's (`vite/site-address.ts`).
 
 The picture, `public/site-card.png`, is 1200 × 630 px, with nothing important less than 64 px from the edges. On the paper background (`#F7F4EE`), the left side shows the logo and « Prospecter », the title « Vos prospects, vos échanges et vos rendez-vous, au même endroit. » and a muted line « Organisations, contacts, agenda, campagnes et page de rendez-vous, pour toute l'équipe. ». The right side is a petrol band with the white vein and the gold nugget, large. Its source is `brand/site-card.html`, in the app's font. It is rendered once with the front's Playwright, then committed:
 
@@ -143,6 +143,16 @@ The picture, `public/site-card.png`, is 1200 × 630 px, with nothing important l
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/apps/front:/front" -w /front mcr.microsoft.com/playwright:v1.64.0-noble \
   npx playwright screenshot --viewport-size=1200,630 file:///front/brand/site-card.html public/site-card.png
 ```
+
+## Booking card
+
+The public link of a booking page that offers slots shows its host's card to the preview robots (ADR 0259). The API writes its tags (`apps/api/templates/booking/link-preview.html.twig`): the title « Prendre rendez-vous avec Camille Martin · SOLEAN IT », the description « 30 min, en visio ou par téléphone ». The storage paints its picture (`apps/storage/src/BookingCardPainter.php`), 1200 × 630 px, with GD and the Inter fonts (`apps/storage/fonts`, under the OFL), nothing important less than 64 px from the edges:
+
+- on the ink background (`#07141B`) of the public page's panel, the account's logo at the top left, or Prospecter's logo while the account has none;
+- the host's picture in a circle outlined in gold, or their initials in gold on a dark gold disc;
+- « PRENDRE RENDEZ-VOUS AVEC » in gold, the host's name large (64 px, a long name on two lines), their organization in capitals;
+- a pill with the duration and the channels (« 30 min », « Visio · Téléphone »);
+- on the right, a decorative pattern of slots and a gold button « Choisir un créneau → ». No real slot: the platforms keep a preview for days.
 
 ## Icons and texts
 

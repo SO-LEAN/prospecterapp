@@ -96,6 +96,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
       - for a closed or suspended page.
 
       The answer is cached for 30 seconds (`Cache-Control: public, max-age=30`).
+    - `GET /booking/{code}` is the page that link preview robots read on a public booking link (`ConsultPublicBookingCardController`, ADR 0259). The front's CloudFront Function sends them there. It is the API's only exception to the rules below: an HTML page rendered with Twig (`templates/booking/link-preview.html.twig`, `LinkPreviewPresenter`), outside `/api/` and its firewall, outside the contract and the MCP tools. It holds the Open Graph and Twitter tags of the host's card, whose picture the storage paints (`BookingCards`, `StorageBookingCards`), or of the site's card for a link that offers nothing. It is cached for 5 minutes (`Cache-Control: public, max-age=300`).
     - Every public Booking route is rate limited by its link's code. A route says so with its default `_limited_by_its_code` (`Booking\PublicBookingRoutes`). The limiter is `public_booking_link` in `config/packages/rate_limiter.yaml`: 30 a minute, with its counts in Booking's table (`persistence.md`). Beyond the limit, the route answers 429 `tooManyRequests` with `Retry-After`, which nobody caches. The installation's edge rate limits by address, not the app. The app never reads the client's address.
   - `src/Exchanges`: one exchange (`/api/exchanges/{id}`):
     - its detail;
@@ -110,7 +111,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
     `ExchangeComposition` composes an exchange (ADR 0217). Prospecting's query gives the exchange and the organization itself when it has no contact. Accounts and PersonalData name its contact and the members who logged, corrected and redacted it. `NotedOnceAnswers` names the same way the member who erased an exchange that a member logs again.
   - A contact is collected with its `organizationIds` (ADR 0042).
 - A controller is a `final readonly` class that extends nothing (ADR 0198). It receives its dependencies through its constructor (ADR 0044). `tests/Architecture/ControllersExtendNothingTest` fails otherwise.
-  - It answers JSON through `Shared\JsonResponses`, which writes the data with the Serializer and the encoding options of a `JsonResponse`. No controller builds a `JsonResponse` itself, which would write it with `json_encode`. The same test fails otherwise.
+  - It answers JSON (the link preview page apart, ADR 0259) through `Shared\JsonResponses`, which writes the data with the Serializer and the encoding options of a `JsonResponse`. No controller builds a `JsonResponse` itself, which would write it with `json_encode`. The same test fails otherwise.
   - It builds a URL, such as a `Location` header, with `UrlGeneratorInterface`, and a redirection with `new RedirectResponse()`.
   - A right that depends on the resource is checked with `AuthorizationCheckerInterface`, and refused with an `AccessDeniedException` (`Prospecting\Controller\StopProspectingController`). Any other right is an `#[IsGranted]` attribute.
   - A change dispatches its command on `Shared\CommandBus`. The bus is synchronous, and it throws the core's refusals back as they are.
