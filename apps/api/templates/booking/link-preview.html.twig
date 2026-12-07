@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ preview.title }}</title>
+    <meta property="og:title" content="{{ preview.title }}" />
+    <meta property="og:description" content="{{ preview.description }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Prospecter" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content="{{ preview.url }}" />
+    <meta property="og:image" content="{{ preview.image }}" />
+    <meta property="og:image:width" content="{{ constant('App\\Booking\\Resource\\LinkPreviewResource::IMAGE_WIDTH') }}" />
+    <meta property="og:image:height" content="{{ constant('App\\Booking\\Resource\\LinkPreviewResource::IMAGE_HEIGHT') }}" />
+    <meta property="og:image:alt" content="{{ preview.imageAlt }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <p><a href="{{ preview.url }}">{{ preview.title }}</a></p>
+    <p>{{ preview.description }}</p>
+  </body>
+</html>
