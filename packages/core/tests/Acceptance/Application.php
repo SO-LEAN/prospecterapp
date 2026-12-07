@@ -55,9 +55,13 @@ use Prospecter\Core\Booking\Application\BookingPage\RemoveInactivePeriod\RemoveI
 use Prospecter\Core\Booking\Application\BookingPage\SetWeeklyWindows\SetWeeklyWindowsHandler;
 use Prospecter\Core\Booking\Application\Policy\ForgetAppointmentOfErasedExchangePolicy;
 use Prospecter\Core\Booking\Application\PublicLink\BookSlot\BookSlotHandler;
+use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCard;
+use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\ConsultPublicBookingCardHandler;
+use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\KeptPublicBookingCard;
 use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\ConsultPublicBookingPage;
 use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\ConsultPublicBookingPageHandler;
 use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\KeptPublicBookingPage;
+use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
 use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\AppointmentResponse;
 use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointments;
@@ -1918,6 +1922,13 @@ final class Application
         $kept = new KeptPublicBookingPage();
 
         return $this->ask(new ConsultPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities), $query, $kept) ? $kept->page : null;
+    }
+
+    public function consultPublicBookingCard(ConsultPublicBookingCard $query): ?PublicBookingCard
+    {
+        $kept = new KeptPublicBookingCard();
+
+        return $this->ask(new ConsultPublicBookingCardHandler($this->publicBookingPageRetriever, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities), $query, $kept) ? $kept->card : null;
     }
 
     /**
