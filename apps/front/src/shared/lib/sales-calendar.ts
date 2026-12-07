@@ -1,19 +1,20 @@
 import type { components } from '@/shared/api/schema'
 import { type HolidayCalendar, type PublicHoliday, publicHolidayOn } from './public-holidays'
-import { DEFAULT_SCHOOL_ZONE, type SchoolHolidays, schoolHolidaysOn } from './school-holidays'
+import { SCHOOL_ZONES, type ZonesOnHoliday, zonesOnHoliday } from './school-holidays'
 
 type Address = components['schemas']['AddressResource']
 
 /**
  * What a day is worth for selling. It only helps the display: nothing is refused on it. A public holiday on a weekend
- * day stays a weekend day, with the holiday's name.
+ * day stays a weekend day, with the holiday's name. School holidays name every zone on holiday, whatever zones the
+ * member chose to show: a prospect may live in any of them.
  */
 export type SalesDay =
   | { nature: 'workday' }
   | { nature: 'weekend'; holiday: PublicHoliday | null }
   | { nature: 'publicHoliday'; holiday: PublicHoliday }
   | { nature: 'bridge' }
-  | { nature: 'schoolHolidays'; holidays: SchoolHolidays }
+  | { nature: 'schoolHolidays'; zonesOnHoliday: ZonesOnHoliday[] }
 
 const SUNDAY = 0
 const MONDAY = 1
@@ -36,7 +37,7 @@ export function holidayCalendarOf(address: Address | null | undefined): HolidayC
   return ALSACE_MOSELLE_DEPARTMENTS.includes(department) ? 'alsaceMoselle' : 'national'
 }
 
-/** A day's worth for selling, under the account's public holidays and zone B's school holidays. */
+/** A day's worth for selling, under the account's public holidays and every zone's school holidays. */
 export function salesDayOf(day: Date, calendar: HolidayCalendar): SalesDay {
   const holiday = publicHolidayOn(day, calendar)
   if (isWeekend(day)) return { nature: 'weekend', holiday }
@@ -59,9 +60,11 @@ const dayAfter = (day: Date, days: number) =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate() + days)
 
 function workdayOrSchoolHolidays(day: Date): SalesDay {
-  const holidays = schoolHolidaysOn(day, DEFAULT_SCHOOL_ZONE)
+  const onHoliday = zonesOnHoliday(day, SCHOOL_ZONES)
 
-  return holidays ? { nature: 'schoolHolidays', holidays } : { nature: 'workday' }
+  return onHoliday.length > 0
+    ? { nature: 'schoolHolidays', zonesOnHoliday: onHoliday }
+    : { nature: 'workday' }
 }
 
 /**

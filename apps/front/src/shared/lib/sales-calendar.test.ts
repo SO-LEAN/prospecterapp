@@ -57,10 +57,17 @@ describe('salesDayOf', () => {
     expect(salesDayOf(day('2026-07-13'), holidayCalendarOf(PARIS))).toEqual({ nature: 'bridge' })
   })
 
-  it("names zone B's school holidays a working day falls in", () => {
+  it('names the school holidays a working day falls in, with the zones on holiday', () => {
     expect(salesDayOf(day('2026-12-21'), holidayCalendarOf(STRASBOURG))).toEqual({
       nature: 'schoolHolidays',
-      holidays: 'christmas',
+      zonesOnHoliday: [{ holidays: 'christmas', zones: ['A', 'B', 'C'] }],
+    })
+  })
+
+  it('names the school holidays of a zone other than B', () => {
+    expect(salesDayOf(day('2027-02-08'), holidayCalendarOf(STRASBOURG))).toEqual({
+      nature: 'schoolHolidays',
+      zonesOnHoliday: [{ holidays: 'winter', zones: ['C'] }],
     })
   })
 
