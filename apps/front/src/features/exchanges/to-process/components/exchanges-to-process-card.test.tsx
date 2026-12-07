@@ -291,7 +291,7 @@ describe('the exchanges to process on the dashboard', () => {
       within(lines[0] as HTMLElement)
         .getAllByRole('button')
         .map((button) => button.textContent?.trim()),
-    ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé', 'Déplacer R']))
+    ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé X', 'Déplacer R']))
   })
 
   it('shows the five most urgent lines, and counts them all', async () => {
@@ -354,7 +354,7 @@ describe('the exchanges to process on the dashboard', () => {
       ['done', 'Fait F'],
       ['move', 'Déplacer R'],
       ['missed', 'Manqué M'],
-      ['last', 'Annulé'],
+      ['last', 'Annulé X'],
     ])
   })
 
@@ -423,6 +423,8 @@ describe('the exchanges to process on the dashboard', () => {
     await showTheCard([call])
 
     await user.click(screen.getByRole('button', { name: 'Annulé' }))
+    await screen.findByRole('dialog', { name: /^Annuler cet échange/ })
+    await user.keyboard('{Enter}')
 
     expect(await screen.findByText('Échange annulé')).toBeInTheDocument()
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
@@ -630,13 +632,13 @@ describe('the queue from the keyboard', () => {
       ['F', false],
       ['R', false],
       ['M', false],
-      [null, null],
+      ['X', false],
     ])
     expect(theKeysOf(theLines()[1])).toEqual([
       [null, true],
       [null, true],
       [null, true],
-      [null, null],
+      [null, true],
     ])
   })
 
@@ -649,7 +651,7 @@ describe('the queue from the keyboard', () => {
       [null, true],
       [null, true],
       [null, true],
-      [null, null],
+      [null, true],
     ])
   })
 
@@ -791,6 +793,22 @@ describe('the queue from the keyboard', () => {
     expect(sent('POST')).toEqual([])
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/missed`]))
+  })
+
+  it('cancels the active call on X once confirmed with Enter, without saying who, by one command once its toast closes', async () => {
+    const user = letTimeRun()
+    const call = ended('call', new Date(2026, 10, 12, 14, 30))
+    theApiAnswers({ [`/api/exchanges/${call.exchange.id}/cancellation`]: theDetail(call) })
+    await showTheCard([call])
+
+    await user.keyboard('x')
+    await screen.findByRole('dialog', { name: /^Annuler cet échange/ })
+    expect(theCard().querySelector('li[aria-hidden="true"]')).toBeNull()
+    await user.keyboard('{Enter}')
+
+    expect(screen.queryByRole('button', { name: /Ada Lovelace/ })).not.toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+    await waitFor(() => expect(sent('POST')).toEqual([`/api/exchanges/${call.exchange.id}/cancellation`]))
   })
 
   it('opens the active call on its move on R', async () => {

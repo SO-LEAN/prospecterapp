@@ -91,6 +91,22 @@ const theBodySent = () =>
       .findLast((request) => request.method !== 'GET') as Request
   ).json()
 
+/** The question asked before an exchange is cancelled. */
+const theCancellation = () => screen.findByRole('dialog', { name: /^Annuler cet échange/ })
+
+type User = ReturnType<typeof userEvent.setup>
+
+/** Presses the gesture's button. « Annulé » then asks, and Enter confirms. */
+async function press(user: User, gesture: string) {
+  await user.click(screen.getByRole('button', { name: gesture }))
+  if (gesture === 'Annulé') await confirmTheCancellation(user)
+}
+
+async function confirmTheCancellation(user: User) {
+  await theCancellation()
+  await user.keyboard('{Enter}')
+}
+
 /** Lets time run so that the toasts close. The user waits for them. */
 function letTimeRun() {
   vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -149,12 +165,50 @@ describe('the gestures of an exchange’s line', () => {
     await waitFor(() => expect(theCommandsSent()).toEqual([`POST /api/exchanges/${EXCHANGE}/missed`]))
   })
 
-  it('cancels it by one command without saying who called it off, once its toast no longer takes it back', async () => {
+  it('asks first, and who called it off, leaving the line in place until confirmed', async () => {
+    const onLeave = vi.fn(() => () => undefined)
+    showTheGestures(LINKS, vi.fn(), onLeave)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annulé' }))
+
+    const cancellation = await theCancellation()
+    expect(within(cancellation).getByRole('group', { name: /^Qui annule/ })).toBeInTheDocument()
+    expect(within(cancellation).getByRole('button', { name: 'Annuler l’échange' })).toHaveFocus()
+    expect(onLeave).not.toHaveBeenCalled()
+    expect(theCommandsSent()).toEqual([])
+  })
+
+  it('keeps the exchange when the member gives up with Escape', async () => {
+    const onLeave = vi.fn(() => () => undefined)
+    showTheGestures(LINKS, vi.fn(), onLeave)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annulé' }))
+    await theCancellation()
+    await userEvent.keyboard('{Escape}')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(onLeave).not.toHaveBeenCalled()
+  })
+
+  it('cancels it saying who called it off, when the member says so', async () => {
+    const user = letTimeRun()
+    showTheGestures(LINKS, vi.fn(), () => () => undefined)
+
+    await user.click(screen.getByRole('button', { name: 'Annulé' }))
+    await user.click(within(await theCancellation()).getByLabelText('Le contact'))
+    await user.click(within(await theCancellation()).getByRole('button', { name: 'Annuler l’échange' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    await waitFor(() => expect(theCommandsSent()).toEqual([`POST /api/exchanges/${EXCHANGE}/cancellation`]))
+    expect(await theBodySent()).toEqual({ canceller: 'contact' })
+  })
+
+  it('cancels it by one command without saying who called it off, once confirmed and once its toast no longer takes it back', async () => {
     const user = letTimeRun()
     const onLeave = vi.fn(() => () => undefined)
     showTheGestures(LINKS, vi.fn(), onLeave)
 
-    await user.click(screen.getByRole('button', { name: 'Annulé' }))
+    await press(user, 'Annulé')
 
     expect(await screen.findByText('Échange annulé')).toBeInTheDocument()
     expect(onLeave).toHaveBeenCalledOnce()
@@ -180,7 +234,7 @@ describe('the gestures of an exchange’s line', () => {
     const back = vi.fn()
     showTheGestures(LINKS, vi.fn(), () => back)
 
-    await user.click(screen.getByRole('button', { name: gesture }))
+    await press(user, gesture)
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
 
     await waitFor(() => expect(back).toHaveBeenCalledOnce())
@@ -195,7 +249,7 @@ describe('the gestures of an exchange’s line', () => {
       const user = letTimeRun()
       showTheGestures(LINKS, vi.fn(), () => () => undefined)
 
-      await user.click(screen.getByRole('button', { name: gesture }))
+      await press(user, gesture)
       act(() => {
         window.dispatchEvent(new PageTransitionEvent('pagehide'))
       })
@@ -230,7 +284,7 @@ describe('the gestures of an exchange’s line', () => {
     ).toEqual([
       ['Fait F', 'F'],
       ['Manqué M', 'M'],
-      ['Annulé', null],
+      ['Annulé X', 'X'],
       ['Déplacer R', 'R'],
     ])
   })
@@ -245,7 +299,7 @@ describe('the gestures of an exchange’s line', () => {
     ).toEqual([
       [null, expect.stringContaining('invisible')],
       [null, expect.stringContaining('invisible')],
-      [null, undefined],
+      [null, expect.stringContaining('invisible')],
       [null, expect.stringContaining('invisible')],
     ])
   })
@@ -329,6 +383,7 @@ describe('the gestures of an exchange’s line in « À traiter »', () => {
 
         await user.click(screen.getByRole('button', { name: 'Autres gestes' }))
         await user.click(await screen.findByRole('menuitem', { name: gesture }))
+        if (gesture === 'Annulé') await confirmTheCancellation(user)
 
         expect(await screen.findAllByText(told)).not.toHaveLength(0)
         expect(onLeave).toHaveBeenCalledOnce()

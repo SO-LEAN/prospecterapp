@@ -1,4 +1,5 @@
 import { Ban, CalendarClock, CircleCheck, PhoneMissed } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Link } from '@/shared/api/commands'
 import { Button } from '@/shared/ui/button'
@@ -7,7 +8,8 @@ import { GestureColumns } from '@/shared/ui/gesture-columns'
 import { LineKbd, useKeysOfTheLine } from '@/shared/ui/line-keys'
 import { useUndoable } from '@/shared/ui/undo-toast'
 import { useCancelExchange, useMarkExchangeMissed } from '../mutations'
-import type { Exchange } from '../queries'
+import type { Canceller, Exchange } from '../queries'
+import { CancelExchangeConfirmation } from './cancel-exchange-confirmation'
 import type { StartWith } from './exchange-detail'
 
 type Props = {
@@ -27,13 +29,15 @@ const stayingInPlace = () => () => undefined
  */
 export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace }: Props) {
   const { _links } = exchange
+  const cancel = useCancel({ link: _links.cancel, onLeave })
 
   return (
     <div className="flex flex-wrap gap-2 empty:hidden">
       {_links.markDone && <MarkDone onOpen={onOpen} />}
       {_links.markMissed && <MarkMissed link={_links.markMissed} onLeave={onLeave} />}
-      {_links.cancel && <Cancel link={_links.cancel} onLeave={onLeave} />}
+      {_links.cancel && <Cancel onCancel={cancel.ask} />}
       {_links.move && <Move onOpen={onOpen} />}
+      {cancel.confirmation}
     </div>
   )
 }
@@ -45,25 +49,29 @@ export function ExchangeGestures({ exchange, onOpen, onLeave = stayingInPlace }:
 export function ExchangeGestureColumns({ exchange, onOpen, onLeave }: Required<Props>) {
   const { t } = useTranslation()
   const { _links } = exchange
+  const cancel = useCancel({ link: _links.cancel, onLeave })
 
   return (
-    <GestureColumns
-      label={t('toProcess.otherGestures')}
-      done={_links.markDone && <MarkDone onOpen={onOpen} />}
-      move={_links.move && { button: <Move onOpen={onOpen} />, item: <MoveItem onOpen={onOpen} /> }}
-      missed={
-        _links.markMissed && {
-          button: <MarkMissed link={_links.markMissed} onLeave={onLeave} />,
-          item: <MarkMissedItem link={_links.markMissed} onLeave={onLeave} />,
+    <>
+      <GestureColumns
+        label={t('toProcess.otherGestures')}
+        done={_links.markDone && <MarkDone onOpen={onOpen} />}
+        move={_links.move && { button: <Move onOpen={onOpen} />, item: <MoveItem onOpen={onOpen} /> }}
+        missed={
+          _links.markMissed && {
+            button: <MarkMissed link={_links.markMissed} onLeave={onLeave} />,
+            item: <MarkMissedItem link={_links.markMissed} onLeave={onLeave} />,
+          }
         }
-      }
-      last={
-        _links.cancel && {
-          button: <Cancel link={_links.cancel} onLeave={onLeave} />,
-          item: <CancelItem link={_links.cancel} onLeave={onLeave} />,
+        last={
+          _links.cancel && {
+            button: <Cancel onCancel={cancel.ask} />,
+            item: <CancelItem onCancel={cancel.ask} />,
+          }
         }
-      }
-    />
+      />
+      {cancel.confirmation}
+    </>
   )
 }
 
@@ -146,41 +154,55 @@ function MarkMissedItem(props: GestureProps) {
 }
 
 /**
- * Cancels the exchange, without saying who called it off, once its toast no longer lets the member take it back. The
- * line puts itself back on a refusal.
+ * Asks the member to confirm, and who called the exchange off. Once confirmed, the line leaves. The exchange is
+ * cancelled when its toast no longer lets the member take it back. A refusal puts the line back. The question sits
+ * beside the gestures, out of the line's menu, which closes as it opens.
  */
-function useCancel({ link, onLeave }: GestureProps) {
+function useCancel({ link, onLeave }: { link: Link | undefined; onLeave: GestureProps['onLeave'] }) {
   const { t } = useTranslation()
   const cancel = useCancelExchange()
   const undoable = useUndoable()
+  const [asking, setAsking] = useState(false)
 
-  return () => {
+  const confirm = (cancelling: Link, canceller: Canceller | null) => {
     const back = onLeave()
     undoable(
       t('exchanges.handling.cancelled'),
-      (sending) => cancel.mutate({ link, body: { canceller: null }, ...sending }, { onError: back }),
+      (sending) => cancel.mutate({ link: cancelling, body: { canceller }, ...sending }, { onError: back }),
       back,
     )
   }
+
+  return {
+    ask: () => setAsking(true),
+    confirmation: link && (
+      <CancelExchangeConfirmation
+        open={asking}
+        onOpenChange={setAsking}
+        onConfirm={(canceller) => confirm(link, canceller)}
+      />
+    ),
+  }
 }
 
-function Cancel(props: GestureProps) {
+type CancelProps = { onCancel: () => void }
+
+function Cancel({ onCancel }: CancelProps) {
   const { t } = useTranslation()
-  const cancel = useCancel(props)
+  const keyOf = useKeysOfTheLine()
 
   return (
-    <Button variant="outline" size="sm" onClick={cancel}>
-      <Ban aria-hidden /> {t('toProcess.cancelled')}
+    <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('X')} onClick={onCancel}>
+      <Ban aria-hidden /> {t('toProcess.cancelled')} <LineKbd shortcut="X" />
     </Button>
   )
 }
 
-function CancelItem(props: GestureProps) {
+function CancelItem({ onCancel }: CancelProps) {
   const { t } = useTranslation()
-  const cancel = useCancel(props)
 
   return (
-    <DropdownMenuItem onSelect={cancel}>
+    <DropdownMenuItem onSelect={onCancel}>
       <Ban aria-hidden /> {t('toProcess.cancelled')}
     </DropdownMenuItem>
   )
