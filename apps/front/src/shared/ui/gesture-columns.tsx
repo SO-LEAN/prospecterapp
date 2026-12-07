@@ -58,14 +58,14 @@ export function GestureColumns({ label, done, move, missed, last }: Props) {
 }
 
 /**
- * Each column is as wide as its widest gesture with its key: « Fait F », « Déplacer R », « Manqué M », « Supprimer
- * Suppr ».
+ * Each column is as wide as its widest gesture: « Fait », « Déplacer », « Manqué », « Supprimer ». A gesture shows its
+ * key in its tooltip, not in the button.
  */
 const WIDTHS = {
-  done: 'w-26',
-  move: 'w-34',
-  missed: 'w-32',
-  last: 'w-42',
+  done: 'w-20',
+  move: 'w-28',
+  missed: 'w-26',
+  last: 'w-30',
 } as const
 
 function Column({ name, children }: { name: keyof typeof WIDTHS; children: ReactNode }) {
