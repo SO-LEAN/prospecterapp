@@ -8,6 +8,10 @@
 # FAIL_FAST=1 stopping at the first failure
 PHPUNIT_FAILED_FAST = $(if $(FAILED),--order-by=defects) $(if $(FAIL_FAST),--stop-on-failure)
 
+# run in the php container before a project's tests: its vendor's autoload written again when its composer.json or its
+# composer.lock changed since (make/refresh-autoload.sh)
+REFRESH_AUTOLOAD = sh /var/www/src/make/refresh-autoload.sh
+
 # its own limit of memory, the main process and each worker, over the 256M of the command line (php.ini): a worker of
 # the API, given its share of the files, outgrew it on a runner of the CI; the whole API analysed in one process peaks
 # at some 360M
