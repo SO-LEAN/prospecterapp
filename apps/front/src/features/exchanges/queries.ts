@@ -215,14 +215,22 @@ export const meetingPlaceQuery = (contactId: string) =>
 export const organizationsOfContactQuery = (contactId: string) =>
   api.queryOptions('get', '/api/contacts/{id}/organizations', { params: { path: { id: contactId } } })
 
+/** An organization, with its address. Its card reads it through the same query. */
+const organizationQuery = (organizationId: string) =>
+  api.queryOptions('get', '/api/organizations/{id}', { params: { path: { id: organizationId } } })
+
 /**
- * Where the prospect is, read while planning an exchange with them: the address of each of a contact's organizations.
- * None until it is read.
+ * Where the prospect is, read while planning an exchange with them: the address of each of a contact's organizations,
+ * or the organization's own address. None until it is read.
  */
 export function useProspectPlaces({ kind, id }: Pick<Interlocutor, 'kind' | 'id'>): ProspectPlace[] {
   const ofTheContact = useQuery({ ...organizationsOfContactQuery(id), enabled: kind === 'person' })
+  const organization = useQuery({ ...organizationQuery(id), enabled: kind === 'organization' })
 
-  return ofTheContact.data?.items ?? []
+  if (kind === 'person') return ofTheContact.data?.items ?? []
+  const address = organization.data?.address
+
+  return address ? [address] : []
 }
 
 /** The links of a contact's past exchanges, whose first slice offers to log and to plan an exchange with them. */

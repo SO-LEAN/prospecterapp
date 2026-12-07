@@ -96,8 +96,14 @@ async function theHeader() {
   return heading.closest('header') as HTMLElement
 }
 
+/** A Monday morning of zone C's winter holidays, before zone A's and zone B's. */
+const ONLY_ZONE_C_ON_HOLIDAY = new Date('2027-02-08T08:00')
+
 describe('the gestures in an organization card’s header', () => {
-  afterEach(() => theApi.mockReset())
+  afterEach(() => {
+    vi.useRealTimers()
+    theApi.mockReset()
+  })
 
   it('offers « Noter » first, then « Planifier » and « Action », each with its key', async () => {
     theApiAnswers()
@@ -153,6 +159,24 @@ describe('the gestures in an organization card’s header', () => {
     expect(within(planning).getByLabelText(/^Lieu/)).toHaveValue(
       '2 boulevard du Général Martial Valin, 75015 Paris, France',
     )
+  })
+
+  it('warns from « Planifier » that the organization’s school zone is on holiday on the day proposed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(ONLY_ZONE_C_ON_HOLIDAY)
+    theApiAnswers(
+      {},
+      {},
+      { street: '2 boulevard du Général Martial Valin', postalCode: '75015', city: 'Paris', country: 'FR' },
+    )
+    const header = await theHeader()
+
+    await userEvent.click(within(header).getByRole('button', { name: 'Planifier' }))
+    const planning = await screen.findByRole('dialog', { name: 'Planifier' })
+
+    expect(
+      await within(planning).findByText('Paris est en zone C, en vacances d’hiver ce jour-là.'),
+    ).toBeInTheDocument()
   })
 
   it.each([
