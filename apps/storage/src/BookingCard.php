@@ -6,7 +6,7 @@ namespace App;
 
 /**
  * What a booking link's preview card shows, written by the API: the host's name and initials, their organization, the
- * slots' duration and the channels, and the addresses of their picture and of their account's logo in this storage.
+ * slots' duration and the channels, and the addresses of their picture and their account's logo in this storage.
  */
 final readonly class BookingCard
 {
