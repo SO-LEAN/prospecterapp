@@ -27,6 +27,8 @@
     "infra",
     "mutation",
     "checks",
+    "script",
+    "vite",
     "vite.config.ts",
     "playwright.config.ts"
   ]
