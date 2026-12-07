@@ -49,7 +49,8 @@ export interface paths {
         put?: never;
         /** Send my organization's new logo (multipart, field "file") */
         post: operations["post_api_me_change_organization_logo"];
-        delete?: never;
+        /** Remove my organization's logo */
+        delete: operations["delete_api_me_remove_organization_logo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2672,6 +2673,7 @@ export interface components {
             changeMyPicture?: components["schemas"]["LinkResource"];
             reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
             changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
+            removeMyOrganizationLogo?: components["schemas"]["LinkResource"];
             relocateMyOrganization?: components["schemas"]["LinkResource"];
             dashboard?: components["schemas"]["LinkResource"];
             organizations?: components["schemas"]["LinkResource"];
@@ -4047,6 +4049,51 @@ export interface operations {
             };
             /** @description Invalid image */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_me_remove_organization_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My account, its organization without a logo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description My organization has no logo (no removeMyOrganizationLogo link) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

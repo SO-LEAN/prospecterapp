@@ -32,6 +32,9 @@ final readonly class AccountLinksResource
         #[OA\Property(nullable: false)]
         #[Offers('api_me_change_organization_logo')]
         public ?LinkResource $changeMyOrganizationLogo = null,
+        #[OA\Property(description: 'Offered only while my organization has a logo', nullable: false)]
+        #[Offers('api_me_remove_organization_logo')]
+        public ?LinkResource $removeMyOrganizationLogo = null,
         #[OA\Property(nullable: false)]
         #[Offers('api_me_relocate_organization')]
         public ?LinkResource $relocateMyOrganization = null,

@@ -19,6 +19,7 @@ final class MyOrganizationPresenter implements ConsultMyAccountOutput
     private const array ROUTES = [
         'ReviseLegalIdentity' => ['reviseMyOrganizationIdentity', 'api_me_revise_organization_identity'],
         'ChangeLogo' => ['changeMyOrganizationLogo', 'api_me_change_organization_logo'],
+        'RemoveLogo' => ['removeMyOrganizationLogo', 'api_me_remove_organization_logo'],
         'Relocate' => ['relocateMyOrganization', 'api_me_relocate_organization'],
     ];
 

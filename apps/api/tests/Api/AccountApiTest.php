@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Domain\Model\ContactCard;
@@ -18,6 +19,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
+use Tests\App\Double\InMemoryStorage;
 
 #[Group('api')]
 class AccountApiTest extends ApiTestCase
@@ -186,6 +188,61 @@ class AccountApiTest extends ApiTestCase
     {
         $this->assertStringEndsWith('.png', self::stringAt($this->uploadImage('/api/me/picture'), 'picture', 'url'));
         $this->assertStringEndsWith('.png', self::stringAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo', 'url'));
+    }
+
+    public function testRemoveMyOrganizationLogoAndItsFile(): void
+    {
+        $logo = self::stringAt($this->uploadImage('/api/me/organization/logo'), 'organization', 'logo', 'url');
+
+        $account = $this->requestJson('DELETE', '/api/me/organization/logo');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertNull(self::valueAt($account, 'organization', 'logo'));
+        $this->assertFalse(self::service(InMemoryStorage::class)->has($logo), 'removed from the storage');
+    }
+
+    public function testMyAccountOffersToRemoveTheLogoOnlyWhenTheOrganizationHasOne(): void
+    {
+        $this->assertArrayNotHasKey('removeMyOrganizationLogo', self::recordAt($this->requestJson('GET', '/api/me'), '_links'), 'no logo to remove');
+
+        $withLogo = $this->uploadImage('/api/me/organization/logo');
+
+        $this->assertSame(['href' => '/api/me/organization/logo', 'method' => 'DELETE'], self::valueAt($withLogo, '_links', 'removeMyOrganizationLogo'));
+    }
+
+    /**
+     * @param list<Role> $roles
+     */
+    #[DataProvider('everyMember')]
+    public function testEveryMemberWhoMayChangeTheLogoMayRemoveIt(string $member, array $roles): void
+    {
+        $this->uploadImage('/api/me/organization/logo');
+        $this->login($this->aMemberOfTheFixtures($member, ...$roles));
+
+        $this->assertArrayHasKey('changeMyOrganizationLogo', self::recordAt($this->requestJson('GET', '/api/me'), '_links'));
+        $account = $this->requestJson('DELETE', '/api/me/organization/logo');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertNull(self::valueAt($account, 'organization', 'logo'));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<Role>}>
+     */
+    public static function everyMember(): iterable
+    {
+        yield 'a prospector without the right to manage personal data' => ['prospector-without-the-right', [Role::User, Role::Prospector]];
+        yield 'an administrator' => ['administrator', [Role::User, Role::Prospector, Role::Admin]];
+        yield 'a member who does not prospect' => ['member-who-does-not-prospect', [Role::User]];
+    }
+
+    public function testRemovingALogoMyOrganizationDoesNotHaveIsAConflict(): void
+    {
+        $problem = $this->requestJson('DELETE', '/api/me/organization/logo');
+
+        $this->assertResponseStatusCodeSame(409);
+        $this->assertSame('noLogoToRemove', $problem['reason']);
+        $this->assertSame(['logo'], $this->violatedFields($problem));
     }
 
     private function aPersonWithTheEmail(string $email, AccountId $account): void
