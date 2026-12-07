@@ -95,6 +95,7 @@ async function planningSent() {
 const aCache = () => new QueryClient({ defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } } })
 
 afterEach(() => {
+  vi.useRealTimers()
   theApi.mockReset()
 })
 
@@ -313,7 +314,44 @@ describe('noting an exchange, then planning what follows', () => {
     })
     expect(screen.queryByRole('dialog', { name: 'Planifier' })).not.toBeInTheDocument()
   })
+
+  it.each([
+    ['the contact’s', renderTheContactCard],
+    ['the organization’s', renderTheOrganizationCard],
+  ])(
+    'warns, planning what follows on %s card, that the prospect’s zone is on holiday',
+    async (_card, renderTheCard) => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(ONLY_ZONE_C_ON_HOLIDAY)
+      theApiAnswersWithTheProspectInParis()
+      const user = await renderTheCard()
+
+      await noteThenChooseToPlan(user)
+
+      expect(
+        await screen.findByText('Paris est en zone C, en vacances d’hiver ce jour-là.'),
+      ).toBeInTheDocument()
+    },
+  )
 })
+
+/** A Monday morning of zone C's winter holidays, before zone A's and zone B's. */
+const ONLY_ZONE_C_ON_HOLIDAY = new Date('2027-02-08T08:00')
+
+const PARIS = { postalCode: '75015', city: 'Paris', country: 'FR' }
+
+/** The API answers as `theApiAnswers`, with Ada's organization and ACME in Paris. */
+function theApiAnswersWithTheProspectInParis() {
+  theApiAnswers()
+  const answers = theApi.getMockImplementation() as typeof fetch
+  theApi.mockImplementation(async (request) => {
+    const path = new URL((request as Request).url).pathname
+    if (path === `/api/contacts/${ADA}/organizations`)
+      return Response.json({ items: [{ id: ACME, ...PARIS }] })
+    if (path === `/api/organizations/${ACME}`) return Response.json({ id: ACME, address: PARIS })
+    return answers(request)
+  })
+}
 
 describe('the exchange a gesture on an organization’s card led to', () => {
   async function propose(personId: string | null, onClose = vi.fn()) {

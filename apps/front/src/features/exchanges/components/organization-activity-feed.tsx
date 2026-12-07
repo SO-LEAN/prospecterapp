@@ -277,6 +277,7 @@ export function NoteAnExchangeWithTheOrganization({
   const plan = usePlanOrganizationExchange(organizationId)
   const attach = useAttachFiles()
   const timeline = useOrganizationTimelineLinks(organizationId)
+  const prospectPlaces = useProspectPlaces({ kind: 'organization', id: organizationId })
 
   return (
     <NoteExchangeDialog name={interlocutors.organization} openedByThePage={openedByThePage}>
@@ -288,6 +289,7 @@ export function NoteAnExchangeWithTheOrganization({
           toDoFor={toDoFor}
           interlocutors={interlocutors}
           close={close}
+          prospectPlaces={prospectPlaces}
           note={async (exchange, personId, files) => {
             const { noted } = await note.mutateAsync({
               organizationId,

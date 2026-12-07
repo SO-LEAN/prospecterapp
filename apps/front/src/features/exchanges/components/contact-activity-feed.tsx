@@ -224,6 +224,7 @@ export function NoteAnExchangeWithTheContact({
   const plan = usePlanExchange(contactId)
   const attach = useAttachFiles()
   const timeline = useContactTimelineLinks(contactId)
+  const prospectPlaces = useProspectPlaces({ kind: 'person', id: contactId })
 
   return (
     <NoteExchangeDialog name={contactName} openedByThePage={openedByThePage}>
@@ -234,6 +235,7 @@ export function NoteAnExchangeWithTheContact({
           onAddingAToDo={addAToDo}
           toDoFor={() => toDo}
           close={close}
+          prospectPlaces={prospectPlaces}
           note={async (body, _itself, files) => {
             const { noted } = await note.mutateAsync({ contactId, link: timeline?.noteExchange, body })
             attachTheFiles(attach, noted, files)

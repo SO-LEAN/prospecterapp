@@ -2,6 +2,7 @@ import { CalendarPlus, CircleCheck } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
+import type { ProspectPlace } from '../prospect-holidays'
 import { type Channel, type ExchangeFacts, isAgreedUpon, type PlannedExchangeInput } from '../queries'
 import type { Interlocutors } from './note-form'
 import { NoteForm } from './note-form'
@@ -14,15 +15,19 @@ type Props = {
   /** Tells that the member chose to plan what follows, so that its window takes its title. */
   onPlanning?: () => void
   onDone: () => void
+  /** Where the prospect is, whose school zones may be on holiday on the day planned. */
+  prospectPlaces?: readonly ProspectPlace[]
 }
 
 /** Right after an exchange, plans what follows with the same interlocutor. One click skips it. */
-export function FollowUp({ channel, plan, onPlanning, onDone }: Props) {
+export function FollowUp({ channel, plan, onPlanning, onDone, prospectPlaces }: Props) {
   const { t } = useTranslation()
   const [planning, setPlanning] = useState(false)
 
   if (planning) {
-    return <PlanTheFollowUpForm channel={channel} plan={plan} onDone={onDone} />
+    return (
+      <PlanTheFollowUpForm channel={channel} plan={plan} onDone={onDone} prospectPlaces={prospectPlaces} />
+    )
   }
 
   return (
@@ -46,13 +51,14 @@ export function FollowUp({ channel, plan, onPlanning, onDone }: Props) {
   )
 }
 
-type PlanTheFollowUpProps = Pick<Props, 'channel' | 'plan' | 'onDone'>
+type PlanTheFollowUpProps = Pick<Props, 'channel' | 'plan' | 'onDone' | 'prospectPlaces'>
 
 /** Plans what follows, its channel proposed again when it can be planned. */
-function PlanTheFollowUpForm({ channel, plan, onDone }: PlanTheFollowUpProps) {
+function PlanTheFollowUpForm({ channel, plan, onDone, prospectPlaces }: PlanTheFollowUpProps) {
   return (
     <PlanForm
       channel={isAgreedUpon(channel) ? channel : undefined}
+      prospectPlaces={prospectPlaces}
       onCancel={onDone}
       onSubmit={async (exchange) => {
         await plan(exchange)
@@ -89,6 +95,7 @@ type NoteProps = {
   onPlanning?: () => void
   onAddingAToDo?: () => void
   close: () => void
+  prospectPlaces?: readonly ProspectPlace[]
 }
 
 /** Logs an exchange, then asks « Et ensuite ? »: plan what follows, add a to-do, or nothing, as they are offered. */
@@ -102,6 +109,7 @@ export function NoteThenFollowUp({
   onPlanning,
   onAddingAToDo,
   close,
+  prospectPlaces,
 }: NoteProps) {
   const [noted, setNoted] = useState<Noted | null>(null)
 
@@ -114,6 +122,7 @@ export function NoteThenFollowUp({
         onPlanning={onPlanning}
         onAddingAToDo={onAddingAToDo}
         onDone={close}
+        prospectPlaces={prospectPlaces}
       />
     )
   }
@@ -143,15 +152,18 @@ type AndThenProps = {
   onPlanning?: () => void
   onAddingAToDo?: () => void
   onDone: () => void
+  prospectPlaces?: readonly ProspectPlace[]
 }
 
 /** What follows the exchange logged: each choice is a second gesture, with its own command. */
-function AndThen({ channel, plan, toDo, onPlanning, onAddingAToDo, onDone }: AndThenProps) {
+function AndThen({ channel, plan, toDo, onPlanning, onAddingAToDo, onDone, prospectPlaces }: AndThenProps) {
   const { t } = useTranslation()
   const [next, setNext] = useState<'planning' | 'addingAToDo' | null>(null)
 
   if (next === 'planning' && plan) {
-    return <PlanTheFollowUpForm channel={channel} plan={plan} onDone={onDone} />
+    return (
+      <PlanTheFollowUpForm channel={channel} plan={plan} onDone={onDone} prospectPlaces={prospectPlaces} />
+    )
   }
   if (next === 'addingAToDo' && toDo) {
     return toDo(onDone)
