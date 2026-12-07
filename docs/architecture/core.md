@@ -86,7 +86,7 @@ A folder exists only when it holds something.
 - An aggregate offers its possible intents, which the API turns into links (ADR 0027). In Prospecting, the API offers only the links that its voters also grant (ADR 0081).
   - An organization offers them through the `OrganizationPossibilities` rule, given the facts of its state. The retrievers of its sheet ask the rule too (ADR 0088).
   - An exchange offers them through `ExchangePossibilities`, given its reader and the time of reading (`ExchangeSituation`, ADR 0112). Its retriever also asks `ExchangeConformity` and `ExchangeReading` what the reader sees.
-  - An account offers them through `AccountPossibilities`, given whether the member belongs to it. It offers the right to read personal data through `PersonalDataRight`, which `Member::readsPersonalData()` and the Accounts retrievers ask.
+  - An account offers them through `AccountPossibilities`, given whether the member belongs to it, whether they administer it, and whether it has a logo. It offers the right to read personal data through `PersonalDataRight`, which `Member::readsPersonalData()` and the Accounts retrievers ask.
   - A person offers them through `PersonPossibilities`, given their reader, read in clear or masked as `PersonReading` says.
 
   Every intention method starts with the same check (`ensurePossible`). It throws `NotPossibleInItsState` for an intent that is not offered. A new intention gets a case in the intent enum, a check, and a line in `OrganizationIntentsTest`, `ExchangeTest`, `AccountIntentsTest` or `PersonIntentsTest`.
