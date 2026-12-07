@@ -28,7 +28,7 @@ resource "aws_apigatewayv2_route" "public_booking_page" {
 }
 
 # The page a link preview robot reads on a public booking link, which the front's edge sends to the API: a route of
-# its own, its rate capped as the reading of the page
+# its own, with the same cap as the public booking page
 resource "aws_apigatewayv2_route" "public_booking_card" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "GET /booking/{code}"

@@ -1,4 +1,4 @@
-# The storage in a Lambda with the layers of PHP, imagick and GD of Bref behind its function URL (ADR 0054, 0055,
+# The storage in a Lambda, with Bref's PHP, imagick and GD layers, behind its function URL (ADR 0054, 0055,
 # 0063, 0068):
 # build/storage.zip, packaged by make package-storage, redeployed when the version of its code changes. The layers
 # are those of docker/php and docker/lambda (bref/php-85:3.0.10 = layer php-85:21, the image

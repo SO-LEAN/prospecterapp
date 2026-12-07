@@ -1,7 +1,7 @@
 # The command line of the PHP apps (tests, Composer, console, PHPStan), on the PHP of their Lambdas (ADR 0055,
-# 0056): the dev image of Bref is the PHP of its layer with Xdebug and Composer; the layer of imagick is the one
-# of the storage function, and its layer of GD, which writes the text of the booking cards (ImageMagick's has no
-# FreeType); make, zip and tar package the api and the storage for AWS (make/lambda.mk).
+# 0056): the dev image of Bref is the PHP of its layer with Xdebug and Composer. The imagick and GD layers are the
+# storage function's. GD writes the booking cards' text, since ImageMagick's has no FreeType. make, zip and tar
+# package the api and the storage for AWS (make/lambda.mk).
 
 # the runtimes of docker/lambda and of the layers on AWS (php-85:21, imagick-php-85:4 and gd-php-85:1,
 # apps/*/infra/lambda.tf): changed together (ADR 0056)
