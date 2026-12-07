@@ -261,6 +261,16 @@ class AccountApiTest extends ApiTestCase
         $this->assertSame(['logo'], $this->violatedFields($problem));
     }
 
+    public function testAMemberWhoDoesNotAdministerTheAccountIsRefusedEvenWithoutALogo(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('prospector', Role::User, Role::Prospector));
+
+        $problem = $this->requestJson('DELETE', '/api/me/organization/logo');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('administratorsOnly', $problem['reason']);
+    }
+
     private function signInAsAnAdministrator(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::Admin));

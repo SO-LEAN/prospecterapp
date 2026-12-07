@@ -34,3 +34,8 @@ Fonctionnalité: Retirer le logo de mon organisation
     Quand je retire le logo de mon organisation
     Alors c'est refusé : "Only the account's administrators can remove its logo"
     Et le stockage contient "solean.png"
+
+  Scénario: Un membre qui ne peut pas changer le logo n'apprend pas si le compte en a un
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Quand je retire le logo de mon organisation
+    Alors c'est refusé : "Only the account's administrators can remove its logo"
