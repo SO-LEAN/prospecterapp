@@ -365,6 +365,16 @@ final class Organization implements ReleasesEvents
             ->with(self::PHONE_NUMBER, $this->contactDetails->phoneNumber?->value, $supplement->phoneNumber?->value);
     }
 
+    /**
+     * Takes the fields a member chose from the company directory, and keeps the others. It revises the legal identity
+     * and moves the organization as those intentions do, and records what they record.
+     */
+    public function reviseFromDirectory(DirectoryExcerpt $excerpt, ?Location $location, MemberId $by, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(OrganizationIntent::ReviseFromDirectory);
+        $this->reviseLegalIdentity(new LegalIdentity($excerpt->corporateName), $by, $at);
+    }
+
     public function relocateTo(?Address $address, ?Location $location, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OrganizationIntent::Relocate);

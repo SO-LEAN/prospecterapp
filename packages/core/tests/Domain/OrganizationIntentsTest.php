@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\DirectoryExcerpt;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationIntent;
@@ -101,6 +102,7 @@ class OrganizationIntentsTest extends TestCase
             OrganizationIntent::StopProspecting => $organization->stopBeingProspected($by, new \DateTimeImmutable(self::AT), $this->orphans()),
             OrganizationIntent::DismissPossibleDuplicate => $organization->dismissSuspicionOf(new OrganizationId(self::DUPLICATE), $by, new \DateTimeImmutable(self::AT)),
             OrganizationIntent::Complete => $organization->completeWith(new OrganizationSupplement(email: new Email('contact@acme.fr')), $by, new \DateTimeImmutable(self::AT)),
+            OrganizationIntent::ReviseFromDirectory => $organization->reviseFromDirectory(new DirectoryExcerpt(corporateName: 'ACME'), null, $by, new \DateTimeImmutable(self::AT)),
         };
     }
 

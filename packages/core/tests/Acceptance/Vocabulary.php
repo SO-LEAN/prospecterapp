@@ -37,6 +37,7 @@ final class Vocabulary
     /** The intentions by name, whatever the aggregate. The same intention has the same words everywhere. */
     private const array INTENTS = [
         'ReviseLegalIdentity' => 'réviser l\'identité',
+        'ReviseFromDirectory' => 'mettre à jour depuis l\'annuaire',
         'ChangeContactDetails' => 'changer les coordonnées',
         'Relocate' => 'déménager',
         'WriteObservations' => 'écrire des observations',
