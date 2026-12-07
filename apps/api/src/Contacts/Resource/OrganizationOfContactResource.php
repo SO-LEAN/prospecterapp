@@ -19,6 +19,10 @@ final readonly class OrganizationOfContactResource
         public string $name,
         #[OA\Property(description: 'Its logo, to recognize it at a glance. None when it has no logo')]
         public ?ImageResource $logo,
+        #[OA\Property(description: 'Its postal code, which tells its school holiday zone. None when its address has none')]
+        public ?string $postalCode,
+        public ?string $city,
+        public ?string $country,
         #[SerializedName('_links')]
         public OrganizationOfContactLinksResource $links,
     ) {
@@ -39,6 +43,6 @@ final readonly class OrganizationOfContactResource
 
     public static function of(OrganizationOfContact $organization, Links $links, ImageResourceFactory $images): self
     {
-        return new self($organization->id, $organization->fullName, $images->create($organization->logo?->url), new OrganizationOfContactLinksResource($links->to('api_organizations_show', ['id' => $organization->id])));
+        return new self($organization->id, $organization->fullName, $images->create($organization->logo?->url), $organization->postalCode, $organization->city, $organization->country, new OrganizationOfContactLinksResource($links->to('api_organizations_show', ['id' => $organization->id])));
     }
 }

@@ -3119,6 +3119,10 @@ export interface components {
             name: string;
             /** @description Its logo, to recognize it at a glance. None when it has no logo */
             logo?: components["schemas"]["ImageResource"] | null;
+            /** @description Its postal code, which tells its school holiday zone. None when its address has none */
+            postalCode?: string | null;
+            city?: string | null;
+            country?: string | null;
             _links: components["schemas"]["OrganizationOfContactLinksResource"];
         };
         InheritedTagResource: {
