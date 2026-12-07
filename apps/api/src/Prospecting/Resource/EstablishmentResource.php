@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Prospecting\Resource;
 
 use OpenApi\Attributes as OA;
+use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 
 /**
  * An establishment from the company directory that an organization may be. Its address comes on one line, to show,
@@ -31,5 +32,10 @@ final readonly class EstablishmentResource
         #[OA\Property(description: 'Its country\'s ISO 3166-1 code: FR, unless the establishment is a head office that the directory places abroad. Null when no country has the name the directory gives.', example: 'FR')]
         public ?string $country,
     ) {
+    }
+
+    public static function of(FoundEstablishment $establishment): self
+    {
+        return new self($establishment->siret, $establishment->name, $establishment->address, $establishment->activity, $establishment->closed, $establishment->street, $establishment->postalCode, $establishment->city, $establishment->country);
     }
 }

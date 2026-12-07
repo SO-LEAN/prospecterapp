@@ -21,6 +21,8 @@ final readonly class OrganizationLinksResource
         public ?LinkResource $reviseLegalIdentity = null,
         #[OA\Property(nullable: false, description: 'The establishments from the company directory that it may be, to record its SIRET')]
         public ?LinkResource $searchEstablishments = null,
+        #[OA\Property(nullable: false, description: 'The organization compared, field by field, with its establishment in the company directory')]
+        public ?LinkResource $compareWithDirectory = null,
         #[OA\Property(nullable: false)]
         #[Offers('api_organizations_change_contact_details')]
         public ?LinkResource $changeContactDetails = null,

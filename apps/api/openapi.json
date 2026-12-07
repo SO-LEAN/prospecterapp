@@ -1104,6 +1104,92 @@
                 }
             }
         },
+        "/api/organizations/{id}/directory-comparison": {
+            "get": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "The organization compared, field by field, with an establishment of the company directory: the one with the SIRET given, or else the one with the organization's SIRET",
+                "operationId": "get_api_organizations_directory_comparison",
+                "parameters": [
+                    {
+                        "name": "siret",
+                        "in": "query",
+                        "description": "The SIRET of the establishment chosen. Without it, the organization's own SIRET",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Each field the directory gives, beside the organization's, and how they differ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DirectoryComparisonResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown organization, or one that my account neither owns nor prospects; or an establishment the directory does not know (`unknownEstablishment`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An invalid SIRET, or no SIRET at all (`noEstablishmentToCompare`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The company directory does not answer for now (`directoryUnreachable`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/organizations/{id}/possible-duplicates/{duplicateId}": {
             "delete": {
                 "tags": [
@@ -10651,6 +10737,9 @@
                     "searchEstablishments": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "compareWithDirectory": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
                     "changeContactDetails": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
@@ -10874,6 +10963,65 @@
                         "type": "string",
                         "example": "FR",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ComparedFieldResource": {
+                "required": [
+                    "field",
+                    "inDirectory",
+                    "difference"
+                ],
+                "properties": {
+                    "field": {
+                        "type": "string",
+                        "enum": [
+                            "corporateName",
+                            "legalForm",
+                            "siret",
+                            "address"
+                        ]
+                    },
+                    "inProspecter": {
+                        "description": "What the organization records. An address is on one line, without its country",
+                        "type": "string",
+                        "example": "Safran",
+                        "nullable": true
+                    },
+                    "inDirectory": {
+                        "description": "What the directory gives",
+                        "type": "string",
+                        "example": "SAFRAN"
+                    },
+                    "difference": {
+                        "description": "`caseOnly` when the values differ only by case, accents, spaces or punctuation",
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "caseOnly",
+                            "toAdd",
+                            "toReplace"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "DirectoryComparisonResource": {
+                "required": [
+                    "establishment",
+                    "fields"
+                ],
+                "properties": {
+                    "establishment": {
+                        "$ref": "#/components/schemas/EstablishmentResource"
+                    },
+                    "fields": {
+                        "description": "The fields the directory gives, in the order of the organization's sheet",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ComparedFieldResource"
+                        }
                     }
                 },
                 "type": "object"

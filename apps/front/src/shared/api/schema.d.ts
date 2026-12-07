@@ -231,6 +231,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organizations/{id}/directory-comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The organization compared, field by field, with an establishment of the company directory: the one with the SIRET given, or else the one with the organization's SIRET */
+        get: operations["get_api_organizations_directory_comparison"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organizations/{id}/possible-duplicates/{duplicateId}": {
         parameters: {
             query?: never;
@@ -2799,6 +2816,7 @@ export interface components {
             self: components["schemas"]["LinkResource"];
             reviseLegalIdentity?: components["schemas"]["LinkResource"];
             searchEstablishments?: components["schemas"]["LinkResource"];
+            compareWithDirectory?: components["schemas"]["LinkResource"];
             changeContactDetails?: components["schemas"]["LinkResource"];
             relocate?: components["schemas"]["LinkResource"];
             writeObservations?: components["schemas"]["LinkResource"];
@@ -2878,6 +2896,30 @@ export interface components {
              * @example FR
              */
             country?: string | null;
+        };
+        ComparedFieldResource: {
+            /** @enum {string} */
+            field: "corporateName" | "legalForm" | "siret" | "address";
+            /**
+             * @description What the organization records. An address is on one line, without its country
+             * @example Safran
+             */
+            inProspecter?: string | null;
+            /**
+             * @description What the directory gives
+             * @example SAFRAN
+             */
+            inDirectory: string;
+            /**
+             * @description `caseOnly` when the values differ only by case, accents, spaces or punctuation
+             * @enum {string}
+             */
+            difference: "none" | "caseOnly" | "toAdd" | "toReplace";
+        };
+        DirectoryComparisonResource: {
+            establishment: components["schemas"]["EstablishmentResource"];
+            /** @description The fields the directory gives, in the order of the organization's sheet */
+            fields: components["schemas"]["ComparedFieldResource"][];
         };
         EstablishmentsResource: {
             establishments: components["schemas"]["EstablishmentResource"][];
@@ -4873,6 +4915,74 @@ export interface operations {
             };
             /** @description The organization has no logo (no removeLogo link) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_directory_comparison: {
+        parameters: {
+            query?: {
+                /** @description The SIRET of the establishment chosen. Without it, the organization's own SIRET */
+                siret?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Each field the directory gives, beside the organization's, and how they differ */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectoryComparisonResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one that my account neither owns nor prospects; or an establishment the directory does not know (`unknownEstablishment`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An invalid SIRET, or no SIRET at all (`noEstablishmentToCompare`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The company directory does not answer for now (`directoryUnreachable`) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
