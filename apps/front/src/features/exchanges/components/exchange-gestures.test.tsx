@@ -76,6 +76,13 @@ const theCommandsSent = () =>
     .filter((request) => request.method !== 'GET')
     .map((request) => `${request.method} ${new URL(request.url).pathname}`)
 
+/** Each command the API received by a request that outlives its page, by its method and its path. */
+const theCommandsKeptAlive = () =>
+  theApi.mock.calls
+    .map(([request]) => request as Request)
+    .filter((request) => request.method !== 'GET' && request.keepalive)
+    .map((request) => `${request.method} ${new URL(request.url).pathname}`)
+
 /** The body of the last command the API received. */
 const theBodySent = () =>
   (
@@ -178,6 +185,26 @@ describe('the gestures of an exchange’s line', () => {
 
     await waitFor(() => expect(back).toHaveBeenCalledOnce())
   })
+
+  it.each([
+    ['Manqué', 'missed'],
+    ['Annulé', 'cancellation'],
+  ])(
+    'sends %s at once when the page leaves before its toast closes, by a request that outlives the page',
+    async (gesture, command) => {
+      const user = letTimeRun()
+      showTheGestures(LINKS, vi.fn(), () => () => undefined)
+
+      await user.click(screen.getByRole('button', { name: gesture }))
+      act(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide'))
+      })
+
+      await waitFor(() =>
+        expect(theCommandsKeptAlive()).toEqual([`POST /api/exchanges/${EXCHANGE}/${command}`]),
+      )
+    },
+  )
 
   it('puts the line back when its toast takes the gesture back', async () => {
     const user = letTimeRun()

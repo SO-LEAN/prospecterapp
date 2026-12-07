@@ -114,7 +114,11 @@ function useMarkMissed({ link, onLeave }: GestureProps) {
 
   return () => {
     const back = onLeave()
-    undoable(t('exchanges.handling.markedMissed'), () => markMissed.mutate({ link }, { onError: back }), back)
+    undoable(
+      t('exchanges.handling.markedMissed'),
+      (sending) => markMissed.mutate({ link, ...sending }, { onError: back }),
+      back,
+    )
   }
 }
 
@@ -154,7 +158,7 @@ function useCancel({ link, onLeave }: GestureProps) {
     const back = onLeave()
     undoable(
       t('exchanges.handling.cancelled'),
-      () => cancel.mutate({ link, body: { canceller: null } }, { onError: back }),
+      (sending) => cancel.mutate({ link, body: { canceller: null }, ...sending }, { onError: back }),
       back,
     )
   }
