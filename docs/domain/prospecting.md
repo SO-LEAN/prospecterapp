@@ -229,7 +229,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
     - `DismissPossibleDuplicate`, and the commands in return `SuspectDuplicateInReturn`, `LiftSuspicionInReturn`, `DismissSuspicionInReturn`, which their policies send (ADR 0203);
     - read as `PossibleDuplicate`;
   - `ListOrganizationContacts` reads an organization's contacts, by their ids, in the order they were attached. A contact PersonalData no longer knows is left out, asked through `KnownContacts` (ADR 0217);
-  - `ConsultOrganizationsOfContacts` (batch), `RecognizeCallingOrganization` (which organization has a number), and `IdentifyOrganizations` (which organizations clues designate, read through the `DesignatedOrganizationRetriever` port, ADR 0173).
+  - `ConsultOrganizationsOfContacts` (batch: each organization with its name, its logo, its postal code, its city and its country, so that a client can work out its school holiday zone), `RecognizeCallingOrganization` (which organization has a number), and `IdentifyOrganizations` (which organizations clues designate, read through the `DesignatedOrganizationRetriever` port, ADR 0173).
 - Logging and planning exchanges:
   - the exchanges with a contact or with the organization itself (`Exchange`: a real-world fact, its `ExchangeFacts`, ADR 0074, 0076);
   - `Exchange::noted()`, `planned()` and `bookedByAContact()` create them (ADR 0191). They take the member's `Gesture` and the `Correspondent`. The correspondent is a `ContactCorrespondent` with the organizations that keep the exchange, a campaign's `RecipientCorrespondent`, or an `OrganizationCorrespondent`. Once the exchange took place, they also take the `Noting`: its facts and outcome, and where the message or the imported e-mail was read;
