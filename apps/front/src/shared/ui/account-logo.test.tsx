@@ -9,13 +9,13 @@ function theFrame(container: HTMLElement) {
 }
 
 describe('AccountLogo', () => {
-  it('shows the logo with its own shape, without rounded corners, framed by a thin white border in both themes', () => {
+  it('shows the logo with its own shape, without rounded corners, outlined by a thin white contour in both themes', () => {
     const { container } = render(<AccountLogo logoUrl={LOGO} />)
     const logo = container.querySelector('img') as HTMLImageElement
 
     expect(logo).toHaveAttribute('src', LOGO)
-    expect(logo).toHaveClass('border-2', 'border-white')
-    expect(`${theFrame(container).className} ${logo.className}`).not.toMatch(/rounded|bg-|dark:/)
+    expect(logo).toHaveClass('white-contour')
+    expect(`${theFrame(container).className} ${logo.className}`).not.toMatch(/rounded|bg-|border|dark:/)
   })
 
   it('fits a wide logo in a frame of fixed height and capped width, without distorting it', () => {
