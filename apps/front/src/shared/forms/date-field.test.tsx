@@ -101,7 +101,13 @@ describe('DateField', () => {
 
     const field = screen.getByLabelText('Date')
     expect(field.querySelector('strong')).toHaveTextContent('lun. 21 déc.')
-    expect(field).toHaveTextContent('vacances scolaires')
+    expect(field).toHaveTextContent('vacances de Noël, toutes zones')
+  })
+
+  it('names the zones on holiday under the chosen day', () => {
+    renderTheField('2027-02-15')
+
+    expect(screen.getByLabelText('Date').textContent).toBe('lun. 15 févr. 2027vacances d’hiver, zones A et C')
   })
 
   it.each([
@@ -145,19 +151,20 @@ describe('DateField', () => {
     await user.click(screen.getByLabelText('Date'))
 
     expect(screen.getByRole('button', { name: 'vendredi 18 décembre 2026' })).not.toHaveClass('underline')
-    expect(screen.getByRole('button', { name: 'lundi 21 décembre 2026, vacances scolaires' })).toHaveClass(
-      'underline',
-      'decoration-day-vacation',
-    )
+    expect(
+      screen.getByRole('button', { name: 'lundi 21 décembre 2026, vacances de Noël, toutes zones' }),
+    ).toHaveClass('underline', 'decoration-day-vacation')
   })
 
   it('chooses the day clicked, and closes', async () => {
     const user = renderTheField('2026-12-21')
 
     await user.click(screen.getByLabelText('Date'))
-    await user.click(screen.getByRole('button', { name: 'mardi 22 décembre 2026, vacances scolaires' }))
+    await user.click(
+      screen.getByRole('button', { name: 'mardi 22 décembre 2026, vacances de Noël, toutes zones' }),
+    )
 
-    expect(screen.getByLabelText('Date').textContent).toBe('mar. 22 déc.vacances scolaires')
+    expect(screen.getByLabelText('Date').textContent).toBe('mar. 22 déc.vacances de Noël, toutes zones')
     expect(screen.queryByText('Décembre 2026')).not.toBeInTheDocument()
   })
 
@@ -167,7 +174,9 @@ describe('DateField', () => {
     await user.click(screen.getByLabelText('Date'))
     await user.keyboard('{ArrowRight}')
 
-    const monday = screen.getByRole('button', { name: 'lundi 28 décembre 2026, vacances scolaires' })
+    const monday = screen.getByRole('button', {
+      name: 'lundi 28 décembre 2026, vacances de Noël, toutes zones',
+    })
     expect(monday).toHaveAttribute('aria-pressed', 'true')
     expect(monday).toHaveFocus()
   })
@@ -181,7 +190,7 @@ describe('DateField', () => {
     expect(screen.getByRole('button', { name: 'vendredi 25 décembre 2026, Noël' })).toHaveFocus()
     expect(screen.getByLabelText('Date').textContent).toBe('ven. 25 déc.Noël')
     await user.keyboard('{Shift>}{ArrowLeft}{/Shift}')
-    expect(screen.getByLabelText('Date').textContent).toBe('jeu. 24 déc.vacances scolaires')
+    expect(screen.getByLabelText('Date').textContent).toBe('jeu. 24 déc.vacances de Noël, toutes zones')
   })
 
   it('goes back over them with the left arrow', async () => {
@@ -190,8 +199,10 @@ describe('DateField', () => {
     await user.click(screen.getByLabelText('Date'))
     await user.keyboard('{ArrowLeft}')
 
-    expect(screen.getByRole('button', { name: 'jeudi 24 décembre 2026, vacances scolaires' })).toHaveFocus()
-    expect(screen.getByLabelText('Date').textContent).toBe('jeu. 24 déc.vacances scolaires')
+    expect(
+      screen.getByRole('button', { name: 'jeudi 24 décembre 2026, vacances de Noël, toutes zones' }),
+    ).toHaveFocus()
+    expect(screen.getByLabelText('Date').textContent).toBe('jeu. 24 déc.vacances de Noël, toutes zones')
   })
 
   it('browses the next months and the previous ones', async () => {
@@ -281,7 +292,7 @@ describe('DateField shortcuts', () => {
     await user.click(screen.getByLabelText('Date'))
     await user.click(screen.getByRole('button', { name: (name) => name.startsWith('+1 mois') }))
 
-    expect(screen.getByLabelText('Date').textContent).toBe('lun. 28 déc.vacances scolaires')
+    expect(screen.getByLabelText('Date').textContent).toBe('lun. 28 déc.vacances de Noël, toutes zones')
     expect(screen.queryByRole('group', { name: 'Raccourcis' })).not.toBeInTheDocument()
   })
 
@@ -558,7 +569,9 @@ describe('DateField warning of a non-working day', () => {
 
     await user.click(within(screen.getByRole('status')).getByRole('button', { name: 'lun. 28 déc.' }))
 
-    expect(screen.getByLabelText('Quand').textContent).toBe('lun. 28 déc. · 10h00vacances scolaires')
+    expect(screen.getByLabelText('Quand').textContent).toBe(
+      'lun. 28 déc. · 10h00vacances de Noël, toutes zones',
+    )
   })
 
   it('keeps the chosen day and hides the warning', async () => {

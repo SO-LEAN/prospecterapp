@@ -432,7 +432,7 @@ describe('BookingSection', () => {
     theApi.mockResolvedValue(Response.json(open, { status: 201 }))
     const user = await renderTheSection(neverSet)
 
-    await choose(user, 'Du', 1, 'lundi 21 décembre 2026, vacances scolaires')
+    await choose(user, 'Du', 1, 'lundi 21 décembre 2026, vacances de Noël, toutes zones')
     await choose(user, 'Au', 2, 'lundi 4 janvier 2027')
     await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
@@ -449,7 +449,7 @@ describe('BookingSection', () => {
     const user = await renderTheSection(neverSet)
 
     expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
-    await choose(user, 'Du', 1, 'lundi 21 décembre 2026, vacances scolaires')
+    await choose(user, 'Du', 1, 'lundi 21 décembre 2026, vacances de Noël, toutes zones')
     expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
     await choose(user, 'Au', 2, 'lundi 4 janvier 2027')
     expect(screen.getByRole('button', { name: 'Ajouter' })).toBeEnabled()
@@ -460,7 +460,7 @@ describe('BookingSection', () => {
     const user = await renderTheSection(neverSet)
 
     await choose(user, 'Du', 2, 'lundi 4 janvier 2027')
-    await choose(user, 'Au', 1, 'lundi 21 décembre 2026, vacances scolaires')
+    await choose(user, 'Au', 1, 'lundi 21 décembre 2026, vacances de Noël, toutes zones')
     await user.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     expect(
