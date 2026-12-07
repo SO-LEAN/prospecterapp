@@ -2,19 +2,13 @@ import { PanelRightOpen } from 'lucide-react'
 import type { FocusEvent } from 'react'
 import { PREVIEW_KEYS, type Previewing } from '@/shared/hooks/use-previewed-rows'
 import { Button } from '@/shared/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { THE_BUTTON_SLOT, Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
 
 /**
  * The preview button's tooltip shows on hover only. The keys move the focus from row to row, where a tooltip would
  * cover the next rows and take Escape from the preview. Its name already says what it does to a screen reader.
  */
 const keepTheTooltipClosed = (event: FocusEvent) => event.preventDefault()
-
-/**
- * The tooltip's trigger would give its own slot to the button. The button keeps its slot, which the phone's rule reads
- * to make it a touch target (`app/styles.css`).
- */
-const THE_BUTTON_SLOT = { 'data-slot': 'button' }
 
 type Props = {
   previewing: Previewing

@@ -14,6 +14,12 @@ function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
 }
 
+/**
+ * The props that let a tooltip's button keep its own `data-slot`. The phone's rule reads that slot to make the button a
+ * touch target (`app/styles.css`). Without them, the trigger replaces the slot with its own.
+ */
+export const THE_BUTTON_SLOT = { 'data-slot': 'button' }
+
 function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
