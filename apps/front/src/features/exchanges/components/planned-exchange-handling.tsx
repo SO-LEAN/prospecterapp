@@ -11,16 +11,6 @@ import { useGuardedForm } from '@/shared/forms/guarded-form'
 import { PastMomentField } from '@/shared/forms/past-moment-field'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { useUndoable } from '@/shared/ui/undo-toast'
@@ -28,6 +18,7 @@ import { useCancelExchange, useMarkExchangeMissed } from '../mutations'
 import { dateAndTimeOf, type MoveValues, moveFields, moveSchema, toMoment } from '../planning'
 import { type Canceller, type ExchangeDetail, type Moment, type Report, useProspectPlaces } from '../queries'
 import { type ReportValues, reportFields, reportOf, reportSchema, toReport } from '../schema'
+import { CancelExchangeConfirmation } from './cancel-exchange-confirmation'
 import { type ChosenFile, FilesField } from './exchange-form'
 import { ProspectOnHoliday } from './prospect-on-holiday'
 import { QuickDurations } from './quick-durations'
@@ -73,65 +64,25 @@ export function PlannedExchangeActions({ exchange, onReport, onMove }: ActionsPr
   )
 }
 
-/** Who called it off, when the prospector wants to say so. */
-const CANCELLERS: readonly Canceller[] = ['prospector', 'contact']
-const NOT_SAID = ''
-const CANCELLER_CHOICES: readonly (Canceller | typeof NOT_SAID)[] = [NOT_SAID, ...CANCELLERS]
-
 /** Cancels the exchange once confirmed, and says who called it off if the prospector wants. It stays struck through in the timeline. */
 function CancelExchange({ link }: { link: Link }) {
   const { t } = useTranslation()
   const cancel = useCancelExchange()
   const undoable = useUndoable()
   const [open, setOpen] = useState(false)
-  const [canceller, setCanceller] = useState<Canceller | typeof NOT_SAID>(NOT_SAID)
 
-  const confirm = () => {
-    setOpen(false)
+  const confirm = (canceller: Canceller | null) =>
     undoable(t('exchanges.handling.cancelled'), (sending) =>
-      cancel.mutate({ link, body: { canceller: canceller || null }, ...sending }),
+      cancel.mutate({ link, body: { canceller }, ...sending }),
     )
-  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline">
-          <CalendarX2 aria-hidden /> {t('exchanges.handling.cancel')}
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t('exchanges.handling.cancelTitle')}</DialogTitle>
-          <DialogDescription>{t('exchanges.handling.cancelDescription')}</DialogDescription>
-        </DialogHeader>
-        <fieldset className="space-y-2 text-sm">
-          <legend className="font-medium">{t('exchanges.handling.canceller')}</legend>
-          {CANCELLER_CHOICES.map((value) => (
-            <label key={value} className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="canceller"
-                className="size-4 accent-primary"
-                checked={canceller === value}
-                onChange={() => setCanceller(value)}
-              />
-              {value === NOT_SAID
-                ? t('exchanges.handling.notSaid')
-                : t(`exchanges.handling.cancellers.${value}`)}
-            </label>
-          ))}
-        </fieldset>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="ghost">{t('exchanges.handling.keep')}</Button>
-          </DialogClose>
-          <Button variant="destructive" onClick={confirm}>
-            {t('exchanges.handling.cancelConfirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <CalendarX2 aria-hidden /> {t('exchanges.handling.cancel')}
+      </Button>
+      <CancelExchangeConfirmation open={open} onOpenChange={setOpen} onConfirm={confirm} />
+    </>
   )
 }
 

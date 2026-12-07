@@ -748,6 +748,21 @@ describe('handling a planned exchange', () => {
     expect(theApi).not.toHaveBeenCalled()
   })
 
+  it('cancels it on Enter, without saying who called it off, the focus on « Annuler l’échange » as it asks', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'cancelled', _links: { self } })))
+    const user = await renderTheDetail(aPlannedExchange({}))
+
+    await user.click(screen.getByRole('button', { name: 'Annuler l’échange' }))
+    await screen.findByRole('dialog', { name: /Annuler cet échange/ })
+    await user.keyboard('{Enter}')
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    expect(await requestsToTheApi()).toEqual([
+      ['POST', `/api/exchanges/${EXCHANGE}/cancellation`, { canceller: null }],
+    ])
+  })
+
   it('cancels it without saying who called it off, the choice by default, the dialog closed', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     theApi.mockResolvedValue(Response.json(aPlannedExchange({ status: 'cancelled', _links: { self } })))
