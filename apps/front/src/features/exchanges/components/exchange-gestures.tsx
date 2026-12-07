@@ -5,7 +5,7 @@ import type { Link } from '@/shared/api/commands'
 import { Button } from '@/shared/ui/button'
 import { DropdownMenuItem } from '@/shared/ui/dropdown-menu'
 import { GestureColumns } from '@/shared/ui/gesture-columns'
-import { LineKbd, useKeysOfTheLine } from '@/shared/ui/line-keys'
+import { KeyOfTheLine } from '@/shared/ui/line-keys'
 import { useUndoable } from '@/shared/ui/undo-toast'
 import { useCancelExchange, useMarkExchangeMissed } from '../mutations'
 import type { Canceller, Exchange } from '../queries'
@@ -80,24 +80,28 @@ type OpeningProps = Pick<Props, 'onOpen'>
 /** Opens the exchange's detail on its report. */
 function MarkDone({ onOpen }: OpeningProps) {
   const { t } = useTranslation()
-  const keyOf = useKeysOfTheLine()
+  const label = t('exchanges.handling.done')
 
   return (
-    <Button size="sm" aria-keyshortcuts={keyOf('F')} onClick={() => onOpen('report')}>
-      <CircleCheck aria-hidden /> {t('exchanges.handling.done')} <LineKbd shortcut="F" />
-    </Button>
+    <KeyOfTheLine shortcut="F" label={label}>
+      <Button size="sm" onClick={() => onOpen('report')}>
+        <CircleCheck aria-hidden /> {label}
+      </Button>
+    </KeyOfTheLine>
   )
 }
 
 /** Opens the exchange's detail on its move. */
 function Move({ onOpen }: OpeningProps) {
   const { t } = useTranslation()
-  const keyOf = useKeysOfTheLine()
+  const label = t('exchanges.handling.move')
 
   return (
-    <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('R')} onClick={() => onOpen('move')}>
-      <CalendarClock aria-hidden /> {t('exchanges.handling.move')} <LineKbd shortcut="R" />
-    </Button>
+    <KeyOfTheLine shortcut="R" label={label}>
+      <Button variant="outline" size="sm" onClick={() => onOpen('move')}>
+        <CalendarClock aria-hidden /> {label}
+      </Button>
+    </KeyOfTheLine>
   )
 }
 
@@ -133,12 +137,14 @@ function useMarkMissed({ link, onLeave }: GestureProps) {
 function MarkMissed(props: GestureProps) {
   const { t } = useTranslation()
   const markMissed = useMarkMissed(props)
-  const keyOf = useKeysOfTheLine()
+  const label = t('exchanges.handling.missed')
 
   return (
-    <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('M')} onClick={markMissed}>
-      <PhoneMissed aria-hidden /> {t('exchanges.handling.missed')} <LineKbd shortcut="M" />
-    </Button>
+    <KeyOfTheLine shortcut="M" label={label}>
+      <Button variant="outline" size="sm" onClick={markMissed}>
+        <PhoneMissed aria-hidden /> {label}
+      </Button>
+    </KeyOfTheLine>
   )
 }
 
@@ -189,12 +195,14 @@ type CancelProps = { onCancel: () => void }
 
 function Cancel({ onCancel }: CancelProps) {
   const { t } = useTranslation()
-  const keyOf = useKeysOfTheLine()
+  const label = t('toProcess.cancelled')
 
   return (
-    <Button variant="outline" size="sm" aria-keyshortcuts={keyOf('X')} onClick={onCancel}>
-      <Ban aria-hidden /> {t('toProcess.cancelled')} <LineKbd shortcut="X" />
-    </Button>
+    <KeyOfTheLine shortcut="X" label={label}>
+      <Button variant="outline" size="sm" onClick={onCancel}>
+        <Ban aria-hidden /> {label}
+      </Button>
+    </KeyOfTheLine>
   )
 }
 

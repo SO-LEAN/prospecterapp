@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { onAPhone } from '@/test/a-screen'
 import type { Exchange } from '../queries'
@@ -56,11 +57,13 @@ function showTheGestures(
   )
   render(
     <QueryClientProvider client={queryClient}>
-      {onALineWithKeys ? (
-        <LineWithKeys answering={onALineWithKeys.answering}>{gestures}</LineWithKeys>
-      ) : (
-        gestures
-      )}
+      <TooltipProvider>
+        {onALineWithKeys ? (
+          <LineWithKeys answering={onALineWithKeys.answering}>{gestures}</LineWithKeys>
+        ) : (
+          gestures
+        )}
+      </TooltipProvider>
       <Toaster />
     </QueryClientProvider>,
   )
@@ -274,7 +277,7 @@ describe('the gestures of an exchange’s line', () => {
     expect(back).toHaveBeenCalledOnce()
     expect(theCommandsSent()).toEqual([])
   })
-  it('names the key of each gesture that has one, on a line that answers keys', () => {
+  it('names the key of each gesture that has one, on a line that answers keys, without showing it in the button', () => {
     showTheGestures(LINKS, vi.fn(), undefined, { answering: true })
 
     expect(
@@ -282,26 +285,34 @@ describe('the gestures of an exchange’s line', () => {
         .getAllByRole('button')
         .map((button) => [button.textContent?.trim(), button.getAttribute('aria-keyshortcuts')]),
     ).toEqual([
-      ['Fait F', 'F'],
-      ['Manqué M', 'M'],
-      ['Annulé X', 'X'],
-      ['Déplacer R', 'R'],
+      ['Fait', 'F'],
+      ['Manqué', 'M'],
+      ['Annulé', 'X'],
+      ['Déplacer', 'R'],
     ])
   })
 
-  it('keeps each key’s place, hidden and unnamed, on a line that does not answer keys now', () => {
+  it.each([
+    ['Fait', 'FaitF'],
+    ['Manqué', 'ManquéM'],
+    ['Annulé', 'AnnuléX'],
+    ['Déplacer', 'DéplacerR'],
+  ])('shows « %s »’s key in its tooltip, on a line that answers keys', async (gesture, tooltip) => {
+    showTheGestures(LINKS, vi.fn(), undefined, { answering: true })
+
+    await userEvent.hover(screen.getByRole('button', { name: gesture }))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(new RegExp(`^${tooltip}$`))
+  })
+
+  it('neither shows nor names a key on a line that does not answer keys now', async () => {
     showTheGestures(LINKS, vi.fn(), undefined, { answering: false })
 
-    expect(
-      screen
-        .getAllByRole('button')
-        .map((button) => [button.getAttribute('aria-keyshortcuts'), button.querySelector('kbd')?.className]),
-    ).toEqual([
-      [null, expect.stringContaining('invisible')],
-      [null, expect.stringContaining('invisible')],
-      [null, expect.stringContaining('invisible')],
-      [null, expect.stringContaining('invisible')],
-    ])
+    await userEvent.hover(screen.getByRole('button', { name: 'Fait' }))
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    expect(document.querySelector('kbd')).toBeNull()
+    expect(document.querySelector('[aria-keyshortcuts]')).toBeNull()
   })
 
   it('shows no key on a line outside a list that answers keys', () => {
