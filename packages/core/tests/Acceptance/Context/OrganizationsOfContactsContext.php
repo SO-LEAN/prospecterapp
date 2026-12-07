@@ -85,4 +85,17 @@ final class OrganizationsOfContactsContext implements Context
 
         Expect::same($expected->getColumnsHash(), $seen);
     }
+
+    #[Then('leurs organisations sont situées :')]
+    public function theirOrganizationsAreLocated(TableNode $expected): void
+    {
+        $seen = array_map(static fn (OrganizationOfContact $organization): array => [
+            'organisation' => $organization->fullName,
+            'code postal' => (string) $organization->postalCode,
+            'ville' => (string) $organization->city,
+            'pays' => (string) $organization->country,
+        ], array_merge(...array_values($this->organizations)));
+
+        Expect::same($expected->getColumnsHash(), $seen);
+    }
 }

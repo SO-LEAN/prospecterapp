@@ -43,3 +43,17 @@ Fonctionnalité: Consulter les organisations de mes contacts
       | organisation | logo        |
       | Initech      | initech.png |
       | ACME         | aucun       |
+
+  Scénario: Chaque organisation vient avec son code postal et sa ville, pour situer les vacances scolaires de sa zone
+    Soit l'organisation "Initech" fait partie de mes organisations avec :
+      | code postal | 69002 |
+      | ville       | Lyon  |
+      | pays        | FR    |
+    Et le contact "Grace Hopper" de "Initech"
+    Quand je consulte les organisations de mes contacts :
+      | Grace Hopper |
+      | Ada Lovelace |
+    Alors leurs organisations sont situées :
+      | organisation | code postal | ville | pays |
+      | Initech      | 69002       | Lyon  | FR   |
+      | ACME         |             |       |      |
