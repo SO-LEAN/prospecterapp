@@ -2,6 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import type { Contact } from '@/features/contacts/queries'
+import type { Organization } from '@/features/organizations/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The shell's shortcuts, on every page, on the SPA's routes. */
@@ -98,6 +100,39 @@ const sophieFound = {
     },
   ],
   _links: self('/api/contacts'),
+}
+
+const AN_ORGANIZATION = '0190a1c0-0000-7000-8000-00000000a001'
+
+/** An organization's card, as the API serves it. */
+const anOrganization: Organization = {
+  id: AN_ORGANIZATION,
+  revision: 1,
+  name: 'Safran SA',
+  legalIdentity: { corporateName: 'Safran SA' },
+  contactDetails: { links: [] },
+  contactIds: [],
+  possibleDuplicates: [],
+  holdingId: null,
+  createdByAnAI: false,
+  createdAt: '2026-11-17T09:00:00+00:00',
+  modifiedAt: '2026-11-17T09:00:00+00:00',
+  _links: { self: { href: `/api/organizations/${AN_ORGANIZATION}`, method: 'GET' } },
+}
+
+const A_CONTACT = '0190a1c0-0000-7000-8000-00000000b001'
+
+/** A contact's card, as the API serves it. */
+const aContact: Contact = {
+  id: A_CONTACT,
+  revision: 1,
+  name: { firstName: 'Sophie', lastName: 'Safra' },
+  possibleDuplicates: [],
+  createdByAnAI: false,
+  title: 'ms',
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  masked: false,
+  _links: { self: { href: `/api/contacts/${A_CONTACT}`, method: 'GET' } },
 }
 
 /** The API serves my account, the shell's reads and the given answers, by path and query or by path. */
@@ -323,11 +358,14 @@ describe('the global shortcuts', () => {
   })
 
   it.each([
-    ['an organization', '/organizations/0190a1c0-0000-7000-8000-00000000a001', '/organizations'],
-    ['a contact', '/contacts/0190a1c0-0000-7000-8000-00000000b001', '/contacts'],
+    ['an organization', `/organizations/${AN_ORGANIZATION}`, '/organizations'],
+    ['a contact', `/contacts/${A_CONTACT}`, '/contacts'],
     ['a campaign', '/campaigns/0190a1c0-0000-7000-8000-00000000c001', '/campaigns'],
   ])('leads to the list on Backspace when the tab opened on %s', async (_, card, list) => {
-    theApiAnswers()
+    theApiAnswers({
+      [`/api/organizations/${AN_ORGANIZATION}`]: anOrganization,
+      [`/api/contacts/${A_CONTACT}`]: aContact,
+    })
     const router = await theShellAt(card)
 
     await userEvent.keyboard('{Backspace}')

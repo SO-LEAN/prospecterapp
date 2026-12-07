@@ -4,7 +4,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CardGestures } from '@/app/gestures/card-gestures'
 import { type ResultGesture, useGesturesOffered } from '@/app/gestures/gesture-on-the-result'
-import { useNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
+import { CardNameInTheBreadcrumb } from '@/app/layout/breadcrumb'
 import { useRememberTheCard } from '@/app/layout/recently-viewed'
 import { ContactMenu } from '@/features/contacts/components/contact-menu'
 import { ContactPicture } from '@/features/contacts/components/contact-picture'
@@ -67,7 +67,16 @@ export const Route = createFileRoute('/_app/contacts/$contactId/')({
   pendingComponent: () => <PageSkeleton />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: ContactPage,
+  staticData: { nameInTheBreadcrumb: TheContactsName },
 })
+
+function TheContactsName() {
+  const { t } = useTranslation()
+  const { contactId } = Route.useParams()
+  const { data: contact } = useQuery(contactQuery(contactId))
+
+  return <CardNameInTheBreadcrumb name={contact && (fullNameOf(contact) || t('contacts.unnamed'))} />
+}
 
 function ContactPage() {
   const { t } = useTranslation()
@@ -76,7 +85,6 @@ function ContactPage() {
   const { data: contact } = useSuspenseQuery(contactQuery(contactId))
   const name = fullNameOf(contact) || t('contacts.unnamed')
   useRememberTheCard({ kind: 'person', id: contact.id })
-  useNameInTheBreadcrumb(name)
   const rail = <ContactRail contact={contact} />
 
   return (
