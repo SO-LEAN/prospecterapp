@@ -13,7 +13,7 @@ Since ADR 0153, a public booking page lists only the free slots. A slot the host
 ## Decision
 
 - The page shows every slot cut from the windows, free or taken. A slot is taken when it overlaps a busy period: an exchange the host still has planned, or an appointment. The `Slots` rule marks it taken instead of removing it.
-- A taken slot says only that it is taken: its start and `taken`, never the exchange, the appointment, the booker or why. The page shows it at its place, greyed and disabled.
+- A taken slot says only that it is taken: its start and `taken`, never the exchange, the appointment, the booker or why. The page shows it in its place, greyed and disabled.
 - Booking a taken slot is still refused (`SlotNotFree`): the page books only a slot that is not taken.
 - The SPA lays the days shown on shared rows of hours, on the visitor's clock. The rows are the hours where at least one day shown has a slot. A day with no slot at an hour leaves that cell empty. A row that starts after the previous row's slot ended comes after a gap of half a slot's height. The gap follows the hours, not the windows: two windows that touch but whose hours do not (one-hour slots in 09:00–11:30 and 11:30–14:00, ADR 0255) show a gap between 10:00 and 11:30.
 

@@ -17,7 +17,7 @@ export type Row = { minutes: number; afterAGap: boolean }
 
 /**
  * The rows of the days shown: the hours where at least one day has a slot, free or taken, the earliest first. A row
- * that starts after the slot of the row before it ended comes after a gap: 13h45 then 18h00 for slots of 15 minutes.
+ * that starts after the previous row's slot ended comes after a gap: 13h45 then 18h00 for slots of 15 minutes.
  */
 export function rowsOf(days: { slots: { start: string }[] }[], slotMinutes: number, timeZone: string): Row[] {
   const hours = new Set(

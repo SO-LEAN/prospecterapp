@@ -147,7 +147,7 @@ const theScreenIs = (width: 'wide' | 'a phone') => {
   )
 }
 
-/** A week from Tuesday 24 November, each day with the slots given at its hours of Paris, the others without any. */
+/** A week from Tuesday 24 November, each day with the given slots at their Paris times, the others without any. */
 const aWeekWith = (slotsByDay: Record<string, string[]>) =>
   Array.from({ length: 7 }, (_, offset) => {
     const day = new Date(Date.UTC(2026, 10, 24 + offset)).toISOString().slice(0, 10)
@@ -277,7 +277,7 @@ describe('the public page of a booking', () => {
     expect(screen.getByText('Heures de Paris (Europe/Paris)')).toBeInTheDocument()
   })
 
-  it('keeps a taken slot at its place, which the booker cannot choose and which says only that it is taken', async () => {
+  it('keeps a taken slot in its place, which the booker cannot choose and which says only that it is taken', async () => {
     theApiAnswers(200, {
       ...anOpenPage(),
       days: [
