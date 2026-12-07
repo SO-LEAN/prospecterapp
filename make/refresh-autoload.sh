@@ -1,8 +1,8 @@
 #!/bin/sh
-# Run by a PHP project's test targets in its directory, before its tests: writes its vendor's autoload again when its
-# composer.json or its composer.lock changed since, so that the tests find a class mapped since the last install. Only
-# the autoload: the dependencies stay as installed. Composer may find nothing to change in the autoload and leave it as
-# it is: the autoload is touched, so that the next run does not write it again.
+# Run by a PHP project's test targets in its directory, before its tests: regenerates its vendor's autoload when its
+# composer.json or its composer.lock is newer than the autoload, so that the tests find a class mapped since the last
+# install. Only the autoload: the dependencies stay as installed. Composer may find nothing to change in the autoload
+# and leave it as it is: the autoload is touched, so that the next run does not regenerate it.
 AUTOLOAD=vendor/autoload.php
 INSTALLED=vendor/composer/installed.json
 
