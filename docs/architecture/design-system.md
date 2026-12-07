@@ -133,6 +133,17 @@ docker compose run --rm --no-deps -w /var/www/src/apps/front/public node sh -c '
   $x -o icon-512.png resize 428 428 -- extend 42 42 42 42 --background "#ffffff" -- flatten --background "#ffffff"'
 ```
 
+## Site card
+
+A link to Prospecter shared on LinkedIn, Slack, WhatsApp or elsewhere shows the site card, whatever its page, a booking page's public link included. The preview robots read the raw HTML and run no script, so the card's Open Graph and Twitter tags are written in `index.html`: the title « Prospecter », the card's sentence, its picture with its size and its text, the site's name, the `fr_FR` locale and the large picture card. Their addresses (`og:url`, `og:image`) must be absolute. `index.html` gives them the build's address, `https://prospecter.invalid`. `make release-front` writes the instance's address in its place (`docs/architecture/infra.md`), and the dev server writes the stack's (`vite/site-address.ts`).
+
+The picture, `public/site-card.png`, is 1200 × 630 px, with nothing important less than 64 px from the edges. On the paper background (`#F7F4EE`), the left side shows the logo and « Prospecter », the title « Vos prospects, vos échanges et vos rendez-vous, au même endroit. » and a muted line « Organisations, contacts, agenda, campagnes et page de rendez-vous, pour toute l'équipe. ». The right side is a petrol band with the white vein and the gold nugget, large. Its source is `brand/site-card.html`, in the app's font. It is rendered once with the front's Playwright, then committed:
+
+```sh
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/apps/front:/front" -w /front mcr.microsoft.com/playwright:v1.64.0-noble \
+  npx playwright screenshot --viewport-size=1200,630 file:///front/brand/site-card.html public/site-card.png
+```
+
 ## Icons and texts
 
 The icons come from lucide-react, with a 1.75 px stroke (`IconsProvider`). They are `size-4` in buttons and `size-[18px]` in navigation, and `aria-hidden` when next to a text. All texts go through i18n (`shared/i18n/fr.ts`).
