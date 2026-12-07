@@ -111,6 +111,15 @@ async function aDeferredGestureJustDone(gesture: () => void, takenBack?: () => v
   return user
 }
 
+/** A reload, a closed tab or another address: the browser tells the page it leaves, and its toasts then leave. */
+async function thePageLeaves() {
+  act(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide'))
+  })
+  await act(() => vi.advanceTimersByTimeAsync(LEAVING))
+  await act(() => vi.advanceTimersByTimeAsync(LEAVING))
+}
+
 describe('a gesture its toast can take back', () => {
   afterEach(async () => {
     vi.useRealTimers()
@@ -129,7 +138,7 @@ describe('a gesture its toast can take back', () => {
     expect(gesture).not.toHaveBeenCalled()
 
     await act(() => vi.advanceTimersByTimeAsync(100))
-    expect(gesture).toHaveBeenCalledOnce()
+    expect(gesture).toHaveBeenCalledExactlyOnceWith({ keepalive: false })
     expect(screen.getByText('Action supprimée').closest('[data-sonner-toast]')).toHaveAttribute(
       'data-removed',
       'true',
@@ -159,6 +168,54 @@ describe('a gesture its toast can take back', () => {
     await user.click(screen.getByRole('button', { name: 'Annuler' }))
     await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
     expect(takenBack).toHaveBeenCalledOnce()
+    expect(gesture).not.toHaveBeenCalled()
+  })
+
+  it('is carried out as the page leaves, by a request that outlives the page', async () => {
+    const gesture = vi.fn()
+    await aDeferredGestureJustDone(gesture)
+
+    await thePageLeaves()
+
+    expect(gesture).toHaveBeenCalledExactlyOnceWith({ keepalive: true })
+  })
+
+  it('leaves with its toast, so a page the browser restores offers nothing to take back', async () => {
+    const gesture = vi.fn()
+    await aDeferredGestureJustDone(gesture)
+
+    await thePageLeaves()
+
+    expect(screen.queryByText('Action supprimée')).not.toBeInTheDocument()
+  })
+
+  it('is carried out once only when the page leaves twice', async () => {
+    const gesture = vi.fn()
+    await aDeferredGestureJustDone(gesture)
+
+    await thePageLeaves()
+    await thePageLeaves()
+
+    expect(gesture).toHaveBeenCalledExactlyOnceWith({ keepalive: true })
+  })
+
+  it('is not carried out again when the page leaves after its toast closed', async () => {
+    const gesture = vi.fn()
+    await aDeferredGestureJustDone(gesture)
+
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+    await thePageLeaves()
+
+    expect(gesture).toHaveBeenCalledExactlyOnceWith({ keepalive: false })
+  })
+
+  it('is not carried out when the page leaves after « Annuler » took it back', async () => {
+    const gesture = vi.fn()
+    const user = await aDeferredGestureJustDone(gesture)
+
+    await user.click(screen.getByRole('button', { name: 'Annuler' }))
+    await thePageLeaves()
+
     expect(gesture).not.toHaveBeenCalled()
   })
 
