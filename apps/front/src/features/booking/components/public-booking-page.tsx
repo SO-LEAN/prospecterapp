@@ -189,11 +189,7 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   return (
     <header className="grid content-start gap-5 bg-sidebar p-6 text-sidebar-foreground">
       {host.organizationLogo && (
-        <AccountLogo
-          name={host.organization ?? ''}
-          logoUrl={host.organizationLogo.mediumUrl}
-          className="justify-self-start"
-        />
+        <AccountLogo logoUrl={host.organizationLogo.mediumUrl} className="justify-self-start" />
       )}
       <Avatar className="size-14">
         {host.picture && <AvatarImage src={host.picture.mediumUrl} alt="" />}

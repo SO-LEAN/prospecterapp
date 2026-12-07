@@ -4,10 +4,8 @@ import { BrandMark } from './brand'
 
 /** My account's logo in the app shell, or Prospecter's brand while my account has none. */
 export function MyAccountLogo({ account, className }: { account: Account; className?: string }) {
-  const { legalIdentity, logo } = account.organization
+  const { logo } = account.organization
   if (!logo) return <BrandMark className={className} />
 
-  return (
-    <AccountLogo name={legalIdentity.corporateName ?? ''} logoUrl={logo.mediumUrl} className={className} />
-  )
+  return <AccountLogo logoUrl={logo.mediumUrl} className={className} />
 }
