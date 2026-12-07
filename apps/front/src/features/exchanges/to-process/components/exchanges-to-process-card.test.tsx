@@ -537,6 +537,24 @@ describe('the queue of what is to process', () => {
     expect(within(theCard()).getByText('2 éléments à traiter')).toHaveClass('sr-only')
   })
 
+  it('folds a leaving line away, so that the lines below move up at once, and unfolds it when it comes back', async () => {
+    await showTheCard(
+      [ended('call', new Date(2026, 10, 12, 14, 30))],
+      [aToDoToProcess('Relancer', '2026-11-09', 4)],
+    )
+    const theToDosLine = () =>
+      screen.getByRole('button', { name: /^Relancer/, hidden: true }).closest('li') as HTMLElement
+
+    await userEvent.click(screen.getByRole('button', { name: 'Supprimer Relancer' }))
+
+    expect(theToDosLine()).toHaveClass('grid', 'grid-rows-[0fr]', 'opacity-0')
+    expect(theToDosLine().firstElementChild).toHaveClass('min-h-0', 'overflow-hidden')
+    expect(theToDosLine()).not.toHaveClass('fill-mode-forwards')
+    act(() => left.mock.calls[0]?.[0]())
+    expect(theToDosLine()).toHaveClass('grid', 'grid-rows-[1fr]')
+    expect(theToDosLine()).not.toHaveClass('opacity-0')
+  })
+
   it('brings the sixth line in at once when a gesture takes one of the five away', async () => {
     const user = letTimeRun()
     await showTheCard(Array.from({ length: 6 }, (_, day) => ended('call', new Date(2026, 10, 1 + day, 9, 0))))

@@ -54,8 +54,8 @@ type Props = {
 /**
  * On « Aujourd’hui », one queue of what I have to process: the exchanges I planned whose end
  * has passed and that I have not handled yet, my to-dos due today and the late ones, then the contacts I hold to
- * attach. I mark each exchange done from its report, or missed or cancelled at once, which its toast can take back. I
- * can also move it. I tick each to-do off in place. An exchange's panel outlives the card, so I can plan what follows
+ * attach. I mark each exchange done from its report, missed at once, or cancelled once I confirm it. Its toast can take
+ * either back. I can also move it. I tick each to-do off in place. An exchange's panel outlives the card, so I can plan what follows
  * its report once the last exchange is done. J and K move from line to line, and each gesture's key acts on the
  * active line. Once nothing is left, the card stays in its place: it says so and offers to note a to-do.
  */
@@ -192,7 +192,7 @@ function NothingToProcessCard({ addAToDo }: { addAToDo: ReactNode }) {
 /** How many lines « À traiter » shows, so that its height stays the same however much is left. */
 const MOST_URGENT = 5
 
-/** The queue's first lines, up to the most urgent ones still present. The lines leaving stay while they fade out. */
+/** The queue's first lines, up to the most urgent ones still present. The lines leaving stay while they fold away. */
 function mostUrgentOf(queue: QueueLine[], isPresent: (line: QueueLine) => boolean): QueueLine[] {
   const shown: QueueLine[] = []
   let presentShown = 0
@@ -254,7 +254,10 @@ type ItemProps = {
   children: ReactNode
 }
 
-/** One line of the queue, outlined while the keys act on it. It fades out while it leaves. */
+/**
+ * One line of the queue, outlined while the keys act on it. It folds away as it fades out while it leaves, so that the
+ * lines below move up at once, and unfolds when it comes back. Under reduced motion, it only fades.
+ */
 function QueueItem({ active, answering, designating, leaving, children }: ItemProps) {
   return (
     <li
@@ -263,12 +266,14 @@ function QueueItem({ active, answering, designating, leaving, children }: ItemPr
       aria-hidden={leaving || undefined}
       inert={leaving}
       className={cn(
-        'rounded-lg',
+        'grid grid-rows-[1fr] rounded-lg transition-[grid-template-rows,opacity] duration-300 ease-exit motion-reduce:transition-opacity',
         active && activeOutline,
-        leaving && 'fade-out-0 slide-out-to-right-4 animate-out fill-mode-forwards duration-300',
+        leaving && 'grid-rows-[0fr] border-b-0 opacity-0',
       )}
     >
-      <LineWithKeys answering={answering}>{children}</LineWithKeys>
+      <div className="min-h-0 overflow-hidden">
+        <LineWithKeys answering={answering}>{children}</LineWithKeys>
+      </div>
     </li>
   )
 }
