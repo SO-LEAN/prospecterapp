@@ -1,7 +1,5 @@
-import { createContext, type ReactElement, type ReactNode, useContext, useState } from 'react'
-import { useKeyShown } from '@/shared/hooks/use-shortcuts'
-import { Kbd } from './kbd'
-import { THE_BUTTON_SLOT, Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
+import { createContext, type ReactElement, type ReactNode, useContext } from 'react'
+import { KeyTooltip } from './key-tooltip'
 
 /** Whether the enclosing line's buttons answer their keys now, or null outside a list whose lines answer keys. */
 const LineKeysContext = createContext<boolean | null>(null)
@@ -14,7 +12,7 @@ export function LineWithKeys({ answering, children }: { answering: boolean; chil
   return <LineKeysContext value={answering}>{children}</LineKeysContext>
 }
 
-type KeyProps = {
+type Props = {
   /** The key the button answers, as the help lists it. */
   shortcut: string
   /** What the button does, as it says it: « Fait ». */
@@ -24,27 +22,17 @@ type KeyProps = {
 }
 
 /**
- * A button of a line whose list answers keys. On the line that answers them now, the button names its key for a screen
- * reader, and shows it in a tooltip on hover and on focus: « Fait F ». On the other lines, the tooltip stays closed and
- * names nothing, because the key does nothing there. The tooltip wraps the button on every line of the list, so that
- * the button stays the same element, focused or pressed, when its line starts answering keys. Outside such a list, it
- * is the button alone.
+ * A button of a line whose list answers keys. On the line that answers them now, the button names its key and shows it
+ * in its tooltip (`KeyTooltip`). On the other lines, it names nothing, because the key does nothing there. Outside such
+ * a list, it is the button alone.
  */
-export function KeyOfTheLine({ shortcut, label, children }: KeyProps) {
+export function KeyOfTheLine({ shortcut, label, children }: Props) {
   const answering = useContext(LineKeysContext)
-  const shown = useKeyShown()
-  const [open, setOpen] = useState(false)
   if (answering === null) return children
 
   return (
-    <Tooltip open={answering && open} onOpenChange={setOpen}>
-      <TooltipTrigger asChild {...THE_BUTTON_SLOT} aria-keyshortcuts={answering ? shortcut : undefined}>
-        {children}
-      </TooltipTrigger>
-      <TooltipContent className="flex items-center gap-1.5">
-        {label}
-        <Kbd>{shown(shortcut)}</Kbd>
-      </TooltipContent>
-    </Tooltip>
+    <KeyTooltip shortcut={shortcut} label={label} acts={answering}>
+      {children}
+    </KeyTooltip>
   )
 }
