@@ -79,6 +79,16 @@ class OrganizationAndContactToolsApiTest extends ApiTestCase
         $this->assertSame($address, $relocated['address']);
     }
 
+    public function testTheAiTakesTheFieldsItChoseFromTheDirectory(): void
+    {
+        $babbage = $this->babbage();
+        $address = ['street' => '2 RUE DES CLEFS', 'postalCode' => '68000', 'city' => 'COLMAR', 'country' => 'FR'];
+
+        $revised = $this->assertTheToolActsAsItsEndpoint('update-organization-from-directory', ['id' => $babbage, 'form' => 'SAS', 'siret' => '55210055400021', ...$address]);
+
+        $this->assertSame(['SAS', '55210055400021', $address], [self::valueAt($revised, 'legalIdentity', 'form'), self::valueAt($revised, 'legalIdentity', 'siret'), $revised['address']]);
+    }
+
     public function testTheAiWritesTheObservationsOnAnOrganization(): void
     {
         $babbage = $this->babbage();

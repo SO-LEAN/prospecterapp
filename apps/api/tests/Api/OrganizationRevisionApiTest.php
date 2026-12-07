@@ -93,6 +93,16 @@ class OrganizationRevisionApiTest extends ApiTestCase
         $this->assertNull($this->requestJson('GET', '/api/organizations/'.$this->acme)['address']);
     }
 
+    public function testAnOrganizationChangedSinceItWasReadTakesNothingFromTheDirectory(): void
+    {
+        $read = $this->changedSinceRead();
+
+        $problem = $this->requestJson('POST', '/api/organizations/'.$this->acme.'/directory-revision?revision='.$read, ['corporateName' => 'ACME']);
+
+        $this->assertChangedMeanwhile($problem);
+        $this->assertSame('Acme', self::valueAt($this->requestJson('GET', '/api/organizations/'.$this->acme), 'legalIdentity', 'corporateName'));
+    }
+
     public function testAContactAttachedFromAScreenReadBeforeAChangeIsAttached(): void
     {
         $globex = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Globex']]), 'id');
@@ -137,6 +147,7 @@ class OrganizationRevisionApiTest extends ApiTestCase
         yield 'identity' => ['update-organization-identity', ['corporateName' => 'Acme Industries']];
         yield 'address' => ['set-organization-address', ['city' => 'Strasbourg']];
         yield 'notes' => ['set-organization-notes', ['observations' => 'Rappeler lundi']];
+        yield 'from the directory' => ['update-organization-from-directory', ['corporateName' => 'ACME']];
     }
 
     /**

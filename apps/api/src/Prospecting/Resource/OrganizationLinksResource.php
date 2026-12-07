@@ -24,6 +24,9 @@ final readonly class OrganizationLinksResource
         #[OA\Property(nullable: false, description: 'The organization compared, field by field, with its establishment in the company directory')]
         public ?LinkResource $compareWithDirectory = null,
         #[OA\Property(nullable: false)]
+        #[Offers('api_organizations_revise_from_directory')]
+        public ?LinkResource $reviseFromDirectory = null,
+        #[OA\Property(nullable: false)]
         #[Offers('api_organizations_change_contact_details')]
         public ?LinkResource $changeContactDetails = null,
         #[OA\Property(nullable: false)]

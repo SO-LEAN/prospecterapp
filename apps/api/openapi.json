@@ -2009,6 +2009,103 @@
                 }
             }
         },
+        "/api/organizations/{id}/directory-revision": {
+            "post": {
+                "tags": [
+                    "Organizations"
+                ],
+                "summary": "Take the fields chosen in the company directory, with the values it gave: the corporate name, the legal form, the SIRET, the address. The fields left out are kept. A new address is located again",
+                "operationId": "post_api_organizations_revise_from_directory",
+                "parameters": [
+                    {
+                        "name": "revision",
+                        "in": "query",
+                        "description": "The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "nullable": true,
+                            "default": null,
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DirectoryRevisionInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The organization with the fields taken",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrganizationResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a prospector",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown organization, or one that my account neither owns nor prospects",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Changed since the revision sent was read",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid field or SIRET, or a SIRET that another organization in the account has",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/organizations/{id}/legal-identity": {
             "patch": {
                 "tags": [
@@ -9195,6 +9292,39 @@
                 },
                 "type": "object"
             },
+            "DirectoryRevisionInput": {
+                "properties": {
+                    "corporateName": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 150
+                    },
+                    "form": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 50
+                    },
+                    "siret": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 20
+                    },
+                    "address": {
+                        "description": "Replaces the whole address",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressInput"
+                            }
+                        ],
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationLegalIdentityInput": {
                 "properties": {
                     "corporateName": {
@@ -10738,6 +10868,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "compareWithDirectory": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "reviseFromDirectory": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "changeContactDetails": {

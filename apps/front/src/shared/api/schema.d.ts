@@ -403,6 +403,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/organizations/{id}/directory-revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the fields chosen in the company directory, with the values it gave: the corporate name, the legal form, the SIRET, the address. The fields left out are kept. A new address is located again */
+        post: operations["post_api_organizations_revise_from_directory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organizations/{id}/legal-identity": {
         parameters: {
             query?: never;
@@ -2094,6 +2111,19 @@ export interface components {
              */
             linkRequested: boolean;
         };
+        DirectoryRevisionInput: {
+            /** @default null */
+            corporateName: string | null;
+            /** @default null */
+            form: string | null;
+            /** @default null */
+            siret: string | null;
+            /**
+             * @description Replaces the whole address
+             * @default null
+             */
+            address: components["schemas"]["AddressInput"] | null;
+        };
         OrganizationLegalIdentityInput: {
             /** @default null */
             corporateName: string | null;
@@ -2817,6 +2847,7 @@ export interface components {
             reviseLegalIdentity?: components["schemas"]["LinkResource"];
             searchEstablishments?: components["schemas"]["LinkResource"];
             compareWithDirectory?: components["schemas"]["LinkResource"];
+            reviseFromDirectory?: components["schemas"]["LinkResource"];
             changeContactDetails?: components["schemas"]["LinkResource"];
             relocate?: components["schemas"]["LinkResource"];
             writeObservations?: components["schemas"]["LinkResource"];
@@ -5613,6 +5644,78 @@ export interface operations {
             };
             /** @description The person is not one of the organization's contacts */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_organizations_revise_from_directory: {
+        parameters: {
+            query?: {
+                /** @description The record's revision as the client read it. If the record changed since, the change is refused (409 changedMeanwhile) instead of erasing the other change. Without it, the change holds to the record as the API reads it. */
+                revision?: number | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectoryRevisionInput"];
+            };
+        };
+        responses: {
+            /** @description The organization with the fields taken */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or one that my account neither owns nor prospects */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Changed since the revision sent was read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid field or SIRET, or a SIRET that another organization in the account has */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
