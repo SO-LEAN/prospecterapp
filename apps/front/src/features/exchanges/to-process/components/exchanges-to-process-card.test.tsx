@@ -7,6 +7,7 @@ import { queryClient as theAppQueryClient } from '@/app/query-client'
 import { useKeysReadBy } from '@/shared/hooks/use-shortcuts'
 import { CardWithKeys } from '@/shared/ui/card-with-keys'
 import { Toaster } from '@/shared/ui/sonner'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { OpenedExchange } from '../../components/opened-exchange'
@@ -190,34 +191,36 @@ async function showTheCard(
   const queryClient = aQueryClientWith(items, toDos, contactsToAttach)
   await renderInARouter(
     <QueryClientProvider client={queryClient}>
-      {beside}
-      <Suspense>
-        <ExchangesToProcessCard
-          toDoLine={({ toDo, daysOverdue }, onTickedOff, onLeave) => (
-            <>
-              <button type="button" aria-label={`Supprimer ${toDo.text}`} onClick={() => left(onLeave())} />
-              <button
-                type="button"
-                aria-keyshortcuts="F"
-                onClick={() => {
-                  pressed('Fait', toDo.id)
-                  onTickedOff()
-                }}
-              >
-                {`${toDo.text}, en retard de ${daysOverdue}`}
-              </button>
-              <button
-                type="button"
-                aria-keyshortcuts="R"
-                aria-label="Reporter"
-                onClick={() => pressed('Reporter', toDo.id)}
-              />
-            </>
-          )}
-          contactToAttachLine={(contact) => <p>{`${contact.name.firstName} à rattacher`}</p>}
-          addAToDo={<button type="button">Ajouter une action</button>}
-        />
-      </Suspense>
+      <TooltipProvider>
+        {beside}
+        <Suspense>
+          <ExchangesToProcessCard
+            toDoLine={({ toDo, daysOverdue }, onTickedOff, onLeave) => (
+              <>
+                <button type="button" aria-label={`Supprimer ${toDo.text}`} onClick={() => left(onLeave())} />
+                <button
+                  type="button"
+                  aria-keyshortcuts="F"
+                  onClick={() => {
+                    pressed('Fait', toDo.id)
+                    onTickedOff()
+                  }}
+                >
+                  {`${toDo.text}, en retard de ${daysOverdue}`}
+                </button>
+                <button
+                  type="button"
+                  aria-keyshortcuts="R"
+                  aria-label="Reporter"
+                  onClick={() => pressed('Reporter', toDo.id)}
+                />
+              </>
+            )}
+            contactToAttachLine={(contact) => <p>{`${contact.name.firstName} à rattacher`}</p>}
+            addAToDo={<button type="button">Ajouter une action</button>}
+          />
+        </Suspense>
+      </TooltipProvider>
       <OpenedExchange contactSummary={(id) => <p>{`Résumé du contact ${id}`}</p>} />
       <Toaster />
     </QueryClientProvider>,
@@ -291,7 +294,7 @@ describe('the exchanges to process on the dashboard', () => {
       within(lines[0] as HTMLElement)
         .getAllByRole('button')
         .map((button) => button.textContent?.trim()),
-    ).toEqual(expect.arrayContaining(['Fait F', 'Manqué M', 'Annulé X', 'Déplacer R']))
+    ).toEqual(expect.arrayContaining(['Fait', 'Manqué', 'Annulé', 'Déplacer']))
   })
 
   it('shows the five most urgent lines, and counts them all', async () => {
@@ -351,10 +354,10 @@ describe('the exchanges to process on the dashboard', () => {
         column.textContent?.trim(),
       ]),
     ).toEqual([
-      ['done', 'Fait F'],
-      ['move', 'Déplacer R'],
-      ['missed', 'Manqué M'],
-      ['last', 'Annulé X'],
+      ['done', 'Fait'],
+      ['move', 'Déplacer'],
+      ['missed', 'Manqué'],
+      ['last', 'Annulé'],
     ])
   })
 
@@ -650,46 +653,39 @@ describe('the queue from the keyboard', () => {
     expect(hidden).toHaveClass('invisible')
   })
 
-  /** The key each button of a line answers, and whether the button shows it. */
+  /** The key each button of a line answers. */
   const theKeysOf = (line: HTMLElement | undefined) =>
     within(line as HTMLElement)
       .getAllByRole('button', { name: /^(Fait|Manqué|Annulé|Déplacer)$/ })
-      .map((button) => [
-        button.getAttribute('aria-keyshortcuts'),
-        button.querySelector('kbd')?.classList.contains('invisible') ?? null,
-      ])
+      .map((button) => button.getAttribute('aria-keyshortcuts'))
 
-  it('shows the keys of the active line’s buttons only, and keeps their place hidden on the others', async () => {
-    await showTheCard([
+  const twoCalls = () =>
+    showTheCard([
       ended('call', new Date(2026, 10, 12, 14, 30)),
       ended('videoCall', new Date(2026, 10, 13, 9, 0)),
     ])
 
-    expect(theKeysOf(theLines()[0])).toEqual([
-      ['F', false],
-      ['R', false],
-      ['M', false],
-      ['X', false],
-    ])
-    expect(theKeysOf(theLines()[1])).toEqual([
-      [null, true],
-      [null, true],
-      [null, true],
-      [null, true],
-    ])
+  it('names the keys of the active line’s buttons only', async () => {
+    await twoCalls()
+
+    expect(theKeysOf(theLines()[0])).toEqual(['F', 'R', 'M', 'X'])
+    expect(theKeysOf(theLines()[1])).toEqual([null, null, null, null])
   })
 
-  it('shows no key once another card is active', async () => {
+  it('shows « Fait »’s key in its tooltip on the active line', async () => {
+    await twoCalls()
+
+    await userEvent.hover(within(theLines()[0] as HTMLElement).getByRole('button', { name: 'Fait' }))
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/^FaitF$/)
+  })
+
+  it('names no key once another card is active', async () => {
     await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))], [], [], <AnotherCardWithKeys />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Dans une autre carte' }))
 
-    expect(theKeysOf(theLines()[0])).toEqual([
-      [null, true],
-      [null, true],
-      [null, true],
-      [null, true],
-    ])
+    expect(theKeysOf(theLines()[0])).toEqual([null, null, null, null])
   })
 
   /** Three to-dos due today, each pressed by its own gestures. */
