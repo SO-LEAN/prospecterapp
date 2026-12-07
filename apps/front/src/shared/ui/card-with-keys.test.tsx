@@ -148,11 +148,13 @@ describe('a page’s cards with keys', () => {
   })
 })
 
-/** A component that reads the keys it publishes, in a card whose header lists them. */
-function CardListingItsKeys({ name, shortcuts }: { name: string; shortcuts: readonly KeyShortcut[] }) {
+type Listing = { name: string; shortcuts: readonly KeyShortcut[]; lines?: number }
+
+/** A component that reads the keys it publishes, in a card of two lines unless told otherwise, whose header lists them. */
+function CardListingItsKeys({ name, shortcuts, lines = 2 }: Listing) {
   return (
     <CardWithKeys aria-label={name}>
-      <KeysReminder />
+      <KeysReminder lines={lines} />
       <Publishes shortcuts={shortcuts} />
     </CardWithKeys>
   )
@@ -177,7 +179,7 @@ const MOVES_AND_DONE: readonly KeyShortcut[] = [
 ]
 
 describe('the list of a card’s keys', () => {
-  it('lists the active card’s keys, those that do the same thing together, and no other card’s', async () => {
+  it('lists the active card’s keys that move from line to line, and no other key', async () => {
     render(
       <>
         <CardListingItsKeys name="Première" shortcuts={MOVES_AND_DONE} />
@@ -192,7 +194,7 @@ describe('the list of a card’s keys', () => {
       within(reminder)
         .getAllByRole('listitem')
         .map((group) => group.textContent),
-    ).toEqual(['JKnaviguer', 'FEfait', 'Rreporter'])
+    ).toEqual(['JKnaviguer'])
     expect(reminder).not.toHaveClass('invisible')
     expect(within(screen.getByLabelText('Seconde')).queryByRole('list')).not.toBeInTheDocument()
   })
@@ -201,27 +203,36 @@ describe('the list of a card’s keys', () => {
     render(
       <>
         <CardListingItsKeys name="Première" shortcuts={MOVES_AND_DONE} />
-        <CardListingItsKeys name="Seconde" shortcuts={[{ keys: ['P'], does: 'plan' }]} />
+        <CardListingItsKeys name="Seconde" shortcuts={MOVES_AND_DONE} />
       </>,
     )
 
     const hidden = within(screen.getByLabelText('Seconde')).getByRole('list', { hidden: true })
     expect(hidden).toHaveAttribute('aria-hidden', 'true')
     expect(hidden).toHaveClass('invisible')
-    expect(hidden).toHaveTextContent('Pplanifier')
+    expect(hidden).toHaveTextContent('JKnaviguer')
   })
 
-  it('names a key that has no word of its own by what the help says it does', () => {
-    render(<CardListingItsKeys name="Seule" shortcuts={[{ keys: ['S'], does: 'nextRecipient' }]} />)
+  it('keeps its place, hidden, in a card of a single line, where no key moves from line to line', () => {
+    render(<CardListingItsKeys name="Seule" shortcuts={MOVES_AND_DONE} lines={1} />)
 
-    expect(screen.getByRole('list', { name: 'Touches de la carte' })).toHaveTextContent(
-      'SDestinataire suivant',
-    )
+    const hidden = screen.getByRole('list', { hidden: true })
+    expect(hidden).toHaveAttribute('aria-hidden', 'true')
+    expect(hidden).toHaveClass('invisible')
+    expect(hidden).toHaveTextContent('JKnaviguer')
+  })
+
+  it('recalls nothing in a card whose keys do not move from line to line', () => {
+    render(<CardListingItsKeys name="Seule" shortcuts={[{ keys: ['P'], does: 'plan' }]} />)
+
+    expect(
+      within(screen.getByRole('list', { name: 'Touches de la carte' })).queryAllByRole('listitem'),
+    ).toEqual([])
   })
 
   it('shows a named key by the word the help shows it by', () => {
-    render(<CardListingItsKeys name="Seule" shortcuts={[{ keys: ['Delete'], does: 'erase' }]} />)
+    render(<CardListingItsKeys name="Seule" shortcuts={[{ keys: ['ArrowDown'], does: 'nextLine' }]} />)
 
-    expect(screen.getByRole('list', { name: 'Touches de la carte' })).toHaveTextContent('Supprsupprimer')
+    expect(screen.getByRole('list', { name: 'Touches de la carte' })).toHaveTextContent('↓naviguer')
   })
 })

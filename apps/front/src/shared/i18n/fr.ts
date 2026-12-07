@@ -47,16 +47,7 @@ export const fr = {
     onThisPage: 'Sur cette page',
     followedBy: 'puis',
     ofTheCard: 'Touches de la carte',
-    brief: {
-      nextLine: 'naviguer',
-      previousLine: 'naviguer',
-      done: 'fait',
-      missed: 'manqué',
-      postponeOrMove: 'reporter',
-      cancel: 'annuler',
-      erase: 'supprimer',
-      plan: 'planifier',
-    },
+    navigate: 'naviguer',
     keys: {
       ArrowDown: '↓',
       ArrowUp: '↑',

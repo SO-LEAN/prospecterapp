@@ -620,7 +620,7 @@ describe('the queue from the keyboard', () => {
     expect(theLines()[0]).toHaveClass('ring-2', 'ring-ring')
   })
 
-  it('lists its keys in its header, each word once after the keys that do it', async () => {
+  it('recalls in its header only the keys that move from line to line', async () => {
     await aCallThenAToDo()
 
     const reminder = within(theCard()).getByRole('list', { name: 'Touches de la carte' })
@@ -628,7 +628,26 @@ describe('the queue from the keyboard', () => {
       within(reminder)
         .getAllByRole('listitem')
         .map((group) => group.textContent),
-    ).toEqual(['JKnaviguer', 'Ffait', 'Mmanqué', 'Rreporter', 'Xannuler', 'Supprsupprimer'])
+    ).toEqual(['JKnaviguer'])
+  })
+
+  it('stops recalling its keys once a single line is left', async () => {
+    await showTheCard([
+      ended('call', new Date(2026, 10, 12, 14, 30)),
+      ended('videoCall', new Date(2026, 10, 13, 9, 0)),
+    ])
+
+    await userEvent.keyboard('m')
+
+    expect(within(theCard()).getByLabelText('Touches de la carte')).toHaveClass('invisible')
+  })
+
+  it('recalls no key in its header with a single line, and keeps the reminder’s place', async () => {
+    await showTheCard([ended('call', new Date(2026, 10, 12, 14, 30))])
+
+    const hidden = within(theCard()).getByLabelText('Touches de la carte')
+    expect(hidden).toHaveAttribute('aria-hidden', 'true')
+    expect(hidden).toHaveClass('invisible')
   })
 
   /** The key each button of a line answers, and whether the button shows it. */

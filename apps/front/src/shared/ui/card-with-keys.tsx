@@ -2,13 +2,7 @@ import type * as React from 'react'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { choose, type KeysCard, KeysCardContext, useActiveCard } from '@/shared/hooks/use-active-card'
-import {
-  type KeyShortcut,
-  type ShortcutAction,
-  useCardShortcuts,
-  useKeyShown,
-} from '@/shared/hooks/use-shortcuts'
-import { fr } from '@/shared/i18n/fr'
+import { type ShortcutAction, useCardShortcuts, useKeyShown } from '@/shared/hooks/use-shortcuts'
 import { cn } from '@/shared/lib/utils'
 import { Card } from './card'
 import { Kbd } from './kbd'
@@ -40,55 +34,46 @@ export function CardWithKeys({ opensActive = false, className, ...props }: Props
   )
 }
 
+/** What the keys a card's header recalls do: move from line to line. */
+const MOVING: readonly ShortcutAction[] = ['nextLine', 'previousLine']
+
+/** The fewest lines a card needs for its keys to move from one to another. */
+const ENOUGH_LINES_TO_MOVE = 2
+
 /**
- * The enclosing card's keys, in its header. Each word shows once, after the keys that do it (« J K naviguer · F
- * fait »). In an inactive card, the list keeps its place, hidden, so that the card does not grow once it becomes active.
+ * The enclosing card's keys that move from line to line, in its header (« J K naviguer »). The member learns the other
+ * keys on the buttons that answer them. In an inactive card, or in a card of fewer than two lines, the list keeps its
+ * place, hidden, so that the card does not grow once it becomes active or a line arrives.
  */
-export function KeysReminder() {
+export function KeysReminder({ lines }: { lines: number }) {
   const { t } = useTranslation()
   const card = useContext(KeysCardContext)
-  const shortcuts = useCardShortcuts()
+  const moving = useCardShortcuts().filter(({ does }) => MOVING.includes(does))
   const shown = useKeyShown()
   const { isActive } = useActiveCard(card)
+  const recalls = isActive && lines >= ENOUGH_LINES_TO_MOVE
 
   return (
     <ul
       aria-label={t('shortcuts.ofTheCard')}
-      aria-hidden={!isActive || undefined}
+      aria-hidden={!recalls || undefined}
       className={cn(
         'flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1 text-muted-foreground text-sm',
-        !isActive && 'invisible',
+        !recalls && 'invisible',
       )}
     >
-      {groupedBySaying(shortcuts, (does) => t(briefOf(does))).map(({ says, keys }) => (
-        <li key={says} className="flex items-center gap-1 [&:not(:first-child)]:before:content-['·']">
-          {keys.map((key) => (
-            <Kbd key={key} aria-hidden={false}>
-              {shown(key)}
-            </Kbd>
-          ))}
-          {says}
+      {moving.length > 0 && (
+        <li className="flex items-center gap-1">
+          {moving
+            .flatMap(({ keys }) => keys)
+            .map((key) => (
+              <Kbd key={key} aria-hidden={false}>
+                {shown(key)}
+              </Kbd>
+            ))}
+          {t('shortcuts.navigate')}
         </li>
-      ))}
+      )}
     </ul>
   )
-}
-
-/**
- * The word a shortcut's action takes in a key list: its brief word, or else the help's sentence. i18next's typed keys
- * refuse a list of fallback keys built from the action, so the word is looked up here.
- */
-const briefOf = (does: ShortcutAction) =>
-  Object.hasOwn(fr.shortcuts.brief, does)
-    ? (`shortcuts.brief.${does as keyof (typeof fr)['shortcuts']['brief']}` as const)
-    : (`shortcuts.does.${does}` as const)
-
-/** The keys that say the same word, together, in the order of the first one. */
-function groupedBySaying(shortcuts: readonly KeyShortcut[], sayingOf: (does: ShortcutAction) => string) {
-  const groups = new Map<string, string[]>()
-  for (const { keys, does } of shortcuts) {
-    const says = sayingOf(does)
-    groups.set(says, [...(groups.get(says) ?? []), ...keys])
-  }
-  return [...groups].map(([says, keys]) => ({ says, keys }))
 }
