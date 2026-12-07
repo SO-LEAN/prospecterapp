@@ -55,6 +55,15 @@ export function formatHour(moment: string, timeZone?: string): string {
   return hourAndMinutes(Number(hour), Number(minute))
 }
 
+const MINUTES_ON_A_CLOCK_HOUR = 60
+
+/** "2026-11-17T13:00:00+00:00" -> 840, the minutes since midnight at 14h00, on the clock of the time zone given */
+export function minutesOnTheClock(moment: string, timeZone: string): number {
+  const { hour, minute } = clockOf(new Date(moment), timeZone)
+
+  return Number(hour) * MINUTES_ON_A_CLOCK_HOUR + Number(minute)
+}
+
 /** "08:30" -> "8h30": an hour kept as written, such as a to-do's, whatever the time zone */
 export function formatClockTime(time: string): string {
   const [hours = 0, minutes = 0] = time.split(':').map(Number)
