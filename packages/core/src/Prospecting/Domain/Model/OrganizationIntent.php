@@ -24,4 +24,6 @@ enum OrganizationIntent
     case DismissPossibleDuplicate;
     /** Fill what it lacks, and never change what is recorded (ADR 0177). */
     case Complete;
+    /** Take from the company directory the fields a member chose: its legal identity's, its address. */
+    case ReviseFromDirectory;
 }

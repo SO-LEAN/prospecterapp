@@ -60,15 +60,16 @@ Fonctionnalité: Consulter une organisation
     Soit l'organisation "ACME" fait partie de mes organisations
     Quand je consulte l'organisation "ACME"
     Alors je peux :
-      | réviser l'identité      |
-      | changer les coordonnées |
-      | déménager               |
-      | écrire des observations |
-      | rattacher à une holding |
-      | changer le logo         |
-      | rattacher un contact    |
-      | arrêter de prospecter   |
-      | compléter               |
+      | réviser l'identité              |
+      | changer les coordonnées         |
+      | déménager                       |
+      | écrire des observations         |
+      | rattacher à une holding         |
+      | changer le logo                 |
+      | rattacher un contact            |
+      | arrêter de prospecter           |
+      | compléter                       |
+      | mettre à jour depuis l'annuaire |
 
   Scénario: Avec un logo et une holding, je peux aussi les retirer
     Soit l'organisation "Groupe ACME" fait partie de mes organisations
@@ -77,14 +78,15 @@ Fonctionnalité: Consulter une organisation
     Et "ACME" est rattachée à la holding "Groupe ACME"
     Quand je consulte l'organisation "ACME"
     Alors je peux :
-      | réviser l'identité      |
-      | changer les coordonnées |
-      | déménager               |
-      | écrire des observations |
-      | rattacher à une holding |
-      | détacher de la holding  |
-      | changer le logo         |
-      | retirer le logo         |
-      | rattacher un contact    |
-      | arrêter de prospecter   |
-      | compléter               |
+      | réviser l'identité              |
+      | changer les coordonnées         |
+      | déménager                       |
+      | écrire des observations         |
+      | rattacher à une holding         |
+      | détacher de la holding          |
+      | changer le logo                 |
+      | retirer le logo                 |
+      | rattacher un contact            |
+      | arrêter de prospecter           |
+      | compléter                       |
+      | mettre à jour depuis l'annuaire |
