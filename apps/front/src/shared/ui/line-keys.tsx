@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from 'react'
+import { useKeyShown } from '@/shared/hooks/use-shortcuts'
 import { Kbd } from './kbd'
 
 /** Whether the enclosing line's buttons answer their keys now, or null outside a list whose lines answer keys. */
@@ -21,6 +22,7 @@ export function useKeysOfTheLine(): (key: string) => string | undefined {
 /** A button's key: shown on a line that answers keys now, hidden in its place on the other lines, absent elsewhere. */
 export function LineKbd({ shortcut }: { shortcut: string }) {
   const answering = useContext(LineKeysContext)
+  const shown = useKeyShown()
   if (answering === null) return null
-  return <Kbd className={answering ? undefined : 'invisible'}>{shortcut}</Kbd>
+  return <Kbd className={answering ? undefined : 'invisible'}>{shown(shortcut)}</Kbd>
 }

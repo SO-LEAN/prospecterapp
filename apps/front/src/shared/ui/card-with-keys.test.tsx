@@ -218,4 +218,10 @@ describe('the list of a card’s keys', () => {
       'SDestinataire suivant',
     )
   })
+
+  it('shows a named key by the word the help shows it by', () => {
+    render(<CardListingItsKeys name="Seule" shortcuts={[{ keys: ['Delete'], does: 'erase' }]} />)
+
+    expect(screen.getByRole('list', { name: 'Touches de la carte' })).toHaveTextContent('Supprsupprimer')
+  })
 })

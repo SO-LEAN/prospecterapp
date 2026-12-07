@@ -446,7 +446,7 @@ describe('the help on « ? »', () => {
         'Échange manqué M',
         'Reporter l’action, déplacer l’échange R',
         'Annuler l’échange X',
-        'Supprimer l’action Delete',
+        'Supprimer l’action Suppr',
         'Planifier un échange P',
       ],
     ],

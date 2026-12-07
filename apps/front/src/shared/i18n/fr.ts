@@ -65,6 +65,7 @@ export const fr = {
       Enter: '↵',
       Escape: 'Échap',
       Backspace: 'Retour arrière',
+      Delete: 'Suppr',
     },
     does: {
       goToday: 'Aller à Aujourd’hui',
