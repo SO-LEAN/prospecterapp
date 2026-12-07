@@ -75,21 +75,20 @@ function composerCalls(project: string): string[] {
   return existsSync(calls) ? readFileSync(calls, 'utf8').trim().split('\n') : []
 }
 
-/** Composer's calls once the script ran in the project. */
 function composerCallsOnRefresh(project: string): string[] {
   refresh(project)
   return composerCalls(project)
 }
 
 describe("the autoload of a PHP project's vendor", () => {
-  it('is written again when composer.json changed since', () => {
+  it('is written again when composer.json has changed since', () => {
     const project = anInstalledProject()
     writeAt(project, 'composer.json', AN_HOUR_LATER)
 
     expect(composerCallsOnRefresh(project)).toEqual(['dump-autoload --quiet'])
   })
 
-  it('is written again when composer.lock changed since', () => {
+  it('is written again when composer.lock has changed since', () => {
     const project = anInstalledProject()
     writeAt(project, 'composer.lock', AN_HOUR_LATER)
 
@@ -104,7 +103,7 @@ describe("the autoload of a PHP project's vendor", () => {
     expect(composerCallsOnRefresh(project)).toEqual(['dump-autoload --quiet'])
   })
 
-  it('is left as it is when neither composer.json nor composer.lock changed since', () => {
+  it('is left as it is when neither composer.json nor composer.lock has changed since', () => {
     expect(composerCallsOnRefresh(anInstalledProject())).toEqual([])
   })
 
@@ -114,6 +113,21 @@ describe("the autoload of a PHP project's vendor", () => {
     refresh(project, COMPOSER_FAILS)
 
     expect(composerCallsOnRefresh(project)).toEqual(['dump-autoload --quiet', 'dump-autoload --quiet'])
+  })
+})
+
+describe('the tests of a PHP project whose autoload is up to date', () => {
+  it('run: the script succeeds', () => {
+    expect(refresh(anInstalledProject())).toBe(0)
+  })
+})
+
+describe('the tests of a PHP project whose autoload Composer wrote again', () => {
+  it('run: the script succeeds', () => {
+    const project = anInstalledProject()
+    writeAt(project, 'composer.json', AN_HOUR_LATER)
+
+    expect(refresh(project)).toBe(0)
   })
 })
 
