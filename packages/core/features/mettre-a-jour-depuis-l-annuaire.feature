@@ -1,5 +1,5 @@
 # language: fr
-@CompareWithDirectory
+@CompareWithDirectory @ReviseFromDirectory
 Fonctionnalité: Mettre à jour une organisation depuis l'annuaire
   En tant que prospecteur
   Je veux reprendre de l'annuaire les champs que je choisis
@@ -72,3 +72,74 @@ Fonctionnalité: Mettre à jour une organisation depuis l'annuaire
       | SIRET | 56208213000013 |
     Quand je compare "Safran" à l'annuaire
     Alors c'est refusé, faute de réponse de l'annuaire
+
+  Scénario: Seuls les champs choisis sont repris
+    Soit l'organisation "Safran" fait partie de mes organisations avec :
+      | SIRET | 56208213000013 |
+      | rue   | 10 rue de Lyon |
+    Quand je reprends de l'annuaire, pour "Safran" :
+      | forme juridique | SA                     |
+      | rue             | 2 BOULEVARD DU GENERAL |
+      | code postal     | 75015                  |
+      | ville           | PARIS                  |
+    Alors l'organisation "Safran" est enregistrée avec :
+      | raison sociale  | Safran                 |
+      | forme juridique | SA                     |
+      | SIRET           | 56208213000013         |
+      | rue             | 2 BOULEVARD DU GENERAL |
+      | code postal     | 75015                  |
+      | ville           | PARIS                  |
+    Et "Safran" a déménagé
+
+  Scénario: Le SIRET d'une autre organisation de ma base est refusé
+    Soit l'organisation "Safran Paris" fait partie de mes organisations avec :
+      | SIRET | 56208213000013 |
+    Et l'organisation "Safran" fait partie de mes organisations
+    Quand je reprends de l'annuaire, pour "Safran" :
+      | SIRET | 56208213000013 |
+    Alors c'est refusé : "Safran Paris already has this SIRET"
+
+  Scénario: Une adresse reprise est géocodée comme après un déménagement
+    Soit le géocodeur trouve "BOULEVARD DU GENERAL" à Paris 15e (75115)
+    Et l'organisation "Safran" fait partie de mes organisations
+    Quand je reprends de l'annuaire, pour "Safran" :
+      | rue         | 2 BOULEVARD DU GENERAL |
+      | code postal | 75015                  |
+      | ville       | PARIS                  |
+      | pays        | FR                     |
+    Alors la commune publiée de "Safran" est "75115", en "FR"
+
+  Scénario: Une raison sociale reprise garde le reste de l'identité et ne déménage pas l'organisation
+    Soit l'organisation "Safran" fait partie de mes organisations avec :
+      | forme juridique | SA             |
+      | type            | client         |
+      | rue             | 10 rue de Lyon |
+    Quand je reprends de l'annuaire, pour "Safran" :
+      | raison sociale | SAFRAN |
+    Alors l'organisation "Safran" est enregistrée avec :
+      | raison sociale  | SAFRAN         |
+      | forme juridique | SA             |
+      | type            | client         |
+      | rue             | 10 rue de Lyon |
+    Et les événements de "Safran" sont LegalIdentityRevised
+
+  Scénario: Une adresse reprise ne révise pas l'identité
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Quand je reprends de l'annuaire, pour "Safran" :
+      | ville | PARIS |
+    Alors les événements de "Safran" sont Relocated
+
+  Scénario: Une adresse reprise dans la ville d'une organisation semblable éveille le soupçon
+    Soit l'organisation "Safran SA" fait partie de mes organisations avec :
+      | ville | PARIS |
+    Et l'organisation "Safran" fait partie de mes organisations
+    Quand je reprends de l'annuaire, pour "Safran" :
+      | ville | PARIS |
+    Alors "Safran" est signalée comme doublon possible de "Safran SA"
+
+  Scénario: Sans champ choisi, rien ne change
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Quand je ne reprends rien de l'annuaire, pour "Safran"
+    Alors aucun fait d'organisation n'est publié
+    Quand j'écris les observations de "Safran" : "Rappeler lundi"
+    Alors le fait publié de "Safran" est présente, non géolocalisée, révision 2
