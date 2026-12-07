@@ -3863,11 +3863,16 @@ export interface components {
              * @example Europe/Paris
              */
             timeZone?: string | null;
-            /** @description The 14 days from tomorrow on the host's clock, each with the start times of its free slots. Empty when the page offers nothing */
+            /** @description The 14 days from tomorrow on the host's clock, each with its slots, free or taken. Empty when the page offers nothing */
             days: {
                 /** Format: date */
                 day: string;
-                slots: string[];
+                slots: {
+                    /** Format: date-time */
+                    start: string;
+                    /** @description Whether the host is busy then. A taken slot is shown but cannot be booked, and nothing says why */
+                    taken: boolean;
+                }[];
             }[];
             /**
              * @description How long each slot lasts, in minutes. Null when the page offers nothing

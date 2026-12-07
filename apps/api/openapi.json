@@ -13887,7 +13887,7 @@
                         "nullable": true
                     },
                     "days": {
-                        "description": "The 14 days from tomorrow on the host's clock, each with the start times of its free slots. Empty when the page offers nothing",
+                        "description": "The 14 days from tomorrow on the host's clock, each with its slots, free or taken. Empty when the page offers nothing",
                         "type": "array",
                         "items": {
                             "required": [
@@ -13902,8 +13902,21 @@
                                 "slots": {
                                     "type": "array",
                                     "items": {
-                                        "type": "string",
-                                        "format": "date-time"
+                                        "required": [
+                                            "start",
+                                            "taken"
+                                        ],
+                                        "properties": {
+                                            "start": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "taken": {
+                                                "description": "Whether the host is busy then. A taken slot is shown but cannot be booked, and nothing says why",
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "type": "object"
                                     }
                                 }
                             },

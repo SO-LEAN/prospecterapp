@@ -406,18 +406,30 @@ final class BookingContext implements Context
         Expect::same(str_replace([' à ', 'h'], [' ', ':'], $slot), end($offered));
     }
 
-    #[Then('/^le créneau du '.self::FIRST_DAY.' à (?<time>\d{1,2}h\d{2}) n\'est pas libre$/u')]
-    public function theSlotIsNotFree(string $first, string $time): void
+    #[Then('/^le '.self::FIRST_DAY.' montre les créneaux (?<times>.+)$/u')]
+    public function theDayShowsTheSlots(string $first, string $times): void
     {
-        $slot = sprintf('%s %s', $first, self::time($time));
-        Expect::same([], array_values(array_filter($this->slotsOffered(), static fn (string $offered): bool => str_ends_with($offered, $slot))));
+        $expected = array_map(self::time(...), preg_split('/, | et /u', $times) ?: []);
+        Expect::same($expected, array_map(static fn (array $slot): string => new \DateTimeImmutable($slot['start'])->format('H:i'), $this->slotsOn($first)));
+    }
+
+    #[Then('/^le créneau du '.self::FIRST_DAY.' à (?<time>\d{1,2}h\d{2}) est pris$/u')]
+    public function theSlotIsTaken(string $first, string $time): void
+    {
+        Expect::same(true, $this->slotAt($first, $time)['taken'] ?? null);
+    }
+
+    #[Then('/^le créneau du '.self::FIRST_DAY.' à (?<time>\d{1,2}h\d{2}) dit seulement qu\'il est pris$/u')]
+    public function theSlotSaysOnlyThatItIsTaken(string $first, string $time): void
+    {
+        $start = new \DateTimeImmutable(sprintf('%s %s', self::day($first), self::time($time)), $this->application->readerClock());
+        Expect::same(['start' => $start->format(\DATE_ATOM), 'taken' => true], $this->slotAt($first, $time));
     }
 
     #[Then('/^le créneau du '.self::FIRST_DAY.' à (?<time>\d{1,2}h\d{2}) est libre$/u')]
     public function theSlotIsFree(string $first, string $time): void
     {
-        $slot = sprintf('%s %s', $first, self::time($time));
-        Expect::same(1, count(array_filter($this->slotsOffered(), static fn (string $offered): bool => str_ends_with($offered, $slot))));
+        Expect::same(false, $this->slotAt($first, $time)['taken'] ?? null);
     }
 
     #[When('on ouvre l\'ancien lien')]
@@ -483,9 +495,27 @@ final class BookingContext implements Context
     private function slotsOffered(): array
     {
         $weekdays = array_flip(self::WEEKDAYS);
-        $slots = array_merge(...array_map(static fn (array $day): array => $day['slots'], $this->opened->days ?? []));
+        $slots = array_column(array_merge(...array_map(static fn (array $day): array => $day['slots'], $this->opened->days ?? [])), 'start');
 
         return array_map(static fn (string $slot): string => sprintf('%s %s', $weekdays[strtolower(new \DateTimeImmutable($slot)->format('l'))], new \DateTimeImmutable($slot)->format('d/m/Y H:i')), $slots);
+    }
+
+    /**
+     * @return list<array{start: string, taken: bool}> the slots of the day the scenario writes, `24/11/2026`
+     */
+    private function slotsOn(string $first): array
+    {
+        $day = array_find($this->opened->days ?? [], static fn (array $day): bool => $day['day'] === self::day($first));
+
+        return $day['slots'] ?? [];
+    }
+
+    /**
+     * @return ?array{start: string, taken: bool}
+     */
+    private function slotAt(string $first, string $time): ?array
+    {
+        return array_find($this->slotsOn($first), static fn (array $slot): bool => new \DateTimeImmutable($slot['start'])->format('H:i') === self::time($time));
     }
 
     /**

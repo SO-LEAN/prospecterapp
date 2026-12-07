@@ -139,7 +139,7 @@ class BookingApiTest extends ApiTestCase
         $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
 
         $this->assertCount(14, self::arrayAt($page, 'days'));
-        $this->assertSame(['day' => '2026-10-16', 'slots' => ['2026-10-16T09:00:00+02:00', '2026-10-16T09:15:00+02:00']], self::valueAt($page, 'days', 0));
+        $this->assertSame(['day' => '2026-10-16', 'slots' => [self::free('2026-10-16T09:00:00+02:00'), self::free('2026-10-16T09:15:00+02:00')]], self::valueAt($page, 'days', 0));
     }
 
     public function testAPublicPageSaysWhoItsHostIsAndOnWhichClock(): void
@@ -165,7 +165,7 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame($logo, self::recordAt($page, 'host', 'organizationLogo'));
     }
 
-    public function testASlotWhereItsHostPlannedAnExchangeIsNotFree(): void
+    public function testASlotWhereItsHostPlannedAnExchangeIsTakenAndSaysNothingElse(): void
     {
         $code = $this->anOpenPage();
         $this->requestJson('PATCH', '/api/me/booking-page/windows', ['timeZone' => 'Europe/Paris', 'windows' => [['weekday' => 'friday', 'from' => '09:00', 'to' => '09:30']]]);
@@ -176,7 +176,7 @@ class BookingApiTest extends ApiTestCase
         $this->signOut();
         $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
 
-        $this->assertSame(['2026-10-16T09:15:00+02:00'], self::valueAt($page, 'days', 0, 'slots'));
+        $this->assertSame([['start' => '2026-10-16T09:00:00+02:00', 'taken' => true], ['start' => '2026-10-16T09:15:00+02:00', 'taken' => false]], self::valueAt($page, 'days', 0, 'slots'));
     }
 
     public function testIChooseSlotsOfHalfAnHourAndMyPublicLinkOffersThem(): void
@@ -190,7 +190,7 @@ class BookingApiTest extends ApiTestCase
         $this->assertSame(30, $mine['slotMinutes']);
         $this->signOut();
         $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
-        $this->assertSame([30, ['2026-10-16T09:00:00+02:00', '2026-10-16T09:30:00+02:00']], [$page['slotMinutes'], self::valueAt($page, 'days', 0, 'slots')]);
+        $this->assertSame([30, [self::free('2026-10-16T09:00:00+02:00'), self::free('2026-10-16T09:30:00+02:00')]], [$page['slotMinutes'], self::valueAt($page, 'days', 0, 'slots')]);
     }
 
     public function testADurationOffTheListIsRefused(): void
@@ -212,7 +212,7 @@ class BookingApiTest extends ApiTestCase
         $this->signOut();
         $page = $this->requestJson('GET', '/api/booking-pages/'.$code);
 
-        $this->assertSame([15, 15, ['2026-10-16T09:00:00+02:00', '2026-10-16T09:15:00+02:00']], [$mine['slotMinutes'], $page['slotMinutes'], self::valueAt($page, 'days', 0, 'slots')]);
+        $this->assertSame([15, 15, [self::free('2026-10-16T09:00:00+02:00'), self::free('2026-10-16T09:15:00+02:00')]], [$mine['slotMinutes'], $page['slotMinutes'], self::valueAt($page, 'days', 0, 'slots')]);
     }
 
     public function testMyPageIsMineOnly(): void
@@ -432,7 +432,7 @@ class BookingApiTest extends ApiTestCase
         $booked = $this->requestJson('POST', '/api/booking-pages/'.$code.'/appointments', $this->booking(['subject' => 'Mission data en mars']));
         $this->assertResponseStatusCodeSame(201);
         $this->assertSame(['slot' => self::FRIDAY_MORNING, 'channel' => 'videoCall', 'email' => 'ada@acme.fr'], $booked);
-        $this->assertSame(['2026-10-16T09:15:00+02:00'], self::valueAt($this->requestJson('GET', '/api/booking-pages/'.$code), 'days', 0, 'slots'));
+        $this->assertSame([self::taken('2026-10-16T09:00:00+02:00'), self::free('2026-10-16T09:15:00+02:00')], self::valueAt($this->requestJson('GET', '/api/booking-pages/'.$code), 'days', 0, 'slots'));
 
         $this->signInWith($me);
         $exchange = self::recordAt($this->requestJson('GET', '/api/me/calendar?from=2026-10-16T00:00:00%2B02:00&to=2026-10-17T00:00:00%2B02:00'), 'items', 0);
@@ -521,7 +521,7 @@ class BookingApiTest extends ApiTestCase
         $this->requestJson('POST', '/api/booking-pages/'.$code.'/appointments', $this->booking($robot));
 
         $this->assertResponseStatusCodeSame(201);
-        $this->assertSame(['2026-10-16T09:00:00+02:00', '2026-10-16T09:15:00+02:00'], self::valueAt($this->requestJson('GET', '/api/booking-pages/'.$code), 'days', 0, 'slots'));
+        $this->assertSame([self::free('2026-10-16T09:00:00+02:00'), self::free('2026-10-16T09:15:00+02:00')], self::valueAt($this->requestJson('GET', '/api/booking-pages/'.$code), 'days', 0, 'slots'));
     }
 
     /**
@@ -541,7 +541,7 @@ class BookingApiTest extends ApiTestCase
         $this->requestJson('POST', '/api/booking-pages/'.$code.'/appointments', $this->booking(['formShownAt' => '2026-10-15T08:58:00.000Z']));
 
         $this->assertResponseStatusCodeSame(201);
-        $this->assertSame(['2026-10-16T09:15:00+02:00'], self::valueAt($this->requestJson('GET', '/api/booking-pages/'.$code), 'days', 0, 'slots'));
+        $this->assertSame([self::taken('2026-10-16T09:00:00+02:00'), self::free('2026-10-16T09:15:00+02:00')], self::valueAt($this->requestJson('GET', '/api/booking-pages/'.$code), 'days', 0, 'slots'));
     }
 
     public function testABookingCountsAmongTheRequestsOfItsLink(): void
@@ -553,6 +553,22 @@ class BookingApiTest extends ApiTestCase
         $this->requestJson('POST', '/api/booking-pages/'.self::A_CODE.'/appointments', $this->booking());
 
         $this->assertResponseStatusCodeSame(429);
+    }
+
+    /**
+     * @return array{start: string, taken: bool}
+     */
+    private static function free(string $start): array
+    {
+        return ['start' => $start, 'taken' => false];
+    }
+
+    /**
+     * @return array{start: string, taken: bool}
+     */
+    private static function taken(string $start): array
+    {
+        return ['start' => $start, 'taken' => true];
     }
 
     private function anOpenPage(): string
