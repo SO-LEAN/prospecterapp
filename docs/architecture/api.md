@@ -90,7 +90,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
       - `POST .../link` (link `changeLink`, once the page has one).
 
       Every member manages their own page (`ROLE_USER`). `Booking\BookingCodes` generates the link's code.
-    - `GET /api/booking-pages/{code}` returns the page that a link leads to. It is read without signing in (`auth.md`). It returns who the host is, their channels, their time zone, the free slots over the 14 days from tomorrow, and how long each slot lasts (`slotMinutes`). It gives the same empty answer in three cases (ADR 0153):
+    - `GET /api/booking-pages/{code}` returns the page that a link leads to. It is read without signing in (`auth.md`). It returns who the host is, their channels, their time zone, the slots over the 14 days from tomorrow, and how long each slot lasts (`slotMinutes`). Each slot gives its `start` and whether it is `taken`, nothing else (ADR 0256). It gives the same empty answer in three cases (ADR 0153):
       - for a code that no page has now, whatever its shape, a truncated one too;
       - for an oversized code, beyond 64 characters. The limiter does not count it and the table is not searched for it, because the table's keys hold 2 KB at most;
       - for a closed or suspended page.

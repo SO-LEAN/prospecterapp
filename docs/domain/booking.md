@@ -22,7 +22,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - **Open** or **closed**: whether the public link offers slots.
 - **Code** (`BookingCode`): the public link's code. It is 22 random base-62 characters, at least 128 bits, drawn by the API (`InvalidBookingCode` for anything else). It is never derived from the host.
 - **Slot duration** (`SlotDuration`): how long each slot of the page lasts, 15, 30 or 60 minutes. One duration holds for the whole page. Its slots last 15 minutes until its host chooses (ADR 0253).
-- **Slot**: a period when the host may be booked. It lasts the page's slot duration. The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered. Two windows that touch stay two windows: 09:00–11:30 and 11:30–14:00 offer one-hour slots at 09:00, 10:00, 11:30 and 12:30. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free.
+- **Slot**: a period when the host may be booked. It lasts the page's slot duration. The slots are cut from each window's start: a window from 14:15 offers one-hour slots at 14:15 and 15:15. What remains of a window, shorter than a slot, is not offered. Two windows that touch stay two windows: 09:00–11:30 and 11:30–14:00 offer one-hour slots at 09:00, 10:00, 11:30 and 12:30. A slot is **free** when no exchange the host still has planned overlaps it. Such an exchange is a **busy period** (`BusyPeriod`), half open: an exchange that ends as a slot starts leaves the slot free. A slot that a busy period overlaps is **taken** (`Slot`). The public page shows it, but nobody can book it, and nothing says why it is taken (ADR 0256).
 - **Suspended**: an open page whose calendar is not connected. It offers nothing until the calendar is connected again (`BookingSuspension`).
 - **Host identity** (`HostIdentity`): who the host is to the bookers: their name, their picture, and their account's corporate name and logo.
 - **Booker** (`Booker`): the person who books a slot, as they describe themselves. They give their first name, last name, phone (E.164) and e-mail. All four are required (`IncompleteBooker`, « A booker must give their first name, last name, phone number and e-mail address »).
@@ -49,7 +49,7 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
   - what it offers.
 - Anyone holding a link views the page it leads to at a given moment, without signing in (`ConsultPublicBookingPage`). They see:
   - who the host is, with their account's logo when it has one, their channels and their time zone;
-  - the 14 days from the day after the viewing, on the host's clock, each with its free slots (`FreeSlots`), and how long each slot lasts. The free slots are the windows cut by the page's slot duration, none on an inactive period's day, and none overlapping an exchange the host still has planned for any of its minutes (ADR 0153, 0253).
+  - the 14 days from the day after the viewing, on the host's clock, each with its slots (`Slots`), and how long each slot lasts. The slots are the windows cut by the page's slot duration, none on an inactive period's day. A slot that an exchange the host still has planned overlaps for any of its minutes is taken. A taken slot gives only its start and that it is taken: no exchange, appointment, name or reason (ADR 0153, 0253, 0256).
 
   A code no page currently has, a closed page and a suspended page all get the same answer: no slot, nothing about the host, not even why.
 
@@ -57,10 +57,10 @@ Each lane alone: [Appointment](../event-storming/booking/appointment.svg), [Book
 - Anyone holding a link books a slot without signing in (`BookSlot`, ADR 0164), through the page the link leads to (`BookingPage::book`, an `AppointmentRequest` against the `HostAgenda`):
   - a link offering nothing books nothing (`BookingUnavailable`, « This booking link offers no slots »);
   - a channel the page does not offer is refused (`ChannelNotOffered`);
-  - so is a slot the page does not offer as free, or one another booker took meanwhile (`SlotNotFree`, « This slot was just taken »);
+  - so is a slot the page does not offer, a taken slot, or one another booker took meanwhile (`SlotNotFree`, « This slot was just taken »);
   - a booker who already has an upcoming appointment with the host is told when it is, on the host's clock. The booker is recognized by the same e-mail, whatever its letter case (`AlreadyBooked`, « You already have an appointment »).
 
-  A host's upcoming appointments are busy periods, just like their exchanges (`BusyPeriods`): a booked slot is no longer offered. The booking becomes an exchange the host planned, with one of the account's contacts or a contact to attach (`docs/architecture/contexts.md`). The contact is the one who has the booker's e-mail. Otherwise, it is a new contact to attach made from what the booker typed, even when their phone is a contact's (PersonalData, ADR 0199). Its event in the host's calendar invites the address the booker typed, the one the confirmation page announces, and Google tells them of each change (Connectors, ADR 0175).
+  A host's upcoming appointments are busy periods, just like their exchanges (`BusyPeriods`): a booked slot is taken. The booking becomes an exchange the host planned, with one of the account's contacts or a contact to attach (`docs/architecture/contexts.md`). The contact is the one who has the booker's e-mail. Otherwise, it is a new contact to attach made from what the booker typed, even when their phone is a contact's (PersonalData, ADR 0199). Its event in the host's calendar invites the address the booker typed, the one the confirmation page announces, and Google tells them of each change (Connectors, ADR 0175).
 - An appointment lives as long as the exchange it became (ADR 0171). When the exchange is erased, by the host or with its organization, the appointment is forgotten (`ForgetAppointmentOfErasedExchange`): its slot is free again and its booker has no upcoming appointment. This is a system reaction: the appointment records `AppointmentForgotten` before the repository removes it, without a member (ADR 0231). A cancelled exchange keeps its slot taken until the slot ends.
 
 ## What it publishes
@@ -82,9 +82,9 @@ It forgets an appointment on its exchange's terminal fact (`ExchangeFactsChanged
 ## In the code
 
 - `src/Booking/Domain`:
-  - `BookingPage`, `Window`, `WeeklyWindows`, `Weekday`, `WallClockTime`, `HostTimeZone`, `InactivePeriod`, `InactivePeriodId`, `BookerId`, `Channel`, `OfferedChannels`, `SlotDuration`, `BookingCode`, `BookingPageIntent`, `Availability`, `BusyPeriod`, `BookableDay`, `HostIdentity`, `Booker`, `Appointment`, `AppointmentId`; `AppointmentRequest`, `HostAgenda`;
+  - `BookingPage`, `Window`, `WeeklyWindows`, `Weekday`, `WallClockTime`, `HostTimeZone`, `InactivePeriod`, `InactivePeriodId`, `BookerId`, `Channel`, `OfferedChannels`, `SlotDuration`, `BookingCode`, `BookingPageIntent`, `Availability`, `BusyPeriod`, `BookableDay`, `Slot`, `HostIdentity`, `Booker`, `Appointment`, `AppointmentId`; `AppointmentRequest`, `HostAgenda`;
   - the services `BusyPeriods` and `LinkAvailability`;
-  - the rules `BookingPagePossibilities`, `FreeSlots`, `BookingSuspension`;
+  - the rules `BookingPagePossibilities`, `Slots`, `BookingSuspension`;
   - the repositories `BookingPageRepository` and `AppointmentRepository`;
   - the ports `Hosts` (Accounts), `HostPresentations` (PersonalData), `ConnectedCalendars` and `HostAgendas`, implemented by the API, one context each (ADR 0223). `HostIdentities` puts the host's identity together, and `LinkAvailability` decides that a host may hold their bookers while Accounts gives them the right on personal data. A host Accounts does not know may not.
 - `src/Booking/Application`, in three modules (ADR 0206):
