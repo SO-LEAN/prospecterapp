@@ -6,12 +6,12 @@ import { accountQuery } from '@/features/account/queries'
 import { formatDayAndWeek } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
-import { AccountLogo } from '@/shared/ui/account-logo'
 import { Button } from '@/shared/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/shared/ui/sheet'
 import { Breadcrumb } from './breadcrumb'
 import { CommandPalette } from './command-palette'
 import { useGlobalShortcuts } from './global-shortcuts'
+import { MyAccountLogo } from './my-account-logo'
 import { Navigation } from './navigation'
 import { NewMenu } from './new-menu'
 import { ShortcutsHelp } from './shortcuts-help'
@@ -83,9 +83,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 function MyAccountLogoOnAPhone() {
   const account = useQuery(accountQuery())
   if (!account.data) return null
-  const { legalIdentity, logo } = account.data.organization
 
-  return (
-    <AccountLogo name={legalIdentity.corporateName ?? ''} logoUrl={logo?.mediumUrl} className="md:hidden" />
-  )
+  return <MyAccountLogo account={account.data} className="md:hidden" />
 }

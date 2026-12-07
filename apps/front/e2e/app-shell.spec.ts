@@ -121,7 +121,7 @@ test('signed in, the shell keeps my account’s logo, takes the screen’s width
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Bonjour/ })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
-  const mobileHeaderLogo = page.getByRole('banner').locator(':scope > span')
+  const mobileHeaderLogo = page.getByRole('banner').locator(':scope > span, :scope > svg')
   await expect(mobileHeaderLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
 
   await test.step('on a phone, the tab bar takes the sidebar’s place, each tab under a thumb', async () => {

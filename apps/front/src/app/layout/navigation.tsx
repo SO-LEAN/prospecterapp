@@ -22,9 +22,9 @@ import { platformNameOf } from '@/features/platforms/known-platforms'
 import { myPlatformsQuery } from '@/features/platforms/queries'
 import { cn } from '@/shared/lib/utils'
 import { usePreferences } from '@/shared/stores/preferences'
-import { AccountLogo } from '@/shared/ui/account-logo'
 import { Kbd } from '@/shared/ui/kbd'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { MyAccountLogo } from './my-account-logo'
 import { UserMenu } from './user-menu'
 
 type Item = {
@@ -168,11 +168,7 @@ function MyAccount({
   return (
     <>
       <Link to="/" onClick={onNavigate} aria-label={name}>
-        <AccountLogo
-          name={name}
-          logoUrl={account.organization.logo?.mediumUrl}
-          className={cn(collapsed && FOLDED_LOGO_WIDTH)}
-        />
+        <MyAccountLogo account={account} className={cn(collapsed && FOLDED_LOGO_WIDTH)} />
       </Link>
       {!collapsed && <p className="min-w-0 truncate font-semibold text-[15px] tracking-tight">{name}</p>}
     </>

@@ -205,12 +205,13 @@ describe('the shell of a signed-in member', () => {
     expect(within(theSidebar()).queryByText('Prospecter')).not.toBeInTheDocument()
   })
 
-  it('shows the initials of my account on a tile when it has no logo', async () => {
+  it("shows Prospecter's brand, not my account's initials, when my account has no logo", async () => {
     await renderTheSpaAt('/')
 
     await screen.findByRole('heading', { name: 'Bonjour Ada' })
     const myAccountsLogo = within(theSidebar()).getByRole('link', { name: 'Babbage & Co' })
-    expect(myAccountsLogo).toHaveTextContent(/^BC$/)
+    expect(myAccountsLogo.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    expect(myAccountsLogo.textContent).toBe('')
     expect(myAccountsLogo.querySelector('img')).not.toBeInTheDocument()
   })
 
@@ -499,6 +500,19 @@ describe('the shell of a signed-in member', () => {
     const myAccountsLogo = theTopBar.querySelector(`img[src="${MY_LOGO}"]`)
     expect(myAccountsLogo?.parentElement).toHaveClass('md:hidden')
     expect(theTopBar.querySelector('svg[viewBox="0 0 64 64"]')).not.toBeInTheDocument()
+  })
+
+  it("shows Prospecter's brand in the top bar of a phone when my account has no logo", async () => {
+    await renderTheSpaAt('/')
+
+    await screen.findByRole('heading', { name: 'Bonjour Ada' })
+    const theTopBar = screen
+      .getByRole('navigation', { name: "Fil d'Ariane" })
+      .closest('header') as HTMLElement
+    const prospectersBrand = theTopBar.querySelector('svg[viewBox="0 0 64 64"]')
+    expect(prospectersBrand?.querySelector('rect')).toHaveAttribute('fill', '#0E7C84')
+    expect(prospectersBrand).toHaveClass('md:hidden')
+    expect(theTopBar.querySelector('img')).not.toBeInTheDocument()
   })
 
   it('closes the mobile menu once I pick a page in it', async () => {
