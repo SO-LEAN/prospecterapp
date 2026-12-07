@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import linkedInLogo from '@/assets/platforms/linkedin.svg'
 import maltLogo from '@/assets/platforms/malt.png'
 import { PlatformMark } from './platform-mark'
 
@@ -19,7 +20,10 @@ const DOMAINS_WITH_A_FAVICON = [
 
 describe('PlatformMark', () => {
   it('shows LinkedIn’s logo', () => {
-    expect(theMarkOf('fr.linkedin.com')?.querySelector('path')).toHaveAttribute('fill', '#0A66C2')
+    expect(render(<PlatformMark host="fr.linkedin.com" />).container.querySelector('img')).toHaveAttribute(
+      'src',
+      linkedInLogo,
+    )
   })
 
   it('shows a known platform’s logo', () => {
