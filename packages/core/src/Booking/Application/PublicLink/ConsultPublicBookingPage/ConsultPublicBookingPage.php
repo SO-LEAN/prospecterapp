@@ -6,7 +6,7 @@ namespace Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPag
 
 /**
  * The booking page that a public link leads to, at a given moment. Anyone with the link can read it without signing in.
- * Its free slots start on the next day.
+ * Its slots start on the next day.
  */
 final readonly class ConsultPublicBookingPage
 {

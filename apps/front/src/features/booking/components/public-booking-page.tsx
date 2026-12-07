@@ -357,20 +357,22 @@ function DayOfSlots({ day, timeZone, choosable, chosen, onChoose }: DayProps) {
       {empty ? (
         <span className="text-xs">{t('booking.public.noSlotThatDay')}</span>
       ) : (
-        day.slots.map((moment) => (
-          <Button
-            key={moment}
-            type="button"
-            size="sm"
-            variant={chosen === moment ? 'default' : 'outline'}
-            aria-label={formatFullMoment(moment, timeZone)}
-            aria-pressed={chosen === moment}
-            disabled={!choosable}
-            onClick={() => onChoose(moment)}
-          >
-            {formatHour(moment, timeZone)}
-          </Button>
-        ))
+        day.slots
+          .filter((slot) => !slot.taken)
+          .map(({ start: moment }) => (
+            <Button
+              key={moment}
+              type="button"
+              size="sm"
+              variant={chosen === moment ? 'default' : 'outline'}
+              aria-label={formatFullMoment(moment, timeZone)}
+              aria-pressed={chosen === moment}
+              disabled={!choosable}
+              onClick={() => onChoose(moment)}
+            >
+              {formatHour(moment, timeZone)}
+            </Button>
+          ))
       )}
     </fieldset>
   )

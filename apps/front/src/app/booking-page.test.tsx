@@ -85,6 +85,9 @@ const theBrowserLoadsEveryImage = () => {
   vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(1)
 }
 
+/** A slot the booker may choose. */
+const free = (start: string) => ({ start, taken: false })
+
 const anOpenPage = (channels: string[] = ['call', 'videoCall'], slotMinutes = 15) => ({
   open: true,
   slotMinutes,
@@ -101,7 +104,7 @@ const anOpenPage = (channels: string[] = ['call', 'videoCall'], slotMinutes = 15
   channels,
   timeZone: 'Europe/Paris',
   days: [
-    { day: '2026-11-24', slots: ['2026-11-24T09:00:00+01:00', '2026-11-24T09:15:00+01:00'] },
+    { day: '2026-11-24', slots: [free('2026-11-24T09:00:00+01:00'), free('2026-11-24T09:15:00+01:00')] },
     { day: '2026-11-25', slots: [] },
   ],
 })
@@ -110,7 +113,7 @@ const anOpenPage = (channels: string[] = ['call', 'videoCall'], slotMinutes = 15
 const twoWeeksOfDays = () =>
   Array.from({ length: 14 }, (_, offset) => {
     const day = new Date(Date.UTC(2026, 10, 24 + offset)).toISOString().slice(0, 10)
-    return { day, slots: [`${day}T09:00:00+01:00`] }
+    return { day, slots: [free(`${day}T09:00:00+01:00`)] }
   })
 
 const anOpenPageOfTwoWeeks = () => ({ ...anOpenPage(), days: twoWeeksOfDays() })

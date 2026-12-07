@@ -2,8 +2,8 @@
 @ConsultPublicBookingPage
 Fonctionnalité: Consulter une page de prise de rendez-vous
   En tant que personne à qui un prospecteur a donné son lien public
-  Je veux voir ses créneaux libres, de la durée qu'il a choisie, à partir de demain et sur deux semaines, sans me connecter
-  Afin d'en choisir un, jamais sur un créneau où il a déjà un échange planifié
+  Je veux voir ses créneaux, de la durée qu'il a choisie, à partir de demain et sur deux semaines, sans me connecter
+  Afin d'en choisir un libre, jamais un créneau pris où il a déjà un échange planifié
 
   Contexte:
     Soit l'organisation "SOLEAN IT" qui utilise Prospecter
@@ -72,19 +72,27 @@ Fonctionnalité: Consulter une page de prise de rendez-vous
     Quand on ouvre mon lien public
     Alors le dernier créneau est le lundi 07/12/2026 à 14h45
 
-  Scénario: Un créneau où j'ai un échange planifié n'est pas libre
-    Soit ma prise de rendez-vous est active
-    Et j'ai planifié un appel avec "Ada Lovelace" le 24/11/2026 à 9h10 pour 10 minutes
+  Scénario: Un créneau pris reste visible, sans être réservable
+    Soit ma plage du mardi de 9h00 à 10h00
+    Et ma prise de rendez-vous est active
+    Et j'ai planifié un appel avec "Ada Lovelace" le 24/11/2026 à 9h15 pour 15 minutes
     Quand on ouvre mon lien public
-    Alors le créneau du 24/11/2026 à 9h00 n'est pas libre
-    Et le créneau du 24/11/2026 à 9h15 n'est pas libre
+    Alors le 24/11/2026 montre les créneaux 9h00, 9h15, 9h30 et 9h45
+    Et le créneau du 24/11/2026 à 9h15 est pris
+    Et le créneau du 24/11/2026 à 9h00 est libre
 
-  Scénario: Un créneau occupé en partie n'est pas libre
+  Scénario: Un créneau pris ne dit rien de ce qui l'occupe
+    Soit ma prise de rendez-vous est active
+    Et on a réservé par mon lien public avec "ada@acme.fr" le 24/11/2026 à 9h00
+    Quand on ouvre mon lien public
+    Alors le créneau du 24/11/2026 à 9h00 dit seulement qu'il est pris
+
+  Scénario: Un créneau occupé en partie est pris
     Soit des créneaux de 30 minutes
     Et ma prise de rendez-vous est active
     Et j'ai planifié un appel avec "Ada Lovelace" le 30/11/2026 à 14h15 pour 15 minutes
     Quand on ouvre mon lien public
-    Alors le créneau du 30/11/2026 à 14h00 n'est pas libre
+    Alors le créneau du 30/11/2026 à 14h00 est pris
     Et le créneau du 30/11/2026 à 14h30 est libre
 
   Scénario: La page dit combien de temps durent ses créneaux

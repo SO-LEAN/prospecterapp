@@ -50,7 +50,7 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
             return;
         }
 
-        $output->present(new PublicBookingPage(true, $this->hostOf($schedule), $schedule->channels, $schedule->timeZone, $this->freeDaysOf($schedule, $query->at), $schedule->slotMinutes));
+        $output->present(new PublicBookingPage(true, $this->hostOf($schedule), $schedule->channels, $schedule->timeZone, $this->daysOf($schedule, $query->at), $schedule->slotMinutes));
     }
 
     private function hostOf(BookingSchedule $schedule): PublicHost
@@ -61,14 +61,14 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
     }
 
     /**
-     * @return list<array{day: string, slots: list<string>}>
+     * @return list<array{day: string, slots: list<array{start: string, taken: bool}>}>
      */
-    private function freeDaysOf(BookingSchedule $schedule, \DateTimeImmutable $at): array
+    private function daysOf(BookingSchedule $schedule, \DateTimeImmutable $at): array
     {
         $busyPeriods = $this->busyPeriods->of(new AccountId($schedule->accountId), new MemberId($schedule->host), $at);
         $days = Slots::given(self::availabilityOf($schedule), $busyPeriods, $at);
 
-        return array_map(static fn (BookableDay $day): array => ['day' => $day->day, 'slots' => array_values(array_map(static fn (Slot $slot): string => $slot->start->format(\DATE_ATOM), array_filter($day->slots, static fn (Slot $slot): bool => !$slot->taken)))], $days);
+        return array_map(static fn (BookableDay $day): array => ['day' => $day->day, 'slots' => array_map(static fn (Slot $slot): array => ['start' => $slot->start->format(\DATE_ATOM), 'taken' => $slot->taken], $day->slots)], $days);
     }
 
     private static function availabilityOf(BookingSchedule $schedule): Availability
