@@ -40,8 +40,11 @@ const A_WIDE_SCREEN = '(min-width: 40rem)'
 const DAYS_ON_A_WIDE_SCREEN = 7
 const DAYS_ON_A_PHONE = 3
 
-/** Half a slot's height between two hours that do not touch: a slot is 2rem high, and the column's gap adds 0.5rem. */
-const GAP_BETWEEN_HOURS = 'h-2'
+/**
+ * Half a slot's height between two hours that do not touch, the column's gap of 0.5rem included: 1rem beside a slot
+ * 2rem high, and 1.375rem beside a phone's slot 2.75rem high.
+ */
+const GAP_BETWEEN_HOURS = 'h-2 max-md:h-3.5'
 
 /** An empty cell is as tall as a slot: 2rem, and 2.75rem below 48rem, where every button is a thumb's target (`styles.css`). */
 const AS_TALL_AS_A_SLOT = 'h-8 max-md:h-11'
