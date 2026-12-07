@@ -1,7 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import type { UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import type { Link } from '@/shared/api/commands'
 import { fileBody } from '@/shared/api/upload'
 import { confirmedTwice, newPassword, PASSWORD_MINIMUM_LENGTH } from '@/shared/auth/password-rule'
 import { isPasswordRefused, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
@@ -47,6 +49,7 @@ import { ExternalLinks } from '@/shared/ui/external-links'
 import { ImageUpload } from '@/shared/ui/form/image-upload'
 import { Input } from '@/shared/ui/input'
 import { PasswordInput } from '@/shared/ui/password-input'
+import { useUndoable } from '@/shared/ui/undo-toast'
 import { ExplainedUnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { myName } from '../me'
 import {
@@ -58,6 +61,7 @@ import {
   useChangeMyPassword,
   useChangeMyPicture,
   useRelocateMyOrganization,
+  useRemoveMyOrganizationLogo,
   useReviseMyOrganizationIdentity,
 } from '../mutations'
 import { signInQuery } from '../queries'
@@ -372,7 +376,8 @@ export function MyOrganizationAddressSection({ account }: { account: Account }) 
 export function MyOrganizationLogoSection({ account }: { account: Account }) {
   const { t } = useTranslation()
   const change = useChangeMyOrganizationLogo()
-  const { changeMyOrganizationLogo } = account._links
+  const removal = useMyOrganizationLogoRemoval()
+  const { changeMyOrganizationLogo, removeMyOrganizationLogo } = account._links
   const name = account.organization.legalIdentity.corporateName ?? ''
 
   return (
@@ -382,18 +387,45 @@ export function MyOrganizationLogoSection({ account }: { account: Account }) {
       </CardHeader>
       <CardContent>
         <ImageUpload
-          imageUrl={account.organization.logo?.mediumUrl}
+          imageUrl={removal.leaving ? undefined : account.organization.logo?.mediumUrl}
           alt={name}
           label={t('account.changeLogo')}
-          pending={change.isPending}
+          pending={change.isPending || removal.isPending}
           onUpload={
             changeMyOrganizationLogo
               ? (file) => change.mutate({ link: changeMyOrganizationLogo, ...fileBody(file) })
               : undefined
           }
+          onRemove={
+            removeMyOrganizationLogo && !removal.leaving
+              ? () => removal.remove(removeMyOrganizationLogo)
+              : undefined
+          }
+          removeLabel={t('account.removeLogo')}
           fallback={<span className="font-semibold text-2xl text-muted-foreground">{initials(name)}</span>}
         />
       </CardContent>
     </Card>
   )
+}
+
+/**
+ * Removes my organization's logo once its toast no longer lets me take it back. The logo leaves meanwhile, and comes
+ * back on « Annuler » or on a refusal. Once the removal is answered, the account shows what it became.
+ */
+function useMyOrganizationLogoRemoval() {
+  const { t } = useTranslation()
+  const remove = useRemoveMyOrganizationLogo()
+  const undoable = useUndoable()
+  const [leaving, setLeaving] = useState(false)
+  const back = () => setLeaving(false)
+
+  return {
+    leaving,
+    isPending: remove.isPending,
+    remove: (link: Link) => {
+      setLeaving(true)
+      undoable(t('account.logoRemoved'), () => remove.mutate({ link }, { onSettled: back }), back)
+    },
+  }
 }

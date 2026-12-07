@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { type ReactNode, Suspense } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Toaster } from '@/shared/ui/sonner'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { expectEachLabelBesideItsInvitation } from '@/test/details'
 import type { Account } from '../mutations'
 import { accountQuery, signInQuery } from '../queries'
@@ -296,5 +298,120 @@ describe('my account’s changes', () => {
       method: 'PATCH',
       body: { email: 'ada@lovelace.test' },
     })
+  })
+})
+
+const SOLEAN_LOGO = {
+  url: 'https://static.test/solean.png',
+  smallUrl: 'https://static.test/small/solean.png',
+  mediumUrl: 'https://static.test/medium/solean.png',
+}
+
+/** My account with my organization's logo, which I may change and remove. */
+const myAccountWithALogo: Account = {
+  ...myAccountToChange,
+  organization: {
+    ...myAccountToChange.organization,
+    legalIdentity: { corporateName: 'SOLEAN IT', form: null },
+    logo: SOLEAN_LOGO,
+  },
+  _links: {
+    ...myAccountToChange._links,
+    removeMyOrganizationLogo: { href: '/api/me/organization/logo', method: 'DELETE' },
+  },
+}
+
+const myAccountWithoutALogo: Account = {
+  ...myAccountToChange,
+  organization: {
+    ...myAccountToChange.organization,
+    legalIdentity: { corporateName: 'SOLEAN IT', form: null },
+  },
+}
+
+function renderMyOrganizationLogo(account: Account) {
+  theCache = new QueryClient()
+  render(
+    <QueryClientProvider client={theCache}>
+      <MyOrganizationLogoSection account={account} />
+      <Toaster />
+    </QueryClientProvider>,
+  )
+  return userEvent.setup({
+    advanceTimers: (delay) => {
+      if (vi.isFakeTimers()) {
+        vi.advanceTimersByTime(delay)
+      }
+    },
+  })
+}
+
+describe('my organization’s logo removal', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('removes the logo where my account’s link points, once its toast no longer takes it back', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockResolvedValue(Response.json(myAccountWithoutALogo))
+    const user = renderMyOrganizationLogo(myAccountWithALogo)
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le logo' }))
+    expect(await screen.findByText('Logo retiré')).toBeInTheDocument()
+    expect(theApi).not.toHaveBeenCalled()
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
+    expect({ path: new URL(theRequestSent().url).pathname, method: theRequestSent().method }).toEqual({
+      path: '/api/me/organization/logo',
+      method: 'DELETE',
+    })
+    await waitFor(() => expect(myAccountKept()).toEqual(myAccountWithoutALogo))
+  })
+
+  it('shows my organization’s initials while the toast may take the removal back, and the logo again on « Annuler »', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = renderMyOrganizationLogo(myAccountWithALogo)
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le logo' }))
+    expect(screen.queryByRole('img', { name: 'SOLEAN IT' })).not.toBeInTheDocument()
+    expect(screen.getByText('SI')).toBeInTheDocument()
+    const toast = (await screen.findByText('Logo retiré')).closest('li') as HTMLElement
+    await user.click(within(toast).getByRole('button', { name: 'Annuler' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    expect(theApi).not.toHaveBeenCalled()
+    expect(screen.getByRole('img', { name: 'SOLEAN IT' })).toHaveAttribute('src', SOLEAN_LOGO.mediumUrl)
+  })
+
+  it('shows the logo again when the API refuses its removal', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    theApi.mockResolvedValue(
+      Response.json(
+        {
+          title: 'Conflict',
+          status: 409,
+          detail: 'There is no logo to remove',
+          reason: 'noLogoToRemove',
+          violations: [],
+        },
+        { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    const user = renderMyOrganizationLogo(myAccountWithALogo)
+
+    await user.click(screen.getByRole('button', { name: 'Retirer le logo' }))
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS))
+
+    await vi.waitFor(() => expect(theApi).toHaveBeenCalled())
+    expect(await screen.findByRole('img', { name: 'SOLEAN IT' })).toHaveAttribute(
+      'src',
+      SOLEAN_LOGO.mediumUrl,
+    )
+  })
+
+  it('offers no « Retirer le logo » when my account does not offer to remove it', () => {
+    renderMyOrganizationLogo({ ...myAccountWithALogo, _links: myAccountToChange._links })
+
+    expect(screen.getByRole('img', { name: 'SOLEAN IT' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retirer le logo' })).not.toBeInTheDocument()
   })
 })

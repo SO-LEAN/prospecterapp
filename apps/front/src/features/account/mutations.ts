@@ -91,6 +91,10 @@ export function useChangeMyOrganizationLogo() {
   return useCommand('changeMyOrganizationLogo', { onSuccess: useStoreAccount() })
 }
 
+export function useRemoveMyOrganizationLogo() {
+  return useCommand('removeMyOrganizationLogo', { onSuccess: useStoreAccount() })
+}
+
 /** The password a member signs in with now, and the one they choose instead. */
 export type PasswordChange = { currentPassword: string; password: string }
 
