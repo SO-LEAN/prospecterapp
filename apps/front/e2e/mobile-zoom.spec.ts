@@ -451,3 +451,37 @@ test('on a phone, the public booking page keeps an hour on the same row from one
   if (!first || !second) throw new Error('a slot at 9h30 is not on the screen')
   expect(second.y).toBe(first.y)
 })
+
+/** A phone's slot is a thumb's target, 2.75rem; the column's gap between two cells is 0.5rem. */
+const A_SLOT_ON_A_PHONE = 44
+const A_GAP_BETWEEN_CELLS = 8
+
+/** A public page whose only day has slots at 9h00 and 9h15, then at 10h30, after an hour without any. */
+const aPublicPageWithTwoWindows = {
+  ...aPublicPageWithTwoDaysApart,
+  days: [
+    {
+      day: '2099-03-02',
+      slots: ['09:00', '09:15', '10:30'].map((time) => ({ start: `2099-03-02T${time}:00Z`, taken: false })),
+    },
+  ],
+}
+
+test('on a phone, the public booking page leaves half a slot between two hours that do not touch', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.pathname === `/api/booking-pages/${A_BOOKING_CODE}`,
+    (route) => route.fulfill({ json: aPublicPageWithTwoWindows }),
+  )
+  await page.goto(`/booking/${A_BOOKING_CODE}`)
+  const [before, after] = [
+    page.getByRole('button', { name: /9h15/ }),
+    page.getByRole('button', { name: /10h30/ }),
+  ]
+  await expect(after).toBeVisible()
+
+  const [beforeBox, afterBox] = [await before.boundingBox(), await after.boundingBox()]
+  if (!beforeBox || !afterBox) throw new Error('a slot around the gap is not on the screen')
+  expect(afterBox.y - beforeBox.y).toBe(A_SLOT_ON_A_PHONE + A_GAP_BETWEEN_CELLS + A_SLOT_ON_A_PHONE / 2)
+})
