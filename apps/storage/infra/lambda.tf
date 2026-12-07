@@ -1,12 +1,14 @@
-# The storage in a Lambda with the layers of PHP and imagick of Bref behind its function URL (ADR 0054, 0055, 0063,
-# 0068):
+# The storage in a Lambda with the layers of PHP, imagick and GD of Bref behind its function URL (ADR 0054, 0055,
+# 0063, 0068):
 # build/storage.zip, packaged by make package-storage, redeployed when the version of its code changes. The layers
 # are those of docker/php and docker/lambda (bref/php-85:3.0.10 = layer php-85:21, the image
-# bref/extra-imagick-php-85 of their digest = layer imagick-php-85:4): a new version of Bref changes the three.
+# bref/extra-imagick-php-85 of their digest = layer imagick-php-85:4, bref/extra-gd-php-85 = layer gd-php-85:1): a new
+# version of Bref changes the three. GD writes the booking cards' text: the ImageMagick of imagick has no FreeType.
 locals {
   name          = "prospecter-${var.instance}-storage"
   bref_php      = "arn:aws:lambda:${var.region}:873528684822:layer:php-85:21"
   bref_imagick  = "arn:aws:lambda:${var.region}:403367587399:layer:imagick-php-85:4"
+  bref_gd       = "arn:aws:lambda:${var.region}:403367587399:layer:gd-php-85:1"
   package       = "${path.module}/../../../build/storage.zip"
   ssm_path      = "/prospecter/${var.instance}/storage"
   ssm_arn       = "arn:aws:ssm:${var.region}:${var.aws_account_id}:parameter${local.ssm_path}"
@@ -80,7 +82,7 @@ resource "aws_lambda_function" "storage" {
   role             = aws_iam_role.lambda.arn
   runtime          = "provided.al2023"
   handler          = "public/index.php"
-  layers           = [local.bref_php, local.bref_imagick]
+  layers           = [local.bref_php, local.bref_imagick, local.bref_gd]
   memory_size      = 1024
   timeout          = 28
   filename         = local.package

@@ -1,10 +1,12 @@
 # The command line of the PHP apps (tests, Composer, console, PHPStan), on the PHP of their Lambdas (ADR 0055,
 # 0056): the dev image of Bref is the PHP of its layer with Xdebug and Composer; the layer of imagick is the one
-# of the storage function; make, zip and tar package the api and the storage for AWS (make/lambda.mk).
+# of the storage function, and its layer of GD, which writes the text of the booking cards (ImageMagick's has no
+# FreeType); make, zip and tar package the api and the storage for AWS (make/lambda.mk).
 
-# the runtimes of docker/lambda and of the layers on AWS (php-85:21 and imagick-php-85:4, apps/*/infra/lambda.tf):
-# changed together (ADR 0056)
+# the runtimes of docker/lambda and of the layers on AWS (php-85:21, imagick-php-85:4 and gd-php-85:1,
+# apps/*/infra/lambda.tf): changed together (ADR 0056)
 FROM bref/extra-imagick-php-85:3@sha256:b6ea36cf9e6bdd8e9a73b20dcf2b578eee27a914785ddf28da07624fb48c303d AS imagick
+FROM bref/extra-gd-php-85@sha256:f2ef519e9e5b6fe61008e2290f9fa3ba4e7378e6594be2616eeb402a7452803f AS gd
 
 # libfaketime, which no package of Amazon Linux holds: the tests of the core and of the storage a year later
 # (make test CLOCK_SHIFT=+365d, ADR 0150)
@@ -25,6 +27,7 @@ ARG UID=1000
 ARG GID=1000
 
 COPY --from=imagick /opt /opt
+COPY --from=gd /opt /opt
 COPY --from=faketime /usr/local/lib/faketime /usr/local/lib/faketime
 # the volume composer-cache, created empty, takes the owner of its mount point: the developer, who writes in it
 RUN dnf install -y git unzip zip tar make shadow-utils >/dev/null && dnf clean all \

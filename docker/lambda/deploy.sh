@@ -210,20 +210,21 @@ subscription_rule() {
 deploy_apps() {
     php=$(layer "$PHP_LAYER" /build/php.zip)
     imagick=$(layer "$IMAGICK_LAYER" /build/imagick.zip)
+    gd=$(layer "$GD_LAYER" /build/gd.zip)
 
     # MiniStack answers every preflight from the CORS of the HTTP API, never passing it to the function as AWS does
     # without one: the API gets the same CORS as its nelmio_cors in dev
     http_api api "$(lambda_function api "$(api_variables)" "$php")" \
         "AllowOrigins=https://prospecter.localhost$PUBLIC_PORT_SUFFIX,AllowMethods=GET,OPTIONS,POST,PATCH,DELETE,AllowHeaders=content-type,authorization,ExposeHeaders=location,x-debug-token,x-debug-token-link,MaxAge=3600"
     # the storage answers images: Bref sends them base64-encoded only when asked
-    http_api storage "$(lambda_function storage ",BREF_BINARY_RESPONSES=1$PUBLIC_VARIABLES" "$php" "$imagick")"
+    http_api storage "$(lambda_function storage ",BREF_BINARY_RESPONSES=1$PUBLIC_VARIABLES" "$php" "$imagick" "$gd")"
 
     # warm a few functions and the caches of Symfony
     warm_api 3 &
     curl -s -o /dev/null "$AWS_ENDPOINT_URL/_aws/execute-api/prospecter-dev-storage/local/storage/small/none" &
     wait
 
-    echo "Lambdas prospecter-dev-api and prospecter-dev-storage with $php and $imagick, behind their HTTP APIs (stage local)"
+    echo "Lambdas prospecter-dev-api and prospecter-dev-storage with $php, $imagick and $gd, behind their HTTP APIs (stage local)"
 }
 
 # recycle_reactions: keeps the relay and the worker, their mappings and the bus rules. They load the checkout's code
