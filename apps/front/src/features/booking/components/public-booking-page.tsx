@@ -166,7 +166,7 @@ function OpenPage({ code, onSlotTaken, host, channels, hostTimeZone, days, slotM
           )}
         </div>
       </div>
-      <PoweredByProspecter />
+      <PoweredByProspecter className="mt-6" />
     </main>
   )
 }
@@ -180,6 +180,8 @@ function Booked({ host, channel, email, phone }: BookedProps) {
     <CardPage
       title={t('booking.public.booked.title')}
       description={t('booking.public.booked.invitation', { email })}
+      brand={host.organizationLogo ? <AccountLogo logoUrl={host.organizationLogo.mediumUrl} /> : undefined}
+      foot={<PoweredByProspecter />}
     >
       <p className="text-sm">
         {channel === 'call'
@@ -224,12 +226,14 @@ function HostPanel({ host, slotMinutes }: { host: Host; slotMinutes: number }) {
   )
 }
 
-/** Credits Prospecter discreetly at the page's foot, whether the panel's top shows the host's company logo or not. */
-function PoweredByProspecter() {
+/** Credits Prospecter discreetly at the page's foot, whether the page's top shows the host's company logo or not. */
+function PoweredByProspecter({ className }: { className?: string }) {
   const { t } = useTranslation()
 
   return (
-    <footer className="mt-6 flex items-center justify-center gap-1.5 text-muted-foreground text-xs">
+    <footer
+      className={cn('flex items-center justify-center gap-1.5 text-muted-foreground text-xs', className)}
+    >
       <BrandMark className="size-4" />
       <span>{t('booking.public.poweredBy')}</span>
     </footer>
