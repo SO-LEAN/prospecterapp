@@ -403,6 +403,7 @@ use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgain
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgainHandler;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\RelocateHandler;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogoHandler;
+use Prospecter\Core\Prospecting\Application\Organization\ReviseFromDirectory\ReviseFromDirectoryHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseLegalIdentity\ReviseLegalIdentityHandler;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\FoundEstablishment;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\KeptEstablishments;
@@ -1654,6 +1655,7 @@ final class Application
             new ReviseLegalIdentityHandler($this->organizations, $this->events, $this->organizationSirets, $this->duplicateSuspicion),
             new ChangeContactDetailsHandler($this->organizations, $this->events, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites),
             new RelocateHandler($this->organizations, $this->events, $this->geoLocalizer, $this->duplicateSuspicion),
+            new ReviseFromDirectoryHandler($this->organizations, $this->events, $this->organizationSirets, $this->geoLocalizer, $this->duplicateSuspicion),
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),

@@ -25,6 +25,7 @@ use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLong
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\Relocate;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogo;
+use Prospecter\Core\Prospecting\Application\Organization\ReviseFromDirectory\ReviseFromDirectory;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseLegalIdentity\ReviseLegalIdentity;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
@@ -36,6 +37,7 @@ use Prospecter\Core\Prospecting\Application\Organization\WriteObservations\Write
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
 use Prospecter\Core\Prospecting\Domain\Event\DuplicateSuspicionLifted;
+use Prospecter\Core\Prospecting\Domain\Event\Relocated;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -211,6 +213,38 @@ final class OrganizationContext implements Context
     {
         $values = Vocabulary::values(Vocabulary::rows($table));
         $this->application->dispatch(new Relocate($this->me(), $this->scenario->idOf($name), $values['rue'], $values['code postal'], $values['ville'], $values['pays'], $this->application->now()));
+    }
+
+    #[When('je reprends de l\'annuaire, pour :name :')]
+    public function iReviseFromTheDirectory(string $name, TableNode $table): void
+    {
+        $values = Vocabulary::values(Vocabulary::rows($table));
+        $this->application->dispatch(new ReviseFromDirectory(
+            prospectorId: $this->me(),
+            id: $this->scenario->idOf($name),
+            executedAt: $this->application->now(),
+            corporateName: $values['raison sociale'],
+            form: $values['forme juridique'],
+            siret: $values['SIRET'],
+            street: $values['rue'],
+            postalCode: $values['code postal'],
+            city: $values['ville'],
+            country: $values['pays'],
+        ));
+    }
+
+    #[When('je ne reprends rien de l\'annuaire, pour :name')]
+    public function iReviseNothingFromTheDirectory(string $name): void
+    {
+        $this->application->dispatch(new ReviseFromDirectory(prospectorId: $this->me(), id: $this->scenario->idOf($name), executedAt: $this->application->now()));
+    }
+
+    #[Then(':name a déménagé')]
+    public function itHasMoved(string $name): void
+    {
+        $organizationId = $this->scenario->idOf($name);
+
+        Expect::that(array_any($this->application->events->published(Relocated::class), static fn (Relocated $event): bool => $event->subject()->value === $organizationId), sprintf('"%s" was expected to have moved', $name));
     }
 
     #[When('j\'efface l\'adresse de :name')]
@@ -616,7 +650,7 @@ final class OrganizationContext implements Context
     {
         $values = Vocabulary::values(array_diff_key($details, ['logo' => true]));
         $manager = $this->scenario->managerOf($organization);
-        $organization->reviseLegalIdentity(new LegalIdentity(StateOf::the($organization)->object('legalIdentity', LegalIdentity::class)->corporateName, $values['forme juridique'], siret: Siret::orNone($values['SIRET'])), by: $manager, at: $this->application->now());
+        $organization->reviseLegalIdentity(new LegalIdentity(StateOf::the($organization)->object('legalIdentity', LegalIdentity::class)->corporateName, $values['forme juridique'], $values['type'], siret: Siret::orNone($values['SIRET'])), by: $manager, at: $this->application->now());
         $organization->changeContactDetails(Vocabulary::contactDetails($values), new WebPresence(ExternalReferences::designating(Vocabulary::links($values), Designated::Organization), Website::orNone($values['site web'])), $manager, $this->application->now());
         $address = Vocabulary::address($values);
         $organization->relocateTo($address, null === $address ? null : $this->application->geoLocation->find((string) $address), by: $manager, at: $this->application->now());

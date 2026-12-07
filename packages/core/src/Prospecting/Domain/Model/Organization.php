@@ -372,7 +372,14 @@ final class Organization implements ReleasesEvents
     public function reviseFromDirectory(DirectoryExcerpt $excerpt, ?Location $location, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OrganizationIntent::ReviseFromDirectory);
-        $this->reviseLegalIdentity(new LegalIdentity($excerpt->corporateName), $by, $at);
+
+        if ($excerpt->revisesLegalIdentity()) {
+            $this->reviseLegalIdentity($excerpt->over($this->legalIdentity), $by, $at);
+        }
+
+        if (null !== $excerpt->address) {
+            $this->relocateTo($excerpt->address, $location, $by, $at);
+        }
     }
 
     public function relocateTo(?Address $address, ?Location $location, MemberId $by, \DateTimeImmutable $at): void
