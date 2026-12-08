@@ -209,7 +209,7 @@ class EndpointRightsApiTest extends ApiTestCase
         $routes = Typed::object(self::getContainer()->get(RouterInterface::class), RouterInterface::class)->getRouteCollection()->all();
         $security = self::service(Security::class, 'security.helper');
 
-        return array_filter($routes, static fn (Route $route): bool => str_starts_with(Typed::string($route->getDefault('_controller')), 'App\\') && self::MEMBERS_FIREWALL === $security->getFirewallConfig(Request::create($route->getPath()))?->getName());
+        return array_filter($routes, static fn (Route $route): bool => str_starts_with(Typed::string($route->getDefault('_controller')), 'App\\') && self::MEMBERS_FIREWALL === $security->getFirewallConfig(Request::create($route->getPath(), $route->getMethods()[0] ?? Request::METHOD_GET))?->getName());
     }
 
     /**

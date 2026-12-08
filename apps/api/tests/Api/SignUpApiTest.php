@@ -12,6 +12,8 @@ use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\SecurityBundle\Security\FirewallMap;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Uid\Uuid;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
@@ -46,6 +48,18 @@ class SignUpApiTest extends ApiTestCase
         $this->assertSame(UserPool::SIGN_UP_CLIENT_NAME, $client['ClientName']);
         $this->assertSame($pool->signUpClientSecret(), $client['ClientSecret']);
         $this->assertSame([], $client['ExplicitAuthFlows'] ?? []);
+    }
+
+    public function testOnlyTheSignUpAndItsConfirmationAreOpenToAnyone(): void
+    {
+        $firewalls = self::getContainer()->get('security.firewall.map');
+        $this->assertInstanceOf(FirewallMap::class, $firewalls);
+        $firewallOf = static fn (string $method, string $path): ?string => $firewalls->getFirewallConfig(Request::create($path, $method))?->getName();
+
+        $this->assertSame(
+            ['sign_ups', 'sign_ups', 'api'],
+            [$firewallOf('POST', '/api/sign-ups'), $firewallOf('POST', '/api/sign-ups/an-id/confirmation'), $firewallOf('GET', '/api/sign-ups')],
+        );
     }
 
     public function testAPersonSignsUpAndCognitoEmailsThemACodeWhileTheirSignUpAwaitsItsConfirmation(): void
