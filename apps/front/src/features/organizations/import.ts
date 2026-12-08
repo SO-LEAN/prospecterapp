@@ -118,7 +118,10 @@ export function readImport(bytes: ArrayBuffer): ImportRead {
   }
 }
 
-/** A file's text in UTF-8, or else in Windows-1252, the encoding a spreadsheet in French saves a CSV in by default. */
+/**
+ * A file's text, decoded as UTF-8, or as Windows-1252 when it is not valid UTF-8. A French spreadsheet saves its CSV
+ * files in Windows-1252 by default.
+ */
 function textOf(bytes: ArrayBuffer): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)

@@ -119,8 +119,8 @@ export function useOrganizationIdentification(clues: OrganizationClues): Identif
 const IDENTIFIED_AT_ONCE = 100
 
 /**
- * What the account knows of each organization of a list, in its order, or undefined until the API tells. The list is
- * asked by batches of a hundred, all at once.
+ * What the account knows about each organization in a list, in the list's order. An organization's entry stays
+ * undefined until the API answers. The list goes to the API in batches of a hundred, all sent at once.
  */
 export function useOrganizationsIdentification(
   organizations: OrganizationClues[],
