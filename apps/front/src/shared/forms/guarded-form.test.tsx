@@ -44,8 +44,13 @@ describe('a guarded form', () => {
 })
 
 const SRC = join(import.meta.dirname, '../..')
-/** The forms outside the shell, where Backspace never goes back: the sign-in and the public booking page. */
-const OUTSIDE_THE_SHELL = ['features/sign-in/', 'features/booking/', 'shared/forms/guarded-form.ts']
+/** The forms outside the shell, where Backspace never goes back: the sign-in, the sign-up and the public booking page. */
+const OUTSIDE_THE_SHELL = [
+  'features/sign-in/',
+  'features/sign-up/',
+  'features/booking/',
+  'shared/forms/guarded-form.ts',
+]
 const IMPORTS_USE_FORM = /import\s*\{[^}]*\buseForm\b[^}]*\}\s*from\s*'react-hook-form'/
 
 /** The front's source files that build a form with React Hook Form's own `useForm`. */

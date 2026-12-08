@@ -8,11 +8,14 @@ const WRITTEN_COMMANDS = [
 ]
 
 /**
- * Sent without a link on purpose (ADR 0224): the booking a visitor takes on a public booking page, the code Google
- * sends back after `connectGoogle` or `reconnect`, and preparing an upload, one step of attaching a file.
+ * Sent without a link on purpose (ADR 0224): the booking a visitor takes on a public booking page, a person's sign-up
+ * and its confirmation, the code Google sends back after `connectGoogle` or `reconnect`, and preparing an upload, one
+ * step of attaching a file.
  */
 const SENT_WITHOUT_A_LINK = [
   'POST /api/booking-pages/{code}/appointments',
+  'POST /api/sign-ups',
+  'POST /api/sign-ups/{id}/confirmation',
   'POST /api/me/connections/google',
   'POST /api/uploads',
 ]

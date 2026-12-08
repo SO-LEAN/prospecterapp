@@ -17,6 +17,7 @@ import { Route as AppCatalogueRouteImport } from './../routes/_app/catalogue'
 import { Route as AppSettingsRouteImport } from './../routes/_app/settings'
 import { Route as AuthForgottenPasswordRouteImport } from './../routes/auth/forgotten-password'
 import { Route as AuthSignInRouteImport } from './../routes/auth/sign-in'
+import { Route as AuthSignUpRouteImport } from './../routes/auth/sign-up'
 import { Route as BookingCodeRouteImport } from './../routes/booking.$code'
 import { Route as AppCampaignsIndexRouteImport } from './../routes/_app/campaigns/index'
 import { Route as AppCampaignsCampaignIdRouteImport } from './../routes/_app/campaigns/$campaignId'
@@ -76,6 +77,11 @@ const AuthForgottenPasswordRoute = AuthForgottenPasswordRouteImport.update({
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/auth/sign-in',
   path: '/auth/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSignUpRoute = AuthSignUpRouteImport.update({
+  id: '/auth/sign-up',
+  path: '/auth/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookingCodeRoute = BookingCodeRouteImport.update({
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRouteWithChildren
   '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
+  '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/catalogue': typeof AppCatalogueRoute
   '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
+  '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
   '/': typeof AppIndexRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
+  '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
   '/_app/': typeof AppIndexRoute
   '/_app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/forgotten-password'
     | '/auth/sign-in'
+    | '/auth/sign-up'
     | '/booking/$code'
     | '/campaigns/$campaignId'
     | '/campaigns/new'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/catalogue'
     | '/auth/forgotten-password'
     | '/auth/sign-in'
+    | '/auth/sign-up'
     | '/booking/$code'
     | '/'
     | '/campaigns/$campaignId'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/auth/forgotten-password'
     | '/auth/sign-in'
+    | '/auth/sign-up'
     | '/booking/$code'
     | '/_app/'
     | '/_app/campaigns/$campaignId'
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AuthForgottenPasswordRoute: typeof AuthForgottenPasswordRoute
   AuthSignInRoute: typeof AuthSignInRoute
+  AuthSignUpRoute: typeof AuthSignUpRoute
   BookingCodeRoute: typeof BookingCodeRoute
 }
 
@@ -434,6 +447,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/sign-in'
       fullPath: '/auth/sign-in'
       preLoaderRoute: typeof AuthSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/sign-up': {
+      id: '/auth/sign-up'
+      path: '/auth/sign-up'
+      fullPath: '/auth/sign-up'
+      preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/booking/$code': {
@@ -659,6 +679,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthForgottenPasswordRoute: AuthForgottenPasswordRoute,
   AuthSignInRoute: AuthSignInRoute,
+  AuthSignUpRoute: AuthSignUpRoute,
   BookingCodeRoute: BookingCodeRoute,
 }
 export const routeTree = rootRouteImport
