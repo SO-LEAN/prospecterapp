@@ -29,8 +29,8 @@ export function countryName(code: string | null | undefined): string | null {
 }
 
 /**
- * The code of the country a member wrote by its ISO code or by its French name, as the list shows it, whatever its
- * capitals and accents. Null for a country the list lacks.
+ * The country code for what a member wrote: an ISO code, or a French name as the list shows it. Capitals and accents
+ * do not count. Null when the list lacks the country.
  */
 export function countryCodeOf(written: string): string | null {
   const typed = written.trim()
