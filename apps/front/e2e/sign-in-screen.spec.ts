@@ -177,7 +177,7 @@ test('a member who forgot their password gets a code, chooses a new password and
   expect(passwordPutBack.status(), 'the demonstration password is put back').toBe(200)
 })
 
-/** A call the member makes on MiniStack's user pool with their own access token, as the settings will. */
+/** A call the member makes on MiniStack's user pool with their own access token, as the settings do. */
 async function askTheUserPool(page: Page, action: string, body: Record<string, unknown>) {
   const answer = await page.request.post(`${API_URL}/cognito/`, {
     headers: {
@@ -212,7 +212,7 @@ function fromBase32(secret: string) {
   return Buffer.from(bytes.map((byte) => Number.parseInt(byte, 2)))
 }
 
-/** The newcomer enrols an authenticator app without a screen, as the settings will let them. */
+/** The newcomer enrols an authenticator app without a screen, with the calls the settings make. */
 async function enrolAnAuthenticatorApp(page: Page): Promise<string> {
   const { SecretCode } = await askTheUserPool(page, 'AssociateSoftwareToken', {})
   const verified = await askTheUserPool(page, 'VerifySoftwareToken', {
