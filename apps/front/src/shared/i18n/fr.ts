@@ -1119,6 +1119,13 @@ export const fr = {
       confirm: 'Activer la double authentification',
       turnedOn: 'Double authentification activée',
       turningOnFailed: 'L’activation de la double authentification a échoué, réessayez.',
+      turnOff: {
+        action: 'Désactiver',
+        title: 'Désactiver la double authentification ?',
+        description: 'La connexion ne demandera plus que votre mot de passe.',
+        failed: 'La désactivation de la double authentification a échoué, réessayez.',
+      },
+      turnedOff: 'Double authentification désactivée',
     },
   },
   catalogue: {

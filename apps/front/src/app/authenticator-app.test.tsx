@@ -18,6 +18,7 @@ const theUserPool = vi.hoisted(() => ({
   authenticatorAppIsOn: vi.fn<() => Promise<boolean>>(),
   associateAuthenticatorApp: vi.fn<(loginEmail: string) => Promise<AuthenticatorAppSetup>>(),
   turnAuthenticatorAppOn: vi.fn<(code: string) => Promise<void>>(),
+  turnAuthenticatorAppOff: vi.fn<() => Promise<void>>(),
 }))
 
 vi.mock('@/shared/auth/session', () => ({
@@ -81,6 +82,14 @@ async function turnItOnWith(code: string) {
   await userEvent.click(screen.getByRole('button', { name: 'Activer la double authentification' }))
 }
 
+async function turnItOff() {
+  theUserPool.authenticatorAppIsOn.mockResolvedValue(true)
+  await openTheSettings()
+  await userEvent.click(within(await theSection()).getByRole('button', { name: 'Désactiver' }))
+  const confirmation = await screen.findByRole('dialog', { name: 'Désactiver la double authentification ?' })
+  await userEvent.click(within(confirmation).getByRole('button', { name: 'Désactiver' }))
+}
+
 describe('my authenticator app', () => {
   beforeEach(() => {
     theApiAnswers()
@@ -88,6 +97,9 @@ describe('my authenticator app', () => {
     theUserPool.associateAuthenticatorApp.mockResolvedValue(SETUP)
     theUserPool.turnAuthenticatorAppOn.mockImplementation(async () => {
       theUserPool.authenticatorAppIsOn.mockResolvedValue(true)
+    })
+    theUserPool.turnAuthenticatorAppOff.mockImplementation(async () => {
+      theUserPool.authenticatorAppIsOn.mockResolvedValue(false)
     })
   })
 
@@ -196,5 +208,46 @@ describe('my authenticator app', () => {
     expect(screen.queryByLabelText('Code de l’application d’authentification')).not.toBeInTheDocument()
     expect(within(await theSection()).getByRole('button', { name: 'Activer' })).toBeInTheDocument()
     expect(theUserPool.turnAuthenticatorAppOn).not.toHaveBeenCalled()
+  })
+
+  it('turns it off once I confirm, so my sign-in asks for my password alone', async () => {
+    await turnItOff()
+
+    expect(await screen.findByText('Double authentification désactivée')).toBeInTheDocument()
+    expect(theUserPool.turnAuthenticatorAppOff).toHaveBeenCalledOnce()
+    expect(await theSection()).toHaveTextContent(
+      'Désactivée : la connexion ne demande que votre mot de passe.',
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('says turning it off failed when the user pool cannot be reached, my app still on', async () => {
+    theUserPool.turnAuthenticatorAppOff.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await turnItOff()
+
+    const confirmation = screen.getByRole('dialog', { name: 'Désactiver la double authentification ?' })
+    expect(await within(confirmation).findByRole('alert')).toHaveTextContent(
+      'La désactivation de la double authentification a échoué, réessayez.',
+    )
+
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Annuler' }))
+
+    expect(await theSection()).toHaveTextContent('Activée')
+  })
+
+  it('forgets a failure to turn it off when I confirm again later', async () => {
+    theUserPool.turnAuthenticatorAppOff.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await turnItOff()
+    const failed = screen.getByRole('dialog', { name: 'Désactiver la double authentification ?' })
+    await within(failed).findByRole('alert')
+    await userEvent.click(within(failed).getByRole('button', { name: 'Annuler' }))
+
+    await userEvent.click(within(await theSection()).getByRole('button', { name: 'Désactiver' }))
+
+    const confirmation = await screen.findByRole('dialog', {
+      name: 'Désactiver la double authentification ?',
+    })
+    expect(within(confirmation).queryByRole('alert')).not.toBeInTheDocument()
   })
 })
