@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GESTURES_COLUMN, LINE_COLUMNS, TITLE_COLUMN, WHEN_COLUMN } from '@/shared/ui/line-columns'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import { Toaster } from '@/shared/ui/sonner'
 import { TooltipProvider } from '@/shared/ui/tooltip'
@@ -141,7 +142,7 @@ describe('the days before the erasure', () => {
 })
 
 describe('a contact to attach, as a line to process', () => {
-  it('shows each with their email and last meeting on one line, and the days left before their erasure, orange from a week, red the day before', async () => {
+  it('shows each with their email below their name, and the days left before their erasure, orange from a week, red the day before', async () => {
     await showTheLine(ada(new Date(2026, 10, 25)))
 
     const line = theLine()
@@ -149,10 +150,20 @@ describe('a contact to attach, as a line to process', () => {
       'href',
       `/contacts/${ADA}`,
     )
-    expect(line.querySelector('[data-slot="line-details"]')).toHaveTextContent(
-      'ada@acme.fr · ven. 20 nov. · 14h00',
-    )
+    expect(line.querySelector('[data-slot="line-details"]')).toHaveTextContent(/^ada@acme\.fr$/)
     expect(within(line).getByTitle('Effacé dans 7 jours')).toHaveAttribute('data-urgency', 'soon')
+  })
+
+  it('says when they were last met in the column where an exchange says when it happens: its day, and its hour below', async () => {
+    await showTheLine(ada(new Date(2026, 10, 25)))
+
+    const lastMeeting = theLine().querySelector('time') as HTMLElement
+    expect(lastMeeting).toHaveAttribute('datetime', new Date(2026, 10, 20, 14, 0).toISOString())
+    expect(lastMeeting).toHaveClass(...WHEN_COLUMN.split(' '))
+    expect([...lastMeeting.children].map((part) => [part.textContent, part.className])).toEqual([
+      ['ven. 20 nov.', 'block font-semibold'],
+      ['14h00', 'block text-muted-foreground text-xs'],
+    ])
   })
 
   it('shows the days left in short, and says them in full to a screen reader', async () => {
@@ -192,28 +203,19 @@ describe('a contact to attach, as a line to process', () => {
     expect(screen.getByTitle('Effacé dans 1 jour')).toHaveAttribute('data-urgency', 'imminent')
   })
 
+  it('puts its name and email, then its days left and its attachment, in an exchange’s columns, set by classes jsdom does not compute', async () => {
+    await showTheLine(ada(new Date(2026, 11, 20)))
+
+    const days = screen.getByTitle('Effacé dans 32 jours')
+    expect(theLine()).toHaveClass(...LINE_COLUMNS.split(' '))
+    expect(screen.getByRole('link', { name: 'Ada Lovelace' }).parentElement).toHaveClass(
+      ...TITLE_COLUMN.split(' '),
+    )
+    expect(days.parentElement).toHaveClass(...GESTURES_COLUMN.split(' '))
+    expect(days.parentElement).toContainElement(screen.getByRole('button', { name: 'Rattacher' }))
+  })
+
   describe('on a phone, its layout set by its classes that jsdom does not compute', () => {
-    it('keeps the date of the last meeting on one line', async () => {
-      await showTheLine(ada(new Date(2026, 11, 20)))
-
-      expect(screen.getByText('ven. 20 nov. · 14h00')).toHaveClass('whitespace-nowrap')
-    })
-
-    it('keeps the name and the date beside the attachment, in the room the line leaves them', async () => {
-      await showTheLine(ada(new Date(2026, 11, 20)))
-
-      expect(theLine()).not.toHaveClass('flex-wrap')
-      expect(screen.getByText('ven. 20 nov. · 14h00').closest('.flex-1')).toHaveClass('min-w-0')
-    })
-
-    it('stacks the days left above the attachment, side by side on a wider screen', async () => {
-      await showTheLine(ada(new Date(2026, 11, 20)))
-
-      const days = screen.getByTitle('Effacé dans 32 jours')
-      expect(days.parentElement).toHaveClass('flex-col', 'items-end', 'sm:flex-row', 'sm:items-center')
-      expect(days.parentElement).toContainElement(screen.getByRole('button', { name: 'Rattacher' }))
-    })
-
     it('leaves the icon of the attachment out, to keep room for the date', async () => {
       await showTheLine(ada(new Date(2026, 11, 20)))
 
