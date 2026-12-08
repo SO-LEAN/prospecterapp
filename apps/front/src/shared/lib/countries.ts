@@ -27,3 +27,20 @@ export const otherCountries: Country[] = all
 export function countryName(code: string | null | undefined): string | null {
   return code ? (countryNames.of(code) ?? code) : null
 }
+
+/**
+ * The code of the country a member wrote by its ISO code or by its French name, as the list shows it, whatever its
+ * capitals and accents. Null for a country the list lacks.
+ */
+export function countryCodeOf(written: string): string | null {
+  const typed = written.trim()
+
+  return (
+    all.find((country) => isTheSameName(country.code, typed) || isTheSameName(country.name, typed))?.code ??
+    null
+  )
+}
+
+/** Two names that differ only by their capitals or their accents. */
+const isTheSameName = (name: string, written: string) =>
+  name.localeCompare(written, 'fr', { sensitivity: 'base' }) === 0
