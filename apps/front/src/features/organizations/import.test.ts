@@ -139,6 +139,12 @@ describe('readImport', () => {
     )
   })
 
+  it('numbers each line as a spreadsheet does, the first one naming the columns', () => {
+    const read = readImport(fileOf('Raison sociale\nAcme\nGlobex\nInitech'))
+
+    expect(read.kind === 'rows' && read.rows.map(({ line }) => line)).toEqual([2, 3, 4])
+  })
+
   it('reads no link in a blank « Liens » cell', () => {
     const read = readImport(fileOf('Raison sociale,Liens\nAcme, '))
 
