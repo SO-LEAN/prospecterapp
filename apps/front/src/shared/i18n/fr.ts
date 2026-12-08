@@ -488,6 +488,7 @@ export const fr = {
     title: 'Organisations',
     subtitle: 'Les organisations que vous prospectez, les plus récentes d’abord.',
     new: 'Nouvelle organisation',
+    importThem: 'Importer',
     searchPlaceholder: 'Rechercher par nom ou e-mail…',
     empty: {
       title: 'Aucune organisation',
@@ -556,6 +557,27 @@ export const fr = {
       explanation: 'Elle ressemble, par son nom et sa ville, à :',
     },
     import: {
+      title: 'Importer des organisations',
+      subtitle:
+        'Déposez un fichier CSV : vous voyez ce qui sera créé et ce qui existe déjà, avant de rien créer.',
+      mayNot: 'Vous ne pouvez pas importer d’organisations.',
+      invitation: 'Déposez un fichier CSV ici, ou',
+      choose: 'choisissez-le',
+      columns:
+        'Une organisation par ligne. La première ligne nomme les colonnes, sous les libellés du formulaire « Nouvelle organisation » : Raison sociale (obligatoire), Forme juridique, Type, SIRET, E-mail, Téléphone, Pays de la langue, Liens, Site web, Rue, Code postal, Ville, Pays, Observations.',
+      line: 'Ligne',
+      state: 'État',
+      states: {
+        checking: 'Vérification…',
+        known: 'Déjà dans votre base',
+        toConfirm: 'Peut-être déjà dans votre base',
+        new: 'À créer',
+        inError: 'En erreur',
+      },
+      errorOf: '{{column}} : {{message}}',
+      unreadable:
+        'Ce fichier n’est pas un CSV lisible : sa première ligne doit nommer les colonnes, dont « Raison sociale », et chaque ligne suivante, une organisation.',
+      tooManyRows: 'Ce fichier a plus de {{count, number}} lignes : découpez-le en fichiers plus courts.',
       unknownCountry: 'Pays inconnu : « {{country}} ».',
     },
     start: {

@@ -24,6 +24,7 @@ import { Route as AppCampaignsNewRouteImport } from './../routes/_app/campaigns/
 import { Route as AppContactsIndexRouteImport } from './../routes/_app/contacts/index'
 import { Route as AppContactsNewRouteImport } from './../routes/_app/contacts/new'
 import { Route as AppOrganizationsIndexRouteImport } from './../routes/_app/organizations/index'
+import { Route as AppOrganizationsImportRouteImport } from './../routes/_app/organizations/import'
 import { Route as AppOrganizationsNewRouteImport } from './../routes/_app/organizations/new'
 import { Route as AppSettingsIndexRouteImport } from './../routes/_app/settings/index'
 import { Route as AppSettingsBookingRouteImport } from './../routes/_app/settings/booking'
@@ -112,6 +113,11 @@ const AppOrganizationsIndexRoute = AppOrganizationsIndexRouteImport.update({
   path: '/organizations/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrganizationsImportRoute = AppOrganizationsImportRouteImport.update({
+  id: '/organizations/import',
+  path: '/organizations/import',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOrganizationsNewRoute = AppOrganizationsNewRouteImport.update({
   id: '/organizations/new',
   path: '/organizations/new',
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
   '/contacts/new': typeof AppContactsNewRoute
+  '/organizations/import': typeof AppOrganizationsImportRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
   '/settings/booking': typeof AppSettingsBookingRoute
   '/settings/calendar': typeof AppSettingsCalendarRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
   '/contacts/new': typeof AppContactsNewRoute
+  '/organizations/import': typeof AppOrganizationsImportRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
   '/settings/booking': typeof AppSettingsBookingRoute
   '/settings/calendar': typeof AppSettingsCalendarRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/_app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/_app/campaigns/new': typeof AppCampaignsNewRoute
   '/_app/contacts/new': typeof AppContactsNewRoute
+  '/_app/organizations/import': typeof AppOrganizationsImportRoute
   '/_app/organizations/new': typeof AppOrganizationsNewRoute
   '/_app/settings/booking': typeof AppSettingsBookingRoute
   '/_app/settings/calendar': typeof AppSettingsCalendarRoute
@@ -283,6 +292,7 @@ export interface FileRouteTypes {
     | '/campaigns/$campaignId'
     | '/campaigns/new'
     | '/contacts/new'
+    | '/organizations/import'
     | '/organizations/new'
     | '/settings/booking'
     | '/settings/calendar'
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/campaigns/$campaignId'
     | '/campaigns/new'
     | '/contacts/new'
+    | '/organizations/import'
     | '/organizations/new'
     | '/settings/booking'
     | '/settings/calendar'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/_app/campaigns/$campaignId'
     | '/_app/campaigns/new'
     | '/_app/contacts/new'
+    | '/_app/organizations/import'
     | '/_app/organizations/new'
     | '/_app/settings/booking'
     | '/_app/settings/calendar'
@@ -471,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/organizations'
       fullPath: '/organizations/'
       preLoaderRoute: typeof AppOrganizationsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/organizations/import': {
+      id: '/_app/organizations/import'
+      path: '/organizations/import'
+      fullPath: '/organizations/import'
+      preLoaderRoute: typeof AppOrganizationsImportRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/organizations/new': {
@@ -604,6 +623,7 @@ interface AppRouteChildren {
   AppCampaignsCampaignIdRoute: typeof AppCampaignsCampaignIdRoute
   AppCampaignsNewRoute: typeof AppCampaignsNewRoute
   AppContactsNewRoute: typeof AppContactsNewRoute
+  AppOrganizationsImportRoute: typeof AppOrganizationsImportRoute
   AppOrganizationsNewRoute: typeof AppOrganizationsNewRoute
   AppCampaignsIndexRoute: typeof AppCampaignsIndexRoute
   AppContactsIndexRoute: typeof AppContactsIndexRoute
@@ -622,6 +642,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCampaignsCampaignIdRoute: AppCampaignsCampaignIdRoute,
   AppCampaignsNewRoute: AppCampaignsNewRoute,
   AppContactsNewRoute: AppContactsNewRoute,
+  AppOrganizationsImportRoute: AppOrganizationsImportRoute,
   AppOrganizationsNewRoute: AppOrganizationsNewRoute,
   AppCampaignsIndexRoute: AppCampaignsIndexRoute,
   AppContactsIndexRoute: AppContactsIndexRoute,
