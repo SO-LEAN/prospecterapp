@@ -185,6 +185,7 @@ services:
     Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever: '@App\Accounts\Persistence\DynamoMyPlatformsRetriever'
     Prospecter\Core\Accounts\Application\Port\MemberRetriever: '@App\Accounts\Persistence\DynamoMemberRetriever'
     Prospecter\Core\Accounts\Application\Port\AccountListRetriever: '@App\Accounts\Persistence\DynamoAccountListRetriever'
+    Prospecter\Core\Accounts\Domain\Repository\SignUpRepository: '@App\Accounts\Persistence\DynamoSignUpRepository'
     Prospecter\Core\PersonalData\Domain\Repository\PersonRepository: '@App\PersonalData\Persistence\DynamoPersonRepository'
     Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever: '@App\PersonalData\Persistence\DynamoPersonCardRetriever'
     Prospecter\Core\PersonalData\Application\Port\DesignatedContactRetriever: '@App\PersonalData\Persistence\DynamoDesignatedContactRetriever'

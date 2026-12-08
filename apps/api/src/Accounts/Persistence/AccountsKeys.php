@@ -12,6 +12,7 @@ final class AccountsKeys
 {
     public const string ACCOUNT = 'ACCOUNT';
     public const string MEMBER = 'MEMBER';
+    public const string SIGN_UP = 'SIGN_UP';
     /** every account, listed in `GSI1` by its id */
     public const string ALL_ACCOUNTS = 'ACCOUNTS';
 
@@ -23,5 +24,10 @@ final class AccountsKeys
     public static function member(string $id): string
     {
         return self::MEMBER.'#'.$id;
+    }
+
+    public static function signUp(string $id): string
+    {
+        return self::SIGN_UP.'#'.$id;
     }
 }
