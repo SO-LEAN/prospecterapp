@@ -171,6 +171,19 @@ describe('session', () => {
     expect(Amplify.configure).toHaveBeenCalledBefore(vi.mocked(confirmSignIn))
   })
 
+  it('refuses a sign-in with the code that Cognito asks another step of', async () => {
+    vi.mocked(confirmSignIn).mockResolvedValue({
+      isSignedIn: false,
+      nextStep: { signInStep: 'RESET_PASSWORD' },
+    })
+    const session = await theSession()
+
+    await expect(session.signInWithCode('123456')).rejects.toEqual({
+      code: 'RESET_PASSWORD',
+      message: 'Another step is required to sign in',
+    })
+  })
+
   it('tells why the user pool refuses the code, by its code', async () => {
     vi.mocked(confirmSignIn).mockRejectedValue(
       new AuthError({ name: 'CodeMismatchException', message: 'Invalid code received for user' }),
