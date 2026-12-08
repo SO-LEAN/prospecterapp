@@ -91,7 +91,7 @@ class SignUpsTest extends TestCase
     {
         $this->signUps->confirm(self::THE_SIGN_UP, '123456');
 
-        $this->assertSame(['AdminGetUser', 'ConfirmSignUp', 'AdminUpdateUserAttributes', 'AdminDisableUser', 'ListUsers'], $this->asked);
+        $this->assertSame(['AdminGetUser', 'ConfirmSignUp', 'AdminDisableUser', 'ListUsers', 'AdminUpdateUserAttributes'], $this->asked);
     }
 
     public function testAnEmailCognitoGaveAnotherUserMeanwhileLeavesTheSignUpUnconfirmed(): void
@@ -120,6 +120,7 @@ class SignUpsTest extends TestCase
             $this->signUps->confirm(self::THE_SIGN_UP, '123456');
         } finally {
             $this->assertContains('AdminDisableUser', $this->asked);
+            $this->assertNotContains('AdminUpdateUserAttributes', $this->asked, 'Two users would sign in with the same verified email');
         }
     }
 

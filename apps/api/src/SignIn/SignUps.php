@@ -39,7 +39,8 @@ final readonly class SignUps
     /**
      * Cognito checks the code it emailed, which verifies the email, before anything reads who holds that email. The
      * person cannot sign in until their sign-up is validated. MiniStack's pool confirms without verifying, so the API
-     * says the email is verified too. Its pool also lets two users confirm one email, which Cognito refuses.
+     * says the email is verified too, once no other user holds it: its pool lets two users confirm one email, which
+     * Cognito refuses.
      *
      * @throws SignUpCodeRefused   for a wrong or expired code, or a sign-up Cognito does not know
      * @throws EmailTakenMeanwhile when another user confirmed the email first
@@ -57,11 +58,11 @@ final readonly class SignUps
         } catch (CognitoIdentityProviderException $refusal) {
             throw self::ALIAS_EXISTS === $refusal->getAwsErrorCode() ? EmailTakenMeanwhile::by($id) : self::codeRefusal($refusal);
         }
-        $this->cognito->adminUpdateUserAttributes(['UserPoolId' => $this->pool->id(), 'Username' => $id, 'UserAttributes' => [['Name' => 'email_verified', 'Value' => 'true']]]);
         $this->cognito->adminDisableUser(['UserPoolId' => $this->pool->id(), 'Username' => $id]);
         if ($this->isTaken($email, except: $id)) {
             throw EmailTakenMeanwhile::by($id);
         }
+        $this->cognito->adminUpdateUserAttributes(['UserPoolId' => $this->pool->id(), 'Username' => $id, 'UserAttributes' => [['Name' => 'email_verified', 'Value' => 'true']]]);
     }
 
     /**
