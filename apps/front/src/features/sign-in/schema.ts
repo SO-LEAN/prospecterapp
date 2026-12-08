@@ -9,6 +9,12 @@ export const signInSchema = z.object({
 
 export type SignInValues = z.infer<typeof signInSchema>
 
+export const signInCodeSchema = z.object({
+  code: z.string().trim(),
+})
+
+export type SignInCodeValues = z.infer<typeof signInCodeSchema>
+
 export const codeRequestSchema = z.object({
   email: z.email({ error: () => i18n.t('validation.email') }),
 })

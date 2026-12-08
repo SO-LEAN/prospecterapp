@@ -1,17 +1,31 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 
 const theUserPool = vi.hoisted(() => ({
   signIn: vi.fn<(email: string, password: string) => Promise<void>>(),
+  signInWithCode: vi.fn<(code: string) => Promise<void>>(),
 }))
 
 vi.mock('@/shared/auth/session', async (importOriginal) => {
   const { session } = await importOriginal<typeof import('@/shared/auth/session')>()
-  return { session: { ...session, signIn: theUserPool.signIn } }
+  return { session: { ...session, ...theUserPool } }
 })
+
+afterEach(() => {
+  vi.resetAllMocks()
+})
+
+const CODE_REQUIRED = { code: 'CodeRequired', message: "An authenticator app's code is required" }
+const THE_CODE_FIELD = "Code de l'application d'authentification"
+
+async function signInWithMyPassword() {
+  await userEvent.type(await screen.findByLabelText('E-mail'), 'prospector@solean-it.io')
+  await userEvent.type(screen.getByLabelText('Mot de passe'), 'password')
+  await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+}
 
 /** The sign-in screen (`routes/auth/sign-in.tsx`), as the Filon draws it, on the SPA's routes. */
 describe('the sign-in screen', () => {
@@ -62,5 +76,110 @@ describe('the sign-in screen', () => {
     expect(
       screen.queryByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
     ).not.toBeInTheDocument()
+  })
+
+  it('signs a member without an authenticator app in with their password alone', async () => {
+    theUserPool.signIn.mockResolvedValue()
+    const router = await renderTheSpaAt('/auth/sign-in?returnTo=%2Fbooking%2Fa-code')
+
+    await signInWithMyPassword()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
+    expect(theUserPool.signInWithCode).not.toHaveBeenCalled()
+  })
+
+  it('asks a member who turned their authenticator app on for its code, after their password', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    await renderTheSpaAt('/auth/sign-in')
+
+    await signInWithMyPassword()
+
+    expect(await screen.findByLabelText(THE_CODE_FIELD)).toHaveFocus()
+    expect(screen.queryByLabelText('Mot de passe')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('signs the member in with a valid code, then opens the page they asked for', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    theUserPool.signInWithCode.mockResolvedValue()
+    const router = await renderTheSpaAt('/auth/sign-in?returnTo=%2Fbooking%2Fa-code')
+    await signInWithMyPassword()
+
+    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), ' 123456 ')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(theUserPool.signInWithCode).toHaveBeenCalledWith('123456')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
+  })
+
+  it('tells a wrong code, the member still signed out and free to try another one', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    theUserPool.signInWithCode.mockRejectedValueOnce({
+      code: 'CodeMismatchException',
+      message: 'Invalid code received for user',
+    })
+    theUserPool.signInWithCode.mockResolvedValueOnce()
+    const router = await renderTheSpaAt('/auth/sign-in?returnTo=%2Fbooking%2Fa-code')
+    await signInWithMyPassword()
+
+    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), '000000')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Code incorrect : réessayez.')
+    expect(screen.getByLabelText(THE_CODE_FIELD)).toHaveValue('')
+    expect(screen.getByLabelText(THE_CODE_FIELD)).toHaveFocus()
+    expect(router.state.location.pathname).toBe('/auth/sign-in')
+    await userEvent.type(screen.getByLabelText(THE_CODE_FIELD), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
+  })
+
+  it('says the sign-in failed when the user pool is out of reach, the code kept', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    theUserPool.signInWithCode.mockRejectedValue(new TypeError('Failed to fetch'))
+    await renderTheSpaAt('/auth/sign-in')
+    await signInWithMyPassword()
+
+    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('La connexion a échoué, réessayez.')
+    expect(screen.getByLabelText(THE_CODE_FIELD)).toHaveValue('123456')
+  })
+
+  it('asks the member to wait once they tried too many codes', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    theUserPool.signInWithCode.mockRejectedValue({
+      code: 'TooManyRequestsException',
+      message: 'Too many requests',
+    })
+    await renderTheSpaAt('/auth/sign-in')
+    await signInWithMyPassword()
+
+    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Trop de tentatives échouées : réessayez dans une minute.',
+    )
+  })
+
+  it('asks for the password again once the sign-in expired, saying why', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    theUserPool.signInWithCode.mockRejectedValue({
+      code: 'NotAuthorizedException',
+      message: 'Invalid session for the user, session is expired.',
+    })
+    await renderTheSpaAt('/auth/sign-in')
+    await signInWithMyPassword()
+
+    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(await screen.findByLabelText('Mot de passe')).toBeInTheDocument()
+    expect(screen.queryByLabelText(THE_CODE_FIELD)).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La connexion a expiré : saisissez à nouveau votre mot de passe.',
+    )
   })
 })

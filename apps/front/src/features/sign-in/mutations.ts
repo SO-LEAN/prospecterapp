@@ -1,12 +1,20 @@
 import { useMutation } from '@tanstack/react-query'
 import { session } from '@/shared/auth/session'
 import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
-import type { CodeRequestValues, NewPasswordValues, SignInValues } from './schema'
+import type { CodeRequestValues, NewPasswordValues, SignInCodeValues, SignInValues } from './schema'
 
 /** Sends the credentials to the user pool. The form shows every failure: a refusal (wrong password, too many attempts), or the user pool out of reach. */
 export function useSignIn() {
   return useMutation({
     mutationFn: ({ email, password }: SignInValues) => session.signIn(email, password),
+    meta: { silentErrors: true },
+  })
+}
+
+/** Ends the sign-in with the authenticator app's code. The form shows every failure. */
+export function useSignInWithCode() {
+  return useMutation({
+    mutationFn: ({ code }: SignInCodeValues) => session.signInWithCode(code),
     meta: { silentErrors: true },
   })
 }

@@ -18,3 +18,10 @@ export const isTooManyAttempts = (error: unknown) =>
 /** The user pool refuses a new password that breaks its policy. */
 export const isPasswordRefused = (error: unknown) =>
   isUserPoolRefusal(error) && error.code === 'InvalidPasswordException'
+
+/** The member turned their authenticator app on: the user pool asks for its code before signing them in. */
+export const isCodeRequired = (error: unknown) => isUserPoolRefusal(error) && error.code === 'CodeRequired'
+
+/** The sign-in waited too long for the code, or its session was used up: the member gives their password again. */
+export const isSignInExpired = (error: unknown) =>
+  isUserPoolRefusal(error) && error.code === 'NotAuthorizedException'
