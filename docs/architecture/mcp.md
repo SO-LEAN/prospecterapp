@@ -152,7 +152,7 @@ AI (Claude)                         API (api.<domain>)                          
     - `get-next-recipient` (`Campaigning\Mcp\NextRecipientTool`, no endpoint, ADR 0186) returns the next recipient of a campaign being led.
       - It returns how PersonalData says the recipient is reached, the message rendered for them, and its mode. It returns its `instruction`, which `Campaigning\NextRecipientPresenter` words for the AI (send as is or adapt). It also returns how many recipients are left.
       - Its access is that of `get-campaign-message`.
-      - It passes over the recipients that an exchange of the campaign was already logged with, before the worker processes them (ADR 0195).
+      - It passes over the recipients that an exchange of the campaign was already logged with, before the worker processes them (ADR 0195). It counts them among the recipients processed today on the day their exchange happens (ADR 0261).
       - It takes the member's `timeZone` (UTC otherwise). It answers the campaign's `dailyCap`: its `sends`, the recipients `processedToday` on the member's day, and whether the cap is `reached`. Once it is reached, it still answers the recipient, with a `warning` that tells the AI to stop and ask its member.
       - Once the campaign is no longer being led, or nobody else is left, it is refused with `campaignNotRunning`.
   - The writes:
