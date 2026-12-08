@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign;
 
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\ContactFirstExchange;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaign;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignOutput;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService;
@@ -25,6 +26,6 @@ final readonly class WhichContactsHaveExchangesOfCampaignHandler implements Quer
         $contacts = array_map(static fn (string $id): ContactId => new ContactId($id), $query->contactIds);
         $firstExchanges = $this->exchanges->firstExchangesOf(new AccountId($query->accountId), new CampaignId($query->campaignId), $contacts);
 
-        $output->present(array_map(static fn (FirstCampaignExchange $exchange): string => $exchange->contact->value, $firstExchanges));
+        $output->present(array_map(static fn (FirstCampaignExchange $exchange): ContactFirstExchange => new ContactFirstExchange($exchange->contact->value, $exchange->at), $firstExchanges));
     }
 }

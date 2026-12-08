@@ -6,7 +6,9 @@ namespace App\Campaigns\AntiCorruption;
 
 use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
+use Prospecter\Core\Campaigns\Domain\Model\LoggedExchange;
 use Prospecter\Core\Campaigns\Domain\Port\CampaignExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\ContactFirstExchange;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\KeptContacts;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaign;
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService;
@@ -25,13 +27,13 @@ final readonly class ProspectingCampaignExchanges implements CampaignExchanges
     /**
      * @param list<ContactId> $recipients
      *
-     * @return list<ContactId>
+     * @return list<LoggedExchange>
      */
-    public function exchangedWith(AccountId $accountId, CampaignId $campaign, array $recipients): array
+    public function loggedExchangesWith(AccountId $accountId, CampaignId $campaign, array $recipients): array
     {
         $kept = new KeptContacts();
         ($this->whichContactsHaveExchangesOfCampaignService)(new WhichContactsHaveExchangesOfCampaign($accountId->value, $campaign->value, array_map(static fn (ContactId $recipient): string => $recipient->value, $recipients)), $kept);
 
-        return array_map(static fn (string $contact): ContactId => new ContactId($contact), $kept->contactIds);
+        return array_map(static fn (ContactFirstExchange $exchange): LoggedExchange => new LoggedExchange(new ContactId($exchange->contactId), $exchange->at), $kept->exchanges);
     }
 }
