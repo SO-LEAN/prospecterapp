@@ -4,14 +4,19 @@ import {
   confirmResetPassword,
   confirmSignIn,
   fetchAuthSession,
+  fetchMFAPreference,
   resetPassword,
+  setUpTOTP,
   signIn,
   signOut,
+  updateMFAPreference,
   updatePassword,
+  verifyTOTPSetup,
 } from 'aws-amplify/auth'
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
 import { sessionStorage } from 'aws-amplify/utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Session } from './session'
 
 vi.mock('aws-amplify', () => ({ Amplify: { configure: vi.fn() } }))
 vi.mock('aws-amplify/auth', async (original) => ({
@@ -19,10 +24,14 @@ vi.mock('aws-amplify/auth', async (original) => ({
   confirmResetPassword: vi.fn(),
   confirmSignIn: vi.fn(),
   fetchAuthSession: vi.fn(),
+  fetchMFAPreference: vi.fn(),
   resetPassword: vi.fn(),
+  setUpTOTP: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
+  updateMFAPreference: vi.fn(),
   updatePassword: vi.fn(),
+  verifyTOTPSetup: vi.fn(),
 }))
 vi.mock('aws-amplify/auth/cognito', () => ({
   cognitoUserPoolsTokenProvider: { setKeyValueStorage: vi.fn() },
@@ -58,6 +67,13 @@ beforeEach(() => {
   vi.mocked(confirmResetPassword).mockResolvedValue()
   vi.mocked(confirmSignIn).mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } })
   vi.mocked(updatePassword).mockResolvedValue()
+  vi.mocked(verifyTOTPSetup).mockResolvedValue()
+  vi.mocked(updateMFAPreference).mockResolvedValue()
+  vi.mocked(fetchMFAPreference).mockResolvedValue({})
+  vi.mocked(setUpTOTP).mockResolvedValue({
+    sharedSecret: 'JBSWY3DPEHPK3PXP',
+    getSetupUri: () => new URL('otpauth://totp/Prospecter?secret=JBSWY3DPEHPK3PXP'),
+  })
 })
 
 afterEach(() => {
@@ -353,5 +369,80 @@ describe('session', () => {
     await session.changePassword('the current password', 'a new password')
 
     expect(Amplify.configure).toHaveBeenCalledBefore(vi.mocked(updatePassword))
+  })
+
+  it('tells that the member turned their authenticator app on', async () => {
+    vi.mocked(fetchMFAPreference).mockResolvedValue({ enabled: ['TOTP'], preferred: 'TOTP' })
+    const session = await theSession()
+
+    expect(await session.authenticatorAppIsOn()).toBe(true)
+  })
+
+  it('tells that the member has no authenticator app on', async () => {
+    vi.mocked(fetchMFAPreference).mockResolvedValue({})
+    const session = await theSession()
+
+    expect(await session.authenticatorAppIsOn()).toBe(false)
+  })
+
+  it('gives the secret of a new authenticator app, and the address its QR code holds', async () => {
+    vi.mocked(setUpTOTP).mockResolvedValue({
+      sharedSecret: 'JBSWY3DPEHPK3PXP',
+      getSetupUri: (appName, accountName) =>
+        new URL(`otpauth://totp/${appName}:${accountName}?secret=JBSWY3DPEHPK3PXP&issuer=${appName}`),
+    })
+    const session = await theSession()
+
+    expect(await session.associateAuthenticatorApp('grace@babbage.example')).toEqual({
+      secret: 'JBSWY3DPEHPK3PXP',
+      setupUri: 'otpauth://totp/Prospecter:grace@babbage.example?secret=JBSWY3DPEHPK3PXP&issuer=Prospecter',
+    })
+  })
+
+  it('turns the authenticator app on with its first code, then asks for its code at each sign-in', async () => {
+    const session = await theSession()
+
+    await session.turnAuthenticatorAppOn('123456')
+
+    expect(verifyTOTPSetup).toHaveBeenCalledWith({ code: '123456' })
+    expect(updateMFAPreference).toHaveBeenCalledWith({ totp: 'PREFERRED' })
+    expect(verifyTOTPSetup).toHaveBeenCalledBefore(vi.mocked(updateMFAPreference))
+  })
+
+  it('tells why the user pool refuses the first code, by its code, the app still off', async () => {
+    vi.mocked(verifyTOTPSetup).mockRejectedValue(
+      new AuthError({ name: 'EnableSoftwareTokenMFAException', message: 'Code mismatch' }),
+    )
+    const session = await theSession()
+
+    await expect(session.turnAuthenticatorAppOn('000000')).rejects.toEqual({
+      code: 'EnableSoftwareTokenMFAException',
+      message: 'Code mismatch',
+    })
+    expect(updateMFAPreference).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [
+      'reading whether the authenticator app is on',
+      fetchMFAPreference,
+      (session: Session) => session.authenticatorAppIsOn(),
+    ],
+    [
+      'adding an authenticator app',
+      setUpTOTP,
+      (session: Session) => session.associateAuthenticatorApp('grace@babbage.example'),
+    ],
+    [
+      'turning the authenticator app on',
+      verifyTOTPSetup,
+      (session: Session) => session.turnAuthenticatorAppOn('123456'),
+    ],
+  ])('configures the user pool before %s', async (_, call, act) => {
+    const session = await theSession()
+
+    await act(session)
+
+    expect(Amplify.configure).toHaveBeenCalledBefore(vi.mocked(call))
   })
 })
