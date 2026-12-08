@@ -1,7 +1,8 @@
+import { createHmac } from 'node:crypto'
 import type { Locator, Page } from '@playwright/test'
 import { colorOf, contrastBetween, READABLE_TEXT_CONTRAST } from './colors'
 import { expect, test } from './fixtures'
-import { accessTokenOf, SIGNED_IN_WITHIN } from './sign-in'
+import { accessTokenOf, SIGNED_IN_WITHIN, submitTheSignInScreen } from './sign-in'
 import { API_URL } from './stack'
 
 const LOGO_SIDE = 80
@@ -174,4 +175,80 @@ test('a member who forgot their password gets a code, chooses a new password and
     }),
   })
   expect(passwordPutBack.status(), 'the demonstration password is put back').toBe(200)
+})
+
+/** A call the member makes on MiniStack's user pool with their own access token, as the settings will. */
+async function askTheUserPool(page: Page, action: string, body: Record<string, unknown>) {
+  const answer = await page.request.post(`${API_URL}/cognito/`, {
+    headers: {
+      'Content-Type': 'application/x-amz-json-1.1',
+      'X-Amz-Target': `AWSCognitoIdentityProviderService.${action}`,
+    },
+    data: JSON.stringify({ AccessToken: await accessTokenOf(page), ...body }),
+  })
+  expect(answer.status(), `${action} answered`).toBe(200)
+  return answer.json()
+}
+
+const AN_AUTHENTICATOR_APP_STEP = 30
+const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+
+/** The six digits an authenticator app shows for a secret, some steps away from now (RFC 6238, RFC 4226). */
+function codeOfTheAuthenticatorApp(secret: string, steps = 0) {
+  // biome-ignore lint/plugin: the user pool checks the code against its own real clock
+  const counter = Math.floor(Date.now() / 1000 / AN_AUTHENTICATOR_APP_STEP) + steps
+  const message = Buffer.alloc(8)
+  message.writeBigUInt64BE(BigInt(counter))
+  const digest = createHmac('sha1', fromBase32(secret)).update(message).digest()
+  const offset = (digest.at(-1) ?? 0) & 0x0f
+  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, '0')
+}
+
+function fromBase32(secret: string) {
+  const bits = [...secret.replace(/=+$/, '')]
+    .map((letter) => BASE32.indexOf(letter).toString(2).padStart(5, '0'))
+    .join('')
+  const bytes = bits.match(/.{8}/g) ?? []
+  return Buffer.from(bytes.map((byte) => Number.parseInt(byte, 2)))
+}
+
+/** The newcomer enrols an authenticator app without a screen, as the settings will let them. */
+async function enrolAnAuthenticatorApp(page: Page): Promise<string> {
+  const { SecretCode } = await askTheUserPool(page, 'AssociateSoftwareToken', {})
+  const verified = await askTheUserPool(page, 'VerifySoftwareToken', {
+    UserCode: codeOfTheAuthenticatorApp(SecretCode),
+  })
+  expect(verified.Status, 'the authenticator app verified').toBe('SUCCESS')
+  await askTheUserPool(page, 'SetUserMFAPreference', {
+    SoftwareTokenMfaSettings: { Enabled: true, PreferredMfa: true },
+  })
+  return SecretCode
+}
+
+test('a member who turned their authenticator app on signs in with its code, after a wrong one', async ({
+  page,
+}) => {
+  await submitTheSignInScreen(page, NEWCOMER)
+  const secret = await enrolAnAuthenticatorApp(page)
+  await page.evaluate(() => sessionStorage.clear())
+
+  await page.goto('/auth/sign-in')
+  await page.getByLabel('E-mail').fill(NEWCOMER)
+  await page.getByLabel('Mot de passe').fill('password')
+  await page.getByRole('button', { name: 'Se connecter' }).click()
+  const theCode = page.getByLabel("Code de l'application d'authentification")
+  await theCode.fill(codeOfTheAuthenticatorApp(secret, -10))
+  await page.getByRole('button', { name: 'Valider le code' }).click()
+  await expect(page.getByRole('alert'), 'a wrong code refused').toHaveText('Code incorrect : réessayez.')
+
+  await theCode.fill(codeOfTheAuthenticatorApp(secret))
+  await page.getByRole('button', { name: 'Valider le code' }).click()
+
+  await expect(
+    page.getByRole('heading', { name: 'Complétez votre profil' }),
+    'signed in with the code',
+  ).toBeVisible(SIGNED_IN_WITHIN)
+  await askTheUserPool(page, 'SetUserMFAPreference', {
+    SoftwareTokenMfaSettings: { Enabled: false, PreferredMfa: false },
+  })
 })
