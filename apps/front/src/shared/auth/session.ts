@@ -88,6 +88,16 @@ const toldByItsCode = <T>(call: Promise<T>): Promise<T> =>
     throw refusalOf(error)
   })
 
+/** Refuses, by its name, any step Cognito still asks for before the member is signed in. */
+function refusedUnlessDone(signInStep: string) {
+  if (signInStep !== 'DONE') {
+    throw {
+      code: signInStep,
+      message: 'Another step is required to sign in',
+    } satisfies UserPoolRefusal
+  }
+}
+
 async function accessTokenOfTheTab(forceRefresh: boolean): Promise<string | null> {
   await onTheUserPool()
   try {
@@ -111,17 +121,13 @@ export const session: Session = {
     if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_TOTP_CODE') {
       throw CODE_REQUIRED
     }
-    if (nextStep.signInStep !== 'DONE') {
-      throw {
-        code: nextStep.signInStep,
-        message: 'Another step is required to sign in',
-      } satisfies UserPoolRefusal
-    }
+    refusedUnlessDone(nextStep.signInStep)
   },
 
   async signInWithCode(code) {
     await onTheUserPool()
-    await toldByItsCode(confirmSignIn({ challengeResponse: code }))
+    const { nextStep } = await toldByItsCode(confirmSignIn({ challengeResponse: code }))
+    refusedUnlessDone(nextStep.signInStep)
   },
 
   async requestPasswordReset(email) {
