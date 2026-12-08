@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\Accounts\Domain\Event\OrganizationSignedUp;
+use Prospecter\Core\Accounts\Domain\Event\SignUpConfirmed;
 use Prospecter\Core\Accounts\Domain\Exception\SignUpWithoutCorporateName;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
@@ -52,5 +53,20 @@ final class SignUp implements ReleasesEvents
     public function id(): SignUpId
     {
         return $this->id;
+    }
+
+    /**
+     * The person confirmed their email: the sign-up waits for its validation. A sign-up confirmed already stays as it
+     * is.
+     */
+    public function confirm(\DateTimeImmutable $at): void
+    {
+        if (SignUpStatus::AwaitingConfirmation !== $this->status) {
+            return;
+        }
+
+        $this->status = SignUpStatus::AwaitingValidation;
+        $this->modifiedAt = $at;
+        $this->recordThat(new SignUpConfirmed($this->accountId, $this->id, $at));
     }
 }
