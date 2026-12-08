@@ -107,4 +107,30 @@ describe('the gestures of a line on a phone', () => {
 
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Fait'])
   })
+
+  it('leaves the menu’s room empty when the line offers no other gesture, so that « Fait » keeps its place', () => {
+    render(<GestureColumns label="Autres gestes" done={<button type="button">Fait</button>} />)
+
+    expect(theColumns()).toEqual([
+      ['done', 'Fait'],
+      ['menu', ''],
+    ])
+    expect(document.querySelector('[data-column="menu"]')).toHaveClass('size-8', 'shrink-0')
+  })
+
+  it('puts the menu in its column', () => {
+    render(
+      <GestureColumns
+        label="Autres gestes"
+        done={<button type="button">Fait</button>}
+        missed={aGesture('Manqué')}
+      />,
+    )
+
+    expect(
+      within(document.querySelector('[data-column="menu"]') as HTMLElement).getByRole('button', {
+        name: 'Autres gestes',
+      }),
+    ).toBeInTheDocument()
+  })
 })
