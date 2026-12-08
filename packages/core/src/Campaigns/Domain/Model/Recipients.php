@@ -108,12 +108,31 @@ final readonly class Recipients
     }
 
     /**
+     * When each recipient was processed. A recipient still to handle counts at the moment of the campaign exchange that
+     * Prospecting logged with them, until Campaigns processes that exchange's facts (ADR 0261).
+     *
+     * @param list<LoggedExchange> $loggedExchanges
+     *
      * @return list<?\DateTimeImmutable>
      */
     #[\NoDiscard]
-    public function processedAt(): array
+    public function processedAt(array $loggedExchanges): array
     {
-        return array_map(static fn (Recipient $recipient): ?\DateTimeImmutable => $recipient->processedAt, $this->recipients);
+        return array_map(static fn (Recipient $recipient): ?\DateTimeImmutable => $recipient->processedAt ?? self::loggedMomentOf($recipient, $loggedExchanges), $this->recipients);
+    }
+
+    /**
+     * A recipient no longer to handle is not processed by their logged exchange.
+     *
+     * @param list<LoggedExchange> $loggedExchanges
+     */
+    private static function loggedMomentOf(Recipient $recipient, array $loggedExchanges): ?\DateTimeImmutable
+    {
+        if (!$recipient->isPending()) {
+            return null;
+        }
+
+        return array_find($loggedExchanges, static fn (LoggedExchange $exchange): bool => $recipient->is($exchange->contact))?->at;
     }
 
     /**
