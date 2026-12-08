@@ -6,6 +6,7 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
+use Prospecter\Core\Accounts\Domain\Model\SignUp;
 use Prospecter\Core\Booking\Domain\Model\Appointment;
 use Prospecter\Core\Booking\Domain\Model\BookingPage;
 use Prospecter\Core\Campaigns\Domain\Model\Campaign;
@@ -81,6 +82,8 @@ final class InMemoryDatabase
     private array $bookingPages = [];
     /** @var array<string, Appointment> by their id */
     private array $appointments = [];
+    /** @var array<string, SignUp> by their id */
+    private array $signUps = [];
 
     public function isEmpty(): bool
     {
@@ -120,6 +123,19 @@ final class InMemoryDatabase
         $this->campaigns = $snapshot->campaigns;
         $this->bookingPages = $snapshot->bookingPages;
         $this->appointments = $snapshot->appointments;
+        $this->signUps = $snapshot->signUps;
+    }
+
+    public function storeSignUp(SignUp $signUp): void
+    {
+        $this->signUps[$signUp->id()->value] = self::withoutItsEvents($signUp);
+    }
+
+    public function signUp(string $id): ?SignUp
+    {
+        $signUp = $this->signUps[$id] ?? null;
+
+        return null === $signUp ? null : clone $signUp;
     }
 
     public function storeBookingPage(BookingPage $page): void
