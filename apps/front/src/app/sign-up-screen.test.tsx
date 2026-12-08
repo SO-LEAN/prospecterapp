@@ -42,8 +42,21 @@ const refusedCode = (reason: string, detail: string) =>
     violations: [{ propertyPath: 'code', title: detail, reason }],
   })
 
+/** The toast a mutation's network failure shows, which this screen replaces with its own message under the form. */
+const SERVER_OUT_OF_REACH = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+
+/** A refusal of the whole request, which no field holds, and whose reason the screen does not word. */
+const unplacedRefusal = () => ({
+  type: 'about:blank',
+  title: 'Validation Failed',
+  status: 422,
+  detail: 'Something new',
+  reason: 'somethingNew',
+  violations: [{ propertyPath: '', title: 'Something new', reason: 'somethingNew' }],
+})
+
 /** The API answers the sign-up, then the confirmation as told. The test keeps what the page sent, by path. */
-function theApiAnswers(confirmation: () => Response = () => answer(204)) {
+function theApiAnswers(confirmation: () => Response | Promise<Response> = () => answer(204)) {
   const sent: Record<string, unknown> = {}
   theApi.mockImplementation(async (input) => {
     const request = input as Request
@@ -93,12 +106,18 @@ describe('the sign-up screen', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Créer un compte' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Créer un compte' })).toBeInTheDocument()
+    expect(screen.getByText('Inscrivez votre organisation, puis confirmez votre e-mail.')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('leads back to the sign-in screen', async () => {
     const router = await renderTheSpaAt('/auth/sign-up')
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Retour à la connexion' }))
+    expect(await screen.findByRole('link', { name: 'Retour à la connexion' })).toHaveAttribute(
+      'href',
+      '/auth/sign-in?returnTo=%2F',
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'Retour à la connexion' }))
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-in'))
   })
@@ -113,6 +132,9 @@ describe('the sign-up screen', () => {
       'Un code vient d’être envoyé à julie@exemple.fr.',
     )
     expect(screen.getByLabelText('Code reçu par e-mail')).toHaveFocus()
+    expect(screen.queryByLabelText('Organisation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(sent['/api/sign-ups']).toEqual({
       corporateName: 'Atelier Martin',
       form: null,
@@ -131,6 +153,9 @@ describe('the sign-up screen', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Votre inscription attend sa validation' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText('Vous pourrez vous connecter dès que votre compte sera ouvert.'),
+    ).toBeInTheDocument()
     expect(screen.queryByLabelText('Code reçu par e-mail')).not.toBeInTheDocument()
     expect(sent[`/api/sign-ups/${THE_SIGN_UP}/confirmation`]).toEqual({ code: '123456' })
   })
@@ -147,6 +172,8 @@ describe('the sign-up screen', () => {
 
     expect(await screen.findByText(told)).toBeInTheDocument()
     expect(screen.getByLabelText('Code reçu par e-mail')).toHaveValue('000000')
+    expect(screen.getByLabelText('Code reçu par e-mail')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it.each([
@@ -223,5 +250,81 @@ describe('the sign-up screen', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('L’inscription a échoué, réessayez.')
     expect(screen.getByLabelText('Organisation')).toHaveValue('Atelier Martin')
+    expect(screen.queryByText(SERVER_OUT_OF_REACH)).not.toBeInTheDocument()
+  })
+
+  it('says the confirmation failed when the API is out of reach, the code kept', async () => {
+    theApiAnswers(() => {
+      throw new TypeError('Failed to fetch')
+    })
+    await renderTheSpaAt('/auth/sign-up')
+    await iSignUp()
+
+    await iConfirmWith('123456')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('L’inscription a échoué, réessayez.')
+    expect(screen.getByLabelText('Code reçu par e-mail')).toHaveValue('123456')
+    expect(screen.queryByText(SERVER_OUT_OF_REACH)).not.toBeInTheDocument()
+  })
+
+  it('says the sign-up failed for a refusal it cannot place on a field', async () => {
+    theApi.mockResolvedValue(answer(422, unplacedRefusal()))
+    await renderTheSpaAt('/auth/sign-up')
+
+    await iSignUp()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('L’inscription a échoué, réessayez.')
+  })
+
+  it('says the confirmation failed for a refusal it cannot place on the code', async () => {
+    theApiAnswers(() => answer(422, unplacedRefusal()))
+    await renderTheSpaAt('/auth/sign-up')
+    await iSignUp()
+
+    await iConfirmWith('123456')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('L’inscription a échoué, réessayez.')
+  })
+
+  it('clears its refusal and says it signs up while it tries again', async () => {
+    theApi.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    theApi.mockReturnValueOnce(new Promise<Response>(() => {}))
+    await renderTheSpaAt('/auth/sign-up')
+    await iSignUp()
+    await screen.findByRole('alert')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
+
+    expect(await screen.findByRole('button', { name: 'Inscription…' })).toBeDisabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('clears its refusal and says it checks the code while it tries again', async () => {
+    let confirmations = 0
+    theApiAnswers(() => {
+      confirmations += 1
+      if (confirmations === 1) {
+        throw new TypeError('Failed to fetch')
+      }
+      return new Promise<Response>(() => {})
+    })
+    await renderTheSpaAt('/auth/sign-up')
+    await iSignUp()
+    await iConfirmWith('123456')
+    await screen.findByRole('alert')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer mon e-mail' }))
+
+    expect(await screen.findByRole('button', { name: 'Vérification…' })).toBeDisabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('names the button that shows each password after its field', async () => {
+    await renderTheSpaAt('/auth/sign-up')
+
+    expect(await screen.findByRole('button', { name: /^Afficher\s: Mot de passe$/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /^Afficher\s: Confirmer le mot de passe$/ }),
+    ).toBeInTheDocument()
   })
 })
