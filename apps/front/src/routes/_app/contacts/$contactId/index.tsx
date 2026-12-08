@@ -38,6 +38,7 @@ import { ToDoForTheContact } from '@/features/to-dos/components/to-do-for-the-co
 import { ContactToDosSection } from '@/features/to-dos/components/to-dos-section'
 import { useNoteTheExchangeProposal } from '@/features/to-dos/note-the-exchange'
 import { contactToDosQuery } from '@/features/to-dos/queries'
+import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
 import { notFoundWhenTheApiSaysSo, uuidParams } from '@/shared/lib/route-params'
 import { Badge } from '@/shared/ui/badge'
@@ -52,9 +53,9 @@ import { PageSkeleton } from '@/shared/ui/page-skeleton'
 export const Route = createFileRoute('/_app/contacts/$contactId/')({
   params: uuidParams('contactId'),
   loader: async ({ context, params }) => {
-    const contact = await context.queryClient
-      .ensureQueryData(contactQuery(params.contactId))
-      .catch(notFoundWhenTheApiSaysSo)
+    const contact = await ensureSharedQueryData(context.queryClient, contactQuery(params.contactId)).catch(
+      notFoundWhenTheApiSaysSo,
+    )
     if (contact._links.exchanges) {
       void context.queryClient.prefetchInfiniteQuery(timelineQuery(contact.id))
       void context.queryClient.prefetchInfiniteQuery(upcomingQuery(contact.id))
