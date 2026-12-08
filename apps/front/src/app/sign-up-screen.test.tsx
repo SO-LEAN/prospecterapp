@@ -54,11 +54,29 @@ function theApiAnswers(confirmation: () => Response = () => answer(204)) {
   return sent
 }
 
-async function iSignUp(password = 'a long password', confirmation = password) {
-  await userEvent.type(await screen.findByLabelText('Organisation'), 'Atelier Martin')
-  await userEvent.type(screen.getByLabelText('E-mail'), 'julie@exemple.fr')
-  await userEvent.type(screen.getByLabelText('Mot de passe'), password)
-  await userEvent.type(screen.getByLabelText('Confirmer le mot de passe'), confirmation)
+type SignUp = { corporateName: string; email: string; password: string; confirmation: string }
+
+const A_SIGN_UP: SignUp = {
+  corporateName: 'Atelier Martin',
+  email: 'julie@exemple.fr',
+  password: 'a long password',
+  confirmation: 'a long password',
+}
+
+/** Types each field given, leaving an empty one untouched. */
+async function typeIn(label: string, value: string) {
+  if (value !== '') {
+    await userEvent.type(screen.getByLabelText(label), value)
+  }
+}
+
+async function iSignUp(changed: Partial<SignUp> = {}) {
+  const { corporateName, email, password, confirmation } = { ...A_SIGN_UP, ...changed }
+  await screen.findByLabelText('Organisation')
+  await typeIn('Organisation', corporateName)
+  await typeIn('E-mail', email)
+  await typeIn('Mot de passe', password)
+  await typeIn('Confirmer le mot de passe', confirmation)
   await userEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }))
 }
 
@@ -131,15 +149,70 @@ describe('the sign-up screen', () => {
     expect(screen.getByLabelText('Code reçu par e-mail')).toHaveValue('000000')
   })
 
-  it('asks for the password twice alike, and long enough, before signing up', async () => {
+  it.each([
+    ['no corporate name', { corporateName: '' }, 'Organisation', 'Ce champ est obligatoire.'],
+    ['an invalid email', { email: 'not an email' }, 'E-mail', 'Adresse e-mail invalide.'],
+    [
+      'a password too short',
+      { password: 'short', confirmation: 'short' },
+      'Mot de passe',
+      'Le mot de passe doit compter au moins 8 caractères.',
+    ],
+    [
+      'two passwords that differ',
+      { confirmation: 'another password' },
+      'Confirmer le mot de passe',
+      'Les deux mots de passe ne correspondent pas.',
+    ],
+  ] as const)('refuses %s on its field before signing up', async (_, changed, field, told) => {
     theApiAnswers()
     await renderTheSpaAt('/auth/sign-up')
 
-    await iSignUp('short', 'other')
+    await iSignUp(changed)
 
-    expect(await screen.findByText('Le mot de passe doit compter au moins 8 caractères.')).toBeInTheDocument()
-    expect(screen.getByText('Les deux mots de passe ne correspondent pas.')).toBeInTheDocument()
+    expect(await screen.findByText(told)).toBeInTheDocument()
+    expect(screen.getByLabelText(field)).toHaveAttribute('aria-invalid', 'true')
     expect(theApi).not.toHaveBeenCalled()
+  })
+
+  it('refuses no code on its field before confirming', async () => {
+    const sent = theApiAnswers()
+    await renderTheSpaAt('/auth/sign-up')
+    await iSignUp()
+    await screen.findByLabelText('Code reçu par e-mail')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer mon e-mail' }))
+
+    expect(await screen.findByText('Ce champ est obligatoire.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Code reçu par e-mail')).toHaveAttribute('aria-invalid', 'true')
+    expect(Object.keys(sent)).toEqual(['/api/sign-ups'])
+  })
+
+  it('tells the API’s refusal of a field on that field, the form kept', async () => {
+    theApi.mockResolvedValue(
+      answer(422, {
+        type: 'about:blank',
+        title: 'Validation Failed',
+        status: 422,
+        detail: "A sign-up needs its organization's corporate name",
+        reason: 'signUpWithoutCorporateName',
+        violations: [
+          {
+            propertyPath: 'corporateName',
+            title: "A sign-up needs its organization's corporate name",
+            reason: 'signUpWithoutCorporateName',
+          },
+        ],
+      }),
+    )
+    await renderTheSpaAt('/auth/sign-up')
+
+    await iSignUp()
+
+    expect(await screen.findByText('Indiquez la raison sociale de votre organisation.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Organisation')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Organisation')).toHaveValue('Atelier Martin')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('says the sign-up failed when the API is out of reach, the form kept', async () => {
