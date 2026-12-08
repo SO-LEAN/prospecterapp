@@ -1,10 +1,10 @@
 # The user pool the members sign in with (ADR 0052), the configuration apps/api/src/SignIn/UserPool.php gives it in
 # MiniStack: a member is a user named by its member id, signing in with the email of its alias. The api creates the
-# members (without a message), and signs up a person, named by their sign-up's id, whose email the code Cognito sends
-# verifies. Three clients: the SPA signing in by SRP, the AIs signing their member in on the sign-in page of the pool
-# through the facade of the api (ADR 0157), and the api signing a person up. The api finds them by their name. The tier
-# Lite holds all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who forgot their
-# password gets a code at their login email, which the api verified when it wrote it.
+# members (without a message), and signs a person up under their sign-up's id. The code that Cognito emails verifies the
+# person's email. Three clients: the SPA signing in by SRP, the AIs signing their member in on the sign-in page of the
+# pool through the facade of the api (ADR 0157), and the api signing a person up. The api finds them by their name. The
+# tier Lite holds all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who
+# forgot their password gets a code at their login email, which the api verified when it wrote it.
 resource "aws_cognito_user_pool" "members" {
   name                = "${local.name}-members"
   alias_attributes    = ["email"]

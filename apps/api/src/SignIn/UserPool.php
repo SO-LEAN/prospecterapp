@@ -12,9 +12,9 @@ use Symfony\Contracts\Cache\CacheInterface;
 /**
  * The Cognito user pool that the members sign in with (ADR 0052), and its clients. One client is the SPA. Another one
  * is for the AIs, which sign their member in through the API's facade (ADR 0157). The last one signs a person up, and
- * nobody signs in through it. Only the API knows the secrets of these two. The API finds the pool and its clients by name. Cognito makes their ids and the secret when it
- * creates them, and the API caches them. A member is a user named after their member id, who signs in with their
- * alias's email.
+ * nobody signs in through it. Only the API knows these two clients' secrets. The API finds the pool and its clients by
+ * name. Cognito makes their ids and secrets when it creates them, and the API caches them. A member is a user named
+ * after their member id, who signs in with their alias's email.
  */
 final readonly class UserPool
 {
