@@ -142,6 +142,36 @@ describe('importing organizations', () => {
     ])
   })
 
+  it('shows each line’s corporate name, city and e-mail', async () => {
+    theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+
+    await dropTheFile(aCsvFile(['Raison sociale;Ville;E-mail', 'Acme;Lyon;contact@acme.test']))
+
+    const acme = await theRowOf('Acme')
+    expect(
+      within(acme)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    ).toEqual(['2', 'Acme', 'Lyon', 'contact@acme.test', expect.any(String)])
+  })
+
+  it('says that a line is being checked until the API answers', async () => {
+    theApiIdentifies()
+    const neverAnswered = new Promise<Response>(() => {})
+    const identifying = theApi.getMockImplementation()
+    theApi.mockImplementation((input) =>
+      new URL((input as Request).url).pathname === '/api/identifications'
+        ? neverAnswered
+        : (identifying?.(input) ?? neverAnswered),
+    )
+    await renderTheSpaAt('/organizations/import')
+
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+
+    expect(within(await theRowOf('Acme')).getByText('Vérification…')).toBeInTheDocument()
+  })
+
   it('marks a line without a corporate name in error, with its reason, and does not identify it', async () => {
     const sent = theApiIdentifies()
     await renderTheSpaAt('/organizations/import')
