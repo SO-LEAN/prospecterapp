@@ -119,6 +119,21 @@ export function useTurnAuthenticatorAppOn() {
   })
 }
 
+/** Turns my authenticator app off. My settings then read that it is off. */
+export function useTurnAuthenticatorAppOff() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => session.turnAuthenticatorAppOff(),
+    meta: { silentErrors: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: authenticatorAppQuery().queryKey })
+      toast.success(t('account.authenticatorApp.turnedOff'))
+    },
+  })
+}
+
 export function useChangeMyPassword() {
   const { t } = useTranslation()
 

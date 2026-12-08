@@ -13,8 +13,22 @@ import { i18n } from '@/shared/i18n'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
-import { useAssociateAuthenticatorApp, useTurnAuthenticatorAppOn } from '../mutations'
+import {
+  useAssociateAuthenticatorApp,
+  useTurnAuthenticatorAppOff,
+  useTurnAuthenticatorAppOn,
+} from '../mutations'
 import { authenticatorAppQuery, signInQuery } from '../queries'
 
 /** The user pool's refusal of a code: `EnableSoftwareTokenMFAException` on MiniStack, `CodeMismatchException` on AWS. */
@@ -31,7 +45,7 @@ const firstCodeSchema = z.object({ code: authenticatorCode() })
 
 type FirstCode = z.infer<typeof firstCodeSchema>
 
-/** My authenticator app: whether my sign-in asks for its code after my password, and turning it on. */
+/** My authenticator app: whether my sign-in asks for its code after my password, turning it on and off. */
 export function AuthenticatorAppSection() {
   const { t } = useTranslation()
   const titleId = useId()
@@ -47,17 +61,55 @@ export function AuthenticatorAppSection() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p>{isOn ? t('account.authenticatorApp.on') : t('account.authenticatorApp.off')}</p>
-        {setup ? (
-          <TheAppToAdd setup={setup} onClose={associate.reset} />
-        ) : (
-          !isOn && (
-            <Button disabled={associate.isPending} onClick={() => associate.mutate(signIn.loginEmail)}>
-              {t('account.authenticatorApp.turnOn')}
-            </Button>
-          )
+        {setup && <TheAppToAdd setup={setup} onClose={associate.reset} />}
+        {!setup && isOn && <TurnOffButton />}
+        {!setup && !isOn && (
+          <Button disabled={associate.isPending} onClick={() => associate.mutate(signIn.loginEmail)}>
+            {t('account.authenticatorApp.turnOn')}
+          </Button>
         )}
       </CardContent>
     </Card>
+  )
+}
+
+/** Turns my authenticator app off once I confirm. Cognito checks no code outside the sign-in, so none is asked. */
+function TurnOffButton() {
+  const { t } = useTranslation()
+  const turnOff = useTurnAuthenticatorAppOff()
+  const [open, setOpen] = useState(false)
+
+  const confirm = () => turnOff.mutate()
+  const openOrClose = (opened: boolean) => {
+    turnOff.reset()
+    setOpen(opened)
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={openOrClose}>
+      <DialogTrigger asChild>
+        <Button variant="outline">{t('account.authenticatorApp.turnOff.action')}</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('account.authenticatorApp.turnOff.title')}</DialogTitle>
+          <DialogDescription>{t('account.authenticatorApp.turnOff.description')}</DialogDescription>
+        </DialogHeader>
+        {turnOff.isError && (
+          <Alert variant="destructive">
+            <AlertDescription>{t('account.authenticatorApp.turnOff.failed')}</AlertDescription>
+          </Alert>
+        )}
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="ghost">{t('common.cancel')}</Button>
+          </DialogClose>
+          <Button variant="destructive" disabled={turnOff.isPending} onClick={confirm}>
+            {t('account.authenticatorApp.turnOff.action')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
