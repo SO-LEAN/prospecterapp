@@ -264,3 +264,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0259](0259-link-preview-robots-read-a-booking-links-card-from-the-api.md) | Link preview robots read a booking link's card from the API | architecture | Accepted | 2026-12-07 |
 | [0260](0260-a-member-may-add-an-authenticator-apps-code-to-their-password.md) | A member may add an authenticator app's code to their password, which the SPA asks for on its own screen | architecture | Accepted | 2026-12-08 |
 | [0261](0261-the-campaigns-daily-count-reads-the-exchanges-already-logged-without-waiting-for-the-reaction.md) | The campaign's daily count reads the exchanges already logged, without waiting for the reaction | architecture | Accepted | 2026-12-08 |
+| [0262](0262-a-person-signs-up-through-the-api-and-stays-disabled-until-their-sign-up-is-validated.md) | A person signs up through the API, and stays disabled until their sign-up is validated | architecture | Accepted | 2026-12-08 |

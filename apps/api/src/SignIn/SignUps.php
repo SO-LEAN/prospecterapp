@@ -10,7 +10,7 @@ use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
 
 /**
  * A person's sign-up on Cognito, through the client only the API knows the secret of. The person is a user named by
- * their sign-up's id, whose email the code Cognito sends verifies.
+ * their sign-up's id, whose email the code Cognito sends verifies (ADR 0262).
  */
 final readonly class SignUps
 {
