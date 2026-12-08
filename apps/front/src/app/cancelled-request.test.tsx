@@ -5,9 +5,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { BookingPage } from '@/features/booking/mutations'
 import { myBookingPageQuery } from '@/features/booking/queries'
-import { type CampaignList, campaignsQuery } from '@/features/campaigns/queries'
-import { type ContactInList, contactSlicesQuery } from '@/features/contacts/queries'
-import { type OrganizationInList, organizationSlicesQuery } from '@/features/organizations/queries'
+import { type Campaign, type CampaignList, campaignQuery, campaignsQuery } from '@/features/campaigns/queries'
+import {
+  type Contact,
+  type ContactInList,
+  contactQuery,
+  contactSlicesQuery,
+} from '@/features/contacts/queries'
+import {
+  type Organization,
+  type OrganizationInList,
+  organizationQuery,
+  organizationSlicesQuery,
+} from '@/features/organizations/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
@@ -15,8 +25,8 @@ import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
  * A request the SPA cancels is not an outage. The shell reads my account, my reminders' settings and my booking page, as
- * their pages do. When such a reader leaves while the request runs, as StrictMode makes it do, TanStack Query cancels
- * the request. A list's page that the member leaves cancels its read too.
+ * their pages do. The shell's breadcrumb reads the card shown. When such a reader leaves while the request runs, as
+ * StrictMode makes it do, TanStack Query cancels the request. A list's page that the member leaves cancels its read too.
  * The home page prefetches my day and the exchanges to process, which its cards read. A search the next one replaces is not an
  * outage either. A real outage still shows the network failure.
  */
@@ -78,6 +88,60 @@ const ada: ContactInList = {
   organizations: [],
   tags: { own: [], inherited: [], automatic: [] },
   _links: { self: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b000', method: 'GET' } },
+}
+
+const SAFRAN = '0190a1c0-0000-7000-8000-00000000a001'
+
+const safransCard: Organization = {
+  id: SAFRAN,
+  revision: 1,
+  name: 'Safran SA',
+  legalIdentity: { corporateName: 'Safran SA' },
+  contactDetails: { links: [] },
+  contactIds: [],
+  possibleDuplicates: [],
+  holdingId: null,
+  createdByAnAI: false,
+  createdAt: '2026-11-17T09:00:00+00:00',
+  modifiedAt: '2026-11-17T09:00:00+00:00',
+  _links: { self: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+}
+
+const ADA = '0190a1c0-0000-7000-8000-00000000b001'
+
+const adasCard: Contact = {
+  id: ADA,
+  revision: 1,
+  name: { firstName: 'Ada', lastName: 'Lovelace' },
+  possibleDuplicates: [],
+  createdByAnAI: false,
+  title: 'x',
+  contactDetails: { email: 'ada@acme.test', phoneNumber: null, language: null, links: [] },
+  masked: false,
+  _links: { self: { href: `/api/contacts/${ADA}`, method: 'GET' } },
+}
+
+const CAMPAIGN = '0190a1c0-0000-7000-8000-00000000ca01'
+
+const relancePhpsCard: Campaign = {
+  id: CAMPAIGN,
+  name: 'Relance PHP',
+  channel: 'linkedIn',
+  tags: ['#PHP'],
+  targetedTags: ['#PHP'],
+  message: 'Bonjour {firstName}',
+  subject: null,
+  messageMode: 'asIs',
+  status: 'draft',
+  author: { name: { firstName: 'Alan', lastName: 'Turing' }, email: null },
+  progress: { processed: 0, dismissed: 0 },
+  targeted: 0,
+  startedAt: null,
+  stoppedAt: null,
+  endedAt: null,
+  dailyCap: 30,
+  processedToday: 0,
+  _links: { self: { href: `/api/campaigns/${CAMPAIGN}`, method: 'GET' } },
 }
 
 const myEmptyDashboard: components['schemas']['DashboardResource'] = {
@@ -306,6 +370,55 @@ describe('a request the SPA cancels while a page loads', () => {
     expect(
       await screen.findByRole('switch', { name: 'Lien de prise de rendez-vous coupé' }),
     ).not.toBeChecked()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+})
+
+/**
+ * The breadcrumb reads a card's name through the card's own query. It leaves while the card's read runs, as StrictMode
+ * makes it do, and TanStack Query cancels that read.
+ */
+describe('a card’s read that the breadcrumb leaves while the card loads', () => {
+  it('lets an organization’s card load, with no network failure', async () => {
+    const theApiFor = theApiHoldsTheReadsOf(`/api/organizations/${SAFRAN}`, safransCard)
+    const router = await renderTheSpaAt('/contacts')
+
+    void router.navigate({ to: '/organizations/$organizationId', params: { organizationId: SAFRAN } })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: organizationQuery(SAFRAN).queryKey })
+    theApiFor.answers()
+
+    expect(await screen.findByRole('heading', { name: 'Safran SA', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+
+  it('lets a contact’s card load, with no network failure', async () => {
+    const theApiFor = theApiHoldsTheReadsOf(`/api/contacts/${ADA}`, adasCard)
+    const router = await renderTheSpaAt('/organizations')
+
+    void router.navigate({ to: '/contacts/$contactId', params: { contactId: ADA } })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: contactQuery(ADA).queryKey })
+    theApiFor.answers()
+
+    expect(await screen.findByRole('heading', { name: 'Ada Lovelace', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
+  })
+
+  it('lets a campaign’s card load, with no network failure', async () => {
+    const theApiFor = theApiHoldsTheReadsOf(`/api/campaigns/${CAMPAIGN}`, relancePhpsCard, {
+      ...THE_SHELLS_READS,
+      '/api/me': meRunningCampaigns,
+      '/api/campaigns': noCampaign,
+    })
+    const router = await renderTheSpaAt('/contacts')
+
+    void router.navigate({ to: '/campaigns/$campaignId', params: { campaignId: CAMPAIGN } })
+    await waitFor(() => expect(theApiFor.asked()).toBeGreaterThan(0))
+    await queryClientOf(router).cancelQueries({ queryKey: campaignQuery(CAMPAIGN).queryKey })
+    theApiFor.answers()
+
+    expect(await screen.findByRole('heading', { name: 'Relance PHP', level: 1 })).toBeInTheDocument()
     expect(screen.queryByText(THE_NETWORK_FAILURE)).not.toBeInTheDocument()
   })
 })

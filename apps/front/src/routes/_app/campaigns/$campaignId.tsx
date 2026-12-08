@@ -46,7 +46,9 @@ export const Route = createFileRoute('/_app/campaigns/$campaignId')({
   params: uuidParams('campaignId'),
   loader: async ({ context, params }) => {
     const [campaign] = await Promise.all([
-      context.queryClient.ensureQueryData(campaignQuery(params.campaignId)).catch(notFoundWhenTheApiSaysSo),
+      ensureSharedQueryData(context.queryClient, campaignQuery(params.campaignId)).catch(
+        notFoundWhenTheApiSaysSo,
+      ),
       ensureSharedQueryData(context.queryClient, campaignsQuery()),
     ])
     if (campaign._links.recipients) {

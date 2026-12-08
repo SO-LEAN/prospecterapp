@@ -57,8 +57,7 @@ export const Route = createFileRoute('/_app/organizations/$organizationId/')({
   params: uuidParams('organizationId'),
   loader: ({ context, params }) =>
     Promise.all([
-      context.queryClient
-        .ensureQueryData(organizationQuery(params.organizationId))
+      ensureSharedQueryData(context.queryClient, organizationQuery(params.organizationId))
         .catch(notFoundWhenTheApiSaysSo)
         .then((organization) => {
           if (organization._links.exchanges) {
