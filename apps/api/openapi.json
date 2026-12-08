@@ -5464,6 +5464,48 @@
                 "security": []
             }
         },
+        "/api/sign-ups": {
+            "post": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. An email already known gets the same answer, and nothing is created",
+                "operationId": "post_api_sign_up",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignUpInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "The sign-up, which waits for its confirmation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/api/to-dos/{id}": {
             "get": {
                 "tags": [
@@ -9861,6 +9903,34 @@
                 },
                 "type": "object"
             },
+            "SignUpInput": {
+                "properties": {
+                    "corporateName": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "form": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 255
+                    },
+                    "email": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 255
+                    },
+                    "password": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 256,
+                        "minLength": 8
+                    }
+                },
+                "type": "object"
+            },
             "ToDoInput": {
                 "properties": {
                     "text": {
@@ -13231,6 +13301,18 @@
                     "endpoint": {
                         "type": "string",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpResource": {
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
                     }
                 },
                 "type": "object"
