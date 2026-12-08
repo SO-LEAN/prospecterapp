@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
-import { Building2, List, Map as MapIcon, Plus, Search, SearchX, X } from 'lucide-react'
+import { Building2, List, Map as MapIcon, Plus, Search, SearchX, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -89,6 +89,13 @@ function Organizations() {
       </Link>
     </Button>
   )
+  const importButton = (
+    <Button asChild variant="outline">
+      <Link to="/organizations/import">
+        <Upload /> {t('organizations.importThem')}
+      </Link>
+    </Button>
+  )
   const [query, setQuery] = useSearchAsYouType(search.q, (q) =>
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
@@ -108,7 +115,14 @@ function Organizations() {
       <PageHeader
         title={t('organizations.title')}
         description={t('organizations.subtitle')}
-        actions={startProspectingButton}
+        actions={
+          list.startsProspecting && (
+            <>
+              {importButton}
+              {startProspectingButton}
+            </>
+          )
+        }
       />
 
       <Tabs

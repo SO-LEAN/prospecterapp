@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
 import { orNull } from '@/shared/forms/text'
@@ -114,6 +114,32 @@ const holdsAClue = (clues: OrganizationClues | PersonClues) =>
 export function useOrganizationIdentification(clues: OrganizationClues): Identification | undefined {
   return useIdentifications({ persons: [], organizations: [clues] }).data?.organizations[0]
 }
+
+/** The most organizations that one call identifies (the API's `IdentificationInput::AT_MOST`). */
+const IDENTIFIED_AT_ONCE = 100
+
+/**
+ * What the account knows of each organization of a list, in its order, or undefined until the API tells. The list is
+ * asked by batches of a hundred, all at once.
+ */
+export function useOrganizationsIdentification(
+  organizations: OrganizationClues[],
+): (Identification | undefined)[] {
+  const batches = batchesOf(organizations)
+
+  return useQueries({
+    queries: batches.map((batch) =>
+      api.queryOptions('post', '/api/identifications', { body: { persons: [], organizations: batch } }),
+    ),
+    combine: (reads) =>
+      reads.flatMap(({ data }, index) => (batches[index] ?? []).map((_, at) => data?.organizations[at])),
+  })
+}
+
+const batchesOf = (organizations: OrganizationClues[]) =>
+  Array.from({ length: Math.ceil(organizations.length / IDENTIFIED_AT_ONCE) }, (_, index) =>
+    organizations.slice(index * IDENTIFIED_AT_ONCE, (index + 1) * IDENTIFIED_AT_ONCE),
+  )
 
 /** What the account knows of the person being typed. */
 export function usePersonIdentification(clues: PersonClues): Identification | undefined {
