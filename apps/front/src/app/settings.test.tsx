@@ -21,6 +21,7 @@ vi.mock('@/shared/auth/session', () => ({
     renewedAccessToken: async () => null,
     signOut: async () => {},
     signOutEverywhere: async () => {},
+    authenticatorAppIsOn: async () => false,
   },
 }))
 
@@ -194,13 +195,13 @@ describe('the settings', () => {
     ])
   })
 
-  it('shows how I sign in in « Réglages › Connexion »: my login email and my password', async () => {
+  it('shows how I sign in in « Réglages › Connexion »: my login email, my password and my second factor', async () => {
     theApiAnswers()
     await renderTheSpaAt('/settings/sign-in')
 
     expect(await screen.findByText('grace@babbage.example')).toBeInTheDocument()
     expect(theSectionShown()).toBe('Connexion')
-    expect(theCardsShown()).toEqual(['E-mail de connexion', 'Mot de passe'])
+    expect(theCardsShown()).toEqual(['E-mail de connexion', 'Mot de passe', 'Double authentification'])
   })
 
   it('shows my reminders in « Réglages › Rappels »', async () => {

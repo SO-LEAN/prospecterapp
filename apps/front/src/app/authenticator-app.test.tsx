@@ -1,0 +1,200 @@
+import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Account } from '@/features/account/mutations'
+import type { AuthenticatorAppSetup } from '@/shared/auth/session'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/** « Réglages › Connexion »: a member adds a code from an authenticator app to their password, on the user pool. */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+const theUserPool = vi.hoisted(() => ({
+  authenticatorAppIsOn: vi.fn<() => Promise<boolean>>(),
+  associateAuthenticatorApp: vi.fn<(loginEmail: string) => Promise<AuthenticatorAppSetup>>(),
+  turnAuthenticatorAppOn: vi.fn<(code: string) => Promise<void>>(),
+}))
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+    ...theUserPool,
+  },
+}))
+
+vi.mock('qrcode', () => ({
+  default: { toDataURL: async (text: string) => `data:image/png;base64,${btoa(text)}` },
+}))
+
+const link = (href: string, method: string) => ({ href, method })
+
+const me: Account = {
+  name: { firstName: 'Grace', lastName: 'Hopper' },
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  _links: { self: link('/api/me', 'GET') },
+}
+
+const mySignIn = { loginEmail: 'grace@babbage.example', _links: { self: link('/api/me/sign-in', 'GET') } }
+
+function theApiAnswers() {
+  theApi.mockImplementation(async (input) => {
+    const { pathname } = new URL(input instanceof Request ? input.url : String(input))
+    const answers: Record<string, unknown> = {
+      '/api/me': me,
+      '/api/me/sign-in': mySignIn,
+      '/api/me/connections': { connections: [], _links: { self: link('/api/me/connections', 'GET') } },
+      '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+    }
+    return Response.json(answers[pathname] ?? { items: [], _links: {} })
+  })
+}
+
+async function openTheSettings() {
+  await renderTheSpaAt('/settings/sign-in')
+  await screen.findByText(mySignIn.loginEmail)
+}
+
+const SETUP: AuthenticatorAppSetup = {
+  secret: 'JBSWY3DPEHPK3PXP',
+  setupUri: 'otpauth://totp/Prospecter:grace@babbage.example?secret=JBSWY3DPEHPK3PXP&issuer=Prospecter',
+}
+
+const theSection = () => screen.findByRole('region', { name: 'Double authentification' })
+
+async function startTurningItOn() {
+  await openTheSettings()
+  await userEvent.click(within(await theSection()).getByRole('button', { name: 'Activer' }))
+}
+
+async function turnItOnWith(code: string) {
+  await startTurningItOn()
+  await userEvent.type(await screen.findByLabelText('Code de l’application d’authentification'), code)
+  await userEvent.click(screen.getByRole('button', { name: 'Activer la double authentification' }))
+}
+
+describe('my authenticator app', () => {
+  beforeEach(() => {
+    theApiAnswers()
+    theUserPool.authenticatorAppIsOn.mockResolvedValue(false)
+    theUserPool.associateAuthenticatorApp.mockResolvedValue(SETUP)
+    theUserPool.turnAuthenticatorAppOn.mockImplementation(async () => {
+      theUserPool.authenticatorAppIsOn.mockResolvedValue(true)
+    })
+  })
+
+  afterEach(() => {
+    act(() => toast.dismiss())
+    theApi.mockReset()
+    vi.clearAllMocks()
+  })
+
+  it('says my sign-in asks for my password alone while the app is off', async () => {
+    await openTheSettings()
+
+    const section = await screen.findByRole('region', { name: 'Double authentification' })
+    expect(section).toHaveTextContent('Désactivée : la connexion ne demande que votre mot de passe.')
+  })
+
+  it('says my sign-in asks for the code of my app too once it is on', async () => {
+    theUserPool.authenticatorAppIsOn.mockResolvedValue(true)
+
+    await openTheSettings()
+
+    const section = await screen.findByRole('region', { name: 'Double authentification' })
+    expect(section).toHaveTextContent('Activée : la connexion demande aussi le code de votre application.')
+    expect(section).not.toHaveTextContent('Désactivée')
+  })
+
+  it('shows the QR code of my login email and its secret, to add Prospecter to my app', async () => {
+    await startTurningItOn()
+
+    expect(theUserPool.associateAuthenticatorApp).toHaveBeenCalledWith('grace@babbage.example')
+    expect(
+      await screen.findByRole('img', { name: 'QR code à scanner avec votre application' }),
+    ).toHaveAttribute('src', `data:image/png;base64,${btoa(SETUP.setupUri)}`)
+    expect(screen.getByText(SETUP.secret)).toBeInTheDocument()
+  })
+
+  it('turns it on with the first code of my app, and says so', async () => {
+    await turnItOnWith('123456')
+
+    expect(await screen.findByText('Double authentification activée')).toBeInTheDocument()
+    expect(theUserPool.turnAuthenticatorAppOn).toHaveBeenCalledWith('123456')
+    expect(await theSection()).toHaveTextContent(
+      'Activée : la connexion demande aussi le code de votre application.',
+    )
+    expect(screen.queryByLabelText('Code de l’application d’authentification')).not.toBeInTheDocument()
+  })
+
+  it.each(['EnableSoftwareTokenMFAException', 'CodeMismatchException'])(
+    'refuses a wrong first code (%s) on its field, still off, and lets me try another one',
+    async (refusal) => {
+      theUserPool.turnAuthenticatorAppOn.mockRejectedValueOnce({ code: refusal, message: 'Code mismatch' })
+
+      await turnItOnWith('000000')
+
+      const field = await screen.findByLabelText('Code de l’application d’authentification')
+      await vi.waitFor(() => expect(field).toHaveAccessibleDescription('Code incorrect : réessayez.'))
+      expect(field).toHaveValue('')
+      expect(await theSection()).toHaveTextContent('Désactivée')
+
+      await userEvent.type(field, '123456')
+      await userEvent.click(screen.getByRole('button', { name: 'Activer la double authentification' }))
+
+      expect(await screen.findByText('Double authentification activée')).toBeInTheDocument()
+      expect(theUserPool.associateAuthenticatorApp).toHaveBeenCalledOnce()
+    },
+  )
+
+  it('asks for the six digits of my app before reaching the user pool', async () => {
+    await turnItOnWith('12345')
+
+    expect(
+      await screen.findByLabelText('Code de l’application d’authentification'),
+    ).toHaveAccessibleDescription('Saisissez les six chiffres de votre application.')
+    expect(theUserPool.turnAuthenticatorAppOn).not.toHaveBeenCalled()
+  })
+
+  it('says turning it on failed when the user pool cannot be reached, my app still off', async () => {
+    theUserPool.turnAuthenticatorAppOn.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await turnItOnWith('123456')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'L’activation de la double authentification a échoué, réessayez.',
+    )
+    expect(await theSection()).toHaveTextContent('Désactivée')
+  })
+
+  it('asks to wait after too many attempts, above the form', async () => {
+    theUserPool.turnAuthenticatorAppOn.mockRejectedValueOnce({
+      code: 'TooManyRequestsException',
+      message: 'Too many requests',
+    })
+
+    await turnItOnWith('123456')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Trop de tentatives échouées : réessayez dans une minute.',
+    )
+  })
+
+  it('lets me give up before the first code, my app still off', async () => {
+    await startTurningItOn()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Annuler' }))
+
+    expect(screen.queryByLabelText('Code de l’application d’authentification')).not.toBeInTheDocument()
+    expect(within(await theSection()).getByRole('button', { name: 'Activer' })).toBeInTheDocument()
+    expect(theUserPool.turnAuthenticatorAppOn).not.toHaveBeenCalled()
+  })
+})

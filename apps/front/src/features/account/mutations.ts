@@ -5,7 +5,7 @@ import { perform, useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
 import { session } from '@/shared/auth/session'
-import { accountQuery, signInQuery } from './queries'
+import { accountQuery, authenticatorAppQuery, signInQuery } from './queries'
 
 export type Account = components['schemas']['AccountResource']
 type PersonNameInput = components['schemas']['PersonNameInput']
@@ -99,6 +99,26 @@ export function useRemoveMyOrganizationLogo() {
 export type PasswordChange = { currentPassword: string; password: string }
 
 /** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
+/** Starts adding an authenticator app to my sign-in: the user pool gives its secret. */
+export function useAssociateAuthenticatorApp() {
+  return useMutation({ mutationFn: (loginEmail: string) => session.associateAuthenticatorApp(loginEmail) })
+}
+
+/** Turns my authenticator app on with its first code. My settings then read that it is on. */
+export function useTurnAuthenticatorAppOn() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (code: string) => session.turnAuthenticatorAppOn(code),
+    meta: { silentErrors: true },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: authenticatorAppQuery().queryKey })
+      toast.success(t('account.authenticatorApp.turnedOn'))
+    },
+  })
+}
+
 export function useChangeMyPassword() {
   const { t } = useTranslation()
 
