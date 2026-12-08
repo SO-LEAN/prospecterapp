@@ -23,6 +23,7 @@ vi.mock('@/shared/auth/session', () => ({
     renewedAccessToken: async () => null,
     signOut: async () => {},
     signOutEverywhere: async () => {},
+    authenticatorAppIsOn: async () => false,
     changePassword: theUserPool.changePassword,
   },
 }))
