@@ -6,6 +6,7 @@ import { renderTheSpaAt } from '@/test/render-the-spa'
 const theUserPool = vi.hoisted(() => ({
   requestPasswordReset: vi.fn<(email: string) => Promise<void>>(),
   resetPassword: vi.fn<(email: string, code: string, newPassword: string) => Promise<void>>(),
+  signInWithCode: vi.fn<(code: string) => Promise<void>>(),
 }))
 
 vi.mock('@/shared/auth/session', async (importOriginal) => {
@@ -136,6 +137,42 @@ describe('the forgotten password screen', () => {
     )
     await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
     vi.unstubAllGlobals()
+  })
+
+  it('asks a member who turned their authenticator app on for its code, once the new password is set', async () => {
+    theUserPool.resetPassword.mockRejectedValue({
+      code: 'CodeRequired',
+      message: "An authenticator app's code is required",
+    })
+    theUserPool.signInWithCode.mockResolvedValue()
+    const router = await renderTheSpaAt('/auth/forgotten-password?returnTo=%2Fbooking%2Fa-code')
+    await askForACode()
+    await chooseANewPassword()
+
+    await userEvent.type(await screen.findByLabelText("Code de l'application d'authentification"), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(theUserPool.signInWithCode).toHaveBeenCalledWith('123456')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
+  })
+
+  it('leads to the sign-in screen once the sign-in with the new password expired', async () => {
+    theUserPool.resetPassword.mockRejectedValue({
+      code: 'CodeRequired',
+      message: "An authenticator app's code is required",
+    })
+    theUserPool.signInWithCode.mockRejectedValue({
+      code: 'NotAuthorizedException',
+      message: 'Invalid session for the user, session is expired.',
+    })
+    const router = await renderTheSpaAt('/auth/forgotten-password?returnTo=%2Fcontacts')
+    await askForACode()
+    await chooseANewPassword()
+
+    await userEvent.type(await screen.findByLabelText("Code de l'application d'authentification"), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    await waitFor(() => expect(router.state.location.href).toBe('/auth/sign-in?returnTo=%2Fcontacts'))
   })
 
   it('says a wrong code is wrong or expired', async () => {
