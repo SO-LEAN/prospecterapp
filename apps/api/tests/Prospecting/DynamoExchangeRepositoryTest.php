@@ -26,6 +26,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
+use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Model\ImportedEmail;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
@@ -127,16 +128,32 @@ class DynamoExchangeRepositoryTest extends ApiTestCase
         $this->assertSame([$second->id()->value, $first->id()->value], $found);
     }
 
-    public function testTheContactsWithAnExchangeOfACampaignAreThoseOneOfWhoseExchangesIsOfIt(): void
+    public function testTheFirstExchangesOfACampaignAreThoseOfTheContactsOneOfWhoseExchangesIsOfIt(): void
     {
         $exchanges = $this->exchanges();
         $campaign = new CampaignId(self::newIdentity());
         $other = new ContactId(self::newIdentity());
-        $recipient = new RecipientInCampaign($campaign, $this->contact, Channel::Email, running: true, recipient: true, pending: true);
         $exchanges->save($this->noted('2026-10-10 09:00 UTC'));
-        $exchanges->save(Exchange::noted(new Gesture($this->prospector->accountId, $this->prospector->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), new RecipientCorrespondent($recipient, [$this->acme]), Noting::of($recipient->exchangeFacts(new \DateTimeImmutable('2026-10-11 09:00 UTC'), 'Bonjour'), ExchangeStatus::Done)));
+        $exchanges->save($this->notedIn($campaign, '2026-10-11 09:00 UTC'));
 
-        $this->assertEquals([$this->contact], $exchanges->contactsWithAnExchangeOf($this->prospector->accountId, $campaign, [$other, $this->contact]));
+        $this->assertEquals([new FirstCampaignExchange($this->contact, new \DateTimeImmutable('2026-10-11 09:00 UTC'))], $exchanges->firstExchangesOf($this->prospector->accountId, $campaign, [$other, $this->contact]));
+    }
+
+    public function testTheFirstExchangesOfACampaignGiveTheMomentOfTheEarliestExchangeOfIt(): void
+    {
+        $exchanges = $this->exchanges();
+        $campaign = new CampaignId(self::newIdentity());
+        $exchanges->save($this->notedIn($campaign, '2026-10-12 09:00 UTC'));
+        $exchanges->save($this->notedIn($campaign, '2026-10-11 09:00 UTC'));
+
+        $this->assertEquals([new FirstCampaignExchange($this->contact, new \DateTimeImmutable('2026-10-11 09:00 UTC'))], $exchanges->firstExchangesOf($this->prospector->accountId, $campaign, [$this->contact]));
+    }
+
+    private function notedIn(CampaignId $campaign, string $occurredAt): Exchange
+    {
+        $recipient = new RecipientInCampaign($campaign, $this->contact, Channel::Email, running: true, recipient: true, pending: true);
+
+        return Exchange::noted(new Gesture($this->prospector->accountId, $this->prospector->id, new \DateTimeImmutable(self::NOW)), new ExchangeId(self::newIdentity()), new RecipientCorrespondent($recipient, [$this->acme]), Noting::of($recipient->exchangeFacts(new \DateTimeImmutable($occurredAt), 'Bonjour'), ExchangeStatus::Done));
     }
 
     public function testTheExchangesOfACampaignAreThoseOfTheAccountLoggedForIt(): void
