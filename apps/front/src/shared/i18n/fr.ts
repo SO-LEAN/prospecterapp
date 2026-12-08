@@ -1593,6 +1593,8 @@ export const fr = {
     invalidTitle: 'La civilité « {{title}} » n’est ni Madame ni Monsieur.',
     emailAlreadyUsed: 'Cette adresse e-mail est déjà utilisée.',
     loginEmailTaken: 'Cette adresse e-mail de connexion est déjà utilisée.',
+    codeMismatch: 'Ce code n’est pas celui reçu par e-mail.',
+    codeExpired: 'Ce code a expiré : inscrivez-vous de nouveau pour en recevoir un autre.',
     roleNotAllowed: 'Votre rôle ne vous permet pas cette action.',
     accountWithoutCorporateName: 'Un compte a besoin de la raison sociale de son organisation.',
     signUpWithoutCorporateName: 'Indiquez la raison sociale de votre organisation.',
