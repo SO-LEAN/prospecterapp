@@ -262,3 +262,4 @@ Why the project is shaped the way it is: one record per decision, in the order t
 | [0257](0257-only-an-accounts-administrators-change-or-remove-its-logo.md) | Only an account's administrators change or remove its logo | domain | Accepted | 2026-12-07 |
 | [0258](0258-a-write-from-the-directory-takes-the-chosen-values-through-the-existing-intentions.md) | A write from the directory takes the chosen values through the existing intentions | architecture | Accepted | 2026-12-07 |
 | [0259](0259-link-preview-robots-read-a-booking-links-card-from-the-api.md) | Link preview robots read a booking link's card from the API | architecture | Accepted | 2026-12-07 |
+| [0260](0260-a-member-may-add-an-authenticator-apps-code-to-their-password.md) | A member may add an authenticator app's code to their password, which the SPA asks for on its own screen | architecture | Accepted | 2026-12-08 |
