@@ -79,6 +79,17 @@ describe('the sign-in screen', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('tells a person whose sign-up awaits its validation that their account is not open yet', async () => {
+    theUserPool.signIn.mockRejectedValue({ code: 'NotAuthorizedException', message: 'User is disabled.' })
+    await renderTheSpaAt('/auth/sign-in')
+
+    await signInWithMyPassword()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Votre compte n’est pas encore ouvert : votre inscription attend sa validation.',
+    )
+  })
+
   it('signs a member without an authenticator app in with their password alone', async () => {
     theUserPool.signIn.mockResolvedValue()
     const router = await renderTheSpaAt('/auth/sign-in?returnTo=%2Fbooking%2Fa-code')

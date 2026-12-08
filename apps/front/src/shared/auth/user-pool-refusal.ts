@@ -25,3 +25,7 @@ export const isCodeRequired = (error: unknown) => isUserPoolRefusal(error) && er
 /** The sign-in waited too long for the code, or its session was used up: the member gives their password again. */
 export const isSignInExpired = (error: unknown) =>
   isUserPoolRefusal(error) && error.code === 'NotAuthorizedException'
+
+/** The person's sign-up awaits its validation: their user stays disabled until their account opens. */
+export const isAccountNotOpen = (error: unknown) =>
+  isUserPoolRefusal(error) && error.code === 'NotAuthorizedException' && error.message === 'User is disabled.'
