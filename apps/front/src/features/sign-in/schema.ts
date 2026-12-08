@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { authenticatorCode } from '@/shared/auth/authenticator-code'
 import { confirmedTwice, newPassword } from '@/shared/auth/password-rule'
 import { i18n } from '@/shared/i18n'
 
@@ -9,15 +10,7 @@ export const signInSchema = z.object({
 
 export type SignInValues = z.infer<typeof signInSchema>
 
-/** An authenticator app's code: six digits (RFC 6238). */
-const SIX_DIGITS = /^\d{6}$/
-
-export const signInCodeSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .regex(SIX_DIGITS, { error: () => i18n.t('validation.sixDigits') }),
-})
+export const signInCodeSchema = z.object({ code: authenticatorCode() })
 
 export type SignInCodeValues = z.infer<typeof signInCodeSchema>
 
