@@ -438,11 +438,36 @@ describe('session', () => {
       verifyTOTPSetup,
       (session: Session) => session.turnAuthenticatorAppOn('123456'),
     ],
+    [
+      'turning the authenticator app off',
+      updateMFAPreference,
+      (session: Session) => session.turnAuthenticatorAppOff(),
+    ],
   ])('configures the user pool before %s', async (_, call, act) => {
     const session = await theSession()
 
     await act(session)
 
     expect(Amplify.configure).toHaveBeenCalledBefore(vi.mocked(call))
+  })
+
+  it('turns the authenticator app off, so the sign-in asks for the password alone', async () => {
+    const session = await theSession()
+
+    await session.turnAuthenticatorAppOff()
+
+    expect(updateMFAPreference).toHaveBeenCalledWith({ totp: 'DISABLED' })
+  })
+
+  it('tells why the user pool refuses to turn the authenticator app off, by its code', async () => {
+    vi.mocked(updateMFAPreference).mockRejectedValue(
+      new AuthError({ name: 'NotAuthorizedException', message: 'Access Token has been revoked' }),
+    )
+    const session = await theSession()
+
+    await expect(session.turnAuthenticatorAppOff()).rejects.toEqual({
+      code: 'NotAuthorizedException',
+      message: 'Access Token has been revoked',
+    })
   })
 })

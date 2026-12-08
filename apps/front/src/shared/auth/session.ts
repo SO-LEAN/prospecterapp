@@ -42,6 +42,8 @@ export interface Session {
   associateAuthenticatorApp(loginEmail: string): Promise<AuthenticatorAppSetup>
   /** Turns the authenticator app on with its first code. From then on, each sign-in asks for its code. */
   turnAuthenticatorAppOn(code: string): Promise<void>
+  /** Turns the authenticator app off. From then on, the sign-in asks for the password alone. */
+  turnAuthenticatorAppOff(): Promise<void>
   /** Signs out of the app alone. It revokes the app's refresh token, and the member's AIs stay signed in. */
   signOut(): Promise<void>
   /** Signs out everywhere. It revokes all the member's refresh tokens, their AIs' tokens included. */
@@ -178,6 +180,11 @@ export const session: Session = {
     await onTheUserPool()
     await toldByItsCode(verifyTOTPSetup({ code }))
     await toldByItsCode(updateMFAPreference({ totp: 'PREFERRED' }))
+  },
+
+  async turnAuthenticatorAppOff() {
+    await onTheUserPool()
+    await toldByItsCode(updateMFAPreference({ totp: 'DISABLED' }))
   },
 
   async signOut() {
