@@ -385,10 +385,13 @@ final class Campaign implements ReleasesEvents
         return $this->dailyCap;
     }
 
+    /**
+     * @param list<LoggedExchange> $loggedExchanges
+     */
     #[\NoDiscard]
-    public function processedOnTheDayOf(\DateTimeImmutable $at, \DateTimeZone $clock): int
+    public function processedOnTheDayOf(\DateTimeImmutable $at, \DateTimeZone $clock, array $loggedExchanges): int
     {
-        return CampaignProgress::processedOnTheDayOf($at, $clock, $this->recipients->processedAt());
+        return CampaignProgress::processedOnTheDayOf($at, $clock, $this->recipients->processedAt($loggedExchanges));
     }
 
     #[\NoDiscard]

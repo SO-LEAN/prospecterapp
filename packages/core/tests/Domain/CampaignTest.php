@@ -38,6 +38,7 @@ use Prospecter\Core\Campaigns\Domain\Model\Channel;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Model\ContactTags;
 use Prospecter\Core\Campaigns\Domain\Model\DailyCap;
+use Prospecter\Core\Campaigns\Domain\Model\LoggedExchange;
 use Prospecter\Core\Campaigns\Domain\Model\MessageTemplate;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Model\Recipient;
@@ -213,7 +214,26 @@ final class CampaignTest extends TestCase
 
         $campaign->process(new ContactId(self::ADA), self::EXCHANGE, RecipientOutcome::Done, at: $this->now());
 
-        $this->assertSame(1, $campaign->processedOnTheDayOf($this->later(), new \DateTimeZone('UTC')));
+        $this->assertSame(1, $campaign->processedOnTheDayOf($this->later(), new \DateTimeZone('UTC'), loggedExchanges: []));
+    }
+
+    public function testARecipientStillToHandleWithALoggedExchangeTodayCountsAmongThoseProcessedToday(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+
+        $processedToday = $campaign->processedOnTheDayOf($this->later(), new \DateTimeZone('UTC'), loggedExchanges: [new LoggedExchange(new ContactId(self::ADA), $this->now())]);
+
+        $this->assertSame(1, $processedToday);
+    }
+
+    public function testADismissedRecipientWithALoggedExchangeTodayDoesNotCountAmongThoseProcessedToday(): void
+    {
+        $campaign = $this->in(CampaignStatus::Started);
+        $campaign->dismiss(new ContactId(self::ALAN), null, new MemberId(self::ME), $this->now());
+
+        $processedToday = $campaign->processedOnTheDayOf($this->later(), new \DateTimeZone('UTC'), loggedExchanges: [new LoggedExchange(new ContactId(self::ALAN), $this->now())]);
+
+        $this->assertSame(0, $processedToday);
     }
 
     public function testSettingTheDailyCapTellsWhoSetItAndWhen(): void

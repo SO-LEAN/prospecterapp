@@ -37,7 +37,7 @@ final readonly class NextRecipientHandler implements QueryHandler
         $exchangedWith = $this->campaignExchanges->exchangedWith($accountId, $campaign->id(), $campaign->pendingRecipients());
         $contact = $campaign->nextRecipient($exchangedWith);
         $message = $campaign->messageFor($this->addressees->addressee($accountId, $member, $contact));
-        $processedToday = $campaign->processedOnTheDayOf($query->at, new \DateTimeZone($query->timeZone));
+        $processedToday = $campaign->processedOnTheDayOf($query->at, new \DateTimeZone($query->timeZone), []);
         $dailyCap = $campaign->dailyCap();
 
         $output->present(new RecipientToHandle(
