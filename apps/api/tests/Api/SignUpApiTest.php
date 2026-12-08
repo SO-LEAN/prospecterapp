@@ -10,6 +10,7 @@ use App\SignIn\SignUps;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Uid\Uuid;
 use Tests\App\Base\ApiTestCase;
@@ -61,6 +62,7 @@ class SignUpApiTest extends ApiTestCase
         $id = $this->signUp('assistant@solean-it.io');
 
         $this->assertResponseStatusCodeSame(202);
+        $this->assertSame(['id'], array_keys($this->responseData()));
         $this->assertTrue(Uuid::isValid($id));
         $this->assertSame([DemoData::ASSISTANT], $this->usersWith('assistant@solean-it.io'));
         $this->assertNull(self::tableOf('accounts')->item('SIGN_UP#'.$id, 'SIGN_UP'));
@@ -82,25 +84,35 @@ class SignUpApiTest extends ApiTestCase
         $problem = $this->requestJson('POST', '/api/sign-ups', ['corporateName' => '', 'email' => 'julie@exemple.fr', 'password' => self::A_VALID_PASSWORD]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['signUpWithoutCorporateName', 'corporateName'], [$problem['reason'] ?? null, self::valueAt($problem, 'violations', 0, 'propertyPath')]);
+        $this->assertSame('signUpWithoutCorporateName', $problem['reason'] ?? null);
+        $this->assertSame([['corporateName', 'A sign-up needs its organization\'s corporate name']], $this->violationsOf($problem));
         $this->assertSame([], $this->usersWith('julie@exemple.fr'));
     }
 
-    public function testAPasswordShorterThanThePoolAllowsIsRefusedOnItsField(): void
+    /**
+     * @return iterable<string, array{array<string, string>, string, string}> a sign-up's field, and how the API refuses it
+     */
+    public static function refusedFields(): iterable
     {
-        $problem = $this->requestJson('POST', '/api/sign-ups', ['corporateName' => 'Atelier Martin', 'email' => 'julie@exemple.fr', 'password' => 'short']);
-
-        $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('password', self::valueAt($problem, 'violations', 0, 'propertyPath'));
-        $this->assertSame([], $this->usersWith('julie@exemple.fr'));
+        yield 'a password shorter than the pool allows' => [['password' => 'short'], 'password', 'This value is too short. It should have 8 characters or more.'];
+        yield 'a password too long' => [['password' => str_repeat('a', 257)], 'password', 'This value is too long. It should have 256 characters or less.'];
+        yield 'an invalid email' => [['email' => 'not an email'], 'email', 'This value is not a valid email address.'];
+        yield 'an email too long' => [['email' => str_repeat('a', 250).'@exemple.fr'], 'email', 'This value is too long. It should have 255 characters or less.'];
+        yield 'a corporate name too long' => [['corporateName' => str_repeat('a', 256)], 'corporateName', 'This value is too long. It should have 255 characters or less.'];
+        yield 'a legal form too long' => [['form' => str_repeat('a', 256)], 'form', 'This value is too long. It should have 255 characters or less.'];
     }
 
-    public function testAnInvalidEmailIsRefusedOnItsField(): void
+    /**
+     * @param array<string, string> $field
+     */
+    #[DataProvider('refusedFields')]
+    public function testAFieldOutOfItsBoundsIsRefusedBeforeCognitoEmailsAnything(array $field, string $path, string $title): void
     {
-        $problem = $this->requestJson('POST', '/api/sign-ups', ['corporateName' => 'Atelier Martin', 'email' => 'not an email', 'password' => self::A_VALID_PASSWORD]);
+        $problem = $this->requestJson('POST', '/api/sign-ups', [...['corporateName' => 'Atelier Martin', 'email' => 'julie@exemple.fr', 'password' => self::A_VALID_PASSWORD], ...$field]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('email', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+        $this->assertSame([[$path, $title]], $this->violationsOf($problem));
+        $this->assertSame([], $this->usersWith('julie@exemple.fr'));
     }
 
     public function testAPersonConfirmsTheirEmailAndTheirSignUpAwaitsItsValidation(): void
@@ -140,7 +152,8 @@ class SignUpApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $problem = $this->responseData();
-        $this->assertSame(['codeMismatch', 'code'], [$problem['reason'] ?? null, self::valueAt($problem, 'violations', 0, 'propertyPath')]);
+        $this->assertSame('codeMismatch', $problem['reason'] ?? null);
+        $this->assertSame([['code', 'This code is not the one sent']], $this->violationsOf($problem));
     }
 
     public function testOfTwoSignUpsOfOneEmailTheSecondConfirmedIsAnsweredTheSameAndAwaitsNoValidation(): void
@@ -156,14 +169,24 @@ class SignUpApiTest extends ApiTestCase
         $this->assertSame('awaitingConfirmation', $this->statusOfTheSignUp($second));
     }
 
-    public function testAConfirmationWithoutItsCodeIsRefusedOnItsField(): void
+    /**
+     * @return iterable<string, array{string, string}> a code, and how the API refuses it
+     */
+    public static function refusedCodes(): iterable
+    {
+        yield 'no code' => ['', 'This value should not be blank.'];
+        yield 'a code too long' => [str_repeat('1', 17), 'This value is too long. It should have 16 characters or less.'];
+    }
+
+    #[DataProvider('refusedCodes')]
+    public function testACodeOutOfItsBoundsIsRefusedOnItsField(string $code, string $title): void
     {
         $id = $this->signUp('julie@exemple.fr');
 
-        $problem = $this->requestJson('POST', sprintf('/api/sign-ups/%s/confirmation', $id), ['code' => '']);
+        $problem = $this->requestJson('POST', sprintf('/api/sign-ups/%s/confirmation', $id), ['code' => $code]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame('code', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+        $this->assertSame([['code', $title]], $this->violationsOf($problem));
         $this->assertSame('awaitingConfirmation', $this->statusOfTheSignUp($id));
     }
 
@@ -189,6 +212,16 @@ class SignUpApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(202);
         $this->assertSame([$first], $this->usersWith('julie@exemple.fr'));
         $this->assertNull(self::tableOf('accounts')->item('SIGN_UP#'.$again, 'SIGN_UP'));
+    }
+
+    /**
+     * @param array<string, mixed> $problem
+     *
+     * @return list<array{mixed, mixed}> each violation's field and title
+     */
+    private function violationsOf(array $problem): array
+    {
+        return array_map(static fn (array $violation): array => [$violation['propertyPath'], $violation['title']], self::recordsAt($problem, 'violations'));
     }
 
     private function confirm(string $id, string $code = self::THE_CODE_EMAILED): void

@@ -44,7 +44,8 @@ class DynamoSignUpRepositoryTest extends ApiTestCase
     {
         $id = new SignUpId(self::newIdentity());
 
-        $this->expectExceptionObject(UnknownSignUp::identifiedBy($id));
+        $this->expectException(UnknownSignUp::class);
+        $this->expectExceptionMessageIs(sprintf('Sign-up %s not found', $id));
 
         $this->repository()->get($id);
     }
