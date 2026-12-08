@@ -365,10 +365,12 @@ const partsOfWhatIsToProcess = (list: Locator) =>
           ? theLine.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(theLine).paddingRight)
           : Number.NaN,
         text: gestures?.previousElementSibling?.getBoundingClientRect().right ?? Number.NaN,
+        textWidth: gestures?.previousElementSibling?.getBoundingClientRect().width ?? Number.NaN,
         lead: boxOf('[role=img], [type=checkbox], [data-slot=line-avatar]'),
         day: boxOf('time'),
         title: boxOf('[data-slot=line-title]'),
         gestures: boxOf('[data-slot=line-gestures]'),
+        firstGesture: boxOf('[data-slot=line-gestures] > :first-child'),
         done: boxOf('[data-column=done] button'),
         move: boxOf('[data-column=move] button'),
         missed: boxOf('[data-column=missed] button'),
@@ -380,7 +382,7 @@ const partsOfWhatIsToProcess = (list: Locator) =>
 type Parts = Awaited<ReturnType<typeof partsOfWhatIsToProcess>>
 
 /** Every line shows these parts. */
-const PARTS_OF_EVERY_LINE = ['lead', 'day', 'title', 'gestures'] as const
+const PARTS_OF_EVERY_LINE = ['lead', 'day', 'title', 'gestures', 'firstGesture'] as const
 /** Only some lines offer these gestures: each one sits on its column on the lines that offer it. */
 const GESTURES = ['done', 'move', 'missed', 'last'] as const
 
@@ -426,6 +428,11 @@ const roomBesideTheWidestGesture = (list: Locator) =>
 /** What a column may leave beside its widest gesture: less than a key, which shows in the gesture's tooltip. */
 const LESS_THAN_A_KEY = 16
 
+/** A screen where « À traiter » sits beside the agenda, too narrow for a line's text beside all its gestures. */
+const A_LAPTOP = { width: 1600, height: 1000 }
+/** The narrowest a line's text goes before its gestures move below it (`@md:basis-56`). */
+const LEGIBLE_TEXT = 224
+
 test('« À traiter » lines up its lines’ parts and gestures in columns, on a large screen and on a phone', async ({
   page,
 }) => {
@@ -447,6 +454,21 @@ test('« À traiter » lines up its lines’ parts and gestures in columns, on a
       `their ${part}`,
     )
   expectEachGestureOnItsColumn(lines)
+  for (const { title, gestures } of lines)
+    expect(gestures?.top, 'on a large screen, the gestures sit beside the title').toBeLessThan(
+      title?.bottom ?? Number.NEGATIVE_INFINITY,
+    )
+
+  await page.setViewportSize(A_LAPTOP)
+  const onALaptop = await partsOfWhatIsToProcess(list)
+  for (const { textWidth } of onALaptop)
+    expect(textWidth, 'on a laptop, the text keeps a legible width').toBeGreaterThanOrEqual(LEGIBLE_TEXT)
+  expectOnOneColumn(
+    onALaptop.map((line) => line.gestures),
+    'right',
+    'on a laptop, their gestures, below their text,',
+  )
+  expectEachGestureOnItsColumn(onALaptop)
 
   await page.setViewportSize(A_PHONE)
   await expect(list.getByRole('button', { name: 'Déplacer' })).toHaveCount(0)
