@@ -6,8 +6,10 @@ namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
+use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganization;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Accounts\Domain\Event\SignUpEvent;
@@ -27,6 +29,7 @@ final class SignUpContext implements Context
     private ?string $mySignUp = null;
     private ?string $accountToOpen = null;
 
+    #[Given('j\'ai inscrit mon organisation :')]
     #[When('j\'inscris mon organisation :')]
     public function iSignUpMyOrganization(TableNode $table): void
     {
@@ -34,6 +37,24 @@ final class SignUpContext implements Context
         $this->mySignUp = $this->application->newIdentity();
         $this->accountToOpen = $this->application->newIdentity();
         $this->application->dispatch(new SignUpMyOrganization($this->mySignUp, $this->accountToOpen, $values['raison sociale'], $values['forme juridique'], $this->application->now()));
+    }
+
+    #[When('je confirme mon inscription')]
+    public function iConfirmMySignUp(): void
+    {
+        $this->application->dispatch(new ConfirmMySignUp(Expect::present($this->mySignUp, 'I signed nothing up'), $this->application->now()));
+    }
+
+    #[When('je confirme l\'inscription :id')]
+    public function iConfirmTheSignUp(string $id): void
+    {
+        $this->application->dispatch(new ConfirmMySignUp($id, $this->application->now()));
+    }
+
+    #[Then('mon inscription attend sa validation :')]
+    public function mySignUpAwaitsItsValidation(TableNode $table): void
+    {
+        $this->expectMySignUp(SignUpStatus::AwaitingValidation, $table);
     }
 
     #[Then('mon inscription attend la confirmation de mon e-mail :')]

@@ -32,6 +32,7 @@ use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyR
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\KeptReminders;
 use Prospecter\Core\Accounts\Application\Reminders\MyReminders;
+use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\KeptSignUp;
@@ -1696,6 +1697,7 @@ final class Application
             new DiscardRemovedAccountLogoHandler($this->storage),
             new OpenAccountHandler($this->accounts, $this->events),
             new SignUpMyOrganizationHandler($this->signUps, $this->events),
+            new ConfirmMySignUpHandler($this->signUps, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
             new ChangeMyPlatformsHandler($this->members, $this->events),
