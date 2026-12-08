@@ -117,6 +117,13 @@ final readonly class UserPool
         ]);
         $id = Typed::string(Typed::document($created['UserPool'])['Id']);
 
+        // A member may add a code from an authenticator app (TOTP) to their password, as Terraform sets it on AWS.
+        $this->cognito->setUserPoolMfaConfig([
+            'UserPoolId' => $id,
+            'MfaConfiguration' => 'OPTIONAL',
+            'SoftwareTokenMfaConfiguration' => ['Enabled' => true],
+        ]);
+
         // The SPA signs in by SRP and refreshes its tokens. Only the API, with its credentials, signs in by password (commands, tests).
         $this->cognito->createUserPoolClient([
             'UserPoolId' => $id,

@@ -10,6 +10,13 @@ resource "aws_cognito_user_pool" "members" {
   user_pool_tier      = "LITE"
   deletion_protection = "ACTIVE"
 
+  # A member may add a code from an authenticator app (TOTP) to their password; the tier Lite holds it
+  mfa_configuration = "OPTIONAL"
+
+  software_token_mfa_configuration {
+    enabled = true
+  }
+
   password_policy {
     minimum_length    = 8
     require_lowercase = false

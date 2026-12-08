@@ -99,6 +99,14 @@ class SignInTest extends ApiTestCase
         $this->assertSame('Votre code Prospecter : {####}', self::valueAt($pool, 'VerificationMessageTemplate', 'EmailMessage'));
     }
 
+    public function testAMemberMayAddACodeFromAnAuthenticatorAppToTheirPassword(): void
+    {
+        $mfa = Typed::document(self::service(CognitoIdentityProviderClient::class)->getUserPoolMfaConfig(['UserPoolId' => self::service(UserPool::class)->id()])->toArray());
+
+        $this->assertSame('OPTIONAL', $mfa['MfaConfiguration']);
+        $this->assertTrue(self::valueAt($mfa, 'SoftwareTokenMfaConfiguration', 'Enabled'));
+    }
+
     private function signsInWith(string $password): bool
     {
         $pool = self::service(UserPool::class);
