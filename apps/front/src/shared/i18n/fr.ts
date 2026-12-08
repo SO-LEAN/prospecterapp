@@ -1672,6 +1672,7 @@ export const fr = {
     max: '{{max}} caractères maximum.',
     min: '{{min}} caractères minimum.',
     organization: 'Choisissez une organisation.',
+    sixDigits: 'Saisissez les six chiffres de votre application.',
   },
 } as const
 
