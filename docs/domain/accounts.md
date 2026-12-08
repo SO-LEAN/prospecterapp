@@ -6,7 +6,7 @@ An organization using Prospecter, and the members working in it. Code: `packages
 
 ![Accounts' event storming wall](../event-storming/accounts/wall.svg)
 
-Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../event-storming/accounts/member.svg), [Platforms](../event-storming/accounts/platforms.svg), [Reminders](../event-storming/accounts/reminders.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/accounts/`: https://prospecter.localhost/docs/event-storming/accounts/ locally, the same path on an instance that serves the documents.
+Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../event-storming/accounts/member.svg), [Platforms](../event-storming/accounts/platforms.svg), [Reminders](../event-storming/accounts/reminders.svg), [Sign-up](../event-storming/accounts/sign-up.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/accounts/`: https://prospecter.localhost/docs/event-storming/accounts/ locally, the same path on an instance that serves the documents.
 
 ## Language
 
@@ -18,12 +18,14 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - `ROLE_PERSONAL_DATA`: the right to manage personal data;
   - `ROLE_ADMIN`: the right to administer the account; it holds all the others.
 - **Founder**: the member who opens an account.
+- **Sign-up** (`SignUp`): a person's request to open an account for their organization, made alone from the sign-in screen. It names the organization and keeps the id of the account it will open once accepted. It awaits the confirmation of the person's email (`awaitingConfirmation`), then a super administrator's validation (`awaitingValidation`).
 - **Platforms** (`Platforms`, `Platform`): the web addresses of the platforms a member prospects on (LinkedIn, Malt, Collective.work, Free-Work…), in the member's order. The member alone reads them, and opens each one from the sidebar (ADR 0247).
 - **Reminders** (`Reminders`): whether a member is reminded of the exchanges they planned, and how long before (`ReminderDelay`: on time, 5, 10, 15, 30 or 60 minutes). They belong to the member, whatever the device, and the application shows them while it is open (`docs/architecture/front.md`).
 
 ## Rules
 
 - The founder opens an account, from the console until members can open their own. The founder registers themselves with every role, like any member, and gets their own empty profile (`OpenAccount`, `RegisterTheFounder`; ADR 0064, 0239), which they complete at their first sign-in (ADR 0100).
+- A person signs their organization up alone, with its corporate name (`SignUpWithoutCorporateName` otherwise). The sign-up awaits the confirmation of their email (`SignUpMyOrganization`, `SignUp::start()`, `OrganizationSignedUp`). Once confirmed, it awaits a super administrator's validation, and no account is open yet (`ConfirmMySignUp`, `SignUp::confirm()`, `SignUpConfirmed`). Confirming again changes nothing, and an unknown sign-up is refused (`UnknownSignUp`). The email, its code and the person's password belong to authentication (`docs/architecture/auth.md`).
 - An administrator of the account registers a member, with their own profile and at least one role among prospector, personal data and administrator. Every member signs in (`RegisterAMember`, `Member::registerBy()`; ADR 0075) and completes their empty profile at their first sign-in (ADR 0100). The aggregate decides who has the right to register.
 - A member may revise their own account's identity and relocate it, and change nothing in another account: other accounts are unknown to them (`AccountPossibilities`; ADR 0088).
 - Only an administrator of the account changes or removes its organization's logo. Any other member is refused with `AdministratorsOnly` (`AccountPossibilities`, `Member::administers()`; ADR 0257).
@@ -57,7 +59,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -66,12 +68,14 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - An organization using Prospecter (`Account`) and its members (`Member`: account, person id, `Role`). Signing in with a login email belongs to authentication, outside the core.
 - The account intents, among them `RelocateMyOrganization` (its address, where the routes to the organizations it prospects start).
 - `OpenAccount` opens an account with its founder. When an account opens, `RegisterTheFounderPolicy` sends `RegisterTheFounder`, which registers the founder with every role (`Member::registerTheFounder()`, ADR 0203). The founder's member records `MemberRegistered`, by the founder, as a colleague's registration does (ADR 0239). The integration event `AccountOpened` announces the account to the other contexts (ADR 0064).
+- `SignUpMyOrganization` starts a sign-up (`SignUp`, kept by `SignUpRepository`) and `ConfirmMySignUp` confirms it. `ConsultMySignUp` reads it through `MySignUpRetriever`. Neither opens an account: a super administrator's validation will.
 - `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075). `PublishMemberRegistered` publishes every `MemberRegistered`, the founder's included, with the member who registered them (`registeredBy`, ADR 0239).
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
-- `src/Accounts/Application` groups its use cases in four modules (ADR 0206):
+- `src/Accounts/Application` groups its use cases in five modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
   - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
+  - `SignUp`, a person's request to open an account: `SignUpMyOrganization`, `ConfirmMySignUp` and `ConsultMySignUp` (`MySignUp`);
   - at the application's root, the ports (`Port/`) and the policies (`Policy/RegisterTheFounderPolicy`, `Policy/DiscardRemovedAccountLogoPolicy`).

@@ -1,5 +1,5 @@
 # language: fr
-@SignUpMyOrganization @ConfirmMySignUp
+@SignUpMyOrganization @ConfirmMySignUp @ConsultMySignUp
 Fonctionnalité: S'inscrire en autonomie
   En tant qu'organisation qui découvre Prospecter
   Je veux m'inscrire seule, puis confirmer mon e-mail
