@@ -20,6 +20,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
+use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -80,11 +81,11 @@ final class ExchangeChangedMeanwhile implements ExchangeRepository
     /**
      * @param list<ContactId> $contacts
      *
-     * @return list<ContactId>
+     * @return list<FirstCampaignExchange>
      */
-    public function contactsWithAnExchangeOf(AccountId $accountId, CampaignId $campaign, array $contacts): array
+    public function firstExchangesOf(AccountId $accountId, CampaignId $campaign, array $contacts): array
     {
-        return $this->exchanges->contactsWithAnExchangeOf($accountId, $campaign, $contacts);
+        return $this->exchanges->firstExchangesOf($accountId, $campaign, $contacts);
     }
 
     public function ofCampaign(AccountId $accountId, CampaignId $campaign): array

@@ -193,6 +193,16 @@ final class ExchangeDocument
     }
 
     /**
+     * When the exchange happens, cancelled or not.
+     *
+     * @param array<string, mixed> $document
+     */
+    public static function occurredAtOf(array $document): \DateTimeImmutable
+    {
+        return Documents::momentOf(Typed::string(self::factsOf($document)['occurredAt']));
+    }
+
+    /**
      * @param array<string, mixed> $document
      *
      * @return array<string, mixed>

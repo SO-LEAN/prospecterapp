@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCam
 use Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -22,8 +23,8 @@ final readonly class WhichContactsHaveExchangesOfCampaignHandler implements Quer
     public function __invoke(WhichContactsHaveExchangesOfCampaign $query, WhichContactsHaveExchangesOfCampaignOutput $output): void
     {
         $contacts = array_map(static fn (string $id): ContactId => new ContactId($id), $query->contactIds);
-        $exchangedWith = $this->exchanges->contactsWithAnExchangeOf(new AccountId($query->accountId), new CampaignId($query->campaignId), $contacts);
+        $firstExchanges = $this->exchanges->firstExchangesOf(new AccountId($query->accountId), new CampaignId($query->campaignId), $contacts);
 
-        $output->present(array_map(static fn (ContactId $contact): string => $contact->value, $exchangedWith));
+        $output->present(array_map(static fn (FirstCampaignExchange $exchange): string => $exchange->contact->value, $firstExchanges));
     }
 }

@@ -20,6 +20,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
+use Prospecter\Core\Prospecting\Domain\Model\FirstCampaignExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -183,14 +184,24 @@ final readonly class DynamoExchangeRepository implements ExchangeRepository
      *
      * @param list<ContactId> $contacts
      *
-     * @return list<ContactId>
+     * @return list<FirstCampaignExchange>
      */
-    public function contactsWithAnExchangeOf(AccountId $accountId, CampaignId $campaign, array $contacts): array
+    public function firstExchangesOf(AccountId $accountId, CampaignId $campaign, array $contacts): array
     {
-        return array_values(array_filter($contacts, fn (ContactId $contact): bool => array_any(
-            $this->prospectingTable->query(ExchangeKeys::timeline($accountId->value, $contact->value), Table::BY_GSI1),
-            static fn (array $item): bool => self::namesTheCampaign($item, $campaign),
-        )));
+        return array_values(array_filter(array_map(fn (ContactId $contact): ?FirstCampaignExchange => $this->firstExchangeOf($accountId, $campaign, $contact), $contacts)));
+    }
+
+    private function firstExchangeOf(AccountId $accountId, CampaignId $campaign, ContactId $contact): ?FirstCampaignExchange
+    {
+        $moments = array_map(
+            static fn (array $item): \DateTimeImmutable => ExchangeDocument::occurredAtOf(Typed::document($item['exchange'])),
+            array_filter(
+                $this->prospectingTable->query(ExchangeKeys::timeline($accountId->value, $contact->value), Table::BY_GSI1),
+                static fn (array $item): bool => self::namesTheCampaign($item, $campaign),
+            ),
+        );
+
+        return [] === $moments ? null : new FirstCampaignExchange($contact, min($moments));
     }
 
     /**
