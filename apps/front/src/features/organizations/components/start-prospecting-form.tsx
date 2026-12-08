@@ -43,10 +43,11 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
     defaultValues: emptyStartProspecting(),
   })
   const { isSubmitting, isDirty } = form.formState
-  const [name, email, links, website, city] = useWatch({
+  const [name, siret, email, links, website, city] = useWatch({
     control: form.control,
     name: [
       'legalIdentity.corporateName',
+      'legalIdentity.siret',
       'contactDetails.email',
       'contactDetails.links',
       'contactDetails.website',
@@ -110,7 +111,7 @@ export function StartProspectingForm({ onSubmit, onCancel, tags, alreadyKnown }:
           path={under<StartProspectingValues>('contactDetails')}
         />
       </onCards.Group>
-      {alreadyKnown?.(organizationCluesOf({ name, email, links, website, city }))}
+      {alreadyKnown?.(organizationCluesOf({ name, siret, email, links, website, city }))}
       <onCards.Group title={t('organizations.sections.address')}>
         <AddressFields form={form} path={under<StartProspectingValues>('address')} />
       </onCards.Group>

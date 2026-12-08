@@ -95,6 +95,7 @@ function Preview({ rows }: { rows: ImportedRow[] }) {
 const cluesOf = ({ legalIdentity, contactDetails, address }: StartProspectingValues) =>
   organizationCluesOf({
     name: legalIdentity.corporateName,
+    siret: legalIdentity.siret,
     email: contactDetails.email,
     links: contactDetails.links,
     website: contactDetails.website,

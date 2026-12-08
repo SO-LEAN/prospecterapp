@@ -534,6 +534,19 @@ describe('StartProspectingForm', () => {
       expect(screen.getByRole('button', { name: 'Commencer à prospecter' })).toBeEnabled()
     })
 
+    it('also takes the SIRET typed as a clue', async () => {
+      const user = await renderTheFormThatWarns()
+
+      await user.type(screen.getByLabelText(/^SIRET/), '30613890001997')
+
+      await waitFor(async () =>
+        expect((await identificationsAsked()).at(-1)).toEqual({
+          persons: [],
+          organizations: [{ ...noOrganizationClues(), siret: '30613890001997' }],
+        }),
+      )
+    })
+
     it('also takes the e-mail and the links typed as clues', async () => {
       const user = await renderTheFormThatWarns()
 
