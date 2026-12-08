@@ -3,7 +3,7 @@
 - Date: 2026-12-08
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Accounts/Domain/Model/SignUp.php`, `packages/core/src/Accounts/Application/SignUp`, `packages/core/features/s-inscrire-en-autonomie.feature`, `apps/api/src/Accounts/Persistence/DynamoSignUpRepository.php`, `apps/api/src/SignIn/{SignUps,UserPool,SignUpCodeRefused}.php`, `apps/api/src/SignIn/Controller/{SignUpMyOrganization,ConfirmMySignUp}Controller.php`, `apps/api/config/packages/security.yaml`, `infra/cognito.tf`, `infra/lambda.tf`, `apps/front/src/routes/auth/sign-up.tsx`, `apps/front/src/features/sign-up`
+- Implemented by: `packages/core/src/Accounts/Domain/Model/SignUp.php`, `packages/core/src/Accounts/Application/SignUp`, `packages/core/features/s-inscrire-en-autonomie.feature`, `apps/api/src/Accounts/Persistence/DynamoSignUpRepository.php`, `apps/api/src/SignIn/{SignUps,UserPool,SignUpCodeRefused}.php`, `apps/api/src/SignIn/Controller/{SignUpMyOrganization,ConfirmMySignUp}Controller.php`, `apps/api/config/packages/security.yaml`, `apps/api/infra/cognito.tf`, `apps/api/infra/lambda.tf`, `apps/front/src/routes/auth/sign-up.tsx`, `apps/front/src/features/sign-up`
 
 ## Context
 
