@@ -33,6 +33,7 @@ describe('the sign-in screen', () => {
     await renderTheSpaAt('/auth/sign-in')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Se connecter' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it("shows Prospecter's brand, its petrol tile and its name, above its card", async () => {
@@ -112,18 +113,21 @@ describe('the sign-in screen', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
   })
 
-  it('asks for six digits before sending the code', async () => {
-    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
-    await renderTheSpaAt('/auth/sign-in')
-    await signInWithMyPassword()
+  it.each(['12345a', 'a123456', '1234567'])(
+    'asks for six digits before sending the code %s',
+    async (code) => {
+      theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+      await renderTheSpaAt('/auth/sign-in')
+      await signInWithMyPassword()
 
-    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), '12345a')
-    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+      await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), code)
+      await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
 
-    expect(await screen.findByText('Saisissez les six chiffres de votre application.')).toBeInTheDocument()
-    expect(screen.getByLabelText(THE_CODE_FIELD)).toHaveAttribute('aria-invalid', 'true')
-    expect(theUserPool.signInWithCode).not.toHaveBeenCalled()
-  })
+      expect(await screen.findByText('Saisissez les six chiffres de votre application.')).toBeInTheDocument()
+      expect(screen.getByLabelText(THE_CODE_FIELD)).toHaveAttribute('aria-invalid', 'true')
+      expect(theUserPool.signInWithCode).not.toHaveBeenCalled()
+    },
+  )
 
   it('tells a wrong code, the member still signed out and free to try another one', async () => {
     theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
