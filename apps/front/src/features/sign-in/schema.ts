@@ -9,8 +9,14 @@ export const signInSchema = z.object({
 
 export type SignInValues = z.infer<typeof signInSchema>
 
+/** An authenticator app's code: six digits (RFC 6238). */
+const SIX_DIGITS = /^\d{6}$/
+
 export const signInCodeSchema = z.object({
-  code: z.string().trim(),
+  code: z
+    .string()
+    .trim()
+    .regex(SIX_DIGITS, { error: () => i18n.t('validation.sixDigits') }),
 })
 
 export type SignInCodeValues = z.infer<typeof signInCodeSchema>
