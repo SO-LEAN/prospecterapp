@@ -11,7 +11,8 @@ use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 
 /**
  * Gives a kept user pool the demonstration's members back (ADR 0052). It deletes the users and the clients added since,
- * and gives each demonstration member their login email and password back. A sign-out everywhere needs nothing:
+ * and gives each demonstration member their login email and password back, signing in without an authenticator app's
+ * code. A sign-out everywhere needs nothing:
  * MiniStack revokes only the tokens issued before its second.
  */
 final readonly class DemoMembers
@@ -48,6 +49,16 @@ final readonly class DemoMembers
         }
 
         $this->credentials->changePassword($memberId, DemoCredentials::PASSWORD);
+        $this->turnTheAuthenticatorAppOff($memberId);
+    }
+
+    private function turnTheAuthenticatorAppOff(string $memberId): void
+    {
+        $this->cognito->adminSetUserMFAPreference([
+            'UserPoolId' => $this->pool->id(),
+            'Username' => $memberId,
+            'SoftwareTokenMfaSettings' => ['Enabled' => false, 'PreferredMfa' => false],
+        ]);
     }
 
     /**

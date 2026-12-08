@@ -11,6 +11,7 @@ use App\Shared\Typed;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\DynamoDb\DynamoDbClient;
+use Aws\Result;
 use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
 use Prospecter\Core\Reporting\Application\Port\ProjectionVersions;
@@ -53,6 +54,15 @@ class RestoreDemonstrationCommandTest extends ApiTestCase
         $this->restore();
 
         $this->assertSame(array_keys(DemoCredentials::LOGIN_EMAILS), $this->usersOfThePool());
+    }
+
+    public function testTheRestoreGivesTheMembersBackSigningInWithoutACode(): void
+    {
+        $this->aCodeIsAskedOf(DemoData::NEWCOMER);
+
+        $this->restore();
+
+        $this->assertArrayNotHasKey('ChallengeName', $this->signIn('newcomer@solean-it.io')->toArray());
     }
 
     public function testTheRestoreKeepsTheTablesAndTheUserPool(): void
@@ -132,6 +142,31 @@ class RestoreDemonstrationCommandTest extends ApiTestCase
         sort($keys);
 
         return $keys;
+    }
+
+    /**
+     * A journey that stopped before turning its member's authenticator app off leaves the user pool asking them a code.
+     */
+    private function aCodeIsAskedOf(string $memberId): void
+    {
+        self::service(CognitoIdentityProviderClient::class)->adminSetUserMFAPreference([
+            'UserPoolId' => self::service(UserPool::class)->id(),
+            'Username' => $memberId,
+            'SoftwareTokenMfaSettings' => ['Enabled' => true, 'PreferredMfa' => true],
+        ]);
+        $this->assertSame('SOFTWARE_TOKEN_MFA', $this->signIn(DemoCredentials::LOGIN_EMAILS[$memberId])['ChallengeName'], 'a code asked before the restore');
+    }
+
+    private function signIn(string $loginEmail): Result
+    {
+        $pool = self::service(UserPool::class);
+
+        return self::service(CognitoIdentityProviderClient::class)->adminInitiateAuth([
+            'UserPoolId' => $pool->id(),
+            'ClientId' => $pool->clientId(),
+            'AuthFlow' => 'ADMIN_USER_PASSWORD_AUTH',
+            'AuthParameters' => ['USERNAME' => $loginEmail, 'PASSWORD' => DemoCredentials::PASSWORD],
+        ]);
     }
 
     private function restore(): void
