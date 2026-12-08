@@ -236,7 +236,7 @@ test('a member who turned their authenticator app on signs in with its code, aft
   await page.getByLabel('E-mail').fill(NEWCOMER)
   await page.getByLabel('Mot de passe').fill('password')
   await page.getByRole('button', { name: 'Se connecter' }).click()
-  const theCode = page.getByLabel("Code de l'application d'authentification")
+  const theCode = page.getByLabel('Code de l’application d’authentification')
   await theCode.fill(codeOfTheAuthenticatorApp(secret, -10))
   await page.getByRole('button', { name: 'Valider le code' }).click()
   await expect(page.getByRole('alert'), 'a wrong code refused').toHaveText('Code incorrect : réessayez.')
