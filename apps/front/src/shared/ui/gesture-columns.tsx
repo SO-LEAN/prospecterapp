@@ -20,7 +20,8 @@ type Props = {
 /**
  * A line's gestures, one column per intention, so that each gesture sits in the same place from one line to the next:
  * « Fait », then « Reporter » or « Déplacer », then « Manqué », then « Annulé » or « Supprimer ». A gesture the line does not
- * offer leaves its column empty. A phone keeps « Fait » at hand, and puts the other gestures in the line's menu « ⋯ ».
+ * offer leaves its column empty. A phone keeps « Fait » at hand, and puts the other gestures in the line’s menu « ⋯ », whose
+ * room stays empty on a line that offers no other gesture.
  */
 export function GestureColumns({ label, done, move, missed, last }: Props) {
   const onAPhone = useMatchesMedia(A_PHONE)
@@ -30,20 +31,22 @@ export function GestureColumns({ label, done, move, missed, last }: Props) {
     return (
       <div className="flex items-center gap-2">
         <Column name="done">{done}</Column>
-        {offersOthers && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={label}>
-                <Ellipsis aria-hidden />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {move?.item}
-              {missed?.item}
-              {last?.item}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <Column name="menu">
+          {offersOthers && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-sm" aria-label={label}>
+                  <Ellipsis aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {move?.item}
+                {missed?.item}
+                {last?.item}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </Column>
       </div>
     )
 
@@ -58,14 +61,15 @@ export function GestureColumns({ label, done, move, missed, last }: Props) {
 }
 
 /**
- * Each column is as wide as its widest gesture: « Fait », « Déplacer », « Manqué », « Supprimer ». A gesture shows its
- * key in its tooltip, not in the button.
+ * Each column is as wide as its widest gesture: « Fait », « Déplacer », « Manqué », « Supprimer », and the menu « ⋯ » on a
+ * phone. A gesture shows its key in its tooltip, not in the button.
  */
 const WIDTHS = {
   done: 'w-20',
   move: 'w-28',
   missed: 'w-26',
   last: 'w-30',
+  menu: 'size-8',
 } as const
 
 function Column({ name, children }: { name: keyof typeof WIDTHS; children: ReactNode }) {
