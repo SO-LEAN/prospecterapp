@@ -34,11 +34,19 @@ export const noPersonClues = (): PersonClues => ({
 })
 
 /** What an organization's creation form holds, as typed. */
-type TypedOrganization = { name: string; email: string; links: string[]; website: string; city: string }
+type TypedOrganization = {
+  name: string
+  siret: string
+  email: string
+  links: string[]
+  website: string
+  city: string
+}
 
 /** The clues that the organization's fields give, blank ones left out. */
 export const organizationCluesOf = ({
   name,
+  siret,
   email,
   links,
   website,
@@ -46,6 +54,7 @@ export const organizationCluesOf = ({
 }: TypedOrganization): OrganizationClues => ({
   ...noOrganizationClues(),
   name: clueOf(name),
+  siret: clueOf(siret),
   links,
   website: clueOf(website),
   emails: cluesOf(email),

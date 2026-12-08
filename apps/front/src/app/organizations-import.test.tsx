@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import { noOrganizationClues } from '@/features/organizations/identification'
 import type { components } from '@/shared/api/schema'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -76,8 +77,15 @@ const anEmptySlice = (links: Record<string, { href: string; method: string }>) =
   _links: { self: { href: '/api/organizations', method: 'GET' }, ...links },
 })
 
-/** My account knows an organization by its name, may know « Dupont », and knows no other. */
-const identificationOf = ({ name }: OrganizationClues) => {
+const DECATHLON = '0190a1c0-0000-7000-8000-00000000a005'
+
+/** The SIRET of an organization my account already has under another name. */
+const DECATHLONS_SIRET = '30613890001997'
+
+/** My account knows an organization by its name or its SIRET, may know « Dupont », and knows no other. */
+const identificationOf = ({ name, siret }: OrganizationClues) => {
+  if (siret === DECATHLONS_SIRET)
+    return { status: 'known', candidates: [{ id: DECATHLON, name: 'Decathlon' }] }
   const known = name ? MY_ORGANIZATIONS[name] : undefined
   if (known) return { status: 'known', candidates: [{ id: known, name }] }
   if (name === 'Dupont') return { status: 'toConfirm', candidates: DUPONTS }
@@ -281,5 +289,23 @@ describe('importing organizations', () => {
       'href',
       `/organizations/${DUPONT_METZ}`,
     )
+  })
+
+  it('marks a line whose SIRET is one of my organizations’ as already in my base', async () => {
+    const sent = theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+
+    await dropTheFile(aCsvFile(['Raison sociale;SIRET', `DECATHLON FRANCE SE;${DECATHLONS_SIRET}`]))
+
+    const decathlon = await theRowOf('DECATHLON FRANCE SE')
+    expect(await within(decathlon).findByText('Déjà dans votre base')).toBeInTheDocument()
+    expect(within(decathlon).getByRole('link', { name: 'Decathlon' })).toHaveAttribute(
+      'href',
+      `/organizations/${DECATHLON}`,
+    )
+    expect(sent.find(({ path }) => path === '/api/identifications')?.body).toEqual({
+      persons: [],
+      organizations: [{ ...noOrganizationClues(), name: 'DECATHLON FRANCE SE', siret: DECATHLONS_SIRET }],
+    })
   })
 })
