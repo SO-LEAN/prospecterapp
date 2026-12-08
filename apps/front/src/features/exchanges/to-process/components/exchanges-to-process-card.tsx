@@ -16,6 +16,7 @@ import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 import { CardWithKeys, KeysReminder } from '@/shared/ui/card-with-keys'
+import { A_ROW_OF_THE_TABLE, LINES_TABLE } from '@/shared/ui/line-columns'
 import { LineWithKeys } from '@/shared/ui/line-keys'
 import type { StartWith } from '../../components/exchange-detail'
 import { ExchangeGestureColumns } from '../../components/exchange-gestures'
@@ -160,7 +161,12 @@ function Queue({ queue, toDoLine, contactToAttachLine, onOpen, onStarted }: Queu
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ul ref={list} aria-label={t('toProcess.title')} className="divide-y">
+        <ul
+          ref={list}
+          aria-label={t('toProcess.title')}
+          data-lines-table
+          className={cn(LINES_TABLE, 'divide-y')}
+        >
           {shown.map(lineOf)}
         </ul>
         {left > MOST_URGENT && (
@@ -267,12 +273,13 @@ function QueueItem({ active, answering, designating, leaving, children }: ItemPr
       aria-hidden={leaving || undefined}
       inert={leaving}
       className={cn(
+        A_ROW_OF_THE_TABLE,
         'grid grid-rows-[1fr] rounded-lg transition-[grid-template-rows,opacity] duration-300 ease-exit motion-reduce:transition-opacity',
         active && activeOutline,
         leaving && 'grid-rows-[0fr] border-b-0 opacity-0',
       )}
     >
-      <div className="min-h-0 overflow-hidden">
+      <div className={cn(A_ROW_OF_THE_TABLE, 'min-h-0 overflow-hidden')}>
         <LineWithKeys answering={answering}>{children}</LineWithKeys>
       </div>
     </li>
