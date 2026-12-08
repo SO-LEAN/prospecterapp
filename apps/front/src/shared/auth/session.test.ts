@@ -2,6 +2,7 @@ import { Amplify } from 'aws-amplify'
 import {
   AuthError,
   confirmResetPassword,
+  confirmSignIn,
   fetchAuthSession,
   resetPassword,
   signIn,
@@ -16,6 +17,7 @@ vi.mock('aws-amplify', () => ({ Amplify: { configure: vi.fn() } }))
 vi.mock('aws-amplify/auth', async (original) => ({
   AuthError: (await original<typeof import('aws-amplify/auth')>()).AuthError,
   confirmResetPassword: vi.fn(),
+  confirmSignIn: vi.fn(),
   fetchAuthSession: vi.fn(),
   resetPassword: vi.fn(),
   signIn: vi.fn(),
@@ -54,6 +56,7 @@ beforeEach(() => {
     nextStep: { resetPasswordStep: 'CONFIRM_RESET_PASSWORD_WITH_CODE', codeDeliveryDetails: {} },
   })
   vi.mocked(confirmResetPassword).mockResolvedValue()
+  vi.mocked(confirmSignIn).mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } })
   vi.mocked(updatePassword).mockResolvedValue()
 })
 
@@ -136,6 +139,47 @@ describe('session', () => {
     await expect(session.signIn('prospector@solean-it.io', 'password')).rejects.toEqual({
       code: 'NewPasswordRequired',
       message: 'A new password is required',
+    })
+  })
+
+  it('asks a member who turned their authenticator app on for its code', async () => {
+    vi.mocked(signIn).mockResolvedValue({
+      isSignedIn: false,
+      nextStep: { signInStep: 'CONFIRM_SIGN_IN_WITH_TOTP_CODE' },
+    })
+    const session = await theSession()
+
+    await expect(session.signIn('prospector@solean-it.io', 'password')).rejects.toEqual({
+      code: 'CodeRequired',
+      message: "An authenticator app's code is required",
+    })
+  })
+
+  it("signs in with the authenticator app's code", async () => {
+    const session = await theSession()
+
+    await session.signInWithCode('123456')
+
+    expect(confirmSignIn).toHaveBeenCalledWith({ challengeResponse: '123456' })
+  })
+
+  it('configures the user pool before signing in with the code', async () => {
+    const session = await theSession()
+
+    await session.signInWithCode('123456')
+
+    expect(Amplify.configure).toHaveBeenCalledBefore(vi.mocked(confirmSignIn))
+  })
+
+  it('tells why the user pool refuses the code, by its code', async () => {
+    vi.mocked(confirmSignIn).mockRejectedValue(
+      new AuthError({ name: 'CodeMismatchException', message: 'Invalid code received for user' }),
+    )
+    const session = await theSession()
+
+    await expect(session.signInWithCode('000000')).rejects.toEqual({
+      code: 'CodeMismatchException',
+      message: 'Invalid code received for user',
     })
   })
 

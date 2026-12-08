@@ -2,6 +2,7 @@ import { Amplify } from 'aws-amplify'
 import {
   AuthError,
   confirmResetPassword,
+  confirmSignIn,
   fetchAuthSession,
   resetPassword,
   signIn,
@@ -21,7 +22,10 @@ import type { UserPoolRefusal } from './user-pool-refusal'
  * Once the access token expires, the refresh token renews it.
  */
 export interface Session {
+  /** Signs in by SRP. A member who turned their authenticator app on is refused with `CodeRequired`. */
   signIn(email: string, password: string): Promise<void>
+  /** Ends the sign-in that asked the member for their authenticator app's code. They may try another code. */
+  signInWithCode(code: string): Promise<void>
   /** Asks the user pool to email a code to the member who signs in with this email. An unknown email gets the same answer. */
   requestPasswordReset(email: string): Promise<void>
   /** Sets a new password with the code the member received, then signs them in with it. */
@@ -41,6 +45,11 @@ export interface Session {
 const NEW_PASSWORD_REQUIRED: UserPoolRefusal = {
   code: 'NewPasswordRequired',
   message: 'A new password is required',
+}
+
+const CODE_REQUIRED: UserPoolRefusal = {
+  code: 'CodeRequired',
+  message: "An authenticator app's code is required",
 }
 
 const whereToSignIn = createFetchClient<paths>({ baseUrl: env.apiUrl })
@@ -99,12 +108,20 @@ export const session: Session = {
     if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') {
       throw NEW_PASSWORD_REQUIRED
     }
+    if (nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_TOTP_CODE') {
+      throw CODE_REQUIRED
+    }
     if (nextStep.signInStep !== 'DONE') {
       throw {
         code: nextStep.signInStep,
         message: 'Another step is required to sign in',
       } satisfies UserPoolRefusal
     }
+  },
+
+  async signInWithCode(code) {
+    await onTheUserPool()
+    await toldByItsCode(confirmSignIn({ challengeResponse: code }))
   },
 
   async requestPasswordReset(email) {
