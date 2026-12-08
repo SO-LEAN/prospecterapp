@@ -69,6 +69,9 @@ const SETUP: AuthenticatorAppSetup = {
   setupUri: 'otpauth://totp/Prospecter:grace@babbage.example?secret=JBSWY3DPEHPK3PXP&issuer=Prospecter',
 }
 
+/** The global toast's message for a failure that no form shows. */
+const THE_NETWORK_TOAST = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+
 const theSection = () => screen.findByRole('region', { name: 'Double authentification' })
 
 async function startTurningItOn() {
@@ -157,6 +160,7 @@ describe('my authenticator app', () => {
       const field = await screen.findByLabelText('Code de l’application d’authentification')
       await vi.waitFor(() => expect(field).toHaveAccessibleDescription('Code incorrect : réessayez.'))
       expect(field).toHaveValue('')
+      expect(field).toHaveFocus()
       expect(await theSection()).toHaveTextContent('Désactivée')
 
       await userEvent.type(field, '123456')
@@ -184,6 +188,7 @@ describe('my authenticator app', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'L’activation de la double authentification a échoué, réessayez.',
     )
+    expect(screen.queryByText(THE_NETWORK_TOAST)).not.toBeInTheDocument()
     expect(await theSection()).toHaveTextContent('Désactivée')
   })
 
@@ -230,6 +235,7 @@ describe('my authenticator app', () => {
     expect(await within(confirmation).findByRole('alert')).toHaveTextContent(
       'La désactivation de la double authentification a échoué, réessayez.',
     )
+    expect(screen.queryByText(THE_NETWORK_TOAST)).not.toBeInTheDocument()
 
     await userEvent.click(within(confirmation).getByRole('button', { name: 'Annuler' }))
 
@@ -249,5 +255,30 @@ describe('my authenticator app', () => {
       name: 'Désactiver la double authentification ?',
     })
     expect(within(confirmation).queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('lets me press « Activer » once while the user pool prepares my app', async () => {
+    theUserPool.associateAuthenticatorApp.mockReturnValue(new Promise(() => {}))
+
+    await startTurningItOn()
+
+    expect(within(await theSection()).getByRole('button', { name: 'Activer' })).toBeDisabled()
+  })
+
+  it('lets me send my first code once while the user pool checks it', async () => {
+    theUserPool.turnAuthenticatorAppOn.mockReturnValue(new Promise(() => {}))
+
+    await turnItOnWith('123456')
+
+    expect(screen.getByRole('button', { name: 'Activer la double authentification' })).toBeDisabled()
+  })
+
+  it('lets me confirm once while the user pool turns it off', async () => {
+    theUserPool.turnAuthenticatorAppOff.mockReturnValue(new Promise(() => {}))
+
+    await turnItOff()
+
+    const confirmation = screen.getByRole('dialog', { name: 'Désactiver la double authentification ?' })
+    expect(within(confirmation).getByRole('button', { name: 'Désactiver' })).toBeDisabled()
   })
 })
