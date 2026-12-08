@@ -98,7 +98,6 @@ export function useRemoveMyOrganizationLogo() {
 /** The password a member signs in with now, and the one they choose instead. */
 export type PasswordChange = { currentPassword: string; password: string }
 
-/** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
 /** Starts adding an authenticator app to my sign-in: the user pool gives its secret. */
 export function useAssociateAuthenticatorApp() {
   return useMutation({ mutationFn: (loginEmail: string) => session.associateAuthenticatorApp(loginEmail) })
@@ -134,6 +133,7 @@ export function useTurnAuthenticatorAppOff() {
   })
 }
 
+/** Changes the member's password on the user pool, which checks the current one. The form shows every failure. */
 export function useChangeMyPassword() {
   const { t } = useTranslation()
 
