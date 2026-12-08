@@ -142,7 +142,11 @@ export function ExchangeLine({
         )}
         {exchange.toRedact && !exchange.textToRedact && <ToMakeConform />}
       </div>
-      {actions && <div className={cn(GESTURES_COLUMN, gesturesOnHover && SHOWN_ON_HOVER)}>{actions}</div>}
+      {actions && (
+        <div data-slot="line-gestures" className={cn(GESTURES_COLUMN, gesturesOnHover && SHOWN_ON_HOVER)}>
+          {actions}
+        </div>
+      )}
     </div>
   )
 }

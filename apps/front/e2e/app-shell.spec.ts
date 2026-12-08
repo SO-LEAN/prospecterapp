@@ -246,14 +246,16 @@ test('on a large screen, the calendar’s header and whole-day band keep each da
 const AN_ENDED_CALL_ID = '0190a1c0-0000-7000-8000-0000000e2e01'
 const A_LATE_TO_DO_ID = '0190a1c0-0000-7000-8000-0000000e2e02'
 const A_TO_DO_OF_TODAY_ID = '0190a1c0-0000-7000-8000-0000000e2e03'
+const AN_ENDED_MEETING_ID = '0190a1c0-0000-7000-8000-0000000e2e04'
+const A_CONTACT_TO_ATTACH_ID = '0190a1c0-0000-7000-8000-0000000e2e05'
 
 const link = (href: string, method = 'GET') => ({ href, method })
 
-/** A call whose end has passed, still to process, which offers its gestures. The journey presses none of them. */
-const anEndedCall = {
+/** An exchange whose end has passed, still to process, which offers its gestures. The journey presses none of them. */
+const anEndedExchange = (id: string, channel: string, gestures: Record<string, ReturnType<typeof link>>) => ({
   exchange: {
-    id: AN_ENDED_CALL_ID,
-    channel: 'call',
+    id,
+    channel,
     direction: 'outbound',
     occurredAt: '2026-01-05T09:00:00.000Z',
     status: 'planned',
@@ -266,15 +268,36 @@ const anEndedCall = {
     contactToAttach: false,
     bookedByLink: false,
     createdByAnAI: false,
-    _links: {
-      self: link(`/api/exchanges/${AN_ENDED_CALL_ID}`),
-      markDone: link(`/api/exchanges/${AN_ENDED_CALL_ID}/done`, 'POST'),
-      move: link(`/api/exchanges/${AN_ENDED_CALL_ID}/moment`, 'PATCH'),
-      markMissed: link(`/api/exchanges/${AN_ENDED_CALL_ID}/missed`, 'POST'),
-      cancel: link(`/api/exchanges/${AN_ENDED_CALL_ID}/cancellation`, 'POST'),
-    },
+    _links: { self: link(`/api/exchanges/${id}`), ...gestures },
   },
-  interlocutor: { kind: 'organization', id: AN_ENDED_CALL_ID, name: 'Babbage & Co', presence: 'present' },
+  interlocutor: { kind: 'organization', id, name: 'Babbage & Co', presence: 'present' },
+})
+
+/** A call that offers each gesture. */
+const anEndedCall = anEndedExchange(AN_ENDED_CALL_ID, 'call', {
+  markDone: link(`/api/exchanges/${AN_ENDED_CALL_ID}/done`, 'POST'),
+  move: link(`/api/exchanges/${AN_ENDED_CALL_ID}/moment`, 'PATCH'),
+  markMissed: link(`/api/exchanges/${AN_ENDED_CALL_ID}/missed`, 'POST'),
+  cancel: link(`/api/exchanges/${AN_ENDED_CALL_ID}/cancellation`, 'POST'),
+})
+
+/** A meeting that offers no « Déplacer », so that its « Manqué » would move left if the gestures did not keep their columns. */
+const anEndedMeeting = anEndedExchange(AN_ENDED_MEETING_ID, 'meeting', {
+  markDone: link(`/api/exchanges/${AN_ENDED_MEETING_ID}/done`, 'POST'),
+  markMissed: link(`/api/exchanges/${AN_ENDED_MEETING_ID}/missed`, 'POST'),
+})
+
+/** A contact I hold to attach, which I can attach to the organization its email proposes. */
+const aContactToAttach = {
+  id: A_CONTACT_TO_ATTACH_ID,
+  name: { firstName: 'Grace', lastName: 'Hopper' },
+  email: 'grace.hopper@babbage.example',
+  lastMeetingAt: '2026-01-02T09:00:00.000Z',
+  erasableFrom: '2099-01-01T00:00:00.000Z',
+  _links: {
+    self: link(`/api/contacts/${A_CONTACT_TO_ATTACH_ID}`),
+    proposedOrganization: link(`/api/contacts/${A_CONTACT_TO_ATTACH_ID}/proposed-organization`),
+  },
 }
 
 /** A to-do that offers « Fait », « Reporter » and « Supprimer ». The journey presses none of them. */
@@ -297,8 +320,11 @@ const aToDo = (id: string, text: string, dueOn: string, daysOverdue: number) => 
   daysOverdue,
 })
 
-/** « À traiter » holds a late to-do, a to-do of today and an ended call, whatever the local data say. */
-async function twoToDosAndACallToProcess(page: Page) {
+/**
+ * « À traiter » holds a late to-do, a to-do of today, an ended call, an ended meeting and a contact to attach, whatever
+ * the local data say.
+ */
+async function eachKindOfLineToProcess(page: Page) {
   await page.route(
     (url) => url.pathname === '/api/me/exchanges-to-process',
     async (route) => {
@@ -307,37 +333,72 @@ async function twoToDosAndACallToProcess(page: Page) {
         response,
         json: {
           ...(await response.json()),
-          items: [anEndedCall],
+          items: [anEndedCall, anEndedMeeting],
           toDos: [
             aToDo(A_LATE_TO_DO_ID, 'Rappeler Babbage & Co', '2026-01-02', 3),
             aToDo(A_TO_DO_OF_TODAY_ID, 'Préparer un chiffrage pour Babbage & Co', '2026-01-05', 0),
           ],
-          contactsToAttach: [],
+          contactsToAttach: [aContactToAttach],
         },
       })
     },
   )
 }
 
+type Box = { left: number; right: number; top: number; bottom: number }
+
 /**
- * The left edge of each line's parts, in the order « À traiter » lists them: its tile or its pill, its day, its title,
- * its « Fait », its « Reporter » or « Déplacer », and its « Annulé » or « Supprimer ».
+ * The box of each line's parts, in the order « À traiter » lists them: its tile, pill or avatar, its moment, its title,
+ * its gestures, then each gesture. A part the line does not show has no box.
  */
-const columnsOfWhatIsToProcess = (list: Locator) =>
+const partsOfWhatIsToProcess = (list: Locator) =>
   list.locator(':scope > li').evaluateAll((lines) =>
     lines.map((line) => {
-      const leftOf = (selector: string) =>
-        line.querySelector(selector)?.getBoundingClientRect().left ?? Number.NaN
+      const boxOf = (selector: string): Box | undefined => {
+        const box = line.querySelector(selector)?.getBoundingClientRect()
+        return box && { left: box.left, right: box.right, top: box.top, bottom: box.bottom }
+      }
+      const gestures = line.querySelector('[data-slot=line-gestures]')
+      const theLine = gestures?.parentElement
       return {
-        lead: leftOf('[role=img], [type=checkbox]'),
-        day: leftOf('time'),
-        title: leftOf('[data-slot=line-title]'),
-        done: leftOf('[data-column=done] button'),
-        move: leftOf('[data-column=move] button'),
-        last: leftOf('[data-column=last] button'),
+        end: theLine
+          ? theLine.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(theLine).paddingRight)
+          : Number.NaN,
+        text: gestures?.previousElementSibling?.getBoundingClientRect().right ?? Number.NaN,
+        lead: boxOf('[role=img], [type=checkbox], [data-slot=line-avatar]'),
+        day: boxOf('time'),
+        title: boxOf('[data-slot=line-title]'),
+        gestures: boxOf('[data-slot=line-gestures]'),
+        done: boxOf('[data-column=done] button'),
+        move: boxOf('[data-column=move] button'),
+        missed: boxOf('[data-column=missed] button'),
+        last: boxOf('[data-column=last] button'),
       }
     }),
   )
+
+type Parts = Awaited<ReturnType<typeof partsOfWhatIsToProcess>>
+
+/** Every line shows these parts. */
+const PARTS_OF_EVERY_LINE = ['lead', 'day', 'title', 'gestures'] as const
+/** Only some lines offer these gestures: each one sits on its column on the lines that offer it. */
+const GESTURES = ['done', 'move', 'missed', 'last'] as const
+
+function expectOnOneColumn(boxes: (Box | undefined)[], edge: 'left' | 'right', what: string) {
+  expect(boxes, `${what} on every line`).not.toContain(undefined)
+  const edges = boxes.map((box) => box?.[edge] ?? Number.NaN)
+  expect(Math.max(...edges) - Math.min(...edges), `${what} on one column`).toBeLessThanOrEqual(ONE_PIXEL)
+}
+
+const shown = (boxes: (Box | undefined)[]) => boxes.filter((box) => box !== undefined)
+
+function expectEachGestureOnItsColumn(lines: Parts) {
+  for (const gesture of GESTURES) {
+    const offering = shown(lines.map((line) => line[gesture]))
+    expect(offering.length, `two lines offer their ${gesture} at least`).toBeGreaterThanOrEqual(2)
+    expectOnOneColumn(offering, 'left', `their ${gesture}`)
+  }
+}
 
 /** The gestures wider than their column, which would push the next columns aside. */
 const gesturesWiderThanTheirColumn = (list: Locator) =>
@@ -365,24 +426,53 @@ const roomBesideTheWidestGesture = (list: Locator) =>
 /** What a column may leave beside its widest gesture: less than a key, which shows in the gesture's tooltip. */
 const LESS_THAN_A_KEY = 16
 
-test('on a large screen, « À traiter » keeps each part of its lines and each gesture in its column', async ({
+test('« À traiter » lines up its lines’ parts and gestures in columns, on a large screen and on a phone', async ({
   page,
 }) => {
-  await twoToDosAndACallToProcess(page)
+  await eachKindOfLineToProcess(page)
   await page.setViewportSize({ width: 1920, height: 1080 })
   await signInOnTheSignInScreen(page)
   const list = page.getByRole('list', { name: 'À traiter' })
   await expect(list.getByRole('checkbox')).toHaveCount(2)
 
-  const lines = await columnsOfWhatIsToProcess(list)
-  expect(lines, '« À traiter » lists the two to-dos and the call').toHaveLength(3)
+  const lines = await partsOfWhatIsToProcess(list)
+  expect(lines, '« À traiter » lists the two to-dos, the call, the meeting and the contact').toHaveLength(5)
   expect(await gesturesWiderThanTheirColumn(list), 'each gesture fits its column').toEqual([])
   for (const [column, room] of Object.entries(await roomBesideTheWidestGesture(list)))
     expect(room, `the ${column} column keeps no room for a key`).toBeLessThan(LESS_THAN_A_KEY)
-  for (const part of ['lead', 'day', 'title', 'done', 'move', 'last'] as const) {
-    const edges = lines.map((line) => line[part])
-    expect(Math.max(...edges) - Math.min(...edges), `their ${part} on one column`).toBeLessThanOrEqual(
-      ONE_PIXEL,
+  for (const part of PARTS_OF_EVERY_LINE)
+    expectOnOneColumn(
+      lines.map((line) => line[part]),
+      'left',
+      `their ${part}`,
     )
+  expectEachGestureOnItsColumn(lines)
+
+  await page.setViewportSize(A_PHONE)
+  await expect(list.getByRole('button', { name: 'Déplacer' })).toHaveCount(0)
+  const onAPhone = await partsOfWhatIsToProcess(list)
+  for (const part of ['lead', 'day', 'title'] as const)
+    expectOnOneColumn(
+      onAPhone.map((line) => line[part]),
+      'left',
+      `on a phone, their ${part}`,
+    )
+  expectOnOneColumn(
+    onAPhone.map((line) => line.gestures),
+    'right',
+    'on a phone, their gestures',
+  )
+  const doneOnAPhone = shown(onAPhone.map((line) => line.done))
+  expect(doneOnAPhone.length, 'on a phone, the exchanges and the to-dos keep « Fait » at hand').toBe(4)
+  expectOnOneColumn(doneOnAPhone, 'left', 'on a phone, their « Fait »')
+  for (const { title, gestures, end, text } of onAPhone) {
+    expect(Math.abs(text - end), 'on a phone, the text takes the line’s width').toBeLessThanOrEqual(ONE_PIXEL)
+    expect(gestures?.top, 'on a phone, the gestures go below the title').toBeGreaterThanOrEqual(
+      title?.bottom ?? Number.POSITIVE_INFINITY,
+    )
+    expect(
+      Math.abs((gestures?.right ?? Number.NaN) - end),
+      'on a phone, the gestures end with the line',
+    ).toBeLessThanOrEqual(ONE_PIXEL)
   }
 })

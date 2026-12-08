@@ -66,7 +66,7 @@ export function ToDoLine({ toDo, daysOverdue, onTickedOff, onLeave }: Props) {
           </p>
           {toDo.contact && <p className="text-muted-foreground text-xs">{contactNameOf(toDo.contact)}</p>}
         </div>
-        <div className={GESTURES_COLUMN}>
+        <div data-slot="line-gestures" className={GESTURES_COLUMN}>
           <ToDoGestures
             toDo={toDo}
             toggle={toggle}
