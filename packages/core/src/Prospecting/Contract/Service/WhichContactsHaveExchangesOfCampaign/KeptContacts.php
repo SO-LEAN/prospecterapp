@@ -10,15 +10,15 @@ namespace Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchange
 final class KeptContacts implements WhichContactsHaveExchangesOfCampaignOutput
 {
     /**
-     * @var list<string>
+     * @var list<ContactFirstExchange>
      */
-    public private(set) array $contactIds = [];
+    public private(set) array $exchanges = [];
 
     /**
-     * @param list<string> $contactIds
+     * @param list<ContactFirstExchange> $exchanges
      */
-    public function present(array $contactIds): void
+    public function present(array $exchanges): void
     {
-        $this->contactIds = $contactIds;
+        $this->exchanges = $exchanges;
     }
 }

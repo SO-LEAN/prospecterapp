@@ -7,7 +7,7 @@ namespace Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchange
 interface WhichContactsHaveExchangesOfCampaignOutput
 {
     /**
-     * @param list<string> $contactIds the contacts asked that have an exchange in the campaign
+     * @param list<ContactFirstExchange> $exchanges the first exchange in the campaign of each contact asked that has one
      */
-    public function present(array $contactIds): void;
+    public function present(array $exchanges): void;
 }

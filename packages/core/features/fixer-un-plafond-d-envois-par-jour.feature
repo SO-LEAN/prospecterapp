@@ -71,6 +71,25 @@ Fonctionnalité: Fixer un plafond d'envois par jour
     Et une IA demande le destinataire suivant de "Relance PHP"
     Alors elle reçoit "Grace Hopper", sans avertissement, 0 traité aujourd'hui sur 1
 
+  Scénario: Le plafond du jour compte l'envoi noté avant que Campaigns le traite
+    Soit la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
+    Et je fixe le plafond de "Relance PHP" à 1 envoi par jour
+    Et les réactions aux gestes n'ont pas encore suivi
+    Quand une IA note l'e-mail envoyé à "Ada Lovelace" pour "Relance PHP", son Message-ID "<relance-ada@solean-it.test>" et le texte "Bonjour Ada"
+    Et une IA demande le destinataire suivant de "Relance PHP"
+    Alors elle reçoit "Grace Hopper", avec l'avertissement « plafond du jour atteint (1) »
+
+  Scénario: Le plafond du jour compte l'envoi noté avant que Campaigns le traite au jour du membre
+    Soit je lis l'heure de "Europe/Paris"
+    Et nous sommes le "2026-11-16 22:30 UTC"
+    Et la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
+    Et je fixe le plafond de "Relance PHP" à 1 envoi par jour
+    Et les réactions aux gestes n'ont pas encore suivi
+    Et une IA a noté l'e-mail envoyé à "Ada Lovelace" pour "Relance PHP", son Message-ID "<relance-ada@solean-it.test>" et le texte "Bonjour Ada"
+    Quand nous sommes le "2026-11-16 23:30 UTC"
+    Et une IA demande le destinataire suivant de "Relance PHP"
+    Alors elle reçoit "Grace Hopper", sans avertissement, 0 traité aujourd'hui sur 1
+
   Scénario: La fiche de la campagne montre ses traités du jour sur son plafond
     Soit la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
     Et je fixe le plafond de "Relance PHP" à 30 envois par jour
