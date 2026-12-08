@@ -91,6 +91,8 @@ describe('the links the API served during a test', () => {
   it.each([
     ['the identification, a read sent by POST', '/api/identifications', {}],
     ['a booking on a public page', '/api/booking-pages/{code}/appointments', { path: { code: 'AbC' } }],
+    ['a sign-up', '/api/sign-ups', {}],
+    ['the confirmation of a sign-up', '/api/sign-ups/{id}/confirmation', { path: { id: 'an-id' } }],
     ['the code Google sends back', '/api/me/connections/google', {}],
     ['preparing an upload, one step of attaching a file', '/api/uploads', {}],
   ] as const)('names no request sent without a link on purpose: %s', async (_, path, params) => {

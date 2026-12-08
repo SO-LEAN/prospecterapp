@@ -4,12 +4,14 @@ type Link = { href: string; method: string }
 
 /**
  * Sent without a link on purpose: the identification, a read sent by POST so that its clues stay out of a logged URL;
- * the booking a visitor takes on a public booking page; the code Google sends back after `connectGoogle` or
- * `reconnect`; and preparing an upload, one step of attaching a file, which `attachFile` offers (ADR 0224).
+ * the booking a visitor takes on a public booking page; a person's sign-up and its confirmation, before any account;
+ * the code Google sends back after `connectGoogle` or `reconnect`; and preparing an upload, one step of attaching a
+ * file, which `attachFile` offers (ADR 0224).
  */
 const SENT_WITHOUT_A_LINK = [
   /^POST \/api\/identifications$/,
   /^POST \/api\/booking-pages\/[^/]+\/appointments$/,
+  /^POST \/api\/sign-ups(\/[^/]+\/confirmation)?$/,
   /^POST \/api\/me\/connections\/google$/,
   /^POST \/api\/uploads$/,
 ]

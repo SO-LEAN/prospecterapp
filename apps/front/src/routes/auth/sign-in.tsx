@@ -73,6 +73,9 @@ function SignInPage() {
           {t('signIn.forgottenPassword')}
         </Link>
       </Button>
+      <Button asChild variant="link" className="w-full">
+        <Link to="/auth/sign-up">{t('signIn.signUp')}</Link>
+      </Button>
     </CardPage>
   )
 }
