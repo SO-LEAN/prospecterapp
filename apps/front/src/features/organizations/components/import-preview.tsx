@@ -63,6 +63,9 @@ function Preview({ rows }: { rows: ImportedRow[] }) {
             {t('fields.city')}
           </th>
           <th scope="col" className="py-1 font-normal">
+            {t('fields.email')}
+          </th>
+          <th scope="col" className="py-1 font-normal">
             {t('organizations.import.state')}
           </th>
         </tr>
@@ -73,6 +76,7 @@ function Preview({ rows }: { rows: ImportedRow[] }) {
             <td className="py-2 tabular-nums">{row.line}</td>
             <td className="py-2">{row.organization.legalIdentity.corporateName}</td>
             <td className="py-2">{row.organization.address.city}</td>
+            <td className="py-2">{row.organization.contactDetails.email}</td>
             <td className="py-2">
               {row.error ? (
                 <RowInError error={row.error} />
