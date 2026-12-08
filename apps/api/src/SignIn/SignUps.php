@@ -37,16 +37,16 @@ final readonly class SignUps
     }
 
     /**
-     * Cognito checks the code it emailed, which verifies the email. The person then signs in with it, once their user is
-     * enabled. MiniStack's pool confirms without verifying, so the API says the email is verified too. An email that
-     * another user confirmed meanwhile leaves this one unconfirmed.
+     * Cognito checks the code it emailed, which verifies the email, before anything reads who holds that email. The
+     * person cannot sign in until their sign-up is validated. MiniStack's pool confirms without verifying, so the API
+     * says the email is verified too. Its pool also lets two users confirm one email, which Cognito refuses.
      *
-     * @return bool whether Cognito confirmed the sign-up
-     *
-     * @throws SignUpCodeRefused
+     * @throws SignUpCodeRefused   for a wrong or expired code, or a sign-up Cognito does not know
+     * @throws EmailTakenMeanwhile when another user confirmed the email first
      */
-    public function confirm(string $id, string $code): bool
+    public function confirm(string $id, string $code): void
     {
+        $email = $this->emailOf($id);
         try {
             $this->cognito->confirmSignUp([
                 'ClientId' => $this->pool->signUpClientId(),
@@ -55,43 +55,38 @@ final readonly class SignUps
                 'ConfirmationCode' => $code,
             ]);
         } catch (CognitoIdentityProviderException $refusal) {
-            return self::ALIAS_EXISTS === $refusal->getAwsErrorCode() ? false : throw self::codeRefusal($refusal);
+            throw self::ALIAS_EXISTS === $refusal->getAwsErrorCode() ? EmailTakenMeanwhile::by($id) : self::codeRefusal($refusal);
         }
         $this->cognito->adminUpdateUserAttributes(['UserPoolId' => $this->pool->id(), 'Username' => $id, 'UserAttributes' => [['Name' => 'email_verified', 'Value' => 'true']]]);
-
-        return true;
+        $this->cognito->adminDisableUser(['UserPoolId' => $this->pool->id(), 'Username' => $id]);
+        if ($this->isTaken($email, except: $id)) {
+            throw EmailTakenMeanwhile::by($id);
+        }
     }
 
     /**
-     * The email the person signed up with, or none for a sign-up Cognito does not know.
+     * Whether a confirmed user, other than the one given, signs in with this email: a member, or a person whose sign-up
+     * is confirmed.
      */
-    public function emailOf(string $id): ?string
+    public function isTaken(string $email, ?string $except = null): bool
+    {
+        $users = $this->cognito->listUsers(['UserPoolId' => $this->pool->id(), 'Filter' => sprintf('email = "%s"', addcslashes($email, '"\\'))])['Users'] ?? [];
+
+        return array_any(Typed::documents($users), static fn (array $user): bool => self::CONFIRMED === $user['UserStatus'] && $except !== $user['Username']);
+    }
+
+    /**
+     * @throws SignUpCodeRefused for a sign-up Cognito does not know, told as a wrong code
+     */
+    private function emailOf(string $id): string
     {
         try {
             $attributes = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $id])['UserAttributes'] ?? [];
         } catch (CognitoIdentityProviderException $failure) {
-            return self::USER_NOT_FOUND === $failure->getAwsErrorCode() ? null : throw $failure;
+            throw self::codeRefusal($failure);
         }
 
         return Typed::string(array_column(Typed::documents($attributes), 'Value', 'Name')['email']);
-    }
-
-    /**
-     * Keeps the person from signing in while their sign-up awaits its validation.
-     */
-    public function disable(string $id): void
-    {
-        $this->cognito->adminDisableUser(['UserPoolId' => $this->pool->id(), 'Username' => $id]);
-    }
-
-    /**
-     * Whether a confirmed user signs in with this email: a member, or a person whose sign-up is confirmed.
-     */
-    public function isTaken(string $email): bool
-    {
-        $users = $this->cognito->listUsers(['UserPoolId' => $this->pool->id(), 'Filter' => sprintf('email = "%s"', addcslashes($email, '"\\'))])['Users'] ?? [];
-
-        return array_any(Typed::documents($users), static fn (array $user): bool => self::CONFIRMED === $user['UserStatus']);
     }
 
     private static function codeRefusal(CognitoIdentityProviderException $refusal): \Throwable

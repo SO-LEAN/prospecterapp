@@ -143,7 +143,7 @@ class SignUpApiTest extends ApiTestCase
         $this->assertSame(['codeMismatch', 'code'], [$problem['reason'] ?? null, self::valueAt($problem, 'violations', 0, 'propertyPath')]);
     }
 
-    public function testOfTwoSignUpsOfOneEmailTheSecondConfirmedIsAnsweredTheSameAndStaysUnconfirmed(): void
+    public function testOfTwoSignUpsOfOneEmailTheSecondConfirmedIsAnsweredTheSameAndAwaitsNoValidation(): void
     {
         $first = $this->signUp('julie@exemple.fr');
         $second = $this->signUp('julie@exemple.fr');
@@ -152,7 +152,7 @@ class SignUpApiTest extends ApiTestCase
         $this->confirm($second);
 
         $this->assertResponseStatusCodeSame(204);
-        $this->assertSame(['UNCONFIRMED', true, 'julie@exemple.fr'], $this->userNamed($second));
+        $this->assertFalse($this->userNamed($second)[1], 'MiniStack confirms a second holder of the email, which then cannot sign in');
         $this->assertSame('awaitingConfirmation', $this->statusOfTheSignUp($second));
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\SignIn;
 
+use App\SignIn\EmailTakenMeanwhile;
 use App\SignIn\OAuth\AuthorizationServer;
 use App\SignIn\OAuth\ProtectedResource;
 use App\SignIn\SignUpCodeRefused;
@@ -12,67 +13,148 @@ use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
 use Aws\Command;
+use Aws\CommandInterface;
 use Aws\MockHandler;
+use Aws\Result;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 /**
- * What Cognito's refusals of a sign-up's code become. MiniStack's pool checks no code, so its answers are scripted.
+ * How the API confirms a sign-up's code on Cognito. MiniStack's pool checks no code, so Cognito's answers are scripted,
+ * by the operation asked.
  */
 class SignUpsTest extends TestCase
 {
     private const string POOL = 'prospecter-test';
+    private const string THE_SIGN_UP = '01900000-0000-7000-8000-000000000395';
+    private const string THE_EMAIL = 'julie@exemple.fr';
+    private const int MOST_CALLS_OF_A_CONFIRMATION = 8;
 
-    private MockHandler $cognito;
+    /** @var array<string, Result|CognitoIdentityProviderException> */
+    private array $answers = [];
+
+    /** @var list<string> */
+    private array $asked = [];
+
     private SignUps $signUps;
 
     protected function setUp(): void
     {
-        $this->cognito = new MockHandler();
-        $client = new CognitoIdentityProviderClient(['region' => 'eu-west-3', 'credentials' => ['key' => 'test', 'secret' => 'test'], 'handler' => $this->cognito]);
+        $cognito = new MockHandler();
+        for ($call = 0; $call < self::MOST_CALLS_OF_A_CONFIRMATION; ++$call) {
+            $cognito->append($this->answer(...));
+        }
+        $client = new CognitoIdentityProviderClient(['region' => 'eu-west-3', 'credentials' => ['key' => 'test', 'secret' => 'test'], 'handler' => $cognito]);
         $this->signUps = new SignUps($client, new UserPool($client, $this->knownPool(), self::POOL, 'eu-west-3', 'https://keys.test/%s', new AuthorizationServer(new ProtectedResource('api.test'))));
+        $this->answers = [
+            'AdminGetUser' => new Result(['UserAttributes' => [['Name' => 'email', 'Value' => self::THE_EMAIL]]]),
+            'ListUsers' => new Result(['Users' => [['Username' => self::THE_SIGN_UP, 'UserStatus' => 'CONFIRMED']]]),
+        ];
     }
 
     /**
-     * @return iterable<string, array{string, SignUpCodeRefused}>
+     * @return iterable<string, array{string, string, string}>
      */
     public static function refusals(): iterable
     {
-        yield 'a wrong code' => ['CodeMismatchException', SignUpCodeRefused::mismatch()];
-        yield 'a sign-up Cognito does not know' => ['UserNotFoundException', SignUpCodeRefused::mismatch()];
-        yield 'an expired code' => ['ExpiredCodeException', SignUpCodeRefused::expired()];
+        yield 'a wrong code' => ['CodeMismatchException', 'codeMismatch', 'This code is not the one sent'];
+        yield 'an expired code' => ['ExpiredCodeException', 'codeExpired', 'This code expired'];
     }
 
     #[DataProvider('refusals')]
-    public function testCognitosRefusalOfTheCodeIsTold(string $code, SignUpCodeRefused $refusal): void
+    public function testCognitosRefusalOfTheCodeIsTold(string $cognitosRefusal, string $reason, string $message): void
     {
-        $this->cognito->append(new CognitoIdentityProviderException('Refused', new Command('ConfirmSignUp'), ['code' => $code]));
+        $this->answers['ConfirmSignUp'] = $this->refusal($cognitosRefusal);
+
+        $this->assertSame([$reason, $message], $this->refusalOfTheCode());
+        $this->assertNotContains('AdminDisableUser', $this->asked);
+    }
+
+    public function testASignUpCognitoDoesNotKnowIsToldAsAWrongCode(): void
+    {
+        $this->answers['AdminGetUser'] = $this->refusal('UserNotFoundException');
+
+        $this->assertSame(['codeMismatch', 'This code is not the one sent'], $this->refusalOfTheCode());
+        $this->assertNotContains('ConfirmSignUp', $this->asked);
+    }
+
+    public function testAWrongCodeIsToldAsSuchEvenForAnEmailAnotherUserConfirmed(): void
+    {
+        $this->answers['ListUsers'] = new Result(['Users' => [['Username' => 'another user', 'UserStatus' => 'CONFIRMED']]]);
+        $this->answers['ConfirmSignUp'] = $this->refusal('CodeMismatchException');
+
+        $this->assertSame(['codeMismatch', 'This code is not the one sent'], $this->refusalOfTheCode());
+    }
+
+    public function testTheCodeAcceptedVerifiesTheEmailAndKeepsThePersonFromSigningIn(): void
+    {
+        $this->signUps->confirm(self::THE_SIGN_UP, '123456');
+
+        $this->assertSame(['AdminGetUser', 'ConfirmSignUp', 'AdminUpdateUserAttributes', 'AdminDisableUser', 'ListUsers'], $this->asked);
+    }
+
+    public function testAnEmailCognitoGaveAnotherUserMeanwhileLeavesTheSignUpUnconfirmed(): void
+    {
+        $this->answers['ConfirmSignUp'] = $this->refusal('AliasExistsException');
+
+        $this->expectException(EmailTakenMeanwhile::class);
 
         try {
-            $this->signUps->confirm('01900000-0000-7000-8000-000000000395', '123456');
-            $this->fail('The code was expected to be refused');
-        } catch (SignUpCodeRefused $told) {
-            $this->assertSame([$refusal->reason, $refusal->getMessage()], [$told->reason, $told->getMessage()]);
+            $this->signUps->confirm(self::THE_SIGN_UP, '123456');
+        } finally {
+            $this->assertSame(['AdminGetUser', 'ConfirmSignUp'], $this->asked);
         }
     }
 
-    public function testAnEmailAnotherUserConfirmedMeanwhileLeavesTheSignUpUnconfirmed(): void
+    public function testAnEmailAnotherUserConfirmedMeanwhileIsToldOnceThePersonCannotSignIn(): void
     {
-        $this->cognito->append(new CognitoIdentityProviderException('Taken', new Command('ConfirmSignUp'), ['code' => 'AliasExistsException']));
+        $this->answers['ListUsers'] = new Result(['Users' => [
+            ['Username' => self::THE_SIGN_UP, 'UserStatus' => 'CONFIRMED'],
+            ['Username' => 'another user', 'UserStatus' => 'CONFIRMED'],
+        ]]);
 
-        $this->assertFalse($this->signUps->confirm('01900000-0000-7000-8000-000000000395', '123456'));
-        $this->assertSame(0, $this->cognito->count(), 'Cognito was asked nothing more');
+        $this->expectException(EmailTakenMeanwhile::class);
+
+        try {
+            $this->signUps->confirm(self::THE_SIGN_UP, '123456');
+        } finally {
+            $this->assertContains('AdminDisableUser', $this->asked);
+        }
     }
 
     public function testAnyOtherFailureOfCognitoIsThrownAsItCame(): void
     {
-        $failure = new CognitoIdentityProviderException('Invalid', new Command('ConfirmSignUp'), ['code' => 'InvalidParameterException']);
-        $this->cognito->append($failure);
+        $this->answers['ConfirmSignUp'] = $this->refusal('InvalidParameterException');
 
-        $this->expectExceptionObject($failure);
+        $this->expectExceptionObject($this->answers['ConfirmSignUp']);
 
-        $this->signUps->confirm('01900000-0000-7000-8000-000000000395', '123456');
+        $this->signUps->confirm(self::THE_SIGN_UP, '123456');
+    }
+
+    private function answer(CommandInterface $command): Result|CognitoIdentityProviderException
+    {
+        $this->asked[] = $command->getName();
+
+        return $this->answers[$command->getName()] ?? new Result([]);
+    }
+
+    private function refusal(string $code): CognitoIdentityProviderException
+    {
+        return new CognitoIdentityProviderException('Refused', new Command('Any'), ['code' => $code]);
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private function refusalOfTheCode(): array
+    {
+        try {
+            $this->signUps->confirm(self::THE_SIGN_UP, '123456');
+        } catch (SignUpCodeRefused $refusal) {
+            return [$refusal->reason, $refusal->getMessage()];
+        }
+        $this->fail('The code was expected to be refused');
     }
 
     /**

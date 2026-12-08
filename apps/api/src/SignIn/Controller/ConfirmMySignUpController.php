@@ -6,8 +6,8 @@ namespace App\SignIn\Controller;
 
 use App\Shared\CommandBus;
 use App\Shared\Resource\ProblemResource;
+use App\SignIn\EmailTakenMeanwhile;
 use App\SignIn\Input\SignUpCodeInput;
-use App\SignIn\SignUpCodeRefused;
 use App\SignIn\SignUps;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -37,11 +37,12 @@ final readonly class ConfirmMySignUpController
     #[OA\Response(response: 422, description: 'A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`)', content: new Model(type: ProblemResource::class))]
     public function __invoke(string $id, #[MapRequestPayload] SignUpCodeInput $input): Response
     {
-        $email = $this->signUps->emailOf($id) ?? throw SignUpCodeRefused::mismatch();
-        if (!$this->signUps->isTaken($email) && $this->signUps->confirm($id, $input->code)) {
-            $this->signUps->disable($id);
-            $this->awaitValidation($id);
+        try {
+            $this->signUps->confirm($id, $input->code);
+        } catch (EmailTakenMeanwhile) {
+            return new Response(status: Response::HTTP_NO_CONTENT);
         }
+        $this->awaitValidation($id);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }
