@@ -1,8 +1,9 @@
 # The user pool the members sign in with (ADR 0052), the configuration apps/api/src/SignIn/UserPool.php gives it in
-# MiniStack: a member is a user named by its member id, signing in with the email of its alias; only the api creates
-# them (without a message); two clients, the SPA signing in by SRP, and the AIs signing their member in on the sign-in
-# page of the pool through the facade of the api (ADR 0157). The api finds them by their name. The tier Lite holds
-# all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who forgot their
+# MiniStack: a member is a user named by its member id, signing in with the email of its alias. The api creates the
+# members (without a message), and signs up a person, named by their sign-up's id, whose email the code Cognito sends
+# verifies. Three clients: the SPA signing in by SRP, the AIs signing their member in on the sign-in page of the pool
+# through the facade of the api (ADR 0157), and the api signing a person up. The api finds them by their name. The tier
+# Lite holds all of it (free up to 10 000 monthly users); the members are never deleted with it. A member who forgot their
 # password gets a code at their login email, which the api verified when it wrote it.
 resource "aws_cognito_user_pool" "members" {
   name                = "${local.name}-members"
@@ -26,8 +27,10 @@ resource "aws_cognito_user_pool" "members" {
   }
 
   admin_create_user_config {
-    allow_admin_create_user_only = true
+    allow_admin_create_user_only = false
   }
+
+  auto_verified_attributes = ["email"]
 
   account_recovery_setting {
     recovery_mechanism {
@@ -72,6 +75,15 @@ resource "aws_cognito_user_pool_client" "mcp" {
   supported_identity_providers         = ["COGNITO"]
   enable_token_revocation              = true
   prevent_user_existence_errors        = "ENABLED"
+}
+
+# The api alone signs a person up, with the secret only it reads. Nobody signs in through this client
+resource "aws_cognito_user_pool_client" "sign_up" {
+  name                          = "prospecter-sign-up"
+  user_pool_id                  = aws_cognito_user_pool.members.id
+  generate_secret               = true
+  explicit_auth_flows           = []
+  prevent_user_existence_errors = "ENABLED"
 }
 
 # The domain of the sign-in page, a prefix of Cognito: the classic hosted UI, the tier Lite having no editor of the

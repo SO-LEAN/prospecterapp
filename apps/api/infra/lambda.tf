@@ -56,8 +56,10 @@ locals {
       Action = [
         "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminSetUserPassword",
         "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:ListUserPoolClients", "cognito-idp:ListUsers",
-        # the secret of the client of the AIs, for the facade signing them in (ADR 0157)
+        # the secret of the client of the AIs, for the facade signing them in (ADR 0157), and of the sign-up client
         "cognito-idp:DescribeUserPoolClient",
+        # a person's user stays disabled while their sign-up awaits its validation
+        "cognito-idp:AdminDisableUser",
       ]
       Resource = aws_cognito_user_pool.members.arn
     },
