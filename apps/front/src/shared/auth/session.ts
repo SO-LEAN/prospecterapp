@@ -4,10 +4,14 @@ import {
   confirmResetPassword,
   confirmSignIn,
   fetchAuthSession,
+  fetchMFAPreference,
   resetPassword,
+  setUpTOTP,
   signIn,
   signOut,
+  updateMFAPreference,
   updatePassword,
+  verifyTOTPSetup,
 } from 'aws-amplify/auth'
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito'
 import { sessionStorage } from 'aws-amplify/utils'
@@ -32,6 +36,12 @@ export interface Session {
   resetPassword(email: string, code: string, newPassword: string): Promise<void>
   /** Changes the signed-in member's password once the user pool has checked the current one. */
   changePassword(currentPassword: string, newPassword: string): Promise<void>
+  /** Whether the signed-in member turned their authenticator app on. */
+  authenticatorAppIsOn(): Promise<boolean>
+  /** Starts adding an authenticator app to the member's sign-in. The app reads its secret from the QR code. */
+  associateAuthenticatorApp(loginEmail: string): Promise<AuthenticatorAppSetup>
+  /** Turns the authenticator app on with its first code. From then on, each sign-in asks for its code. */
+  turnAuthenticatorAppOn(code: string): Promise<void>
   /** Signs out of the app alone. It revokes the app's refresh token, and the member's AIs stay signed in. */
   signOut(): Promise<void>
   /** Signs out everywhere. It revokes all the member's refresh tokens, their AIs' tokens included. */
@@ -41,6 +51,12 @@ export interface Session {
   /** A new access token, after the API refused the current one. It is null when the token cannot be renewed. */
   renewedAccessToken(): Promise<string | null>
 }
+
+/** What a member's authenticator app needs: the secret typed by hand, or the setup address its QR code holds. */
+export type AuthenticatorAppSetup = { secret: string; setupUri: string }
+
+/** The name the member's authenticator app shows beside their codes. */
+const APP_NAME = 'Prospecter'
 
 const NEW_PASSWORD_REQUIRED: UserPoolRefusal = {
   code: 'NewPasswordRequired',
@@ -144,6 +160,24 @@ export const session: Session = {
   async changePassword(currentPassword, newPassword) {
     await onTheUserPool()
     await toldByItsCode(updatePassword({ oldPassword: currentPassword, newPassword }))
+  },
+
+  async authenticatorAppIsOn() {
+    await onTheUserPool()
+    const { enabled } = await toldByItsCode(fetchMFAPreference())
+    return enabled?.includes('TOTP') ?? false
+  },
+
+  async associateAuthenticatorApp(loginEmail) {
+    await onTheUserPool()
+    const setup = await toldByItsCode(setUpTOTP())
+    return { secret: setup.sharedSecret, setupUri: setup.getSetupUri(APP_NAME, loginEmail).toString() }
+  },
+
+  async turnAuthenticatorAppOn(code) {
+    await onTheUserPool()
+    await toldByItsCode(verifyTOTPSetup({ code }))
+    await toldByItsCode(updateMFAPreference({ totp: 'PREFERRED' }))
   },
 
   async signOut() {
