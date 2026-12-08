@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
+import { isAccountNotOpen, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -32,6 +32,9 @@ export function SignInForm({ onSubmit, refused }: Props) {
     }
     if (isTooManyAttempts(error)) {
       return t('signIn.tooManyAttempts')
+    }
+    if (isAccountNotOpen(error)) {
+      return t('signIn.accountNotOpen')
     }
     return WRONG_CREDENTIALS.includes(error.code) ? t('signIn.wrongCredentials') : t('signIn.failed')
   }
