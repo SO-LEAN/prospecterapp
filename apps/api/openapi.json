@@ -5418,6 +5418,51 @@
                 }
             }
         },
+        "/api/sign-ups/{id}/confirmation": {
+            "post": {
+                "tags": [
+                    "Sign-in"
+                ],
+                "summary": "Confirm a sign-up with the code Cognito emailed, without signing in. The sign-up then awaits its validation, and its person cannot sign in until then",
+                "operationId": "post_api_sign_up_confirm",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignUpCodeInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "The sign-up awaits its validation. An email that another confirmed user signs in with gets the same answer, and its sign-up stays unconfirmed"
+                    },
+                    "422": {
+                        "description": "A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/api/me/sign-in": {
             "get": {
                 "tags": [
@@ -9899,6 +9944,16 @@
                         "type": "string",
                         "default": "",
                         "maxLength": 255
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpCodeInput": {
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 16
                     }
                 },
                 "type": "object"

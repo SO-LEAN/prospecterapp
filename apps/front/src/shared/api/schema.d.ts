@@ -1074,6 +1074,23 @@ export interface paths {
         patch: operations["patch_api_me_change_login_email"];
         trace?: never;
     };
+    "/api/sign-ups/{id}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a sign-up with the code Cognito emailed, without signing in. The sign-up then awaits its validation, and its person cannot sign in until then */
+        post: operations["post_api_sign_up_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/sign-in": {
         parameters: {
             query?: never;
@@ -2384,6 +2401,10 @@ export interface components {
         LoginEmailInput: {
             /** @default  */
             email: string;
+        };
+        SignUpCodeInput: {
+            /** @default  */
+            code: string;
         };
         SignUpInput: {
             /** @default null */
@@ -8380,6 +8401,39 @@ export interface operations {
                 content?: never;
             };
             /** @description Missing or invalid email, or an email that another member signs in with */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_up_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpCodeInput"];
+            };
+        };
+        responses: {
+            /** @description The sign-up awaits its validation. An email that another confirmed user signs in with gets the same answer, and its sign-up stays unconfirmed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`) */
             422: {
                 headers: {
                     [name: string]: unknown;

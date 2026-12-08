@@ -6,8 +6,10 @@ namespace Tests\App\Api;
 
 use App\Demo\DemoData;
 use App\Shared\Typed;
+use App\SignIn\SignUps;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
+use Aws\CognitoIdentityProvider\Exception\CognitoIdentityProviderException;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Uid\Uuid;
 use Tests\App\Base\ApiTestCase;
@@ -22,6 +24,8 @@ class SignUpApiTest extends ApiTestCase
 {
     use ReadsResources;
 
+    /** MiniStack's user pool checks no code */
+    private const string THE_CODE_EMAILED = '123456';
     private const string A_VALID_PASSWORD = 'a long password';
 
     public function testThePoolLetsAPersonSignUpAndVerifiesTheirEmailWithACode(): void
@@ -97,6 +101,99 @@ class SignUpApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame('email', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+    }
+
+    public function testAPersonConfirmsTheirEmailAndTheirSignUpAwaitsItsValidation(): void
+    {
+        $id = $this->signUp('julie@exemple.fr');
+
+        $this->confirm($id);
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertSame(['CONFIRMED', false, 'julie@exemple.fr'], $this->userNamed($id));
+        $this->assertSame('awaitingValidation', $this->statusOfTheSignUp($id));
+    }
+
+    public function testAPersonWhoseSignUpAwaitsItsValidationCannotSignIn(): void
+    {
+        $this->confirm($this->signUp('julie@exemple.fr'));
+
+        try {
+            $pool = self::service(UserPool::class);
+            $this->cognito()->adminInitiateAuth([
+                'UserPoolId' => $pool->id(),
+                'ClientId' => $pool->clientId(),
+                'AuthFlow' => 'ADMIN_USER_PASSWORD_AUTH',
+                'AuthParameters' => ['USERNAME' => 'julie@exemple.fr', 'PASSWORD' => self::A_VALID_PASSWORD],
+            ]);
+            $this->fail('A person whose sign-up awaits its validation signed in');
+        } catch (CognitoIdentityProviderException $refusal) {
+            $this->assertSame(['NotAuthorizedException', 'User is disabled.'], [$refusal->getAwsErrorCode(), $refusal->getAwsErrorMessage()]);
+        }
+    }
+
+    public function testTheIdAnsweredToAKnownEmailIsConfirmedAsAWrongCode(): void
+    {
+        $id = $this->signUp('assistant@solean-it.io');
+
+        $this->confirm($id);
+
+        $this->assertResponseStatusCodeSame(422);
+        $problem = $this->responseData();
+        $this->assertSame(['codeMismatch', 'code'], [$problem['reason'] ?? null, self::valueAt($problem, 'violations', 0, 'propertyPath')]);
+    }
+
+    public function testOfTwoSignUpsOfOneEmailTheSecondConfirmedIsAnsweredTheSameAndStaysUnconfirmed(): void
+    {
+        $first = $this->signUp('julie@exemple.fr');
+        $second = $this->signUp('julie@exemple.fr');
+        $this->confirm($first);
+
+        $this->confirm($second);
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertSame(['UNCONFIRMED', true, 'julie@exemple.fr'], $this->userNamed($second));
+        $this->assertSame('awaitingConfirmation', $this->statusOfTheSignUp($second));
+    }
+
+    public function testAConfirmationWithoutItsCodeIsRefusedOnItsField(): void
+    {
+        $id = $this->signUp('julie@exemple.fr');
+
+        $problem = $this->requestJson('POST', sprintf('/api/sign-ups/%s/confirmation', $id), ['code' => '']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame('code', self::valueAt($problem, 'violations', 0, 'propertyPath'));
+        $this->assertSame('awaitingConfirmation', $this->statusOfTheSignUp($id));
+    }
+
+    public function testASignUpMadeOnCognitoWithoutTheApiIsConfirmedThereButAwaitsNoValidation(): void
+    {
+        $id = self::newIdentity();
+        self::service(SignUps::class)->signUp($id, 'julie@exemple.fr', self::A_VALID_PASSWORD);
+
+        $this->confirm($id);
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertSame(['CONFIRMED', false, 'julie@exemple.fr'], $this->userNamed($id));
+        $this->assertNull(self::tableOf('accounts')->item('SIGN_UP#'.$id, 'SIGN_UP'));
+    }
+
+    public function testAConfirmedSignUpsEmailIsAnsweredAsAFirstSignUpAndNothingIsCreated(): void
+    {
+        $first = $this->signUp('julie@exemple.fr');
+        $this->confirm($first);
+
+        $again = $this->signUp('julie@exemple.fr');
+
+        $this->assertResponseStatusCodeSame(202);
+        $this->assertSame([$first], $this->usersWith('julie@exemple.fr'));
+        $this->assertNull(self::tableOf('accounts')->item('SIGN_UP#'.$again, 'SIGN_UP'));
+    }
+
+    private function confirm(string $id, string $code = self::THE_CODE_EMAILED): void
+    {
+        $this->requestJson('POST', sprintf('/api/sign-ups/%s/confirmation', $id), ['code' => $code]);
     }
 
     private function signUp(string $email, string $corporateName = 'Atelier Martin', string $password = self::A_VALID_PASSWORD): string
