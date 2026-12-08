@@ -561,6 +561,9 @@ export const fr = {
       flag: 'Doublon possible :',
       explanation: 'Elle ressemble, par son nom et sa ville, à :',
     },
+    import: {
+      unknownCountry: 'Pays inconnu : « {{country}} ».',
+    },
     start: {
       title: 'Commencer à prospecter',
       submit: 'Commencer à prospecter',
