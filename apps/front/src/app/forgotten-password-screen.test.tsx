@@ -149,7 +149,7 @@ describe('the forgotten password screen', () => {
     await askForACode()
     await chooseANewPassword()
 
-    await userEvent.type(await screen.findByLabelText("Code de l'application d'authentification"), '123456')
+    await userEvent.type(await screen.findByLabelText('Code de l’application d’authentification'), '123456')
     await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
 
     expect(theUserPool.signInWithCode).toHaveBeenCalledWith('123456')
@@ -169,7 +169,7 @@ describe('the forgotten password screen', () => {
     await askForACode()
     await chooseANewPassword()
 
-    await userEvent.type(await screen.findByLabelText("Code de l'application d'authentification"), '123456')
+    await userEvent.type(await screen.findByLabelText('Code de l’application d’authentification'), '123456')
     await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
 
     await waitFor(() => expect(router.state.location.href).toBe('/auth/sign-in?returnTo=%2Fcontacts'))

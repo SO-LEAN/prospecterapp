@@ -19,7 +19,7 @@ afterEach(() => {
 })
 
 const CODE_REQUIRED = { code: 'CodeRequired', message: "An authenticator app's code is required" }
-const THE_CODE_FIELD = "Code de l'application d'authentification"
+const THE_CODE_FIELD = 'Code de l’application d’authentification'
 
 async function signInWithMyPassword() {
   await userEvent.type(await screen.findByLabelText('E-mail'), 'prospector@solean-it.io')

@@ -178,7 +178,7 @@ export const fr = {
     wrongCredentials: 'E-mail ou mot de passe incorrect.',
     tooManyAttempts: 'Trop de tentatives échouées : réessayez dans une minute.',
     failed: 'La connexion a échoué, réessayez.',
-    code: "Code de l'application d'authentification",
+    code: 'Code de l’application d’authentification',
     codeHint: 'Les six chiffres que votre application affiche pour Prospecter.',
     confirmCode: 'Valider le code',
     confirmingCode: 'Vérification…',
