@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countryName, frequentCountries, otherCountries } from './countries'
+import { countryCodeOf, countryName, frequentCountries, otherCountries } from './countries'
 
 const listed = [...frequentCountries, ...otherCountries]
 const names = (countries: { name: string }[]) => countries.map((country) => country.name)
@@ -35,5 +35,23 @@ describe('the countries of the list', () => {
 describe('countryName', () => {
   it('names a country kept by its code', () => {
     expect(countryName('FR')).toBe('France')
+  })
+})
+
+describe('countryCodeOf', () => {
+  it('finds a country by its French name', () => {
+    expect(countryCodeOf('Allemagne')).toBe('DE')
+  })
+
+  it('finds it whatever its capitals, accents and surrounding spaces', () => {
+    expect(countryCodeOf(' etats-unis ')).toBe('US')
+  })
+
+  it('takes a country written by its ISO code', () => {
+    expect(countryCodeOf('be')).toBe('BE')
+  })
+
+  it('knows no country under a name the list lacks', () => {
+    expect(countryCodeOf('Atlantide')).toBeNull()
   })
 })
