@@ -10,9 +10,9 @@ use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Symfony\Contracts\Cache\CacheInterface;
 
 /**
- * The Cognito user pool that the members sign in with (ADR 0052), and its clients. One client is the SPA. The other
- * one is for the AIs, which sign their member in through the API's facade (ADR 0157). Only the API knows that
- * client's secret. The API finds the pool and its clients by name. Cognito makes their ids and the secret when it
+ * The Cognito user pool that the members sign in with (ADR 0052), and its clients. One client is the SPA. Another one
+ * is for the AIs, which sign their member in through the API's facade (ADR 0157). The last one signs a person up, and
+ * nobody signs in through it. Only the API knows the secrets of these two. The API finds the pool and its clients by name. Cognito makes their ids and the secret when it
  * creates them, and the API caches them. A member is a user named after their member id, who signs in with their
  * alias's email.
  */
@@ -20,7 +20,9 @@ final readonly class UserPool
 {
     public const string CLIENT_NAME = 'prospecter-front';
     public const string MCP_CLIENT_NAME = 'prospecter-mcp';
+    public const string SIGN_UP_CLIENT_NAME = 'prospecter-sign-up';
     public const array CLIENT_NAMES_OF_THE_MCP_SERVER = [self::CLIENT_NAME, self::MCP_CLIENT_NAME];
+    public const array CLIENT_NAMES = [...self::CLIENT_NAMES_OF_THE_MCP_SERVER, self::SIGN_UP_CLIENT_NAME];
     public const int PASSWORD_MINIMUM_LENGTH = 8;
     private const string CODE_EMAIL_SUBJECT = 'Votre code Prospecter';
     private const string CODE_EMAIL_MESSAGE = 'Votre code Prospecter : {####}';
@@ -51,6 +53,16 @@ final readonly class UserPool
         return $this->clientIdNamed(self::MCP_CLIENT_NAME);
     }
 
+    public function signUpClientId(): string
+    {
+        return $this->clientIdNamed(self::SIGN_UP_CLIENT_NAME);
+    }
+
+    public function signUpClientSecret(): string
+    {
+        return $this->cache->get($this->cacheKey('sign-up-secret'), fn (): string => $this->secretOf($this->signUpClientId()));
+    }
+
     public function clientIdNamed(string $name): string
     {
         return $this->cache->get($this->cacheKey('client.'.$name), fn (): string => $this->clientNamed($name, $this->id()));
@@ -58,7 +70,7 @@ final readonly class UserPool
 
     public function mcpClientSecret(): string
     {
-        return $this->cache->get($this->cacheKey('mcp-secret'), fn (): string => Typed::string(Typed::document($this->cognito->describeUserPoolClient(['UserPoolId' => $this->id(), 'ClientId' => $this->mcpClientId()])['UserPoolClient'])['ClientSecret']));
+        return $this->cache->get($this->cacheKey('mcp-secret'), fn (): string => $this->secretOf($this->mcpClientId()));
     }
 
     /**
@@ -92,6 +104,8 @@ final readonly class UserPool
         $this->cache->delete($this->cacheKey('client.'.self::CLIENT_NAME));
         $this->cache->delete($this->cacheKey('client.'.self::MCP_CLIENT_NAME));
         $this->cache->delete($this->cacheKey('mcp-secret'));
+        $this->cache->delete($this->cacheKey('client.'.self::SIGN_UP_CLIENT_NAME));
+        $this->cache->delete($this->cacheKey('sign-up-secret'));
         $this->create();
     }
 
@@ -107,7 +121,9 @@ final readonly class UserPool
                 'RequireNumbers' => false,
                 'RequireSymbols' => false,
             ]],
-            'AdminCreateUserConfig' => ['AllowAdminCreateUserOnly' => true],
+            // A person signs up alone through the API: Cognito emails them a code, which verifies their email
+            'AdminCreateUserConfig' => ['AllowAdminCreateUserOnly' => false],
+            'AutoVerifiedAttributes' => ['email'],
             'AccountRecoverySetting' => ['RecoveryMechanisms' => [['Priority' => 1, 'Name' => 'verified_email']]],
             'VerificationMessageTemplate' => [
                 'DefaultEmailOption' => 'CONFIRM_WITH_CODE',
@@ -146,6 +162,15 @@ final readonly class UserPool
             'EnableTokenRevocation' => true,
             'PreventUserExistenceErrors' => 'ENABLED',
         ]);
+
+        // The API alone signs a person up, with the secret only it knows. Nobody signs in through this client.
+        $this->cognito->createUserPoolClient([
+            'UserPoolId' => $id,
+            'ClientName' => self::SIGN_UP_CLIENT_NAME,
+            'GenerateSecret' => true,
+            'ExplicitAuthFlows' => [],
+            'PreventUserExistenceErrors' => 'ENABLED',
+        ]);
     }
 
     private function foundId(): ?string
@@ -173,6 +198,11 @@ final readonly class UserPool
         $client = array_find(Typed::documents($clients), static fn (array $client): bool => $name === $client['ClientName']);
 
         return null === $client ? throw new \LogicException(sprintf('No client "%s" in the user pool "%s"', $name, $this->name)) : Typed::string($client['ClientId']);
+    }
+
+    private function secretOf(string $clientId): string
+    {
+        return Typed::string(Typed::document($this->cognito->describeUserPoolClient(['UserPoolId' => $this->id(), 'ClientId' => $clientId])['UserPoolClient'])['ClientSecret']);
     }
 
     private function cacheKey(string $what): string

@@ -90,7 +90,7 @@ final readonly class DemoMembers
         $clients = $this->cognito->listUserPoolClients(['UserPoolId' => $this->pool->id(), 'MaxResults' => self::LIST_SIZE])['UserPoolClients'] ?? [];
 
         foreach (Typed::documents($clients) as $client) {
-            if (!in_array($client['ClientName'], UserPool::CLIENT_NAMES_OF_THE_MCP_SERVER, true)) {
+            if (!in_array($client['ClientName'], UserPool::CLIENT_NAMES, true)) {
                 $this->cognito->deleteUserPoolClient(['UserPoolId' => $this->pool->id(), 'ClientId' => Typed::string($client['ClientId'])]);
             }
         }
