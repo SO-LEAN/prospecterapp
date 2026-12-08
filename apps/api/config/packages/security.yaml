@@ -25,6 +25,7 @@ security:
         # a person signing their organization up alone, then confirming their email, before anyone signs them in
         sign_ups:
             pattern: ^/api/sign-ups(/[^/]+/confirmation)?$
+            methods: [POST]
             security: false
         # the notifications of Gmail Pub/Sub pushes to an account, with a token Google signed for the account of service
         # of its subscription (ADR 0154)
