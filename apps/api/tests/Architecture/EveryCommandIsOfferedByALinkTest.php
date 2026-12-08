@@ -28,6 +28,7 @@ class EveryCommandIsOfferedByALinkTest extends KernelTestCase
         'api_public_booking_book',
         'api_gmail_notifications',
         'api_me_connections_google_connect',
+        'api_sign_up',
     ];
 
     public function testEveryCommandIsOfferedByALink(): void

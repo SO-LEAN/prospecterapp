@@ -1108,6 +1108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. An email already known gets the same answer, and nothing is created */
+        post: operations["post_api_sign_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/to-dos/{id}": {
         parameters: {
             query?: never;
@@ -2368,6 +2385,16 @@ export interface components {
             /** @default  */
             email: string;
         };
+        SignUpInput: {
+            /** @default null */
+            corporateName: string | null;
+            /** @default null */
+            form: string | null;
+            /** @default  */
+            email: string;
+            /** @default  */
+            password: string;
+        };
         ToDoInput: {
             /** @default null */
             text: string | null;
@@ -3562,6 +3589,10 @@ export interface components {
             userPoolId: string;
             clientId: string;
             endpoint?: string | null;
+        };
+        SignUpResource: {
+            /** Format: uuid */
+            id: string;
         };
         ToDoListLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -8402,6 +8433,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserPoolResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpInput"];
+            };
+        };
+        responses: {
+            /** @description The sign-up, which waits for its confirmation */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpResource"];
+                };
+            };
+            /** @description An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemResource"];
                 };
             };
         };
