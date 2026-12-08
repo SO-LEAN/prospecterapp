@@ -32,6 +32,11 @@ use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyR
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\KeptReminders;
 use Prospecter\Core\Accounts\Application\Reminders\MyReminders;
+use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
+use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUpHandler;
+use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\KeptSignUp;
+use Prospecter\Core\Accounts\Application\SignUp\MySignUp;
+use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganizationHandler;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
@@ -605,6 +610,7 @@ use Tests\Core\Double\InMemoryMyBookingPageRetriever;
 use Tests\Core\Double\InMemoryMyConnectionsRetriever;
 use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
+use Tests\Core\Double\InMemoryMySignUpRetriever;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
@@ -620,6 +626,7 @@ use Tests\Core\Double\InMemoryProviderCalendar;
 use Tests\Core\Double\InMemoryProviderClientRepository;
 use Tests\Core\Double\InMemoryProviderMailbox;
 use Tests\Core\Double\InMemoryPublicBookingPageRetriever;
+use Tests\Core\Double\InMemorySignUpRepository;
 use Tests\Core\Double\InMemoryStorage;
 use Tests\Core\Double\InMemorySubsidiaryIdsRetriever;
 use Tests\Core\Double\InMemoryTaggedContactsRetriever;
@@ -681,6 +688,8 @@ final class Application
     private readonly InMemoryCalendarRetriever $calendarRetriever;
     private readonly InMemoryMyAccountRetriever $myAccountRetriever;
     private readonly InMemoryMyRemindersRetriever $myRemindersRetriever;
+    private readonly InMemoryMySignUpRetriever $mySignUpRetriever;
+    private readonly InMemorySignUpRepository $signUps;
     private readonly InMemoryMyPlatformsRetriever $myPlatformsRetriever;
     private readonly InMemoryMemberRetriever $memberRetriever;
     private readonly InMemoryPersonCardRetriever $personCardRetriever;
@@ -824,6 +833,8 @@ final class Application
         $this->members = new InMemoryMemberRepository($database);
         $this->myAccountRetriever = new InMemoryMyAccountRetriever($database);
         $this->myRemindersRetriever = new InMemoryMyRemindersRetriever($database);
+        $this->mySignUpRetriever = new InMemoryMySignUpRetriever($database);
+        $this->signUps = new InMemorySignUpRepository($database);
         $this->myPlatformsRetriever = new InMemoryMyPlatformsRetriever($database);
         $this->memberRetriever = new InMemoryMemberRetriever($database);
         $this->persons = new InMemoryPersonRepository($database);
@@ -1107,6 +1118,13 @@ final class Application
         $kept = new KeptReminders();
 
         return $this->ask(new ConsultMyRemindersHandler($this->myRemindersRetriever), new ConsultMyReminders($this->signedIn()), $kept) ? $kept->reminders : null;
+    }
+
+    public function consultMySignUp(string $id): ?MySignUp
+    {
+        $kept = new KeptSignUp();
+
+        return $this->ask(new ConsultMySignUpHandler($this->mySignUpRetriever), new ConsultMySignUp($id), $kept) ? $kept->signUp : null;
     }
 
     public function consultMyPlatforms(): ?MyPlatforms
@@ -1677,6 +1695,7 @@ final class Application
             new RemoveMyOrganizationLogoHandler($this->accounts, $this->members, $this->events),
             new DiscardRemovedAccountLogoHandler($this->storage),
             new OpenAccountHandler($this->accounts, $this->events),
+            new SignUpMyOrganizationHandler($this->signUps, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
             new ChangeMyPlatformsHandler($this->members, $this->events),
