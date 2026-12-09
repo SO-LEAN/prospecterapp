@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { inADialog, isTyping, keyNamed, useKeysReadBy } from './use-shortcuts'
+import { isTyping, keyNamed, overThePage, useKeysReadBy } from './use-shortcuts'
 
 /** The keys a focused link or button answers itself. A list reads them only from the page or from one of its rows. */
 const A_CONTROLS_OWN_KEYS = ['ArrowDown', 'ArrowUp', 'Enter']
 
 /**
  * Reads a key of the list, whatever its case. It reads no key pressed with a modifier, typed in a field, or pressed in
- * a dialog or a panel over the list. It reads a key that a link or a button answers itself only from the page or from
+ * a dialog, a panel or a drop-down list over the list. It reads a key that a link or a button answers itself only from the page or from
  * a row's holder.
  */
 function keyOfTheList(
@@ -14,7 +14,7 @@ function keyOfTheList(
   keys: readonly string[],
   holders: readonly (HTMLElement | null)[],
 ): string | undefined {
-  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || overThePage(event.target))
     return undefined
   const key = keyNamed(event.key)
   if (!keys.includes(key)) return undefined

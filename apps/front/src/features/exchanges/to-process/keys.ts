@@ -1,8 +1,8 @@
 import {
-  inADialog,
   isTyping,
   type KeyShortcut,
   keyNamed,
+  overThePage,
   type ShortcutAction,
   shortcutsIn,
   useKeysReadBy,
@@ -40,13 +40,13 @@ const isAGestureKey = (key: string): key is GestureKey => Object.hasOwn(GESTURES
 
 /**
  * Reads the key pressed as a move or a gesture on « À traiter », whatever its case. It reads no key while the member
- * types or holds a modifier, or in a dialog or a panel open over the page. Those keys belong to the field, the browser
- * or the dialog.
+ * types or holds a modifier, or in a dialog, a panel or a list open over the page. Those keys belong to the field, the
+ * browser, the dialog or the list.
  */
 export function queueKeyOf(
   event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey' | 'ctrlKey' | 'metaKey'>,
 ): QueueKey | undefined {
-  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || overThePage(event.target))
     return undefined
   const key = keyNamed(event.key)
   const move = MOVES[key]

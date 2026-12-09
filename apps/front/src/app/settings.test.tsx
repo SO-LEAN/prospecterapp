@@ -173,6 +173,19 @@ describe('the settings', () => {
     )
   })
 
+  it('leaves N to the open list of the slots’ duration, which keeps « Nouveau » closed', async () => {
+    theApiAnswers()
+    const user = userEvent.setup()
+    await renderTheSpaAt('/settings/booking')
+    await user.click(await screen.findByRole('combobox', { name: 'Durée des créneaux' }))
+    await screen.findByRole('listbox')
+
+    await user.keyboard('n')
+
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
   it('shows my profile in « Réglages › Profil »: my picture, my name and my contact details', async () => {
     theApiAnswers()
     await renderTheSpaAt('/settings/profile')
