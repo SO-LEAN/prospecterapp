@@ -129,4 +129,22 @@ describe('readsAPageKey', () => {
 
     expect(readsAPageKey(aKeyOn(button))).toBe(false)
   })
+
+  it('leaves a key pressed in an open list to the list, which searches with it', () => {
+    const list = document.body.appendChild(document.createElement('div'))
+    list.setAttribute('role', 'listbox')
+    const option = list.appendChild(document.createElement('div'))
+    option.setAttribute('role', 'option')
+
+    expect(readsAPageKey(aKeyOn(option))).toBe(false)
+  })
+
+  it('leaves a key pressed in an open menu to the menu, which searches with it', () => {
+    const menu = document.body.appendChild(document.createElement('div'))
+    menu.setAttribute('role', 'menu')
+    const item = menu.appendChild(document.createElement('div'))
+    item.setAttribute('role', 'menuitem')
+
+    expect(readsAPageKey(aKeyOn(item))).toBe(false)
+  })
 })

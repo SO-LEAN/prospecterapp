@@ -2,7 +2,13 @@ import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
 import { holdsUnsavedChanges } from '@/shared/forms/guarded-form'
 import { useGoBack } from '@/shared/hooks/use-go-back'
-import { inADialog, isTyping, type KeyShortcut, keyNamed, useKeysReadBy } from '@/shared/hooks/use-shortcuts'
+import {
+  isTyping,
+  type KeyShortcut,
+  keyNamed,
+  overThePage,
+  useKeysReadBy,
+} from '@/shared/hooks/use-shortcuts'
 
 /** The pages that G, then their letter, lead to. */
 const PAGES = [
@@ -82,7 +88,7 @@ function useGlobalKeyReader() {
   return (event: KeyboardEvent): GlobalKey | undefined => {
     const wasGoing = going.current
     going.current = false
-    if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+    if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || overThePage(event.target))
       return undefined
     const key = keyNamed(event.key)
     if (wasGoing) {

@@ -75,6 +75,8 @@ const EDITABLE = '[contenteditable=""], [contenteditable="true"]'
  */
 const A_DIALOG =
   '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]'
+/** An open drop-down list or menu, whose own keys search it. */
+const AN_OPEN_LIST = '[role="listbox"], [role="menu"]'
 
 /**
  * Listens once on the window and reads each key pressed with `read`. It takes each key that `read` reads, and calls the
@@ -107,8 +109,8 @@ export function useKeysReadBy<Key>(
 }
 
 /**
- * Whether a page may read the key: not while the member types in a field or holds a modifier, nor in a dialog or a
- * panel open over the page. Those keys belong to the field, the browser or the dialog.
+ * Whether a page may read the key: not while the member types in a field or holds a modifier, nor in a dialog, a panel
+ * or a list open over the page. Those keys belong to the field, the browser, the dialog or the list.
  */
 export function readsAPageKey(event: KeyboardEvent): boolean {
   return !(
@@ -116,12 +118,13 @@ export function readsAPageKey(event: KeyboardEvent): boolean {
     event.ctrlKey ||
     event.metaKey ||
     isTyping(event.target) ||
-    inADialog(event.target)
+    overThePage(event.target)
   )
 }
 
-export function inADialog(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(A_DIALOG) !== null
+/** Whether the target is in a dialog, a panel or a list open over the page. */
+export function overThePage(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(`${A_DIALOG}, ${AN_OPEN_LIST}`) !== null
 }
 
 export function isTyping(target: EventTarget | null): boolean {

@@ -1,8 +1,8 @@
 import {
-  inADialog,
   isTyping,
   type KeyShortcut,
   keyNamed,
+  overThePage,
   type ShortcutAction,
   shortcutsIn,
   useKeysReadBy,
@@ -28,11 +28,11 @@ export const CALENDAR_SHORTCUTS: readonly KeyShortcut[] = shortcutsIn(SHORTCUTS)
 
 /**
  * No shortcut while the member types, or with a modifier, because those keys belong to the field or to the browser.
- * No shortcut in a dialog or a panel open over the calendar, such as an exchange or a planning, because its keys are
- * its own.
+ * No shortcut in a dialog, a panel or a list open over the calendar, such as an exchange or a planning, because its
+ * keys are its own.
  */
 export function shortcutOf(event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey' | 'ctrlKey' | 'metaKey'>) {
-  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || inADialog(event.target))
+  if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || overThePage(event.target))
     return undefined
   return SHORTCUTS[keyNamed(event.key)]?.shortcut
 }
