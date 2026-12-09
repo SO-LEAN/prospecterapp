@@ -6,8 +6,8 @@ const A_CONTROLS_OWN_KEYS = ['ArrowDown', 'ArrowUp', 'Enter']
 
 /**
  * Reads a key of the list, whatever its case. It reads no key pressed with a modifier, typed in a field, or pressed in
- * a dialog, a panel or a drop-down list over the list. It reads a key that a link or a button answers itself only from the page or from
- * a row's holder.
+ * a dialog, a panel or a drop-down open over the page. It reads a key that a link or a button answers itself only from
+ * the page or from a row's holder.
  */
 function keyOfTheList(
   event: KeyboardEvent,

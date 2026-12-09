@@ -40,8 +40,8 @@ const isAGestureKey = (key: string): key is GestureKey => Object.hasOwn(GESTURES
 
 /**
  * Reads the key pressed as a move or a gesture on « À traiter », whatever its case. It reads no key while the member
- * types or holds a modifier, or in a dialog, a panel or a list open over the page. Those keys belong to the field, the
- * browser, the dialog or the list.
+ * types or holds a modifier, or in a dialog, a panel or a drop-down open over the page. Those keys belong to the field,
+ * the browser, the dialog or the drop-down.
  */
 export function queueKeyOf(
   event: Pick<KeyboardEvent, 'key' | 'target' | 'altKey' | 'ctrlKey' | 'metaKey'>,

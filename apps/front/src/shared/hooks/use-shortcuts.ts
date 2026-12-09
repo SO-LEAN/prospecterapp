@@ -69,14 +69,16 @@ export const NO_SHORTCUTS: readonly KeyShortcut[] = []
 
 const FIELDS = ['INPUT', 'TEXTAREA', 'SELECT']
 const EDITABLE = '[contenteditable=""], [contenteditable="true"]'
-/**
- * A dialog or a side panel over the page. It excludes the small month's popover, which the calendar's keys also
- * drive.
- */
+/** A dialog or a side panel over the page. */
 const A_DIALOG =
   '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]'
 /** An open drop-down list or menu, whose own keys search it. */
 const AN_OPEN_LIST = '[role="listbox"], [role="menu"]'
+/**
+ * An open drop-down, such as a date picker. A drop-down marked `data-leaves-keys-to-the-page` is left out: the
+ * calendar's small month is, because the calendar's keys also drive it.
+ */
+const A_DROP_DOWN = '[data-slot="popover-content"]:not([data-leaves-keys-to-the-page])'
 
 /**
  * Listens once on the window and reads each key pressed with `read`. It takes each key that `read` reads, and calls the
@@ -110,7 +112,7 @@ export function useKeysReadBy<Key>(
 
 /**
  * Whether a page may read the key: not while the member types in a field or holds a modifier, nor in a dialog, a panel
- * or a list open over the page. Those keys belong to the field, the browser, the dialog or the list.
+ * or a drop-down open over the page. Those keys belong to the field, the browser, the dialog or the drop-down.
  */
 export function readsAPageKey(event: KeyboardEvent): boolean {
   return !(
@@ -122,9 +124,9 @@ export function readsAPageKey(event: KeyboardEvent): boolean {
   )
 }
 
-/** Whether the target is in a dialog, a panel or a list open over the page. */
+/** Whether the target is in a dialog, a panel or a drop-down open over the page. */
 export function overThePage(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(`${A_DIALOG}, ${AN_OPEN_LIST}`) !== null
+  return target instanceof Element && target.closest(`${A_DIALOG}, ${AN_OPEN_LIST}, ${A_DROP_DOWN}`) !== null
 }
 
 export function isTyping(target: EventTarget | null): boolean {
