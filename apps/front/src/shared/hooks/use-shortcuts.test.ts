@@ -147,4 +147,21 @@ describe('readsAPageKey', () => {
 
     expect(readsAPageKey(aKeyOn(item))).toBe(false)
   })
+
+  it('leaves a key pressed in an open drop-down to the drop-down, such as a date picker', () => {
+    const dropDown = document.body.appendChild(document.createElement('div'))
+    dropDown.dataset.slot = 'popover-content'
+    const day = dropDown.appendChild(document.createElement('button'))
+
+    expect(readsAPageKey(aKeyOn(day))).toBe(false)
+  })
+
+  it('reads a key pressed in a drop-down that leaves its keys to the page, such as the calendar’s small month', () => {
+    const dropDown = document.body.appendChild(document.createElement('div'))
+    dropDown.dataset.slot = 'popover-content'
+    dropDown.dataset.leavesKeysToThePage = ''
+    const day = dropDown.appendChild(document.createElement('button'))
+
+    expect(readsAPageKey(aKeyOn(day))).toBe(true)
+  })
 })

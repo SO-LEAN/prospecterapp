@@ -26,7 +26,7 @@ export const CARD_GESTURES_SHORTCUTS: readonly KeyShortcut[] = GESTURES.map(({ g
 
 /**
  * Reads the key of a gesture, whatever its case. It reads no key while the member types or holds a modifier, or in a
- * dialog, a panel or a list open over the card.
+ * dialog, a panel or a drop-down open over the card.
  */
 function gestureOf(event: KeyboardEvent): ResultGesture | undefined {
   if (event.altKey || event.ctrlKey || event.metaKey || isTyping(event.target) || overThePage(event.target))

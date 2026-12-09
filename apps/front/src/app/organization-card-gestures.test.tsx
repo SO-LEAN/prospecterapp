@@ -131,6 +131,20 @@ describe('the gestures in an organization card’s header', () => {
     expect(await within(adding).findByLabelText('Ce qu’il y a à faire')).toHaveFocus()
   })
 
+  it('leaves A to the date picker open from « Planifier », which keeps « Nouvelle action à faire » closed', async () => {
+    theApiAnswers()
+    const header = await theHeader()
+    await userEvent.click(within(header).getByRole('button', { name: 'Planifier' }))
+    const planning = await screen.findByRole('dialog', { name: 'Planifier' })
+    await userEvent.click(within(planning).getByLabelText(/^Quand/))
+    await screen.findByRole('group', { name: 'Raccourcis' })
+
+    await userEvent.keyboard('a')
+
+    expect(screen.getByRole('group', { name: 'Raccourcis' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Nouvelle action à faire' })).not.toBeInTheDocument()
+  })
+
   it('closes « Nouvelle action à faire » on Escape, and opens it again on A', async () => {
     theApiAnswers()
     await theHeader()

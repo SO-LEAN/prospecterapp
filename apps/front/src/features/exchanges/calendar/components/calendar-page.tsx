@@ -168,7 +168,7 @@ export function CalendarPage({
                 <span className="sr-only">{t('calendar.jumpTo')}</span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-3">
+            <PopoverContent align="start" className="w-auto p-3" data-leaves-keys-to-the-page="">
               <MiniMonth
                 selected={day}
                 today={now}
