@@ -3230,6 +3230,17 @@
                             "default": null,
                             "maxLength": 200
                         }
+                    },
+                    {
+                        "name": "withoutOthersContacts",
+                        "in": "query",
+                        "description": "Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146)",
+                        "required": false,
+                        "schema": {
+                            "description": "Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146)",
+                            "type": "boolean",
+                            "default": false
+                        }
                     }
                 ],
                 "responses": {
@@ -9708,6 +9719,11 @@
                         "nullable": true,
                         "default": null,
                         "maxLength": 200
+                    },
+                    "withoutOthersContacts": {
+                        "description": "Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146)",
+                        "type": "boolean",
+                        "default": false
                     }
                 },
                 "type": "object"

@@ -23,10 +23,10 @@ final readonly class ContactSearchComposition
     ) {
     }
 
-    public function search(string $memberId, string $query, ?string $after): ContactListResource
+    public function search(string $memberId, string $query, ?string $after, bool $withoutOthersContacts = false): ContactListResource
     {
-        $presenter = new ContactPagePresenter($this->links, $query);
-        $this->searchContacts->__invoke(new SearchContacts($memberId, $query, $after), $presenter);
+        $presenter = new ContactPagePresenter($this->links, $query, $withoutOthersContacts);
+        $this->searchContacts->__invoke(new SearchContacts(readerId: $memberId, query: $query, after: $after, withoutOthersContacts: $withoutOthersContacts), $presenter);
 
         return new ContactListResource(array_values($this->contactsInList->ofCards($memberId, $presenter->page->contacts)), $presenter->links);
     }

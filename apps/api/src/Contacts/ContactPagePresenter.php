@@ -19,7 +19,7 @@ final class ContactPagePresenter implements SearchContactsOutput
 
     public private(set) ContactListLinksResource $links;
 
-    public function __construct(private readonly Links $routes, private readonly string $query)
+    public function __construct(private readonly Links $routes, private readonly string $query, private readonly bool $withoutOthersContacts = false)
     {
     }
 
@@ -27,12 +27,20 @@ final class ContactPagePresenter implements SearchContactsOutput
     {
         $this->page = $page;
         $this->links = new ContactListLinksResource(
-            $this->routes->to('api_contacts_search', array_filter(['q' => $this->query])),
+            $this->routes->to('api_contacts_search', $this->searched()),
             in_array('SearchByText', $page->possibleIntents, true) ? $this->routes->to('api_contacts_search') : null,
             in_array('Collect', $page->possibleIntents, true) ? $this->routes->to('api_contacts_collect') : null,
             in_array('RecognizeCaller', $page->possibleIntents, true) ? $this->routes->templated('api_phone_numbers_recognize') : null,
-            null === $page->next ? null : $this->routes->to('api_contacts_search', array_filter(['q' => $this->query, 'after' => $page->next])),
+            null === $page->next ? null : $this->routes->to('api_contacts_search', [...$this->searched(), 'after' => $page->next]),
             $this->routes->to('api_contacts_search_by_tags'),
         );
+    }
+
+    /**
+     * @return array<string, string> the search's parameters that the page's links keep
+     */
+    private function searched(): array
+    {
+        return array_filter(['q' => $this->query, 'withoutOthersContacts' => $this->withoutOthersContacts ? 'true' : '']);
     }
 }
