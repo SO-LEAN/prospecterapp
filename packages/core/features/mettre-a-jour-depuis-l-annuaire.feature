@@ -13,6 +13,7 @@ Fonctionnalité: Mettre à jour une organisation depuis l'annuaire
       | 56208213000013 | SAFRAN       | 5599             | 2 BOULEVARD DU GENERAL | 75015       | PARIS      | ouvert |
       | 56208213000021 | SAFRAN       | 5599             | 18 RUE DES ENTREPRISES | 67000       | STRASBOURG | fermé  |
       | 21750001600019 | VILLE DE PARIS | 7210           | 4 RUE DE LOBAU         | 75004       | PARIS      | ouvert |
+      | 30613890001294 | DECATHLON    | 5800             | 4 BOULEVARD DE MONS    | 59650       | VILLENEUVE-D'ASCQ | ouvert |
 
   Scénario: Comparer une organisation à son établissement
     Soit l'organisation "Safran" fait partie de mes organisations avec :
@@ -38,6 +39,11 @@ Fonctionnalité: Mettre à jour une organisation depuis l'annuaire
       | raison sociale | Ville de Paris  | VILLE DE PARIS               | à la casse près |
       | SIRET          | 21750001600019  | 21750001600019               | aucune          |
       | adresse        |                 | 4 RUE DE LOBAU 75004 PARIS   | à ajouter       |
+
+  Scénario: Une société européenne a sa forme juridique
+    Soit l'organisation "Decathlon" fait partie de mes organisations
+    Quand je compare "Decathlon" à l'établissement "30613890001294" de l'annuaire
+    Alors l'annuaire propose d'ajouter la forme juridique "SE"
 
   Scénario: Comparer une organisation sans SIRET à l'établissement choisi
     Soit l'organisation "Safran" fait partie de mes organisations

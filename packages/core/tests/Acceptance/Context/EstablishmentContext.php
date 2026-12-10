@@ -154,12 +154,26 @@ final class EstablishmentContext implements Context
         Expect::same([$recorded, $siret, 'toReplace'], $this->comparedSiret());
     }
 
+    #[Then('l\'annuaire propose d\'ajouter la forme juridique :form')]
+    public function theDirectoryOffersToAddTheLegalForm(string $form): void
+    {
+        Expect::same([null, $form, 'toAdd'], $this->comparedField('legalForm'));
+    }
+
     /**
      * @return array{?string, ?string, ?string} what Prospecter records, what the directory gives, and their difference
      */
     private function comparedSiret(): array
     {
-        $field = array_find($this->compared()->fields, static fn (ComparedField $field): bool => 'siret' === $field->field);
+        return $this->comparedField('siret');
+    }
+
+    /**
+     * @return array{?string, ?string, ?string} what Prospecter records, what the directory gives, and their difference
+     */
+    private function comparedField(string $name): array
+    {
+        $field = array_find($this->compared()->fields, static fn (ComparedField $field): bool => $name === $field->field);
 
         return [$field?->inProspecter, $field?->inDirectory, $field?->difference];
     }
