@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Domain\Model;
 
+use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
 use Prospecter\Core\Sales\Domain\Exception\NotAContactOfTheOrganization;
 use Prospecter\Core\Sales\Domain\Port\Interlocutors;
@@ -46,6 +47,20 @@ final class Opportunity implements ReleasesEvents
         $opportunity->recordThat(new OpportunityOpened($gesture->accountId, $gesture->by, $id, $gesture->at));
 
         return $opportunity;
+    }
+
+    /**
+     * Forward or back, to any stage. It enters the stage at this moment. Its current stage changes nothing.
+     */
+    public function moveTo(OpportunityStage $stage, MemberId $by, \DateTimeImmutable $at): void
+    {
+        if ($stage === $this->stage) {
+            return;
+        }
+        $this->recordThat(new OpportunityMoved($this->accountId, $by, $this->id, $this->stage, $stage, $at));
+        $this->stage = $stage;
+        $this->stages[] = new StageEntry($stage, $at);
+        $this->modifiedAt = $at;
     }
 
     public function id(): OpportunityId

@@ -553,6 +553,7 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
@@ -1807,6 +1808,7 @@ final class Application
             new ChangeBookingLinkHandler($this->hostedPages, $this->bookingPages, $this->events),
             new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->events),
             new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
+            new MoveOpportunityHandler($this->opportunities, $this->sellers, $this->events),
         ];
     }
 

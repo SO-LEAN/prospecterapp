@@ -8,7 +8,10 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
+use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\DealParty;
@@ -33,6 +36,8 @@ final class OpportunityContext implements Context
         'Entretiens client' => OpportunityStage::ClientInterviews,
         'Négociation' => OpportunityStage::Negotiation,
     ];
+    /** What a client sends for a closing, which is no stage. */
+    private const array CLOSINGS = ['Gagnée' => 'won', 'Perdue' => 'lost'];
     private const int CENTS = 100;
 
     /**
@@ -40,6 +45,40 @@ final class OpportunityContext implements Context
      */
     private array $opportunities = [];
     private ?string $last = null;
+
+    /**
+     * A stage is sent as the client sends it. A label the scenario does not know is sent as it is.
+     */
+    #[When('je fais passer :name à l\'étape :stage')]
+    #[When('je la fais passer à l\'étape :stage')]
+    public function iMoveTheOpportunity(string $stage, ?string $name = null): void
+    {
+        $this->move($this->scenario->me()->id()->value, $name ?? $this->lastName(), $stage);
+    }
+
+    #[When('un prospecteur de :account fait passer :name à l\'étape :stage')]
+    public function aProspectorOfMovesTheOpportunity(string $account, string $name, string $stage): void
+    {
+        $this->move($this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value, $name, $stage);
+    }
+
+    private function move(string $memberId, string $name, string $stage): void
+    {
+        $this->application->dispatch(new MoveOpportunity(
+            memberId: $memberId,
+            opportunityId: $this->idOf($name),
+            stage: isset(self::STAGES[$stage]) ? self::STAGES[$stage]->value : self::CLOSINGS[$stage] ?? $stage,
+            executedAt: $this->application->now(),
+        ));
+    }
+
+    #[Then('son changement d\'étape de :from à :to est publié')]
+    public function itsMoveIsPublished(string $from, string $to): void
+    {
+        $moved = array_filter($this->application->events->published(OpportunityMoved::class), fn (OpportunityMoved $event): bool => $event->opportunity->value === $this->last);
+
+        Expect::same([[self::STAGES[$from], self::STAGES[$to]]], array_values(array_map(static fn (OpportunityMoved $event): array => [$event->from, $event->to], $moved)));
+    }
 
     #[Given('j\'ai ouvert l\'opportunité :name avec :organization')]
     #[When('j\'ouvre l\'opportunité :name avec :organization')]
@@ -212,8 +251,11 @@ final class OpportunityContext implements Context
 
     private function opportunityNamed(string $name): Opportunity
     {
-        $id = $this->opportunities[$name] ?? throw new \LogicException(sprintf('No opportunity "%s" in the scenario', $name));
+        return Expect::present($this->application->opportunities->find($this->scenario->me()->accountId(), new OpportunityId($this->idOf($name))), sprintf('"%s" is not stored', $name));
+    }
 
-        return Expect::present($this->application->opportunities->find($this->scenario->me()->accountId(), new OpportunityId($id)), sprintf('"%s" is not stored', $name));
+    private function idOf(string $name): string
+    {
+        return $this->opportunities[$name] ?? throw new \LogicException(sprintf('No opportunity "%s" in the scenario', $name));
     }
 }

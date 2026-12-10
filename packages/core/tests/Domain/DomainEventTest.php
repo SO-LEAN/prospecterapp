@@ -98,6 +98,7 @@ final class DomainEventTest extends TestCase
 
         return match (true) {
             is_a($name, Uuid::class, true) => new $name(self::IDENTITY),
+            is_a($name, \UnitEnum::class, true) => $name::cases()[0],
             \DateTimeImmutable::class === $name => new \DateTimeImmutable(self::MOMENT),
             'string' === $name => 'sample',
             'int' === $name => 1,
