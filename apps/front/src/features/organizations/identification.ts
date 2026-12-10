@@ -1,7 +1,6 @@
-import { useQueries, useQuery } from '@tanstack/react-query'
-import { api, fetchClient } from '@/shared/api/client'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
-import { dataOf } from '@/shared/api/slices'
 import { orNull } from '@/shared/forms/text'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 
@@ -151,13 +150,21 @@ const batchesOf = (organizations: OrganizationClues[]) =>
     organizations.slice(index * IDENTIFIED_AT_ONCE, (index + 1) * IDENTIFIED_AT_ONCE),
   )
 
-/** What the account knows of an organization now, read again at once. */
-export async function identificationOf(clues: OrganizationClues): Promise<Identification | undefined> {
-  const { organizations } = dataOf(
-    await fetchClient.POST('/api/identifications', { body: { persons: [], organizations: [clues] } }),
-  )
+/**
+ * Asks what the account knows of an organization now. An earlier answer for the same clues is never reused: an
+ * organization created since then would be missed.
+ */
+export function useIdentifyNow() {
+  const queryClient = useQueryClient()
 
-  return organizations[0]
+  return async (clues: OrganizationClues): Promise<Identification | undefined> => {
+    const { organizations } = await queryClient.fetchQuery({
+      ...api.queryOptions('post', '/api/identifications', { body: { persons: [], organizations: [clues] } }),
+      staleTime: 0,
+    })
+
+    return organizations[0]
+  }
 }
 
 /** What the account knows of the person being typed. */
