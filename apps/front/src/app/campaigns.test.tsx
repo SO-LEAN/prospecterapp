@@ -167,12 +167,14 @@ function theApiAnswers({
   campaigns = list,
   campaign = relance,
   campaignsDenied = false,
+  targeted = [aContact(ADA, 'Ada'), aContact(GRACE, 'Grace')],
 }: {
   me?: Account
   refusal?: unknown
   campaigns?: CampaignList
   campaign?: Campaign
   campaignsDenied?: boolean
+  targeted?: TargetedContact[]
 } = {}) {
   const calls: Call[] = []
   theApi.mockImplementation(async (input) => {
@@ -218,8 +220,8 @@ function theApiAnswers({
       '/api/campaigns': request.method === 'POST' ? relance : campaigns,
       [`/api/campaigns/${CAMPAIGN}`]: campaign,
       '/api/tagged-contacts': {
-        items: [aContact(ADA, 'Ada'), aContact(GRACE, 'Grace')],
-        found: 2,
+        items: targeted,
+        found: targeted.length,
         _links: {},
       },
       [`/api/campaigns/${CAMPAIGN}/messages/${ADA}`]: messageFor('Ada'),
@@ -570,6 +572,19 @@ describe('the campaigns of the team', () => {
     expect(await screen.findByText('Bonjour Ada')).toBeInTheDocument()
     await userEvent.hover(screen.getByRole('button', { name: /Grace de ACME/ }))
     expect(await screen.findByText('Bonjour Grace')).toBeInTheDocument()
+  })
+
+  it('greys the contacts to attach out of the draft target, with the reason, and counts them apart', async () => {
+    const grace = aContact(GRACE, 'Grace')
+    theApiAnswers({ targeted: [aContact(ADA, 'Ada'), { ...grace, tags: { ...grace.tags, toAttach: true } }] })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    expect(await screen.findByText('1 contact ciblé')).toBeInTheDocument()
+    expect(screen.getByText('1 contact à rattacher est écarté')).toBeInTheDocument()
+    const graceLine = screen.getByText('Grace de ACME').closest('li')
+    expect(graceLine).toHaveAttribute('aria-disabled', 'true')
+    expect(graceLine).toHaveTextContent('À rattacher : rattachez-le d’abord à une organisation')
+    expect(screen.queryByRole('button', { name: /Grace de ACME/ })).not.toBeInTheDocument()
   })
 
   it('says the preview shows the message saved while the form differs from it', async () => {

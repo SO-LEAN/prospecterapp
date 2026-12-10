@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { searchOfTags, taggedContactSlicesQuery } from '@/shared/api/tagged-contacts'
+import { waitsToBeAttached } from './components/to-attach'
 import type { Channel, TargetedContact } from './queries'
 import { MAX_TARGETED_TAGS, targetedTagsOf } from './schema'
 
@@ -12,7 +13,10 @@ export type LiveTarget = {
   follow: (tags: string[], channel: Channel) => void
   noTarget: NoTarget | null
   contacts: TargetedContact[]
+  /** What the search found, less the contacts to attach that it read: no campaign keeps them. */
   found: number
+  /** The contacts to attach that the search read, shown greyed and counted apart. */
+  toAttach: number
   loadMore?: () => void
 }
 
@@ -32,6 +36,9 @@ export function useLiveTarget(tags: string[], channel: Channel): LiveTarget {
     enabled: noTarget === null,
   })
 
+  const contacts = target.data?.pages.flatMap((slice) => slice.items) ?? []
+  const toAttach = contacts.filter(waitsToBeAttached).length
+
   return {
     follow: (followed, followedChannel) => {
       if (followed.join() !== targeting.tags.join() || followedChannel !== targeting.channel) {
@@ -39,8 +46,9 @@ export function useLiveTarget(tags: string[], channel: Channel): LiveTarget {
       }
     },
     noTarget,
-    contacts: target.data?.pages.flatMap((slice) => slice.items) ?? [],
-    found: target.data?.pages[0]?.found ?? 0,
+    contacts,
+    found: (target.data?.pages[0]?.found ?? 0) - toAttach,
+    toAttach,
     loadMore: target.hasNextPage ? () => void target.fetchNextPage() : undefined,
   }
 }

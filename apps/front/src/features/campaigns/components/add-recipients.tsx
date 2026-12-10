@@ -13,15 +13,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { useAddRecipient, useAddRecipientsByTags } from '../mutations'
 import type { Campaign, TargetedContact } from '../queries'
 import { targetedTagsOf } from '../schema'
+import { ToAttachLeftOut, ToAttachReason, waitsToBeAttached } from './to-attach'
 
 type Props = {
   campaign: Campaign
   /** The contacts that the campaign already keeps. They are left out of what is added. */
   kept: string[]
 }
-
-/** The API says which contacts wait to be attached: no campaign keeps them (an addition by tags leaves them out). */
-const waitsToBeAttached = (contact: TargetedContact) => contact.tags.toAttach
 
 /**
  * « Ajouter » opens a dialog with two tabs. One tab previews the contacts that another tag search finds,
@@ -99,11 +97,7 @@ function ByTags({ campaign, kept, onAdded }: Props & { onAdded: () => void }) {
           ) : (
             <p className="text-sm">{t(`campaigns.recipients.dialog.toAdd.${wording}`, { count: counted })}</p>
           )}
-          {toAttach.length > 0 && (
-            <p className="text-muted-foreground text-sm">
-              {t('campaigns.recipients.dialog.toAttachLeftOut', { count: toAttach.length })}
-            </p>
-          )}
+          <ToAttachLeftOut count={toAttach.length} />
           <ContactLines contacts={notKept} />
           {found.hasNextPage && (
             <Button variant="outline" className="w-full" onClick={() => void found.fetchNextPage()}>
@@ -193,10 +187,4 @@ function ContactLines({ contacts }: { contacts: TargetedContact[] }) {
       ))}
     </ul>
   )
-}
-
-function ToAttachReason() {
-  const { t } = useTranslation()
-
-  return <span className="text-muted-foreground text-xs">{t('campaigns.recipients.dialog.toAttach')}</span>
 }
