@@ -95,6 +95,72 @@ class DynamoUnitOfWorkTest extends ApiTestCase
         $this->assertNull($this->storedNameOf('ada'), 'the event bus still calls the other reactions');
     }
 
+    public function testWhatFollowsTheCommitRunsOnceTheOutermostUnitIsWritten(): void
+    {
+        $seen = [];
+        $this->unitOfWork->begin();
+        $this->unitOfWork->begin();
+        $this->put('ada', 'Ada');
+        $this->unitOfWork->afterTheCommit(function () use (&$seen): void {
+            $seen[] = $this->storedNameOf('ada');
+        });
+        $this->unitOfWork->commit();
+        $this->unitOfWork->discard();
+        $this->unitOfWork->commit();
+
+        $this->assertSame([], $seen, 'nothing follows before the outermost unit ends');
+
+        $this->unitOfWork->discard();
+
+        $this->assertSame(['Ada'], $seen);
+    }
+
+    public function testWhatFollowsTheCommitOfAUnitThrownAwayNeverRuns(): void
+    {
+        $ran = false;
+        $this->unitOfWork->begin();
+        $this->unitOfWork->begin();
+        $this->unitOfWork->afterTheCommit(static function () use (&$ran): void {
+            $ran = true;
+        });
+        $this->unitOfWork->commit();
+        $this->unitOfWork->discard();
+        $this->unitOfWork->discard();
+        $this->unitOfWork->begin();
+        $this->unitOfWork->commit();
+        $this->unitOfWork->discard();
+
+        $this->assertFalse($ran);
+    }
+
+    public function testWithoutAUnitWhatFollowsTheCommitRunsAtOnce(): void
+    {
+        $ran = false;
+
+        $this->unitOfWork->afterTheCommit(static function () use (&$ran): void {
+            $ran = true;
+        });
+
+        $this->assertTrue($ran);
+    }
+
+    public function testWhatFollowsTheCommitRunsOutsideAnyUnitAndWritesInItsOwn(): void
+    {
+        $seen = [];
+        $this->unitOfWork->begin();
+        $this->unitOfWork->afterTheCommit(function () use (&$seen): void {
+            $this->unitOfWork->begin();
+            $this->put('ada', 'Ada');
+            $this->unitOfWork->commit();
+            $this->unitOfWork->discard();
+            $seen[] = $this->storedNameOf('ada');
+        });
+        $this->unitOfWork->commit();
+        $this->unitOfWork->discard();
+
+        $this->assertSame(['Ada'], $seen);
+    }
+
     public function testTwoWritesOfTheSameItemMakeOneTheLastWinning(): void
     {
         $this->unitOfWork->begin();
