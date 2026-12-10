@@ -19,13 +19,15 @@ use Tests\App\Double\InMemoryEventBridge;
  */
 class RepublishOutboxCommandTest extends ApiTestCase
 {
-    public function testTheOutboxSinceAMomentIsPublishedAgain(): void
+    private const array EVERY_PUBLISHING_CONTEXT = ['prospecter.accounts', 'prospecter.booking', 'prospecter.campaigns', 'prospecter.connectors', 'prospecter.personal-data', 'prospecter.prospecting.internal'];
+
+    public function testTheOutboxSinceAMomentIsPublishedAgainFromEveryTableThatPublishes(): void
     {
-        $this->publishThroughTheOutbox('prospecter.accounts', 'prospecter.personal-data', 'prospecter.prospecting.internal');
+        $this->publishThroughTheOutbox(...self::EVERY_PUBLISHING_CONTEXT);
 
         $this->assertSame(Command::SUCCESS, $this->republish($this->committedAt()->modify('-1 hour')));
 
-        $this->assertEqualsCanonicalizing(['prospecter.accounts', 'prospecter.personal-data', 'prospecter.prospecting.internal'], array_column(array_merge(...$this->bus()->puts), 'Source'));
+        $this->assertEqualsCanonicalizing(self::EVERY_PUBLISHING_CONTEXT, array_column(array_merge(...$this->bus()->puts), 'Source'));
     }
 
     public function testTheOutboxOfTheCommitsBeforeTheMomentIsLeftAlone(): void
