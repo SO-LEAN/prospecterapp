@@ -129,6 +129,7 @@ describe('the overview of the contexts', () => {
       ['Personal data', 'personal-data/'],
       ['Prospecting', 'prospecting/'],
       ['Reporting', 'reporting/'],
+      ['Sales', 'sales/'],
     ])
   })
 
@@ -176,7 +177,7 @@ describe('the overview of the contexts', () => {
   })
 
   it('draws each context', () => {
-    expect(document.querySelectorAll('#map .context').length).toBe(7)
+    expect(document.querySelectorAll('#map .context').length).toBe(8)
   })
 
   it('draws an arrow from a context to another one whose policies hear its events', () => {
