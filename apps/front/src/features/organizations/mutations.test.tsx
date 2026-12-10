@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AFTER_THE_REACTIONS_MS } from '@/shared/api/reactions'
 import { theDashboardInTheCacheOf } from '@/test/the-dashboard'
 import {
+  useImportOrganization,
   useRelocate,
   useReviseFromDirectory,
   useReviseLegalIdentity,
@@ -236,5 +237,74 @@ describe('the intentions on an organization', () => {
     await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
 
     expect(queryClient.getQueryState(organizationTags)?.isInvalidated).toBe(true)
+  })
+
+  it('have the dashboard read again once the reactions counted an imported organization', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheApiAnswers(acme)
+    const queryClient = new QueryClient()
+    const dashboard = theDashboardInTheCacheOf(queryClient)
+    const { result } = renderHook(useImportOrganization, { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({
+        link: START_PROSPECTING,
+        body: { legalIdentity, address: null, observations: null, holdingId: null },
+      }),
+    )
+
+    expect(await dashboard.isReadAgainAfterTheReactions()).toBe(true)
+  })
+
+  it('have the tags of an imported organization read again once the reactions recorded where it is', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    givenTheApiAnswers(acme)
+    const queryClient = new QueryClient()
+    const organizationTags = ['get', '/api/organizations/{id}/tags', { params: { path: { id: ACME } } }]
+    const { result } = renderHook(useImportOrganization, { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({
+        link: START_PROSPECTING,
+        body: { legalIdentity, address: null, observations: null, holdingId: null },
+      }),
+    )
+    queryClient.setQueryData(organizationTags, { tags: [], automatic: [] })
+    await vi.advanceTimersByTimeAsync(AFTER_THE_REACTIONS_MS)
+
+    expect(queryClient.getQueryState(organizationTags)?.isInvalidated).toBe(true)
+  })
+
+  it('have my organizations’ list read again once an organization is imported', async () => {
+    givenTheApiAnswers(acme)
+    const queryClient = new QueryClient()
+    const list = ['get', '/api/organizations', { params: { query: { q: '' } } }, 'slices']
+    queryClient.setQueryData(list, { pages: [], pageParams: [] })
+    const { result } = renderHook(useImportOrganization, { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({
+        link: START_PROSPECTING,
+        body: { legalIdentity, address: null, observations: null, holdingId: null },
+      }),
+    )
+
+    expect(queryClient.getQueryState(list)?.isInvalidated).toBe(true)
+  })
+
+  it('confirm no imported organization by a toast, since the import tells what came of each line', async () => {
+    givenTheApiAnswers(acme)
+    const confirmation = vi.spyOn(toast, 'success')
+    const { result } = renderHook(useImportOrganization, { wrapper: withACache })
+
+    await act(() =>
+      result.current.mutateAsync({
+        link: START_PROSPECTING,
+        body: { legalIdentity, address: null, observations: null, holdingId: null },
+      }),
+    )
+
+    expect(confirmation).not.toHaveBeenCalled()
+    confirmation.mockRestore()
   })
 })
