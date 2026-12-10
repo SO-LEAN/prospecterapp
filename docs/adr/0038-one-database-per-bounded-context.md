@@ -14,7 +14,7 @@ The bounded contexts (0030, 0031) shared one SQLite database: nothing kept a que
 - A repository receives the entity manager of its context by name (`$prospectingEntityManager`); nothing outside the persistence adapters reaches a database. `DatabasePerContextTest` guards both.
 - The schema is still generated from the mapping (0016), per entity manager.
 
-Amended on 2026-12-10: each context's store now has its own shape too. Since ADR 0048 a context's database is a table, and each table carries only the indexes its context uses, with a stream only when its context publishes (`apps/api/config/tables.json`, amendment of ADR 0048). It is a deliberate exception to ADR 0090, which keeps the records immutable, chosen over a new record.
+Amended on 2026-12-10: each context's store now has its own shape too. Since ADR 0048 a context's database is a table, and each table carries only the indexes its context uses, with a stream only when its context publishes (`apps/api/config/tables.json`, amendment of ADR 0048). This amendment is a deliberate exception to ADR 0090, which keeps the records immutable: it was chosen over a new record.
 
 ## Consequences
 

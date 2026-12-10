@@ -12,8 +12,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each context's table carries the indexes its context uses, and only those (`config/tables.json`, read by `Tables`
  * and by the infrastructure). A context uses an index when its code queries it (`Table::BY_GSI1`), writes its keys
- * (`'GSI1PK'`), or calls `SearchIndexes`, which queries and writes the search indexes. The consistency check uses an
- * index on the table it queries it on.
+ * (`'GSI1PK'`), or calls `SearchIndexes`, which queries and writes the search indexes. An index the consistency check
+ * queries counts for the table it queries.
  */
 class TableIndexesTest extends TestCase
 {
