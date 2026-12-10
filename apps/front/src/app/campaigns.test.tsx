@@ -119,7 +119,7 @@ const aContact = (id: string, firstName: string): TargetedContact => ({
       _links: { self: { href: '/api/organizations/0190a1c0-0000-7000-8000-00000000ac00', method: 'GET' } },
     },
   ],
-  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'] },
+  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 

@@ -29,7 +29,7 @@ const nicolas: ContactInList = {
       _links: { self: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
     },
   ],
-  tags: { own: [], inherited: [], automatic: [] },
+  tags: { own: [], inherited: [], automatic: [], toAttach: false },
   _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
 }
 

@@ -86,7 +86,7 @@ const ada: ContactInList = {
   contactDetails: { links: [] },
   masked: false,
   organizations: [],
-  tags: { own: [], inherited: [], automatic: [] },
+  tags: { own: [], inherited: [], automatic: [], toAttach: false },
   _links: { self: { href: '/api/contacts/0190a1c0-0000-7000-8000-00000000b000', method: 'GET' } },
 }
 

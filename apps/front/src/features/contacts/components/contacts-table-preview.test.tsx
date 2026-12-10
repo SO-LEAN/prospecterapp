@@ -19,7 +19,7 @@ const aContact = (id: string, firstName: string, lastName: string): ContactInLis
   contactDetails: { email: 'contact@safran.test', phoneNumber: null, links: [] },
   masked: false,
   organizations: [],
-  tags: { own: [], inherited: [], automatic: [] },
+  tags: { own: [], inherited: [], automatic: [], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 

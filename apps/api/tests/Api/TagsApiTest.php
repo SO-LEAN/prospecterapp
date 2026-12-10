@@ -146,7 +146,7 @@ class TagsApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame(
-            ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS']],
+            ['own' => ['#DECIDEUR'], 'inherited' => [['name' => '#ESN', 'from' => [$organization], 'geographic' => false]], 'automatic' => ['#EMAIL', '#LINKEDIN', '#PHONE', '#SMS'], 'toAttach' => false],
             array_find(self::recordsAt($list, 'items'), static fn (array $contact): bool => $contact['id'] === $ada)['tags'] ?? null,
         );
     }

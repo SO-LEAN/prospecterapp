@@ -28,6 +28,7 @@ const nicolas: ContactInList = {
     own: ['#DECIDEUR'],
     inherited: [{ name: '#INDUSTRIE', from: [SAFRAN], geographic: false }],
     automatic: ['#EMAIL'],
+    toAttach: false,
   },
   _links: { self: { href: `/api/contacts/${NICOLAS}`, method: 'GET' } },
 }

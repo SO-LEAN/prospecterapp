@@ -45,7 +45,7 @@ class TaggedContactsApiTest extends ApiTestCase
         $this->assertSame(2, $found['found']);
         $this->assertSame(['firstName' => 'Grace', 'lastName' => 'Hopper'], self::valueAt($found, 'items', 0, 'name'));
         $this->assertSame(['ACME'], array_column(self::recordsAt($found, 'items', 0, 'organizations'), 'name'));
-        $this->assertSame(['own' => [], 'inherited' => [['name' => '#CAMPAIGN_149', 'from' => [$this->organization], 'geographic' => false]], 'automatic' => []], self::valueAt($found, 'items', 0, 'tags'));
+        $this->assertSame(['own' => [], 'inherited' => [['name' => '#CAMPAIGN_149', 'from' => [$this->organization], 'geographic' => false]], 'automatic' => [], 'toAttach' => false], self::valueAt($found, 'items', 0, 'tags'));
         $this->assertSame(['#EMAIL'], self::valueAt($found, 'items', 1, 'tags', 'automatic'));
         $this->assertSame(['href' => '/api/tagged-contacts?tags=CAMPAIGN_149', 'method' => 'GET'], self::valueAt($found, '_links', 'self'));
         $this->assertArrayNotHasKey('next', self::recordAt($found, '_links'));

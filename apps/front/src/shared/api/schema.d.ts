@@ -3266,6 +3266,8 @@ export interface components {
             inherited: components["schemas"]["InheritedTagResource"][];
             /** @description Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN */
             automatic: string[];
+            /** @description No organization names the contact yet: no campaign keeps them until a member attaches them */
+            toAttach: boolean;
         };
         ContactInListLinksResource: {
             self: components["schemas"]["LinkResource"];

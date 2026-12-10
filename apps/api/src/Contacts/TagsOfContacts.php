@@ -41,6 +41,7 @@ final readonly class TagsOfContacts
             $contact->own,
             array_map(static fn (InheritedTagResponse $tag): InheritedTagResource => new InheritedTagResource($tag->name, $tag->from, $tag->geographic), $contact->inherited),
             $contact->automatic,
+            $contact->toAttach,
         );
     }
 }

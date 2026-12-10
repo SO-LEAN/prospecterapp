@@ -234,6 +234,20 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame('contactToAttachOfAnother', $refused['reason']);
     }
 
+    public function testATagSearchSaysWhichContactsAreToAttach(): void
+    {
+        $this->login();
+        $acme = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
+        $ada = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Ada', 'lastName' => 'Lovelace'], 'contactDetails' => ['email' => 'ada@acme.test'], 'organizationIds' => [$acme]]), 'id');
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => [self::CAMPAIGN_TAG]]);
+        $this->requestJson('POST', '/api/contacts/'.$this->grace.'/tags', ['tags' => [self::CAMPAIGN_TAG]]);
+
+        $found = self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags='.substr(self::CAMPAIGN_TAG, 1)), 'items');
+
+        $toAttach = array_column(array_map(static fn (array $contact): array => [self::stringAt($contact, 'id'), self::valueAt($contact, 'tags', 'toAttach')], $found), 1, 0);
+        $this->assertSame([$ada => false, $this->grace => true], [$ada => $toAttach[$ada] ?? null, $this->grace => $toAttach[$this->grace] ?? null]);
+    }
+
     public function testACampaignSearchLeavesThemOut(): void
     {
         $this->login();
