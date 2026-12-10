@@ -24,7 +24,8 @@ use Psr\Log\LogLevel;
  * A unit discarded at one level is abandoned until its outermost level ends. What is written in the meantime, by the
  * other reactions that the event bus still calls, is thrown away too, with what they published. The unit remembers
  * each item it first read, by key, for the lock of its revision (ADR 0181), until its outermost level ends. When it
- * is held to the revision that a client read for an item, it locks that revision instead (ADR 0187).
+ * is held to the revision that a client read for an item, it locks that revision instead (ADR 0187). What must follow
+ * the commit, such as the reactions of the `sync` delivery, runs once the outermost level ends written.
  */
 final class DynamoUnitOfWork implements UnitOfWork
 {
@@ -40,6 +41,8 @@ final class DynamoUnitOfWork implements UnitOfWork
     /** @var array<string, RevisionLock> keyed by item, the lock on the revision the unit first read */
     private array $locks = [];
     private ?RevisionRead $heldTo = null;
+    /** @var list<\Closure(): void> what runs once the outermost unit is written */
+    private array $afterTheCommit = [];
 
     public function __construct(private readonly DynamoDbClient $client, private readonly CommitOutbox $outbox, private readonly LoggerInterface $logger)
     {
@@ -80,9 +83,20 @@ final class DynamoUnitOfWork implements UnitOfWork
         }
 
         if ([] === $this->levels) {
-            $this->abandoned = false;
-            $this->locks = [];
-            $this->outbox->clear();
+            $this->end();
+        }
+    }
+
+    private function end(): void
+    {
+        $afterTheCommit = $this->abandoned ? [] : $this->afterTheCommit;
+        $this->abandoned = false;
+        $this->locks = [];
+        $this->outbox->clear();
+        $this->afterTheCommit = [];
+
+        foreach ($afterTheCommit as $work) {
+            $work();
         }
     }
 
@@ -94,6 +108,23 @@ final class DynamoUnitOfWork implements UnitOfWork
         if ([] === $this->levels) {
             $this->write();
         }
+    }
+
+    /**
+     * Runs the work once the outermost unit is written, outside any unit, or at once when no unit is open. A unit thrown
+     * away never runs it.
+     *
+     * @param \Closure(): void $work
+     */
+    public function afterTheCommit(\Closure $work): void
+    {
+        if ([] === $this->levels) {
+            $work();
+
+            return;
+        }
+
+        $this->afterTheCommit[] = $work;
     }
 
     /**
