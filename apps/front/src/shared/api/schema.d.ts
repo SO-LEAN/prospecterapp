@@ -2249,6 +2249,11 @@ export interface components {
             q: string;
             /** @default null */
             after: string | null;
+            /**
+             * @description Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146)
+             * @default false
+             */
+            withoutOthersContacts: boolean;
         };
         CalendarQuery: {
             /**
@@ -6673,6 +6678,8 @@ export interface operations {
             query?: {
                 q?: string;
                 after?: string | null;
+                /** @description Leaves out the contacts that wait for a colleague to attach them. Only that colleague deals with them until then (ADR 0146) */
+                withoutOthersContacts?: boolean;
             };
             header?: never;
             path?: never;

@@ -38,6 +38,6 @@ final readonly class SearchContactsController
     #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new Model(type: ProblemResource::class))]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] ContactListQuery $query = new ContactListQuery()): JsonResponse
     {
-        return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query->q, $query->after));
+        return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query->q, $query->after, $query->withoutOthersContacts));
     }
 }

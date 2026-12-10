@@ -240,6 +240,30 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertNull($this->foundIn('/api/contacts?q=hopper', $this->grace)['heldBy']);
     }
 
+    public function testTheContactsListHidesTheContactsAColleagueHoldsOnRequest(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
+
+        $page = $this->requestJson('GET', '/api/contacts?q=hopper&withoutOthersContacts=true');
+
+        $this->assertNotContains($this->grace, array_column(self::recordsAt($page, 'items'), 'id'));
+        $this->assertSame('/api/contacts?q=hopper&withoutOthersContacts=true', self::recordAt($page, '_links', 'self')['href']);
+    }
+
+    public function testTheNextSliceHidesTheContactsAColleagueHoldsToo(): void
+    {
+        $administrator = $this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+        $mine = array_map(fn (int $number): string => $this->aContactToAttachOf($administrator, 'Prospect', sprintf('%02d', $number), sprintf('prospect%02d@acme.test', $number), '2026-10-20 14:00 Europe/Paris'), range(1, 21));
+        $this->login($administrator);
+
+        $first = $this->requestJson('GET', '/api/contacts?q=prospect&withoutOthersContacts=true');
+        $next = self::stringAt($first, '_links', 'next', 'href');
+        $following = $this->requestJson('GET', $next);
+
+        $this->assertStringStartsWith('/api/contacts?q=prospect&withoutOthersContacts=true&after=', $next);
+        $this->assertSame(array_reverse($mine), [...array_column(self::recordsAt($first, 'items'), 'id'), ...array_column(self::recordsAt($following, 'items'), 'id')]);
+    }
+
     public function testAColleagueDoesNotPlanWithThem(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
