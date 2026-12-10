@@ -1730,6 +1730,8 @@ export const fr = {
     unknownOpportunity: 'Opportunité introuvable.',
     unknownStage: 'Cette étape n’existe pas dans le pipeline.',
     closingIsNotAMove: 'Une opportunité se gagne ou se perd en la clôturant, pas en changeant d’étape.',
+    lossWithoutReason: 'Dites pourquoi l’opportunité est perdue.',
+    closedOpportunity: 'Cette opportunité est close : elle ne change plus d’étape et ne se rouvre pas.',
     startedCampaign: 'Une campagne démarrée ne change plus.',
     startedCampaignNotDiscarded: 'Une campagne démarrée s’arrête : elle ne se supprime pas.',
     unreachableContact: '{{contact}} n’a pas le moyen de contact qu’exige le canal de la campagne.',
