@@ -64,6 +64,14 @@ class QueryStringRefusalApiTest extends ApiTestCase
         $this->assertSame([['q', 'This value is too long. It should have 100 characters or less.']], array_map(static fn (array $violation): array => [$violation['propertyPath'], $violation['title']], self::recordsAt($problem, 'violations')));
     }
 
+    public function testTheRefusalIsAProblemDocument(): void
+    {
+        $this->client->request('GET', '/api/organizations?limit=50');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertResponseHeaderSame('Content-Type', 'application/problem+json');
+    }
+
     private function resolved(string $route): string
     {
         $organization = $this->anOrganization();
