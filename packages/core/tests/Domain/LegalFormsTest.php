@@ -75,6 +75,32 @@ class LegalFormsTest extends TestCase
         yield 'national public industrial body with a public accountant' => ['4110', 'EPIC'];
         yield 'national public industrial body without a public accountant' => ['4120', 'EPIC'];
         yield 'local public industrial body' => ['4140', 'EPIC'];
+        yield 'liberal profession holding SCA' => ['5370', 'SPFPL'];
+        yield 'liberal profession holding SARL' => ['5470', 'SPFPL'];
+        yield 'liberal profession holding SA with a board of directors' => ['5570', 'SPFPL'];
+        yield 'liberal profession holding SA with a supervisory board' => ['5670', 'SPFPL'];
+        yield 'liberal profession holding SAS' => ['5770', 'SPFPL'];
+        yield 'real estate SARL for trade and industry' => ['5422', 'SICOMI'];
+        yield 'real estate SA for trade and industry with a board of directors' => ['5522', 'SICOMI'];
+        yield 'real estate SA for trade and industry with a supervisory board' => ['5622', 'SICOMI'];
+        yield 'rural land SARL' => ['5430', 'SAFER'];
+        yield 'rural land SA with a board of directors' => ['5530', 'SAFER'];
+        yield 'rural land SA with a supervisory board' => ['5630', 'SAFER'];
+        yield 'mixed agricultural interest SARL' => ['5431', 'SMIA'];
+        yield 'mixed agricultural interest SA with a board of directors' => ['5531', 'SMIA'];
+        yield 'mixed agricultural interest SA with a supervisory board' => ['5631', 'SMIA'];
+        yield 'collective agricultural interest SARL' => ['5432', 'SICA'];
+        yield 'collective agricultural interest SA with a board of directors' => ['5532', 'SICA'];
+        yield 'collective agricultural interest SA with a supervisory board' => ['5632', 'SICA'];
+        yield 'collective agricultural interest civil company' => ['6532', 'SICA'];
+        yield 'free partnership' => ['5310', 'SLP'];
+        yield 'multipurpose intermunicipal syndicate' => ['7345', 'SIVOM'];
+        yield 'single-purpose intermunicipal syndicate' => ['7353', 'SIVU'];
+        yield 'rural territorial balance hub' => ['7357', 'PETR'];
+        yield 'intermunicipal social action centre' => ['7367', 'CIAS'];
+        yield 'public social housing office' => ['7371', 'OPHLM'];
+        yield 'departmental fire and rescue service' => ['7372', 'SDIS'];
+        yield 'public interest grouping' => ['7410', 'GIP'];
     }
 
     #[DataProvider('usualCategories')]
