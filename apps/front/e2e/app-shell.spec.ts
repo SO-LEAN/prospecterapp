@@ -248,6 +248,21 @@ const A_LATE_TO_DO_ID = '0190a1c0-0000-7000-8000-0000000e2e02'
 const A_TO_DO_OF_TODAY_ID = '0190a1c0-0000-7000-8000-0000000e2e03'
 const AN_ENDED_MEETING_ID = '0190a1c0-0000-7000-8000-0000000e2e04'
 const A_CONTACT_TO_ATTACH_ID = '0190a1c0-0000-7000-8000-0000000e2e05'
+const ANOTHER_CONTACT_TO_ATTACH_ID = '0190a1c0-0000-7000-8000-0000000e2e06'
+const A_CONTACT_ERASED_TOMORROW_ID = '0190a1c0-0000-7000-8000-0000000e2e07'
+/**
+ * The moment the browser reads once signed in, so that the contacts to attach show the days left the journey chose.
+ * It comes before the real one, so the tokens issued at sign-in stay valid.
+ */
+const THE_MOMENT_OF_WHAT_IS_TO_PROCESS = '2026-01-05T08:00:00.000Z'
+/**
+ * Three erasures: tomorrow, in 19 days and in 120 days. Their days left use different digits, and the first has one
+ * digit and a singular. A pill as wide as its text would make each one wider or narrower. A contact whose next meeting
+ * is months away waits more than a hundred days.
+ */
+const TOMORROW = '2026-01-06T08:00:00.000Z'
+const IN_19_DAYS = '2026-01-24T08:00:00.000Z'
+const IN_120_DAYS = '2026-05-05T08:00:00.000Z'
 
 const link = (href: string, method = 'GET') => ({ href, method })
 
@@ -287,18 +302,18 @@ const anEndedMeeting = anEndedExchange(AN_ENDED_MEETING_ID, 'meeting', {
   markMissed: link(`/api/exchanges/${AN_ENDED_MEETING_ID}/missed`, 'POST'),
 })
 
-/** A contact I hold to attach, which I can attach to the organization its email proposes. */
-const aContactToAttach = {
-  id: A_CONTACT_TO_ATTACH_ID,
-  name: { firstName: 'Grace', lastName: 'Hopper' },
-  email: 'grace.hopper@babbage.example',
+/** A contact I hold to attach, erased from `erasableFrom`, which I can attach to the organization its email proposes. */
+const aContactToAttach = (id: string, lastName: string, erasableFrom: string) => ({
+  id,
+  name: { firstName: 'Grace', lastName },
+  email: `grace.${lastName.toLowerCase()}@babbage.example`,
   lastMeetingAt: '2026-01-02T09:00:00.000Z',
-  erasableFrom: '2099-01-01T00:00:00.000Z',
+  erasableFrom,
   _links: {
-    self: link(`/api/contacts/${A_CONTACT_TO_ATTACH_ID}`),
-    proposedOrganization: link(`/api/contacts/${A_CONTACT_TO_ATTACH_ID}/proposed-organization`),
+    self: link(`/api/contacts/${id}`),
+    proposedOrganization: link(`/api/contacts/${id}/proposed-organization`),
   },
-}
+})
 
 /** A to-do that offers « Fait », « Reporter » and « Supprimer ». The journey presses none of them. */
 const aToDo = (id: string, text: string, dueOn: string, daysOverdue: number) => ({
@@ -321,8 +336,8 @@ const aToDo = (id: string, text: string, dueOn: string, daysOverdue: number) => 
 })
 
 /**
- * « À traiter » holds a late to-do, a to-do of today, an ended call, an ended meeting and a contact to attach, whatever
- * the local data say.
+ * « À traiter » holds a late to-do, a to-do of today, an ended call, an ended meeting and three contacts to attach,
+ * whatever the local data say.
  */
 async function eachKindOfLineToProcess(page: Page) {
   await page.route(
@@ -338,7 +353,11 @@ async function eachKindOfLineToProcess(page: Page) {
             aToDo(A_LATE_TO_DO_ID, 'Rappeler Babbage & Co', '2026-01-02', 3),
             aToDo(A_TO_DO_OF_TODAY_ID, 'Préparer un chiffrage pour Babbage & Co', '2026-01-05', 0),
           ],
-          contactsToAttach: [aContactToAttach],
+          contactsToAttach: [
+            aContactToAttach(A_CONTACT_TO_ATTACH_ID, 'Hopper', IN_19_DAYS),
+            aContactToAttach(ANOTHER_CONTACT_TO_ATTACH_ID, 'Murray', IN_120_DAYS),
+            aContactToAttach(A_CONTACT_ERASED_TOMORROW_ID, 'Brewster', TOMORROW),
+          ],
         },
       })
     },
@@ -412,6 +431,19 @@ const gesturesWiderThanTheirColumn = (list: Locator) =>
         .map((column) => column.textContent),
     )
 
+/** The days left before a contact's erasure that do not fit their pill: they overflow it, or wrap onto a second line. */
+const daysLeftWiderThanTheirPill = (list: Locator) =>
+  list
+    .locator('[data-urgency]')
+    .evaluateAll((pills) =>
+      pills
+        .filter(
+          (pill) =>
+            pill.scrollWidth > pill.clientWidth || (pill.firstElementChild?.getClientRects().length ?? 0) > 1,
+        )
+        .map((pill) => pill.textContent),
+    )
+
 /** The room a column leaves beside its widest gesture, by column, across the lines. */
 const roomBesideTheWidestGesture = (list: Locator) =>
   list.locator('[data-column]').evaluateAll((columns) => {
@@ -439,11 +471,29 @@ test('« À traiter » lines up its lines’ parts and gestures in columns, on a
   await eachKindOfLineToProcess(page)
   await page.setViewportSize({ width: 1920, height: 1080 })
   await signInOnTheSignInScreen(page)
+  await page.clock.setFixedTime(THE_MOMENT_OF_WHAT_IS_TO_PROCESS)
+  await page.reload()
   const list = page.getByRole('list', { name: 'À traiter' })
+  await page.getByRole('button', { name: 'Voir tout (7)' }).click()
   await expect(list.getByRole('checkbox')).toHaveCount(2)
+  await expect(list.getByText(/^(1 jour|19 jours|120 jours)$/)).toHaveCount(3)
 
   const lines = await partsOfWhatIsToProcess(list)
-  expect(lines, '« À traiter » lists the two to-dos, the call, the meeting and the contact').toHaveLength(5)
+  expect(
+    lines,
+    '« À traiter » lists the two to-dos, the call, the meeting and the three contacts',
+  ).toHaveLength(7)
+  expectOnOneColumn(
+    await list.getByRole('button', { name: 'Rattacher' }).evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { left, right, top, bottom } = button.getBoundingClientRect()
+        return { left, right, top, bottom }
+      }),
+    ),
+    'left',
+    'their « Rattacher », whatever the days left,',
+  )
+  expect(await daysLeftWiderThanTheirPill(list), 'the days left fit their pill').toEqual([])
   expect(await gesturesWiderThanTheirColumn(list), 'each gesture fits its column').toEqual([])
   for (const [column, room] of Object.entries(await roomBesideTheWidestGesture(list)))
     expect(room, `the ${column} column keeps no room for a key`).toBeLessThan(LESS_THAN_A_KEY)
