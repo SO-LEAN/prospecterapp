@@ -70,7 +70,7 @@ final class Opportunity implements ReleasesEvents
         if ($stage === $this->stage) {
             return;
         }
-        $this->recordThat(new OpportunityMoved($this->accountId, $by, $this->id, $this->stage, $stage, $at));
+        $this->recordThat(new OpportunityMoved($this->accountId, $by, $this->id, $this->stage->value, $stage->value, $at));
         $this->stage = $stage;
         $this->stages[] = new StageEntry($stage, $at);
         $this->modifiedAt = $at;
@@ -85,7 +85,7 @@ final class Opportunity implements ReleasesEvents
     {
         $this->ensurePossible(OpportunityIntent::WinOpportunity);
         $this->close(Outcome::won($at), $at);
-        $this->recordThat(new OpportunityWon($this->accountId, $by, $this->id, $this->stage, $at));
+        $this->recordThat(new OpportunityWon($this->accountId, $by, $this->id, $this->stage->value, $at));
     }
 
     /**
@@ -97,7 +97,7 @@ final class Opportunity implements ReleasesEvents
     {
         $this->ensurePossible(OpportunityIntent::LoseOpportunity);
         $this->close(Outcome::lost($reason, $comment, $at), $at);
-        $this->recordThat(new OpportunityLost($this->accountId, $by, $this->id, $reason, $at));
+        $this->recordThat(new OpportunityLost($this->accountId, $by, $this->id, $reason->value, $at));
     }
 
     /**

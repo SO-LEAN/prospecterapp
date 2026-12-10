@@ -100,7 +100,7 @@ final class OpportunityContext implements Context
     {
         $moved = array_filter($this->application->events->published(OpportunityMoved::class), fn (OpportunityMoved $event): bool => $event->opportunity->value === $this->last);
 
-        Expect::same([[self::STAGES[$from], self::STAGES[$to]]], array_values(array_map(static fn (OpportunityMoved $event): array => [$event->from, $event->to], $moved)));
+        Expect::same([[self::STAGES[$from]->value, self::STAGES[$to]->value]], array_values(array_map(static fn (OpportunityMoved $event): array => [$event->from, $event->to], $moved)));
     }
 
     #[Given('j\'ai ouvert l\'opportunité :name avec :organization')]
@@ -326,7 +326,7 @@ final class OpportunityContext implements Context
     {
         $lost = array_filter($this->application->events->published(OpportunityLost::class), fn (OpportunityLost $event): bool => $event->opportunity->value === $this->last);
 
-        Expect::same([[$this->scenario->me()->id()->value, self::LOSS_REASONS[$reason], $this->application->now()]], array_values(array_map(static fn (OpportunityLost $event): array => [$event->by?->value, $event->reason, $event->occurredAt], $lost)));
+        Expect::same([[$this->scenario->me()->id()->value, self::LOSS_REASONS[$reason]->value, $this->application->now()]], array_values(array_map(static fn (OpportunityLost $event): array => [$event->by?->value, $event->reason, $event->occurredAt], $lost)));
     }
 
     #[Then('la frise de :name montre :')]

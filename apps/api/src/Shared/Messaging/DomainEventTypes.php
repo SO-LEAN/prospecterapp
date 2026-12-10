@@ -10,6 +10,7 @@ use Prospecter\Core\Campaigns\Domain\Event as Campaigns;
 use Prospecter\Core\Connectors\Domain\Event as Connectors;
 use Prospecter\Core\PersonalData\Domain\Event as PersonalData;
 use Prospecter\Core\Prospecting\Domain\Event as Prospecting;
+use Prospecter\Core\Sales\Domain\Event as Sales;
 
 /**
  * The domain events. Each one belongs to its context, and no other context reads it (ADR 0046).
@@ -162,6 +163,15 @@ final readonly class DomainEventTypes extends EventTypes
             'ToDoTickedOff.v1' => Prospecting\ToDoTickedOff::class,
             'ToDoUnticked.v1' => Prospecting\ToDoUnticked::class,
             'VideoCallLinkReceived.v1' => Prospecting\VideoCallLinkReceived::class,
+        ],
+        'prospecter.sales.internal' => [
+            'InterlocutorForgotten.v1' => Sales\InterlocutorForgotten::class,
+            'OpportunityErased.v1' => Sales\OpportunityErased::class,
+            'OpportunityLost.v1' => Sales\OpportunityLost::class,
+            'OpportunityMoved.v1' => Sales\OpportunityMoved::class,
+            'OpportunityOpened.v1' => Sales\OpportunityOpened::class,
+            'OpportunityRevised.v1' => Sales\OpportunityRevised::class,
+            'OpportunityWon.v1' => Sales\OpportunityWon::class,
         ],
     ];
 
