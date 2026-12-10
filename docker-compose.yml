@@ -100,9 +100,10 @@ services:
       API_HOST: api.prospecter.localhost
       # in the addresses the functions give the browser (ADR 0116)
       PUBLIC_PORT: ${PUBLIC_PORT:-443}
-    # the subscriptions the rules of the worker are made of
+    # the subscriptions the rules of the worker are made of, and the tables whose streams the relay reads
     volumes:
       - ./apps/api/config/subscriptions.json:/build/subscriptions.json:ro
+      - ./apps/api/config/tables.json:/build/tables.json:ro
     depends_on:
       - ministack
     profiles: [deploy]

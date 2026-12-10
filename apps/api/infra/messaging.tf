@@ -10,6 +10,8 @@ locals {
     dynamodb  = { Keys = { PK = { S = [{ prefix = "OUTBOX#" }] } } }
   })
   unreserved_concurrency = -1
+  # only the tables whose context publishes have a stream (tables.tf)
+  publishing_tables = { for context, table in aws_dynamodb_table.context : context => table if local.tables[context].publishes }
 }
 
 resource "aws_cloudwatch_event_bus" "integration" {
@@ -54,7 +56,7 @@ resource "aws_iam_role_policy" "relay" {
         Sid      = "ReadTheStreamsOfTheTables"
         Effect   = "Allow"
         Action   = ["dynamodb:DescribeStream", "dynamodb:GetRecords", "dynamodb:GetShardIterator", "dynamodb:ListStreams"]
-        Resource = [for table in aws_dynamodb_table.context : table.stream_arn]
+        Resource = [for table in local.publishing_tables : table.stream_arn]
       },
       {
         Sid      = "PublishOnTheBus"
@@ -107,7 +109,7 @@ resource "aws_lambda_function" "relay" {
 # by default), then its metadata go to the queue of the failures; no record waits more than a day, under the 24
 # hours the stream keeps it
 resource "aws_lambda_event_source_mapping" "relay" {
-  for_each = aws_dynamodb_table.context
+  for_each = local.publishing_tables
 
   event_source_arn               = each.value.stream_arn
   function_name                  = aws_lambda_function.relay.arn
