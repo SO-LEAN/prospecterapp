@@ -33,6 +33,8 @@ The maintainer chose to split these handlers, with no exception for a fact appli
 - **The walls** draw the commands of a policy that returns one per aggregate, with an uncertain link, since no aggregate may be concerned. They do not show what a policy reads: their grammar links read models to queries only (`event-storming.md`).
 - **The work goes in lots.** The first lot brings the mechanism and moves `DetachForgottenContact`. The next lots move the other reactions, then `StopProspecting` and `CheckMyConnections`, and empty the test's list.
 
+Amended on 2026-12-10: the test first saw only the writes inside a loop, and listed the handlers not split yet. The lots emptied that list, but the test never saw `PlanBookedAppointment`, which saves two aggregates one after the other. The exception lived only in the records. The test now also finds a handler that saves or removes through two of its repositories, loop or not. Its list names the handlers that change several aggregates on purpose, each with its reason, and it fails when one of them no longer does. `PlanBookedAppointment` is the only one (ADR 0164). This amendment completes the test and leaves the decision unchanged. It is a deliberate exception to ADR 0090, which keeps the records immutable.
+
 ## Consequences
 
 - One aggregate's conflict or refusal no longer undoes the others, and a fact reaches any number of aggregates.
