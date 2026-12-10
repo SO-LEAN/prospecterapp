@@ -20,4 +20,10 @@ final readonly class Deal
         public ?ExchangeId $openedFrom = null,
     ) {
     }
+
+    #[\NoDiscard]
+    public function withoutInterlocutor(): self
+    {
+        return new self($this->name, $this->organization, $this->endClient, null, $this->engagement, $this->openedFrom);
+    }
 }

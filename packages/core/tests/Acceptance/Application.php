@@ -554,11 +554,15 @@ use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFact
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunityOfUnprospectedOrganization\LoseOpportunityOfUnprospectedOrganizationHandler;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
+use Prospecter\Core\Sales\Application\Policy\ForgetInterlocutorOfForgottenContactPolicy;
+use Prospecter\Core\Sales\Application\Policy\LoseOpportunityOfUnprospectedOrganizationPolicy;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
@@ -626,6 +630,7 @@ use Tests\Core\Double\InMemoryMyConnectionsRetriever;
 use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
+use Tests\Core\Double\InMemoryOpportunitiesRetriever;
 use Tests\Core\Double\InMemoryOpportunityRepository;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
@@ -826,6 +831,7 @@ final class Application
     private readonly AccountsHosts $hosts;
     private readonly HostIdentities $hostIdentities;
     public readonly InMemoryOpportunityRepository $opportunities;
+    private readonly InMemoryOpportunitiesRetriever $opportunitiesRetriever;
     private readonly AccountsSellers $sellers;
     private readonly ProspectingDealOrganizations $dealOrganizations;
     private ?string $lastBookingCode = null;
@@ -970,6 +976,7 @@ final class Application
         $this->consultAppointmentsService = new ConsultAppointmentsHandler($this->appointments);
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
+        $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);
         $this->sellers = new AccountsSellers($this->consultMembersService);
         $this->dealOrganizations = new ProspectingDealOrganizations($this->nameOrganizationsService);
 
@@ -1817,6 +1824,8 @@ final class Application
             new LoseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new ReviseOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), $this->events),
             new EraseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
+            new LoseOpportunityOfUnprospectedOrganizationHandler($this->opportunities, $this->events),
+            new ForgetInterlocutorOfForgottenContactHandler($this->opportunities, $this->events),
         ];
     }
 
@@ -2180,6 +2189,8 @@ final class Application
             new ForgetTagsOfUnprospectedOrganizationPolicy(),
             new ForgetTagsOfForgottenContactPolicy(),
             new ForgetRecipientOfForgottenContactPolicy($this->campaignSheetRetriever),
+            new LoseOpportunityOfUnprospectedOrganizationPolicy($this->opportunitiesRetriever),
+            new ForgetInterlocutorOfForgottenContactPolicy($this->opportunitiesRetriever),
             new ProcessRecipientOfCampaignExchangePolicy(),
             new ReopenRecipientOfErasedExchangePolicy(),
             new ForgetAppointmentOfErasedExchangePolicy(),
