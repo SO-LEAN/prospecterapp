@@ -88,7 +88,7 @@ AI (Claude)                         API (api.<domain>)                          
   - its namespace is listed in the server's `registry` (`config/packages/mcp.yaml`).
 - A tool does what its controller does, in the same order:
   1. It reads the route's resource through its resolver (`OrganizationResolver::read()`, `ExchangeResolver`, `CampaignResolver`, `ToDoResolver`). The core refuses an unknown one.
-  2. It checks the controller's `#[IsGranted]` attributes through `Security\ToolAccess::denyUnlessGranted()`: the role, the resource's voter, `User::PERSONAL_DATA`.
+  2. It checks the controller's `#[IsGranted]` attributes through `Security\ToolAccess::denyUnlessGranted()`: the role, the resource's voter, `User::PERSONAL_DATA`. A tool never relies on an `#[IsGranted]` of its own, which the MCP bundle long ignored. `tests/Api/ConnectorToolsApiTest` proves it through `/mcp`: a prospector's AI calls `get-google-client`, which only an administrator may use, and gets `roleNotAllowed`.
   3. It builds the endpoint's input from its arguments and validates it (`Shared\Mcp\ToolInputs`). `valid()` validates it. `mapped()` denormalizes it like the query string, dates included.
   4. It calls the same reader, composition, query or command as the controller. When a controller composed something inline, that code moves to a class that both share (`Contacts\ContactSearchComposition`, `Dashboard\DashboardComposition`, `Exchanges\AttachmentDownloads`…). It is never composed twice. When an endpoint composes its command from a large input, that input builds the command for both (`StartProspectingInput::commandOf()`, `CollectContactInput::commandOf()`).
 
