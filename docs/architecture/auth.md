@@ -54,7 +54,7 @@ SPA (prospecter.localhost)                                   API (api.prospecter
   - `token_use=access` (an id token is refused);
   - expiry (`Security\Expires` and `LooseValidAt`: a Cognito token has no "not before").
 
-  `Security\MemberProvider` loads the member named by the `username`, with their identities and roles, through the `ConsultMyAccount` query (ADR 0040). A missing or invalid token gets a 401 `application/problem+json` with `WWW-Authenticate: Bearer`.
+  `Security\MemberProvider` loads the member named by the `username`, with their identities and roles, through the `ConsultMyAccount` query (ADR 0040). A missing or refused token gets a 401 `application/problem+json` (`Security\ApiAuthenticationEntryPoint`, the firewall's entry point and its failure handler). Its challenge is `WWW-Authenticate: Bearer`, with `error="invalid_token"` for a refused token (RFC 6750). Without the failure handler, Symfony 8.2 would answer a refused token in plain text.
 - `GET /api/user-pool` is public (firewall `user_pool`): the SPA calls it before anyone signs in. Two booking endpoints are public too:
   - `GET /api/booking-pages/{code}` (firewall `booking_page`, whatever the code). A truncated code, or one that the API did not generate, leads to no page, like an unknown one. It is the page a public booking link leads to. Anyone holding the link can read it. It says who the host is and lists their slots, free or taken, or returns nothing for a link that offers none. It is rate limited by the link's code (ADR 0151, 0153).
   - `POST /api/booking-pages/{code}/appointments`, behind the same firewall: anyone holding the link books a slot, also rate limited by its code (ADR 0164).
