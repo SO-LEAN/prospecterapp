@@ -12,7 +12,7 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichCo
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The anticorruption adapter of the API, same code: it sees of Prospecting only the service it publishes.
+ * The API's anticorruption adapter, same code: it sees only the service Prospecting publishes.
  */
 final readonly class ProspectingContactsOthersHold implements ContactsOthersHold
 {

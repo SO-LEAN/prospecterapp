@@ -112,7 +112,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - `Contact`, a contact's life in the account. Its commands concern the persons an account prospects (ADR 0041, 0042). They need the right to manage personal data (ADR 0031):
     - `CollectContact` collects a contact for at least one organization, checked through the port `ProspectedOrganizations`. `ForgetContact` forgets one. `ForgetContactLeftUnattached` and `ForgetContactLeftWithoutOrganization` forget a contact when Prospecting reports it erased because nobody attached it, or left without an organization;
     - `CompareWithContact`, `CompleteContact` (ADR 0177);
-    - `SearchContacts`, by name, and by email with the right to manage personal data (`ContactPage`, the port `ContactPageRetriever`);
+    - `SearchContacts`, by name, and by email with the right to manage personal data (`ContactPage`, the port `ContactPageRetriever`). On request, it leaves out the contacts to attach that another member holds, which Prospecting names through the port `ContactsOthersHold` (ADR 0146). It then reads the next slices until the slice is full again;
     - the services it publishes, `WhichAreContacts`, `WhichContactsHaveTheseEmails`, `WhichEmailsHaveTheseContacts` and `NameContacts`, and the translators `PublishContactCollected` and `PublishContactForgotten`;
   - `Facts`, the contacts' facts published to the other contexts (ADR 0099): `ListContactFacts`, `PublishContactFacts`;
   - `Duplicate`, the possible duplicates (ADR 0170): `DismissPossibleDuplicate`, `SuspectDuplicateInReturn`, `LiftSuspicionInReturn`, `DismissSuspicionInReturn`;
