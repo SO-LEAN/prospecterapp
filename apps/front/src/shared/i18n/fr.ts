@@ -1553,6 +1553,9 @@ export const fr = {
         search: 'Rechercher un contact par son nom',
         addContact: 'Ajouter {{name}}',
         already: 'Déjà destinataire',
+        toAttach: 'À rattacher : rattachez-le d’abord à une organisation',
+        toAttachLeftOut_one: '{{count}} contact à rattacher est écarté',
+        toAttachLeftOut_other: '{{count}} contacts à rattacher sont écartés',
       },
     },
     preview: {
@@ -1716,6 +1719,8 @@ export const fr = {
     startedCampaign: 'Une campagne démarrée ne change plus.',
     startedCampaignNotDiscarded: 'Une campagne démarrée s’arrête : elle ne se supprime pas.',
     unreachableContact: '{{contact}} n’a pas le moyen de contact qu’exige le canal de la campagne.',
+    contactToAttach: '{{contact}} est à rattacher : rattachez-le d’abord à une organisation.',
+    campaignOfAnother: 'Une IA ne mène que les campagnes préparées par son membre.',
     unknownUpload: 'Fichier introuvable : envoyez-le à nouveau.',
     unknownReader: 'Membre introuvable.',
     unknownProspector: 'Prospecteur introuvable.',

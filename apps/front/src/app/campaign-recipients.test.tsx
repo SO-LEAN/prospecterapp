@@ -95,6 +95,9 @@ const started: Campaign = {
   },
 }
 
+const ACME = '0190a1c0-0000-7000-8000-00000000ac01'
+const MARGARET = '0190a1c0-0000-7000-8000-000000000004'
+
 const aContact = (id: string, firstName: string, lastName: string): TargetedContact => ({
   id,
   name: { firstName, lastName },
@@ -102,10 +105,15 @@ const aContact = (id: string, firstName: string, lastName: string): TargetedCont
   jobTitle: null,
   contactDetails: { email: `${firstName}@acme.test`, phoneNumber: null, language: null, links: [] },
   masked: false,
-  organizations: [],
+  organizations: [
+    { id: ACME, name: 'ACME', _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } } },
+  ],
   tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'] },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
+
+/** No organization names her yet: she waits to be attached. */
+const margaretToAttach: TargetedContact = { ...aContact(MARGARET, 'Margaret', 'Hamilton'), organizations: [] }
 
 const recipients: RecipientList = {
   items: [ADA, GRACE].map((id, index) => ({
@@ -228,7 +236,7 @@ function theApiAnswers(
       [`/api/campaigns/${CAMPAIGN}`]: campaign,
       [`/api/campaigns/${CAMPAIGN}/recipients`]: kept,
       '/api/tagged-contacts': taggedContacts,
-      '/api/contacts': { items: [aContact(ALAN, 'Alan', 'Turing')], _links: {} },
+      '/api/contacts': { items: [aContact(ALAN, 'Alan', 'Turing'), margaretToAttach], _links: {} },
       [`/api/contacts/${ADA}`]: aContact(ADA, 'Ada', 'Lovelace'),
       [`/api/campaigns/${CAMPAIGN}/messages/${ADA}`]: { subject: null, text: 'Bonjour Ada' },
       [`/api/campaigns/${CAMPAIGN}/messages/${GRACE}`]: { subject: null, text: 'Bonjour Grace' },
@@ -510,7 +518,7 @@ describe('the recipients of a campaign', () => {
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
 
     const list = await screen.findByRole('list', { name: 'Destinataires' })
-    await userEvent.hover(within(list).getByRole('button', { name: 'Grace Hopper' }))
+    await userEvent.hover(within(list).getByRole('button', { name: /^Grace Hopper/ }))
     expect(await screen.findByText('Bonjour Grace')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retirer Grace Hopper' }))
 
@@ -546,6 +554,27 @@ describe('the recipients of a campaign', () => {
     )
   })
 
+  it('leave out of a search by tags the contacts to attach, greyed with the reason and counted apart', async () => {
+    theApiAnswers(frozen, {
+      items: [aContact(ALAN, 'Alan', 'Turing'), margaretToAttach],
+      found: 2,
+      _links: {},
+    })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
+
+    expect(await within(dialog).findByText('1 contact sera ajouté')).toBeInTheDocument()
+    expect(within(dialog).getByText('1 contact à rattacher est écarté')).toBeInTheDocument()
+    const margaret = within(dialog).getByText('Margaret Hamilton').closest('li')
+    expect(margaret).toHaveAttribute('aria-disabled', 'true')
+    expect(margaret).toHaveTextContent('À rattacher : rattachez-le d’abord à une organisation')
+    expect(within(dialog).getByRole('button', { name: 'Ajouter 1 contact' })).toBeInTheDocument()
+  })
+
   it('are previewed as a bound while the search spans more slices than those read', async () => {
     theApiAnswers(frozen, {
       ...twoContacts,
@@ -561,6 +590,23 @@ describe('the recipients of a campaign', () => {
 
     expect(await within(dialog).findByText('Au plus 29 contacts seront ajoutés')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Ajouter ces contacts' })).toBeInTheDocument()
+  })
+
+  it('never gain a contact to attach chosen by their name, greyed with the reason', async () => {
+    theApiAnswers(frozen)
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
+    await userEvent.click(within(dialog).getByRole('tab', { name: 'Un contact' }))
+    await userEvent.type(within(dialog).getByLabelText('Rechercher un contact par son nom'), 'Margaret')
+
+    const margaret = (await within(dialog).findByText('Margaret Hamilton')).closest('li')
+    expect(margaret).toHaveAttribute('aria-disabled', 'true')
+    expect(margaret).toHaveTextContent('À rattacher : rattachez-le d’abord à une organisation')
+    expect(
+      within(dialog).queryByRole('button', { name: 'Ajouter Margaret Hamilton' }),
+    ).not.toBeInTheDocument()
   })
 
   it('gain a contact chosen by their name', async () => {
