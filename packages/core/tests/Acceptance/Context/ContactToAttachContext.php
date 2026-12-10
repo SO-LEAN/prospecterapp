@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
@@ -19,6 +20,7 @@ use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
 use Prospecter\Core\Prospecting\Contract\Event\UnattachedContactErased;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHold;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased as ErasedWithoutAttachment;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
@@ -48,6 +50,9 @@ final class ContactToAttachContext implements Context
 
     private string $lastMet = '';
     private ?ProposedOrganization $proposed = null;
+
+    /** @var array<string, string>|null the holder's member id, by person id */
+    private ?array $holders = null;
 
     /**
      * Arranges the contact as a meeting's booking will do. The person is collected without an organization. The
@@ -135,6 +140,28 @@ final class ContactToAttachContext implements Context
     public function noOrganizationIsProposed(): void
     {
         Expect::same(null, $this->proposed);
+    }
+
+    #[When('je demande lesquels de ces contacts un autre membre détient :')]
+    public function iAskWhichOfTheseContactsAnotherMemberHolds(TableNode $contacts): void
+    {
+        $personIds = array_map(fn (array $row): string => $this->scenario->personIdOf((string) $row[0]), $contacts->getRows());
+        $this->holders = $this->application->whichContactsOthersHold(new WhichContactsOthersHold($this->application->signedIn(), $personIds));
+    }
+
+    #[Then('un autre membre détient :')]
+    public function anotherMemberHolds(TableNode $table): void
+    {
+        $holders = Expect::present($this->holders, sprintf('Holders were expected, got: %s', $this->application->refusal()?->getMessage()));
+        $expected = array_column(array_map(fn (array $row): array => [$this->scenario->personIdOf($row['contact']), $this->scenario->memberIdOf($row['détenteur'])->value], $table->getColumnsHash()), 1, 0);
+
+        Expect::same($expected, $holders);
+    }
+
+    #[Then('aucun autre membre ne détient ces contacts')]
+    public function noOtherMemberHoldsTheseContacts(): void
+    {
+        Expect::same([], Expect::present($this->holders, sprintf('Holders were expected, got: %s', $this->application->refusal()?->getMessage())));
     }
 
     #[When('les contacts jamais rattachés sont effacés')]
