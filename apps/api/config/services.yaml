@@ -283,6 +283,7 @@ services:
     Prospecter\Core\Prospecting\Domain\Port\CampaignNames: '@App\Prospecting\AntiCorruption\CampaignsCampaignNames'
     Prospecter\Core\PersonalData\Domain\Port\ProspectedOrganizations: '@App\PersonalData\AntiCorruption\ProspectingOrganizations'
     Prospecter\Core\PersonalData\Domain\Port\OrganizationsOfContacts: '@App\PersonalData\AntiCorruption\ProspectingOrganizationsOfContacts'
+    Prospecter\Core\PersonalData\Domain\Port\ContactsOthersHold: '@App\PersonalData\AntiCorruption\ProspectingContactsOthersHold'
     Prospecter\Core\PersonalData\Application\Port\OrganizationIdentificationRetriever: '@App\PersonalData\AntiCorruption\ProspectingOrganizationIdentifications'
     Prospecter\Core\PersonalData\Domain\Port\Bookers: '@App\PersonalData\AntiCorruption\BookingBookers'
     Prospecter\Core\Prospecting\Domain\Port\BookedAppointments: '@App\Prospecting\AntiCorruption\BookingBookedAppointments'

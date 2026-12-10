@@ -658,6 +658,7 @@ use Tests\Core\Double\PersonalDataMemberFirstNames;
 use Tests\Core\Double\PersonalDataTaggableContacts;
 use Tests\Core\Double\ProspectingAddresseeOrganizations;
 use Tests\Core\Double\ProspectingCampaignExchanges;
+use Tests\Core\Double\ProspectingContactsOthersHold;
 use Tests\Core\Double\ProspectingFactsFromProspecting;
 use Tests\Core\Double\ProspectingHeldExchanges;
 use Tests\Core\Double\ProspectingHostAgendas;
@@ -1307,7 +1308,7 @@ final class Application
     {
         $kept = new KeptContactPage();
 
-        return $this->ask(new SearchContactsHandler($this->contactPageRetriever, $this->readers), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchContactsHandler($this->contactPageRetriever, $this->readers, new ProspectingContactsOthersHold($this->whichContactsOthersHoldService)), $query, $kept) ? $kept->page : null;
     }
 
     /**
