@@ -587,6 +587,15 @@ describe('the campaigns of the team', () => {
     expect(screen.queryByRole('button', { name: /Grace de ACME/ })).not.toBeInTheDocument()
   })
 
+  it('previews first the first contact of the draft target that is not to attach', async () => {
+    const grace = aContact(GRACE, 'Grace')
+    theApiAnswers({ targeted: [{ ...grace, tags: { ...grace.tags, toAttach: true } }, aContact(ADA, 'Ada')] })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    expect(await screen.findByRole('button', { name: /Ada de ACME/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByText('Bonjour Ada')).toBeInTheDocument()
+  })
+
   it('says the preview shows the message saved while the form differs from it', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
