@@ -14,6 +14,7 @@ use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
 use Prospecter\Core\Reporting\Application\ConsultFigures\KeptFigures;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a slice of the organizations the map cannot place (ADR 0217, 0241): Reporting counts them, as the
@@ -23,7 +24,9 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class OrganizationsToLocateComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultFigures,
+        #[Target]
         private QueryHandler $listOrganizationsToLocate,
         private ImageResourceFactory $imageResourceFactory,
         private Links $links,

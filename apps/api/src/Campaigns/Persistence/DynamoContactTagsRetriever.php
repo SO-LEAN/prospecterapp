@@ -11,6 +11,7 @@ use Prospecter\Core\Campaigns\Application\Port\ContactTagsRetriever;
 use Prospecter\Core\Campaigns\Domain\Model\ContactId;
 use Prospecter\Core\Campaigns\Domain\Model\HolderKind;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads what contacts' tags are derived from, in the items of `DynamoFactRepository` and `DynamoTaggingRepository`,
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoContactTagsRetriever implements ContactTagsRetriever
 {
-    public function __construct(private Table $campaignsTable)
+    public function __construct(#[Target] private Table $campaignsTable)
     {
     }
 

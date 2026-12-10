@@ -10,6 +10,7 @@ use Prospecter\Core\Campaigns\Application\Port\OrganizationTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TaggedOrganizationsRetriever;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads what each of an account's organizations derives its tags from, in the items of `DynamoFactRepository` and
@@ -19,7 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoTaggedOrganizationsRetriever implements TaggedOrganizationsRetriever
 {
-    public function __construct(private Table $campaignsTable)
+    public function __construct(#[Target] private Table $campaignsTable)
     {
     }
 

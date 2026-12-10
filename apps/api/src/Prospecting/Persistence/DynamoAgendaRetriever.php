@@ -11,6 +11,7 @@ use Prospecter\Core\Prospecting\Application\Port\AgendaRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads a member's agenda in `GSI1`, from the links that `DynamoExchangeRepository` writes while an exchange is planned
@@ -18,7 +19,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
  */
 final readonly class DynamoAgendaRetriever implements AgendaRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

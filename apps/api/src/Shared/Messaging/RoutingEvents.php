@@ -6,6 +6,7 @@ namespace App\Shared\Messaging;
 
 use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
@@ -18,6 +19,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 final readonly class RoutingEvents implements Events
 {
     public function __construct(
+        #[Target]
         private MessageBusInterface $eventBus,
         private Delivery $delivery,
         private EventCodec $codec,

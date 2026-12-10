@@ -10,6 +10,7 @@ use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPerson
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * A part of the compositions that show contacts in a list (ADR 0217). PersonalData reads each contact's card, as the
@@ -20,6 +21,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class ContactsInList
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultPersons,
         private OrganizationsOfContacts $organizationsOfContacts,
         private TagsOfContacts $tagsOfContacts,

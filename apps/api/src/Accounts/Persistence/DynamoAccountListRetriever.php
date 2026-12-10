@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Application\Port\AccountListRetriever;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the accounts' ids in the `ACCOUNT#<id>` / `ACCOUNT` items that `DynamoAccountRepository` writes. `GSI1`
@@ -16,7 +17,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
  */
 final readonly class DynamoAccountListRetriever implements AccountListRetriever
 {
-    public function __construct(private Table $accountsTable)
+    public function __construct(#[Target] private Table $accountsTable)
     {
     }
 

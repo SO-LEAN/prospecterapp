@@ -8,13 +8,14 @@ use App\Exchanges\Resource\AttachmentDownloadResource;
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\DownloadAttachment;
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\KeptDownload;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Where to read a file attached to an exchange. The link is signed for a short time (ADR 0077).
  */
 final readonly class AttachmentDownloads
 {
-    public function __construct(private QueryHandler $downloadAttachment)
+    public function __construct(#[Target] private QueryHandler $downloadAttachment)
     {
     }
 

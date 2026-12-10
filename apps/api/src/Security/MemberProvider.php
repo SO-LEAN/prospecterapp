@@ -9,6 +9,7 @@ use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -23,6 +24,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class MemberProvider implements UserProviderInterface
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultMyAccount,
     ) {
     }

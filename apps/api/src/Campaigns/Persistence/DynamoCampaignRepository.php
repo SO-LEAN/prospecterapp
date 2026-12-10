@@ -10,11 +10,12 @@ use Prospecter\Core\Campaigns\Domain\Model\Campaign;
 use Prospecter\Core\Campaigns\Domain\Model\CampaignId;
 use Prospecter\Core\Campaigns\Domain\Repository\CampaignRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /** An account's campaigns, in its partition of Campaigns' table (ADR 0144). */
 final readonly class DynamoCampaignRepository implements CampaignRepository
 {
-    public function __construct(private Table $campaignsTable)
+    public function __construct(#[Target] private Table $campaignsTable)
     {
     }
 

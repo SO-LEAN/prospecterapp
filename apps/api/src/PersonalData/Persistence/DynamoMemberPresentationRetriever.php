@@ -11,6 +11,7 @@ use Prospecter\Core\PersonalData\Application\Port\MemberPresentationRetriever;
 use Prospecter\Core\PersonalData\Application\Profile\MemberPresentation;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the items `PERSON#<id>` / `PERSON` that `DynamoPersonRepository` writes. It does not restore the persons
@@ -19,7 +20,7 @@ use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
  */
 final readonly class DynamoMemberPresentationRetriever implements MemberPresentationRetriever
 {
-    public function __construct(private Table $personalDataTable)
+    public function __construct(#[Target] private Table $personalDataTable)
     {
     }
 

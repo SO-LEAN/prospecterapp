@@ -10,6 +10,7 @@ use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\Connection\ConsultMyConnections\ConsultMyConnections;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads my connections as the API shows them. A command returns nothing, so a controller calls this reader after the
@@ -18,6 +19,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class MyConnectionsReader
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultMyConnections,
         private Links $links,
         private IntentLinks $intentLinks,

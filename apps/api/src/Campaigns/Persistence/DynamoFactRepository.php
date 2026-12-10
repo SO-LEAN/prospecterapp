@@ -16,6 +16,7 @@ use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Repository\FactRepository;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The facts that the contacts' tags are derived from, in Campaigns' table (ADR 0141). They hold ids and booleans, and
@@ -40,7 +41,7 @@ final readonly class DynamoFactRepository implements FactRepository
     private const string FACT_KEPT = 'revision = :revision AND present = :present';
     private const string TERMINAL_KEPT_FOR = '+15 days';
 
-    public function __construct(private Table $campaignsTable, private ClockInterface $clock)
+    public function __construct(#[Target] private Table $campaignsTable, private ClockInterface $clock)
     {
     }
 

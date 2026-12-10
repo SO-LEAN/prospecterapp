@@ -10,10 +10,12 @@ use App\Security\User;
 use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\Client\ConsultMyAccountClients\ConsultMyAccountClients;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final readonly class GoogleClientReader
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultMyAccountClients,
         private Links $links,
         private GoogleEndpoints $googleEndpoints,

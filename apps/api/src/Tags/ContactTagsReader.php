@@ -8,6 +8,7 @@ use App\Shared\Links;
 use App\Tags\Resource\ContactTagsResource;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultContactTags\ConsultContactTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * A contact's own, inherited and automatic tags, as the API shows them (ADR 0141). A controller calls it after a
@@ -16,6 +17,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class ContactTagsReader
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultContactTags,
         private Links $links,
     ) {

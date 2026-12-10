@@ -15,6 +15,7 @@ use App\Prospecting\Persistence\OrganizationKeys;
 use App\Reporting\Persistence\ReportingKeys;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads every context's tables directly, by their keys and their indexes. It never goes through the services that the
@@ -28,11 +29,17 @@ final readonly class ContextTables
     private const string ERASED = 'erased';
 
     public function __construct(
+        #[Target]
         private Table $accountsTable,
+        #[Target]
         private Table $campaignsTable,
+        #[Target]
         private Table $connectorsTable,
+        #[Target]
         private Table $personalDataTable,
+        #[Target]
         private Table $prospectingTable,
+        #[Target]
         private Table $reportingTable,
     ) {
     }

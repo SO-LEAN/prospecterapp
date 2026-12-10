@@ -10,6 +10,7 @@ use Prospecter\Core\Campaigns\Application\Port\ContactTagSources;
 use Prospecter\Core\Campaigns\Application\Port\TaggedContactsRetriever;
 use Prospecter\Core\Campaigns\Domain\Model\HolderKind;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads what the tags of every contact in an account are derived from, in the items of `DynamoFactRepository` and
@@ -19,7 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoTaggedContactsRetriever implements TaggedContactsRetriever
 {
-    public function __construct(private Table $campaignsTable)
+    public function __construct(#[Target] private Table $campaignsTable)
     {
     }
 

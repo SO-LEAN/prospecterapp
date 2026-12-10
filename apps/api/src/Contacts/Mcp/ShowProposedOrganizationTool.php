@@ -14,6 +14,7 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * `GET /api/contacts/{id}/proposed-organization`, for an AI (ADR 0163).
@@ -21,7 +22,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 #[Adapts('api_contacts_proposed_organization')]
 final readonly class ShowProposedOrganizationTool
 {
-    public function __construct(private ToolAccess $access, private QueryHandler $proposeOrganizationToAttach, private Links $links, private ToolResults $results)
+    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $proposeOrganizationToAttach, private Links $links, private ToolResults $results)
     {
     }
 

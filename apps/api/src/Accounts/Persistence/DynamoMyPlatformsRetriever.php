@@ -12,6 +12,7 @@ use Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Platform;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the platforms in the member's item (`MEMBER#<id>` / `MEMBER`) that `DynamoMemberRepository` writes. It does
@@ -19,7 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class DynamoMyPlatformsRetriever implements MyPlatformsRetriever
 {
-    public function __construct(private Table $accountsTable)
+    public function __construct(#[Target] private Table $accountsTable)
     {
     }
 

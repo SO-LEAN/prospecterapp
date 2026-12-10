@@ -11,6 +11,7 @@ use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingCard\Cons
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
@@ -29,6 +30,7 @@ final readonly class ConsultPublicBookingCardController
     private const string HTML = 'text/html; charset=UTF-8';
 
     public function __construct(
+        #[Target]
         private QueryHandler $consultPublicBookingCard,
         private BookingCards $bookingCards,
         private Environment $twig,

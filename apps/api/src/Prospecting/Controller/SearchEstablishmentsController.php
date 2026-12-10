@@ -14,6 +14,7 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -24,6 +25,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final readonly class SearchEstablishmentsController
 {
     public function __construct(
+        #[Target]
         private QueryHandler $searchEstablishments,
         private JsonResponses $jsonResponses,
     ) {

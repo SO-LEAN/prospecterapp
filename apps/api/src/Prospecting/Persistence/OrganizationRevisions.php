@@ -6,6 +6,7 @@ namespace App\Prospecting\Persistence;
 
 use App\Shared\Persistence\RevisionRead;
 use App\Shared\Persistence\Table;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * An organization's revision. The API exposes it with the organization, and a client sends it back with its change
@@ -13,7 +14,7 @@ use App\Shared\Persistence\Table;
  */
 final readonly class OrganizationRevisions
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

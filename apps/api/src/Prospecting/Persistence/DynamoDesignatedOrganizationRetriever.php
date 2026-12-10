@@ -14,6 +14,7 @@ use Prospecter\Core\SharedKernel\Domain\Company\Siret;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the account's organization that a key designates, from the reservations that `DynamoOrganizationRepository`
@@ -21,7 +22,7 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
  */
 final readonly class DynamoDesignatedOrganizationRetriever implements DesignatedOrganizationRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

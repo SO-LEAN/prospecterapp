@@ -12,6 +12,7 @@ use Prospecter\Core\Connectors\Application\Port\MyConnectionsRetriever;
 use Prospecter\Core\Connectors\Domain\Model\MailImport;
 use Prospecter\Core\Connectors\Domain\Model\SyncState;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads a member's connections in the `MEMBER#<member>` items that `DynamoConnectionRepository` writes. It does not
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class DynamoMyConnectionsRetriever implements MyConnectionsRetriever
 {
-    public function __construct(private Table $connectorsTable)
+    public function __construct(#[Target] private Table $connectorsTable)
     {
     }
 

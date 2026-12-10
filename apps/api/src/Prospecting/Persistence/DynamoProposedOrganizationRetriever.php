@@ -10,6 +10,7 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposedOrganization;
 use Prospecter\Core\Prospecting\Application\Port\ProposedOrganizationRetriever;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an account's organizations by their email's domain, through the links that `DynamoOrganizationRepository`
@@ -20,7 +21,7 @@ final readonly class DynamoProposedOrganizationRetriever implements ProposedOrga
 {
     private const string FIRST = '0';
 
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

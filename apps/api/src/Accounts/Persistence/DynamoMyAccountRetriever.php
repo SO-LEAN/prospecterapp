@@ -18,6 +18,7 @@ use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the member's item (`MEMBER#<id>` / `MEMBER`) and their account's item (`ACCOUNT#<id>` / `ACCOUNT`) that the
@@ -25,7 +26,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class DynamoMyAccountRetriever implements MyAccountRetriever
 {
-    public function __construct(private Table $accountsTable)
+    public function __construct(#[Target] private Table $accountsTable)
     {
     }
 

@@ -13,6 +13,7 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\Tagging;
 use Prospecter\Core\Campaigns\Domain\Repository\TaggingRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * An organization's or a contact's tagging (ADR 0138): `ACCOUNT#<account>` / `TAGGING#<kind>#<id>`, with its tags by
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoTaggingRepository implements TaggingRepository
 {
-    public function __construct(private Table $campaignsTable)
+    public function __construct(#[Target] private Table $campaignsTable)
     {
     }
 

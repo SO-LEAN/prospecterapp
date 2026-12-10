@@ -11,6 +11,7 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownToDo;
 use Prospecter\Core\Prospecting\Domain\Model\ToDo;
 use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
 use Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Stores the to-dos in Prospecting's table (ADR 0048, 0113):
@@ -24,7 +25,7 @@ use Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository;
  */
 final readonly class DynamoToDoRepository implements ToDoRepository
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 
@@ -86,7 +87,7 @@ final readonly class DynamoToDoRepository implements ToDoRepository
      *
      * @return list<array<string, mixed>>
      */
-    public static function itemsKeptFor(Table $prospectingTable, string $organization): array
+    public static function itemsKeptFor(#[Target] Table $prospectingTable, string $organization): array
     {
         $links = $prospectingTable->query(ToDoKeys::keptFor($organization));
 

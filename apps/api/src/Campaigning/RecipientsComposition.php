@@ -12,6 +12,7 @@ use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Recipient\ListCampaignRecipients\ListCampaignRecipients;
 use Prospecter\Core\Campaigns\Application\RecipientInSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a campaign's recipients (ADR 0217). Campaigns lists them, with their status and links. PersonalData,
@@ -21,6 +22,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class RecipientsComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $listCampaignRecipients,
         private ContactsInList $contactsInList,
         private Links $links,

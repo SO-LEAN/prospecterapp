@@ -8,6 +8,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Port\SubsidiaryIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the subsidiaries' ids from the index `DynamoOrganizationRepository` writes: `GSI2` lists an organization by
@@ -15,7 +16,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
  */
 final readonly class DynamoSubsidiaryIdsRetriever implements SubsidiaryIdsRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrgan
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\RecognizeCallingOrganization;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes who calls (ADR 0072, 0217). Prospecting recognizes the organizations that have the number, each read again
@@ -22,7 +23,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class CallerComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $recognizeCallingOrganization,
+        #[Target]
         private QueryHandler $recognizeCallingContact,
         private OrganizationReader $organizationReader,
         private ContactsInList $contactsInList,

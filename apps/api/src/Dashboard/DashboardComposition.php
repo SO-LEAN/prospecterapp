@@ -17,6 +17,7 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Reporting\Application\ConsultFigures\ConsultFigures;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a member's dashboard, a screen of three views (ADR 0217): their organization's name, which Accounts keeps,
@@ -28,8 +29,11 @@ final readonly class DashboardComposition
     private const int MAX_MARKERS = 1000;
 
     public function __construct(
+        #[Target]
         private QueryHandler $consultMyAccount,
+        #[Target]
         private QueryHandler $consultFigures,
+        #[Target]
         private QueryHandler $searchProspectedOrganizations,
         private ImageResourceFactory $imageResourceFactory,
         private Links $links,

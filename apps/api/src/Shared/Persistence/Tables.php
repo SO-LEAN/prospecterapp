@@ -7,6 +7,7 @@ namespace App\Shared\Persistence;
 use App\Shared\Typed;
 use Aws\DynamoDb\DynamoDbClient;
 use Aws\DynamoDb\Exception\DynamoDbException;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The bounded contexts' tables (ADR 0038, 0048), each shaped as `config/tables.json` declares it. Every table has
@@ -24,12 +25,19 @@ final readonly class Tables
 
     public function __construct(
         private DynamoDbClient $client,
+        #[Target]
         private Table $accountsTable,
+        #[Target]
         private Table $personalDataTable,
+        #[Target]
         private Table $prospectingTable,
+        #[Target]
         private Table $reportingTable,
+        #[Target]
         private Table $connectorsTable,
+        #[Target]
         private Table $campaignsTable,
+        #[Target]
         private Table $bookingTable,
         private AccountSecrets $accountSecrets,
         private string $declaration,

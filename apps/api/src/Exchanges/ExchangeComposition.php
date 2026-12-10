@@ -19,6 +19,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\KeptExchang
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, its links, and the organization
@@ -30,6 +31,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class ExchangeComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultExchange,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,

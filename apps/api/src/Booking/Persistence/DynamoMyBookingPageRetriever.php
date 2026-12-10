@@ -8,6 +8,7 @@ use App\Shared\Persistence\Table;
 use Prospecter\Core\Booking\Application\BookingPage\MyBookingPage;
 use Prospecter\Core\Booking\Application\Port\MyBookingPageRetriever;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads a host's booking page from its item, without restoring it (ADR 0088). A page that was never set up is closed
@@ -15,7 +16,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class DynamoMyBookingPageRetriever implements MyBookingPageRetriever
 {
-    public function __construct(private Table $bookingTable)
+    public function __construct(#[Target] private Table $bookingTable)
     {
     }
 

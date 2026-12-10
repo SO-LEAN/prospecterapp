@@ -36,6 +36,7 @@ use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the signed-in member's agenda, calendar, day and exchanges to process (ADR 0217). Each one is a query of
@@ -45,9 +46,13 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class AgendaComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultOverlappingExchanges,
+        #[Target]
         private QueryHandler $consultCalendar,
+        #[Target]
         private QueryHandler $consultMyDay,
+        #[Target]
         private QueryHandler $consultWhatIsToProcess,
         private TimelineResourceFactory $timelines,
         private ToDoResourceFactory $toDoResourceFactory,

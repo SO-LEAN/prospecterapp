@@ -11,6 +11,7 @@ use Prospecter\Core\Campaigns\Application\Tagging\ConsultTagsOfContacts\KeptTags
 use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\InheritedTagResponse;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the tags contacts carry in Campaigns, in one batch, by kind: their own tags, the inherited ones and the
@@ -18,7 +19,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
  */
 final readonly class TagsOfContacts
 {
-    public function __construct(private QueryHandler $consultTagsOfContacts)
+    public function __construct(#[Target] private QueryHandler $consultTagsOfContacts)
     {
     }
 

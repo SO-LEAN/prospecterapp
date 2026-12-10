@@ -18,6 +18,7 @@ use Prospecter\Core\Reporting\Domain\Model\OrganizationFact;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationId;
 use Prospecter\Core\Reporting\Domain\Repository\FactRepository;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * A version's facts and the figures they make, in Reporting's table. The items hold no personal data, only ids,
@@ -41,7 +42,7 @@ final readonly class DynamoFactRepository implements FactRepository
     private const string FACT_KEPT = 'revision = :revision AND present = :present';
     private const string TERMINAL_KEPT_FOR = '+15 days';
 
-    public function __construct(private Table $reportingTable, private ClockInterface $clock)
+    public function __construct(#[Target] private Table $reportingTable, private ClockInterface $clock)
     {
     }
 

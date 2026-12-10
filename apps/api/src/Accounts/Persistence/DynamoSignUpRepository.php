@@ -15,6 +15,7 @@ use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
 use Prospecter\Core\Accounts\Domain\Repository\SignUpRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The sign-ups in the Accounts table. Each sign-up is a document under `SIGN_UP#<id>` / `SIGN_UP`. It keeps no email:
@@ -22,7 +23,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoSignUpRepository implements SignUpRepository
 {
-    public function __construct(private Table $accountsTable)
+    public function __construct(#[Target] private Table $accountsTable)
     {
     }
 

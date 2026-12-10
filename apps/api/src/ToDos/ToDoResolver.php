@@ -8,6 +8,7 @@ use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\KeptToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class ToDoResolver implements ValueResolverInterface
 {
-    public function __construct(private QueryHandler $consultToDo)
+    public function __construct(#[Target] private QueryHandler $consultToDo)
     {
     }
 

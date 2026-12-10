@@ -17,6 +17,7 @@ use Prospecter\Core\Connectors\Domain\Model\ProviderClient;
 use Prospecter\Core\Connectors\Domain\Repository\ProviderClientRepository;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * An account's client at a provider (ADR 0125). The Connectors table keeps the client's id and its secret's version.
@@ -26,7 +27,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoProviderClientRepository implements ProviderClientRepository
 {
-    public function __construct(private Table $connectorsTable, private AccountSecrets $accountSecrets)
+    public function __construct(#[Target] private Table $connectorsTable, private AccountSecrets $accountSecrets)
     {
     }
 

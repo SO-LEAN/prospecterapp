@@ -19,6 +19,7 @@ use Prospecter\Core\Prospecting\Domain\Model\TimelineIntent;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the timelines in the indexes that `DynamoExchangeRepository` writes (`ExchangeKeys`). It does not restore the
@@ -28,7 +29,7 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
  */
 final readonly class DynamoTimelineRetriever implements TimelineRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

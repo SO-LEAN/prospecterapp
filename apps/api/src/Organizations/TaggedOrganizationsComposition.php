@@ -12,6 +12,7 @@ use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchOrganizationsByTags\SearchOrganizationsByTags;
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the organizations that carry every chosen tag (ADR 0217). Campaigns finds them, counts them and links the
@@ -21,7 +22,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class TaggedOrganizationsComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $searchOrganizationsByTags,
+        #[Target]
         private QueryHandler $sumUpOrganizations,
         private OrganizationsInList $organizationsInList,
         private ImageResourceFactory $imageResourceFactory,

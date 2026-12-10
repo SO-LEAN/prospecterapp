@@ -20,6 +20,7 @@ use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationTimeline
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultOrganizationUpcomingExchanges\ConsultOrganizationUpcomingExchanges;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes an organization's timeline (ADR 0076, 0217). Each read is one query of Prospecting, which gives the slice's
@@ -32,9 +33,13 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class OrganizationTimelineComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultOrganizationTimeline,
+        #[Target]
         private QueryHandler $consultExchangesToMakeConform,
+        #[Target]
         private QueryHandler $consultOrganizationUpcomingExchanges,
+        #[Target]
         private QueryHandler $consultMailCatchUpIntents,
         private TimelineResourceFactory $timelines,
         private PersonsOfAViewComposition $personsOfAView,

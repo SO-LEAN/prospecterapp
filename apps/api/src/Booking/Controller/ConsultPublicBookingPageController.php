@@ -16,6 +16,7 @@ use Prospecter\Core\Booking\Application\PublicLink\ConsultPublicBookingPage\Cons
 use Prospecter\Core\Booking\Application\PublicLink\PublicBookingPage;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -31,6 +32,7 @@ final readonly class ConsultPublicBookingPageController
     private const int KEPT_SECONDS = 30;
 
     public function __construct(
+        #[Target]
         private QueryHandler $consultPublicBookingPage,
         private ClockInterface $clock,
         private ImageResourceFactory $imageResourceFactory,

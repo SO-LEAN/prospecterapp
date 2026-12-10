@@ -14,6 +14,7 @@ use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\CompareWithDirectory;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,6 +26,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final readonly class CompareWithDirectoryController
 {
     public function __construct(
+        #[Target]
         private QueryHandler $compareWithDirectory,
         private JsonResponses $jsonResponses,
     ) {

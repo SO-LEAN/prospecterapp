@@ -11,6 +11,7 @@ use Prospecter\Core\Booking\Domain\Model\BookingCode;
 use Prospecter\Core\Booking\Domain\Model\BookingPage;
 use Prospecter\Core\Booking\Domain\Repository\BookingPageRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Each host's booking page in the Booking table, and its code's link to it (ADR 0151). A new code is put only where no
@@ -20,7 +21,7 @@ final readonly class DynamoBookingPageRepository implements BookingPageRepositor
 {
     private const string NO_SUCH_CODE_YET = 'attribute_not_exists(PK)';
 
-    public function __construct(private Table $bookingTable)
+    public function __construct(#[Target] private Table $bookingTable)
     {
     }
 

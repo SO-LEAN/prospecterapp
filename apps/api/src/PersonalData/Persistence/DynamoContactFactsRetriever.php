@@ -14,6 +14,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the contacts' facts and their revision in the items `PERSON#<id>` / `PERSON` that `DynamoPersonRepository`
@@ -24,7 +25,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
  */
 final readonly class DynamoContactFactsRetriever implements ContactFactsRetriever
 {
-    public function __construct(private Table $personalDataTable)
+    public function __construct(#[Target] private Table $personalDataTable)
     {
     }
 

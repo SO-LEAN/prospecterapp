@@ -39,6 +39,7 @@ use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\Organizat
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Application\Response\Comparison;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Records a contact and the organization they work for, in one AI gesture. It composes Prospecting's and
@@ -54,9 +55,13 @@ final readonly class ContactRecorder
     private const string UNKNOWN_CIVILITY = 'x';
 
     public function __construct(
+        #[Target]
         private QueryHandler $identifyOrganizations,
+        #[Target]
         private QueryHandler $identifyPersons,
+        #[Target]
         private QueryHandler $compareWithOrganization,
+        #[Target]
         private QueryHandler $compareWithContact,
         private OrganizationResolver $organizations,
         private ToolInputs $inputs,

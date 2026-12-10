@@ -11,6 +11,7 @@ use Prospecter\Core\Prospecting\Application\Port\CalendarRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\CalendarPeriod;
 use Prospecter\Core\Prospecting\Domain\Model\ContactPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads a member's calendar in `GSI1`, from the links that `DynamoExchangeRepository` writes with every exchange
@@ -19,7 +20,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Prospector;
  */
 final readonly class DynamoCalendarRetriever implements CalendarRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

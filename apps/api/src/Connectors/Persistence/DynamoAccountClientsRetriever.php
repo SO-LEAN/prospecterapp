@@ -9,13 +9,14 @@ use App\Shared\Typed;
 use Prospecter\Core\Connectors\Application\AccountClient;
 use Prospecter\Core\Connectors\Application\Port\AccountClientsRetriever;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an account's clients from their items alone, without their secrets.
  */
 final readonly class DynamoAccountClientsRetriever implements AccountClientsRetriever
 {
-    public function __construct(private Table $connectorsTable)
+    public function __construct(#[Target] private Table $connectorsTable)
     {
     }
 

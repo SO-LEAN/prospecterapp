@@ -11,6 +11,7 @@ use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
@@ -23,7 +24,7 @@ final readonly class CampaignResolver implements ValueResolverInterface
 {
     private const string ANY_CLOCK = 'UTC';
 
-    public function __construct(private QueryHandler $consultCampaign, private Security $security, private ClockInterface $clock)
+    public function __construct(#[Target] private QueryHandler $consultCampaign, private Security $security, private ClockInterface $clock)
     {
     }
 

@@ -9,6 +9,7 @@ use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Reporting\Application\Port\ProjectionVersions;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The figures' versions in Reporting's table: PK `PROJECTION`, SK `ACTIVE` (`version`) and `BUILDING` (`version`,
@@ -21,7 +22,7 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class DynamoProjectionVersions implements ProjectionVersions
 {
-    public function __construct(private Table $reportingTable, private ClockInterface $clock)
+    public function __construct(#[Target] private Table $reportingTable, private ClockInterface $clock)
     {
     }
 

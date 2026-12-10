@@ -18,6 +18,7 @@ use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDo\ConsultToDo;
 use Prospecter\Core\Prospecting\Application\ToDo\ConsultToDos\ConsultToDos;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the to-dos (ADR 0217). Prospecting reads them with their links, one query for each view. Accounts and
@@ -27,9 +28,13 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class ToDoComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultToDo,
+        #[Target]
         private QueryHandler $consultToDos,
+        #[Target]
         private QueryHandler $consultOrganizationToDos,
+        #[Target]
         private QueryHandler $consultMyToDos,
         private ToDoResourceFactory $factory,
         private PersonsOfAViewComposition $personsOfAView,

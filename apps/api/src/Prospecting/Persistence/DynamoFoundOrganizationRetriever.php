@@ -18,6 +18,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the items `ORGANIZATION#<id>` / `ORGANIZATION` that `DynamoOrganizationRepository` writes, as a list shows
@@ -27,7 +28,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
  */
 final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizationRetriever, OrganizationsToLocateRetriever, OrganizationSummaryRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

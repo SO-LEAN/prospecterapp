@@ -12,6 +12,7 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags\ConsultSuggestedTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * `GET /api/tags`, for an AI (ADR 0163).
@@ -19,7 +20,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 #[Adapts('api_tags')]
 final readonly class ShowSuggestedTagsTool
 {
-    public function __construct(private ToolAccess $access, private QueryHandler $consultSuggestedTags, private ToolResults $results)
+    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $consultSuggestedTags, private ToolResults $results)
     {
     }
 

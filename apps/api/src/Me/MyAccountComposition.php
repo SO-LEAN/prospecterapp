@@ -18,6 +18,7 @@ use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccou
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes my account (ADR 0217). Accounts reads my membership and my organization, with what it offers me on them.
@@ -29,7 +30,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class MyAccountComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultMyAccount,
+        #[Target]
         private QueryHandler $consultPerson,
         private ImageResourceFactory $images,
         private Links $links,

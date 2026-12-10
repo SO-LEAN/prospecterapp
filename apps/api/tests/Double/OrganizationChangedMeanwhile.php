@@ -25,6 +25,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The repository of the organizations, where, once a test asks it to, another request attaches a contact to an
@@ -40,6 +41,7 @@ final class OrganizationChangedMeanwhile implements OrganizationRepository
         private readonly OrganizationRepository $organizations,
         private readonly DynamoDbClient $client,
         private readonly Marshaler $marshaler,
+        #[Target]
         private readonly Table $prospectingTable,
         private readonly Identities $identities,
         private readonly ClockInterface $commitClock,

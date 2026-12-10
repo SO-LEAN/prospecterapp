@@ -26,6 +26,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\EmailAlreadyUsed;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Stores the organizations in Prospecting's table (ADR 0048):
@@ -56,7 +57,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     private const string WEBSITE = OrganizationKeys::WEBSITE;
     private const string RESEMBLANCE_KEY = 'resemblanceKey';
 
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

@@ -9,6 +9,7 @@ use App\Contacts\Resource\TaggedContactListResource;
 use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTags;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the contacts that carry every chosen tag (ADR 0217). Campaigns finds them, counts them and links the page.
@@ -18,6 +19,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class TaggedContactsComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $searchContactsByTags,
         private ContactsInList $contactsInList,
         private Links $links,

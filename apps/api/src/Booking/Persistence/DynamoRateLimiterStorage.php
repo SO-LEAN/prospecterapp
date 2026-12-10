@@ -7,6 +7,7 @@ namespace App\Booking\Persistence;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\RateLimiter\LimiterStateInterface;
 use Symfony\Component\RateLimiter\Policy\SlidingWindow;
 use Symfony\Component\RateLimiter\Storage\StorageInterface;
@@ -22,7 +23,7 @@ use Symfony\Component\RateLimiter\Storage\StorageInterface;
  */
 final readonly class DynamoRateLimiterStorage implements StorageInterface
 {
-    public function __construct(private Table $bookingTable, private ClockInterface $clock)
+    public function __construct(#[Target] private Table $bookingTable, private ClockInterface $clock)
     {
     }
 

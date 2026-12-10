@@ -23,6 +23,7 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Once a test asks it to, another request takes the email a person has just been given, before the command that
@@ -36,6 +37,7 @@ final class EmailTakenMeanwhile implements EventHandler
         private readonly PersonRepository $persons,
         private readonly DynamoDbClient $client,
         private readonly Marshaler $marshaler,
+        #[Target]
         private readonly Table $personalDataTable,
         private readonly Identities $identities,
         private readonly ClockInterface $commitClock,

@@ -13,6 +13,7 @@ use App\Shared\Links;
 use Prospecter\Core\Campaigns\Application\Recipient\NextRecipient\NextRecipient;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a campaign's next recipient (ADR 0217). Campaigns gives the recipient, renders their message and links what
@@ -24,6 +25,7 @@ final readonly class NextRecipientComposition
     private const string NO_CLOCK = 'UTC';
 
     public function __construct(
+        #[Target]
         private QueryHandler $nextRecipient,
         private ContactsInList $contactsInList,
         private Links $links,

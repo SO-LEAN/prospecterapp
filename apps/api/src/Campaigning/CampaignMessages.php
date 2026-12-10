@@ -8,11 +8,12 @@ use App\Campaigning\Resource\CampaignMessageResource;
 use Prospecter\Core\Campaigns\Application\Campaign\RenderCampaignMessage\KeptCampaignMessage;
 use Prospecter\Core\Campaigns\Application\Campaign\RenderCampaignMessage\RenderCampaignMessage;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /** A campaign's message, which the core renders for one of its contacts. */
 final readonly class CampaignMessages
 {
-    public function __construct(private QueryHandler $renderCampaignMessage)
+    public function __construct(#[Target] private QueryHandler $renderCampaignMessage)
     {
     }
 

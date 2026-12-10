@@ -17,6 +17,7 @@ use Prospecter\Core\PersonalData\Application\Person\ConsultPerson\ConsultPerson;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimelineIntents\ConsultTimelineIntents;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a contact's sheet (ADR 0217). PersonalData reads the person, with what the reader may do with them.
@@ -28,9 +29,13 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class ContactComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultPerson,
+        #[Target]
         private QueryHandler $consultTimelineIntents,
+        #[Target]
         private QueryHandler $consultContactToAttach,
+        #[Target]
         private QueryHandler $consultMailCatchUpIntents,
         private Links $links,
         private IntentLinks $intentLinks,

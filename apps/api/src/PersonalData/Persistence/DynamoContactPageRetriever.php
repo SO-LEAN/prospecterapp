@@ -14,6 +14,7 @@ use Prospecter\Core\PersonalData\Domain\Model\ContactsIntent;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an account's contacts as cards (`PersonCards`) in the items that `DynamoPersonRepository` writes. It does not
@@ -22,7 +23,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
  */
 final readonly class DynamoContactPageRetriever implements ContactPageRetriever
 {
-    public function __construct(private Table $personalDataTable)
+    public function __construct(#[Target] private Table $personalDataTable)
     {
     }
 

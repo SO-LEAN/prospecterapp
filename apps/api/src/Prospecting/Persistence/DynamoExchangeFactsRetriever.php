@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ExchangeFacts
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the exchanges' facts, with their revision, from the items `EXCHANGE#<id>` / `EXCHANGE` that
@@ -21,7 +22,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
  */
 final readonly class DynamoExchangeFactsRetriever implements ExchangeFactsRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 
