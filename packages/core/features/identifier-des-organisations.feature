@@ -102,6 +102,26 @@ Fonctionnalité: Identifier des organisations
       | statut      | candidates |
       | à confirmer | ACME       |
 
+  Scénario: Une société européenne est reconnue sans sa forme juridique
+    Soit l'organisation "Decathlon" fait partie de mes organisations avec :
+      | forme juridique | SE |
+    Quand j'identifie les organisations :
+      | nom       |
+      | Decathlon |
+    Alors les organisations sont identifiées :
+      | statut      | candidates   |
+      | à confirmer | Decathlon SE |
+
+  Scénario: Une société européenne est reconnue avec sa forme juridique
+    Soit l'organisation "Decathlon" fait partie de mes organisations avec :
+      | forme juridique | SE |
+    Quand j'identifie les organisations :
+      | nom          |
+      | Decathlon SE |
+    Alors les organisations sont identifiées :
+      | statut      | candidates   |
+      | à confirmer | Decathlon SE |
+
   Scénario: Celles du même nom et de la même ville viennent en tête des candidates
     Soit l'organisation "Acme" fait partie de mes organisations avec :
       | forme juridique | SARL |
