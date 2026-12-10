@@ -82,23 +82,34 @@ const DECATHLON = '0190a1c0-0000-7000-8000-00000000a005'
 /** The SIRET of an organization my account already has under another name. */
 const DECATHLONS_SIRET = '30613890001997'
 
-/** My account knows an organization by its name or its SIRET, may know « Dupont », and knows no other. */
-const identificationOf = ({ name, siret }: OrganizationClues) => {
-  if (siret === DECATHLONS_SIRET)
-    return { status: 'known', candidates: [{ id: DECATHLON, name: 'Decathlon' }] }
-  const known = name ? MY_ORGANIZATIONS[name] : undefined
-  if (known) return { status: 'known', candidates: [{ id: known, name }] }
-  if (name === 'Dupont') return { status: 'toConfirm', candidates: DUPONTS }
-  return { status: 'new', candidates: [] }
-}
+/**
+ * My account knows an organization by its name or its SIRET, may know « Dupont », and knows no other. It also knows
+ * the organizations created since, by their name.
+ */
+const identificationAmong =
+  (created: Record<string, string>) =>
+  ({ name, siret }: OrganizationClues) => {
+    if (siret === DECATHLONS_SIRET)
+      return { status: 'known', candidates: [{ id: DECATHLON, name: 'Decathlon' }] }
+    const known = name ? (MY_ORGANIZATIONS[name] ?? created[name]) : undefined
+    if (known) return { status: 'known', candidates: [{ id: known, name }] }
+    if (name === 'Dupont') return { status: 'toConfirm', candidates: DUPONTS }
+    return { status: 'new', candidates: [] }
+  }
+
+type StartProspectingInput = components['schemas']['StartProspectingInput']
+
+/** The id the API gives the organization it creates in nth place. */
+const theCreatedId = (nth: number) => `0190a1c0-0000-7000-8000-00000000b${String(nth).padStart(3, '0')}`
 
 /**
- * The API identifies the organizations it is sent, and answers the shell's reads and the given ones, by their path. It
- * records what it is sent.
+ * The API identifies the organizations it is sent, creates those it is asked to, unless it refuses them by their
+ * name, and answers the shell's reads and the given ones, by their path. It records what it is sent.
  */
-function theApiIdentifies(reads: Record<string, unknown> = {}) {
+function theApiIdentifies(reads: Record<string, unknown> = {}, refusals: Record<string, unknown> = {}) {
   const answers: Record<string, unknown> = { ...THE_SHELLS_READS, ...reads }
   const sent: { method: string; path: string; body: unknown }[] = []
+  const created: Record<string, string> = {}
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const { pathname } = new URL(request.url)
@@ -106,11 +117,48 @@ function theApiIdentifies(reads: Record<string, unknown> = {}) {
     sent.push({ method: request.method, path: pathname, body })
     if (pathname === '/api/identifications') {
       const { organizations } = body as IdentificationInput
-      return Response.json({ persons: [], organizations: organizations.map(identificationOf) })
+      return Response.json({ persons: [], organizations: organizations.map(identificationAmong(created)) })
+    }
+    if (pathname === '/api/organizations' && request.method === 'POST') {
+      const name = (body as StartProspectingInput).legalIdentity?.corporateName ?? ''
+      if (refusals[name]) return Response.json(refusals[name], { status: 422 })
+      const id = theCreatedId(Object.keys(created).length + 1)
+      created[name] = id
+      return Response.json({ id, name }, { status: 201 })
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
   return sent
+}
+
+/** The API's refusal of an organization whose SIRET is Decathlon's. */
+const SIRET_ALREADY_USED = {
+  type: 'about:blank',
+  title: 'Validation failed',
+  status: 422,
+  detail: 'legalIdentity.siret: This SIRET is already used.',
+  reason: 'siretAlreadyUsed',
+  violations: [
+    {
+      propertyPath: 'legalIdentity.siret',
+      title: 'This SIRET is already used.',
+      reason: 'siretAlreadyUsed',
+      context: { organization: 'Decathlon' },
+    },
+  ],
+}
+
+/** The corporate names that the API was asked to create, in the order it was asked. */
+const theCreatedNames = (sent: { method: string; path: string; body: unknown }[]) =>
+  sent
+    .filter(({ method, path }) => method === 'POST' && path === '/api/organizations')
+    .map(({ body }) => (body as StartProspectingInput).legalIdentity?.corporateName)
+
+/** Validates the import once every line is checked. */
+async function validateTheImport() {
+  const validation = await screen.findByRole('button', { name: 'Valider l’import' })
+  await vi.waitFor(() => expect(validation).toBeEnabled())
+  await userEvent.click(validation)
 }
 
 const aCsvFile = (lines: string[]) => new File([lines.join('\n')], 'organisations.csv', { type: 'text/csv' })
@@ -307,5 +355,253 @@ describe('importing organizations', () => {
       persons: [],
       organizations: [{ ...noOrganizationClues(), name: 'DECATHLON FRANCE SE', siret: DECATHLONS_SIRET }],
     })
+  })
+
+  it('sends one creation per line to create, and none for a line already in my base', async () => {
+    const sent = theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    const names = [
+      'Safran SA',
+      'Acme',
+      'Thales',
+      ...Array.from({ length: 7 }, (_, index) => `Nouvelle ${index}`),
+    ]
+    await dropTheFile(aCsvFile(['Raison sociale;Ville', ...names.map((name) => `${name};Paris`)]))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/créées/)
+    expect(theCreatedNames(sent)).toEqual([
+      'Acme',
+      ...Array.from({ length: 7 }, (_, index) => `Nouvelle ${index}`),
+    ])
+  })
+
+  it('says how many organizations were created, ignored and in error', async () => {
+    theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    const names = [
+      'Safran SA',
+      'Acme',
+      'Thales',
+      ...Array.from({ length: 7 }, (_, index) => `Nouvelle ${index}`),
+    ]
+    await dropTheFile(aCsvFile(['Raison sociale;Ville', ...names.map((name) => `${name};Paris`)]))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^Import terminé\s:\s8 organisations créées, 2 ignorées, 0 en erreur\.$/,
+    )
+  })
+
+  it('marks a line that the API refuses in error, with the refusal’s reason, and creates the others', async () => {
+    const sent = theApiIdentifies({}, { Acme: SIRET_ALREADY_USED })
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme', 'Beta']))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^Import terminé\s:\s1 organisation créée, 0 ignorée, 1 en erreur\.$/,
+    )
+    const acme = await theRowOf('Acme')
+    expect(within(acme).getByText('En erreur')).toBeInTheDocument()
+    expect(within(acme).getByText(/^Ce SIRET est déjà celui de Decathlon\.$/)).toBeInTheDocument()
+    expect(theCreatedNames(sent)).toEqual(['Acme', 'Beta'])
+  })
+
+  it('counts a line without a corporate name in error, and creates the others', async () => {
+    const sent = theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale;Ville', ';Lyon', 'Acme;Paris']))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^Import terminé\s:\s1 organisation créée, 0 ignorée, 1 en erreur\.$/,
+    )
+    expect(within(await theRowOf('Lyon')).getByText('En erreur')).toBeInTheDocument()
+    expect(theCreatedNames(sent)).toEqual(['Acme'])
+  })
+
+  it('creates once an organization that two lines of the file name, and ignores the second line', async () => {
+    const sent = theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme', 'Acme']))
+    expect(
+      await within(screen.getAllByRole('row')[2] as HTMLElement).findByText('À créer'),
+    ).toBeInTheDocument()
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^Import terminé\s:\s1 organisation créée, 1 ignorée, 0 en erreur\.$/,
+    )
+    expect(theCreatedNames(sent)).toEqual(['Acme'])
+  })
+
+  it('sends the creations one after the other', async () => {
+    const sent = theApiIdentifies()
+    const identifyingAndCreating = theApi.getMockImplementation()
+    const neverAnswered = new Promise<Response>(() => {})
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      const answer = identifyingAndCreating?.(input) ?? neverAnswered
+      return request.method === 'POST' && new URL(request.url).pathname === '/api/organizations'
+        ? answer.then(() => neverAnswered)
+        : answer
+    })
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme', 'Beta']))
+
+    await validateTheImport()
+
+    await vi.waitFor(() => expect(theCreatedNames(sent)).toEqual(['Acme']))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(theCreatedNames(sent)).toEqual(['Acme'])
+  })
+
+  it('offers to validate the import only once every line is checked', async () => {
+    theApiIdentifies()
+    const identifying = theApi.getMockImplementation()
+    const neverAnswered = new Promise<Response>(() => {})
+    theApi.mockImplementation((input) =>
+      new URL((input as Request).url).pathname === '/api/identifications'
+        ? neverAnswered
+        : (identifying?.(input) ?? neverAnswered),
+    )
+    await renderTheSpaAt('/organizations/import')
+
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+
+    expect(await screen.findByRole('button', { name: 'Valider l’import' })).toBeDisabled()
+  })
+
+  it('says that the import runs, and offers no second validation meanwhile', async () => {
+    theApiIdentifies()
+    const identifyingAndCreating = theApi.getMockImplementation()
+    const neverAnswered = new Promise<Response>(() => {})
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      return request.method === 'POST' && new URL(request.url).pathname === '/api/organizations'
+        ? neverAnswered
+        : (identifyingAndCreating?.(input) ?? neverAnswered)
+    })
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('button', { name: 'Import en cours…' })).toBeDisabled()
+  })
+
+  it('offers no second validation of the same file once its import is done', async () => {
+    theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+
+    await validateTheImport()
+
+    await screen.findByRole('status')
+    expect(
+      screen.queryByRole('button', { name: /^(Valider l’import|Import en cours…)$/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('marks a created line so, with a link to its organization’s card', async () => {
+    theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+
+    await validateTheImport()
+
+    const acme = await theRowOf('Acme')
+    expect(await within(acme).findByText('Créée')).toBeInTheDocument()
+    expect(within(acme).getByRole('link', { name: 'Acme' })).toHaveAttribute(
+      'href',
+      `/organizations/${theCreatedId(1)}`,
+    )
+  })
+
+  it('marks a line that could not reach the API in error, and creates the others', async () => {
+    const sent = theApiIdentifies()
+    const identifyingAndCreating = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input) => {
+      const request = input as Request
+      const body = request.method === 'POST' ? await request.clone().json() : null
+      if (
+        new URL(request.url).pathname === '/api/organizations' &&
+        body?.legalIdentity?.corporateName === 'Acme'
+      ) {
+        throw new TypeError('Failed to fetch')
+      }
+      return (identifyingAndCreating as typeof globalThis.fetch)(input)
+    })
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme', 'Beta']))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^Import terminé\s:\s1 organisation créée, 0 ignorée, 1 en erreur\.$/,
+    )
+    expect(
+      within(await theRowOf('Acme')).getByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
+    ).toBeInTheDocument()
+    expect(theCreatedNames(sent)).toEqual(['Beta'])
+  })
+
+  it('tells why a line is refused on the line only, without a toast', async () => {
+    theApiIdentifies({}, { Acme: SIRET_ALREADY_USED })
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+
+    await validateTheImport()
+
+    await screen.findByRole('status')
+    expect(screen.getAllByText(/^Ce SIRET est déjà celui de Decathlon\.$/)).toHaveLength(1)
+  })
+
+  it('offers to validate the import of another file dropped once an import is done', async () => {
+    theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme']))
+    await validateTheImport()
+    await screen.findByRole('status')
+
+    await dropTheFile(aCsvFile(['Raison sociale', 'Beta']))
+
+    expect(await screen.findByRole('button', { name: 'Valider l’import' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('ignores a line that may already be in my base, and creates nothing for it', async () => {
+    const sent = theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Dupont']))
+
+    await validateTheImport()
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /^Import terminé\s:\s0 organisation créée, 1 ignorée, 0 en erreur\.$/,
+    )
+    expect(theCreatedNames(sent)).toEqual([])
+  })
+
+  it('marks the second line naming an organization the import created as already in my base', async () => {
+    theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(aCsvFile(['Raison sociale', 'Acme', 'Acme']))
+
+    await validateTheImport()
+
+    await screen.findByRole('status')
+    const secondAcme = screen.getAllByRole('row')[2] as HTMLElement
+    expect(within(secondAcme).getByText('Déjà dans votre base')).toBeInTheDocument()
+    expect(within(secondAcme).getByRole('link', { name: 'Acme' })).toHaveAttribute(
+      'href',
+      `/organizations/${theCreatedId(1)}`,
+    )
   })
 })
