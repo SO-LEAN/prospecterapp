@@ -575,6 +575,21 @@ describe('the recipients of a campaign', () => {
     expect(within(dialog).getByRole('button', { name: 'Ajouter 1 contact' })).toBeInTheDocument()
   })
 
+  it('still show the contacts to attach greyed when no other contact is left to add by tags', async () => {
+    theApiAnswers(frozen, { items: [aContact(ADA, 'Ada', 'Lovelace'), margaretToAttach], found: 2, _links: {} })
+    await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
+
+    expect(await within(dialog).findByText('Aucun nouveau contact ne porte tous ces tags.')).toBeInTheDocument()
+    expect(within(dialog).getByText('1 contact à rattacher est écarté')).toBeInTheDocument()
+    expect(within(dialog).getByText('Margaret Hamilton').closest('li')).toHaveAttribute('aria-disabled', 'true')
+    expect(within(dialog).queryByRole('button', { name: /^Ajouter \d/ })).not.toBeInTheDocument()
+  })
+
   it('are previewed as a bound while the search spans more slices than those read', async () => {
     theApiAnswers(frozen, {
       ...twoContacts,
