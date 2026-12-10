@@ -30,6 +30,13 @@ Fonctionnalité: Mener une campagne avec une IA
     Quand une IA demande le destinataire suivant de "Relance PHP"
     Alors c'est refusé : "Only a started campaign can be run"
 
+  Scénario: Une IA ne mène que les campagnes de son membre
+    Soit la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand une IA demande le destinataire suivant de "Relance PHP"
+    Alors c'est refusé : "An AI only runs its member's campaigns"
+    Et le refus nomme la campagne d'un autre membre "Relance PHP"
+
   Scénario: Mené à la main, un destinataire n'est plus le destinataire suivant de l'IA
     Soit la campagne "Relance PHP" démarrée par e-mail avec "Ada Lovelace" puis "Grace Hopper", son message pour une IA "tel quel"
     Et "Ada Lovelace" est traitée dans la campagne "Relance PHP"

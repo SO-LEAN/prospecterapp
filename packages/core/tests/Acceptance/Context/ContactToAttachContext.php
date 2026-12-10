@@ -69,8 +69,8 @@ final class ContactToAttachContext implements Context
     }
 
     /**
-     * Arranges a contact to attach that a campaign kept before campaigns left them out. Its organization lets it go
-     * without the reactions to that, and the signed-in member holds it.
+     * Arranges a contact to attach that a campaign kept before campaigns left them out. Its organization removes it
+     * without running the reactions, and the signed-in member holds it.
      */
     #[Given(':name ne travaille plus pour :organization et attend que je la rattache')]
     public function noLongerWorksForAndWaitsForMe(string $name, string $organization): void
