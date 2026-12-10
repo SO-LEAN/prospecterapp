@@ -12,8 +12,8 @@ use Symfony\Component\Messenger\MessageBusInterface;
 /**
  * Routes the events that the use cases and the reactions publish. A domain event first goes to its context's
  * translators on the event bus, which publish it for the other contexts. Then it goes to the subscriptions' delivery,
- * like an integration event. A reaction's refusal or failure comes back as it was thrown, so that the command that
- * published the event refuses or fails with it.
+ * like an integration event. A translator's refusal or failure comes back as it was thrown, so that the command that
+ * published the event refuses or fails with it. A reaction runs after the command, whatever the delivery.
  */
 final readonly class RoutingEvents implements Events
 {

@@ -300,8 +300,8 @@ services:
     App\Booking\Persistence\DynamoRateLimiterStorage:
         arguments: { $clock: '@app.commit_clock' }
     # a domain event to the translators of its context on the event bus, every event to the reactions of the
-    # subscriptions of config/subscriptions.json, delivered the way INTEGRATION_EVENTS_DELIVERY names: sync, within
-    # the command, or outbox, written with it and relayed to the bus
+    # subscriptions of config/subscriptions.json, delivered the way INTEGRATION_EVENTS_DELIVERY names: sync, for the
+    # tests, once the command is written, or outbox, written with it and relayed to the bus
     Prospecter\Core\SharedKernel\Application\Port\Events: '@App\Shared\Messaging\RoutingEvents'
     app.deliveries:
         class: Symfony\Component\DependencyInjection\ServiceLocator
@@ -536,10 +536,13 @@ when@test:
             arguments: { $commitClock: '@app.commit_clock' }
             public: true
             tags: [app.event_handler]
-        # what the worker logs, read by its tests
+        # what the worker and the sync delivery log, read by their tests
         App\Shared\Messaging\IntegrationEventConsumer:
             autowire: true
             public: true
+            arguments: { $logger: '@Tests\App\Double\InMemoryLogger' }
+        App\Shared\Messaging\SynchronousDelivery:
+            autowire: true
             arguments: { $logger: '@Tests\App\Double\InMemoryLogger' }
         Tests\App\Double\InMemoryLogger:
             public: true

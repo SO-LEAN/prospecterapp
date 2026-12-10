@@ -7,6 +7,8 @@ namespace Tests\App\Shared\Messaging;
 use App\Shared\Identities;
 use App\Shared\Messaging\Causation;
 use App\Shared\Messaging\CommandToSend;
+use App\Shared\Messaging\CommitOutbox;
+use App\Shared\Messaging\ConflictRetries;
 use App\Shared\Messaging\Delivery;
 use App\Shared\Messaging\DomainEventTypes;
 use App\Shared\Messaging\EventCodec;
@@ -18,19 +20,26 @@ use App\Shared\Messaging\RoutingEvents;
 use App\Shared\Messaging\Subscriptions;
 use App\Shared\Messaging\SynchronousDelivery;
 use App\Shared\Messaging\TransportedEvent;
+use App\Shared\Persistence\DynamoUnitOfWork;
+use Aws\DynamoDb\DynamoDbClient;
+use Aws\DynamoDb\Marshaler;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\PersonalData\Contract\Event\ContactCollected;
 use Prospecter\Core\PersonalData\Contract\Event\ContactForgotten;
 use Prospecter\Core\Prospecting\Contract\Event\ContactsLeftWithoutOrganization;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
+use Psr\Log\LogLevel;
+use Psr\Log\NullLogger;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Messenger\MessageBus;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
+use Tests\App\Double\InMemoryLogger;
 
 /**
- * The reactions of the subscriptions are called at once, each event encoded then decoded as on the bus; an event
- * published by a reaction carries the cause it reacted to, one level deeper, and a loop stops beyond
- * MAX_EVENT_DEPTH.
+ * The reactions of the subscriptions are called once the command is written, here at once since no unit is open, each
+ * event encoded then decoded as on the bus. An event published by a reaction carries the cause it reacted to, one level
+ * deeper. A loop stops beyond MAX_EVENT_DEPTH, and its failure is logged.
  */
 class SynchronousDeliveryTest extends TestCase
 {
@@ -43,12 +52,15 @@ class SynchronousDeliveryTest extends TestCase
     /** @var array<string, Reaction> */
     private array $reactions = [];
 
+    private InMemoryLogger $logger;
+
     protected function setUp(): void
     {
         $this->causation = new Causation(new Identities());
+        $this->logger = new InMemoryLogger();
     }
 
-    public function testTwoReactionsAnsweringEachOtherStopBeyondTheMaximumDepth(): void
+    public function testTwoReactionsAnsweringEachOtherStopBeyondTheMaximumDepthAndTheLoopIsLogged(): void
     {
         $events = $this->events([
             'prospecting-answer-collected' => ['prospecter.personal-data', 'ContactCollected.v1'],
@@ -57,12 +69,12 @@ class SynchronousDeliveryTest extends TestCase
         $this->reactions['prospecting-answer-collected'] = new Publishing($events, $this->forgotten(...));
         $this->reactions['prospecting-answer-forgotten'] = new Publishing($events, $this->collected(...));
 
-        try {
-            $this->causation->withinACommand(fn () => $events->publish($this->collected()));
-            $this->fail('the loop went on');
-        } catch (EventLoop) {
-            $this->assertSame(EventLoop::MAX_EVENT_DEPTH + 1, array_last($this->delivered->events)?->depth);
-        }
+        $this->causation->withinACommand(fn () => $events->publish($this->collected()));
+
+        $this->assertSame(EventLoop::MAX_EVENT_DEPTH + 1, array_last($this->delivered->events)?->depth);
+        [$logged] = $this->logger->records;
+        $this->assertSame(LogLevel::ERROR, $logged['level']);
+        $this->assertInstanceOf(EventLoop::class, $logged['context']['exception']);
     }
 
     public function testAnEventPublishedByAReactionInheritsItsCause(): void
@@ -110,9 +122,17 @@ class SynchronousDeliveryTest extends TestCase
 
         $locator = new ServiceLocator($reactions);
         $declared = array_map(static fn (array $subscription): array => ['context' => 'prospecting', 'sources' => [$subscription[0]], 'events' => [$subscription[1]], 'inbox' => true], $subscriptions);
-        $this->delivered = new Recording(new SynchronousDelivery(new Subscriptions($locator, $declared), $codec, $this->causation));
+        $this->delivered = new Recording(new SynchronousDelivery(new Subscriptions($locator, $declared), $codec, $this->causation, self::unitOfWork(), new ConflictRetries(new MockClock(self::AT)), $this->logger));
 
         return new RoutingEvents(new MessageBus(), $this->delivered, $codec, $this->causation);
+    }
+
+    /**
+     * A unit of work that the reactions here never write through.
+     */
+    private static function unitOfWork(): DynamoUnitOfWork
+    {
+        return new DynamoUnitOfWork(new DynamoDbClient(['region' => 'eu-west-3', 'credentials' => false]), new CommitOutbox([], new Marshaler(), new Identities(), new MockClock(self::AT)), new NullLogger());
     }
 
     private function collected(): ContactCollected
