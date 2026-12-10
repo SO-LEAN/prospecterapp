@@ -191,7 +191,7 @@ STACK_RUNNING = $(shell $(DC) ps -q --status running nginx 2>/dev/null)
 # what a running stack's restore does not make again: the containers and their images, the tables, the user pool, the
 # buckets, the relay and the subscriptions' rules. The stack keeps the digest of the definition it was made from
 STACK_DEFINITION = docker-compose.yml docker-compose.agents.yml docker/php docker/node docker/nginx docker/lambda \
-	apps/api/config/subscriptions.json apps/api/src/Shared/Persistence/Tables.php apps/api/src/SignIn/UserPool.php \
+	apps/api/config/subscriptions.json apps/api/config/tables.json apps/api/src/Shared/Persistence/Tables.php apps/api/src/SignIn/UserPool.php \
 	apps/storage/src/Bucket.php
 STACK_DEFINITION_DIGEST = $(shell cd $(ROOT) && find $(STACK_DEFINITION) -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)
 STACK_MADE = $(ROOT)/.cache/stack-made-from

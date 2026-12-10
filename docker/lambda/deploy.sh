@@ -111,7 +111,7 @@ http_api() {
 }
 
 # deploy_relay: the bus, its rules and the worker, and the relay of the outbox (ADR 0098), a function of the API
-# reading the stream of each table; MiniStack neither splits a failing batch nor stops retrying it (spike of MiniStack 1.5.27): the age of a
+# reading the stream of each table whose context publishes; MiniStack neither splits a failing batch nor stops retrying it (spike of MiniStack 1.5.27): the age of a
 # record is limited to a minute, after which the batch goes to the queue of the failures, or it would block the table
 deploy_relay() {
     php=$(layer "$PHP_LAYER" /build/php.zip)
@@ -131,7 +131,8 @@ deploy_relay() {
     for mapping in $(aws lambda list-event-source-mappings --function-name prospecter-dev-relay --query 'EventSourceMappings[].UUID'); do
         aws lambda delete-event-source-mapping --uuid "$mapping" >/dev/null
     done
-    for context in accounts booking campaigns connectors personal-data prospecting; do
+    # the tables whose context publishes, as apps/api/config/tables.json declares them: only they have a stream
+    for context in $(jq -r '.tables | to_entries[] | select(.value.publishes) | .key' /build/tables.json); do
         stream=$(aws dynamodb describe-table --table-name "prospecter-dev-$context" --query Table.LatestStreamArn 2>/dev/null) || stream=None
         if [ "$stream" = None ]; then
             echo "No stream of the table prospecter-dev-$context: make db creates the tables, then relays them" >&2
