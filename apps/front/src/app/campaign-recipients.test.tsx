@@ -29,6 +29,7 @@ const CAMPAIGN = '0190a1c0-0000-7000-8000-00000000ca00'
 const ADA = '0190a1c0-0000-7000-8000-000000000001'
 const GRACE = '0190a1c0-0000-7000-8000-000000000002'
 const ALAN = '0190a1c0-0000-7000-8000-000000000003'
+const INITECH = '0190a1c0-0000-7000-8000-00000000ac02'
 const EXCHANGE = '0190a1c0-0000-7000-8000-000000000e01'
 
 const me: Account = {
@@ -561,8 +562,14 @@ describe('the recipients of a campaign', () => {
   })
 
   it('leave out of a search by tags the contacts to attach, greyed with the reason and counted apart', async () => {
+    const alan = aContact(ALAN, 'Alan', 'Turing')
+    const initech = {
+      id: INITECH,
+      name: 'Initech',
+      _links: { self: { href: `/api/organizations/${INITECH}`, method: 'GET' } },
+    }
     theApiAnswers(frozen, {
-      items: [aContact(ALAN, 'Alan', 'Turing'), margaretToAttach],
+      items: [{ ...alan, organizations: [...alan.organizations, initech] }, margaretToAttach],
       found: 2,
       _links: {},
     })
@@ -575,6 +582,7 @@ describe('the recipients of a campaign', () => {
 
     expect(await within(dialog).findByText('1 contact sera ajouté')).toBeInTheDocument()
     expect(within(dialog).getByText('1 contact à rattacher est écarté')).toBeInTheDocument()
+    expect(within(dialog).getByText('ACME, Initech')).toBeInTheDocument()
     const margaret = within(dialog).getByText('Margaret Hamilton').closest('li')
     expect(margaret).toHaveAttribute('aria-disabled', 'true')
     expect(margaret).toHaveTextContent('À rattacher : rattachez-le d’abord à une organisation')
