@@ -32,6 +32,7 @@ use Prospecter\Core\SharedKernel\Domain\Exception\NotPossibleInItsState;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Psr\Log\LogLevel;
+use Symfony\Component\Clock\MockClock;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\DeliversThroughTheOutbox;
 use Tests\App\Base\ReadsResources;
@@ -178,6 +179,19 @@ class IntegrationEventConsumerTest extends ApiTestCase
         $this->assertSame(4, $this->reaction()->calls);
         $this->assertCount(1, $this->inboxOf('prospecting', 'prospecting-failing-reaction'));
         $this->assertSame([], $this->failures());
+    }
+
+    public function testAConflictIsAppliedAgainAfterAWaitOfAHundredMillisecondsAtMost(): void
+    {
+        $this->reaction()->failWith(self::conflict(), times: 1);
+        $invocation = $this->invocationOf('prospecting-failing-reaction', $this->observationsWritten());
+        $before = $this->clock()->now();
+
+        $this->consume($invocation);
+
+        $waitedInMs = (int) $this->clock()->now()->format('Uv') - (int) $before->format('Uv');
+        $this->assertGreaterThanOrEqual(1, $waitedInMs);
+        $this->assertLessThanOrEqual(100, $waitedInMs);
     }
 
     public function testAConflictBeyondThreeRetriesIsThrownForLambdaToRetry(): void
@@ -410,6 +424,11 @@ class IntegrationEventConsumerTest extends ApiTestCase
     private static function conflict(): ConditionFailed
     {
         return ConditionFailed::in(new DynamoDbException('Transaction cancelled', new Command('TransactWriteItems'), ['code' => 'TransactionCanceledException', 'body' => ['CancellationReasons' => [['Code' => 'TransactionConflict']]]]));
+    }
+
+    private function clock(): MockClock
+    {
+        return self::service(MockClock::class, 'clock');
     }
 
     private function rebuildTheFigures(): void
