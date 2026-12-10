@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Rule\UnattachedErasure;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -34,6 +35,16 @@ final readonly class InMemoryContactsToAttachRetriever implements ContactsToAtta
         $contactToAttach = $this->database->contactToAttach((string) $person);
 
         return true === $contactToAttach?->isHeldBy($holder) ? self::inList($contactToAttach) : null;
+    }
+
+    /**
+     * @param list<ContactId> $persons
+     */
+    public function holdersOf(array $persons, AccountId $accountId): array
+    {
+        $found = array_filter(array_map(fn (ContactId $person): ?ContactToAttach => $this->database->contactToAttach((string) $person), $persons), static fn (?ContactToAttach $contactToAttach): bool => true === $contactToAttach?->accountId()->equals($accountId));
+
+        return array_column(array_map(static fn (ContactToAttach $contactToAttach): array => [(string) $contactToAttach->id(), StateOf::the($contactToAttach)->object('holder', MemberId::class)], $found), 1, 0);
     }
 
     public function leftUnattachedAt(\DateTimeImmutable $at): array
