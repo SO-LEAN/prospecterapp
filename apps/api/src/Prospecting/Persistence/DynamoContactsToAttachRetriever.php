@@ -10,6 +10,7 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
@@ -39,6 +40,17 @@ final readonly class DynamoContactsToAttachRetriever implements ContactsToAttach
         $document = null === $item ? null : Typed::document($item['contactToAttach']);
 
         return null !== $document && $holder->value === $document['holder'] ? ContactToAttachDocument::inList($document) : null;
+    }
+
+    /**
+     * @param list<ContactId> $persons
+     */
+    public function holdersOf(array $persons, AccountId $accountId): array
+    {
+        $keys = array_map(static fn (ContactId $person): array => [DynamoContactToAttachRepository::key($person->value), DynamoContactToAttachRepository::CONTACT_TO_ATTACH], $persons);
+        $documents = array_filter(array_map(static fn (array $item): array => Typed::document($item['contactToAttach']), $this->prospectingTable->items($keys)), static fn (array $document): bool => $accountId->value === $document['accountId']);
+
+        return array_column(array_map(static fn (array $document): array => [Typed::string($document['id']), new MemberId(Typed::string($document['holder']))], $documents), 1, 0);
     }
 
     public function leftUnattachedAt(\DateTimeImmutable $at): array
