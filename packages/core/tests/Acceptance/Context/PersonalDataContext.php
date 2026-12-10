@@ -58,6 +58,7 @@ final class PersonalDataContext implements Context
     private ?ContactPage $found = null;
     private ?int $foundInAll = null;
     private ?SearchContactsByTags $searchedByTags = null;
+    private ?SearchContacts $searched = null;
     /** @var array<string, PersonCard>|null */
     private ?array $batch = null;
 
@@ -267,6 +268,18 @@ final class PersonalDataContext implements Context
         $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn()));
     }
 
+    #[When('je liste mes contacts sans ceux des autres membres')]
+    public function iListMyContactsWithoutThoseOfOthers(): void
+    {
+        $this->found = $this->application->searchContacts(new SearchContacts($this->application->signedIn(), withoutOthersContacts: true));
+    }
+
+    #[When('je liste mes contacts par tranches de :max sans ceux des autres membres')]
+    public function iListMyContactsBySlicesWithoutThoseOfOthers(int $max): void
+    {
+        $this->search(new SearchContacts($this->application->signedIn(), max: $max, withoutOthersContacts: true));
+    }
+
     #[When('je cherche :text dans mes contacts')]
     public function iSearchMyContacts(string $text): void
     {
@@ -292,6 +305,12 @@ final class PersonalDataContext implements Context
     #[When('je demande la tranche suivante')]
     public function iAskTheNextSlice(): void
     {
+        if (null !== $this->searched) {
+            $this->search(new SearchContacts($this->searched->readerId, $this->searched->query, Expect::present($this->found?->next, 'A next slice was expected'), $this->searched->max, $this->searched->withoutOthersContacts));
+
+            return;
+        }
+
         $searched = Expect::present($this->searchedByTags, 'A search by tags was expected');
         $next = Expect::present($this->found?->next, 'A next slice was expected');
         $this->searchByTags(new SearchContactsByTags($searched->memberId, $searched->tags, $next, $searched->max));
@@ -301,6 +320,12 @@ final class PersonalDataContext implements Context
     public function itIsTheLastSlice(): void
     {
         Expect::that(null !== $this->found && null === $this->found->next, 'The last slice was expected');
+    }
+
+    private function search(SearchContacts $query): void
+    {
+        $this->searched = $query;
+        $this->found = $this->application->searchContacts($query);
     }
 
     private function searchByTags(SearchContactsByTags $query): void
