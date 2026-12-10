@@ -20,6 +20,14 @@ The maintainer validated this rule on #337:
 
 The record stays `Proposed` until the automatic check is in place: an architecture test of the API and a shared API double for the SPA's tests (backlog ticket #403).
 
+Amended on 2026-12-10: the new organization's tags stay a second command. The form sends `StartProspecting`. It then sends `PutTags` through the `tag` link on the organization that `StartProspecting` answers. No command creates and tags at once. Such a command was weighed and dropped, for three reasons:
+
+- it would change two aggregates in two contexts, where a use case changes only one (`core.md`, ADR 0042, 0243);
+- Prospecting would have to know Campaigns' tags, while Campaigns is downstream of Prospecting, and Prospecting uses none of Campaigns (ADR 0138). Without that knowledge, Prospecting could not refuse an automatic or invalid tag before the creation. A Campaigns reaction to the creation would tag later, and nobody would see its refusal;
+- its endpoint would carry two business intents, where each endpoint carries one (ADR 0025).
+
+When `PutTags` is refused after the creation, the organization stays, and the member is told that it was created without its tags. They put them on its card. This amendment confirms the decision and leaves it unchanged. It is a deliberate exception to ADR 0090, which keeps the records immutable.
+
 ## Consequences
 
 - This first change applies the rule to starting to prospect and attaching a contact. Its choices are:
