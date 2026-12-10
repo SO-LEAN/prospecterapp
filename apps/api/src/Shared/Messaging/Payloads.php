@@ -91,6 +91,9 @@ final readonly class Payloads
         };
     }
 
+    /**
+     * @param Type<mixed> $type
+     */
     private function typed(Type $type, mixed $value): mixed
     {
         return match (true) {

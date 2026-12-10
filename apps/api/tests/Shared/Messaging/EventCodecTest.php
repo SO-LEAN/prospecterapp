@@ -366,6 +366,9 @@ class EventCodecTest extends TestCase
         return new $class(...$arguments);
     }
 
+    /**
+     * @param Type<mixed> $type
+     */
     private function sampleValue(Type $type): mixed
     {
         return match (true) {
