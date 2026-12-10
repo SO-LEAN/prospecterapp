@@ -15,7 +15,7 @@ final readonly class ContactTags
      * @param list<InheritedTag> $inherited
      * @param list<Tag>          $automatic
      */
-    private function __construct(public array $own, public array $inherited, public array $automatic)
+    private function __construct(public array $own, public array $inherited, public array $automatic, private bool $named)
     {
     }
 
@@ -31,7 +31,7 @@ final readonly class ContactTags
      */
     public static function of(array $own, array $byOrganization, Reach $reach, array $byLocation): self
     {
-        return new self(self::sorted($own), self::inheritedBesides($own, $byOrganization, $byLocation), self::sorted($reach->automaticTags()));
+        return new self(self::sorted($own), self::inheritedBesides($own, $byOrganization, $byLocation), self::sorted($reach->automaticTags()), [] !== $byOrganization);
     }
 
     /**
@@ -41,6 +41,15 @@ final readonly class ContactTags
     public function carriesAll(TagSelection $selection): bool
     {
         return $selection->isAllAmong([...$this->own, ...array_map(static fn (InheritedTag $inherited): Tag => $inherited->tag, $this->inherited), ...$this->automatic]);
+    }
+
+    /**
+     * A contact that no organization names waits for a member to attach them (ADR 0146).
+     */
+    #[\NoDiscard]
+    public function waitsToBeAttached(): bool
+    {
+        return !$this->named;
     }
 
     /**
