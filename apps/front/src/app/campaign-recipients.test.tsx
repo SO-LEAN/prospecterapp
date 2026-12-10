@@ -108,7 +108,7 @@ const aContact = (id: string, firstName: string, lastName: string): TargetedCont
   organizations: [
     { id: ACME, name: 'ACME', _links: { self: { href: `/api/organizations/${ACME}`, method: 'GET' } } },
   ],
-  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'] },
+  tags: { own: ['#ESN'], inherited: [], automatic: ['#EMAIL'], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 

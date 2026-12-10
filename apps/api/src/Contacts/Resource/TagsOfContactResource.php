@@ -24,11 +24,13 @@ final readonly class TagsOfContactResource
         public array $inherited,
         #[OA\Property(description: 'Set from how the contact is reached: #EMAIL, #PHONE, #SMS for a mobile, #LINKEDIN', items: new OA\Items(type: 'string', example: '#EMAIL'))]
         public array $automatic,
+        #[OA\Property(description: 'No organization names the contact yet: no campaign keeps them until a member attaches them')]
+        public bool $toAttach,
     ) {
     }
 
     public static function none(): self
     {
-        return new self([], [], []);
+        return new self([], [], [], false);
     }
 }

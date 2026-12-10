@@ -80,7 +80,7 @@ const aContact = (id: string, firstName: string, lastName: string, phoneNumber: 
       _links: { self: { href: '/api/organizations/0190a1c0-0000-7000-8000-0000000000aa', method: 'GET' } },
     },
   ],
-  tags: { own: ['#ESN'], inherited: [], automatic: ['#PHONE'] },
+  tags: { own: ['#ESN'], inherited: [], automatic: ['#PHONE'], toAttach: false },
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 

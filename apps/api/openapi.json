@@ -12236,7 +12236,8 @@
                 "required": [
                     "own",
                     "inherited",
-                    "automatic"
+                    "automatic",
+                    "toAttach"
                 ],
                 "properties": {
                     "own": {
@@ -12261,6 +12262,10 @@
                             "type": "string",
                             "example": "#EMAIL"
                         }
+                    },
+                    "toAttach": {
+                        "description": "No organization names the contact yet: no campaign keeps them until a member attaches them",
+                        "type": "boolean"
                     }
                 },
                 "type": "object"

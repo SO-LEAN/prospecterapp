@@ -18,6 +18,7 @@ const tagged = (tags: Partial<TagsOfContact>): TagsOfContact => ({
   own: [],
   inherited: [],
   automatic: [],
+  toAttach: false,
   ...tags,
 })
 
