@@ -1389,6 +1389,11 @@ export const fr = {
   },
   campaigns: {
     title: 'Campagnes',
+    toAttach: {
+      reason: 'À rattacher : rattachez-le d’abord à une organisation',
+      leftOut_one: '{{count}} contact à rattacher est écarté',
+      leftOut_other: '{{count}} contacts à rattacher sont écartés',
+    },
     subtitle:
       'Les campagnes de votre équipe : vous contactez vous-même chaque personne ciblée, rien n’est envoyé.',
     prepare: 'Nouvelle campagne',
@@ -1553,9 +1558,6 @@ export const fr = {
         search: 'Rechercher un contact par son nom',
         addContact: 'Ajouter {{name}}',
         already: 'Déjà destinataire',
-        toAttach: 'À rattacher : rattachez-le d’abord à une organisation',
-        toAttachLeftOut_one: '{{count}} contact à rattacher est écarté',
-        toAttachLeftOut_other: '{{count}} contacts à rattacher sont écartés',
       },
     },
     preview: {
