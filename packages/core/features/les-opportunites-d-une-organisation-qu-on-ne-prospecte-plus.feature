@@ -46,6 +46,36 @@ Fonctionnalité: Les opportunités d'une organisation qu'on ne prospecte plus
     Alors "Mission PLM" est ouverte, à l'étape "Découverte"
     Et "Mission PLM" est avec "Alten", pour "Airbus SAS"
 
+  Scénario: Le nom gardé d'un client final ne sert pas à un autre
+    Soit l'organisation "Alten" appartient à "SOLEAN IT"
+    Et l'organisation "Airbus SAS" appartient à "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Airbus SAS"
+    Et j'arrête de prospecter "Airbus SAS"
+    Et l'organisation "ACME" qui utilise Prospecter
+    Et l'organisation "Boeing" appartient à "ACME"
+    Quand je donne à l'opportunité "Mission PLM" le client final "Boeing"
+    Alors c'est introuvable, pour la raison "unknownOrganization"
+    Et "Mission PLM" est avec "Alten", pour "Airbus SAS"
+
+  Scénario: La fin de la prospection, publiée de nouveau, ne perd pas une deuxième fois
+    Soit j'arrête de prospecter "Safran SA"
+    Quand la fin de la prospection de "Safran SA" est publiée de nouveau
+    Alors "TMA 2027" est perdue pour la raison "Projet abandonné", sans commentaire
+    Et l'événement « OpportunityLost » n'est publié qu'une fois
+    Et la fin de la prospection n'échoue pour aucune opportunité
+
+  Scénario: Une opportunité effacée avant la fin de la prospection n'est pas perdue
+    Soit j'efface l'opportunité "TMA 2027"
+    Quand la perte de "TMA 2027" parvient après son effacement
+    Alors ce n'est pas refusé
+    Et aucun événement « OpportunityLost » n'est publié
+
+  Scénario: L'oubli d'un contact ne touche pas une opportunité qui ne le nomme pas
+    Quand l'oubli de "Nicolas Bonnet" parvient à "TMA 2027"
+    Alors ce n'est pas refusé
+    Et "TMA 2027" n'a plus d'interlocuteur
+    Et aucun événement « InterlocutorForgotten » n'est publié
+
   Scénario: Un interlocuteur oublié disparaît de l'opportunité
     Quand j'efface le contact "Nicolas Bonnet"
     Alors "Audit SI 2027" n'a plus d'interlocuteur
