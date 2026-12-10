@@ -115,11 +115,11 @@ class RestoreDemonstrationCommandTest extends ApiTestCase
     }
 
     /**
-     * @return list<string> the stream of each table, which a recreated table changes
+     * @return list<?string> the stream of each table whose context publishes, which a recreated table changes
      */
     private function streams(): array
     {
-        return array_map(static fn (string $name): string => Typed::string(Typed::document(self::service(DynamoDbClient::class)->describeTable(['TableName' => $name])['Table'])['LatestStreamArn']), self::service(Tables::class)->names());
+        return array_map(static fn (string $name): ?string => Typed::stringOrNull(Typed::document(self::service(DynamoDbClient::class)->describeTable(['TableName' => $name])['Table'])['LatestStreamArn'] ?? null), self::service(Tables::class)->names());
     }
 
     /**

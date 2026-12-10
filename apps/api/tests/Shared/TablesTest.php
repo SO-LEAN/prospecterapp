@@ -12,20 +12,31 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
- * Every table gives its new items to a stream, which the relay reads, and forgets an item past its `expiresAt`. Emptied,
- * the tables keep their streams, so the relay goes on reading them.
+ * Each table is shaped as `config/tables.json` declares it. A table whose context publishes gives its new items to a
+ * stream, which the relay reads. Every table forgets an item past its `expiresAt`. Emptied, the tables keep their
+ * streams, so the relay goes on reading them.
  */
 #[Group('api')]
 class TablesTest extends KernelTestCase
 {
-    public function testATableStreamsItsNewItemsAndForgetsThoseExpired(): void
+    public function testATableForgetsTheItemsExpired(): void
     {
         $tables = $this->tables();
         $tables->recreate();
 
         foreach ($tables->names() as $name) {
-            $this->assertSame(['StreamEnabled' => true, 'StreamViewType' => 'NEW_IMAGE'], Typed::document($this->client()->describeTable(['TableName' => $name])['Table'])['StreamSpecification'], $name);
             $this->assertSame('expiresAt', Typed::document($this->client()->describeTimeToLive(['TableName' => $name])['TimeToLiveDescription'])['AttributeName'] ?? null, $name);
+        }
+    }
+
+    public function testATableStreamsItsNewItemsWhenItsContextPublishes(): void
+    {
+        $tables = $this->tables();
+        $tables->recreate();
+
+        foreach ($tables->names() as $name) {
+            $streamed = Typed::bool($this->declaredFor($name)['publishes']) ? ['StreamEnabled' => true, 'StreamViewType' => 'NEW_IMAGE'] : null;
+            $this->assertSame($streamed, $this->describedTable($name)['StreamSpecification'] ?? null, $name);
         }
     }
 
@@ -89,11 +100,11 @@ class TablesTest extends KernelTestCase
     }
 
     /**
-     * @return array<string, string> the stream of each table, by its name
+     * @return array<string, ?string> the stream of each table, by its name
      */
     private function streamsOf(Tables $tables): array
     {
-        return array_combine($tables->names(), array_map(fn (string $name): string => Typed::string(Typed::document($this->client()->describeTable(['TableName' => $name])['Table'])['LatestStreamArn']), $tables->names()));
+        return array_combine($tables->names(), array_map(fn (string $name): ?string => Typed::stringOrNull($this->describedTable($name)['LatestStreamArn'] ?? null), $tables->names()));
     }
 
     /**
@@ -101,7 +112,15 @@ class TablesTest extends KernelTestCase
      */
     private function indexesOf(string $name): array
     {
-        return Typed::documents(Typed::document($this->client()->describeTable(['TableName' => $name])['Table'])['GlobalSecondaryIndexes'] ?? []);
+        return Typed::documents($this->describedTable($name)['GlobalSecondaryIndexes'] ?? []);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function describedTable(string $name): array
+    {
+        return Typed::document($this->client()->describeTable(['TableName' => $name])['Table']);
     }
 
     /**

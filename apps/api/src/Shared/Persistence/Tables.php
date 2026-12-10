@@ -51,7 +51,7 @@ final readonly class Tables
         $declaration = $this->declared();
 
         foreach ($this->tables() as $context => $table) {
-            $this->create($table->name, $this->indexesOf($declaration, $context));
+            $this->create($table->name, $this->indexesOf($declaration, $context), self::publishes($declaration, $context));
         }
     }
 
@@ -108,9 +108,27 @@ final readonly class Tables
     private function indexesOf(array $declaration, string $context): array
     {
         $shapes = Typed::document($declaration['indexes']);
-        $names = Typed::strings(Typed::document(Typed::document($declaration['tables'])[$context])['indexes']);
+        $names = Typed::strings(self::tableOf($declaration, $context)['indexes']);
 
         return array_combine($names, array_map(static fn (string $name): array => self::indexShaped(Typed::document($shapes[$name])), $names));
+    }
+
+    /**
+     * @param array<string, mixed> $declaration
+     */
+    private static function publishes(array $declaration, string $context): bool
+    {
+        return Typed::bool(self::tableOf($declaration, $context)['publishes']);
+    }
+
+    /**
+     * @param array<string, mixed> $declaration
+     *
+     * @return array<string, mixed>
+     */
+    private static function tableOf(array $declaration, string $context): array
+    {
+        return Typed::document(Typed::document($declaration['tables'])[$context]);
     }
 
     /**
@@ -138,7 +156,7 @@ final readonly class Tables
     /**
      * @param array<string, Index> $indexes
      */
-    private function create(string $name, array $indexes): void
+    private function create(string $name, array $indexes, bool $publishes): void
     {
         $this->client->createTable([
             'TableName' => $name,
@@ -146,8 +164,7 @@ final readonly class Tables
             'AttributeDefinitions' => array_map(static fn (string $key): array => ['AttributeName' => $key, 'AttributeType' => 'S'], self::keysOf($indexes)),
             'KeySchema' => self::keySchema('PK', 'SK'),
             'GlobalSecondaryIndexes' => self::secondaryIndexes($indexes),
-            'StreamSpecification' => ['StreamEnabled' => true, 'StreamViewType' => 'NEW_IMAGE'],
-        ]);
+        ] + ($publishes ? ['StreamSpecification' => ['StreamEnabled' => true, 'StreamViewType' => 'NEW_IMAGE']] : []));
         $this->client->waitUntil('TableExists', ['TableName' => $name]);
         $this->client->updateTimeToLive(['TableName' => $name, 'TimeToLiveSpecification' => ['Enabled' => true, 'AttributeName' => self::EXPIRES_AT]]);
     }
