@@ -70,6 +70,25 @@ describe('InterlocutorSearch', () => {
     expect(await screen.findByText('Aucun contact ni organisation ne commence ainsi.')).toBeInTheDocument()
   })
 
+  it('marks a contact to attach that a colleague holds', async () => {
+    theApiFinds(
+      [
+        {
+          id: ADA,
+          name: { firstName: 'Ada', lastName: 'Lovelace' },
+          heldBy: { name: { firstName: 'Camille', lastName: 'Martin' }, email: 'camille@babbage.test' },
+        },
+      ],
+      [],
+    )
+    renderTheSearch()
+
+    await userEvent.type(screen.getByLabelText('Chercher un contact ou une organisation'), 'Ada')
+
+    const ada = await screen.findByRole('button', { name: /Ada Lovelace/ })
+    expect(ada).toHaveTextContent('Ada Lovelace À rattacher · détenu par Camille Martin')
+  })
+
   it('asks nothing before a text is typed', () => {
     renderTheSearch()
 
