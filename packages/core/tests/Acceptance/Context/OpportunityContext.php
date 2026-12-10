@@ -5,21 +5,29 @@ declare(strict_types=1);
 namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
+use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\DealParty;
+use Prospecter\Core\Sales\Domain\Model\LossReason;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
+use Prospecter\Core\Sales\Domain\Model\Outcome;
+use Prospecter\Core\Sales\Domain\Model\StageEntry;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Tests\Core\Acceptance\Expect;
+use Tests\Core\Acceptance\Vocabulary;
 use Tests\Core\Double\StateOf;
 
 /**
@@ -38,6 +46,13 @@ final class OpportunityContext implements Context
     ];
     /** What a client sends for a closing, which is no stage. */
     private const array CLOSINGS = ['Gagnée' => 'won', 'Perdue' => 'lost'];
+    private const array LOSS_REASONS = [
+        'Prix' => LossReason::Price,
+        'Calendrier' => LossReason::Timing,
+        'Autre candidat choisi' => LossReason::AnotherCandidateChosen,
+        'Projet abandonné' => LossReason::ProjectAbandoned,
+        'Autre' => LossReason::Other,
+    ];
     private const int CENTS = 100;
 
     /**
@@ -49,6 +64,7 @@ final class OpportunityContext implements Context
     /**
      * A stage is sent as the client sends it. A label the scenario does not know is sent as it is.
      */
+    #[Given('j\'ai fait passer :name à l\'étape :stage')]
     #[When('je fais passer :name à l\'étape :stage')]
     #[When('je la fais passer à l\'étape :stage')]
     public function iMoveTheOpportunity(string $stage, ?string $name = null): void
@@ -232,7 +248,89 @@ final class OpportunityContext implements Context
     #[Then(':name est ouverte, à l\'étape :stage')]
     public function theOpportunityIsOpenAtTheStage(string $name, string $stage): void
     {
-        Expect::same(self::STAGES[$stage], StateOf::the($this->opportunityNamed($name))->value('stage'));
+        $state = StateOf::the($this->opportunityNamed($name));
+
+        Expect::same([self::STAGES[$stage], null], [$state->value('stage'), $state->objectOrNull('outcome', Outcome::class)]);
+    }
+
+    #[Given('j\'ai gagné :name')]
+    #[When('je gagne :name')]
+    public function iWinTheOpportunity(string $name): void
+    {
+        $this->application->dispatch(new WinOpportunity($this->scenario->me()->id()->value, $this->idOf($name), $this->application->now()));
+    }
+
+    #[When('je perds :name pour la raison :reason, avec le commentaire :comment')]
+    public function iLoseTheOpportunity(string $name, string $reason, string $comment): void
+    {
+        $this->lose($name, isset(self::LOSS_REASONS[$reason]) ? self::LOSS_REASONS[$reason]->value : $reason, $comment);
+    }
+
+    #[Given('j\'ai perdu :name pour la raison :reason')]
+    public function iLostTheOpportunity(string $name, string $reason): void
+    {
+        $this->lose($name, self::LOSS_REASONS[$reason]->value, null);
+    }
+
+    #[When('je perds :name sans dire pourquoi')]
+    public function iLoseTheOpportunityWithoutReason(string $name): void
+    {
+        $this->lose($name, null, null);
+    }
+
+    #[Then(':name est gagnée, depuis l\'étape :stage')]
+    public function theOpportunityIsWon(string $name, string $stage): void
+    {
+        $state = StateOf::the($this->opportunityNamed($name));
+        $outcome = $state->object('outcome', Outcome::class);
+
+        Expect::same([self::STAGES[$stage], true, $this->application->now()], [$state->value('stage'), $outcome->isWon(), $outcome->closedAt]);
+    }
+
+    #[Then(':name est perdue pour la raison :reason, avec le commentaire :comment')]
+    public function theOpportunityIsLostWithAComment(string $name, string $reason, string $comment): void
+    {
+        $this->expectLost($name, $reason, $comment);
+    }
+
+    #[Then(':name est perdue pour la raison :reason, sans commentaire')]
+    public function theOpportunityIsLostWithoutComment(string $name, string $reason): void
+    {
+        $this->expectLost($name, $reason, null);
+    }
+
+    #[Then('sa perte pour la raison :reason est publiée')]
+    public function itsLossIsPublished(string $reason): void
+    {
+        $lost = array_filter($this->application->events->published(OpportunityLost::class), fn (OpportunityLost $event): bool => $event->opportunity->value === $this->last);
+
+        Expect::same([[$this->scenario->me()->id()->value, self::LOSS_REASONS[$reason], $this->application->now()]], array_values(array_map(static fn (OpportunityLost $event): array => [$event->by?->value, $event->reason, $event->occurredAt], $lost)));
+    }
+
+    #[Then('la frise de :name montre :')]
+    public function theTimelineShows(string $name, TableNode $table): void
+    {
+        $state = StateOf::the($this->opportunityNamed($name));
+        $labels = array_flip(array_map(static fn (OpportunityStage $stage): string => $stage->value, self::STAGES));
+        $shown = array_map(static fn (StageEntry $entry): array => ['étape' => $labels[$entry->stage->value], 'depuis' => Vocabulary::describeFrenchMoment($entry->enteredAt)], $state->listOf('stages', StageEntry::class));
+        $outcome = $state->objectOrNull('outcome', Outcome::class);
+        if (null !== $outcome) {
+            $shown[] = ['étape' => $outcome->isWon() ? 'Gagnée' : 'Perdue', 'depuis' => Vocabulary::describeFrenchMoment($outcome->closedAt)];
+        }
+
+        Expect::same(array_map(static fn (array $row): array => ['étape' => $row['étape'], 'depuis' => Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($row['depuis']))], $table->getColumnsHash()), $shown);
+    }
+
+    private function lose(string $name, ?string $reason, ?string $comment): void
+    {
+        $this->application->dispatch(new LoseOpportunity($this->scenario->me()->id()->value, $this->idOf($name), $reason, $comment, $this->application->now()));
+    }
+
+    private function expectLost(string $name, string $reason, ?string $comment): void
+    {
+        $outcome = StateOf::the($this->opportunityNamed($name))->object('outcome', Outcome::class);
+
+        Expect::same([false, self::LOSS_REASONS[$reason], $comment], [$outcome->isWon(), $outcome->lossReason, $outcome->comment]);
     }
 
     #[Then('son ouverture est publiée')]
