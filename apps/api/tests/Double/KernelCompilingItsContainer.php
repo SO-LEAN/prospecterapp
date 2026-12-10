@@ -7,7 +7,7 @@ namespace Tests\App\Double;
 use App\Kernel;
 
 /**
- * The kernel of the tests, which compiles its container without dumping it, so that a test sees what the compilation
+ * A test kernel that compiles its container without dumping it, so that a test sees the deprecations the compilation
  * raises.
  */
 final class KernelCompilingItsContainer extends Kernel
