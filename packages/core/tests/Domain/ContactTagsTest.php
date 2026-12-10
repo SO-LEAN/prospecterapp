@@ -25,6 +25,20 @@ final class ContactTagsTest extends TestCase
         $this->assertSame([['#ESN', [self::ACME, self::GLOBEX]], ['#PHP', [self::ACME]]], self::described($tags->inherited));
     }
 
+    public function testAContactThatNoOrganizationNamesWaitsToBeAttached(): void
+    {
+        $tags = ContactTags::of(self::tags('#ESN'), [], new Reach(true, false, false, false), []);
+
+        $this->assertTrue($tags->waitsToBeAttached());
+    }
+
+    public function testAContactThatAnOrganizationNamesIsAttachedEvenWhenTheOrganizationCarriesNoTag(): void
+    {
+        $tags = ContactTags::of([], [self::ACME => []], Reach::none(), []);
+
+        $this->assertFalse($tags->waitsToBeAttached());
+    }
+
     public function testATagCarriedByHandIsItsOwnShownOnce(): void
     {
         $tags = ContactTags::of(self::tags('#PHP'), [self::ACME => self::tags('#PHP', '#ESN')], Reach::none(), []);
