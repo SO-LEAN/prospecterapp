@@ -1571,7 +1571,7 @@ export interface paths {
         /** List the recipients a campaign keeps, in the order added. A draft has none */
         get: operations["get_api_campaigns_recipients"];
         put?: never;
-        /** Add a chosen contact to a frozen campaign's recipients. A contact is kept once */
+        /** Add a chosen contact to a frozen campaign's recipients. A contact is kept once. A contact to attach is refused */
         post: operations["post_api_campaigns_add_recipient"];
         delete?: never;
         options?: never;
@@ -1588,7 +1588,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Add to a frozen campaign's recipients the contacts that carry every chosen tag and the channel's tag. A contact already kept is kept once */
+        /** Add to a frozen campaign's recipients the contacts that carry every chosen tag and the channel's tag. A contact already kept is kept once, and a contact to attach is left out */
         post: operations["post_api_campaigns_add_recipients_by_tags"];
         delete?: never;
         options?: never;
@@ -1641,7 +1641,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Freeze a draft campaign: the contacts it targets now become its recipients for good, and its channel and tags no longer change */
+        /** Freeze a draft campaign: the contacts it targets now become its recipients for good, except the contacts to attach, and its channel and tags no longer change */
         post: operations["post_api_campaigns_freeze"];
         delete?: never;
         options?: never;
@@ -10391,7 +10391,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description A contact without the means the channel needs, or more than 500 recipients */
+            /** @description A contact to attach, a contact without the means the channel needs, or more than 500 recipients */
             422: {
                 headers: {
                     [name: string]: unknown;

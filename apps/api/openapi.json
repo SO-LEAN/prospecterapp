@@ -7558,7 +7558,7 @@
                 "tags": [
                     "Campaigns"
                 ],
-                "summary": "Add a chosen contact to a frozen campaign's recipients. A contact is kept once",
+                "summary": "Add a chosen contact to a frozen campaign's recipients. A contact is kept once. A contact to attach is refused",
                 "operationId": "post_api_campaigns_add_recipient",
                 "parameters": [
                     {
@@ -7626,7 +7626,7 @@
                         }
                     },
                     "422": {
-                        "description": "A contact without the means the channel needs, or more than 500 recipients",
+                        "description": "A contact to attach, a contact without the means the channel needs, or more than 500 recipients",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7643,7 +7643,7 @@
                 "tags": [
                     "Campaigns"
                 ],
-                "summary": "Add to a frozen campaign's recipients the contacts that carry every chosen tag and the channel's tag. A contact already kept is kept once",
+                "summary": "Add to a frozen campaign's recipients the contacts that carry every chosen tag and the channel's tag. A contact already kept is kept once, and a contact to attach is left out",
                 "operationId": "post_api_campaigns_add_recipients_by_tags",
                 "parameters": [
                     {
@@ -8023,7 +8023,7 @@
                 "tags": [
                     "Campaigns"
                 ],
-                "summary": "Freeze a draft campaign: the contacts it targets now become its recipients for good, and its channel and tags no longer change",
+                "summary": "Freeze a draft campaign: the contacts it targets now become its recipients for good, except the contacts to attach, and its channel and tags no longer change",
                 "operationId": "post_api_campaigns_freeze",
                 "parameters": [
                     {
