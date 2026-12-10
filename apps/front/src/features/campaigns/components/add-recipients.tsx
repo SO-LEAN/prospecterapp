@@ -21,9 +21,15 @@ type Props = {
 }
 
 /**
+ * A contact that no organization names waits to be attached. No campaign keeps them: the API leaves them out of a
+ * search and refuses them by hand.
+ */
+const waitsToBeAttached = (contact: TargetedContact) => contact.organizations.length === 0
+
+/**
  * « Ajouter » opens a dialog with two tabs. One tab previews the contacts that another tag search finds,
  * without those already kept. The other finds one contact by name. Each tab shows only when the campaign's
- * links allow it.
+ * links allow it. Both grey out the contacts to attach, with the reason.
  */
 export function AddRecipients({ campaign, kept }: Props) {
   const { t } = useTranslation()
@@ -74,8 +80,9 @@ function ByTags({ campaign, kept, onAdded }: Props & { onAdded: () => void }) {
     enabled: chosen.length > 0,
   })
   const loaded = found.data?.pages.flatMap((slice) => slice.items) ?? []
-  const toAdd = loaded.filter((contact) => !kept.includes(contact.id))
-  const counted = (found.data?.pages[0]?.found ?? 0) - (loaded.length - toAdd.length)
+  const notKept = loaded.filter((contact) => !kept.includes(contact.id))
+  const toAttach = notKept.filter(waitsToBeAttached)
+  const counted = (found.data?.pages[0]?.found ?? 0) - (loaded.length - notKept.length) - toAttach.length
   const wording = found.hasNextPage ? 'atMost' : 'exactly'
 
   const confirm = async () => {
@@ -93,7 +100,12 @@ function ByTags({ campaign, kept, onAdded }: Props & { onAdded: () => void }) {
       ) : (
         <>
           <p className="text-sm">{t(`campaigns.recipients.dialog.toAdd.${wording}`, { count: counted })}</p>
-          <ContactLines contacts={toAdd} />
+          {toAttach.length > 0 && (
+            <p className="text-muted-foreground text-sm">
+              {t('campaigns.recipients.dialog.toAttachLeftOut', { count: toAttach.length })}
+            </p>
+          )}
+          <ContactLines contacts={notKept} />
           {found.hasNextPage && (
             <Button variant="outline" className="w-full" onClick={() => void found.fetchNextPage()}>
               {t('common.loadMore')}
@@ -127,9 +139,15 @@ function OneContact({ campaign, kept }: Props) {
       <Input id={searchId} type="search" value={typed} onChange={(event) => setTyped(event.target.value)} />
       <ul className="divide-y">
         {contacts.map((contact) => (
-          <li key={contact.id} className="flex items-center justify-between gap-2 py-2 text-sm">
+          <li
+            key={contact.id}
+            aria-disabled={waitsToBeAttached(contact) || undefined}
+            className="flex items-center justify-between gap-2 py-2 text-sm aria-disabled:opacity-60"
+          >
             <span className="font-medium">{fullNameOf(contact)}</span>
-            {kept.includes(contact.id) ? (
+            {waitsToBeAttached(contact) ? (
+              <ToAttachReason />
+            ) : kept.includes(contact.id) ? (
               <span className="text-muted-foreground text-xs">
                 {t('campaigns.recipients.dialog.already')}
               </span>
@@ -157,13 +175,27 @@ function ContactLines({ contacts }: { contacts: TargetedContact[] }) {
   return (
     <ul className="max-h-60 divide-y overflow-y-auto">
       {contacts.map((contact) => (
-        <li key={contact.id} className="flex flex-col py-2 text-sm">
+        <li
+          key={contact.id}
+          aria-disabled={waitsToBeAttached(contact) || undefined}
+          className="flex flex-col py-2 text-sm aria-disabled:opacity-60"
+        >
           <span className="font-medium">{fullNameOf(contact)}</span>
-          <span className="text-muted-foreground text-xs">
-            {contact.organizations.map((organization) => organization.name).join(', ')}
-          </span>
+          {waitsToBeAttached(contact) ? (
+            <ToAttachReason />
+          ) : (
+            <span className="text-muted-foreground text-xs">
+              {contact.organizations.map((organization) => organization.name).join(', ')}
+            </span>
+          )}
         </li>
       ))}
     </ul>
   )
+}
+
+function ToAttachReason() {
+  const { t } = useTranslation()
+
+  return <span className="text-muted-foreground text-xs">{t('campaigns.recipients.dialog.toAttach')}</span>
 }
