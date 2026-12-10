@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Application\Opportunity\WinOpportunity;
 
-use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Port\Sellers;
 use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
@@ -27,8 +26,7 @@ final readonly class WinOpportunityHandler implements CommandHandler
     public function __invoke(WinOpportunity $command): void
     {
         $member = new MemberId($command->memberId);
-        $id = new OpportunityId($command->opportunityId);
-        $opportunity = $this->opportunities->find($this->sellers->accountOf($member), $id) ?? throw UnknownOpportunity::identifiedBy($id);
+        $opportunity = $this->opportunities->get($this->sellers->accountOf($member), new OpportunityId($command->opportunityId));
         $opportunity->win($member, $command->executedAt);
         $this->opportunities->save($opportunity);
         $this->publishWhatHappenedTo($opportunity);

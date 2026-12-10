@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Domain\Repository;
 
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -11,9 +12,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 interface OpportunityRepository
 {
     /**
-     * An opportunity of another account is unknown.
+     * @throws UnknownOpportunity when the account has no opportunity with this id
      */
-    public function find(AccountId $accountId, OpportunityId $id): ?Opportunity;
+    public function get(AccountId $accountId, OpportunityId $id): Opportunity;
 
     public function save(Opportunity $opportunity): void;
 

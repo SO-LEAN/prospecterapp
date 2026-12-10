@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity;
 
-use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Port\Sellers;
@@ -28,8 +27,7 @@ final readonly class LoseOpportunityHandler implements CommandHandler
     public function __invoke(LoseOpportunity $command): void
     {
         $member = new MemberId($command->memberId);
-        $id = new OpportunityId($command->opportunityId);
-        $opportunity = $this->opportunities->find($this->sellers->accountOf($member), $id) ?? throw UnknownOpportunity::identifiedBy($id);
+        $opportunity = $this->opportunities->get($this->sellers->accountOf($member), new OpportunityId($command->opportunityId));
         $opportunity->lose(LossReason::named($command->reason), $command->comment, $member, $command->executedAt);
         $this->opportunities->save($opportunity);
         $this->publishWhatHappenedTo($opportunity);

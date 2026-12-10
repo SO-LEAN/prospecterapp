@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Core\Double;
 
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
@@ -15,6 +16,14 @@ final readonly class InMemoryOpportunityRepository implements OpportunityReposit
     {
     }
 
+    public function get(AccountId $accountId, OpportunityId $id): Opportunity
+    {
+        return $this->find($accountId, $id) ?? throw UnknownOpportunity::identifiedBy($id);
+    }
+
+    /**
+     * The scenarios' view of an opportunity: null when the account has none with this id.
+     */
     public function find(AccountId $accountId, OpportunityId $id): ?Opportunity
     {
         return $this->database->opportunity($accountId->value, $id->value);
