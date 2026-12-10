@@ -1,5 +1,5 @@
 # language: fr
-@StopProspecting
+@LoseOpportunityOfUnprospectedOrganization @ForgetInterlocutorOfForgottenContact
 Fonctionnalité: Les opportunités d'une organisation qu'on ne prospecte plus
   En tant que prospecteur
   Je veux garder mes affaires quand j'arrête de prospecter une organisation
