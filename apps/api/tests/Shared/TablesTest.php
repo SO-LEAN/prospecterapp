@@ -29,6 +29,23 @@ class TablesTest extends KernelTestCase
         }
     }
 
+    public function testAnIndexOfATableHasTheKeysAndTheProjectionTheDeclarationGivesIt(): void
+    {
+        $tables = $this->tables();
+        $tables->recreate();
+
+        foreach ($tables->names() as $name) {
+            foreach ($this->indexesOf($name) as $index) {
+                $declared = Typed::document(Typed::document($this->declaration()['indexes'])[Typed::string($index['IndexName'])]);
+                $this->assertSame(
+                    [[['AttributeName' => $declared['partition'], 'KeyType' => 'HASH'], ['AttributeName' => $declared['sort'], 'KeyType' => 'RANGE']], $declared['projection']],
+                    [$index['KeySchema'], Typed::document($index['Projection'])['ProjectionType']],
+                    $name.' '.Typed::string($index['IndexName']),
+                );
+            }
+        }
+    }
+
     public function testEmptyingTheTablesRemovesTheirItemsAndKeepsTheirStreams(): void
     {
         $tables = $this->tables();
@@ -63,6 +80,22 @@ class TablesTest extends KernelTestCase
     private function streamsOf(Tables $tables): array
     {
         return array_combine($tables->names(), array_map(fn (string $name): string => Typed::string(Typed::document($this->client()->describeTable(['TableName' => $name])['Table'])['LatestStreamArn']), $tables->names()));
+    }
+
+    /**
+     * @return list<array<string, mixed>> the table's secondary indexes, as DynamoDB describes them
+     */
+    private function indexesOf(string $name): array
+    {
+        return Typed::documents(Typed::document($this->client()->describeTable(['TableName' => $name])['Table'])['GlobalSecondaryIndexes'] ?? []);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function declaration(): array
+    {
+        return Typed::document(json_decode((string) file_get_contents(dirname(__DIR__, 2).'/config/tables.json'), true, flags: \JSON_THROW_ON_ERROR));
     }
 
     private function tables(): Tables
