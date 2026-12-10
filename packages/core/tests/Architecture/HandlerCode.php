@@ -45,6 +45,14 @@ final readonly class HandlerCode
     }
 
     /**
+     * The body of each method of the class, one after the other.
+     */
+    public function whole(): string
+    {
+        return implode('', $this->methods);
+    }
+
+    /**
      * The code, followed by the body of each method of the class it calls, and of the methods those call.
      */
     public function withTheMethodsItCalls(string $code): string
