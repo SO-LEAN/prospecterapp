@@ -20,11 +20,8 @@ type Props = {
   kept: string[]
 }
 
-/**
- * A contact that no organization names waits to be attached. No campaign keeps them: the API leaves them out of a
- * search and refuses them by hand.
- */
-const waitsToBeAttached = (contact: TargetedContact) => contact.organizations.length === 0
+/** The API says which contacts wait to be attached: no campaign keeps them (an addition by tags leaves them out). */
+const waitsToBeAttached = (contact: TargetedContact) => contact.tags.toAttach
 
 /**
  * « Ajouter » opens a dialog with two tabs. One tab previews the contacts that another tag search finds,
