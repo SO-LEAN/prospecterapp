@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Domain\Model;
 
+use Prospecter\Core\Sales\Domain\Event\InterlocutorForgotten;
 use Prospecter\Core\Sales\Domain\Event\OpportunityErased;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
@@ -136,6 +137,38 @@ final class Opportunity implements ReleasesEvents
         $this->recordThat(new OpportunityErased($this->accountId, $by, $this->id, $at));
     }
 
+    /**
+     * The account no longer prospects the organization it deals with: nobody loses it, for an abandoned project.
+     *
+     * @throws ClosedOpportunity
+     */
+    public function abandon(\DateTimeImmutable $at): void
+    {
+        $this->lose(LossReason::ProjectAbandoned, null, null, $at);
+    }
+
+    /**
+     * PersonalData forgot its interlocutor. Open or closed, it no longer names them.
+     */
+    public function forgetInterlocutor(\DateTimeImmutable $at): void
+    {
+        $this->deal = $this->deal->withoutInterlocutor();
+        $this->modifiedAt = $at;
+        $this->recordThat(new InterlocutorForgotten($this->accountId, $this->id, $at));
+    }
+
+    #[\NoDiscard]
+    public function isOpen(): bool
+    {
+        return null === $this->outcome;
+    }
+
+    #[\NoDiscard]
+    public function namesAsInterlocutor(ContactId $contact): bool
+    {
+        return true === $this->deal->interlocutor?->equals($contact);
+    }
+
     public function id(): OpportunityId
     {
         return $this->id;
@@ -164,7 +197,7 @@ final class Opportunity implements ReleasesEvents
      */
     private function ensurePossible(OpportunityIntent $intent): void
     {
-        if (!in_array($intent, OpportunityPossibilities::given(closed: null !== $this->outcome), true)) {
+        if (!in_array($intent, OpportunityPossibilities::given(closed: !$this->isOpen()), true)) {
             throw ClosedOpportunity::refused($this->id);
         }
     }

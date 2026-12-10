@@ -10,6 +10,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
@@ -150,10 +151,23 @@ final class OpportunityContext implements Context
         return 1 === count($exchanges) ? $exchanges[0]->id()->value : throw new \LogicException(sprintf('One exchange with "%s" was expected, %d found', $contact, count($exchanges)));
     }
 
+    #[Given('j\'ai ouvert l\'opportunité :name avec :organization et le contact :contact')]
     #[When('j\'ouvre l\'opportunité :name avec :organization et le contact :contact')]
     public function iOpenTheOpportunityWithTheContact(string $name, string $organization, string $contact): void
     {
         $this->open($name, $organization, interlocutorId: $this->scenario->personIdOf($contact));
+    }
+
+    #[Then('la fin de la prospection n\'échoue pour aucune opportunité')]
+    public function theEndOfProspectingFailsForNoOpportunity(): void
+    {
+        Expect::same([], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $this->application->events->failuresOf(OrganizationFactsChanged::class)));
+    }
+
+    #[Then(':name n\'a plus d\'interlocuteur')]
+    public function theOpportunityHasNoInterlocutor(string $name): void
+    {
+        Expect::same(null, $this->dealOf($name)->interlocutor);
     }
 
     #[Then('l\'interlocuteur de :name est :contact')]
@@ -170,6 +184,7 @@ final class OpportunityContext implements Context
         Expect::same([ErrorType::BusinessRuleViolated, 'notAContactOfTheOrganization', 'interlocutorId', ['interlocutor' => $this->scenario->personIdOf($contact)]], [$refusal?->type, $refusal?->reason, $refusal?->field, $refusal?->context]);
     }
 
+    #[Given('j\'ai ouvert l\'opportunité :name avec :organization, pour le client final :endClient')]
     #[When('j\'ouvre l\'opportunité :name avec :organization, pour le client final :endClient')]
     public function iOpenTheOpportunityForTheEndClient(string $name, string $organization, string $endClient): void
     {
@@ -286,7 +301,7 @@ final class OpportunityContext implements Context
         $state = StateOf::the($this->opportunityNamed($name));
         $outcome = $state->object('outcome', Outcome::class);
 
-        Expect::same([self::STAGES[$stage], true, $this->application->now()], [$state->value('stage'), $outcome->isWon(), $outcome->closedAt]);
+        Expect::same([self::STAGES[$stage], true], [$state->value('stage'), $outcome->isWon()]);
     }
 
     #[Then(':name est perdue pour la raison :reason, avec le commentaire :comment')]

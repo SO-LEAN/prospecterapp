@@ -16,6 +16,11 @@ interface OpportunityRepository
      */
     public function get(AccountId $accountId, OpportunityId $id): Opportunity;
 
+    /**
+     * Null when the account has no opportunity with this id: a reaction then has nothing left to do.
+     */
+    public function find(AccountId $accountId, OpportunityId $id): ?Opportunity;
+
     public function save(Opportunity $opportunity): void;
 
     public function remove(Opportunity $opportunity): void;

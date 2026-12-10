@@ -1,0 +1,54 @@
+# language: fr
+@StopProspecting
+Fonctionnalité: Les opportunités d'une organisation qu'on ne prospecte plus
+  En tant que prospecteur
+  Je veux garder mes affaires quand j'arrête de prospecter une organisation
+  Afin que mon historique reste juste
+
+  Contexte:
+    Soit l'organisation "SOLEAN IT" qui utilise Prospecter
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "Safran SA" appartient à "SOLEAN IT"
+    Et le contact "Nicolas Bonnet" de "Safran SA"
+    Et nous sommes le 10/12/2026 à 10h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA" et le contact "Nicolas Bonnet"
+    Et j'ai gagné "Audit SI 2027"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et nous sommes le 14/12/2026 à 16h30
+
+  Scénario: Arrêter la prospection garde les opportunités, et perd celles qui sont ouvertes
+    Quand j'arrête de prospecter "Safran SA"
+    Alors "Audit SI 2027" est gagnée, depuis l'étape "Découverte"
+    Et "TMA 2027" est perdue pour la raison "Projet abandonné", sans commentaire
+    Et les événements publiés comprennent :
+      | événement       | compte    | membre   | moment             |
+      | OpportunityLost | SOLEAN IT | personne | 14/12/2026 à 16h30 |
+    Et l'événement « OpportunityLost » n'est publié qu'une fois
+    Et la fin de la prospection n'échoue pour aucune opportunité
+
+  Scénario: On n'ouvre plus d'opportunité avec une organisation qu'on ne prospecte plus
+    Soit j'arrête de prospecter "Safran SA"
+    Quand j'ouvre l'opportunité "Audit SI 2028" avec "Safran SA"
+    Alors c'est introuvable, pour la raison "unknownOrganization"
+
+  Scénario: L'opportunité garde le nom d'une organisation qu'on ne prospecte plus, même corrigée
+    Soit j'arrête de prospecter "Safran SA"
+    Quand je renomme l'opportunité "Audit SI 2027" en "Audit SI 2027 (lot 1)"
+    Alors l'opportunité "Audit SI 2027" s'appelle "Audit SI 2027 (lot 1)"
+    Et "Audit SI 2027" est avec "Safran SA"
+    Et "Audit SI 2027" n'a plus d'interlocuteur
+
+  Scénario: Le client final qu'on ne prospecte plus laisse l'opportunité ouverte
+    Soit l'organisation "Alten" appartient à "SOLEAN IT"
+    Et l'organisation "Airbus SAS" appartient à "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Airbus SAS"
+    Quand j'arrête de prospecter "Airbus SAS"
+    Alors "Mission PLM" est ouverte, à l'étape "Découverte"
+    Et "Mission PLM" est avec "Alten", pour "Airbus SAS"
+
+  Scénario: Un interlocuteur oublié disparaît de l'opportunité
+    Quand j'efface le contact "Nicolas Bonnet"
+    Alors "Audit SI 2027" n'a plus d'interlocuteur
+    Et les événements publiés comprennent :
+      | événement             | compte    | membre   | moment             |
+      | InterlocutorForgotten | SOLEAN IT | personne | 14/12/2026 à 16h30 |
