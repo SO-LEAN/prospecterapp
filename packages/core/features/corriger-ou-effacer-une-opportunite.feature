@@ -1,0 +1,75 @@
+# language: fr
+@ReviseOpportunity @EraseOpportunity
+Fonctionnalité: Corriger ou effacer une opportunité
+  En tant que prospecteur
+  Je veux corriger ce que j'ai mal saisi d'une affaire, ou l'effacer
+  Afin que mon pipeline dise vrai
+
+  Contexte:
+    Soit l'organisation "SOLEAN IT" qui utilise Prospecter
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "Safran SA" appartient à "SOLEAN IT"
+    Et le contact "Nicolas Bonnet" de "Safran SA"
+    Et nous sommes le 10/12/2026 à 10h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et nous sommes le 14/12/2026 à 16h30
+
+  Scénario: Corriger son TJM et ses dates
+    Quand je corrige l'opportunité "Audit SI 2027" avec un TJM de 700 €, un démarrage le "05/01/2027" et une durée de 40 jours
+    Alors "Audit SI 2027" a un TJM de 700 €, démarre le "05/01/2027" pour 40 jours
+    Et les événements publiés comprennent :
+      | événement          | compte    | membre | moment             |
+      | OpportunityRevised | SOLEAN IT | moi    | 14/12/2026 à 16h30 |
+
+  Scénario: La renommer
+    Quand je renomme l'opportunité "Audit SI 2027" en "Audit SI 2028"
+    Alors l'opportunité "Audit SI 2027" s'appelle "Audit SI 2028"
+
+  Scénario: Un nom vide est refusé
+    Quand je renomme l'opportunité "Audit SI 2027" en " "
+    Alors c'est refusé : "An opportunity needs a name"
+    Et l'opportunité "Audit SI 2027" s'appelle "Audit SI 2027"
+
+  Scénario: Lui donner un interlocuteur
+    Quand je donne à l'opportunité "Audit SI 2027" l'interlocuteur "Nicolas Bonnet"
+    Alors l'interlocuteur de "Audit SI 2027" est "Nicolas Bonnet"
+
+  Scénario: Un interlocuteur d'une autre organisation est refusé
+    Soit l'organisation "Kiabi SAS" appartient à "SOLEAN IT"
+    Et le contact "Julie Martin" de "Kiabi SAS"
+    Quand je donne à l'opportunité "Audit SI 2027" l'interlocuteur "Julie Martin"
+    Alors c'est refusé : "The interlocutor is not a contact of the organization the opportunity deals with"
+
+  Scénario: Lui donner un client final
+    Soit l'organisation "Airbus SAS" appartient à "SOLEAN IT"
+    Quand je donne à l'opportunité "Audit SI 2027" le client final "Airbus SAS"
+    Alors "Audit SI 2027" est avec "Safran SA", pour "Airbus SAS"
+
+  Scénario: Un client final d'un autre compte est introuvable
+    Soit l'organisation "ACME" qui utilise Prospecter
+    Et l'organisation "Airbus SAS" appartient à "ACME"
+    Quand je donne à l'opportunité "Audit SI 2027" le client final "Airbus SAS"
+    Alors c'est introuvable, pour la raison "unknownOrganization"
+
+  Scénario: Une opportunité close se corrige encore
+    Soit j'ai gagné "Audit SI 2027"
+    Quand je renomme l'opportunité "Audit SI 2027" en "Audit SI 2028"
+    Alors l'opportunité "Audit SI 2027" s'appelle "Audit SI 2028"
+
+  Scénario: L'effacer, après une erreur de saisie
+    Quand j'efface l'opportunité "Audit SI 2027"
+    Alors "Audit SI 2027" n'existe pas
+    Et les événements publiés comprennent :
+      | événement          | compte    | membre | moment             |
+      | OpportunityErased  | SOLEAN IT | moi    | 14/12/2026 à 16h30 |
+
+  Scénario: Une opportunité close s'efface aussi
+    Soit j'ai perdu "Audit SI 2027" pour la raison "Prix"
+    Quand j'efface l'opportunité "Audit SI 2027"
+    Alors "Audit SI 2027" n'existe pas
+
+  Scénario: Une opportunité d'un autre compte est introuvable
+    Soit l'organisation "ACME" qui utilise Prospecter
+    Quand un prospecteur de "ACME" efface l'opportunité "Audit SI 2027"
+    Alors c'est introuvable, pour la raison "unknownOpportunity"
+    Et "Audit SI 2027" est ouverte, à l'étape "Découverte"

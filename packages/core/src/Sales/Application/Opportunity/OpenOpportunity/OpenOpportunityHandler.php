@@ -6,7 +6,6 @@ namespace Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity;
 
 use Prospecter\Core\Sales\Domain\Exception\ExchangeWithoutOrganization;
 use Prospecter\Core\Sales\Domain\Exception\UnknownExchange;
-use Prospecter\Core\Sales\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\DealParty;
@@ -54,8 +53,8 @@ final readonly class OpenOpportunityHandler implements CommandHandler
         $interlocutor = null === $command->interlocutorId ? $opening?->contact : new ContactId($command->interlocutorId);
         $deal = new Deal(
             OpportunityName::of($command->name),
-            self::party($organization, $names),
-            null === $endClient ? null : self::party($endClient, $names),
+            DealParty::named($organization, $names),
+            null === $endClient ? null : DealParty::named($endClient, $names),
             $interlocutor,
             Engagement::of($command->dailyRate, $command->startsOn, $command->days),
             $opening?->id,
@@ -85,15 +84,5 @@ final readonly class OpenOpportunityHandler implements CommandHandler
             null === $opening => throw new \InvalidArgumentException('An opportunity is opened with an organization or from an exchange'),
             default => $opening->organization ?? throw ExchangeWithoutOrganization::refused($opening->id),
         };
-    }
-
-    /**
-     * @param array<string, string> $names the name of each organization the account prospects, by its id
-     *
-     * @throws UnknownOrganization when the account does not prospect it
-     */
-    private static function party(OrganizationId $organization, array $names): DealParty
-    {
-        return new DealParty($organization, $names[$organization->value] ?? throw UnknownOrganization::identifiedBy($organization));
     }
 }

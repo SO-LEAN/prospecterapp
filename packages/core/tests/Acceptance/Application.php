@@ -553,9 +553,11 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
@@ -1813,6 +1815,8 @@ final class Application
             new MoveOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new WinOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LoseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
+            new ReviseOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), $this->events),
+            new EraseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
         ];
     }
 

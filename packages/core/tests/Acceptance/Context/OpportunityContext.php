@@ -10,9 +10,11 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
+use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
@@ -75,7 +77,7 @@ final class OpportunityContext implements Context
     #[When('un prospecteur de :account fait passer :name à l\'étape :stage')]
     public function aProspectorOfMovesTheOpportunity(string $account, string $name, string $stage): void
     {
-        $this->move($this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value, $name, $stage);
+        $this->move($this->prospectorOf($account), $name, $stage);
     }
 
     private function move(string $memberId, string $name, string $stage): void
@@ -355,5 +357,76 @@ final class OpportunityContext implements Context
     private function idOf(string $name): string
     {
         return $this->opportunities[$name] ?? throw new \LogicException(sprintf('No opportunity "%s" in the scenario', $name));
+    }
+
+    #[When('je corrige l\'opportunité :name avec un TJM de :rate €, un démarrage le :startsOn et une durée de :days jours')]
+    public function iReviseItsEngagement(string $name, int $rate, string $startsOn, int $days): void
+    {
+        $this->revise($name, dailyRate: $rate * self::CENTS, startsOn: self::day($startsOn), days: $days);
+    }
+
+    #[When('je renomme l\'opportunité :name en :newName')]
+    public function iRenameTheOpportunity(string $name, string $newName): void
+    {
+        $this->revise($name, newName: $newName);
+    }
+
+    #[When('je donne à l\'opportunité :name l\'interlocuteur :contact')]
+    public function iGiveItAnInterlocutor(string $name, string $contact): void
+    {
+        $this->revise($name, interlocutorId: $this->scenario->personIdOf($contact));
+    }
+
+    #[When('je donne à l\'opportunité :name le client final :endClient')]
+    public function iGiveItAnEndClient(string $name, string $endClient): void
+    {
+        $this->revise($name, endClientId: $this->scenario->idOf($endClient));
+    }
+
+    #[Then('l\'opportunité :name s\'appelle :newName')]
+    public function theOpportunityIsNamed(string $name, string $newName): void
+    {
+        Expect::same($newName, $this->dealOf($name)->name->value);
+    }
+
+    #[When('j\'efface l\'opportunité :name')]
+    public function iEraseTheOpportunity(string $name): void
+    {
+        $this->erase($this->scenario->me()->id()->value, $name);
+    }
+
+    #[When('un prospecteur de :account efface l\'opportunité :name')]
+    public function aProspectorOfErasesTheOpportunity(string $account, string $name): void
+    {
+        $this->erase($this->prospectorOf($account), $name);
+    }
+
+    private function erase(string $memberId, string $name): void
+    {
+        $this->application->dispatch(new EraseOpportunity($memberId, $this->idOf($name), $this->application->now()));
+    }
+
+    private function prospectorOf(string $account): string
+    {
+        return $this->scenario->aMemberOf('le prospecteur de '.$account, $account, Role::User, Role::Prospector)->id()->value;
+    }
+
+    /**
+     * Sends the opportunity as it is, but for what the scenario corrects.
+     */
+    private function revise(string $name, ?string $newName = null, ?string $interlocutorId = null, ?string $endClientId = null, ?int $dailyRate = null, ?\DateTimeImmutable $startsOn = null, ?int $days = null): void
+    {
+        $deal = $this->dealOf($name);
+        $this->application->dispatch(new ReviseOpportunity(
+            memberId: $this->scenario->me()->id()->value,
+            opportunityId: $this->idOf($name),
+            name: $newName ?? $deal->name->value,
+            endClientId: $endClientId ?? $deal->endClient?->id->value,
+            interlocutorId: $interlocutorId ?? $deal->interlocutor?->value,
+            dailyRate: $dailyRate ?? $deal->engagement->dailyRate,
+            startsOn: $startsOn ?? $deal->engagement->startsOn,
+            days: $days ?? $deal->engagement->days,
+            executedAt: $this->application->now(),
+        ));
     }
 }

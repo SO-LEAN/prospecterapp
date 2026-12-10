@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Domain\Model;
 
+use Prospecter\Core\Sales\Domain\Event\OpportunityErased;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
+use Prospecter\Core\Sales\Domain\Event\OpportunityRevised;
 use Prospecter\Core\Sales\Domain\Event\OpportunityWon;
 use Prospecter\Core\Sales\Domain\Exception\ClosedOpportunity;
 use Prospecter\Core\Sales\Domain\Exception\NotAContactOfTheOrganization;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOrganization;
+use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
 use Prospecter\Core\Sales\Domain\Port\Interlocutors;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
@@ -92,6 +96,41 @@ final class Opportunity implements ReleasesEvents
         $this->recordThat(new OpportunityLost($this->accountId, $by, $this->id, $reason, $at));
     }
 
+    /**
+     * Open or closed, it can be corrected. It keeps the names Prospecting gives its organizations now, or else the ones
+     * it kept. A new interlocutor must be a contact of the organization it deals with.
+     *
+     * @throws UnknownOrganization
+     * @throws NotAContactOfTheOrganization
+     */
+    public function revise(Gesture $gesture, Revision $revision, DealOrganizations $organizations, Interlocutors $interlocutors): void
+    {
+        $organization = $this->deal->organization->id;
+        $names = $organizations->namesAmong($this->accountId, null === $revision->endClient ? [$organization] : [$organization, $revision->endClient]);
+        $deal = new Deal(
+            $revision->name,
+            DealParty::named($organization, $names, $this->deal->organization),
+            null === $revision->endClient ? null : DealParty::named($revision->endClient, $names, $this->deal->endClient),
+            $revision->interlocutor,
+            $revision->engagement,
+            $this->deal->openedFrom,
+        );
+        if ($this->changesTheInterlocutor($deal)) {
+            self::ensureTheInterlocutorIsAContact($this->accountId, $deal, $interlocutors);
+        }
+        $this->deal = $deal;
+        $this->modifiedAt = $gesture->at;
+        $this->recordThat(new OpportunityRevised($this->accountId, $gesture->by, $this->id, $gesture->at));
+    }
+
+    /**
+     * Open or closed, after a typing error. The repository removes it next.
+     */
+    public function erase(MemberId $by, \DateTimeImmutable $at): void
+    {
+        $this->recordThat(new OpportunityErased($this->accountId, $by, $this->id, $at));
+    }
+
     public function id(): OpportunityId
     {
         return $this->id;
@@ -100,6 +139,13 @@ final class Opportunity implements ReleasesEvents
     public function accountId(): AccountId
     {
         return $this->accountId;
+    }
+
+    private function changesTheInterlocutor(Deal $deal): bool
+    {
+        $current = $this->deal->interlocutor;
+
+        return null !== $deal->interlocutor && (null === $current || !$deal->interlocutor->equals($current));
     }
 
     /**
