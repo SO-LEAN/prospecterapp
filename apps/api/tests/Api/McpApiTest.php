@@ -106,6 +106,6 @@ class McpApiTest extends ApiTestCase
         $this->client->request('POST', '/mcp', server: ['CONTENT_TYPE' => 'application/json'], content: '{}');
 
         $this->assertResponseStatusCodeSame(401);
-        $this->assertResponseHeaderSame('WWW-Authenticate', sprintf('Bearer error="invalid_token", resource_metadata="%s"', self::METADATA));
+        $this->assertResponseHeaderSame('WWW-Authenticate', sprintf('Bearer error="invalid_token",error_description="Invalid credentials.",resource_metadata="%s"', self::METADATA));
     }
 }

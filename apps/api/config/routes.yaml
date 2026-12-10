@@ -94,3 +94,17 @@ mcp:
     resource: .
     type: mcp
     host: '%app_api_host%'
+
+# the MCP server's metadata as a protected resource (RFC 9728), served by Symfony for the mcp firewall
+security:
+    resource: security.route_loader
+    type: service
+    host: '%app_api_host%'
+
+# the same metadata at the host's root, for a client that looks there first
+oauth_protected_resource_of_the_host:
+    path: /.well-known/oauth-protected-resource
+    host: '%app_api_host%'
+    methods: [GET, OPTIONS]
+    controller: security.authenticator.access_token.protected_resource_metadata_controller
+    defaults: { firewallName: mcp }

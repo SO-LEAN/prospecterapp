@@ -41,8 +41,12 @@ security:
             provider: members
             access_token:
                 token_handler: app.mcp_token_handler
-                failure_handler: App\Security\McpAuthenticationEntryPoint
-            entry_point: App\Security\McpAuthenticationEntryPoint
+                # the protected resource's metadata (RFC 9728), which the 401 names. There an AI learns that the API
+                # signs its member in. The resource is a path, which Symfony resolves against the request's origin: it
+                # would read a URL when it compiles the container, and the package is built without the instance's host.
+                resource_metadata:
+                    resource: /mcp
+                    authorization_servers: ['https://%app_api_host%']
         # resource server: every API call carries an access token of the Cognito user pool (ADR 0052)
         api:
             pattern: ^/api/
