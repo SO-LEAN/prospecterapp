@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Prospecter\Core\Sales\Domain\Model;
+
+use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
+use Prospecter\Core\Sales\Domain\Exception\NotAContactOfTheOrganization;
+use Prospecter\Core\Sales\Domain\Port\Interlocutors;
+use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
+use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
+use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+/**
+ * Aggregate root: a deal a member declares with an organization of their account, from its discovery to its closing,
+ * won or lost (ADR 0263). It keeps each stage it entered with its moment. A closed opportunity is never reopened.
+ */
+final class Opportunity implements ReleasesEvents
+{
+    use RecordsEvents;
+
+    /**
+     * @param list<StageEntry> $stages
+     */
+    private function __construct(
+        private readonly OpportunityId $id,
+        private readonly AccountId $accountId,
+        private readonly MemberId $author,
+        private Deal $deal,
+        private OpportunityStage $stage,
+        private array $stages,
+        private readonly \DateTimeImmutable $createdAt,
+        private \DateTimeImmutable $modifiedAt,
+    ) {
+    }
+
+    /**
+     * @throws NotAContactOfTheOrganization
+     */
+    public static function open(Gesture $gesture, OpportunityId $id, Deal $deal, Interlocutors $interlocutors): self
+    {
+        self::ensureTheInterlocutorIsAContact($gesture->accountId, $deal, $interlocutors);
+        $opportunity = new self($id, $gesture->accountId, $gesture->by, $deal, OpportunityStage::Discovery, [new StageEntry(OpportunityStage::Discovery, $gesture->at)], $gesture->at, $gesture->at);
+        $opportunity->recordThat(new OpportunityOpened($gesture->accountId, $gesture->by, $id, $gesture->at));
+
+        return $opportunity;
+    }
+
+    public function id(): OpportunityId
+    {
+        return $this->id;
+    }
+
+    public function accountId(): AccountId
+    {
+        return $this->accountId;
+    }
+
+    /**
+     * @throws NotAContactOfTheOrganization
+     */
+    private static function ensureTheInterlocutorIsAContact(AccountId $accountId, Deal $deal, Interlocutors $interlocutors): void
+    {
+        if (null !== $deal->interlocutor && !$interlocutors->isAContactOf($accountId, $deal->interlocutor, $deal->organization->id)) {
+            throw NotAContactOfTheOrganization::refused($deal->interlocutor);
+        }
+    }
+}
