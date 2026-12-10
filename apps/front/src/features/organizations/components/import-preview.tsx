@@ -9,8 +9,9 @@ import { Button } from '@/shared/ui/button'
 import { FileDropZone } from '@/shared/ui/file-drop-zone'
 import {
   type Identification,
-  identificationOf,
+  type OrganizationClues,
   organizationCluesOf,
+  useIdentifyNow,
   useOrganizationsIdentification,
 } from '../identification'
 import { AT_MOST_ROWS, type ImportedRow, type ImportRead, readImport } from '../import'
@@ -129,14 +130,15 @@ type Outcome =
   | { kind: 'refused'; reason: string }
 
 /**
- * The import of the lines the creation would not refuse, once validated. The lines go to the API one after the other,
- * so that a file of a thousand lines never runs a thousand functions at once. What came of each line is known, by its
- * number, once the last line is done.
+ * Imports the lines that pass the form's schema, once the member validates the import. The lines go to the API one
+ * after the other, so that a file of a thousand lines never runs a thousand functions at once. Once the last line is
+ * done, each line's number maps to what the import did with it.
  */
 function useTheImport(importable: ImportedRow[], startProspecting: CommandLink) {
   const [outcomes, setOutcomes] = useState<Map<number, Outcome> | null>(null)
   const [importing, setImporting] = useState(false)
   const importOrganization = useImportOrganization()
+  const identifyNow = useIdentifyNow()
   const create = (organization: StartProspectingValues) =>
     importOrganization.mutateAsync({ link: startProspecting, body: toStartProspectingInput(organization) })
 
@@ -144,7 +146,7 @@ function useTheImport(importable: ImportedRow[], startProspecting: CommandLink) 
     setImporting(true)
     const reached = new Map<number, Outcome>()
     for (const { line, organization } of importable) {
-      reached.set(line, await outcomeOf(organization, create))
+      reached.set(line, await outcomeOf(organization, identifyNow, create))
     }
     setOutcomes(reached)
   }
@@ -158,10 +160,11 @@ function useTheImport(importable: ImportedRow[], startProspecting: CommandLink) 
  */
 async function outcomeOf(
   organization: StartProspectingValues,
+  identifyNow: (clues: OrganizationClues) => Promise<Identification | undefined>,
   create: (organization: StartProspectingValues) => Promise<Organization>,
 ): Promise<Outcome> {
   try {
-    const identification = await identificationOf(cluesOf(organization))
+    const identification = await identifyNow(cluesOf(organization))
     if (identification?.status !== 'new') {
       return { kind: 'ignored', identification }
     }
