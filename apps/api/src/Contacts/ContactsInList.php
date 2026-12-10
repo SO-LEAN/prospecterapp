@@ -13,8 +13,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 
 /**
  * A part of the compositions that show contacts in a list (ADR 0217). PersonalData reads each contact's card, as the
- * reader may read it. Prospecting gives their organizations and Campaigns the tags they carry. Each context answers its
- * own query, in one batch, and the parts are joined by the contacts' ids.
+ * reader may read it. Prospecting gives their organizations, and the holder of those another member must attach.
+ * Campaigns gives the tags they carry. Each context answers its own query, in one batch, and the parts are joined by
+ * the contacts' ids.
  */
 final readonly class ContactsInList
 {
@@ -22,6 +23,7 @@ final readonly class ContactsInList
         private QueryHandler $consultPersons,
         private OrganizationsOfContacts $organizationsOfContacts,
         private TagsOfContacts $tagsOfContacts,
+        private HoldersOfContacts $holdersOfContacts,
         private ContactInListResourceFactory $contactInListResourceFactory,
     ) {
     }
@@ -49,10 +51,11 @@ final readonly class ContactsInList
         $contactIds = array_map(static fn (PersonCard $card): string => $card->id, $cards);
         $organizations = $this->organizationsOfContacts->read($reader, $contactIds);
         $tags = $this->tagsOfContacts->read($reader, $contactIds);
+        $holders = $this->holdersOfContacts->read($reader, $contactIds);
         $contacts = [];
 
         foreach ($cards as $card) {
-            $contacts[$card->id] = $this->contactInListResourceFactory->create($card, $organizations[$card->id] ?? [], $tags[$card->id] ?? TagsOfContactResource::none());
+            $contacts[$card->id] = $this->contactInListResourceFactory->create($card, $organizations[$card->id] ?? [], $tags[$card->id] ?? TagsOfContactResource::none(), $holders[$card->id] ?? null);
         }
 
         return $contacts;

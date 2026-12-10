@@ -3269,6 +3269,11 @@ export interface components {
             /** @description No organization names the contact yet: no campaign keeps them until a member attaches them */
             toAttach: boolean;
         };
+        HolderResource: {
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their email, which names them while their profile has no name */
+            email?: string | null;
+        };
         ContactInListLinksResource: {
             self: components["schemas"]["LinkResource"];
         };
@@ -3287,6 +3292,8 @@ export interface components {
             picture?: components["schemas"]["ImageResource"] | null;
             organizations: components["schemas"]["OrganizationOfContactResource"][];
             tags: components["schemas"]["TagsOfContactResource"];
+            /** @description The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds */
+            heldBy?: components["schemas"]["HolderResource"] | null;
             _links: components["schemas"]["ContactInListLinksResource"];
         };
         TemplatedLinkResource: {

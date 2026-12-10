@@ -12270,6 +12270,22 @@
                 },
                 "type": "object"
             },
+            "HolderResource": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/PersonNameResource"
+                    },
+                    "email": {
+                        "description": "Their email, which names them while their profile has no name",
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "ContactInListLinksResource": {
                 "required": [
                     "self"
@@ -12335,6 +12351,15 @@
                     },
                     "tags": {
                         "$ref": "#/components/schemas/TagsOfContactResource"
+                    },
+                    "heldBy": {
+                        "description": "The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/HolderResource"
+                            }
+                        ]
                     },
                     "_links": {
                         "$ref": "#/components/schemas/ContactInListLinksResource"

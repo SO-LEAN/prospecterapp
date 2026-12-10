@@ -224,6 +224,22 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame([403, 'contactToAttachOfAnother'], [$this->client->getResponse()->getStatusCode(), $toDo['reason']]);
     }
 
+    public function testTheContactsListNamesTheColleagueWhoHoldsAContactToAttach(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
+
+        $grace = $this->foundIn('/api/contacts?q=hopper', $this->grace);
+
+        $this->assertSame(['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io'], $grace['heldBy']);
+    }
+
+    public function testTheContactsListNamesNoHolderOfTheContactsToAttachIHold(): void
+    {
+        $this->login();
+
+        $this->assertNull($this->foundIn('/api/contacts?q=hopper', $this->grace)['heldBy']);
+    }
+
     public function testAColleagueDoesNotPlanWithThem(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
@@ -314,6 +330,17 @@ class ContactsToAttachApiTest extends ApiTestCase
     private function aCampaign(): string
     {
         return self::stringAt($this->requestJson('POST', '/api/campaigns', ['name' => 'Relance', 'channel' => 'email', 'tags' => [self::CAMPAIGN_TAG], 'message' => 'Bonjour {firstName}', 'subject' => 'Une question']), 'id');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function foundIn(string $search, string $contact): array
+    {
+        $found = array_values(array_filter(self::recordsAt($this->requestJson('GET', $search), 'items'), static fn (array $item): bool => $contact === $item['id']));
+        $this->assertCount(1, $found, sprintf('%s was expected among the contacts found', $contact));
+
+        return $found[0];
     }
 
     /**

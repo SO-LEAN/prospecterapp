@@ -30,6 +30,8 @@ final readonly class ContactInListResource
         public ?ImageResource $picture,
         public array $organizations,
         public TagsOfContactResource $tags,
+        #[OA\Property(description: 'The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds')]
+        public ?HolderResource $heldBy,
         #[SerializedName('_links')]
         public ContactInListLinksResource $links,
     ) {

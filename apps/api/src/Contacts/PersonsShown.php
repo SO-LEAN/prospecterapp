@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Contacts;
 
+use App\Contacts\Resource\HolderResource;
 use App\Exchanges\Resource\AuthorResource;
 use App\PersonalData\Resource\PersonNameResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
@@ -42,6 +43,16 @@ final readonly class PersonsShown
         $member = $this->members[$memberId] ?? null;
 
         return new AuthorResource(self::nameOf($member), $member?->email);
+    }
+
+    /**
+     * A member who holds a contact to attach, by their name and e-mail. A member no longer known has neither.
+     */
+    public function holder(string $memberId): HolderResource
+    {
+        $member = $this->members[$memberId] ?? null;
+
+        return new HolderResource(self::nameOf($member), $member?->email);
     }
 
     private static function nameOf(?PersonCard $person): PersonNameResource
