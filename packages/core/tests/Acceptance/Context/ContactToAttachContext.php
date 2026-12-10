@@ -25,6 +25,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Service\OrphanContacts;
 use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -65,6 +66,20 @@ final class ContactToAttachContext implements Context
         $this->application->dispatch(new PlanExchange($holder->id->value, $this->application->newIdentity(), $person->id()->value, Channel::VideoCall->value, $meeting, null, null, $this->application->now()));
         Expect::that(null === $this->application->refusal(), sprintf('The meeting was expected to be planned, got: %s', $this->application->refusal()?->getMessage()));
         $this->lastMet = $name;
+    }
+
+    /**
+     * Arranges a contact to attach that a campaign kept before campaigns left them out. Its organization lets it go
+     * without the reactions to that, and the signed-in member holds it.
+     */
+    #[Given(':name ne travaille plus pour :organization et attend que je la rattache')]
+    public function noLongerWorksForAndWaitsForMe(string $name, string $organization): void
+    {
+        $contact = new ContactId($this->scenario->personIdOf($name));
+        $prospect = $this->scenario->organizationNamed($organization);
+        $prospect->removeContact($contact, by: $this->scenario->managerOf($prospect), at: $this->application->now(), orphans: new OrphanContacts($this->application->organizations));
+        $this->application->organizations->save($prospect);
+        $this->application->contactsToAttach->save(ContactToAttach::metBy($this->scenario->meAsProspector(), $contact, $this->application->now(), $this->application->now()));
     }
 
     #[Then('/^"(?<name>[^"]+)" est un contact à rattacher, effacée? le (?<day>\S+) sans rattachement$/')]

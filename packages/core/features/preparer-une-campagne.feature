@@ -171,6 +171,16 @@ Fonctionnalité: Préparer une campagne
       | Appels ESN  | Appel  | brouillon | 0         | 0      |
       | Relance ESN | E-mail | brouillon | 0         | 1      |
 
+  Scénario: En brouillon, la cible laisse de côté les contacts à rattacher
+    Soit "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et "Margaret Hamilton" est tagué "#ESN"
+    Et les tags calculés ont été reconstruits
+    Et la campagne "Relance ESN" en brouillon cible les tags "#ESN"
+    Quand je liste les campagnes
+    Alors les campagnes listées sont :
+      | nom         | canal  | statut    | contactés | ciblés |
+      | Relance ESN | E-mail | brouillon | 0         | 1      |
+
   Scénario: La campagne d'un autre compte m'est inconnue
     Soit l'organisation "Concurrent" qui utilise Prospecter
     Et un prospecteur de "Concurrent" a préparé la campagne "Secrète"

@@ -25,6 +25,7 @@ use Prospecter\Core\Campaigns\Domain\Event\RecipientsAddedByTags;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotFrozen;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignWithoutRecipient;
+use Prospecter\Core\Campaigns\Domain\Exception\ContactToAttach;
 use Prospecter\Core\Campaigns\Domain\Exception\FrozenSearch;
 use Prospecter\Core\Campaigns\Domain\Exception\InvalidTag;
 use Prospecter\Core\Campaigns\Domain\Exception\InvalidTagSelection;
@@ -287,12 +288,17 @@ final class Campaign implements ReleasesEvents
 
     /**
      * @throws NotPossibleInItsState
+     * @throws ContactToAttach       when no organization names the contact yet
      * @throws UnreachableContact    when the contact lacks the means its channel needs
      * @throws TooManyRecipients
      */
     public function addRecipient(Candidate $candidate, MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(CampaignIntent::AddRecipients);
+
+        if ($candidate->tags->waitsToBeAttached()) {
+            throw ContactToAttach::named($candidate->name());
+        }
 
         if (!$this->targeting->reaches($candidate->tags)) {
             throw UnreachableContact::by($candidate->name(), $this->targeting->channel);

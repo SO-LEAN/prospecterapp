@@ -44,6 +44,16 @@ final readonly class ContactTags
     }
 
     /**
+     * A campaign targets the contacts that carry all its tags, except a contact to attach, whoever holds them: they are
+     * erased unless a member attaches them (ADR 0146).
+     */
+    #[\NoDiscard]
+    public function isTargetedBy(TagSelection $selection): bool
+    {
+        return !$this->waitsToBeAttached() && $this->carriesAll($selection);
+    }
+
+    /**
      * A contact that no organization names waits for a member to attach them (ADR 0146).
      */
     #[\NoDiscard]

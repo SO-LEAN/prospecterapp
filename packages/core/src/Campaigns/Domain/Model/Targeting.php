@@ -45,7 +45,7 @@ final readonly class Targeting
     #[\NoDiscard]
     public function targets(ContactTags $contact): bool
     {
-        return $contact->carriesAll($this->targeted());
+        return $contact->isTargetedBy($this->targeted());
     }
 
     /**

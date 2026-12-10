@@ -234,28 +234,33 @@ class ContactsToAttachApiTest extends ApiTestCase
         $this->assertSame('contactToAttachOfAnother', $refused['reason']);
     }
 
-    public function testTheirHolderNotesTheirExchangeInACampaign(): void
+    public function testACampaignSearchLeavesThemOut(): void
     {
         $this->login();
-        $campaign = $this->aStartedCampaignTo($this->grace);
+        $this->requestJson('POST', '/api/contacts/'.$this->grace.'/tags', ['tags' => [self::CAMPAIGN_TAG]]);
+        $id = $this->aCampaign();
 
-        $timeline = $this->requestJson('POST', '/api/campaigns/'.$campaign.'/recipients/'.$this->grace.'/exchanges', ['occurredAt' => '2026-10-14T09:00:00+00:00', 'text' => 'Relancée']);
+        $refused = $this->requestJson('POST', '/api/campaigns/'.$id.'/freeze');
 
-        $this->assertResponseStatusCodeSame(201);
-        $noted = self::recordAt($timeline, 'items', 0);
-        $this->assertSame(['email', 'Relancée', ['id' => $campaign, 'name' => 'Relance']], [$noted['channel'], $noted['text'], $noted['campaign']]);
-        $this->assertSame('/api/exchanges/'.self::stringAt($noted, 'id'), $this->client->getResponse()->headers->get('Location'));
+        $this->assertSame([422, 'campaignWithoutRecipient'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
     }
 
-    public function testAColleagueDoesNotNoteTheirExchangeInACampaign(): void
+    public function testTheirHolderDoesNotAddThemToACampaignByHand(): void
     {
         $this->login();
-        $campaign = $this->aStartedCampaignTo($this->grace);
-        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Prospector, Role::PersonalData, Role::Admin));
+        $acme = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'ACME']]), 'id');
+        $ada = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Ada', 'lastName' => 'Lovelace'], 'contactDetails' => ['email' => 'ada@acme.test'], 'organizationIds' => [$acme]]), 'id');
+        $this->requestJson('POST', '/api/contacts/'.$ada.'/tags', ['tags' => [self::CAMPAIGN_TAG]]);
+        $id = $this->aCampaign();
+        $this->requestJson('POST', '/api/campaigns/'.$id.'/freeze');
+        $this->assertResponseStatusCodeSame(200);
 
-        $refused = $this->requestJson('POST', '/api/campaigns/'.$campaign.'/recipients/'.$this->grace.'/exchanges', ['occurredAt' => '2026-10-14T09:00:00+00:00', 'text' => 'Relancée']);
+        $refused = $this->requestJson('POST', '/api/campaigns/'.$id.'/recipients', ['contactId' => $this->grace]);
 
-        $this->assertSame([403, 'contactToAttachOfAnother'], [$this->client->getResponse()->getStatusCode(), $refused['reason']]);
+        $this->assertSame(
+            [422, 'contactToAttach', 'contactId', ['contact' => 'Grace Hopper']],
+            [$this->client->getResponse()->getStatusCode(), $refused['reason'], self::valueAt($refused, 'violations', 0, 'propertyPath'), self::valueAt($refused, 'violations', 0, 'context')],
+        );
     }
 
     public function testAttachedTheyAreNoLongerToAttachTheirMeetingKeptForTheOrganization(): void
@@ -292,15 +297,9 @@ class ContactsToAttachApiTest extends ApiTestCase
         return array_values(array_filter($contactsToAttach, fn (array $contact): bool => in_array($contact['id'], [$this->grace, $this->bob], true)));
     }
 
-    private function aStartedCampaignTo(string $contact): string
+    private function aCampaign(): string
     {
-        $this->requestJson('POST', '/api/contacts/'.$contact.'/tags', ['tags' => [self::CAMPAIGN_TAG]]);
-        $id = self::stringAt($this->requestJson('POST', '/api/campaigns', ['name' => 'Relance', 'channel' => 'email', 'tags' => [self::CAMPAIGN_TAG], 'message' => 'Bonjour {firstName}', 'subject' => 'Une question']), 'id');
-        $this->requestJson('POST', '/api/campaigns/'.$id.'/freeze');
-        $this->requestJson('POST', '/api/campaigns/'.$id.'/start');
-        $this->assertResponseStatusCodeSame(200);
-
-        return $id;
+        return self::stringAt($this->requestJson('POST', '/api/campaigns', ['name' => 'Relance', 'channel' => 'email', 'tags' => [self::CAMPAIGN_TAG], 'message' => 'Bonjour {firstName}', 'subject' => 'Une question']), 'id');
     }
 
     /**
