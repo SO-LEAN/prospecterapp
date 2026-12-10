@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity;
 
 use Prospecter\Core\Sales\Domain\Exception\ExchangeWithoutOrganization;
+use Prospecter\Core\Sales\Domain\Exception\OpportunityWithoutOrganization;
 use Prospecter\Core\Sales\Domain\Exception\UnknownExchange;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
@@ -76,12 +77,13 @@ final readonly class OpenOpportunityHandler implements CommandHandler
      * The organization the member names, or else the first one that keeps the exchange the opportunity is opened from.
      *
      * @throws ExchangeWithoutOrganization
+     * @throws OpportunityWithoutOrganization
      */
     private static function organizationOf(OpenOpportunity $command, ?OpeningExchange $opening): OrganizationId
     {
         return match (true) {
             null !== $command->organizationId => new OrganizationId($command->organizationId),
-            null === $opening => throw new \InvalidArgumentException('An opportunity is opened with an organization or from an exchange'),
+            null === $opening => throw OpportunityWithoutOrganization::refused(),
             default => $opening->organization ?? throw ExchangeWithoutOrganization::refused($opening->id),
         };
     }

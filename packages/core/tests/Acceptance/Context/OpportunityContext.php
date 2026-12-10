@@ -13,7 +13,9 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContact;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunityOfUnprospectedOrganization\LoseOpportunityOfUnprospectedOrganization;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
@@ -23,6 +25,7 @@ use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
+use Prospecter\Core\Sales\Domain\Event\OpportunityWon;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
@@ -32,6 +35,7 @@ use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
 use Prospecter\Core\Sales\Domain\Model\Outcome;
 use Prospecter\Core\Sales\Domain\Model\StageEntry;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
+use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 use Tests\Core\Double\StateOf;
@@ -116,6 +120,12 @@ final class OpportunityContext implements Context
         $this->open($name, null, exchangeId: $this->exchangeWith($contact));
     }
 
+    #[When('j\'ouvre l\'opportunité :name sans organisation')]
+    public function iOpenTheOpportunityWithoutOrganization(string $name): void
+    {
+        $this->open($name, null);
+    }
+
     #[When('j\'ouvre l\'opportunité :name depuis un échange inconnu')]
     public function iOpenTheOpportunityFromAnUnknownExchange(string $name): void
     {
@@ -162,6 +172,31 @@ final class OpportunityContext implements Context
         $this->open($name, $organization, interlocutorId: $this->scenario->personIdOf($contact));
     }
 
+    #[When('la fin de la prospection de :organization est publiée de nouveau')]
+    public function theEndOfProspectingIsPublishedAgain(string $organization): void
+    {
+        $organizationId = $this->scenario->idOf($organization);
+        $facts = array_filter($this->application->events->published(OrganizationFactsChanged::class), static fn (OrganizationFactsChanged $fact): bool => $fact->organizationId === $organizationId && !$fact->present);
+        $this->application->publishAgain(Expect::present(array_last($facts), sprintf('The end of prospecting "%s" was not published', $organization)));
+    }
+
+    #[When('la perte de :name parvient après son effacement')]
+    public function itsLossArrivesAfterItsErasure(string $name): void
+    {
+        $this->application->dispatch(new LoseOpportunityOfUnprospectedOrganization($this->scenario->me()->accountId()->value, $this->idOf($name), $this->application->now()));
+    }
+
+    #[When('l\'oubli de :contact parvient à :name')]
+    public function theForgettingOfTheContactArrives(string $contact, string $name): void
+    {
+        $this->application->dispatch(new ForgetInterlocutorOfForgottenContact(
+            accountId: $this->scenario->me()->accountId()->value,
+            opportunityId: $this->idOf($name),
+            contactId: $this->scenario->personIdOf($contact),
+            executedAt: $this->application->now(),
+        ));
+    }
+
     #[Then('la fin de la prospection n\'échoue pour aucune opportunité')]
     public function theEndOfProspectingFailsForNoOpportunity(): void
     {
@@ -174,6 +209,12 @@ final class OpportunityContext implements Context
         Expect::same(null, $this->dealOf($name)->interlocutor);
     }
 
+    #[Then('l\'organisation de :name s\'appelle désormais :current')]
+    public function itsOrganizationIsNowNamed(string $name, string $current): void
+    {
+        Expect::same($current, $this->dealOf($name)->organization->name);
+    }
+
     #[Then('l\'interlocuteur de :name est :contact')]
     public function theInterlocutorIs(string $name, string $contact): void
     {
@@ -183,9 +224,41 @@ final class OpportunityContext implements Context
     #[Then('le refus nomme l\'interlocuteur :contact')]
     public function theRefusalNamesTheInterlocutor(string $contact): void
     {
+        $this->expectRefusal(ErrorType::BusinessRuleViolated, 'notAContactOfTheOrganization', 'interlocutorId', ['interlocutor' => $this->scenario->personIdOf($contact)]);
+    }
+
+    #[Then('le refus porte sur le champ :field, pour la raison :reason')]
+    public function theRefusalIsAboutTheField(string $field, string $reason): void
+    {
+        $this->expectRefusal(ErrorType::BusinessRuleViolated, $reason, $field, []);
+    }
+
+    #[Then('le refus nomme l\'étape :stage, pour la raison :reason')]
+    public function theRefusalNamesTheStage(string $stage, string $reason): void
+    {
+        $this->expectRefusal(ErrorType::BusinessRuleViolated, $reason, 'stage', ['stage' => self::CLOSINGS[$stage] ?? $stage]);
+    }
+
+    #[Then('le refus dit que :name est close')]
+    public function theRefusalSaysItIsClosed(string $name): void
+    {
+        $this->expectRefusal(ErrorType::NotPossibleInItsState, 'closedOpportunity', UseCaseRefused::WHOLE_REQUEST, ['opportunity' => $this->idOf($name)]);
+    }
+
+    #[Then('le refus nomme l\'échange avec :contact')]
+    public function theRefusalNamesTheExchange(string $contact): void
+    {
+        $this->expectRefusal(ErrorType::BusinessRuleViolated, 'exchangeWithoutOrganization', 'exchangeId', ['exchange' => $this->exchangeWith($contact)]);
+    }
+
+    /**
+     * @param array<string, string> $context
+     */
+    private function expectRefusal(ErrorType $type, string $reason, string $field, array $context): void
+    {
         $refusal = $this->application->refusal();
 
-        Expect::same([ErrorType::BusinessRuleViolated, 'notAContactOfTheOrganization', 'interlocutorId', ['interlocutor' => $this->scenario->personIdOf($contact)]], [$refusal?->type, $refusal?->reason, $refusal?->field, $refusal?->context]);
+        Expect::same([$type, $reason, $field, $context], [$refusal?->type, $refusal?->reason, $refusal?->field, $refusal?->context]);
     }
 
     #[Given('j\'ai ouvert l\'opportunité :name avec :organization, pour le client final :endClient')]
@@ -319,6 +392,14 @@ final class OpportunityContext implements Context
     public function theOpportunityIsLostWithoutComment(string $name, string $reason): void
     {
         $this->expectLost($name, $reason, null);
+    }
+
+    #[Then('son gain depuis l\'étape :stage est publié')]
+    public function itsWinIsPublished(string $stage): void
+    {
+        $won = array_filter($this->application->events->published(OpportunityWon::class), fn (OpportunityWon $event): bool => $event->opportunity->value === $this->last);
+
+        Expect::same([self::STAGES[$stage]->value], array_values(array_map(static fn (OpportunityWon $event): string => $event->stage, $won)));
     }
 
     #[Then('sa perte pour la raison :reason est publiée')]
