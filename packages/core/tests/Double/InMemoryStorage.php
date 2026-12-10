@@ -7,8 +7,8 @@ namespace Tests\Core\Double;
 use Prospecter\Core\SharedKernel\Application\Port\Storage;
 
 /**
- * Keeps the stored files by URL. Like the real storage, adding a file moves it away from where it was uploaded.
- * Reading its size or extension afterwards fails.
+ * Keeps the stored files by URL, in memory. Like the API's adapter, which sends a copy of the file to the storage app,
+ * it leaves the uploaded file where it is.
  */
 final class InMemoryStorage implements Storage
 {
@@ -21,7 +21,6 @@ final class InMemoryStorage implements Storage
     {
         $url = self::BASE_URL.$file->getFilename();
         $this->files[$url] = $file->getFilename();
-        unlink($file->getPathname());
 
         return $url;
     }
