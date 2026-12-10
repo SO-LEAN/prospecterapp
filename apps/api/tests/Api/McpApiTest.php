@@ -22,6 +22,12 @@ class McpApiTest extends ApiTestCase
 
     private const string METADATA = 'https://api.test.prospecter.io/.well-known/oauth-protected-resource/mcp';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client->setServerParameter('HTTPS', 'on');
+    }
+
     public function testWithoutATokenTheAiIsSentToTheMetadataOfTheProtectedResource(): void
     {
         $this->client->request('POST', '/mcp', server: ['CONTENT_TYPE' => 'application/json'], content: '{}');
