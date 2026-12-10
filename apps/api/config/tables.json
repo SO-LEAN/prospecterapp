@@ -1,0 +1,18 @@
+{
+  "indexes": {
+    "GSI1": { "partition": "GSI1PK", "sort": "GSI1SK", "projection": "ALL" },
+    "GSI2": { "partition": "GSI2PK", "sort": "GSI2SK", "projection": "ALL" },
+    "NAME": { "partition": "NAMEPK", "sort": "NAMESK", "projection": "KEYS_ONLY" },
+    "EMAIL": { "partition": "EMAILPK", "sort": "EMAILSK", "projection": "KEYS_ONLY" },
+    "PHONE": { "partition": "PHONEPK", "sort": "PHONESK", "projection": "KEYS_ONLY" }
+  },
+  "tables": {
+    "accounts": { "indexes": ["GSI1"], "publishes": true },
+    "booking": { "indexes": [], "publishes": true },
+    "campaigns": { "indexes": [], "publishes": true },
+    "connectors": { "indexes": ["GSI1", "GSI2"], "publishes": true },
+    "personal-data": { "indexes": ["GSI1", "NAME", "EMAIL", "PHONE"], "publishes": true },
+    "prospecting": { "indexes": ["GSI1", "GSI2", "NAME", "EMAIL", "PHONE"], "publishes": true },
+    "reporting": { "indexes": [], "publishes": true }
+  }
+}
