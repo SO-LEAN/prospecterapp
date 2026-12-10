@@ -15,6 +15,7 @@ use Prospecter\Core\Sales\Domain\Exception\NotAContactOfTheOrganization;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
 use Prospecter\Core\Sales\Domain\Port\Interlocutors;
+use Prospecter\Core\Sales\Domain\Rule\OpportunityPossibilities;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
@@ -64,7 +65,7 @@ final class Opportunity implements ReleasesEvents
      */
     public function moveTo(OpportunityStage $stage, MemberId $by, \DateTimeImmutable $at): void
     {
-        $this->ensureItIsOpen();
+        $this->ensurePossible(OpportunityIntent::MoveOpportunity);
         if ($stage === $this->stage) {
             return;
         }
@@ -81,6 +82,7 @@ final class Opportunity implements ReleasesEvents
      */
     public function win(MemberId $by, \DateTimeImmutable $at): void
     {
+        $this->ensurePossible(OpportunityIntent::WinOpportunity);
         $this->close(Outcome::won($at), $at);
         $this->recordThat(new OpportunityWon($this->accountId, $by, $this->id, $this->stage, $at));
     }
@@ -92,6 +94,7 @@ final class Opportunity implements ReleasesEvents
      */
     public function lose(LossReason $reason, ?string $comment, ?MemberId $by, \DateTimeImmutable $at): void
     {
+        $this->ensurePossible(OpportunityIntent::LoseOpportunity);
         $this->close(Outcome::lost($reason, $comment, $at), $at);
         $this->recordThat(new OpportunityLost($this->accountId, $by, $this->id, $reason, $at));
     }
@@ -105,6 +108,7 @@ final class Opportunity implements ReleasesEvents
      */
     public function revise(Gesture $gesture, Revision $revision, DealOrganizations $organizations, Interlocutors $interlocutors): void
     {
+        $this->ensurePossible(OpportunityIntent::ReviseOpportunity);
         $organization = $this->deal->organization->id;
         $names = $organizations->namesAmong($this->accountId, null === $revision->endClient ? [$organization] : [$organization, $revision->endClient]);
         $deal = new Deal(
@@ -128,6 +132,7 @@ final class Opportunity implements ReleasesEvents
      */
     public function erase(MemberId $by, \DateTimeImmutable $at): void
     {
+        $this->ensurePossible(OpportunityIntent::EraseOpportunity);
         $this->recordThat(new OpportunityErased($this->accountId, $by, $this->id, $at));
     }
 
@@ -148,12 +153,8 @@ final class Opportunity implements ReleasesEvents
         return null !== $deal->interlocutor && (null === $current || !$deal->interlocutor->equals($current));
     }
 
-    /**
-     * @throws ClosedOpportunity
-     */
     private function close(Outcome $outcome, \DateTimeImmutable $at): void
     {
-        $this->ensureItIsOpen();
         $this->outcome = $outcome;
         $this->modifiedAt = $at;
     }
@@ -161,9 +162,9 @@ final class Opportunity implements ReleasesEvents
     /**
      * @throws ClosedOpportunity
      */
-    private function ensureItIsOpen(): void
+    private function ensurePossible(OpportunityIntent $intent): void
     {
-        if (null !== $this->outcome) {
+        if (!in_array($intent, OpportunityPossibilities::given(closed: null !== $this->outcome), true)) {
             throw ClosedOpportunity::refused($this->id);
         }
     }

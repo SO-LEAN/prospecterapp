@@ -1,0 +1,184 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Core\Domain;
+
+use PHPUnit\Framework\TestCase;
+use Prospecter\Core\Sales\Domain\Event\OpportunityErased;
+use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
+use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
+use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
+use Prospecter\Core\Sales\Domain\Event\OpportunityRevised;
+use Prospecter\Core\Sales\Domain\Event\OpportunityWon;
+use Prospecter\Core\Sales\Domain\Exception\ClosedOpportunity;
+use Prospecter\Core\Sales\Domain\Model\ContactId;
+use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\DealParty;
+use Prospecter\Core\Sales\Domain\Model\Engagement;
+use Prospecter\Core\Sales\Domain\Model\LossReason;
+use Prospecter\Core\Sales\Domain\Model\Opportunity;
+use Prospecter\Core\Sales\Domain\Model\OpportunityId;
+use Prospecter\Core\Sales\Domain\Model\OpportunityIntent;
+use Prospecter\Core\Sales\Domain\Model\OpportunityName;
+use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
+use Prospecter\Core\Sales\Domain\Model\OrganizationId;
+use Prospecter\Core\Sales\Domain\Model\Revision;
+use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
+use Prospecter\Core\Sales\Domain\Port\Interlocutors;
+use Prospecter\Core\Sales\Domain\Rule\OpportunityPossibilities;
+use Prospecter\Core\SharedKernel\Domain\Event\DomainEvent;
+use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+/**
+ * An opportunity refuses each intention exactly when its state does not allow it: once closed, it is only revised or
+ * erased. Otherwise, the intention records its event.
+ */
+final class OpportunityIntentsTest extends TestCase
+{
+    private const string ACCOUNT = '0190a1c0-0000-7000-8000-000000000001';
+    private const string MEMBER = '0190a1c0-0000-7000-8000-000000000002';
+    private const string OPPORTUNITY = '0190a1c0-0000-7000-8000-000000000003';
+    private const string ORGANIZATION = '0190a1c0-0000-7000-8000-000000000004';
+    private const string NOW = '2026-12-10 10:00';
+
+    public function testAnOpenOpportunityOffersEveryIntent(): void
+    {
+        $this->assertSame(OpportunityIntent::cases(), OpportunityPossibilities::given(closed: false));
+    }
+
+    public function testAClosedOpportunityIsOnlyRevisedOrErased(): void
+    {
+        $this->assertSame([OpportunityIntent::ReviseOpportunity, OpportunityIntent::EraseOpportunity], OpportunityPossibilities::given(closed: true));
+    }
+
+    public function testOpeningRecordsItsEvent(): void
+    {
+        $this->assertRecorded(OpportunityOpened::class, $this->anOpenOpportunity());
+    }
+
+    public function testMovingRecordsItsEvent(): void
+    {
+        $opportunity = $this->anOpenOpportunity();
+        $opportunity->moveTo(OpportunityStage::Proposal, $this->member(), $this->now());
+
+        $this->assertRecorded(OpportunityMoved::class, $opportunity);
+    }
+
+    public function testWinningRecordsItsEvent(): void
+    {
+        $opportunity = $this->anOpenOpportunity();
+        $opportunity->win($this->member(), $this->now());
+
+        $this->assertRecorded(OpportunityWon::class, $opportunity);
+    }
+
+    public function testLosingRecordsItsEvent(): void
+    {
+        $opportunity = $this->anOpenOpportunity();
+        $opportunity->lose(LossReason::Timing, null, $this->member(), $this->now());
+
+        $this->assertRecorded(OpportunityLost::class, $opportunity);
+    }
+
+    public function testRevisingAClosedOpportunityRecordsItsEvent(): void
+    {
+        $opportunity = $this->aWonOpportunity();
+        $opportunity->revise($this->gesture(), new Revision(OpportunityName::of('Audit SI 2028'), null, null, Engagement::of(null, null, null)), $this->organizations(), $this->interlocutors());
+
+        $this->assertRecorded(OpportunityRevised::class, $opportunity);
+    }
+
+    public function testErasingAClosedOpportunityRecordsItsEvent(): void
+    {
+        $opportunity = $this->aWonOpportunity();
+        $opportunity->erase($this->member(), $this->now());
+
+        $this->assertRecorded(OpportunityErased::class, $opportunity);
+    }
+
+    public function testAClosedOpportunityDoesNotMove(): void
+    {
+        $opportunity = $this->aWonOpportunity();
+
+        $this->expectExceptionObject(ClosedOpportunity::refused(new OpportunityId(self::OPPORTUNITY)));
+        $opportunity->moveTo(OpportunityStage::Proposal, $this->member(), $this->now());
+    }
+
+    public function testAClosedOpportunityIsNotWonAgain(): void
+    {
+        $opportunity = $this->aWonOpportunity();
+
+        $this->expectExceptionObject(ClosedOpportunity::refused(new OpportunityId(self::OPPORTUNITY)));
+        $opportunity->win($this->member(), $this->now());
+    }
+
+    public function testAClosedOpportunityIsNotLost(): void
+    {
+        $opportunity = $this->aWonOpportunity();
+
+        $this->expectExceptionObject(ClosedOpportunity::refused(new OpportunityId(self::OPPORTUNITY)));
+        $opportunity->lose(LossReason::Price, null, $this->member(), $this->now());
+    }
+
+    /**
+     * @param class-string<DomainEvent> $event
+     */
+    private function assertRecorded(string $event, Opportunity $opportunity): void
+    {
+        $this->assertContains($event, array_map(static fn (DomainEvent $recorded): string => $recorded::class, $opportunity->releaseEvents()));
+    }
+
+    private function aWonOpportunity(): Opportunity
+    {
+        $opportunity = $this->anOpenOpportunity();
+        $opportunity->win($this->member(), $this->now());
+        $opportunity->releaseEvents();
+
+        return $opportunity;
+    }
+
+    private function anOpenOpportunity(): Opportunity
+    {
+        $deal = new Deal(OpportunityName::of('Audit SI 2027'), new DealParty(new OrganizationId(self::ORGANIZATION), 'Safran SA'), null, null, Engagement::of(null, null, null));
+
+        return Opportunity::open($this->gesture(), new OpportunityId(self::OPPORTUNITY), $deal, $this->interlocutors());
+    }
+
+    private function gesture(): Gesture
+    {
+        return new Gesture(new AccountId(self::ACCOUNT), $this->member(), $this->now());
+    }
+
+    private function member(): MemberId
+    {
+        return new MemberId(self::MEMBER);
+    }
+
+    private function now(): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable(self::NOW);
+    }
+
+    private function organizations(): DealOrganizations
+    {
+        return new class implements DealOrganizations {
+            public function namesAmong(AccountId $accountId, array $organizations): array
+            {
+                return [];
+            }
+        };
+    }
+
+    private function interlocutors(): Interlocutors
+    {
+        return new class implements Interlocutors {
+            public function isAContactOf(AccountId $accountId, ContactId $contact, OrganizationId $organization): bool
+            {
+                return false;
+            }
+        };
+    }
+}
