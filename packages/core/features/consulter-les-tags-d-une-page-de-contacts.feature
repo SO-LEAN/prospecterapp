@@ -26,6 +26,14 @@ Fonctionnalité: Les tags d'une page de contacts
       | Ada Lovelace | #CLIENT | #ESN    |              |
       | Grace Hopper |         | #ESN    | #EMAIL       |
 
+  Scénario: Je lis lesquels de mes contacts sont à rattacher
+    Soit "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et les tags calculés ont été reconstruits
+    Quand je consulte les tags de mes contacts :
+      | Ada Lovelace      |
+      | Margaret Hamilton |
+    Alors parmi eux, seule "Margaret Hamilton" est à rattacher
+
   Scénario: Un contact que l'index liste encore est laissé de côté
     Soit "Ada Lovelace" est tagué "#CLIENT"
     Et "Grace Hopper" est tagué "#DECIDEUR"

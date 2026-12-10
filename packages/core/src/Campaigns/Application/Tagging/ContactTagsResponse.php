@@ -17,12 +17,14 @@ final readonly class ContactTagsResponse
      * @param list<InheritedTagResponse> $inherited from the organizations that name it, put on them by hand or set by
      *                                              where they are; its own tags are left out
      * @param list<string>               $automatic set by Prospecter from how it is reached
+     * @param bool                       $toAttach  no organization names it yet, so no campaign keeps it
      */
     public function __construct(
         public string $contactId,
         public array $own,
         public array $inherited,
         public array $automatic,
+        public bool $toAttach,
     ) {
     }
 
@@ -35,6 +37,7 @@ final readonly class ContactTagsResponse
             self::written($tags->own),
             array_map(static fn (InheritedTag $inherited): InheritedTagResponse => new InheritedTagResponse((string) $inherited->tag, array_map(static fn (OrganizationId $organization): string => $organization->value, $inherited->from), $inherited->geographic), $tags->inherited),
             self::written($tags->automatic),
+            $tags->waitsToBeAttached(),
         );
     }
 

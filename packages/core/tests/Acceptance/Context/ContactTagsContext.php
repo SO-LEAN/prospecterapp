@@ -62,6 +62,14 @@ final class ContactTagsContext implements Context
         ], $this->page));
     }
 
+    #[Then('parmi eux, seule :name est à rattacher')]
+    public function amongThemOnlyIsToAttach(string $name): void
+    {
+        $toAttach = array_filter($this->page, static fn (ContactTagsResponse $contact): bool => $contact->toAttach);
+
+        Expect::same([$this->scenario->personIdOf($name)], array_values(array_map(static fn (ContactTagsResponse $contact): string => $contact->contactId, $toAttach)));
+    }
+
     #[Then('je ne vois les tags d\'aucun contact')]
     public function iSeeTheTagsOfNoContact(): void
     {
