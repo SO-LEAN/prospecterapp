@@ -111,7 +111,7 @@ http_api() {
 }
 
 # deploy_relay: the bus, its rules and the worker, and the relay of the outbox (ADR 0098), a function of the API
-# reading the stream of each table whose context publishes; MiniStack neither splits a failing batch nor stops retrying it (spike of MiniStack 1.5.27): the age of a
+# reading each publishing table's stream; MiniStack neither splits a failing batch nor stops retrying it (spike of MiniStack 1.5.27): the age of a
 # record is limited to a minute, after which the batch goes to the queue of the failures, or it would block the table
 deploy_relay() {
     php=$(layer "$PHP_LAYER" /build/php.zip)

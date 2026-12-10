@@ -1,5 +1,5 @@
-# The tables of the bounded contexts (ADR 0038, 0048), shaped as apps/api/config/tables.json declares them, the
-# declaration apps/api/src/Shared/Persistence/Tables.php reads in MiniStack. Each table has PK/SK, is billed by
+# The bounded contexts' tables (ADR 0038, 0048). apps/api/config/tables.json declares their shape, and
+# apps/api/src/Shared/Persistence/Tables.php reads the same file in MiniStack. Each table has PK/SK, is billed by
 # request and forgets an item past its expiresAt. It carries only the indexes its context uses: GSI1 and GSI2 project
 # everything, NAME, EMAIL (ADR 0071) and PHONE (ADR 0072) find an aggregate and keep only the keys. A table whose
 # context publishes gives its new items to a stream, which the outbox relay reads (messaging.tf, ADR 0098). The tables

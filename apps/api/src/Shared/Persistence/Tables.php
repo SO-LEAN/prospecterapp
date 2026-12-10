@@ -12,8 +12,8 @@ use Aws\DynamoDb\Exception\DynamoDbException;
  * The bounded contexts' tables (ADR 0038, 0048), each shaped as `config/tables.json` declares it. Every table has
  * `PK`/`SK`, is billed by request, and forgets an item past its `expiresAt`. A table carries only the indexes its
  * context uses: `GSI1` and `GSI2`, which project everything, and those that find an aggregate, `NAME` and `EMAIL`
- * (ADR 0071) and `PHONE` (ADR 0072), which keep only the keys. A stream receives the new items of a table whose context
- * publishes, and the outbox relay reads it. Locally, the tables live in MiniStack. On AWS, Terraform reads the same
+ * (ADR 0071) and `PHONE` (ADR 0072), which keep only the keys. A table whose context publishes sends its new items to a
+ * stream, which the outbox relay reads. Locally, the tables live in MiniStack. On AWS, Terraform reads the same
  * declaration (`infra/tables.tf`).
  *
  * @phpstan-type Index array{partition: string, sort: string, projection: string}
