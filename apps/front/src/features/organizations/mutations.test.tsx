@@ -307,4 +307,19 @@ describe('the intentions on an organization', () => {
     expect(confirmation).not.toHaveBeenCalled()
     confirmation.mockRestore()
   })
+
+  it('confirm nothing and keep nothing when the API answers no organization', async () => {
+    theApi.mockResolvedValue(new Response(null, { status: 204 }))
+    const confirmation = vi.spyOn(toast, 'success')
+    const queryClient = new QueryClient()
+    const { result } = renderHook(useReviseLegalIdentity, { wrapper: withTheCache(queryClient) })
+
+    await act(() =>
+      result.current.mutateAsync({ link: linkTo('legal-identity', 'PATCH'), body: legalIdentity }),
+    )
+
+    expect(confirmation).not.toHaveBeenCalled()
+    expect(queryClient.getQueryCache().getAll()).toEqual([])
+    confirmation.mockRestore()
+  })
 })
