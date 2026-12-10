@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\Organizat
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the organizations' facts, with their revision, from the items `ORGANIZATION#<id>` / `ORGANIZATION` that
@@ -21,7 +22,7 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
  */
 final readonly class DynamoOrganizationFactsRetriever implements OrganizationFactsRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

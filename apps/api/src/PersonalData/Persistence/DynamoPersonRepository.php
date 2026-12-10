@@ -20,6 +20,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\EmailAlreadyUsed;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The persons in PersonalData's table (ADR 0048):
@@ -45,7 +46,7 @@ final readonly class DynamoPersonRepository implements PersonRepository
     private const string FORMER_LINKEDIN = 'LINKEDIN';
     private const string RESEMBLANCE_KEY = 'resemblanceKey';
 
-    public function __construct(private Table $personalDataTable)
+    public function __construct(#[Target] private Table $personalDataTable)
     {
     }
 

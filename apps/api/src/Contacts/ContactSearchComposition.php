@@ -8,6 +8,7 @@ use App\Contacts\Resource\ContactListResource;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the contacts of a member's account (ADR 0217). PersonalData reads a page of cards, unmasked or masked, and
@@ -17,6 +18,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class ContactSearchComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $searchContacts,
         private ContactsInList $contactsInList,
         private Links $links,

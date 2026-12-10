@@ -12,6 +12,7 @@ use Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the items `EXCHANGE#<id>` / `EXCHANGE` that `DynamoExchangeRepository` writes, as their holders hold them. It
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class DynamoHeldExchangeRetriever implements HeldExchangeRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

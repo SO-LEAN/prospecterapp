@@ -15,6 +15,7 @@ use App\Shared\Resource\ExternalLinkResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes an organization's contacts (ADR 0217). Prospecting lists them, with their links, and has left out a contact
@@ -24,6 +25,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class OrganizationContactsComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $listOrganizationContacts,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,

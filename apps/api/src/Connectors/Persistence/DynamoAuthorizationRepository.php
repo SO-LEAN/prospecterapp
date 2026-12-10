@@ -14,6 +14,7 @@ use Prospecter\Core\Connectors\Domain\Model\Scope;
 use Prospecter\Core\Connectors\Domain\Repository\AuthorizationRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The authorizations that wait for their provider's answer, in the Connectors table (ADR 0120). The key is
@@ -27,7 +28,7 @@ final readonly class DynamoAuthorizationRepository implements AuthorizationRepos
     /** what an authorization stored before ADR 0154 asked for */
     private const array THE_CALENDAR = ['calendar'];
 
-    public function __construct(private Table $connectorsTable, private ClockInterface $clock)
+    public function __construct(#[Target] private Table $connectorsTable, private ClockInterface $clock)
     {
     }
 

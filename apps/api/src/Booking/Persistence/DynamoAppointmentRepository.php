@@ -13,6 +13,7 @@ use Prospecter\Core\Booking\Domain\Model\SlotDuration;
 use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The appointments in the Booking table (ADR 0164). An appointment is kept by its id. The slot it holds is kept in the
@@ -28,7 +29,7 @@ final readonly class DynamoAppointmentRepository implements AppointmentRepositor
      */
     private const string KEPT_FOR = '+16 days';
 
-    public function __construct(private Table $bookingTable, private ClockInterface $clock)
+    public function __construct(#[Target] private Table $bookingTable, private ClockInterface $clock)
     {
     }
 

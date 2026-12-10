@@ -11,6 +11,7 @@ use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes a slice of the organizations a member's account prospects (ADR 0217), found by the start of their corporate
@@ -20,6 +21,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class OrganizationSearchComposition
 {
     public function __construct(
+        #[Target]
         private QueryHandler $searchProspectedOrganizations,
         private OrganizationsInList $organizationsInList,
         private ImageResourceFactory $imageResourceFactory,

@@ -10,6 +10,7 @@ use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
 use Prospecter\Core\Reporting\Domain\Model\Month;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an account's figures in a version from the items that `DynamoFactRepository` adds to (ADR 0088): its total,
@@ -17,7 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoFiguresRetriever implements FiguresRetriever
 {
-    public function __construct(private Table $reportingTable)
+    public function __construct(#[Target] private Table $reportingTable)
     {
     }
 

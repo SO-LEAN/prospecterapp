@@ -19,6 +19,7 @@ use Prospecter\Core\Connectors\Application\Connection\MyConnection;
 use Prospecter\Core\Connectors\Application\MailImport\AskToImportMail\AskToImportMail;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -35,6 +36,7 @@ final readonly class AskToImportGmailController
         private CommandBus $commandBus,
         private ClockInterface $clock,
         private GoogleAuthorization $googleAuthorization,
+        #[Target]
         private QueryHandler $consultMyConnections,
         private JsonResponses $jsonResponses,
     ) {

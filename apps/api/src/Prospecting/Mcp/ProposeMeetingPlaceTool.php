@@ -12,6 +12,7 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Exchange\ProposeMeetingPlace\ProposeMeetingPlace;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * `GET /api/contacts/{id}/meeting-place`, for an AI (ADR 0163).
@@ -19,7 +20,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 #[Adapts('api_contacts_meeting_place')]
 final readonly class ProposeMeetingPlaceTool
 {
-    public function __construct(private ToolAccess $access, private QueryHandler $proposeMeetingPlace, private ToolResults $results)
+    public function __construct(private ToolAccess $access, #[Target] private QueryHandler $proposeMeetingPlace, private ToolResults $results)
     {
     }
 

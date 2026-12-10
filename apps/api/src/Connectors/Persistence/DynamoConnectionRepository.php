@@ -18,6 +18,7 @@ use Prospecter\Core\Connectors\Domain\Repository\ConnectionRepository;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The connections, in the Connectors table (ADR 0120). The key is `MEMBER#<member>` / `CONNECTION#<provider>`. The
@@ -31,7 +32,7 @@ final readonly class DynamoConnectionRepository implements ConnectionRepository
     /** `connection` is a DynamoDB reserved word, so a placeholder names it */
     private const string STILL_THE_SAME = 'attribute_exists(PK) AND #connection.connectedAt = :connectedAt';
 
-    public function __construct(private Table $connectorsTable)
+    public function __construct(#[Target] private Table $connectorsTable)
     {
     }
 

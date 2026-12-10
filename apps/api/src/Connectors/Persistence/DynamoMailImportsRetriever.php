@@ -7,6 +7,7 @@ namespace App\Connectors\Persistence;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Connectors\Application\Port\MailImportsRetriever;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the members whose e-mail import is active. They are listed in `GSI1` under one partition for every account
@@ -15,7 +16,7 @@ use Prospecter\Core\Connectors\Application\Port\MailImportsRetriever;
  */
 final readonly class DynamoMailImportsRetriever implements MailImportsRetriever
 {
-    public function __construct(private Table $connectorsTable)
+    public function __construct(#[Target] private Table $connectorsTable)
     {
     }
 

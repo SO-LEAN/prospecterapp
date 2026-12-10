@@ -9,6 +9,7 @@ use App\Shared\Links;
 use Prospecter\Core\Connectors\Application\Calendar\ConsultExchangeSync\ConsultExchangeSync;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an exchange's push state in my calendar, as the API shows it. A command returns nothing, so a controller
@@ -17,6 +18,7 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class ExchangeSyncReader
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultExchangeSync,
         private Links $links,
         private ClockInterface $clock,

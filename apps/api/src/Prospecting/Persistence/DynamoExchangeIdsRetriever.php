@@ -10,6 +10,7 @@ use Prospecter\Core\Prospecting\Application\Port\ExchangeIdsRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the exchanges' ids from the items `DynamoExchangeRepository` writes: the contact's timeline (`GSI1`) and
@@ -17,7 +18,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoExchangeIdsRetriever implements ExchangeIdsRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

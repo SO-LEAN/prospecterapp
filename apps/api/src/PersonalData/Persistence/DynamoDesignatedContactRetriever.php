@@ -15,6 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Finds the account's contacts that a key designates. It reads the reservations, the phone number index and the
@@ -22,7 +23,7 @@ use Prospecter\Core\SharedKernel\Domain\Link\ExternalReference;
  */
 final readonly class DynamoDesignatedContactRetriever implements DesignatedContactRetriever
 {
-    public function __construct(private Table $personalDataTable)
+    public function __construct(#[Target] private Table $personalDataTable)
     {
     }
 

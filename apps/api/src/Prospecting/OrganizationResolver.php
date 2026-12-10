@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\Con
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\KeptOrganization;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
@@ -19,7 +20,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
  */
 final readonly class OrganizationResolver implements ValueResolverInterface
 {
-    public function __construct(private QueryHandler $consultOrganization, private OrganizationRevisions $revisions)
+    public function __construct(#[Target] private QueryHandler $consultOrganization, private OrganizationRevisions $revisions)
     {
     }
 

@@ -16,13 +16,14 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Repository\MemberRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The members in the Accounts table (ADR 0048). Each member is a document under `MEMBER#<id>` / `MEMBER`.
  */
 final readonly class DynamoMemberRepository implements MemberRepository
 {
-    public function __construct(private Table $accountsTable)
+    public function __construct(#[Target] private Table $accountsTable)
     {
     }
 

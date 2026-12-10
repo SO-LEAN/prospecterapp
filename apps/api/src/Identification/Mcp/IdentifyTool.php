@@ -16,6 +16,7 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Mcp\Server\Capability\Attribute\Schema;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Tells which persons and organizations Prospecter knows, before an AI creates any (ADR 0173).
@@ -55,7 +56,7 @@ final readonly class IdentifyTool
         'additionalProperties' => false,
     ];
 
-    public function __construct(private ToolAccess $access, private ToolInputs $inputs, private QueryHandler $identifyPersonsAndOrganizations, private ToolResults $results)
+    public function __construct(private ToolAccess $access, private ToolInputs $inputs, #[Target] private QueryHandler $identifyPersonsAndOrganizations, private ToolResults $results)
     {
     }
 

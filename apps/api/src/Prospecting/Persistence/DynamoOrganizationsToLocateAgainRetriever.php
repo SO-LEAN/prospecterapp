@@ -7,6 +7,7 @@ namespace App\Prospecting\Persistence;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateAgainRetriever;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the organizations located before Prospecter kept their municipality (ADR 0142). It reads them from the items
@@ -15,7 +16,7 @@ use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateAgainRetri
  */
 final readonly class DynamoOrganizationsToLocateAgainRetriever implements OrganizationsToLocateAgainRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

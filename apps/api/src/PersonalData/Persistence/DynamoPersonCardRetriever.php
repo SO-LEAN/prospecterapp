@@ -16,6 +16,7 @@ use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\PersonalData\Domain\Rule\PersonReading;
 use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the items `PERSON#<id>` / `PERSON` that `DynamoPersonRepository` writes, as cards (`PersonCards`). It does
@@ -23,7 +24,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\PhoneNumber;
  */
 final readonly class DynamoPersonCardRetriever implements PersonCardRetriever
 {
-    public function __construct(private Table $personalDataTable)
+    public function __construct(#[Target] private Table $personalDataTable)
     {
     }
 

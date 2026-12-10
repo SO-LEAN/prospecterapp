@@ -10,6 +10,7 @@ use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactToAttachRepository;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Stores the contacts to attach in Prospecting's table (ADR 0048, 0146), as `CONTACT_TO_ATTACH#<person>` /
@@ -22,7 +23,7 @@ final readonly class DynamoContactToAttachRepository implements ContactToAttachR
     public const string CONTACT_TO_ATTACH = 'CONTACT_TO_ATTACH';
     public const string ERASURE = 'UNATTACHED_ERASURE';
 
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

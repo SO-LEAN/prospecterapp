@@ -12,6 +12,7 @@ use Prospecter\Core\Campaigns\Domain\Model\HolderKind;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the tags put by hand from the items of `DynamoTaggingRepository`, without restoring them (ADR 0088). It reads
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
  */
 final readonly class DynamoTagsRetriever implements TagsRetriever
 {
-    public function __construct(private Table $campaignsTable)
+    public function __construct(#[Target] private Table $campaignsTable)
     {
     }
 

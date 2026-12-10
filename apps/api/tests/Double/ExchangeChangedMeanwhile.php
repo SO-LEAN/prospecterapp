@@ -26,6 +26,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The repository of the exchanges, where, once a test asks it to, another request corrects the text of an exchange
@@ -41,6 +42,7 @@ final class ExchangeChangedMeanwhile implements ExchangeRepository
         private readonly ExchangeRepository $exchanges,
         private readonly DynamoDbClient $client,
         private readonly Marshaler $marshaler,
+        #[Target]
         private readonly Table $prospectingTable,
         private readonly Identities $identities,
         private readonly ClockInterface $commitClock,

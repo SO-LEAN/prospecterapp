@@ -13,6 +13,7 @@ use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an organization as the API shows it. The core's query reads it, and a presenter built for the call presents
@@ -22,6 +23,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 final readonly class OrganizationReader
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultOrganization,
         private ImageResourceFactory $images,
         private Links $links,

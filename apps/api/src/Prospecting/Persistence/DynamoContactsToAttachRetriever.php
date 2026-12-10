@@ -12,6 +12,7 @@ use Prospecter\Core\Prospecting\Application\Port\ContactsToAttachRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the contacts to attach from the items that `DynamoContactToAttachRepository` writes, without restoring them
@@ -23,7 +24,7 @@ final readonly class DynamoContactsToAttachRetriever implements ContactsToAttach
     private const string FIRST = '0';
     private const string AFTER_EVERY_PERSON = '#~';
 
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

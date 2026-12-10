@@ -8,6 +8,7 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the organizations that the documents' organizations may duplicate, with their names. It reads them in one
@@ -20,7 +21,7 @@ final class PossibleDuplicates
      *
      * @return array<string, list<PossibleDuplicate>> each document's possible duplicates, indexed by its id
      */
-    public static function of(Table $prospectingTable, array $documents): array
+    public static function of(#[Target] Table $prospectingTable, array $documents): array
     {
         $ids = array_values(array_unique(array_merge(...array_map(self::idsOf(...), $documents))));
         $named = [];

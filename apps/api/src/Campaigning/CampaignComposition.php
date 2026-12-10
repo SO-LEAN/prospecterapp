@@ -19,6 +19,7 @@ use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the team's campaigns (ADR 0217). Campaigns keeps them, counts their targets and links them. Accounts and
@@ -30,7 +31,9 @@ final readonly class CampaignComposition
     private const string NO_CLOCK = 'UTC';
 
     public function __construct(
+        #[Target]
         private QueryHandler $consultCampaign,
+        #[Target]
         private QueryHandler $listCampaigns,
         private PersonsOfAViewComposition $personsOfAView,
         private Links $links,

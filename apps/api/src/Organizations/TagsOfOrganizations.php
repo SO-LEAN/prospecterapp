@@ -9,11 +9,12 @@ use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\Consul
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\KeptOrganizationTags;
 use Prospecter\Core\Campaigns\Application\Tagging\ConsultOrganizationTags\OrganizationTagsResponse;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /** Reads the tags organizations carry in Campaigns, in one batch: those put by hand and the automatic ones (ADR 0142). */
 final readonly class TagsOfOrganizations
 {
-    public function __construct(private QueryHandler $consultOrganizationTags)
+    public function __construct(#[Target] private QueryHandler $consultOrganizationTags)
     {
     }
 

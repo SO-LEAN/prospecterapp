@@ -14,6 +14,7 @@ use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Capability\Attribute\McpTool;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\CompareWithDirectory;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * `GET /api/organizations/{id}/directory-comparison`, for an AI (ADR 0163).
@@ -24,6 +25,7 @@ final readonly class CompareWithDirectoryTool
     public function __construct(
         private ToolAccess $access,
         private OrganizationResolver $organizations,
+        #[Target]
         private QueryHandler $compareWithDirectory,
         private ToolResults $results,
     ) {

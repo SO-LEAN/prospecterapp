@@ -26,7 +26,7 @@ services:
         Prospecter\Core\SharedKernel\Application\Handler\CommandHandler:
             tags: [app.command_handler]
         # every query handler of the core is injected through the translation of its refusals, by the name of
-        # its intent: QueryHandler $consultOrganization
+        # its intent: #[Target] QueryHandler $consultOrganization
         Prospecter\Core\SharedKernel\Application\Handler\QueryHandler:
             tags: [app.query_handler]
         # every event handler of the core is a translator, on the event bus as it is, within the decorators of the
@@ -115,7 +115,7 @@ services:
     Prospecter\Core\Booking\Domain\Service\HostIdentities: ~
 
     # DynamoDB (ADR 0048): MiniStack locally (DYNAMODB_ENDPOINT), AWS in production (DYNAMODB_ENDPOINT empty);
-    # one table per bounded context, injected by name in its repositories only (Table $prospectingTable)
+    # one table per bounded context, injected by name in its repositories only (#[Target] Table $prospectingTable)
     Aws\DynamoDb\DynamoDbClient:
         arguments:
             - region: '%env(AWS_REGION)%'

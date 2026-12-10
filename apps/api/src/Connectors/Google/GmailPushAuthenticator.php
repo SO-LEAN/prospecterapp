@@ -23,6 +23,7 @@ use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\ConsultMa
 use Prospecter\Core\Connectors\Application\Client\ConsultMailboxPusher\KeptMailboxPusher;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,6 +53,7 @@ final class GmailPushAuthenticator extends AbstractAuthenticator
 
     public function __construct(
         private readonly GoogleSigningKeys $keys,
+        #[Target]
         private readonly QueryHandler $consultMailboxPusher,
         private readonly GmailNotificationEndpoint $endpoint,
         private readonly ClockInterface $clock,

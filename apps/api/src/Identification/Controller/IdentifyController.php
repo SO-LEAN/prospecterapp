@@ -13,6 +13,7 @@ use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,7 +28,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class IdentifyController
 {
-    public function __construct(private QueryHandler $identifyPersonsAndOrganizations, private JsonResponses $jsonResponses)
+    public function __construct(#[Target] private QueryHandler $identifyPersonsAndOrganizations, private JsonResponses $jsonResponses)
     {
     }
 

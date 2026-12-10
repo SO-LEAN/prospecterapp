@@ -16,6 +16,7 @@ use Prospecter\Core\Connectors\Domain\Model\SyncState;
 use Prospecter\Core\Connectors\Domain\Repository\CalendarEntryRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The exchanges pushed into their holders' calendars, in the Connectors table (ADR 0127). The key is
@@ -29,7 +30,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  */
 final readonly class DynamoCalendarEntryRepository implements CalendarEntryRepository
 {
-    public function __construct(private Table $connectorsTable)
+    public function __construct(#[Target] private Table $connectorsTable)
     {
     }
 

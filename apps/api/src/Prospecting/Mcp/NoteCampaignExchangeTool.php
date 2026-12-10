@@ -21,6 +21,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNotedOutput;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * `POST /api/campaigns/{id}/recipients/{contactId}/exchanges`, for an AI that leads a campaign. The AI logs each
@@ -41,6 +42,7 @@ final readonly class NoteCampaignExchangeTool
         private ClockInterface $clock,
         private NotedOnceAnswers $answers,
         private ToolResults $results,
+        #[Target]
         private QueryHandler $sendingNoted,
     ) {
     }

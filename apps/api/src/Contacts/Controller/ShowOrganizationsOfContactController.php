@@ -15,6 +15,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContacts;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -25,7 +26,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_PROSPECTOR')]
 final readonly class ShowOrganizationsOfContactController
 {
-    public function __construct(private QueryHandler $consultOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private JsonResponses $jsonResponses)
+    public function __construct(#[Target] private QueryHandler $consultOrganizationsOfContacts, private Links $links, private ImageResourceFactory $images, private JsonResponses $jsonResponses)
     {
     }
 

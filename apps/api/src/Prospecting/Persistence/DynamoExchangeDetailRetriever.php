@@ -23,6 +23,7 @@ use Prospecter\Core\Prospecting\Domain\Rule\ExchangeConformity;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangePossibilities;
 use Prospecter\Core\Prospecting\Domain\Rule\ExchangeReading;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads an exchange's detail from the item `EXCHANGE#<id>` / `EXCHANGE` that `DynamoExchangeRepository` writes,
@@ -31,7 +32,7 @@ use Prospecter\Core\SharedKernel\Domain\Gesture\Origin;
  */
 final readonly class DynamoExchangeDetailRetriever implements ExchangeDetailRetriever
 {
-    public function __construct(private Table $prospectingTable)
+    public function __construct(#[Target] private Table $prospectingTable)
     {
     }
 

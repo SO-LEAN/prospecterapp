@@ -17,6 +17,7 @@ use Prospecter\Core\SharedKernel\Domain\Contact\ContactDetails;
 use Prospecter\Core\SharedKernel\Domain\File\File;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The accounts in the Accounts table (ADR 0048). Each account is a document under `ACCOUNT#<id>` / `ACCOUNT`.
@@ -24,7 +25,7 @@ use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
  */
 final readonly class DynamoAccountRepository implements AccountRepository
 {
-    public function __construct(private Table $accountsTable)
+    public function __construct(#[Target] private Table $accountsTable)
     {
     }
 

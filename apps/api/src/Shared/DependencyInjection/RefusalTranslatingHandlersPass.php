@@ -22,8 +22,8 @@ use Symfony\Component\DependencyInjection\Reference;
  *   handler itself.
  * - An event handler, a translator, is registered on the event bus as it is: it runs within the command that
  *   publishes, inside that command's decorators (ADR 0203).
- * - A query handler is injected as a QueryHandler named after its intent: `QueryHandler $consultOrganization` for
- *   `ConsultOrganizationHandler`.
+ * - A query handler is injected as a QueryHandler named after its intent:
+ *   `#[Target] QueryHandler $consultOrganization` for `ConsultOrganizationHandler`.
  */
 final class RefusalTranslatingHandlersPass implements CompilerPassInterface
 {

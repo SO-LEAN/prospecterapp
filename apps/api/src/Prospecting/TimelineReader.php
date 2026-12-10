@@ -10,6 +10,7 @@ use Prospecter\Core\Prospecting\Application\Timeline\ConsultTimeline\ConsultTime
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultUpcomingExchanges\ConsultUpcomingExchanges;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads a contact's timeline as the API shows it: what has happened so far, or what is to come. The core's query reads
@@ -19,7 +20,9 @@ use Symfony\Component\Clock\ClockInterface;
 final readonly class TimelineReader
 {
     public function __construct(
+        #[Target]
         private QueryHandler $consultTimeline,
+        #[Target]
         private QueryHandler $consultUpcomingExchanges,
         private TimelineResourceFactory $timelines,
         private ClockInterface $clock,

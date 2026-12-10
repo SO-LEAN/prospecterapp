@@ -12,6 +12,7 @@ use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPerson
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * A part of the compositions that show the persons in another context's view (ADR 0217): the view's contacts, and the
@@ -20,7 +21,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
  */
 final readonly class PersonsOfAViewComposition
 {
-    public function __construct(private ConsultMembersService $consultMembersService, private QueryHandler $consultPersons)
+    public function __construct(private ConsultMembersService $consultMembersService, #[Target] private QueryHandler $consultPersons)
     {
     }
 
