@@ -70,6 +70,12 @@ Fonctionnalité: Les opportunités d'une organisation qu'on ne prospecte plus
     Alors ce n'est pas refusé
     Et aucun événement « OpportunityLost » n'est publié
 
+  Scénario: Une opportunité effacée avant l'oubli de son interlocuteur n'est pas touchée
+    Soit j'efface l'opportunité "Audit SI 2027"
+    Quand l'oubli de "Nicolas Bonnet" parvient à "Audit SI 2027"
+    Alors ce n'est pas refusé
+    Et aucun événement « InterlocutorForgotten » n'est publié
+
   Scénario: L'oubli d'un contact ne touche pas une opportunité qui ne le nomme pas
     Quand l'oubli de "Nicolas Bonnet" parvient à "TMA 2027"
     Alors ce n'est pas refusé
