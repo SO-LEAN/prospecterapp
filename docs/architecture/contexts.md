@@ -89,7 +89,7 @@ In the API, the anticorruption layers that implement a context's ports live in `
 
 `messaging.md` describes the whole mechanism, with diagrams, its failures and its operations.
 
-Every event leaves its context shaped as an EventBridge event (ADR 0097). The local stack and the instances use the `outbox` delivery (`INTEGRATION_EVENTS_DELIVERY`, ADR 0108). With it, the event is written with the command and relayed to the EventBridge bus (ADR 0098, `persistence.md`). The bus rules hand it to the worker. The worker runs the reactions after the command, each in its own transaction (ADR 0101, [below](#the-worker)). The tests keep the `sync` delivery, and so does an instance that sets it in its `integration_events_delivery` value (`infra.md`). With `sync`, every event is delivered at once, within the command, and a reaction that refuses makes the gesture refused.
+Every event leaves its context shaped as an EventBridge event (ADR 0097). The local stack and the instances use the `outbox` delivery (`INTEGRATION_EVENTS_DELIVERY`, ADR 0108). With it, the event is written with the command and relayed to the EventBridge bus (ADR 0098, `persistence.md`). The bus rules hand it to the worker. The worker runs the reactions after the command, each in its own transaction (ADR 0101, [below](#the-worker)). Only the API's tests use the `sync` delivery (ADR 0243). With `sync`, each event is delivered once the command that published it is written, in the same request. Each command of a reaction runs in its own transaction, as the worker runs it. A reaction that refuses or fails is logged, and the command stays written.
 
 | Field | Value |
 |---|---|

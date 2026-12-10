@@ -205,14 +205,14 @@ flowchart TD
 
 | | `sync` | `outbox` |
 |---|---|---|
-| Where | the core's scenarios, the API's tests (`.env.test`), an instance that sets it in its values | the local stack (`apps/api/.env`), the instances by default (ADR 0108), the worker always |
-| Reactions | called at once, encoded and decoded through JSON, within the command's unit of work | in the worker, after the commit, each command in its own unit |
-| A refusing reaction | refuses the gesture, nothing written | the gesture succeeds; the event ends up in `integration-failures` |
+| Where | the core's scenarios, the API's tests (`.env.test`) | the local stack (`apps/api/.env`), the instances (ADR 0108), the worker always |
+| Reactions | in the request, once the command is written, encoded and decoded through JSON, each command in its own unit | in the worker, after the commit, each command in its own unit |
+| A refusing reaction | is logged; the gesture succeeds | the gesture succeeds; the event ends up in `integration-failures` |
 | Inbox | none | per subscription, and per aggregate for a command per aggregate |
-| Limit | a gesture with many reactions may exceed 100 writes (stopping an organization with some thirty exchanges) | each reaction has its own 100 |
+| Limit | each command of a reaction has its own 100 writes | each command of a reaction has its own 100 writes |
 | Delay | none: what the answer shows is complete | about a second |
 
-The core's scenarios reproduce the asynchronous order without a bus. `SynchronousEvents` delivers to the translators within the command, then to each reaction once the command succeeded, each command of a policy in its own unit. A failure is kept (`failuresOf()`) rather than refusing the gesture, and the policy's other commands still run (ADR 0101, 0243, [tests.md](tests.md)). The API's tests keep `sync`, so that a figure or an attachment is right as soon as the response arrives. Only the local stack, `make e2e` and the instances see eventual consistency.
+The core's scenarios reproduce the asynchronous order without a bus. `SynchronousEvents` delivers to the translators within the command, then to each reaction once the command succeeded, each command of a policy in its own unit. A failure is kept (`failuresOf()`) rather than refusing the gesture, and the policy's other commands still run (ADR 0101, 0243, [tests.md](tests.md)). The API's tests keep `sync`, so that a figure or an attachment is right as soon as the response arrives. Their `SynchronousDelivery` runs the reactions the same way: after the command is written, each command in its own unit. It logs a failure rather than refusing the gesture, and the reaction's other commands still run (ADR 0243). Only the local stack, `make e2e` and the instances see eventual consistency.
 
 ## What members see
 

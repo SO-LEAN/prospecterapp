@@ -37,7 +37,7 @@ variable "permissions_boundary" {
 }
 
 variable "integration_events_delivery" {
-  description = "How the api delivers the events of its commands (ADR 0097, 0098, 0108): outbox, written with the command and relayed to the bus, the worker running the reactions after it; sync, the reactions within the command, for an instance whose reactions are not in service"
+  description = "How the api delivers the events of its commands (ADR 0097, 0098, 0108): outbox, written with the command and relayed to the bus, the worker running the reactions after it; sync, for the api's tests only (ADR 0243)"
   type        = string
   default     = "outbox"
 
