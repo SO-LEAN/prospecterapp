@@ -107,6 +107,15 @@ describe('the contacts as a table', () => {
     expect(contact).toHaveTextContent('À rattacher · détenu par Camille Martin')
   })
 
+  it('explains on hover why the contact waits for their holder', async () => {
+    await renderTheTable([{ ...nicolas, heldBy: { name: {}, email: 'camille@babbage.test' } }])
+
+    expect(screen.getByText('À rattacher · détenu par camille@babbage.test')).toHaveAttribute(
+      'title',
+      'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',
+    )
+  })
+
   it('names a colleague without a name by their email', async () => {
     await renderTheTable([{ ...nicolas, heldBy: { name: {}, email: 'camille@babbage.test' } }])
 
