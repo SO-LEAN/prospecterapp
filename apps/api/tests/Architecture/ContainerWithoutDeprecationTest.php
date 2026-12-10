@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\App\Double\KernelCompilingItsContainer;
 
 /**
- * The container compiles without a deprecation, so that the next major version of Symfony takes it as it is. A named
+ * The container compiles without a deprecation, so that Symfony's next major version accepts it unchanged. A named
  * autowiring alias is reached through the #[Target] attribute, never through the parameter's name alone.
  */
 class ContainerWithoutDeprecationTest extends TestCase
