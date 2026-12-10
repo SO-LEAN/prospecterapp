@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Shared\DependencyInjection\ContextTablesPass;
 use App\Shared\DependencyInjection\RefusalTranslatingHandlersPass;
 use App\Shared\DependencyInjection\RefusingToolsPass;
 use App\Shared\DependencyInjection\SubscriptionsPass;
@@ -30,6 +31,7 @@ class Kernel extends BrefKernel
 
     protected function build(ContainerBuilder $container): void
     {
+        $container->addCompilerPass(new ContextTablesPass());
         // The subscriptions check that every event handler of the core translates, before the translators join the
         // event bus.
         $container->addCompilerPass(new SubscriptionsPass(), priority: 20);
