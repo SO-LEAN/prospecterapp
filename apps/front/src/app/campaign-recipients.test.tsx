@@ -112,8 +112,11 @@ const aContact = (id: string, firstName: string, lastName: string): TargetedCont
   _links: { self: { href: `/api/contacts/${id}`, method: 'GET' } },
 })
 
-/** No organization names her yet: she waits to be attached. */
-const margaretToAttach: TargetedContact = { ...aContact(MARGARET, 'Margaret', 'Hamilton'), organizations: [] }
+/** The API says she waits to be attached: the dialog reads it and never decides it. */
+const margaretToAttach: TargetedContact = (() => {
+  const margaret = aContact(MARGARET, 'Margaret', 'Hamilton')
+  return { ...margaret, tags: { ...margaret.tags, toAttach: true } }
+})()
 
 const recipients: RecipientList = {
   items: [ADA, GRACE].map((id, index) => ({
@@ -538,6 +541,7 @@ describe('the recipients of a campaign', () => {
     expect(await within(dialog).findByText('1 contact sera ajouté')).toBeInTheDocument()
     expect(within(dialog).getByText('Alan Turing')).toBeInTheDocument()
     expect(within(dialog).queryByText('Ada Lovelace')).not.toBeInTheDocument()
+    expect(within(dialog).queryByText(/à rattacher/)).not.toBeInTheDocument()
     expect(calls).toContainEqual(
       expect.objectContaining({ pathname: '/api/tagged-contacts', search: '?tags=EDITEUR%2CEMAIL' }),
     )
@@ -576,7 +580,11 @@ describe('the recipients of a campaign', () => {
   })
 
   it('still show the contacts to attach greyed when no other contact is left to add by tags', async () => {
-    theApiAnswers(frozen, { items: [aContact(ADA, 'Ada', 'Lovelace'), margaretToAttach], found: 2, _links: {} })
+    theApiAnswers(frozen, {
+      items: [aContact(ADA, 'Ada', 'Lovelace'), margaretToAttach],
+      found: 2,
+      _links: {},
+    })
     await renderTheSpaAt(`/campaigns/${CAMPAIGN}`)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
@@ -584,9 +592,14 @@ describe('the recipients of a campaign', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Filtrer par tag' }))
     await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
 
-    expect(await within(dialog).findByText('Aucun nouveau contact ne porte tous ces tags.')).toBeInTheDocument()
+    expect(
+      await within(dialog).findByText('Aucun nouveau contact ne porte tous ces tags.'),
+    ).toBeInTheDocument()
     expect(within(dialog).getByText('1 contact à rattacher est écarté')).toBeInTheDocument()
-    expect(within(dialog).getByText('Margaret Hamilton').closest('li')).toHaveAttribute('aria-disabled', 'true')
+    expect(within(dialog).getByText('Margaret Hamilton').closest('li')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
     expect(within(dialog).queryByRole('button', { name: /^Ajouter \d/ })).not.toBeInTheDocument()
   })
 
