@@ -412,6 +412,7 @@ use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLoca
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocateHandler;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgain;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgainHandler;
+use Prospecter\Core\Prospecting\Application\Organization\NameOrganizations\NameOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\RelocateHandler;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogoHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseFromDirectory\ReviseFromDirectoryHandler;
@@ -514,6 +515,9 @@ use Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\KeptExchangeF
 use Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ListExchangeFacts;
 use Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\KeptOrganizationFacts;
 use Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\ListOrganizationFacts;
+use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\KeptOrganizationNames;
+use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\NameOrganizations;
+use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\OrganizationNameResponse;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\KeptOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\NameOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationsOfContactResponse;
@@ -705,6 +709,7 @@ final class Application
     private readonly WhichAreContactsHandler $whichAreContactsService;
     private readonly WhichContactsHaveTheseEmailsHandler $whichContactsHaveTheseEmailsService;
     private readonly WhichAreProspectedHandler $whichAreProspectedService;
+    private readonly NameOrganizationsHandler $nameOrganizationsService;
     private readonly WhichOrganizationsHaveTheseEmailsHandler $whichOrganizationsHaveTheseEmailsService;
     private readonly PersonalDataContactAddresses $contactAddresses;
     private readonly ProspectingOrganizationAddresses $organizationAddresses;
@@ -852,6 +857,7 @@ final class Application
         $this->whichAreContactsService = new WhichAreContactsHandler($this->persons);
         $this->whichContactsHaveTheseEmailsService = new WhichContactsHaveTheseEmailsHandler($this->persons);
         $this->whichAreProspectedService = new WhichAreProspectedHandler($this->organizations);
+        $this->nameOrganizationsService = new NameOrganizationsHandler($this->foundOrganizationRetriever);
         $this->whichOrganizationsHaveTheseEmailsService = new WhichOrganizationsHaveTheseEmailsHandler($this->organizations);
         $this->nameOrganizationsOfContactsService = new NameOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($database));
         $this->whichOrganizationsNameTheseContactsService = new WhichOrganizationsNameTheseContactsHandler(new InMemoryOrganizationOfContactRetriever($database));
@@ -1992,6 +1998,17 @@ final class Application
         ($this->whichAreProspectedService)($query, $kept);
 
         return $kept->organizationIds;
+    }
+
+    /**
+     * @return list<OrganizationNameResponse>
+     */
+    public function nameOrganizations(NameOrganizations $query): array
+    {
+        $kept = new KeptOrganizationNames();
+        ($this->nameOrganizationsService)($query, $kept);
+
+        return $kept->organizations;
     }
 
     /**

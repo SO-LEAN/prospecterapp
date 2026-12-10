@@ -4,7 +4,7 @@
 @WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @ConsultHeldExchanges @ConsultPlannedExchanges
 @ListExchangeFacts @ListOrganizationFacts @NameOrganizationsOfContacts @WhichAreProspected
 @WhichContactsHaveExchangesOfCampaign @WhichEmailsHaveTheseOrganizations @WhichOrganizationsHaveTheseEmails
-@WhichOrganizationsNameTheseContacts @IdentifyOrganizations
+@WhichOrganizationsNameTheseContacts @IdentifyOrganizations @NameOrganizations
 Fonctionnalité: Le langage publié des contextes
   En tant que contexte de Prospecter
   Je veux poser à un autre contexte les seules questions qu'il publie, sur plusieurs éléments à la fois
@@ -188,6 +188,19 @@ Fonctionnalité: Le langage publié des contextes
     Quand un autre contexte demande à Prospecting lesquelles sont prospectées par "Concurrent" :
       | ACME |
     Alors Prospecting ne répond aucune
+
+  Scénario: Prospecting nomme les organisations que prospecte un compte
+    Soit l'organisation "Globex" appartient à "SOLEAN IT"
+    Quand un autre contexte demande à Prospecting les noms, pour "SOLEAN IT", de :
+      | Globex   |
+      | ACME     |
+      | Inconnue |
+    Alors Prospecting répond les noms :
+      | Globex |
+      | ACME   |
+    Quand un autre contexte demande à Prospecting les noms, pour "Concurrent", de :
+      | ACME |
+    Alors Prospecting ne répond aucun nom
 
   Scénario: Prospecting nomme les organisations de contacts d'un compte, de la première à la dernière
     Soit l'organisation "Globex" appartient à "SOLEAN IT"

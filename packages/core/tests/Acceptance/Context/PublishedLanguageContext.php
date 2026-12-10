@@ -40,6 +40,8 @@ use Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ListExchangeF
 use Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\KeptOrganizationFacts;
 use Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\ListOrganizationFacts;
 use Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\OrganizationFactsResponse;
+use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\NameOrganizations;
+use Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\OrganizationNameResponse;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\NameOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationOfContactResponse;
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationsOfContactResponse;
@@ -100,6 +102,10 @@ final class PublishedLanguageContext implements Context
      * @var list<HeldExchangeResponse>
      */
     private array $heldExchanges = [];
+    /**
+     * @var list<OrganizationNameResponse>
+     */
+    private array $organizationNames = [];
     /**
      * @var list<OrganizationsOfContactResponse>
      */
@@ -284,6 +290,30 @@ final class PublishedLanguageContext implements Context
     {
         $this->asked = array_combine(array_map($this->scenario->idOf(...), $organizations->getColumn(0)), $organizations->getColumn(0));
         $this->answered = $this->application->whichAreProspected(new WhichAreProspected(array_keys($this->asked), $this->scenario->accountIdOf($account)->value));
+    }
+
+    #[When('un autre contexte demande à Prospecting les noms, pour :account, de :')]
+    public function anotherContextAsksProspectingTheNames(string $account, TableNode $organizations): void
+    {
+        $this->organizationNames = $this->application->nameOrganizations(new NameOrganizations($this->scenario->accountIdOf($account)->value, array_map($this->scenario->idOf(...), $organizations->getColumn(0))));
+    }
+
+    /**
+     * Each organization's name as Prospecting answers it, checked against the identity the scenario gave that name.
+     */
+    #[Then('Prospecting répond les noms :')]
+    public function prospectingAnswersTheNames(TableNode $names): void
+    {
+        Expect::same(
+            array_map(fn (string $name): array => [$this->scenario->idOf($name), $name], $names->getColumn(0)),
+            array_map(static fn (OrganizationNameResponse $organization): array => [$organization->organizationId, $organization->name], $this->organizationNames),
+        );
+    }
+
+    #[Then('Prospecting ne répond aucun nom')]
+    public function prospectingAnswersNoName(): void
+    {
+        Expect::same([], $this->organizationNames);
     }
 
     #[When('un autre contexte demande à Prospecting :max faits des organisations de :account')]
