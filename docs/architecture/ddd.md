@@ -8,7 +8,7 @@ Prospecter follows Domain-Driven Design. Read the code in Evans's and Vernon's t
 
 | Pattern | Where it lives |
 |---|---|
-| Bounded context | A folder of `packages/core/src` (`Accounts`, `PersonalData`, `Prospecting`, `Reporting`, `Connectors`, `Campaigns`, `Booking`), and the same folder in `apps/api/src` for its delivery. [contexts.md](contexts.md) lists them, [ADR 0030](../adr/0030-bounded-contexts-accounts-prospecting.md). |
+| Bounded context | A folder of `packages/core/src` (`Accounts`, `PersonalData`, `Prospecting`, `Reporting`, `Connectors`, `Campaigns`, `Booking`, `Sales`), and the same folder in `apps/api/src` for its delivery. [contexts.md](contexts.md) lists them, [ADR 0030](../adr/0030-bounded-contexts-accounts-prospecting.md). |
 | Ubiquitous language | Each context's document in [`docs/domain/`](../domain/), its French scenarios in `packages/core/features` ([ADR 0017](../adr/0017-gherkin-acceptance-tests-on-the-core.md)), and the code's names in English. |
 | Context map | The generated overview of the contexts, under `/docs/event-storming/` (see "Domain discovery" below), and the tables of [contexts.md](contexts.md), "What each publishes". |
 | Published language | Each context's `Contract/`: the services it answers and the integration events it publishes, as plain data ([ADR 0045](../adr/0045-published-language-between-contexts.md), [0046](../adr/0046-integration-events-between-contexts.md), [0047](../adr/0047-a-contract-per-context.md), [0089](../adr/0089-a-contract-declares-the-service-it-offers.md)). |
@@ -54,7 +54,7 @@ The core is a package of its own, `packages/core`, with its own `composer.json`.
 
 The event storming is generated from the code ([event-storming.md](event-storming.md), [ADR 0213](../adr/0213-the-event-storming-is-one-wall-per-context-with-a-lane-per-module.md), [0214](../adr/0214-every-context-has-its-wall-generated-from-the-whole-code-and-checked-in-the-ci.md)).
 
-- Each context's wall is the view by concept that the domain's folders do not give: [Accounts](../event-storming/accounts/wall.svg), [Booking](../event-storming/booking/wall.svg), [Campaigns](../event-storming/campaigns/wall.svg), [Connectors](../event-storming/connectors/wall.svg), [Personal data](../event-storming/personal-data/wall.svg), [Prospecting](../event-storming/prospecting/wall.svg), [Reporting](../event-storming/reporting/wall.svg). Its lanes are the context's modules.
+- Each context's wall is the view by concept that the domain's folders do not give: [Accounts](../event-storming/accounts/wall.svg), [Booking](../event-storming/booking/wall.svg), [Campaigns](../event-storming/campaigns/wall.svg), [Connectors](../event-storming/connectors/wall.svg), [Personal data](../event-storming/personal-data/wall.svg), [Prospecting](../event-storming/prospecting/wall.svg), [Reporting](../event-storming/reporting/wall.svg), [Sales](../event-storming/sales/wall.svg). Its lanes are the context's modules.
 - The overview of the contexts is the context map. It draws an arrow from one context to another when the other's policies hear its events or when its ports ask the other's services. The local stack serves it at https://prospecter.localhost/docs/event-storming/, once `make event-storming` wrote it. Git does not keep it (ADR 0238).
 
 ## What Prospecter leaves out, or does otherwise

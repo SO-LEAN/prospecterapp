@@ -1,6 +1,6 @@
 # prospecter/core
 
-The application's hexagon: the bounded contexts Accounts, PersonalData, Prospecting, Reporting, Connectors, Campaigns and Booking and their shared kernel, in pure PHP. It is an internal Composer package of the monorepo and is not published (`docs/architecture/monorepo.md`).
+The application's hexagon: the bounded contexts Accounts, PersonalData, Prospecting, Reporting, Connectors, Campaigns, Booking and Sales and their shared kernel, in pure PHP. It is an internal Composer package of the monorepo and is not published (`docs/architecture/monorepo.md`).
 
 ## What is in force
 
