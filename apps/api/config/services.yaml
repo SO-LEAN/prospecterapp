@@ -151,6 +151,9 @@ services:
     App\Shared\Persistence\Table $connectorsTable: '@app.table.connectors'
     App\Shared\Persistence\Table $campaignsTable: '@app.table.campaigns'
     App\Shared\Persistence\Table $bookingTable: '@app.table.booking'
+    # each table's indexes and whether its context publishes, a declaration the infrastructure reads too
+    App\Shared\Persistence\Tables:
+        arguments: { $declaration: '%kernel.project_dir%/config/tables.json' }
 
     # The services the contexts offer each other, answered in process by the handlers of their Contracts (ADR 0089)
     Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService: '@Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler'

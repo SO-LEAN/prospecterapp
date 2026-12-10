@@ -9,16 +9,18 @@ use Aws\DynamoDb\DynamoDbClient;
 use Aws\DynamoDb\Exception\DynamoDbException;
 
 /**
- * The bounded contexts' tables (ADR 0038, 0048). They all have the same shape: `PK`/`SK`, the `GSI1` and `GSI2`
- * indexes, and the indexes that find an aggregate, `NAME` and `EMAIL` (ADR 0071) and `PHONE` (ADR 0072), which keep
- * only the keys. They are billed by request. A stream receives their new items, and the outbox relay reads it. The
- * table forgets an item past its `expiresAt`. Locally, the tables live in MiniStack. On AWS, Terraform creates them
- * alike (`infra/tables.tf`).
+ * The bounded contexts' tables (ADR 0038, 0048), each shaped as `config/tables.json` declares it. Every table has
+ * `PK`/`SK`, is billed by request, and forgets an item past its `expiresAt`. A table carries only the indexes its
+ * context uses: `GSI1` and `GSI2`, which project everything, and those that find an aggregate, `NAME` and `EMAIL`
+ * (ADR 0071) and `PHONE` (ADR 0072), which keep only the keys. A stream receives the new items of a table whose context
+ * publishes, and the outbox relay reads it. Locally, the tables live in MiniStack. On AWS, Terraform reads the same
+ * declaration (`infra/tables.tf`).
+ *
+ * @phpstan-type Index array{partition: string, sort: string, projection: string}
  */
 final readonly class Tables
 {
     private const string EXPIRES_AT = 'expiresAt';
-    private const array KEYS = ['PK', 'SK', 'GSI1PK', 'GSI1SK', 'GSI2PK', 'GSI2SK', 'NAMEPK', 'NAMESK', 'EMAILPK', 'EMAILSK', 'PHONEPK', 'PHONESK'];
 
     public function __construct(
         private DynamoDbClient $client,
@@ -30,6 +32,7 @@ final readonly class Tables
         private Table $campaignsTable,
         private Table $bookingTable,
         private AccountSecrets $accountSecrets,
+        private string $declaration,
     ) {
     }
 
@@ -45,8 +48,10 @@ final readonly class Tables
             $this->drop($name);
         }
 
-        foreach ($this->names() as $name) {
-            $this->create($name);
+        $declaration = $this->declared();
+
+        foreach ($this->tables() as $context => $table) {
+            $this->create($table->name, $this->indexesOf($declaration, $context));
         }
     }
 
@@ -68,15 +73,54 @@ final readonly class Tables
      */
     public function names(): array
     {
-        return array_map(static fn (Table $table): string => $table->name, $this->tables());
+        return array_values(array_map(static fn (Table $table): string => $table->name, $this->tables()));
     }
 
     /**
-     * @return list<Table>
+     * @return array<string, Table> keyed by the context the declaration names
      */
     private function tables(): array
     {
-        return [$this->accountsTable, $this->personalDataTable, $this->prospectingTable, $this->reportingTable, $this->connectorsTable, $this->campaignsTable, $this->bookingTable];
+        return [
+            'accounts' => $this->accountsTable,
+            'personal-data' => $this->personalDataTable,
+            'prospecting' => $this->prospectingTable,
+            'reporting' => $this->reportingTable,
+            'connectors' => $this->connectorsTable,
+            'campaigns' => $this->campaignsTable,
+            'booking' => $this->bookingTable,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function declared(): array
+    {
+        return Typed::document(json_decode((string) file_get_contents($this->declaration), true, flags: \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * @param array<string, mixed> $declaration
+     *
+     * @return array<string, Index> the context's indexes, keyed by name
+     */
+    private function indexesOf(array $declaration, string $context): array
+    {
+        $shapes = Typed::document($declaration['indexes']);
+        $names = Typed::strings(Typed::document(Typed::document($declaration['tables'])[$context])['indexes']);
+
+        return array_combine($names, array_map(static fn (string $name): array => self::indexShaped(Typed::document($shapes[$name])), $names));
+    }
+
+    /**
+     * @param array<string, mixed> $declared
+     *
+     * @return Index
+     */
+    private static function indexShaped(array $declared): array
+    {
+        return ['partition' => Typed::string($declared['partition']), 'sort' => Typed::string($declared['sort']), 'projection' => Typed::string($declared['projection'])];
     }
 
     private function drop(string $name): void
@@ -91,24 +135,51 @@ final readonly class Tables
         }
     }
 
-    private function create(string $name): void
+    /**
+     * @param array<string, Index> $indexes
+     */
+    private function create(string $name, array $indexes): void
     {
         $this->client->createTable([
             'TableName' => $name,
             'BillingMode' => 'PAY_PER_REQUEST',
-            'AttributeDefinitions' => array_map(static fn (string $key): array => ['AttributeName' => $key, 'AttributeType' => 'S'], self::KEYS),
+            'AttributeDefinitions' => array_map(static fn (string $key): array => ['AttributeName' => $key, 'AttributeType' => 'S'], self::keysOf($indexes)),
             'KeySchema' => self::keySchema('PK', 'SK'),
-            'GlobalSecondaryIndexes' => [
-                ['IndexName' => Table::BY_GSI1, 'KeySchema' => self::keySchema('GSI1PK', 'GSI1SK'), 'Projection' => ['ProjectionType' => 'ALL']],
-                ['IndexName' => Table::BY_GSI2, 'KeySchema' => self::keySchema('GSI2PK', 'GSI2SK'), 'Projection' => ['ProjectionType' => 'ALL']],
-                ['IndexName' => Table::BY_NAME, 'KeySchema' => self::keySchema('NAMEPK', 'NAMESK'), 'Projection' => ['ProjectionType' => 'KEYS_ONLY']],
-                ['IndexName' => Table::BY_EMAIL, 'KeySchema' => self::keySchema('EMAILPK', 'EMAILSK'), 'Projection' => ['ProjectionType' => 'KEYS_ONLY']],
-                ['IndexName' => Table::BY_PHONE, 'KeySchema' => self::keySchema('PHONEPK', 'PHONESK'), 'Projection' => ['ProjectionType' => 'KEYS_ONLY']],
-            ],
+            'GlobalSecondaryIndexes' => self::secondaryIndexes($indexes),
             'StreamSpecification' => ['StreamEnabled' => true, 'StreamViewType' => 'NEW_IMAGE'],
         ]);
         $this->client->waitUntil('TableExists', ['TableName' => $name]);
         $this->client->updateTimeToLive(['TableName' => $name, 'TimeToLiveSpecification' => ['Enabled' => true, 'AttributeName' => self::EXPIRES_AT]]);
+    }
+
+    /**
+     * @param array<string, Index> $indexes
+     *
+     * @return list<string> the table's key attributes and those of its indexes
+     */
+    private static function keysOf(array $indexes): array
+    {
+        $keys = ['PK', 'SK'];
+
+        foreach ($indexes as $index) {
+            array_push($keys, $index['partition'], $index['sort']);
+        }
+
+        return $keys;
+    }
+
+    /**
+     * @param array<string, Index> $indexes
+     *
+     * @return list<array{IndexName: string, KeySchema: list<array{AttributeName: string, KeyType: 'HASH'|'RANGE'}>, Projection: array{ProjectionType: string}}>
+     */
+    private static function secondaryIndexes(array $indexes): array
+    {
+        return array_map(
+            static fn (string $name, array $index): array => ['IndexName' => $name, 'KeySchema' => self::keySchema($index['partition'], $index['sort']), 'Projection' => ['ProjectionType' => $index['projection']]],
+            array_keys($indexes),
+            $indexes,
+        );
     }
 
     /**

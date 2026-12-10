@@ -46,6 +46,20 @@ class TablesTest extends KernelTestCase
         }
     }
 
+    public function testATableCarriesTheIndexesItsContextDeclaresAndNoOther(): void
+    {
+        $tables = $this->tables();
+        $tables->recreate();
+
+        foreach ($tables->names() as $name) {
+            $carried = array_map(static fn (array $index): string => Typed::string($index['IndexName']), $this->indexesOf($name));
+            sort($carried);
+            $declared = Typed::strings($this->declaredFor($name)['indexes']);
+            sort($declared);
+            $this->assertSame($declared, $carried, $name);
+        }
+    }
+
     public function testEmptyingTheTablesRemovesTheirItemsAndKeepsTheirStreams(): void
     {
         $tables = $this->tables();
@@ -88,6 +102,17 @@ class TablesTest extends KernelTestCase
     private function indexesOf(string $name): array
     {
         return Typed::documents(Typed::document($this->client()->describeTable(['TableName' => $name])['Table'])['GlobalSecondaryIndexes'] ?? []);
+    }
+
+    /**
+     * @return array<string, mixed> the declaration of the context whose name ends the table's
+     */
+    private function declaredFor(string $name): array
+    {
+        $tables = Typed::document($this->declaration()['tables']);
+        $context = array_find(array_keys($tables), static fn (string $context): bool => str_ends_with($name, '-'.$context));
+
+        return Typed::document($tables[Typed::string($context)]);
     }
 
     /**
