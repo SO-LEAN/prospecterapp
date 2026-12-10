@@ -8,15 +8,22 @@ export type ContactInList = components['schemas']['ContactInListResource']
 export type OrganizationOfContact = components['schemas']['OrganizationOfContactResource']
 export type TagsOfContact = components['schemas']['TagsOfContactResource']
 
-/** The contacts that the search finds, slice by slice. "Load more" asks for the next slice. */
-export const contactSlicesQuery = (q: string) =>
-  infiniteQueryOptions({
-    queryKey: ['get', '/api/contacts', { params: { query: { q } } }, 'slices'],
+/**
+ * The contacts that the search finds, slice by slice. "Load more" asks for the next slice. `withoutOthers` leaves out
+ * the contacts a colleague holds until they attach them (ADR 0146).
+ */
+export const contactSlicesQuery = (q: string, withoutOthers = false) => {
+  const query = withoutOthers ? { q, withoutOthersContacts: true } : { q }
+  return infiniteQueryOptions({
+    queryKey: ['get', '/api/contacts', { params: { query } }, 'slices'],
     queryFn: async ({ pageParam, signal }) =>
-      dataOf(await fetchClient.GET('/api/contacts', { params: { query: { q, after: pageParam } }, signal })),
+      dataOf(
+        await fetchClient.GET('/api/contacts', { params: { query: { ...query, after: pageParam } }, signal }),
+      ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (slice) => nextSliceOf(slice._links),
   })
+}
 
 export const contactQuery = (id: string) =>
   api.queryOptions('get', '/api/contacts/{id}', { params: { path: { id } } })

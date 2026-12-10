@@ -740,6 +740,7 @@ export const fr = {
     mayNotCollect: 'Vous ne pouvez pas enregistrer de contact.',
     picture: { change: 'Changer la photo', add: 'Ajouter une photo' },
     searchPlaceholder: 'Rechercher par nom ou e-mail…',
+    withoutOthers: 'Masquer les contacts des autres membres',
     alreadyKnown: {
       known: 'Cette personne est déjà dans votre base :',
       toConfirm: 'Elle ressemble à ces contacts de votre base :',
