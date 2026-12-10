@@ -24,6 +24,7 @@ final class ForgetInterlocutorOfForgottenContactPolicyTest extends TestCase
     private const string OPPORTUNITY = '01960000-0000-7000-8000-000000000004';
     private const string ORGANIZATION = '01960000-0000-7000-8000-000000000005';
     private const string WITHOUT_INTERLOCUTOR = '01960000-0000-7000-8000-000000000006';
+    private const string ANOTHER_OPPORTUNITY = '01960000-0000-7000-8000-000000000008';
     private const string AT = '2026-12-14 16:30 UTC';
 
     private InMemoryDatabase $database;
@@ -33,13 +34,17 @@ final class ForgetInterlocutorOfForgottenContactPolicyTest extends TestCase
         $this->database = new InMemoryDatabase();
         $opportunities = new InMemoryOpportunityRepository($this->database);
         $opportunities->save(OpenedOpportunity::with(self::OPPORTUNITY, self::ACCOUNT, self::MEMBER, self::ORGANIZATION, self::CONTACT));
+        $opportunities->save(OpenedOpportunity::with(self::ANOTHER_OPPORTUNITY, self::ACCOUNT, self::MEMBER, self::ORGANIZATION, self::CONTACT));
         $opportunities->save(OpenedOpportunity::with(self::WITHOUT_INTERLOCUTOR, self::ACCOUNT, self::MEMBER, self::ORGANIZATION));
     }
 
     public function testEachOpportunityOfTheForgottenContactGetsItsCommand(): void
     {
         $this->assertEquals(
-            [self::OPPORTUNITY => new ForgetInterlocutorOfForgottenContact(self::ACCOUNT, self::OPPORTUNITY, self::CONTACT, new \DateTimeImmutable(self::AT))],
+            [
+                self::OPPORTUNITY => $this->forgettingIn(self::OPPORTUNITY),
+                self::ANOTHER_OPPORTUNITY => $this->forgettingIn(self::ANOTHER_OPPORTUNITY),
+            ],
             $this->policy()($this->forgetting(self::CONTACT)),
         );
     }
@@ -57,5 +62,10 @@ final class ForgetInterlocutorOfForgottenContactPolicyTest extends TestCase
     private function forgetting(string $contact): ContactForgotten
     {
         return new ContactForgotten(self::ACCOUNT, self::MEMBER, $contact, new \DateTimeImmutable(self::AT));
+    }
+
+    private function forgettingIn(string $opportunity): ForgetInterlocutorOfForgottenContact
+    {
+        return new ForgetInterlocutorOfForgottenContact(self::ACCOUNT, $opportunity, self::CONTACT, new \DateTimeImmutable(self::AT));
     }
 }
