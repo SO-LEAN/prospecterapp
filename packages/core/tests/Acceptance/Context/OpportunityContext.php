@@ -11,11 +11,14 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
@@ -63,6 +66,7 @@ final class OpportunityContext implements Context
      */
     private array $opportunities = [];
     private ?string $last = null;
+    private ?OpportunitySheet $consulted = null;
 
     /**
      * A stage is sent as the client sends it. A label the scenario does not know is sent as it is.
@@ -206,6 +210,7 @@ final class OpportunityContext implements Context
         );
     }
 
+    #[Given('j\'ai ouvert l\'opportunité :name avec :organization, un TJM de :rate €, un démarrage le :startsOn et une durée de :days jours')]
     #[When('j\'ouvre l\'opportunité :name avec :organization, un TJM de :rate €, un démarrage le :startsOn et une durée de :days jours')]
     public function iOpenTheOpportunityWithItsEngagement(string $name, string $organization, int $rate, string $startsOn, int $days): void
     {
@@ -443,5 +448,86 @@ final class OpportunityContext implements Context
             days: $days ?? $deal->engagement->days,
             executedAt: $this->application->now(),
         ));
+    }
+
+    #[When('je consulte l\'opportunité :name')]
+    public function iConsultTheOpportunity(string $name): void
+    {
+        $this->consulted = $this->application->consultOpportunity(new ConsultOpportunity($this->scenario->me()->id()->value, $this->idOf($name)));
+    }
+
+    #[When('un prospecteur de :account consulte l\'opportunité :name')]
+    public function aProspectorOfConsultsTheOpportunity(string $account, string $name): void
+    {
+        $this->consulted = $this->application->consultOpportunity(new ConsultOpportunity($this->prospectorOf($account), $this->idOf($name)));
+    }
+
+    #[Then('je lis l\'opportunité :')]
+    public function iReadTheOpportunity(TableNode $table): void
+    {
+        $expected = Vocabulary::rows($table);
+        if (isset($expected['interlocuteur'])) {
+            $expected['interlocuteur'] = $this->scenario->personIdOf($expected['interlocuteur']);
+        }
+        if (isset($expected['close le'])) {
+            $expected['close le'] = Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($expected['close le']));
+        }
+
+        Expect::same($expected, array_intersect_key($this->described($this->consultedSheet()), $expected));
+    }
+
+    #[Then('sa fiche montre la frise :')]
+    public function itsSheetShowsTheTimeline(TableNode $table): void
+    {
+        $labels = array_flip(array_map(static fn (OpportunityStage $stage): string => $stage->value, self::STAGES));
+        $shown = array_map(static fn (StageInSheet $entry): array => ['étape' => $labels[$entry->stage], 'depuis' => Vocabulary::describeFrenchMoment($entry->enteredAt)], $this->consultedSheet()->stages);
+
+        Expect::same(array_map(static fn (array $row): array => ['étape' => $row['étape'], 'depuis' => Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($row['depuis']))], $table->getColumnsHash()), $shown);
+    }
+
+    #[Then('elle permet :intents')]
+    public function itAllows(string $intents): void
+    {
+        Expect::same(explode(', ', $intents), $this->consultedSheet()->possibleIntents);
+    }
+
+    #[Then('elle vient de l\'échange avec :contact')]
+    public function itComesFromTheExchange(string $contact): void
+    {
+        Expect::same($this->exchangeWith($contact), $this->consultedSheet()->openedFromExchangeId);
+    }
+
+    private function consultedSheet(): OpportunitySheet
+    {
+        return $this->consulted ?? throw new \LogicException(sprintf('The opportunity was not read: %s', $this->application->refusal()?->getMessage()));
+    }
+
+    /**
+     * @return array<string, string|null> what the member reads, under the scenarios' labels
+     */
+    private function described(OpportunitySheet $sheet): array
+    {
+        $stages = array_flip(array_map(static fn (OpportunityStage $stage): string => $stage->value, self::STAGES));
+        $reasons = array_flip(array_map(static fn (LossReason $reason): string => $reason->value, self::LOSS_REASONS));
+
+        return [
+            'nom' => $sheet->name,
+            'organisation' => $sheet->organizationName,
+            'client final' => $sheet->endClientName,
+            'interlocuteur' => $sheet->interlocutorId,
+            'étape' => $stages[$sheet->stage],
+            'TJM' => null === $sheet->dailyRate ? null : intdiv($sheet->dailyRate, self::CENTS).' €',
+            'démarrage' => $sheet->startsOn?->format('d/m/Y'),
+            'durée' => null === $sheet->days ? null : $sheet->days.' jours',
+            'montant estimé' => null === $sheet->estimatedAmount ? null : intdiv($sheet->estimatedAmount, self::CENTS).' €',
+            'issue' => match ($sheet->outcome) {
+                'won' => 'gagnée',
+                'lost' => 'perdue',
+                default => 'ouverte',
+            },
+            'raison' => null === $sheet->lossReason ? null : $reasons[$sheet->lossReason],
+            'commentaire' => $sheet->lossComment,
+            'close le' => null === $sheet->closedAt ? null : Vocabulary::describeFrenchMoment($sheet->closedAt),
+        ];
     }
 }

@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Core\Double;
+
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
+use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\Opportunity;
+use Prospecter\Core\Sales\Domain\Model\OpportunityId;
+use Prospecter\Core\Sales\Domain\Model\OpportunityIntent;
+use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
+use Prospecter\Core\Sales\Domain\Model\Outcome;
+use Prospecter\Core\Sales\Domain\Model\StageEntry;
+use Prospecter\Core\Sales\Domain\Rule\OpportunityPossibilities;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+/**
+ * The DynamoDB retriever in the scenarios: the opportunities that the repository saved, read without their getters.
+ */
+final readonly class InMemoryOpportunitySheetRetriever implements OpportunitySheetRetriever
+{
+    public function __construct(private InMemoryDatabase $database)
+    {
+    }
+
+    public function get(AccountId $accountId, OpportunityId $id): OpportunitySheet
+    {
+        $opportunity = $this->database->opportunity($accountId->value, $id->value) ?? throw UnknownOpportunity::identifiedBy($id);
+
+        return self::sheetOf($opportunity);
+    }
+
+    private static function sheetOf(Opportunity $opportunity): OpportunitySheet
+    {
+        $state = StateOf::the($opportunity);
+        $deal = $state->object('deal', Deal::class);
+        $outcome = $state->objectOrNull('outcome', Outcome::class);
+        $stage = $state->value('stage');
+
+        return new OpportunitySheet(
+            id: $opportunity->id()->value,
+            name: $deal->name->value,
+            organizationId: $deal->organization->id->value,
+            organizationName: $deal->organization->name,
+            endClientId: $deal->endClient?->id->value,
+            endClientName: $deal->endClient?->name,
+            interlocutorId: $deal->interlocutor?->value,
+            openedFromExchangeId: $deal->openedFrom?->value,
+            stage: $stage instanceof OpportunityStage ? $stage->value : throw new \UnexpectedValueException('An opportunity has a stage'),
+            dailyRate: $deal->engagement->dailyRate,
+            startsOn: $deal->engagement->startsOn,
+            days: $deal->engagement->days,
+            estimatedAmount: $deal->engagement->estimatedAmount(),
+            stages: array_map(static fn (StageEntry $entry): StageInSheet => new StageInSheet($entry->stage->value, $entry->enteredAt), $state->listOf('stages', StageEntry::class)),
+            outcome: null === $outcome ? null : ($outcome->isWon() ? 'won' : 'lost'),
+            lossReason: $outcome?->lossReason?->value,
+            lossComment: $outcome?->comment,
+            closedAt: $outcome?->closedAt,
+            possibleIntents: array_map(static fn (OpportunityIntent $intent): string => $intent->name, OpportunityPossibilities::given(closed: null !== $outcome)),
+            authorId: $state->object('author', MemberId::class)->value,
+            createdAt: $state->object('createdAt', \DateTimeImmutable::class),
+            modifiedAt: $state->object('modifiedAt', \DateTimeImmutable::class),
+        );
+    }
+}

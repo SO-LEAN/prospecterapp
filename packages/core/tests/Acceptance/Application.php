@@ -553,12 +553,16 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\KeptOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunityOfUnprospectedOrganization\LoseOpportunityOfUnprospectedOrganizationHandler;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
 use Prospecter\Core\Sales\Application\Policy\ForgetInterlocutorOfForgottenContactPolicy;
@@ -632,6 +636,7 @@ use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
 use Tests\Core\Double\InMemoryOpportunitiesRetriever;
 use Tests\Core\Double\InMemoryOpportunityRepository;
+use Tests\Core\Double\InMemoryOpportunitySheetRetriever;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
@@ -1111,6 +1116,16 @@ final class Application
     public function recordIn(int $version, Fact $fact): void
     {
         $this->factRecorder->recordIn($version, $fact);
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     */
+    public function consultOpportunity(ConsultOpportunity $query): ?OpportunitySheet
+    {
+        $kept = new KeptOpportunity();
+
+        return $this->ask(new ConsultOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations), $query, $kept) ? $kept->opportunity : null;
     }
 
     public function consultOrganization(ConsultOrganization $query): ?OrganizationSheet
