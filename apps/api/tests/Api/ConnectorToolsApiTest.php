@@ -31,6 +31,20 @@ class ConnectorToolsApiTest extends ApiTestCase
         $this->assertArrayHasKey('_links', $connections);
     }
 
+    /**
+     * The tool checks its controller's role itself (`Security\ToolAccess`), whatever the MCP bundle does with a
+     * tool's `#[IsGranted]`. Without that check, the core would refuse the reading with another reason. An
+     * administrator's AI reads the client: `ReadingToolsApiTest`.
+     */
+    public function testTheAiOfAProspectorIsRefusedTheToolReservedToTheAdministrator(): void
+    {
+        $this->login();
+
+        $refused = $this->answerOf($this->callWithoutHandshake('get-google-client'));
+
+        $this->assertSame([403, 'roleNotAllowed', 'Your role does not allow this action.'], [$refused['status'] ?? null, $refused['reason'] ?? null, $refused['detail'] ?? null]);
+    }
+
     public function testTheAiFindsTheConnectionGoogleRefusesToReconnect(): void
     {
         $this->keepTheKernel();
