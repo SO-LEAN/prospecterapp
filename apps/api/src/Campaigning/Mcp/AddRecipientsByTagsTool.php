@@ -27,7 +27,7 @@ final readonly class AddRecipientsByTagsTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'add-recipients-by-tags', description: 'Add to a frozen campaign\'s recipients the contacts that carry every chosen tag and the channel\'s tag. A contact already kept is kept once. Needs the right to manage personal data. Returns the campaign.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
+    #[McpTool(name: 'add-recipients-by-tags', description: 'Add to a frozen campaign\'s recipients the contacts that carry every chosen tag and the channel\'s tag. A contact already kept is kept once. A contact to attach, whom no organization names yet, is left out. Needs the right to manage personal data. Returns the campaign.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
     public function __invoke(string $id, array $tags): array
     {
         return $this->writes->write(

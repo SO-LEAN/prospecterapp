@@ -27,7 +27,7 @@ final readonly class AddRecipientTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'add-campaign-recipient', description: 'Add a chosen contact to a frozen campaign\'s recipients. A contact is kept once. Needs the right to manage personal data. Returns the campaign.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
+    #[McpTool(name: 'add-campaign-recipient', description: 'Add a chosen contact to a frozen campaign\'s recipients. A contact is kept once. A contact to attach, whom no organization names yet, is refused (contactToAttach): attach them first. Needs the right to manage personal data. Returns the campaign.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
     public function __invoke(string $id, string $contactId): array
     {
         return $this->writes->write(

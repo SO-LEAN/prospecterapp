@@ -25,7 +25,7 @@ final readonly class FreezeCampaignTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'freeze-campaign', description: 'Freeze a draft campaign: the contacts it targets now become its recipients for good, and its channel and tags no longer change. Needs the right to manage personal data. Returns the campaign.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false))]
+    #[McpTool(name: 'freeze-campaign', description: 'Freeze a draft campaign: the contacts it targets now become its recipients for good, except the contacts to attach, whom no organization names yet, and its channel and tags no longer change. Needs the right to manage personal data. Returns the campaign.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false))]
     public function __invoke(string $id): array
     {
         return $this->writes->change(
