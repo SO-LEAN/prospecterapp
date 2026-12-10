@@ -141,3 +141,15 @@ Fonctionnalité: Rechercher mes contacts
       | prénom | nom      |
       | Ada    | Lovelace |
     Et c'est la dernière tranche
+
+  Scénario: Une tranche dont je masque un contact garde ceux qu'elle a lus et se complète des suivants
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et "Edsger Dijkstra" (edsger@acme.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je liste mes contacts par tranches de 3 sans ceux des autres membres
+    Alors la liste des contacts affiche :
+      | prénom | nom      |
+      | Alan   | Turing   |
+      | Grace  | Hopper   |
+      | Ada    | Lovelace |
+    Et c'est la dernière tranche
