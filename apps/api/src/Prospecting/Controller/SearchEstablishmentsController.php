@@ -8,7 +8,7 @@ use App\Prospecting\OrganizationVoter;
 use App\Prospecting\Presenter\EstablishmentsPresenter;
 use App\Prospecting\Resource\EstablishmentsResource;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\SearchEstablishments\SearchEstablishments;
@@ -34,9 +34,9 @@ final readonly class SearchEstablishmentsController
     #[OA\Get(summary: 'The company directory\'s establishments that the organization may be, to record its SIRET. Their names are like the organization\'s, and those in its municipality come first')]
     #[OA\Response(response: 200, description: 'The proposed establishments. An organization without a corporate name gets none', content: new Model(type: EstablishmentsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 503, description: 'The company directory does not answer for now (`directoryUnreachable`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new ProblemContent())]
+    #[OA\Response(response: 503, description: 'The company directory does not answer for now (`directoryUnreachable`)', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization): JsonResponse
     {
         $presenter = new EstablishmentsPresenter();

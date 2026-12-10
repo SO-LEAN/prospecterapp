@@ -10,7 +10,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Images;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Shared\UploadedFileInfo;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -40,8 +40,8 @@ final readonly class ChangeMyOrganizationLogoController
     #[OA\Post(summary: 'Send my organization\'s new logo (multipart, field "file")')]
     #[OA\Response(response: 200, description: 'My account', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in member does not administer their account (administratorsOnly)', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid image', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in member does not administer their account (administratorsOnly)', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid image', content: new ProblemContent())]
     public function __invoke(#[MapUploadedFile([new Assert\Image(maxSize: Images::LARGEST_BYTES, mimeTypes: Images::TYPES)])] UploadedFile $file, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ChangeMyOrganizationLogo($user->memberId(), new UploadedFileInfo($file), $this->clock->now()));

@@ -6,9 +6,8 @@ namespace App\ToDos\Controller;
 
 use App\Security\User;
 use App\Shared\CommandBus;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\ToDos\ToDoVoter;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\ToDo\EraseToDo\EraseToDo;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
@@ -35,8 +34,8 @@ final readonly class EraseToDoController
     #[OA\Delete(summary: 'Erase a to-do')]
     #[OA\Response(response: 204, description: 'Erased')]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown to-do, or one of another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown to-do, or one of another account', content: new ProblemContent())]
     public function __invoke(ToDoInList $toDo, #[CurrentUser] User $user): Response
     {
         $this->commandBus->dispatch(new EraseToDo($user->memberId(), $toDo->id, $this->clock->now()));

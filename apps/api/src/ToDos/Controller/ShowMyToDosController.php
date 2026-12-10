@@ -6,7 +6,7 @@ namespace App\ToDos\Controller;
 
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\ToDos\Resource\ToDoListResource;
 use App\ToDos\ToDoComposition;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -29,7 +29,7 @@ final readonly class ShowMyToDosController
     #[OA\Get(summary: 'The to-dos that the signed-in member holds and still has to do, the soonest due first')]
     #[OA\Response(response: 200, description: 'My to-dos', content: new Model(type: ToDoListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->toDos->mine($user->memberId()));

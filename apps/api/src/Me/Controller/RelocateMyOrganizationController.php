@@ -10,7 +10,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Input\AddressInput;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganization;
@@ -37,8 +37,8 @@ final readonly class RelocateMyOrganizationController
     #[OA\Patch(summary: 'Move my organization to an address and locate it again. The routes to the organizations start there. An empty address removes it.')]
     #[OA\Response(response: 200, description: 'My account', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid address', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid address', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] AddressInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RelocateMyOrganization(memberId: $user->memberId(), street: $input->street, postalCode: $input->postalCode, city: $input->city, country: $input->country, executedAt: $this->clock->now()));

@@ -10,7 +10,7 @@ use App\Prospecting\Resource\OrganizationResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
@@ -39,9 +39,9 @@ final readonly class DismissPossibleDuplicateController
     #[OA\Delete(summary: 'State, after checking, that the organization is not a duplicate of the one it resembles. Neither one is flagged for the other again')]
     #[OA\Response(response: 200, description: 'The organization without this possible duplicate', content: new Model(type: OrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one in another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The organization is not suspected of being a duplicate of this one', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one in another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The organization is not suspected of being a duplicate of this one', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, string $duplicateId, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new DismissPossibleDuplicate(prospectorId: $user->memberId(), id: $organization->id, duplicateId: $duplicateId, executedAt: $this->clock->now()));

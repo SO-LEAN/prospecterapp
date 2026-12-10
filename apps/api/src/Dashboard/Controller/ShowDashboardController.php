@@ -8,7 +8,7 @@ use App\Dashboard\DashboardComposition;
 use App\Dashboard\Resource\DashboardResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,7 +28,7 @@ final readonly class ShowDashboardController
     #[OA\Get(summary: 'Get my organization\'s figures and the organizations to place on a map')]
     #[OA\Response(response: 200, description: 'My dashboard', content: new Model(type: DashboardResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->dashboard->read($user->memberId()));

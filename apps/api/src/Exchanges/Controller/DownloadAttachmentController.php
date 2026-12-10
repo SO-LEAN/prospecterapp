@@ -9,7 +9,7 @@ use App\Exchanges\ExchangeVoter;
 use App\Exchanges\Resource\AttachmentDownloadResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
@@ -33,8 +33,8 @@ final readonly class DownloadAttachmentController
     #[OA\Get(summary: 'Where to read a file attached to an exchange, for one minute')]
     #[OA\Response(response: 200, description: 'A link signed for one minute', content: new Model(type: AttachmentDownloadResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange or attachment, or one of another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange or attachment, or one of another account', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, string $attachmentId, #[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->downloads->of($user->memberId(), $exchange->id, $attachmentId));

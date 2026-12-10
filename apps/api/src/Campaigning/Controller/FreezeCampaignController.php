@@ -10,7 +10,7 @@ use App\Campaigning\Resource\CampaignResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Campaigns\Application\Campaign\FreezeCampaign\FreezeCampaign;
@@ -40,10 +40,10 @@ final readonly class FreezeCampaignController
     #[OA\Post(summary: 'Freeze a draft campaign: the contacts it targets now become its recipients for good, except the contacts to attach, and its channel and tags no longer change')]
     #[OA\Response(response: 200, description: 'The frozen campaign', content: new Model(type: CampaignResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown campaign, or a campaign of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'No longer a draft', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Nobody targeted, or more than 500 contacts', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown campaign, or a campaign of another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'No longer a draft', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Nobody targeted, or more than 500 contacts', content: new ProblemContent())]
     public function __invoke(CampaignSheet $campaign, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new FreezeCampaign($user->memberId(), $campaign->id, $this->clock->now()));

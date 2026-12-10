@@ -12,7 +12,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanOrganizationExchange\PlanOrganizationExchange;
@@ -46,10 +46,10 @@ final readonly class PlanOrganizationExchangeController
     #[OA\Post(summary: 'Plan a call, a meeting or a video call with the organization itself, or with one of its contacts, held by the signed-in member')]
     #[OA\Response(response: 201, description: 'The exchanges to come with the organization, the new one among them', content: new Model(type: OrganizationTimelineResource::class), headers: [new OA\Header(header: 'Location', description: 'The new exchange', schema: new OA\Schema(type: 'string'))])]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'The organization is unknown or belongs to another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The person is not a contact of the organization', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The organization is unknown or belongs to another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The person is not a contact of the organization', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] OrganizationPlannedExchangeInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $exchange = $input->exchange;

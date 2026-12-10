@@ -8,7 +8,7 @@ use App\Connectors\GoogleClientReader;
 use App\Connectors\Resource\GoogleClientResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,7 +30,7 @@ final readonly class ConsultMyGoogleClientController
     #[OA\Get(summary: 'Get my account\'s Google client and the redirect URI to declare in it. The client\'s secret is never returned')]
     #[OA\Response(response: 200, description: 'My account\'s Google client', content: new Model(type: GoogleClientResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->googleClientReader->read($user));

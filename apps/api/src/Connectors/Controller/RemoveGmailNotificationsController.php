@@ -9,7 +9,7 @@ use App\Connectors\Resource\GoogleClientResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\Client\RemoveMailboxNotifications\RemoveMailboxNotifications;
@@ -37,9 +37,9 @@ final readonly class RemoveGmailNotificationsController
     #[OA\Delete(summary: 'Remove my account\'s topic. The Gmail e-mail import is no longer offered. The mailboxes\' watches expire within their week')]
     #[OA\Response(response: 200, description: 'My account\'s Google client, without its topic', content: new Model(type: GoogleClientResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'My account has no Google client', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'My account has no Google client', content: new ProblemContent())]
+    #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`)', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RemoveMailboxNotifications($user->memberId(), self::GOOGLE, $this->clock->now()));

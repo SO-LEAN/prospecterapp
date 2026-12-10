@@ -10,7 +10,7 @@ use App\PersonalData\Input\PersonNameInput;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\PersonalData\Application\Person\RenamePerson\RenamePerson;
@@ -37,8 +37,8 @@ final readonly class ChangeMyNameController
     #[OA\Patch(summary: 'Change my first and last names. Nothing else changes.')]
     #[OA\Response(response: 200, description: 'My account', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid name', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid name', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] PersonNameInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RenamePerson(readerId: $user->memberId(), id: $user->personId(), firstName: $input->firstName, lastName: $input->lastName, executedAt: $this->clock->now()));

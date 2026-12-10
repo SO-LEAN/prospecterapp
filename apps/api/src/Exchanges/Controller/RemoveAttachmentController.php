@@ -10,7 +10,7 @@ use App\Exchanges\Resource\ExchangeDetailResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachment;
@@ -40,8 +40,8 @@ final readonly class RemoveAttachmentController
     #[OA\Delete(summary: 'Remove a file attached to an exchange, and forget it')]
     #[OA\Response(response: 200, description: 'The exchange without the file', content: new Model(type: ExchangeDetailResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange or attachment, or one of another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange or attachment, or one of another account', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, string $attachmentId, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RemoveAttachment(prospectorId: $user->memberId(), exchangeId: $exchange->id, id: $attachmentId, executedAt: $this->clock->now()));

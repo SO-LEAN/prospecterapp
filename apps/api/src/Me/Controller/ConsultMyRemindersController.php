@@ -8,7 +8,7 @@ use App\Me\MyRemindersReader;
 use App\Me\Resource\RemindersResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,7 +30,7 @@ final readonly class ConsultMyRemindersController
     #[OA\Get(summary: 'Get whether I am reminded of my planned exchanges, and how long before. The default is ten minutes before.')]
     #[OA\Response(response: 200, description: 'My reminders', content: new Model(type: RemindersResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->myRemindersReader->read($user->memberId()));

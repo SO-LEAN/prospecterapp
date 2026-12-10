@@ -11,7 +11,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Clock\ClockInterface;
@@ -40,8 +40,8 @@ final readonly class PrepareCampaignController
     #[OA\Post(summary: 'Prepare a team campaign as a draft')]
     #[OA\Response(response: 201, description: 'The prepared draft', content: new Model(type: CampaignResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'No name or a name too long, an unknown channel, no tag or more than five tags counting the channel\'s tag, a message too long, or a subject for a channel other than e-mail', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'No name or a name too long, an unknown channel, no tag or more than five tags counting the channel\'s tag, a message too long, or a subject for a channel other than e-mail', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] CampaignInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $id = $this->identities->next();

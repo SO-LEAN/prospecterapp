@@ -7,8 +7,7 @@ namespace App\Campaigning\Controller;
 use App\Campaigning\CampaignVoter;
 use App\Security\User;
 use App\Shared\CommandBus;
-use App\Shared\Resource\ProblemResource;
-use Nelmio\ApiDocBundle\Attribute\Model;
+use App\Shared\Resource\ProblemContent;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Campaigns\Application\Campaign\DiscardCampaign\DiscardCampaign;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
@@ -35,9 +34,9 @@ final readonly class DiscardCampaignController
     #[OA\Delete(summary: 'Discard a campaign that never started')]
     #[OA\Response(response: 204, description: 'Discarded')]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown campaign, or a campaign of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'Started: a started campaign is stopped, never discarded', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown campaign, or a campaign of another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'Started: a started campaign is stopped, never discarded', content: new ProblemContent())]
     public function __invoke(CampaignSheet $campaign, #[CurrentUser] User $user): Response
     {
         $this->commandBus->dispatch(new DiscardCampaign($user->memberId(), $campaign->id, $this->clock->now()));

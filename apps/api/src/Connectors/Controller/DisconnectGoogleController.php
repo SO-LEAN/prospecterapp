@@ -9,7 +9,7 @@ use App\Connectors\Resource\ConnectionsResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\Connection\Disconnect\Disconnect;
@@ -37,8 +37,8 @@ final readonly class DisconnectGoogleController
     #[OA\Delete(summary: 'Disconnect my Google account. The access is revoked at Google, then forgotten')]
     #[OA\Response(response: 200, description: 'My connections, without Google', content: new Model(type: ConnectionsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'No connection to Google', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'No connection to Google', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new Disconnect($user->memberId(), self::GOOGLE, $this->clock->now()));

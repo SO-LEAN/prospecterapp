@@ -11,7 +11,7 @@ use App\Prospecting\Resource\OrganizationResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContact;
@@ -42,10 +42,10 @@ final readonly class AddContactController
     #[OA\Post(summary: 'Add a person that my account prospects to the organization\'s contacts')]
     #[OA\Response(response: 200, description: 'The organization with its new contact', content: new Model(type: OrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization or contact, or one in another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The person is already one of the organization\'s contacts', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid person id', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization or contact, or one in another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The person is already one of the organization\'s contacts', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid person id', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] ContactInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new AddContact(prospectorId: $user->memberId(), id: $organization->id, personId: $input->personId, executedAt: $this->clock->now()));

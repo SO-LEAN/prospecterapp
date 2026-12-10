@@ -10,7 +10,7 @@ use App\Booking\Resource\BookingPageResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Booking\Application\BookingPage\ChooseSlotDuration\ChooseSlotDuration;
@@ -37,7 +37,7 @@ final readonly class ChooseSlotDurationController
     #[OA\Patch(summary: 'Choose how long each slot of my page lasts: 15, 30 or 60 minutes. Each window must hold one slot')]
     #[OA\Response(response: 200, description: 'My booking page', content: new Model(type: BookingPageResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 422, description: 'A duration off the list, or a window shorter than a slot', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'A duration off the list, or a window shorter than a slot', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] SlotDurationInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ChooseSlotDuration(

@@ -10,7 +10,7 @@ use App\Booking\Resource\BookingPageResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Booking\Application\BookingPage\OfferChannels\OfferChannels;
@@ -37,7 +37,7 @@ final readonly class OfferChannelsController
     #[OA\Patch(summary: 'Choose how bookers meet me: a call, a video call, or both. An open page offers at least one')]
     #[OA\Response(response: 200, description: 'My booking page', content: new Model(type: BookingPageResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 422, description: 'No channel while the page is open, or an unknown channel', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'No channel while the page is open, or an unknown channel', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] ChannelsInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new OfferChannels(

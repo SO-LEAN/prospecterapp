@@ -9,7 +9,7 @@ use App\Booking\Resource\BookingPageResource;
 use App\Security\User;
 use App\Shared\Input\MyClockQuery;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -33,7 +33,7 @@ final readonly class ConsultMyBookingPageController
     #[OA\Get(summary: 'Get my booking page: my windows, my inactive periods that have not ended on my clock, my channels, whether it is open, its link, and whether my calendar is connected')]
     #[OA\Response(response: 200, description: 'My booking page, closed and empty until I set it', content: new Model(type: BookingPageResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 422, description: 'An unknown time zone', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'An unknown time zone', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY, mapWhenEmpty: true)] MyClockQuery $clock): JsonResponse
     {
         return $this->jsonResponses->of($this->myBookingPageReader->read($user->memberId(), $clock->timeZone));

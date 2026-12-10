@@ -8,7 +8,7 @@ use App\Prospecting\OrganizationVoter;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Tags\Input\TagsInput;
 use App\Tags\Resource\TagsResource;
 use App\Tags\TagHolder;
@@ -42,9 +42,9 @@ final readonly class TagOrganizationController
     #[OA\Post(summary: 'Put tags on the organization. A tag it already carries is kept once')]
     #[OA\Response(response: 200, description: 'The organization\'s tags now', content: new Model(type: TagsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or an organization of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'No tag, text that makes no tag (`invalidTag`), or an automatic tag (`automaticTag`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or an organization of another account', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'No tag, text that makes no tag (`invalidTag`), or an automatic tag (`automaticTag`)', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] TagsInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new PutTags(memberId: $user->memberId(), holder: TagHolder::Organization->value, holderId: $organization->id, tags: $input->tags, executedAt: $this->clock->now()));

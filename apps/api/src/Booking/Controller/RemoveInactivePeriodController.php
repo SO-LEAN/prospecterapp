@@ -9,7 +9,7 @@ use App\Booking\Resource\BookingPageResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Booking\Application\BookingPage\RemoveInactivePeriod\RemoveInactivePeriod;
@@ -36,7 +36,7 @@ final readonly class RemoveInactivePeriodController
     #[OA\Delete(summary: 'Remove one of my inactive periods. Its days are bookable again, as my windows say')]
     #[OA\Response(response: 200, description: 'My booking page', content: new Model(type: BookingPageResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 404, description: 'I have no inactive period with this id', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 404, description: 'I have no inactive period with this id', content: new ProblemContent())]
     public function __invoke(string $id, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RemoveInactivePeriod(memberId: $user->memberId(), periodId: $id, executedAt: $this->clock->now()));

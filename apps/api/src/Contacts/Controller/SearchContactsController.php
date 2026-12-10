@@ -9,7 +9,7 @@ use App\Contacts\Resource\ContactListResource;
 use App\PersonalData\Input\ContactListQuery;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -34,8 +34,8 @@ final readonly class SearchContactsController
     #[OA\Get(summary: 'Search the persons my organization prospects, with their organizations. Search by name, or by email with the right to manage personal data')]
     #[OA\Response(response: 200, description: 'A slice of contacts, most recent first, the next one at the link next', content: new Model(type: ContactListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'An unknown query parameter, or an invalid value', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] ContactListQuery $query = new ContactListQuery()): JsonResponse
     {
         return $this->jsonResponses->of($this->contacts->search($user->memberId(), $query->q, $query->after, $query->withoutOthersContacts));

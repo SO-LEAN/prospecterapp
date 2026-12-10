@@ -7,7 +7,7 @@ namespace App\SignIn\Controller;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\SignIn\Input\SignUpInput;
 use App\SignIn\Resource\SignUpResource;
 use App\SignIn\SignUps;
@@ -38,7 +38,7 @@ final readonly class SignUpMyOrganizationController
     #[Route('/api/sign-ups', name: 'api_sign_up', methods: ['POST'])]
     #[OA\Post(summary: 'Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. An email already known gets the same answer, and nothing is created', security: [])]
     #[OA\Response(response: 202, description: 'The sign-up, which waits for its confirmation', content: new Model(type: SignUpResource::class))]
-    #[OA\Response(response: 422, description: 'An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] SignUpInput $input): JsonResponse
     {
         $id = $this->identities->next();

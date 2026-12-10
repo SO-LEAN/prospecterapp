@@ -10,7 +10,7 @@ use App\Connectors\Resource\GoogleClientResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\Client\ConfigureMailboxNotifications\ConfigureMailboxNotifications;
@@ -39,10 +39,10 @@ final readonly class ConfigureGmailNotificationsController
     #[OA\Patch(summary: 'Name the topic in my account\'s Google Cloud that its members\' mailboxes notify Prospecter through. Also name the service account that pushes the notifications. From then on, the Gmail e-mail import is offered')]
     #[OA\Response(response: 200, description: 'My account\'s Google client', content: new Model(type: GoogleClientResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'My account has no Google client', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'The topic is not named in full (`invalidTopic`), or the service account is not an address', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'My account has no Google client', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'The topic is not named in full (`invalidTopic`), or the service account is not an address', content: new ProblemContent())]
+    #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`)', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] GmailNotificationsInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ConfigureMailboxNotifications(

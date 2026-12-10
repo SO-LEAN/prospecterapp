@@ -9,7 +9,7 @@ use App\Contacts\Resource\ContactResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicate;
@@ -36,9 +36,9 @@ final readonly class DismissPossibleDuplicateOfContactController
     #[OA\Delete(summary: 'Say, once checked, that the contact is not a duplicate of the one they resemble. Neither of them is flagged for the other any more')]
     #[OA\Response(response: 200, description: 'The contact', content: new Model(type: ContactResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The contact is not suspected of being a duplicate of this one (notASuspectedDuplicateContact)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The contact is not suspected of being a duplicate of this one (notASuspectedDuplicateContact)', content: new ProblemContent())]
     public function __invoke(string $id, string $duplicateId, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new DismissPossibleDuplicate(readerId: $user->memberId(), id: $id, duplicateId: $duplicateId, executedAt: $this->clock->now()));

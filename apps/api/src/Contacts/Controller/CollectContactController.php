@@ -11,7 +11,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Clock\ClockInterface;
@@ -42,9 +42,9 @@ final readonly class CollectContactController
     #[OA\Post(summary: 'Collect a person my organization prospects, as a contact of the organizations they work for. At least one organization is required')]
     #[OA\Response(response: 201, description: 'The contact', content: new Model(type: ContactResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'The organization is unknown or belongs to another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid contact, no organization, or email already used by another contact', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The organization is unknown or belongs to another account', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid contact, no organization, or email already used by another contact', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] CollectContactInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $id = $this->identities->next();

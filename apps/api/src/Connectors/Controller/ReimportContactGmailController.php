@@ -6,8 +6,7 @@ namespace App\Connectors\Controller;
 
 use App\Security\User;
 use App\Shared\CommandBus;
-use App\Shared\Resource\ProblemResource;
-use Nelmio\ApiDocBundle\Attribute\Model;
+use App\Shared\Resource\ProblemContent;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\MailImport\CatchUpMailHistory\CatchUpMailHistory;
 use Symfony\Component\Clock\ClockInterface;
@@ -32,9 +31,9 @@ final readonly class ReimportContactGmailController
     #[OA\Post(summary: 'Reimport the e-mails that my Gmail mailbox exchanged with the contact over the past 12 months, the 200 newest. They are imported asynchronously, by the same rules as my e-mail import')]
     #[OA\Response(response: 202, description: 'The reimport started. The e-mails reach the contact\'s timeline')]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not allowed to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'No connection to Google, an unknown contact, or another account\'s contact', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'My e-mail import is not active, or the contact has no e-mail', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not allowed to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'No connection to Google, an unknown contact, or another account\'s contact', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'My e-mail import is not active, or the contact has no e-mail', content: new ProblemContent())]
     public function __invoke(string $id, #[CurrentUser] User $user): Response
     {
         $this->commandBus->dispatch(CatchUpMailHistory::ofContact($user->memberId(), $id, $this->clock->now()));

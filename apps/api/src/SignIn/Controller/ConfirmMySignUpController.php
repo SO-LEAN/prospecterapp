@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\SignIn\Controller;
 
 use App\Shared\CommandBus;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\SignIn\EmailTakenMeanwhile;
 use App\SignIn\Input\SignUpCodeInput;
 use App\SignIn\SignUps;
-use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
@@ -34,7 +33,7 @@ final readonly class ConfirmMySignUpController
     #[Route('/api/sign-ups/{id}/confirmation', name: 'api_sign_up_confirm', methods: ['POST'])]
     #[OA\Post(summary: 'Confirm a sign-up with the code Cognito emailed, without signing in. The sign-up then awaits its validation, and its person cannot sign in until then', security: [])]
     #[OA\Response(response: 204, description: 'The sign-up awaits its validation. An email that another confirmed user signs in with gets the same answer, and its sign-up stays unconfirmed')]
-    #[OA\Response(response: 422, description: 'A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'A missing code, a wrong one or a sign-up nobody made (`codeMismatch`), or an expired code (`codeExpired`)', content: new ProblemContent())]
     public function __invoke(string $id, #[MapRequestPayload] SignUpCodeInput $input): Response
     {
         try {

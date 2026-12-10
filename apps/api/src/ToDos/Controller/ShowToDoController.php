@@ -6,7 +6,7 @@ namespace App\ToDos\Controller;
 
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\ToDos\Resource\ToDoResource;
 use App\ToDos\ToDoComposition;
 use App\ToDos\ToDoVoter;
@@ -33,8 +33,8 @@ final readonly class ShowToDoController
     #[OA\Get(summary: 'A to-do, and what the member can do with it')]
     #[OA\Response(response: 200, description: 'The to-do', content: new Model(type: ToDoResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown to-do, or one of another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown to-do, or one of another account', content: new ProblemContent())]
     public function __invoke(ToDoInList $toDo, #[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->toDos->read($user->memberId(), $toDo->id));

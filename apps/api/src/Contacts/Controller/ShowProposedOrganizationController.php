@@ -9,7 +9,7 @@ use App\Contacts\Resource\ProposedOrganizationResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
 use App\Shared\Links;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Contact\ProposeOrganizationToAttach\ProposeOrganizationToAttach;
@@ -33,8 +33,8 @@ final readonly class ShowProposedOrganizationController
     #[OA\Get(summary: 'Get the organization proposed to attach a contact to. It is the organization of my account whose email has the same domain as the contact\'s. A public mailbox gets none (ADR 0146)')]
     #[OA\Response(response: 200, description: 'The organization proposed, or none', content: new Model(type: ProposedOrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new ProblemContent())]
     public function __invoke(string $id, #[CurrentUser] User $user): JsonResponse
     {
         $presenter = new ProposedOrganizationPresenter($this->links);

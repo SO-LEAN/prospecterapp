@@ -11,7 +11,7 @@ use App\Prospecting\Resource\OrganizationResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHolding;
@@ -41,9 +41,9 @@ final readonly class AttachToHoldingController
     #[OA\Patch(summary: 'Attach the organization to a holding that my account prospects')]
     #[OA\Response(response: 200, description: 'The organization, attached to its holding', content: new Model(type: OrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid holding id', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid holding id', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] HoldingInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new AttachToHolding(prospectorId: $user->memberId(), id: $organization->id, holdingId: $input->holdingId, executedAt: $this->clock->now()));

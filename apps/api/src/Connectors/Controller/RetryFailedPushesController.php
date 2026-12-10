@@ -9,7 +9,7 @@ use App\Connectors\Resource\ConnectionsResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\Calendar\RetryFailedPushes\RetryFailedPushes;
@@ -35,7 +35,7 @@ final readonly class RetryFailedPushesController
     #[OA\Post(summary: 'Push again into my Google calendar each of my exchanges that Google refused')]
     #[OA\Response(response: 200, description: 'My connections, with the current count of my upcoming exchanges that are synced and of those that failed', content: new Model(type: ConnectionsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RetryFailedPushes($user->memberId(), $this->clock->now()));
