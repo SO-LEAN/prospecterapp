@@ -8,7 +8,7 @@ use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The opportunities a reaction applies a fact of a contact to (ADR 0243).
+ * The opportunities a reaction applies a contact's fact to (ADR 0243).
  */
 interface OpportunitiesOfInterlocutorRetriever
 {
