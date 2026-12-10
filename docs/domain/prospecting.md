@@ -130,7 +130,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - a campaign not started (`CampaignNotRunning`);
   - a contact who is not a recipient (`UnknownRecipient`);
   - a recipient already handled (`RecipientAlreadyProcessed`);
-  - a recipient still to attach whom another member holds (`ContactToAttachOfAnother`).
+  - a recipient still to attach whom another member holds (`ContactToAttachOfAnother`). Campaigns no longer keeps a contact to attach, so only a recipient kept before that rule meets this refusal.
 
   Otherwise, Prospecting logs the exchange like any other, never in the future. Its facts name its campaign and its contact. Campaigns processes the recipient from them (ADR 0145). Prospecting fingerprints it like any logged exchange, from where it was sent.
 
