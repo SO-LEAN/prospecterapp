@@ -604,4 +604,34 @@ describe('importing organizations', () => {
       `/organizations/${theCreatedId(1)}`,
     )
   })
+
+  it('sends a line’s organization as the creation form sends it', async () => {
+    const sent = theApiIdentifies()
+    await renderTheSpaAt('/organizations/import')
+    await dropTheFile(
+      aCsvFile([
+        'Raison sociale;Forme juridique;E-mail;Site web;Rue;Code postal;Ville;Pays;Observations',
+        'Acme;SAS;contact@acme.test;https://acme.test;12 rue de la Paix;75002;Paris;France;Rencontrée au salon',
+      ]),
+    )
+
+    await validateTheImport()
+
+    await screen.findByRole('status')
+    expect(sent.find(({ method, path }) => method === 'POST' && path === '/api/organizations')?.body).toEqual(
+      {
+        legalIdentity: { corporateName: 'Acme', form: 'SAS', type: null, siret: null },
+        contactDetails: {
+          email: 'contact@acme.test',
+          phoneNumber: null,
+          language: null,
+          links: [],
+          website: 'https://acme.test',
+        },
+        address: { street: '12 rue de la Paix', postalCode: '75002', city: 'Paris', country: 'FR' },
+        observations: 'Rencontrée au salon',
+        holdingId: null,
+      },
+    )
+  })
 })
