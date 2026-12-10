@@ -96,6 +96,36 @@ describe('the contacts as a table', () => {
     ).toBeInTheDocument()
   })
 
+  it('marks a contact to attach that a colleague holds, by the colleague’s name', async () => {
+    await renderTheTable([
+      {
+        ...nicolas,
+        heldBy: { name: { firstName: 'Camille', lastName: 'Martin' }, email: 'camille@babbage.test' },
+      },
+    ])
+
+    const [contact] = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')
+    expect(contact).toHaveTextContent('À rattacher · détenu par Camille Martin')
+  })
+
+  it('names a colleague without a name by their email', async () => {
+    await renderTheTable([{ ...nicolas, heldBy: { name: {}, email: 'camille@babbage.test' } }])
+
+    expect(screen.getByText('À rattacher · détenu par camille@babbage.test')).toBeInTheDocument()
+  })
+
+  it('names a colleague no longer known as another member', async () => {
+    await renderTheTable([{ ...nicolas, heldBy: { name: {}, email: null } }])
+
+    expect(screen.getByText('À rattacher · détenu par un autre membre')).toBeInTheDocument()
+  })
+
+  it('marks no contact that nobody else holds', async () => {
+    await renderTheTable([{ ...nicolas, heldBy: null }])
+
+    expect(screen.queryByText(/À rattacher/)).not.toBeInTheDocument()
+  })
+
   it("shows each organization's initials on its tile before its name, when it has no logo", async () => {
     await renderTheTable([nicolas])
 

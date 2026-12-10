@@ -14,6 +14,7 @@ import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { CivilityMark } from '@/shared/ui/civility-mark'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
+import { HeldByMark } from '@/shared/ui/held-by-mark'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
 import { type ContactInList, fullNameOf } from '../queries'
@@ -116,6 +117,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
               <CivilityMark civility={contact.title} />
             </div>
             {contact.jobTitle && <p className="truncate text-muted-foreground text-xs">{contact.jobTitle}</p>}
+            {contact.heldBy && <HeldByMark heldBy={contact.heldBy} className="mt-0.5" />}
           </div>
         </div>
       </td>

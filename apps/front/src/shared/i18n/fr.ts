@@ -259,6 +259,9 @@ export const fr = {
       'Adresse introuvable sur la carte : vérifiez-la pour la voir sur la carte et dans les itinéraires.',
     ai: 'IA',
     createdByAnAI: 'Créé par une IA',
+    heldBy: 'À rattacher · détenu par {{name}}',
+    anotherMember: 'un autre membre',
+    heldByExplained: 'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',
   },
   dates: {
     moment: '{{day}} · {{hour}}',
