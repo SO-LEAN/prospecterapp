@@ -157,7 +157,7 @@ An installation's values: account ids, ARNs, state bucket names, account emails,
   - The key that seals the requests is the SSM parameter `oauth-seal-key` (`random_bytes`, `bref-ssm:`). `COGNITO_SIGN_IN_URL` and `COGNITO_OAUTH_URL` are the pool's domain.
   - The edge lets Anthropic's egress addresses reach the API, since Claude on the web calls from Anthropic's servers. The installation's edge also rate-limits them by address.
 - An instance's delivery is `outbox` (ADR 0108). It is the default of `integration_events_delivery`, of the api's `INTEGRATION_EVENTS_DELIVERY`, and of `make console INSTANCE=`, which reads it from the same values as the region. The worker always delivers `outbox`.
-  - An instance whose reactions are not in service sets `integration_events_delivery = "sync"` in its values. The worker and its rules are deployed, but nothing is published on the bus.
+  - The `sync` delivery is for the API's tests only (ADR 0243). No instance sets it.
   - An instance switches to the `outbox` delivery with the apply of the code that brings it (`dev` at the merge, `prod` at the release, ADR 0058). The same apply creates the `reporting` table and the messaging. An instance that holds data then runs `app:keys:rebuild` and `app:reporting:rebuild`. An empty one has correct figures at zero.
   - `app:consistency:check` then says whether the figures and the reactions agree with the tables.
   - `make console INSTANCE=<instance> CMD="app:integration:redrive"` gives the worker again what the failure queue keeps.
