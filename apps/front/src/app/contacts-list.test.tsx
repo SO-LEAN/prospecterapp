@@ -146,6 +146,18 @@ describe('my contacts as a table', () => {
     expect(router.state.location.search).toMatchObject({ withoutOthers: true })
   })
 
+  it('shows again the contacts a colleague holds once the member unticks the option', async () => {
+    theApiAnswers({ '': [nicolas], ' | without others': [] })
+    const router = await renderTheSpaAt('/contacts?withoutOthers=true')
+    const option = await screen.findByRole('checkbox', { name: 'Masquer les contacts des autres membres' })
+
+    await userEvent.click(option)
+
+    expect(await screen.findByRole('link', { name: 'Nicolas Bonnet' })).toBeInTheDocument()
+    expect(option).not.toBeChecked()
+    expect(router.state.location.search).not.toHaveProperty('withoutOthers')
+  })
+
   it('keeps hiding the contacts a colleague holds while the member types a search', async () => {
     theApiAnswers({ 'bon | without others': [] })
     await renderTheSpaAt('/contacts?withoutOthers=true')
