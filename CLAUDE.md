@@ -5,8 +5,8 @@ A monorepo for a prospecting application built with clean architecture:
 | Path | What | Instructions |
 |---|---|---|
 | `apps/front/` | React 19 SPA (TypeScript, Vite, TanStack Router/Query, shadcn/ui) | `apps/front/CLAUDE.md` |
-| `apps/api/` | Symfony 8.1 JSON API documented with NelmioApiDocBundle. It is a resource server for the Cognito user pool members sign in with (MiniStack locally, `docs/architecture/auth.md`) | `apps/api/CLAUDE.md` |
-| `apps/storage/` | Symfony 8.1 app that keeps uploaded files in an S3 bucket and serves them in named sizes (`static.prospecter.localhost`) | `apps/storage/CLAUDE.md` |
+| `apps/api/` | Symfony 8.2 JSON API documented with NelmioApiDocBundle. It is a resource server for the Cognito user pool members sign in with (MiniStack locally, `docs/architecture/auth.md`) | `apps/api/CLAUDE.md` |
+| `apps/storage/` | Symfony 8.2 app that keeps uploaded files in an S3 bucket and serves them in named sizes (`static.prospecter.localhost`) | `apps/storage/CLAUDE.md` |
 | `packages/core/` | `prospecter/core`: the bounded contexts Accounts, PersonalData, Prospecting, Reporting, Connectors, Campaigns and Booking and their shared kernel (pure PHP), tested by Behat scenarios | `packages/core/CLAUDE.md` |
 
 ## What is in force

@@ -1,4 +1,4 @@
-# storage (Symfony 8.1)
+# storage (Symfony 8.2)
 
 No Symfony CLI: run commands through `docker compose run --rm php ...` (see `docs/architecture/commands.md`).
 
@@ -12,4 +12,4 @@ Read before working on the storage: `docs/architecture/storage.md` (buckets, hos
 
 ## Commands
 
-Run them from the repository root. `make test-storage` runs the tests and starts MiniStack. `make lint` and `make fix` cover the storage too. PHPStan runs at level `max` with no baseline and ignores only `missingType.iterableValue` (ADR 0192). What the AWS SDK gives untyped is read through `Typed`. Every PHP file declares `declare(strict_types=1)`, `bin/console` included. `make lint` refuses a file without it, `config/bundles.php` included. `make fix` puts the declaration back after Flex removes it. Symfony writes `config/reference.php` at each build of the debug container. That file is not committed (ADR 0194). To run a single command: `docker compose run --rm --no-deps -w /var/www/src/apps/storage php <cmd>`.
+Run them from the repository root. `make test-storage` runs the tests and starts MiniStack. `make lint` and `make fix` cover the storage too. PHPStan runs at level `max` with no baseline and ignores only `missingType.iterableValue` (ADR 0192). What the AWS SDK gives untyped is read through `Typed`. Every PHP file declares `declare(strict_types=1)`, `bin/console` included. `make lint` refuses a file without it, `config/bundles.php` included. `make fix` puts the declaration back after Flex removes it. Symfony writes `config/reference.php` and `config/schema.json` at each build of the debug container. Neither file is committed (ADR 0194). To run a single command: `docker compose run --rm --no-deps -w /var/www/src/apps/storage php <cmd>`.

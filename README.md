@@ -66,8 +66,8 @@ flowchart LR
 | Path | What |
 |---|---|
 | `packages/core/` | `prospecter/core`: the bounded contexts and their shared kernel, pure PHP, described by Gherkin scenarios |
-| `apps/api/` | Symfony 8.1 JSON API (Bref Lambda), documented by OpenAPI, with DynamoDB, Cognito and the MCP server |
-| `apps/storage/` | Symfony 8.1 app keeping uploaded files in S3 and serving images in named sizes |
+| `apps/api/` | Symfony 8.2 JSON API (Bref Lambda), documented by OpenAPI, with DynamoDB, Cognito and the MCP server |
+| `apps/storage/` | Symfony 8.2 app keeping uploaded files in S3 and serving images in named sizes |
 | `apps/front/` | React 19 SPA: TypeScript, Vite, TanStack Router and Query, shadcn/ui and Tailwind CSS, MapLibre |
 | `docker/` | The PHP 8.5, Node 24, nginx and Lambda images |
 

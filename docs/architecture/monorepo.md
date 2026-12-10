@@ -47,6 +47,10 @@ The Lambda package leaves out the `var/` of the app and of the core it copies in
 
 The API and the storage keep only the AWS SDK services listed in their `composer.json` (`extra.aws/aws-sdk-php`). At each autoload dump, the script `Aws\Script\Composer\Composer::removeUnusedServices` deletes the others from `vendor`. `composer install` does not bring back a service added to the list, because the SDK is already installed at its version. The app then fails at startup (`Service id "Aws\Sqs\SqsClient" looks like a FQCN but no corresponding class or interface exists`). These apps' `make vendor` (`make/composer.mk`, run by `make install` and `make ci`) first reinstalls the SDK when a listed service has no directory in `vendor/aws/aws-sdk-php/src`. When the list did not change, it reinstalls nothing. The Lambda package (`make/lambda.mk`) installs a fresh `vendor`, so it always has the listed services.
 
+## The Symfony version
+
+The API and the storage pin every `symfony/*` package to the same minor version (`8.2.*`, and `extra.symfony.require` in their `composer.json`). They move to each new minor version once it is released, without waiting for the long-term support version (ADR 0004, amended). Symfony supports a minor version for eight months: 8.2 until July 2027, so the next upgrade is 8.3, released in May 2027. After each update, read the Flex recipes and remove what they add that the apps do not use. `docs/upgrade-2026.md` lists the traps met so far.
+
 ## How the API uses the library
 
 `apps/api/composer.json`:
