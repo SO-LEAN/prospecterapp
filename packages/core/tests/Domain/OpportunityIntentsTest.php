@@ -103,24 +103,31 @@ final class OpportunityIntentsTest extends TestCase
     {
         $opportunity = $this->aWonOpportunity();
 
-        $this->expectExceptionObject(ClosedOpportunity::refused(new OpportunityId(self::OPPORTUNITY)));
-        $opportunity->moveTo(OpportunityStage::Proposal, $this->member(), $this->now());
+        $this->assertRefusedAsClosed(fn () => $opportunity->moveTo(OpportunityStage::Proposal, $this->member(), $this->now()));
     }
 
     public function testAClosedOpportunityIsNotWonAgain(): void
     {
         $opportunity = $this->aWonOpportunity();
 
-        $this->expectExceptionObject(ClosedOpportunity::refused(new OpportunityId(self::OPPORTUNITY)));
-        $opportunity->win($this->member(), $this->now());
+        $this->assertRefusedAsClosed(fn () => $opportunity->win($this->member(), $this->now()));
     }
 
     public function testAClosedOpportunityIsNotLost(): void
     {
         $opportunity = $this->aWonOpportunity();
 
-        $this->expectExceptionObject(ClosedOpportunity::refused(new OpportunityId(self::OPPORTUNITY)));
-        $opportunity->lose(LossReason::Price, null, $this->member(), $this->now());
+        $this->assertRefusedAsClosed(fn () => $opportunity->lose(LossReason::Price, null, $this->member(), $this->now()));
+    }
+
+    private function assertRefusedAsClosed(\Closure $intent): void
+    {
+        try {
+            $intent();
+            $this->fail('A closed opportunity should have refused');
+        } catch (ClosedOpportunity $refusal) {
+            $this->assertSame(['A closed opportunity is neither moved, won nor lost again', ['opportunity' => self::OPPORTUNITY]], [$refusal->getMessage(), $refusal->context]);
+        }
     }
 
     /**

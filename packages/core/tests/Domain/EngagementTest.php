@@ -34,9 +34,12 @@ final class EngagementTest extends TestCase
 
     public function testARateOfNothingIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidDailyRate::because('A daily rate is at least one cent', 'dailyRate'));
-
-        Engagement::of(0, null, null);
+        try {
+            Engagement::of(0, null, null);
+            $this->fail('A rate of nothing should have been refused');
+        } catch (InvalidDailyRate $refusal) {
+            $this->assertSame(['A daily rate is at least one cent', 'dailyRate', []], [$refusal->getMessage(), $refusal->field, $refusal->context]);
+        }
     }
 
     public function testADurationOfOneDayIsKept(): void
@@ -46,8 +49,11 @@ final class EngagementTest extends TestCase
 
     public function testADurationOfNoDayIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidDuration::because('A duration is at least one day', 'days'));
-
-        Engagement::of(null, null, 0);
+        try {
+            Engagement::of(null, null, 0);
+            $this->fail('A duration of no day should have been refused');
+        } catch (InvalidDuration $refusal) {
+            $this->assertSame(['A duration is at least one day', 'days', []], [$refusal->getMessage(), $refusal->field, $refusal->context]);
+        }
     }
 }

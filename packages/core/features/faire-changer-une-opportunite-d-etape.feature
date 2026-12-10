@@ -34,11 +34,13 @@ Fonctionnalité: Faire changer une opportunité d'étape
   Scénario: Une étape inconnue est refusée
     Quand je fais passer "Audit SI 2027" à l'étape "Signature"
     Alors c'est refusé : "An opportunity moves to a stage of the pipeline"
+    Et le refus nomme l'étape "Signature", pour la raison "unknownStage"
     Et "Audit SI 2027" est ouverte, à l'étape "Découverte"
 
   Plan du Scénario: Clore n'est pas changer d'étape
     Quand je fais passer "Audit SI 2027" à l'étape "<clôture>"
     Alors c'est refusé : "An opportunity is won or lost by closing it, not by moving it"
+    Et le refus nomme l'étape "<clôture>", pour la raison "closingIsNotAMove"
     Et "Audit SI 2027" est ouverte, à l'étape "Découverte"
 
     Exemples:
