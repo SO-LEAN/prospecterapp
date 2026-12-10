@@ -43,7 +43,7 @@ Its one lane: [Opportunity](../event-storming/sales/opportunity.svg). The wall i
 
 ## What it publishes
 
-Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (from a stage to another), `OpportunityWon` (at its stage), `OpportunityLost` (for its reason, by a member or nobody), `OpportunityRevised`, `OpportunityErased` and `InterlocutorForgotten`. Prospecting's follow-up projection will read the opportunities opened and won (ADR 0263).
+Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (from a stage to another, as their codes), `OpportunityWon` (at its stage's code), `OpportunityLost` (for its reason's code, by a member or nobody), `OpportunityRevised`, `OpportunityErased` and `InterlocutorForgotten`. Prospecting's follow-up projection will read the opportunities opened and won (ADR 0263).
 
 ## Features
 
@@ -64,4 +64,4 @@ Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `Opport
   - at the module's root, what the query shares with its port: `OpportunitySheet` and its `StageInSheet`;
   - the policies of `Policy/`, which turn the other contexts' events into commands, one per opportunity (ADR 0203, 0243): `LoseOpportunityOfUnprospectedOrganizationPolicy` on Prospecting's terminal `OrganizationFactsChanged`, `ForgetInterlocutorOfForgottenContactPolicy` on PersonalData's `ContactForgotten`;
   - the ports `OpportunitySheetRetriever`, `OpportunitiesOfOrganizationRetriever` and `OpportunitiesOfInterlocutorRetriever`.
-- In the API: nothing yet. Its endpoints, table and subscriptions come with its screens.
+- In the API: its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`. Its endpoints, table, anticorruption layers and subscriptions come with its screens.
