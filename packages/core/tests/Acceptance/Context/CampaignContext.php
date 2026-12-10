@@ -1008,6 +1008,14 @@ final class CampaignContext implements Context
         Expect::same([ErrorType::BusinessRuleViolated, 'contactToAttach', 'contactId', ['contact' => $contact]], [$refusal?->type, $refusal?->reason, $refusal?->field, $refusal?->context]);
     }
 
+    #[Then('le refus nomme la campagne d\'un autre membre :name')]
+    public function theRefusalNamesTheCampaignOfAnother(string $name): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same([ErrorType::NotAllowed, 'campaignOfAnother', ['campaign' => $name]], [$refusal?->type, $refusal?->reason, $refusal?->context]);
+    }
+
     #[When('j\'en retire :contact')]
     public function iRemoveTheRecipient(string $contact): void
     {

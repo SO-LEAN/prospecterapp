@@ -253,6 +253,18 @@ class CampaignToolsApiTest extends ApiTestCase
         $this->assertTheNextRecipientIsRefusedAsTheMessageOfTheCampaign($this->aMemberOfAnotherAccount('stranger'));
     }
 
+    public function testAProspectorIsRefusedTheNextRecipientOfACampaignAnotherMemberPrepared(): void
+    {
+        $started = $this->aStartedCampaign();
+        $this->login($this->aMemberOfTheFixtures('teammate', Role::User, Role::Prospector, Role::PersonalData));
+
+        $refusal = $this->callWithoutHandshake('get-next-recipient', ['id' => $started]);
+
+        $this->assertTrue($refusal['isError'] ?? false);
+        $answer = $this->answerOf($refusal);
+        $this->assertSame([403, 'campaignOfAnother', 'An AI only runs its member\'s campaigns', ['campaign' => 'Relance PHP']], [$answer['status'] ?? null, $answer['reason'] ?? null, $answer['detail'] ?? null, self::valueAt($answer, 'violations', 0, 'context')]);
+    }
+
     public function testThePromptToLeadACampaignIsListedWithTheCampaignToRun(): void
     {
         $this->login();

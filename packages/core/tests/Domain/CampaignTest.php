@@ -264,7 +264,7 @@ final class CampaignTest extends TestCase
         $campaign = $this->in(CampaignStatus::Started);
         $campaign->dismiss(new ContactId(self::ADA), null, new MemberId(self::ME), $this->now());
 
-        $this->assertEquals(new ContactId(self::ALAN), $campaign->nextRecipient(exchangedWith: []));
+        $this->assertEquals(new ContactId(self::ALAN), $campaign->nextRecipient(new MemberId(self::ME), exchangedWith: []));
     }
 
     public function testTheNextRecipientCountsAmongThoseStillToHandle(): void
@@ -279,7 +279,7 @@ final class CampaignTest extends TestCase
     {
         $campaign = $this->in(CampaignStatus::Started);
 
-        $this->assertEquals(new ContactId(self::ALAN), $campaign->nextRecipient(exchangedWith: [new ContactId(self::ADA)]));
+        $this->assertEquals(new ContactId(self::ALAN), $campaign->nextRecipient(new MemberId(self::ME), exchangedWith: [new ContactId(self::ADA)]));
     }
 
     public function testThoseStillToHandleAreNotThoseAnExchangeWasNotedWithMeanwhile(): void
@@ -294,7 +294,7 @@ final class CampaignTest extends TestCase
         $campaign = $this->in(CampaignStatus::Started);
         $this->expectExceptionObject(CampaignNotRunning::toRun());
 
-        (void) $campaign->nextRecipient(exchangedWith: [new ContactId(self::ADA), new ContactId(self::ALAN)]);
+        (void) $campaign->nextRecipient(new MemberId(self::ME), exchangedWith: [new ContactId(self::ADA), new ContactId(self::ALAN)]);
     }
 
     public function testThePendingRecipientsAreThoseStillToHandle(): void
@@ -310,7 +310,7 @@ final class CampaignTest extends TestCase
         $campaign = $this->in(CampaignStatus::Stopped);
         $this->expectExceptionObject(CampaignNotRunning::toRun());
 
-        (void) $campaign->nextRecipient(exchangedWith: []);
+        (void) $campaign->nextRecipient(new MemberId(self::ME), exchangedWith: []);
     }
 
     public function testProcessingARecipientHandledAlreadyChangesNothing(): void

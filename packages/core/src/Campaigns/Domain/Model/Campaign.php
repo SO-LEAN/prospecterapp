@@ -24,6 +24,7 @@ use Prospecter\Core\Campaigns\Domain\Event\RecipientReopened;
 use Prospecter\Core\Campaigns\Domain\Event\RecipientsAddedByTags;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotFrozen;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignNotRunning;
+use Prospecter\Core\Campaigns\Domain\Exception\CampaignOfAnother;
 use Prospecter\Core\Campaigns\Domain\Exception\CampaignWithoutRecipient;
 use Prospecter\Core\Campaigns\Domain\Exception\ContactToAttach;
 use Prospecter\Core\Campaigns\Domain\Exception\FrozenSearch;
@@ -339,17 +340,23 @@ final class Campaign implements ReleasesEvents
     }
 
     /**
-     * The first recipient still to handle while the campaign runs. It skips the recipients that Prospecting logged an
-     * exchange of the campaign with, but that the campaign has not processed yet (ADR 0195). When nobody else is left,
-     * the campaign is about to end.
+     * The first recipient still to handle while the campaign runs, for the AI of the member who prepared it: its
+     * member can handle each recipient. It skips the recipients that Prospecting logged an exchange of the campaign
+     * with, but that the campaign has not processed yet (ADR 0195). When nobody else is left, the campaign is about to
+     * end.
      *
      * @param list<ContactId> $exchangedWith
      *
+     * @throws CampaignOfAnother
      * @throws CampaignNotRunning
      */
     #[\NoDiscard]
-    public function nextRecipient(array $exchangedWith): ContactId
+    public function nextRecipient(MemberId $runFor, array $exchangedWith): ContactId
     {
+        if (!$this->createdBy->equals($runFor)) {
+            throw CampaignOfAnother::named($this->name->value);
+        }
+
         $this->ensurePossible(CampaignIntent::RunCampaign);
 
         return $this->recipients->firstPending($exchangedWith) ?? throw CampaignNotRunning::toRun();
