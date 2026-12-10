@@ -12,14 +12,14 @@
         "bref/secrets-loader": "^1.2",
         "bref/symfony-bridge": "^3.0",
         "imagine/imagine": "^1.5",
-        "symfony/console": "8.1.*",
-        "symfony/dotenv": "8.1.*",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2.12",
-        "symfony/framework-bundle": "8.1.*",
-        "symfony/mime": "8.1.*",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/mime": "8.2.*",
         "symfony/monolog-bundle": "^4.1",
-        "symfony/runtime": "8.1.*",
-        "symfony/yaml": "8.1.*"
+        "symfony/runtime": "8.2.*",
+        "symfony/yaml": "8.2.*"
     },
     "config": {
         "allow-plugins": {
@@ -74,7 +74,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         },
         "aws/aws-sdk-php": [
             "CloudFront",
@@ -87,6 +87,6 @@
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13.4.4",
         "rector/rector": "^2.7",
-        "symfony/browser-kit": "8.1.*"
+        "symfony/browser-kit": "8.2.*"
     }
 }
