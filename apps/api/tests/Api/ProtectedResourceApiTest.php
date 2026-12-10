@@ -14,6 +14,12 @@ use Tests\App\Base\ApiTestCase;
 #[Group('api')]
 class ProtectedResourceApiTest extends ApiTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->client->setServerParameter('HTTPS', 'on');
+    }
+
     public function testTheMetadataNameTheMcpServerAndTheAuthorizationServerOfTheApi(): void
     {
         $metadata = $this->requestJson('GET', '/.well-known/oauth-protected-resource/mcp');
