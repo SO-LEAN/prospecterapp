@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Shared\Messaging;
 
-use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
 use Bref\Context\Context;
 use Bref\Event\Handler;
@@ -12,7 +11,6 @@ use Monolog\Attribute\WithMonologChannel;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Clock\ClockInterface;
 
 /**
  * The worker. The subscriptions' rules invoke this function with an event. It asks the subscription's reaction for
@@ -22,8 +20,7 @@ use Symfony\Component\Clock\ClockInterface;
  * it publishes. The outbox carries the event the reaction reacted to as the cause, one level deeper.
  *
  * When a condition without a refusal, or another transaction on the same items, cancels a command's transaction, the
- * worker applies that command again from its reads. It retries three times at most, after a short random wait
- * (ADR 0104).
+ * worker applies that command again from its reads (ConflictRetries, ADR 0104).
  *
  * The worker sorts the failures. It skips a command that its inbox kept. A failing command does not stop the others:
  * the worker runs them all, then fails with what failed. Another attempt would repeat some failures: a refusal
@@ -35,9 +32,6 @@ use Symfony\Component\Clock\ClockInterface;
 #[WithMonologChannel('messaging')]
 final readonly class IntegrationEventConsumer implements Handler
 {
-    private const int RETRIES_OF_A_CONFLICT = 3;
-    private const int LONGEST_WAIT_BEFORE_A_RETRY_IN_MS = 100;
-
     public function __construct(
         private Subscriptions $subscriptions,
         private EventCodec $codec,
@@ -46,7 +40,7 @@ final readonly class IntegrationEventConsumer implements Handler
         private Inbox $inbox,
         private IntegrationFailures $failures,
         private LoggerInterface $logger,
-        private ClockInterface $clock,
+        private ConflictRetries $conflictRetries,
     ) {
     }
 
@@ -84,26 +78,9 @@ final readonly class IntegrationEventConsumer implements Handler
     private function applyOnce(Subscription $subscription, TransportedEvent $event, Reaction $reaction, CommandToSend $command): void
     {
         try {
-            $this->applyAgainOnAConflict($subscription, $event, $reaction, $command);
+            $this->conflictRetries->apply(fn () => $this->applyInItsUnit($subscription, $event, $reaction, $command));
         } catch (AlreadyApplied $delivered) {
             $this->logger->info('Event delivered again, applied once: {message}', ['message' => $delivered->getMessage(), 'subscription' => $subscription->name, 'eventId' => $event->eventId, 'correlationId' => $event->correlationId]);
-        }
-    }
-
-    private function applyAgainOnAConflict(Subscription $subscription, TransportedEvent $event, Reaction $reaction, CommandToSend $command): void
-    {
-        for ($retry = 1;; ++$retry) {
-            try {
-                $this->applyInItsUnit($subscription, $event, $reaction, $command);
-
-                return;
-            } catch (ConditionFailed $conflict) {
-                if ($retry > self::RETRIES_OF_A_CONFLICT) {
-                    throw $conflict;
-                }
-
-                $this->clock->sleep(random_int(1, self::LONGEST_WAIT_BEFORE_A_RETRY_IN_MS) / 1000);
-            }
         }
     }
 
