@@ -28,11 +28,19 @@ Fonctionnalité: Ouvrir une opportunité d'affaire
     Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/12/2026 à 14h00
     Quand j'ouvre l'opportunité "Audit SI 2027" depuis l'échange avec "Ada Lovelace"
     Alors c'est refusé : "An exchange no organization keeps cannot open an opportunity"
+    Et le refus nomme l'échange avec "Ada Lovelace"
+    Et "Audit SI 2027" n'existe pas
+
+  Scénario: Une opportunité sans organisation ni échange est refusée
+    Quand j'ouvre l'opportunité "Audit SI 2027" sans organisation
+    Alors c'est refusé : "An opportunity deals with an organization, or is opened from an exchange"
+    Et le refus porte sur le champ "organizationId", pour la raison "opportunityWithoutOrganization"
     Et "Audit SI 2027" n'existe pas
 
   Scénario: Une opportunité sans nom est refusée
     Quand j'ouvre l'opportunité "  " avec "Safran SA"
     Alors c'est refusé : "An opportunity needs a name"
+    Et le refus porte sur le champ "name", pour la raison "opportunityWithoutName"
 
   Scénario: Un échange inconnu est introuvable
     Quand j'ouvre l'opportunité "Audit SI 2027" depuis un échange inconnu
