@@ -16,6 +16,13 @@ The bounded contexts (0030, 0031) shared one SQLite database: nothing kept a que
 
 Amended on 2026-12-10: each context's store now has its own shape too. Since ADR 0048 a context's database is a table, and each table carries only the indexes its context uses, with a stream only when its context publishes (`apps/api/config/tables.json`, amendment of ADR 0048). This amendment is a deliberate exception to ADR 0090, which keeps the records immutable: it was chosen over a new record.
 
+Amended on 2026-12-10: the code keeps two contexts' tables apart, not the store. Since ADR 0048 the databases are DynamoDB tables in one account and one region, and one `TransactWriteItems` can write to several of them. So the first consequence below no longer holds as written: nothing in DynamoDB stops a transaction across two contexts. Two checks keep the rule. `tests/Architecture/TablePerContextTest` (which replaced `DatabasePerContextTest`) fails when a context's persistence receives another context's `Table`. Before anything is sent, `CommitOutbox` refuses a commit that publishes events in two contexts (ADR 0098, 0100). Neither refuses a write to two tables that publishes nothing: that rests on the first check alone. The table per context was kept after two other splits were weighed on 2026-12-08:
+
+- One table for the whole application, single-table design's default: a context's boundary would no longer show in what is injected, so no test could guard it, and a context moved to its own service would not take its table with it.
+- One table per aggregate: defensible, as a read almost always targets one item type and a command changes one aggregate. It lost on operations: about 17 tables, streams and triggers instead of 7, and every index migration repeated on each of them. The unit that moves to its own service is the context, not the aggregate.
+
+Cost does not decide between the options: the tables are billed per request, and no alarm is set per table. This amendment is a deliberate exception to ADR 0090, which keeps the records immutable: it was chosen over a new record.
+
 ## Consequences
 
 - No join, foreign key or transaction across two contexts: the rule of 0030 (one aggregate per use case, contexts linked by identity) is now physical.
