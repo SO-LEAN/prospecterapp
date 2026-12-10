@@ -59,7 +59,10 @@ export function ContactToAttachLine({ contact }: { contact: ContactToAttach }) {
         <span
           data-urgency={urgency}
           title={t('toAttach.erasedIn', { count: days })}
-          className={cn('rounded-md px-1.5 py-0.5 font-medium text-xs', URGENCY_LOOKS[urgency])}
+          className={cn(
+            'min-w-18 shrink-0 rounded-md px-1.5 py-0.5 text-center font-medium text-xs tabular-nums',
+            URGENCY_LOOKS[urgency],
+          )}
         >
           <span aria-hidden>{t('toAttach.daysLeft', { count: days })}</span>
           <span className="sr-only">{t('toAttach.erasedIn', { count: days })}</span>
