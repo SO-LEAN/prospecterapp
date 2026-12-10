@@ -337,6 +337,7 @@ use Prospecter\Core\Prospecting\Application\Contact\PublishContactsLeftWithoutOr
 use Prospecter\Core\Prospecting\Application\Contact\PublishUnattachedContactErased\PublishUnattachedContactErasedHandler;
 use Prospecter\Core\Prospecting\Application\Contact\PushBackErasureOfContactToAttach\PushBackErasureOfContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContactHandler;
+use Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold\WhichContactsOthersHoldHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsHandler;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicateHandler;
@@ -518,6 +519,8 @@ use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\Nam
 use Prospecter\Core\Prospecting\Contract\Service\NameOrganizationsOfContacts\OrganizationsOfContactResponse;
 use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\KeptProspected;
 use Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichAreProspected;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\KeptHolders;
+use Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHold;
 use Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\KeptEmailsOfOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveTheseEmails\KeptOrganizationsByEmail;
@@ -706,6 +709,7 @@ final class Application
     private readonly ProspectingOrganizationAddresses $organizationAddresses;
     private readonly NameOrganizationsOfContactsHandler $nameOrganizationsOfContactsService;
     private readonly WhichOrganizationsNameTheseContactsHandler $whichOrganizationsNameTheseContactsService;
+    private readonly WhichContactsOthersHoldHandler $whichContactsOthersHoldService;
     private readonly InMemoryOrganizationFactsRetriever $organizationFactsRetriever;
     private readonly InMemoryExchangeFactsRetriever $exchangeFactsRetriever;
     private readonly ListOrganizationFactsHandler $listOrganizationFactsService;
@@ -859,6 +863,7 @@ final class Application
         $this->listAccountsService = new ListAccountsHandler(new InMemoryAccountListRetriever($database));
         $this->prospectors = new AccountsProspectors($this->consultMembersService);
         $this->readers = new AccountsReaders($this->consultMembersService);
+        $this->whichContactsOthersHoldService = new WhichContactsOthersHoldHandler($this->contactsToAttachRetriever, $this->prospectors);
         $this->contactAddresses = new PersonalDataContactAddresses(new WhichEmailsHaveTheseContactsHandler($this->personCardRetriever, $this->readers));
         $this->organizationAddresses = new ProspectingOrganizationAddresses(new WhichEmailsHaveTheseOrganizationsHandler($this->organizations));
         $this->knownContacts = new PersonalDataKnownContacts($this->whichAreContactsService);
@@ -1516,6 +1521,16 @@ final class Application
         $kept = new KeptOrganizationsOfEachContact();
 
         return $this->ask(new ConsultOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->organizations : null;
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    public function whichContactsOthersHold(WhichContactsOthersHold $query): ?array
+    {
+        $kept = new KeptHolders();
+
+        return $this->ask($this->whichContactsOthersHoldService, $query, $kept) ? $kept->holders : null;
     }
 
     public function consultContactToAttach(ConsultContactToAttach $query): ?ContactToAttachInList

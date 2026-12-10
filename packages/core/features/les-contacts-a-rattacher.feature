@@ -1,5 +1,5 @@
 # language: fr
-@ConsultContactToAttach @PushBackErasureOfContactToAttach
+@ConsultContactToAttach @PushBackErasureOfContactToAttach @WhichContactsOthersHold
 Fonctionnalité: Les contacts à rattacher
   En tant que prospecteur
   Je veux qu'une personne qui a pris rendez-vous avec moi existe sans organisation jusqu'à ce que je la rattache
@@ -68,4 +68,27 @@ Fonctionnalité: Les contacts à rattacher
     Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
     Quand je note à faire pour "Ada Lovelace" "Envoyer la proposition" pour le 25/11/2026
     Alors c'est refusé : "Until a contact is attached, only the member who met them can deal with them"
+
+  Scénario: Un autre membre apprend qui détient un contact à rattacher, pour ne pas tenter un geste refusé
+    Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je demande lesquels de ces contacts un autre membre détient :
+      | Ada Lovelace |
+    Alors un autre membre détient :
+      | contact      | détenteur |
+      | Ada Lovelace | moi       |
+
+  Scénario: Le membre qui détient un contact à rattacher n'apprend rien sur lui, il s'en occupe
+    Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Quand je demande lesquels de ces contacts un autre membre détient :
+      | Ada Lovelace |
+    Alors aucun autre membre ne détient ces contacts
+
+  Scénario: Une fois rattaché, plus personne ne détient le contact : il appartient à tout le compte
+    Soit "Ada Lovelace" (ada@acme.fr) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et je rattache le contact "Ada Lovelace" à "ACME"
+    Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
+    Quand je demande lesquels de ces contacts un autre membre détient :
+      | Ada Lovelace |
+    Alors aucun autre membre ne détient ces contacts
 
