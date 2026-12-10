@@ -10,7 +10,7 @@ use App\Me\Resource\PlatformsResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatforms;
@@ -37,8 +37,8 @@ final readonly class ChangeMyPlatformsController
     #[OA\Patch(summary: 'Replace my prospecting platforms with the given addresses, in their order: add, order or remove them. Each address is kept once.')]
     #[OA\Response(response: 200, description: 'My platforms', content: new Model(type: PlatformsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'An address is not a web page\'s', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'An address is not a web page\'s', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] PlatformsInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ChangeMyPlatforms(

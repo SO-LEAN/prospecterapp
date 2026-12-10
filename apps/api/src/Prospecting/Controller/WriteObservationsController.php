@@ -12,7 +12,7 @@ use App\Prospecting\Resource\OrganizationResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Shared\Resource\RevisionDescription;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -46,10 +46,10 @@ final readonly class WriteObservationsController
     #[OA\Parameter(name: 'revision', in: 'query', description: RevisionDescription::OF_A_CHANGE)]
     #[OA\Response(response: 200, description: 'The organization with its observations', content: new Model(type: OrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'Changed since the revision sent was read', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Observations too long', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'Changed since the revision sent was read', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Observations too long', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] ObservationsInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
     {
         $this->commandBus->dispatch(new WriteObservations(prospectorId: $user->memberId(), id: $organization->id, observations: $input->observations, executedAt: $this->clock->now()), $this->revisions->readAt($organization->id, $revision));

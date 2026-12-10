@@ -11,7 +11,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Clock\ClockInterface;
@@ -41,9 +41,9 @@ final readonly class StartProspectingController
     #[OA\Post(summary: 'Start prospecting an organization for my account')]
     #[OA\Response(response: 201, description: 'The organization now prospected', content: new Model(type: OrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown holding, or one that my account does not prospect', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown holding, or one that my account does not prospect', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] StartProspectingInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $id = $this->identities->next();

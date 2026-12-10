@@ -4082,7 +4082,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid contact details or email already used */
@@ -4091,7 +4091,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4131,7 +4131,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid name */
@@ -4140,7 +4140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4183,7 +4183,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -4192,7 +4192,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4228,7 +4228,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description My organization has no logo (no removeMyOrganizationLogo link) */
@@ -4237,7 +4237,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4280,7 +4280,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -4289,7 +4289,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4325,7 +4325,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4365,7 +4365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An address is not a web page's */
@@ -4374,7 +4374,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4410,7 +4410,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4450,7 +4450,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Delay not offered */
@@ -4459,7 +4459,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4499,7 +4499,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid address */
@@ -4508,7 +4508,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4548,7 +4548,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid identity */
@@ -4557,7 +4557,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4593,7 +4593,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4631,7 +4631,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -4640,7 +4640,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4682,7 +4682,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization or contact, or one in another account */
@@ -4691,7 +4691,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The person is already one of the organization's contacts */
@@ -4700,7 +4700,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid person id */
@@ -4709,7 +4709,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4747,7 +4747,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -4756,7 +4756,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization has no holding (no detachFromHolding link) */
@@ -4765,7 +4765,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4807,7 +4807,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -4816,7 +4816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid holding id */
@@ -4825,7 +4825,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4870,7 +4870,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -4879,7 +4879,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -4888,7 +4888,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid contact details, an email, link or website domain already in use, or no corporate name or email left */
@@ -4897,7 +4897,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4942,7 +4942,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -4951,7 +4951,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -4960,7 +4960,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -4998,7 +4998,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -5007,7 +5007,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization has no logo (no removeLogo link) */
@@ -5016,7 +5016,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5057,7 +5057,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects; or an establishment the directory does not know (`unknownEstablishment`) */
@@ -5066,7 +5066,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An invalid SIRET, or no SIRET at all (`noEstablishmentToCompare`) */
@@ -5075,7 +5075,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The company directory does not answer for now (`directoryUnreachable`) */
@@ -5084,7 +5084,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5123,7 +5123,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one in another account */
@@ -5132,7 +5132,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is not suspected of being a duplicate of this one */
@@ -5141,7 +5141,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5179,7 +5179,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No name to search */
@@ -5188,7 +5188,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The company directory does not answer for now (`directoryUnreachable`) */
@@ -5197,7 +5197,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5235,7 +5235,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -5244,7 +5244,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5289,7 +5289,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, one in another account, or a contact who is not its recipient */
@@ -5298,7 +5298,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The campaign is not started, or the recipient is already handled */
@@ -5307,7 +5307,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description A moment in the future, a missed exchange that is not a call, or a reference from another channel */
@@ -5316,7 +5316,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5356,7 +5356,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one in another account */
@@ -5365,7 +5365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -5374,7 +5374,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5418,7 +5418,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one in another account */
@@ -5427,7 +5427,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Another request logged the same exchange at the same moment */
@@ -5436,7 +5436,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid exchange: an unknown channel or direction, a missed exchange that is not a call, a meeting or a video call, a moment in the future, or a Message-ID or conversation from another channel */
@@ -5445,7 +5445,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5485,7 +5485,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one in another account */
@@ -5494,7 +5494,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -5503,7 +5503,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5547,7 +5547,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one in another account */
@@ -5556,7 +5556,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address */
@@ -5565,7 +5565,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5603,7 +5603,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one in another account */
@@ -5612,7 +5612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5657,7 +5657,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -5666,7 +5666,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -5675,7 +5675,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid address */
@@ -5684,7 +5684,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5723,7 +5723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one in another account */
@@ -5732,7 +5732,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The person is not one of the organization's contacts */
@@ -5741,7 +5741,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5786,7 +5786,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -5795,7 +5795,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -5804,7 +5804,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid field or SIRET, or a SIRET that another organization in the account has */
@@ -5813,7 +5813,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5858,7 +5858,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -5867,7 +5867,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -5876,7 +5876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid identity or SIRET, a SIRET that another organization in the account has, or no corporate name or email left */
@@ -5885,7 +5885,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5923,7 +5923,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -5932,7 +5932,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The company directory does not answer for now (`directoryUnreachable`) */
@@ -5941,7 +5941,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -5984,7 +5984,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No tag, more than five, one that makes no tag, or an unknown query parameter */
@@ -5993,7 +5993,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6032,7 +6032,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -6041,7 +6041,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6081,7 +6081,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown holding, or one that my account does not prospect */
@@ -6090,7 +6090,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid organization or SIRET, an email, link, website domain or SIRET already in use, or no corporate name or email */
@@ -6099,7 +6099,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6137,7 +6137,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -6146,7 +6146,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6182,7 +6182,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one in another account */
@@ -6191,7 +6191,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6236,7 +6236,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one that my account neither owns nor prospects */
@@ -6245,7 +6245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -6254,7 +6254,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Observations too long */
@@ -6263,7 +6263,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6299,7 +6299,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6344,7 +6344,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6353,7 +6353,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid image */
@@ -6362,7 +6362,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6400,7 +6400,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6409,7 +6409,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6445,7 +6445,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6454,7 +6454,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6499,7 +6499,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6508,7 +6508,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -6517,7 +6517,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid contact details, or email or link already used by another contact */
@@ -6526,7 +6526,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6571,7 +6571,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6580,7 +6580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -6589,7 +6589,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid job title */
@@ -6598,7 +6598,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6643,7 +6643,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6652,7 +6652,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -6661,7 +6661,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown title */
@@ -6670,7 +6670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6711,7 +6711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -6720,7 +6720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6760,7 +6760,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -6769,7 +6769,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid contact, no organization, or email already used by another contact */
@@ -6778,7 +6778,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6817,7 +6817,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -6826,7 +6826,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is not suspected of being a duplicate of this one (notASuspectedDuplicateContact) */
@@ -6835,7 +6835,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6875,7 +6875,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -6884,7 +6884,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -6893,7 +6893,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -6937,7 +6937,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -6946,7 +6946,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The person is not a contact of the organization, or another request logged the same exchange at the same moment */
@@ -6955,7 +6955,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid exchange: an unknown channel or direction, a missed exchange that is not a call, meeting or video call, a moment in the future, or a Message-ID or conversation of another channel */
@@ -6964,7 +6964,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7004,7 +7004,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -7013,7 +7013,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -7022,7 +7022,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7066,7 +7066,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -7075,7 +7075,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The person is not a contact of the organization */
@@ -7084,7 +7084,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address */
@@ -7093,7 +7093,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7131,7 +7131,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No valid phone number */
@@ -7140,7 +7140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7185,7 +7185,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -7194,7 +7194,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Changed since the revision sent was read */
@@ -7203,7 +7203,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid name */
@@ -7212,7 +7212,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7255,7 +7255,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No tag, more than five, one that makes no tag, or an unknown query parameter */
@@ -7264,7 +7264,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7310,7 +7310,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid period: a missing bound, an end before the start, or more than six weeks. Or an unknown time zone */
@@ -7319,7 +7319,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7361,7 +7361,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown time zone */
@@ -7370,7 +7370,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7410,7 +7410,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The organization is unknown or belongs to another account */
@@ -7419,7 +7419,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown query parameter, or an invalid value */
@@ -7428,7 +7428,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7469,7 +7469,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid day: a missing bound, or an end before the start */
@@ -7478,7 +7478,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7516,7 +7516,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7556,7 +7556,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An invalid slot (no start, or a duration outside 5 minutes to 8 hours), or an unknown query parameter */
@@ -7565,7 +7565,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7603,7 +7603,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The contact is unknown or belongs to another account */
@@ -7612,7 +7612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7654,7 +7654,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account. Or an upload that is unknown, expired or already attached */
@@ -7663,7 +7663,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The exchange already holds as many files as it can */
@@ -7672,7 +7672,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid input, or a file over 10 MB */
@@ -7681,7 +7681,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7723,7 +7723,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -7732,7 +7732,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The exchange is no longer planned */
@@ -7741,7 +7741,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown canceller */
@@ -7750,7 +7750,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7795,7 +7795,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -7804,7 +7804,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Declared redacted while there is nothing to redact, or changed since the client read the revision it sent */
@@ -7813,7 +7813,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid correction: unknown channel or direction, a missed exchange that is no call, meeting or video call, a moment in the future, another contact */
@@ -7822,7 +7822,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7867,7 +7867,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -7876,7 +7876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Declared redacted while there is nothing to redact, or changed since the client read the revision it sent */
@@ -7885,7 +7885,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid text: too long, or another of the exchange's facts */
@@ -7894,7 +7894,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -7939,7 +7939,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -7948,7 +7948,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Neither a meeting nor a video call, or changed since the client read the revision it sent */
@@ -7957,7 +7957,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description A link that is no web address, a place for a video call, a link for a meeting */
@@ -7966,7 +7966,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8005,7 +8005,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange or attachment, or one of another account */
@@ -8014,7 +8014,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8053,7 +8053,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange or attachment, or one of another account */
@@ -8062,7 +8062,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8100,7 +8100,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -8109,7 +8109,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8145,7 +8145,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -8154,7 +8154,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8196,7 +8196,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -8205,7 +8205,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The exchange is no longer planned, or its time has not come */
@@ -8214,7 +8214,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid report: too long, or a moment in the future */
@@ -8223,7 +8223,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8261,7 +8261,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -8270,7 +8270,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The exchange is no longer planned, or its time has not come */
@@ -8279,7 +8279,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8321,7 +8321,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -8330,7 +8330,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The exchange is no longer planned */
@@ -8339,7 +8339,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description A missing moment, a moment in the past, or a duration out of range */
@@ -8348,7 +8348,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8422,7 +8422,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8455,7 +8455,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8535,7 +8535,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8573,7 +8573,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown to-do, or one of another account */
@@ -8582,7 +8582,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8618,7 +8618,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown to-do, or one of another account */
@@ -8627,7 +8627,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8669,7 +8669,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown to-do, or one of another account */
@@ -8678,7 +8678,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid to-do: no text, a missing or invalid due day, or an invalid hour */
@@ -8687,7 +8687,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8725,7 +8725,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one of another account */
@@ -8734,7 +8734,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8778,7 +8778,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one of another account */
@@ -8787,7 +8787,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid to-do: no text, a missing or invalid due day, or an invalid hour */
@@ -8796,7 +8796,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8834,7 +8834,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one of another account */
@@ -8843,7 +8843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8887,7 +8887,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown contact, or one of another account */
@@ -8896,7 +8896,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid to-do: no text, a missing or invalid due day, or an invalid hour */
@@ -8905,7 +8905,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8941,7 +8941,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -8979,7 +8979,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown to-do, or one of another account */
@@ -8988,7 +8988,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Already done */
@@ -8997,7 +8997,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9035,7 +9035,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown to-do, or one of another account */
@@ -9044,7 +9044,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not done */
@@ -9053,7 +9053,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9089,7 +9089,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No Prospecter client at Google serves the account (`providerUnavailable`). The `connectGoogle` link is missing */
@@ -9098,7 +9098,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
@@ -9107,7 +9107,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9143,7 +9143,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No Prospecter client at Google serves the account (`providerUnavailable`), or the client has no Gmail topic (`mailImportUnavailable`). The `importGmail` link is missing */
@@ -9152,7 +9152,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
@@ -9161,7 +9161,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9197,7 +9197,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`). Or Google does not answer, fails or limits the requests (`googleUnreachable`). The connections stay as last seen */
@@ -9206,7 +9206,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9242,7 +9242,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description My account has no Google client */
@@ -9251,7 +9251,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
@@ -9260,7 +9260,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9300,7 +9300,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description My account has no Google client */
@@ -9309,7 +9309,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The topic is not named in full (`invalidTopic`), or the service account is not an address */
@@ -9318,7 +9318,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
@@ -9327,7 +9327,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9363,7 +9363,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9399,7 +9399,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description My account has no Google client */
@@ -9408,7 +9408,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
@@ -9417,7 +9417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9457,7 +9457,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client has no id or no secret */
@@ -9466,7 +9466,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`) */
@@ -9475,7 +9475,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9515,7 +9515,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description None of my authorizations waits for this state. It is unknown, expired, or requested by another member */
@@ -9524,7 +9524,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Access to the calendar was not granted, or the answer is incomplete */
@@ -9533,7 +9533,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The client's secret cannot be stored or read right now (`secretsUnavailable`). Or Google does not answer, fails or limits the requests (`googleUnreachable`). Nothing is connected, and the member goes through Google again */
@@ -9542,7 +9542,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9578,7 +9578,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No connection to Google */
@@ -9587,7 +9587,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9625,7 +9625,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -9634,7 +9634,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9670,7 +9670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9751,7 +9751,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No connection to Google, an unknown contact, or another account's contact */
@@ -9760,7 +9760,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description My e-mail import is not active, or the contact has no e-mail */
@@ -9769,7 +9769,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9805,7 +9805,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or one of another account, or no connection to Google */
@@ -9814,7 +9814,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description My e-mail import is not active, or the organization has no e-mail */
@@ -9823,7 +9823,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9859,7 +9859,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9897,7 +9897,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown exchange, or one of another account */
@@ -9906,7 +9906,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9942,7 +9942,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No connection to Google */
@@ -9951,7 +9951,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -9989,7 +9989,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not a contact of my account (`unknownContact`) */
@@ -9998,7 +9998,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10040,7 +10040,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not a contact of my account (`unknownContact`) */
@@ -10049,7 +10049,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No tag, text that makes no tag (`invalidTag`), or an automatic tag (`automaticTag`) */
@@ -10058,7 +10058,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10096,7 +10096,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or an organization of another account */
@@ -10105,7 +10105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10147,7 +10147,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, or an organization of another account */
@@ -10156,7 +10156,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No tag, text that makes no tag (`invalidTag`), or an automatic tag (`automaticTag`) */
@@ -10165,7 +10165,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10201,7 +10201,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10240,7 +10240,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not a contact of my account (`unknownContact`), or a tag the contact does not have (`tagAbsent`) */
@@ -10249,7 +10249,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10288,7 +10288,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown organization, an organization of another account, or a tag the organization does not have (`tagAbsent`) */
@@ -10297,7 +10297,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10335,7 +10335,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -10344,7 +10344,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10386,7 +10386,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign or a campaign of another account, or not a contact of my organization */
@@ -10395,7 +10395,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not frozen */
@@ -10404,7 +10404,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description A contact to attach, a contact without the means the channel needs, or more than 500 recipients */
@@ -10413,7 +10413,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10455,7 +10455,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -10464,7 +10464,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not frozen */
@@ -10473,7 +10473,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No tag, more than five tags counting the channel's tag, or more than 500 recipients */
@@ -10482,7 +10482,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10526,7 +10526,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -10535,7 +10535,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description An unknown time zone */
@@ -10544,7 +10544,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10580,7 +10580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -10589,7 +10589,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Started: a started campaign is stopped, never discarded */
@@ -10598,7 +10598,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10640,7 +10640,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -10649,7 +10649,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Started */
@@ -10658,7 +10658,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No name or a name too long, an unknown channel, no tag or more than five tags counting the channel's tag, a message too long, or a subject for a channel other than e-mail */
@@ -10667,7 +10667,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10708,7 +10708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign or a campaign of another account, or not one of its recipients */
@@ -10717,7 +10717,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The campaign is not started, or the recipient is already handled */
@@ -10726,7 +10726,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10764,7 +10764,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -10773,7 +10773,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No longer a draft */
@@ -10782,7 +10782,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Nobody targeted, or more than 500 contacts */
@@ -10791,7 +10791,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10827,7 +10827,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10867,7 +10867,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No name or a name too long, an unknown channel, no tag or more than five tags counting the channel's tag, a message too long, or a subject for a channel other than e-mail */
@@ -10876,7 +10876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10913,7 +10913,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign or a campaign of another account, or not one of its recipients */
@@ -10922,7 +10922,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not frozen */
@@ -10931,7 +10931,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description The campaign's last recipient */
@@ -10940,7 +10940,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -10979,7 +10979,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign or contact, or a campaign or contact of another account */
@@ -10988,7 +10988,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11030,7 +11030,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -11039,7 +11039,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Stopped or ended */
@@ -11048,7 +11048,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description A cap below one send */
@@ -11057,7 +11057,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11095,7 +11095,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -11104,7 +11104,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not frozen: a draft, or already started */
@@ -11113,7 +11113,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Frozen, but empty because its contacts were erased */
@@ -11122,7 +11122,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11160,7 +11160,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Unknown campaign, or a campaign of another account */
@@ -11169,7 +11169,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Not started */
@@ -11178,7 +11178,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11218,7 +11218,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11253,7 +11253,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description This link was used too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds */
@@ -11262,7 +11262,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11298,7 +11298,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11338,7 +11338,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11374,7 +11374,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description No connected calendar, or no offered channel */
@@ -11383,7 +11383,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11419,7 +11419,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11461,7 +11461,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11492,7 +11492,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11532,7 +11532,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11570,7 +11570,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11610,7 +11610,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };
@@ -11650,7 +11650,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
             /** @description Invalid clues, or more than a hundred persons or organizations */
@@ -11659,7 +11659,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProblemResource"];
+                    "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
         };

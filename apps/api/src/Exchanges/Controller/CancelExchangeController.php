@@ -11,7 +11,7 @@ use App\Exchanges\Resource\ExchangeDetailResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Exchange\CancelExchange\CancelExchange;
@@ -41,10 +41,10 @@ final readonly class CancelExchangeController
     #[OA\Post(summary: 'Cancel a planned exchange, and optionally say who called it off. The exchange stays in the timelines as cancelled. Only its holder can cancel it')]
     #[OA\Response(response: 200, description: 'The exchange, cancelled', content: new Model(type: ExchangeDetailResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or not the exchange\'s holder', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The exchange is no longer planned', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Unknown canceller', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or not the exchange\'s holder', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The exchange is no longer planned', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Unknown canceller', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, #[MapRequestPayload] CancellationInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new CancelExchange(prospectorId: $user->memberId(), id: $exchange->id, canceller: $input->canceller, executedAt: $this->clock->now()));

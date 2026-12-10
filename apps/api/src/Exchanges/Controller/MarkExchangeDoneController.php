@@ -11,7 +11,7 @@ use App\Exchanges\Resource\ExchangeDetailResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Exchange\ConsultExchange\ExchangeDetail;
@@ -41,10 +41,10 @@ final readonly class MarkExchangeDoneController
     #[OA\Post(summary: 'Mark a planned exchange done once its time has come, with its report and the moment it really took place. Only its holder can mark it')]
     #[OA\Response(response: 200, description: 'The exchange, done', content: new Model(type: ExchangeDetailResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or not the exchange\'s holder', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The exchange is no longer planned, or its time has not come', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid report: too long, or a moment in the future', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or not the exchange\'s holder', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The exchange is no longer planned, or its time has not come', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid report: too long, or a moment in the future', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, #[MapRequestPayload] ReportInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new MarkExchangeDone(prospectorId: $user->memberId(), id: $exchange->id, occurredAt: $input->occurredAt ?? $exchange->occurredAt, report: $input->text, executedAt: $this->clock->now()));

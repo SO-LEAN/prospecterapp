@@ -6,7 +6,7 @@ namespace App\SignIn\Controller;
 
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\SignIn\Credentials;
 use App\SignIn\Input\LoginEmailInput;
 use App\SignIn\Resource\SignInResource;
@@ -31,7 +31,7 @@ final readonly class ChangeMyLoginEmailController
     #[OA\Patch(summary: 'Change the email I sign in with, unique on the platform')]
     #[OA\Response(response: 200, description: 'What I sign in with', content: new Model(type: SignInResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 422, description: 'Missing or invalid email, or an email that another member signs in with', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'Missing or invalid email, or an email that another member signs in with', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] LoginEmailInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->credentials->changeLoginEmail($user->memberId(), $input->email);

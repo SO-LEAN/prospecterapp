@@ -12,7 +12,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Attachment\AttachFile\AttachFile;
@@ -45,10 +45,10 @@ final readonly class AttachFileController
     #[OA\Post(summary: 'Attach to an exchange a file that the browser sent with an upload form')]
     #[OA\Response(response: 201, description: 'The exchange with the attached file', content: new Model(type: ExchangeDetailResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account. Or an upload that is unknown, expired or already attached', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The exchange already holds as many files as it can', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid input, or a file over 10 MB', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account. Or an upload that is unknown, expired or already attached', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The exchange already holds as many files as it can', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid input, or a file over 10 MB', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, #[MapRequestPayload] AttachmentInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new AttachFile(

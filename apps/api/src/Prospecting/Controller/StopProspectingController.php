@@ -7,8 +7,7 @@ namespace App\Prospecting\Controller;
 use App\Prospecting\OrganizationVoter;
 use App\Security\User;
 use App\Shared\CommandBus;
-use App\Shared\Resource\ProblemResource;
-use Nelmio\ApiDocBundle\Attribute\Model;
+use App\Shared\Resource\ProblemContent;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopProspecting;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
@@ -34,8 +33,8 @@ final readonly class StopProspectingController
     #[OA\Delete(summary: 'Stop prospecting the organization. Its subsidiaries lose their holding. Its contacts that no other organization names are erased')]
     #[OA\Response(response: 204, description: 'No longer prospected')]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data when the organization has contacts', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one in another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data when the organization has contacts', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one in another account', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[CurrentUser] User $user): Response
     {
         $this->ensureMayEraseItsContacts($organization);

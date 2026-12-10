@@ -10,7 +10,7 @@ use App\Me\Resource\RemindersResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyReminders;
@@ -37,8 +37,8 @@ final readonly class ChangeMyRemindersController
     #[OA\Patch(summary: 'Turn the reminders of my planned exchanges on or off, and choose how long before they come: 0, 5, 10, 15, 30 or 60 minutes')]
     #[OA\Response(response: 200, description: 'My reminders', content: new Model(type: RemindersResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Delay not offered', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Delay not offered', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] RemindersInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ChangeMyReminders(

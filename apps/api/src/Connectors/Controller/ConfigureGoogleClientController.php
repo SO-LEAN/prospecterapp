@@ -10,7 +10,7 @@ use App\Connectors\Resource\GoogleClientResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\Client\ConfigureClient\ConfigureClient;
@@ -39,9 +39,9 @@ final readonly class ConfigureGoogleClientController
     #[OA\Patch(summary: 'Configure my account\'s Google client, or replace it with another one. From then on, the members connect through it. Members connected through another client reconnect')]
     #[OA\Response(response: 200, description: 'My account\'s Google client', content: new Model(type: GoogleClientResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'The client has no id or no secret', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not the account\'s administrator', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'The client has no id or no secret', content: new ProblemContent())]
+    #[OA\Response(response: 503, description: 'The client\'s secret cannot be stored or read right now (`secretsUnavailable`)', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] GoogleClientInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ConfigureClient(

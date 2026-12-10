@@ -8,7 +8,7 @@ use App\Connectors\MyConnectionsReader;
 use App\Connectors\Resource\ConnectionsResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,7 +30,7 @@ final readonly class ConsultMyConnectionsController
     #[OA\Get(summary: 'Get my connections to outside services in the state last seen, without asking the services')]
     #[OA\Response(response: 200, description: 'My connections', content: new Model(type: ConnectionsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->myConnectionsReader->read($user->memberId()));

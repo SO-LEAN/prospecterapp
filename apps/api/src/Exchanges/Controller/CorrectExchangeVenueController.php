@@ -12,7 +12,7 @@ use App\Prospecting\Persistence\ExchangeRevisions;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Shared\Resource\RevisionDescription;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -46,10 +46,10 @@ final readonly class CorrectExchangeVenueController
     #[OA\Parameter(name: 'revision', in: 'query', description: RevisionDescription::OF_A_CHANGE)]
     #[OA\Response(response: 200, description: 'The corrected exchange', content: new Model(type: ExchangeDetailResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'Neither a meeting nor a video call, or changed since the client read the revision it sent', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'A link that is no web address, a place for a video call, a link for a meeting', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'Neither a meeting nor a video call, or changed since the client read the revision it sent', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'A link that is no web address, a place for a video call, a link for a meeting', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, #[MapRequestPayload] VenueCorrectionInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
     {
         $this->commandBus->dispatch(new CorrectExchangeVenue(prospectorId: $user->memberId(), id: $exchange->id, place: $input->place, link: $input->link, executedAt: $this->clock->now()), $this->revisions->readAt($exchange->id, $revision));

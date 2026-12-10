@@ -10,7 +10,7 @@ use App\Prospecting\Resource\OrganizationResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHolding;
@@ -39,9 +39,9 @@ final readonly class DetachFromHoldingController
     #[OA\Delete(summary: 'Detach the organization from its holding')]
     #[OA\Response(response: 200, description: 'The organization without its holding', content: new Model(type: OrganizationResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The organization has no holding (no detachFromHolding link)', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The organization has no holding (no detachFromHolding link)', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new DetachFromHolding($user->memberId(), $organization->id, $this->clock->now()));

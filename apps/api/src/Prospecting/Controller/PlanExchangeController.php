@@ -11,7 +11,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Exchange\PlanExchange\PlanExchange;
@@ -43,9 +43,9 @@ final readonly class PlanExchangeController
     #[OA\Post(summary: 'Plan a call, a meeting or a video call with the contact. The signed-in member holds it, and it is kept for the contact\'s organizations')]
     #[OA\Response(response: 201, description: 'The upcoming exchanges with the contact, including the new one', content: new Model(type: TimelineResource::class), headers: [new OA\Header(header: 'Location', description: 'The new exchange', schema: new OA\Schema(type: 'string'))])]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown contact, or one in another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown contact, or one in another account', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid exchange: a channel that cannot be planned, a moment that is not in the future, a duration outside 5 minutes to 8 hours, a place for a channel other than a meeting, a link for a channel other than a video call, or a link that is not a web address', content: new ProblemContent())]
     public function __invoke(string $id, #[MapRequestPayload] PlannedExchangeInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $exchange = $this->identities->next();

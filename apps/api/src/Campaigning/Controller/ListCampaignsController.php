@@ -8,7 +8,7 @@ use App\Campaigning\CampaignComposition;
 use App\Campaigning\Resource\CampaignListResource;
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -29,7 +29,7 @@ final readonly class ListCampaignsController
     #[OA\Get(summary: 'List my team\'s campaigns, newest first, each with its target count')]
     #[OA\Response(response: 200, description: 'Every campaign of my team', content: new Model(type: CampaignListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->campaigns->list($user->memberId()));

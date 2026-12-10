@@ -11,7 +11,7 @@ use App\Booking\Robots;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Booking\Application\PublicLink\BookSlot\BookSlot;
@@ -39,8 +39,8 @@ final readonly class BookSlotController
     #[Route('/api/booking-pages/{code}/appointments', name: 'api_public_booking_book', defaults: [PublicBookingRoutes::LIMITED_BY_ITS_CODE => true], methods: ['POST'])]
     #[OA\Post(summary: 'Book a free slot on the page that a public link leads to, without signing in. The slot becomes an exchange that the host planned with the booker. The booker is a contact of the account, or a contact to attach. A form that a robot filled books nothing, and the answer does not say so', security: [])]
     #[OA\Response(response: 201, description: 'What the booker booked', content: new Model(type: BookingResource::class))]
-    #[OA\Response(response: 422, description: 'A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation\'s context), a booker who left out anything but the subject (`incompleteBooker`), or an invalid phone or e-mail', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 429, description: 'This link was used too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'A link that offers nothing (`bookingUnavailable`), a channel that is not offered (`channelNotOffered`), a slot taken in the meantime or never offered (`slotNotFree`), another upcoming appointment with this e-mail (`alreadyBooked`, with its time in the `appointment` field of its violation\'s context), a booker who left out anything but the subject (`incompleteBooker`), or an invalid phone or e-mail', content: new ProblemContent())]
+    #[OA\Response(response: 429, description: 'This link was used too often in the last minute: `tooManyRequests`, try again after `Retry-After` seconds', content: new ProblemContent())]
     public function __invoke(string $code, #[MapRequestPayload] BookingInput $input): JsonResponse
     {
         $now = $this->clock->now();

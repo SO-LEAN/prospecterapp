@@ -10,7 +10,7 @@ use App\Exchanges\ExchangeVoter;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Connectors\Application\Calendar\RetryPush\RetryPush;
@@ -39,8 +39,8 @@ final readonly class RetryPushController
     #[OA\Post(summary: 'Push an exchange again, as it is now, into my Google calendar. Only its holder can do it')]
     #[OA\Response(response: 200, description: 'Its current push state', content: new Model(type: ExchangeSyncResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or not the holder of the exchange', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or not the holder of the exchange', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown exchange, or one of another account', content: new ProblemContent())]
     public function __invoke(ExchangeDetail $exchange, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RetryPush($user->memberId(), $exchange->id, $this->clock->now()));

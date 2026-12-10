@@ -11,7 +11,7 @@ use App\Campaigning\Resource\CampaignResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
@@ -42,10 +42,10 @@ final readonly class AddRecipientsByTagsController
     #[OA\Post(summary: 'Add to a frozen campaign\'s recipients the contacts that carry every chosen tag and the channel\'s tag. A contact already kept is kept once, and a contact to attach is left out')]
     #[OA\Response(response: 200, description: 'The campaign, with its recipient count', content: new Model(type: CampaignResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown campaign, or a campaign of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'Not frozen', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'No tag, more than five tags counting the channel\'s tag, or more than 500 recipients', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown campaign, or a campaign of another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'Not frozen', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'No tag, more than five tags counting the channel\'s tag, or more than 500 recipients', content: new ProblemContent())]
     public function __invoke(CampaignSheet $campaign, #[MapRequestPayload] RecipientSearchInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new AddRecipientsByTags(memberId: $user->memberId(), campaignId: $campaign->id, tags: $input->tags ?? [], executedAt: $this->clock->now()));

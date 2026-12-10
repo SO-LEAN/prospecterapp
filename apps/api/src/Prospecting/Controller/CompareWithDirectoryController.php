@@ -8,7 +8,7 @@ use App\Prospecting\OrganizationVoter;
 use App\Prospecting\Presenter\DirectoryComparisonPresenter;
 use App\Prospecting\Resource\DirectoryComparisonResource;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Prospecting\Application\Organization\CompareWithDirectory\CompareWithDirectory;
@@ -36,10 +36,10 @@ final readonly class CompareWithDirectoryController
     #[OA\Parameter(name: 'siret', in: 'query', description: 'The SIRET of the establishment chosen. Without it, the organization\'s own SIRET')]
     #[OA\Response(response: 200, description: 'Each field the directory gives, beside the organization\'s, and how they differ', content: new Model(type: DirectoryComparisonResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects; or an establishment the directory does not know (`unknownEstablishment`)', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'An invalid SIRET, or no SIRET at all (`noEstablishmentToCompare`)', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 503, description: 'The company directory does not answer for now (`directoryUnreachable`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one that my account neither owns nor prospects; or an establishment the directory does not know (`unknownEstablishment`)', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'An invalid SIRET, or no SIRET at all (`noEstablishmentToCompare`)', content: new ProblemContent())]
+    #[OA\Response(response: 503, description: 'The company directory does not answer for now (`directoryUnreachable`)', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapQueryParameter] ?string $siret = null): JsonResponse
     {
         $presenter = new DirectoryComparisonPresenter();

@@ -10,7 +10,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Images;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Shared\UploadedFileInfo;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -41,9 +41,9 @@ final readonly class ChangeContactPictureController
     #[OA\Post(summary: 'Send a contact\'s new picture (multipart, field "file"). The picture is personal data')]
     #[OA\Response(response: 200, description: 'The contact', content: new Model(type: ContactResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid image', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid image', content: new ProblemContent())]
     public function __invoke(string $id, #[MapUploadedFile([new Assert\Image(maxSize: Images::LARGEST_BYTES, mimeTypes: Images::TYPES)])] UploadedFile $file, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ChangePersonPicture(readerId: $user->memberId(), id: $id, picture: new UploadedFileInfo($file), executedAt: $this->clock->now()));

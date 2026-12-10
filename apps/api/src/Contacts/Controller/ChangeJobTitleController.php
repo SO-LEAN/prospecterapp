@@ -11,7 +11,7 @@ use App\PersonalData\Persistence\PersonRevisions;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Shared\Resource\RevisionDescription;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -43,10 +43,10 @@ final readonly class ChangeJobTitleController
     #[OA\Parameter(name: 'revision', in: 'query', description: RevisionDescription::OF_A_CHANGE)]
     #[OA\Response(response: 200, description: 'The contact', content: new Model(type: ContactResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'Changed since the revision sent was read', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid job title', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'The contact is unknown or belongs to another account', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'Changed since the revision sent was read', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid job title', content: new ProblemContent())]
     public function __invoke(string $id, #[MapRequestPayload] JobTitleInput $input, #[CurrentUser] User $user, #[MapQueryParameter(options: ['min_range' => 0], validationFailedStatusCode: 422)] ?int $revision = null): JsonResponse
     {
         $this->commandBus->dispatch(new ChangeJobTitle(readerId: $user->memberId(), id: $id, jobTitle: $input->jobTitle, executedAt: $this->clock->now()), $this->revisions->readAt($id, $revision));

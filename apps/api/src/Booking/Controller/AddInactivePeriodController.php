@@ -11,7 +11,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Booking\Application\BookingPage\AddInactivePeriod\AddInactivePeriod;
@@ -40,7 +40,7 @@ final readonly class AddInactivePeriodController
     #[OA\Post(summary: 'Add days when nobody can book me, whatever my windows say. Both bounds are included')]
     #[OA\Response(response: 201, description: 'My booking page', content: new Model(type: BookingPageResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 422, description: 'A period that ends before it starts, or a day not written YYYY-MM-DD', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 422, description: 'A period that ends before it starts, or a day not written YYYY-MM-DD', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] InactivePeriodInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new AddInactivePeriod(

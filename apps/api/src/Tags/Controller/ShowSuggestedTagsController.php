@@ -6,7 +6,7 @@ namespace App\Tags\Controller;
 
 use App\Security\User;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Tags\Resource\SuggestedTagsResource;
 use App\Tags\SuggestedTagsPresenter;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -30,7 +30,7 @@ final readonly class ShowSuggestedTagsController
     #[OA\Get(summary: 'Get the tags proposed to my account: the predefined tags by family, then the tags its organizations and contacts carry')]
     #[OA\Response(response: 200, description: 'The proposed tags', content: new Model(type: SuggestedTagsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         $presenter = new SuggestedTagsPresenter();

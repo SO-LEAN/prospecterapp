@@ -7,7 +7,7 @@ namespace App\Tags\Controller;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\Tags\ContactTagsReader;
 use App\Tags\Resource\ContactTagsResource;
 use App\Tags\TagHolder;
@@ -37,8 +37,8 @@ final readonly class TakeContactTagOffController
     #[OA\Delete(summary: 'Take a tag off the contact. The tag is named without its `#`')]
     #[OA\Response(response: 200, description: 'The contact\'s tags now', content: new Model(type: ContactTagsResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Not a contact of my account (`unknownContact`), or a tag the contact does not have (`tagAbsent`)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Not a contact of my account (`unknownContact`), or a tag the contact does not have (`tagAbsent`)', content: new ProblemContent())]
     public function __invoke(string $id, string $tag, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new TakeOffTag(memberId: $user->memberId(), holder: TagHolder::Contact->value, holderId: $id, tag: $tag, executedAt: $this->clock->now()));

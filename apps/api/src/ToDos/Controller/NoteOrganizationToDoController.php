@@ -9,7 +9,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Identities;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use App\ToDos\Input\ToDoInput;
 use App\ToDos\Resource\ToDoResource;
 use App\ToDos\ToDoComposition;
@@ -47,9 +47,9 @@ final readonly class NoteOrganizationToDoController
     #[OA\Post(summary: 'Log a to-do for the organization itself')]
     #[OA\Response(response: 201, description: 'The new to-do', content: new Model(type: ToDoResource::class), headers: [new OA\Header(header: 'Location', description: 'The new to-do', schema: new OA\Schema(type: 'string'))])]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown organization, or one of another account', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid to-do: no text, a missing or invalid due day, or an invalid hour', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown organization, or one of another account', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid to-do: no text, a missing or invalid due day, or an invalid hour', content: new ProblemContent())]
     public function __invoke(OrganizationSheet $organization, #[MapRequestPayload] ToDoInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $toDo = $this->identities->next();

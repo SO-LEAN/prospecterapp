@@ -8,8 +8,7 @@ use App\Campaigning\CampaignVoter;
 use App\Campaigning\Input\DismissalInput;
 use App\Security\User;
 use App\Shared\CommandBus;
-use App\Shared\Resource\ProblemResource;
-use Nelmio\ApiDocBundle\Attribute\Model;
+use App\Shared\Resource\ProblemContent;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Campaigns\Application\CampaignSheet;
 use Prospecter\Core\Campaigns\Application\Recipient\DismissRecipient\DismissRecipient;
@@ -37,9 +36,9 @@ final readonly class DismissRecipientController
     #[OA\Post(summary: 'Dismiss a started campaign\'s recipient without an exchange. The campaign ends once nobody is left to handle')]
     #[OA\Response(response: 204, description: 'Dismissed')]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 404, description: 'Unknown campaign or a campaign of another account, or not one of its recipients', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'The campaign is not started, or the recipient is already handled', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'Not a prospector, or no right to manage personal data', content: new ProblemContent())]
+    #[OA\Response(response: 404, description: 'Unknown campaign or a campaign of another account, or not one of its recipients', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The campaign is not started, or the recipient is already handled', content: new ProblemContent())]
     public function __invoke(CampaignSheet $campaign, string $contactId, #[MapRequestPayload] DismissalInput $input, #[CurrentUser] User $user): Response
     {
         $this->commandBus->dispatch(new DismissRecipient(memberId: $user->memberId(), campaignId: $campaign->id, contactId: $contactId, reason: $input->reason, executedAt: $this->clock->now()));

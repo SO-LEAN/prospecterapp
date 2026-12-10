@@ -9,7 +9,7 @@ use App\Me\Resource\AccountResource;
 use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogo;
@@ -35,8 +35,8 @@ final readonly class RemoveMyOrganizationLogoController
     #[OA\Delete(summary: 'Remove my organization\'s logo')]
     #[OA\Response(response: 200, description: 'My account, its organization without a logo', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in member does not administer their account (administratorsOnly)', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 409, description: 'My organization has no logo (no removeMyOrganizationLogo link)', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in member does not administer their account (administratorsOnly)', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'My organization has no logo (no removeMyOrganizationLogo link)', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new RemoveMyOrganizationLogo($user->memberId(), $this->clock->now()));

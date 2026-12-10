@@ -10,7 +10,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\Input\LegalIdentityInput;
 use App\Shared\JsonResponses;
-use App\Shared\Resource\ProblemResource;
+use App\Shared\Resource\ProblemContent;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentity;
@@ -37,8 +37,8 @@ final readonly class ReviseMyOrganizationIdentityController
     #[OA\Patch(summary: 'Revise my organization\'s legal identity')]
     #[OA\Response(response: 200, description: 'My account', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new Model(type: ProblemResource::class))]
-    #[OA\Response(response: 422, description: 'Invalid identity', content: new Model(type: ProblemResource::class))]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'Invalid identity', content: new ProblemContent())]
     public function __invoke(#[MapRequestPayload] LegalIdentityInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch(new ReviseMyOrganizationIdentity(memberId: $user->memberId(), corporateName: $input->corporateName, form: $input->form, type: $input->type, executedAt: $this->clock->now()));
