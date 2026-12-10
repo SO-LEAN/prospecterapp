@@ -539,7 +539,9 @@ describe('the recipients of a campaign', () => {
     await userEvent.click(await screen.findByRole('option', { name: '#EDITEUR' }))
 
     expect(await within(dialog).findByText('1 contact sera ajouté')).toBeInTheDocument()
-    expect(within(dialog).getByText('Alan Turing')).toBeInTheDocument()
+    const alanLine = within(dialog).getByText('Alan Turing').closest('li')
+    expect(alanLine).not.toHaveAttribute('aria-disabled')
+    expect(alanLine).toHaveTextContent('ACME')
     expect(within(dialog).queryByText('Ada Lovelace')).not.toBeInTheDocument()
     expect(within(dialog).queryByText(/à rattacher/)).not.toBeInTheDocument()
     expect(calls).toContainEqual(
@@ -645,7 +647,9 @@ describe('the recipients of a campaign', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Ajouter des destinataires' })
     await userEvent.click(within(dialog).getByRole('tab', { name: 'Un contact' }))
     await userEvent.type(within(dialog).getByLabelText('Rechercher un contact par son nom'), 'Alan')
-    await userEvent.click(await within(dialog).findByRole('button', { name: 'Ajouter Alan Turing' }))
+    const addAlan = await within(dialog).findByRole('button', { name: 'Ajouter Alan Turing' })
+    expect(addAlan.closest('li')).not.toHaveAttribute('aria-disabled')
+    await userEvent.click(addAlan)
 
     await waitFor(() =>
       expect(calls).toContainEqual(
