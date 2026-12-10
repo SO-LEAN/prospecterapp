@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Shared;
 
 use App\Shared\Persistence\AccountSecrets;
+use App\Shared\Persistence\Table;
 use App\Shared\Persistence\Tables;
 use App\Shared\Typed;
 use Aws\DynamoDb\DynamoDbClient;
@@ -48,6 +49,14 @@ class TablesTest extends KernelTestCase
         sort($takingAnOutbox);
 
         $this->assertSame($takingAnOutbox, $publishing);
+    }
+
+    public function testTheTablesThatPublishAreThoseOfTheContextsDeclaredPublishing(): void
+    {
+        $tables = $this->tables();
+        $declaredPublishing = array_values(array_filter($tables->names(), fn (string $name): bool => Typed::bool($this->declaredFor($name)['publishes'])));
+
+        $this->assertEqualsCanonicalizing($declaredPublishing, array_map(static fn (Table $table): string => $table->name, $tables->thatPublish()));
     }
 
     public function testAnIndexOfATableHasTheKeysAndTheProjectionTheDeclarationGivesIt(): void

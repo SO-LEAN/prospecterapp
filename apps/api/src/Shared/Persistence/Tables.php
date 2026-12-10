@@ -77,6 +77,16 @@ final readonly class Tables
     }
 
     /**
+     * @return list<Table> the tables of the contexts that publish, those that keep an outbox
+     */
+    public function thatPublish(): array
+    {
+        $declaration = $this->declared();
+
+        return array_values(array_filter($this->tables(), static fn (string $context): bool => self::publishes($declaration, $context), \ARRAY_FILTER_USE_KEY));
+    }
+
+    /**
      * @return array<string, Table> keyed by the context the declaration names
      */
     private function tables(): array
