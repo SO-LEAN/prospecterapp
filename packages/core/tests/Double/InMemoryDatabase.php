@@ -28,6 +28,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\ToDo;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -84,6 +85,8 @@ final class InMemoryDatabase
     private array $appointments = [];
     /** @var array<string, SignUp> by their id */
     private array $signUps = [];
+    /** @var array<string, Opportunity> by the account and the opportunity's id */
+    private array $opportunities = [];
 
     public function isEmpty(): bool
     {
@@ -124,6 +127,7 @@ final class InMemoryDatabase
         $this->bookingPages = $snapshot->bookingPages;
         $this->appointments = $snapshot->appointments;
         $this->signUps = $snapshot->signUps;
+        $this->opportunities = $snapshot->opportunities;
     }
 
     public function storeSignUp(SignUp $signUp): void
@@ -232,6 +236,31 @@ final class InMemoryDatabase
             static fn (Tagging $tagging): Tagging => clone $tagging,
             array_filter($this->taggings, static fn (Tagging $tagging): bool => $tagging->accountId()->value === $account),
         ));
+    }
+
+    public function storeOpportunity(Opportunity $opportunity): void
+    {
+        $this->opportunities[self::campaignKey($opportunity->accountId()->value, $opportunity->id()->value)] = self::withoutItsEvents($opportunity);
+    }
+
+    public function forgetOpportunity(Opportunity $opportunity): void
+    {
+        unset($this->opportunities[self::campaignKey($opportunity->accountId()->value, $opportunity->id()->value)]);
+    }
+
+    public function opportunity(string $account, string $id): ?Opportunity
+    {
+        $opportunity = $this->opportunities[self::campaignKey($account, $id)] ?? null;
+
+        return null === $opportunity ? null : clone $opportunity;
+    }
+
+    /**
+     * @return list<Opportunity>
+     */
+    public function opportunities(): array
+    {
+        return array_values(array_map(static fn (Opportunity $opportunity): Opportunity => clone $opportunity, $this->opportunities));
     }
 
     public function storeCampaign(Campaign $campaign): void

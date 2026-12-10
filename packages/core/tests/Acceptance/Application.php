@@ -553,6 +553,7 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
@@ -571,6 +572,7 @@ use Tests\Core\Double\AccountsHosts;
 use Tests\Core\Double\AccountsMembers;
 use Tests\Core\Double\AccountsProspectors;
 use Tests\Core\Double\AccountsReaders;
+use Tests\Core\Double\AccountsSellers;
 use Tests\Core\Double\AccountsSourceAccounts;
 use Tests\Core\Double\AccountsTaggedAccounts;
 use Tests\Core\Double\AccountsTaggers;
@@ -619,6 +621,7 @@ use Tests\Core\Double\InMemoryMyConnectionsRetriever;
 use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
+use Tests\Core\Double\InMemoryOpportunityRepository;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationOfContactRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
@@ -663,9 +666,12 @@ use Tests\Core\Double\PersonalDataTaggableContacts;
 use Tests\Core\Double\ProspectingAddresseeOrganizations;
 use Tests\Core\Double\ProspectingCampaignExchanges;
 use Tests\Core\Double\ProspectingContactsOthersHold;
+use Tests\Core\Double\ProspectingDealOrganizations;
 use Tests\Core\Double\ProspectingFactsFromProspecting;
 use Tests\Core\Double\ProspectingHeldExchanges;
 use Tests\Core\Double\ProspectingHostAgendas;
+use Tests\Core\Double\ProspectingInterlocutors;
+use Tests\Core\Double\ProspectingOpeningExchanges;
 use Tests\Core\Double\ProspectingOrganizationAddresses;
 use Tests\Core\Double\ProspectingOrganizationCorrespondents;
 use Tests\Core\Double\ProspectingOrganizationIdentifications;
@@ -814,6 +820,9 @@ final class Application
     private readonly ConsultAppointmentsHandler $consultAppointmentsService;
     private readonly AccountsHosts $hosts;
     private readonly HostIdentities $hostIdentities;
+    public readonly InMemoryOpportunityRepository $opportunities;
+    private readonly AccountsSellers $sellers;
+    private readonly ProspectingDealOrganizations $dealOrganizations;
     private ?string $lastBookingCode = null;
     /** @var array<class-string, CommandHandler> */
     private array $handlers = [];
@@ -954,6 +963,10 @@ final class Application
         $this->hostAgendas = new ProspectingHostAgendas($this->consultPlannedExchangesService);
         $this->busyPeriods = new BusyPeriods($this->hostAgendas, $this->appointments);
         $this->consultAppointmentsService = new ConsultAppointmentsHandler($this->appointments);
+
+        $this->opportunities = new InMemoryOpportunityRepository($database);
+        $this->sellers = new AccountsSellers($this->consultMembersService);
+        $this->dealOrganizations = new ProspectingDealOrganizations($this->nameOrganizationsService);
 
         foreach ($this->translators() as $translator) {
             $this->events->translateWith($translator);
@@ -1793,6 +1806,7 @@ final class Application
             new CloseBookingHandler($this->hostedPages, $this->bookingPages, $this->events),
             new ChangeBookingLinkHandler($this->hostedPages, $this->bookingPages, $this->events),
             new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->events),
+            new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
         ];
     }
 
