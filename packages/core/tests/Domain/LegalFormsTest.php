@@ -123,4 +123,47 @@ class LegalFormsTest extends TestCase
     {
         $this->assertSame('EURL', LegalForms::shortFormOf('5498'));
     }
+
+    public function testACategorysAcronymIsAnAcronym(): void
+    {
+        $this->assertContains('SE', LegalForms::acronyms());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function familiesForms(): iterable
+    {
+        yield 'SA' => ['SA'];
+        yield 'SARL' => ['SARL'];
+        yield 'SNC' => ['SNC'];
+    }
+
+    #[DataProvider('familiesForms')]
+    public function testAFamilysFormIsAnAcronym(string $form): void
+    {
+        $this->assertContains($form, LegalForms::acronyms());
+    }
+
+    public function testAnAssociationIsNoAcronym(): void
+    {
+        $this->assertNotContains('association', LegalForms::acronyms());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function acronymsWithoutACategory(): iterable
+    {
+        yield 'single-member SARL' => ['SARLU'];
+        yield 'single-member SELAS' => ['SELASU'];
+        yield 'limited liability sole trader' => ['EIRL'];
+        yield 'local public company' => ['SPL'];
+    }
+
+    #[DataProvider('acronymsWithoutACategory')]
+    public function testAnAcronymWithoutACategoryOfItsOwnIsAnAcronym(string $acronym): void
+    {
+        $this->assertContains($acronym, LegalForms::acronyms());
+    }
 }
