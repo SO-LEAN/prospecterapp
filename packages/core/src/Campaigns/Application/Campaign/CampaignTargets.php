@@ -11,8 +11,9 @@ use Prospecter\Core\Campaigns\Domain\Model\TagSelection;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Counts the contacts each campaign targets (ADR 0144). A draft targets the contacts that carry its tags now. Every
- * contact's tags are derived once for all the campaigns read. A frozen campaign targets its recipients.
+ * Counts the contacts each campaign targets (ADR 0144). A draft targets the contacts that carry its tags now, except
+ * the contacts to attach, which no campaign keeps. Every contact's tags are derived once for all the campaigns read. A
+ * frozen campaign targets its recipients.
  */
 final readonly class CampaignTargets
 {
@@ -46,6 +47,6 @@ final readonly class CampaignTargets
     {
         $targeted = TagSelection::of($tags);
 
-        return count(array_filter($contacts, static fn (ContactTags $contact): bool => $contact->carriesAll($targeted)));
+        return count(array_filter($contacts, static fn (ContactTags $contact): bool => $contact->isTargetedBy($targeted)));
     }
 }

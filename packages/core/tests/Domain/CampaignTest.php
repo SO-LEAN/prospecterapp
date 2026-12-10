@@ -64,6 +64,7 @@ final class CampaignTest extends TestCase
     private const string ALAN = '0190a1c0-0000-7000-8000-000000000005';
     private const string EXCHANGE = '0190a1c0-0000-7000-8000-000000000006';
     private const string OTHER_EXCHANGE = '0190a1c0-0000-7000-8000-000000000007';
+    private const string THEIR_ORGANIZATION = '0190a1c0-0000-7000-8000-000000000008';
     private const string NOW = '2026-11-17 10:00';
 
     public function testPreparingRecordsIt(): void
@@ -609,9 +610,10 @@ final class CampaignTest extends TestCase
         return $campaign;
     }
 
+    /** A contact of an organization that carries no tag, reached by email. */
     private function reachedByEmail(string ...$own): ContactTags
     {
-        return ContactTags::of(array_map(Tag::written(...), array_values($own)), [], new Reach(true, false, false, false), []);
+        return ContactTags::of(array_map(Tag::written(...), array_values($own)), [self::THEIR_ORGANIZATION => []], new Reach(true, false, false, false), []);
     }
 
     private function prepared(): Campaign

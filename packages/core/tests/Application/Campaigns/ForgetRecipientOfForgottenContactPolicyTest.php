@@ -34,6 +34,7 @@ class ForgetRecipientOfForgottenContactPolicyTest extends TestCase
     private const string RELAUNCH = '01960000-0000-7000-8000-000000000005';
     private const string NEWSLETTER = '01960000-0000-7000-8000-000000000006';
     private const string ELSEWHERE = '01960000-0000-7000-8000-000000000007';
+    private const string THEIR_ORGANIZATION = '01960000-0000-7000-8000-000000000008';
     private const string AT = '2026-11-23 09:00 UTC';
 
     private InMemoryDatabase $database;
@@ -83,7 +84,7 @@ class ForgetRecipientOfForgottenContactPolicyTest extends TestCase
             new CampaignId($id),
             new CampaignBrief(CampaignName::of('Relance '.$id), Targeting::by(Channel::Email, ['#ESN']), MessageTemplate::of('Bonjour {firstName}', 'Une question', Channel::Email)),
         );
-        $reachedByEmail = ContactTags::of([Tag::written('#ESN')], [], new Reach(true, false, false, false), []);
+        $reachedByEmail = ContactTags::of([Tag::written('#ESN')], [self::THEIR_ORGANIZATION => []], new Reach(true, false, false, false), []);
         $campaign->freeze(array_fill_keys($recipients, $reachedByEmail), new MemberId(self::MEMBER), $at);
 
         new InMemoryCampaignRepository($this->database)->save($campaign);

@@ -21,6 +21,15 @@ Fonctionnalité: Figer les destinataires d'une campagne
     Alors elle est figée
     Et ses destinataires sont "Ada Lovelace", à traiter
 
+  Scénario: Le gel écarte les contacts à rattacher, quel que soit leur détenteur
+    Soit "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et "Edsger Dijkstra" est un contact à rattacher d'un autre membre, d'adresse "edsger@exemple.test"
+    Et "Margaret Hamilton" est tagué "#ESN"
+    Et "Edsger Dijkstra" est tagué "#ESN"
+    Et les tags calculés ont été reconstruits
+    Quand je fige la campagne "Relance"
+    Alors ses destinataires sont "Ada Lovelace", à traiter
+
   Scénario: Figée, la liste ne suit plus les tags
     Soit la campagne "Relance" est figée
     Quand je tague "Globex" avec "#ESN"
@@ -39,6 +48,14 @@ Fonctionnalité: Figer les destinataires d'une campagne
   Scénario: J'ajoute les résultats d'une autre recherche, sans doublon
     Soit la campagne "Relance" est figée
     Quand j'y ajoute les contacts tagués "#EMAIL"
+    Alors ses destinataires sont "Ada Lovelace" et "Alan Turing"
+
+  Scénario: Ajouter les contacts de tags écarte les contacts à rattacher
+    Soit la campagne "Relance" est figée
+    Et "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et "Margaret Hamilton" est tagué "#EDITEUR"
+    Et les tags calculés ont été reconstruits
+    Quand j'y ajoute les contacts tagués "#EDITEUR"
     Alors ses destinataires sont "Ada Lovelace" et "Alan Turing"
 
   Scénario: Ajouter les contacts de tags enregistre ces tags et les seuls contacts ajoutés
@@ -66,6 +83,14 @@ Fonctionnalité: Figer les destinataires d'une campagne
     Soit la campagne "Relance" est figée
     Quand j'y ajoute "Grace Hopper"
     Alors c'est refusé : "Grace Hopper cannot be reached by email"
+
+  Scénario: Un contact à rattacher n'est pas ajouté, quel que soit son détenteur
+    Soit la campagne "Relance" est figée
+    Et "Margaret Hamilton" (margaret@exemple.test) a pris une visio avec moi le 20/11/2026 à 14h00
+    Et les tags calculés ont été reconstruits
+    Quand j'y ajoute "Margaret Hamilton"
+    Alors c'est refusé : "Margaret Hamilton waits to be attached: attach them to an organization before adding them to a campaign"
+    Et le refus nomme le contact à rattacher "Margaret Hamilton"
 
   Scénario: Je retire un destinataire
     Soit la campagne "Relance" est figée avec "Ada Lovelace" et "Alan Turing"

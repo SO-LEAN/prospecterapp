@@ -1000,6 +1000,14 @@ final class CampaignContext implements Context
         $this->application->dispatch(new AddRecipient($this->application->signedIn(), $this->currentId(), $this->scenario->personIdOf($contact), $this->application->now()));
     }
 
+    #[Then('le refus nomme le contact à rattacher :contact')]
+    public function theRefusalNamesTheContactToAttach(string $contact): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same([ErrorType::BusinessRuleViolated, 'contactToAttach', 'contactId', ['contact' => $contact]], [$refusal?->type, $refusal?->reason, $refusal?->field, $refusal?->context]);
+    }
+
     #[When('j\'en retire :contact')]
     public function iRemoveTheRecipient(string $contact): void
     {
