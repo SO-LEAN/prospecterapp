@@ -79,7 +79,19 @@ The aggregates live in DynamoDB, one table per bounded context (ADR 0038, 0048).
 
 ## Tables and items
 
-Each bounded context has its own DynamoDB table (ADR 0038, 0048): `<DYNAMODB_TABLE_PREFIX>-<context>` (`prospecter-dev-prospecting`; the prefix is `prospecter-test` in tests). It is a `Shared\Persistence\Table`, injected by name into its own context's persistence only (`Table $prospectingTable`). `tests/Architecture/TablePerContextTest` fails otherwise. Nothing spans two contexts except the consistency check, which reads every table and writes none (`Consistency\ContextTables`, `api.md`, ADR 0105). Locally, the tables live in MiniStack (the `ministack` service in `docker-compose.yml`, `DYNAMODB_ENDPOINT`, dev credentials in `.env`). `Shared\Persistence\Tables` creates them all the same way. Each table has the keys `PK`/`SK` and the indexes `GSI1` and `GSI2`, plus `NAME`, `EMAIL` and `PHONE` to find an aggregate. It is billed per request. It sends new items to a stream (`NEW_IMAGE`). It forgets an item once past its `expiresAt`, an epoch (TTL). On AWS, `infra/tables.tf` creates them the same way. `make db` fills them with the demonstration data (`Demo\DemoData`, written through the domain and publishing its events like a use case).
+Each bounded context has its own DynamoDB table (ADR 0038, 0048): `<DYNAMODB_TABLE_PREFIX>-<context>` (`prospecter-dev-prospecting`; the prefix is `prospecter-test` in tests). It is a `Shared\Persistence\Table`, injected by name into its own context's persistence only (`Table $prospectingTable`). `tests/Architecture/TablePerContextTest` fails otherwise. Nothing spans two contexts except the consistency check, which reads every table and writes none (`Consistency\ContextTables`, `api.md`, ADR 0105). Locally, the tables live in MiniStack (the `ministack` service in `docker-compose.yml`, `DYNAMODB_ENDPOINT`, dev credentials in `.env`). `Shared\Persistence\Tables` creates them as `config/tables.json` declares them. Each table has the keys `PK`/`SK`, is billed per request, and forgets an item once past its `expiresAt`, an epoch (TTL). The declaration gives each context's table its indexes and says whether the context publishes:
+
+| Table | Indexes | Stream |
+|---|---|---|
+| `accounts` | `GSI1` | yes |
+| `booking` | none | yes |
+| `campaigns` | none | yes |
+| `connectors` | `GSI1`, `GSI2` | yes |
+| `personal-data` | `GSI1`, `NAME`, `EMAIL`, `PHONE` | yes |
+| `prospecting` | `GSI1`, `GSI2`, `NAME`, `EMAIL`, `PHONE` | yes |
+| `reporting` | none | no: Reporting writes no outbox |
+
+`GSI1` and `GSI2` project every attribute. `NAME`, `EMAIL` and `PHONE` find an aggregate and keep only the keys (`SearchIndexes`). A table whose context publishes sends its new items to a stream (`NEW_IMAGE`), which the outbox relay reads. On AWS, `infra/tables.tf` and `infra/messaging.tf` read the same declaration, and so does `docker/lambda/deploy.sh` for the relay's mappings. A context that needs a new index declares it on its own table only. `tests/Architecture/TableIndexesTest` fails when a context queries or writes the keys of an index its table does not declare, or when a table declares an index its context does not use. `make db` fills them with the demonstration data (`Demo\DemoData`, written through the domain and publishing its events like a use case).
 
 - Names are the same on every table (ADR 0190). The key attributes and the index names are those that `Tables` creates (`PK`, `SK`, `GSI1PK`…, `NAME`, `EMAIL`, `PHONE`). Item attributes are lower camelCase English (`contactForgotten`, `redacted`). Key prefixes are UPPER_SNAKE English nouns (`TO_REDACT#`). A stored enum value is its case name in lower camelCase (`videoCall`, `linkedInCompany`), except the roles' `ROLE_*` (`tests/Architecture/BackedEnumValuesTest` in the core).
 - Each table follows a single-table design. Each repository documents its items:

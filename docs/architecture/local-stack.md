@@ -82,7 +82,7 @@ The authority may sign only for `prospecter.localhost` and its subdomains. This 
   - The dev profiler keeps its profiles in `var/profiler`, outside the cache, so a `cache:clear` (`make db`) keeps the history. Read it on https://api.prospecter.localhost/_profiler, or through a response's `X-Debug-Token-Link` in the network panel. `make profiler-clear` empties it.
   - The tests run on the command line of the `php` container.
 - The outbox relay (ADR 0098) is the `prospecter-dev-relay` function (`BREF_RUNTIME=function`, the `App\Shared\Messaging\OutboxRelay` service).
-  - A mapping on each table's stream calls the relay, and the relay publishes on MiniStack's `prospecter-dev-integration` bus.
+  - A mapping on the stream of each table whose context publishes (`apps/api/config/tables.json`) calls the relay, and the relay publishes on MiniStack's `prospecter-dev-integration` bus.
   - `docker/lambda/deploy.sh` deploys it with the API. `make db` deploys it again (`deploy.sh relay`), because recreating the tables recreates their streams.
   - `make check-e2e` on a running stack keeps the relay, its mappings, the worker and the bus rules (`deploy.sh apps`). It deploys only the API and the storage again, and recycles the relay and the worker: a new variable in their environment makes MiniStack start their containers again, on the checkout's code. A new mapping would start from the oldest record of each stream (`TRIM_HORIZON`) and publish again what earlier runs wrote.
   - MiniStack neither splits a failing batch nor stops retrying it. So a record is kept for a minute at most (`--maximum-record-age-in-seconds 60`). Then its batch goes to the `prospecter-dev-relay-failures` queue.

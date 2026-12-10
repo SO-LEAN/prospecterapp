@@ -69,7 +69,6 @@ MiniStack differs most in the asynchronous part (measured on MiniStack 1.5.27). 
 |---|---|---|
 | Delivery | `outbox` (`apps/api/.env`); `sync` in the tests | `outbox`, the default of `integration_events_delivery` (ADR 0108) |
 | Names | `prospecter-dev-relay`, `prospecter-dev-worker`, bus `prospecter-dev-integration`, queues `prospecter-dev-{relay,integration}-failures` and `prospecter-dev-worker-invocations` | `prospecter-<instance>-api-relay`, `…-api-worker`, `…-api-integration`, `…-api-{relay,integration}-failures` |
-| Relay mappings | the streams of `accounts`, `connectors`, `personal-data` and `prospecting` | every table's stream, `reporting` included (it writes no outbox) |
 | Relay's failing batch | MiniStack neither splits it nor stops after 5 attempts: it retries about once a second until the batch is **60 s** old, then sends its metadata to `relay-failures` | split until the failing record is alone, 5 retries, a record **a day** old at most, then `relay-failures` (`RetryAttemptsExhausted`) |
 | Rule → worker | the same input transformer puts the invocation in the queue `prospecter-dev-worker-invocations`. The queue's mapping hands it to the worker, 10 at once at most (ADR 0131). A failure is received again after 30 s, then kept in `integration-failures` at its third receive (`RetriesExhausted`). `aws_lambda_permission` is not checked; the target's `retry_policy` and DLQ are ignored | an asynchronous invocation: 2 retries, 6 hours at most, then `integration-failures`. A rule that cannot invoke retries for a day (185 attempts), then the same queue. One permission per rule |
 | Refused by the worker | the worker itself puts it in `integration-failures`: the same on both | the same |
@@ -87,7 +86,7 @@ Only an instance proves the following, and going live checked them on `dev`: a r
 ## The same everywhere
 
 - The code. It never branches on the environment, except through what the configuration names (MiniStack's endpoints, the storage's authentication, the `dev` profiler).
-- The tables, their keys and indexes (`Shared\Persistence\Tables` locally, `tables.tf` on AWS, kept in sync), the `NEW_IMAGE` streams, the TTL on `expiresAt`.
+- The tables, their keys and indexes, and the `NEW_IMAGE` streams of the publishing contexts' tables, all from a single file, `apps/api/config/tables.json` (`Shared\Persistence\Tables` locally, `tables.tf` on AWS). The relay's mappings, on those streams (`deploy.sh` locally, `messaging.tf` on AWS). The TTL on `expiresAt`.
 - The subscriptions, from a single file, `apps/api/config/subscriptions.json`.
 - The function sizes: 1024 MB for the API and the worker, 512 MB for the relay; a 28 s timeout each, except the worker's 120 s (ADR 0182).
 - The console commands: the same code, locally or with `INSTANCE=`.

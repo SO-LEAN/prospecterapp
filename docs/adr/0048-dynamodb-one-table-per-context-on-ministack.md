@@ -17,6 +17,8 @@ The application is to run serverless on AWS (Lambda with Bref, API Gateway, S3, 
 - A rule on a set of aggregates keeps its domain service (0039); its safety net is a reservation item (`EMAIL#<account>#<email>`) written in the same transaction as the aggregate under a condition: a second holder cancels the transaction into the refusal of the domain.
 - Locally, MiniStack (MIT, one container, port 4566, state kept in a volume) emulates DynamoDB, and later S3 and Cognito. The tables are created by `app:tables:recreate`, with the data of the demonstration written through the domain. A test failing on a limit of MiniStack is skipped with its reason; a dev instance on AWS will be the safety net.
 
+Amended on 2026-12-10: the tables no longer share one shape. Each context's table carries only the indexes its context uses, and has a stream for the outbox relay only when its context publishes. One file, `apps/api/config/tables.json`, declares both for each context. `Tables` reads it locally, and Terraform and the local relay's deployment read it too. `tests/Architecture/TableIndexesTest` keeps it equal to what each context queries and writes. The shared shape had no reason of its own: it made a new index land on the seven tables of every instance (ADR 0149), and gave the relay a stream from Reporting, which writes no outbox. This amendment replaces the second point above for the indexes. It is a deliberate exception to ADR 0090, which keeps the records immutable, chosen over a new record.
+
 ## Consequences
 
 - No join, no count, no text search: the lists go by cursor (0049), the search by a projection (0050), the links between aggregates are items written with them.
