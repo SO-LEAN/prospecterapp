@@ -50,7 +50,7 @@ AI (Claude)                         API (api.<domain>)                          
   - It accepts the tokens of the `prospecter-mcp` client besides the SPA's (the `app.mcp_token_handler` service, `UserPool::CLIENT_NAMES_OF_THE_MCP_SERVER`).
   - It loads the same `App\Security\User`. So an AI does what its member may do, and reads the personal data in clear or masked as the member does.
   - An AI has no scope of its own.
-- Without a token, the answer is 401 `WWW-Authenticate: Bearer resource_metadata="<api>/.well-known/oauth-protected-resource/mcp"` (the entry point). A refused token (expired, from another pool or client, an ID token) adds `error="invalid_token"` (RFC 6750) (the authenticator's failure handler). Both come from `Security\McpAuthenticationEntryPoint`, which names the metadata through `SignIn\OAuth\ProtectedResource`. Claude starts its sign-in only on a 401, never when a tool answers an error.
+- Without a token, the answer is 401 `WWW-Authenticate: Bearer resource_metadata="<api>/.well-known/oauth-protected-resource/mcp"`. A refused token (expired, from another pool or client, an ID token) adds `error="invalid_token"` and its `error_description` (RFC 6750). Symfony's access token authenticator answers both, from the firewall's `resource_metadata` option (`config/packages/security.yaml`). Claude starts its sign-in only on a 401, never when a tool answers an error.
 
 ## Every endpoint has its tool
 
@@ -231,7 +231,10 @@ AI (Claude)                         API (api.<domain>)                          
 
 Cognito is the authority, but it cannot be, on its own, the authorization server that Claude expects. It has no Client ID Metadata Document and no dynamic registration. Its discovery has no `code_challenge_methods_supported`, and its authorization code has no `resource` (RFC 8707). The API's facade fills those gaps and keeps nothing (`src/SignIn/OAuth`):
 
-- `GET /.well-known/oauth-protected-resource/mcp`, and the same path without `/mcp` (RFC 9728; `SignIn\Controller\ShowProtectedResourceController`, public, outside the API's contract). Its `resource` is `<api>/mcp`, exactly as the member types it in Claude. Its `authorization_servers` is the API alone, because Claude reads only the first one.
+- `GET /.well-known/oauth-protected-resource/mcp`, and the same path without `/mcp` (RFC 9728, public, outside the API's contract). Symfony serves it from the `mcp` firewall's `resource_metadata` option. Its routes come from `security.route_loader`, and `config/routes.yaml` adds the host's root.
+  - Its `resource` is `<api>/mcp`, exactly as the member types it in Claude. The option names it as the path `/mcp`, resolved against the request's origin: Symfony reads a URL when it compiles the container, and the Lambda's package is built without the instance's host.
+  - Its `authorization_servers` is the API alone (`https://%app_api_host%`), because Claude reads only the first one.
+  - Symfony adds `bearer_methods_supported: [header]`, and answers its CORS preflight.
 - `GET /.well-known/oauth-authorization-server` (RFC 8414, `SignIn\Controller\ShowAuthorizationServerController`, `SignIn\OAuth\AuthorizationServer`). It gives its endpoints, `response_types_supported: [code]`, `grant_types_supported: [authorization_code, refresh_token]`, `code_challenge_methods_supported: [S256]`, `token_endpoint_auth_methods_supported: [none]`, and `client_id_metadata_document_supported: true` (with `none`, Claude's condition for using it). It gives no `registration_endpoint`.
 - `GET /oauth/authorize` (`AuthorizeController`):
   - The client is its Client ID Metadata Document (`OAuth\ClientMetadataDocuments`). The document is an HTTPS URL, fetched only when its host is on no private network (Symfony's `NoPrivateNetworkHttpClient` refuses it otherwise). It is fetched within 5 s and 5 kB, following no redirect. Its `client_id` must equal its URL, and the `redirect_uri` must be among its `redirect_uris` (`OAuth\ClientMetadata`). A loopback address matches without its port (Claude Code declares `http://localhost/callback` and `http://127.0.0.1/callback`).
@@ -255,7 +258,7 @@ Cognito is the authority, but it cannot be, on its own, the authorization server
   - a `tools/call` of revision `2026-07-28`, its `_meta` carrying `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities`, with the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers;
   - then `initialize` and `tools/call` of `2025-11-25`, answered without `Mcp-Session-Id`;
   - `GET` 405, a refused token 401, and the MCP Inspector.
-- The metadata name the API by `APP_API_HOST`, without the port that a worktree serves its stack on. So a client that follows them locally needs the main checkout's stack, on 443.
+- The metadata name the API by `APP_API_HOST`, without the port that a worktree serves its stack on. Only the `resource` and the 401's `resource_metadata` keep the request's port. The facade checks the `resource` without a port. So a client that follows them locally needs the main checkout's stack, on 443.
 - Locally, try the facade on the main checkout's stack:
   1. open `GET https://api.prospecter.localhost/oauth/authorize?response_type=code&client_id=<a metadata document reachable in https>&redirect_uri=<one it declares>&code_challenge=<S256>&code_challenge_method=S256&state=…` in a browser;
   2. sign in on MiniStack's sign-in page (a demonstration member);
