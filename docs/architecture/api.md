@@ -187,7 +187,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
 
   A call under `/api/` that no route matches gets a problem+json too, whatever its `Accept` header, without a `reason`: a 404 for an unknown path, a 405 with its `Allow` header for a method the route does not accept (`Shared\UnroutedRequestListener`).
 
-  Any other exception is a failure (500). A missing token gets a 401 (`Security\ApiAuthenticationEntryPoint`). A missing role or right gets a 403 with the `reason` `roleNotAllowed`. Another account's resource gets a 404 (`Security\ApiAccessDeniedHandler`).
+  Any other exception is a failure (500). A missing or refused token gets a 401 (`Security\ApiAuthenticationEntryPoint`). A missing role or right gets a 403 with the `reason` `roleNotAllowed`. Another account's resource gets a 404 (`Security\ApiAccessDeniedHandler`).
 - CORS (`config/packages/nelmio_cors.yaml`) lists the allowed methods. A new verb must be added there, or the browser's preflight fails. It must also be added to the HTTP API's CORS in `docker/lambda/deploy.sh`, because MiniStack answers the Lambda mode's preflights from it. In dev only, both also expose `X-Debug-Token` and `X-Debug-Token-Link`, so that the front can read a call's profile. `tests/Local/ProfilerTest` checks that they agree. On AWS, the API's Terraform derives the allowed origin, `CORS_ALLOW_ORIGIN`, from the front's address (ADR 0066, 0067).
 
 ## The delivery and the wiring

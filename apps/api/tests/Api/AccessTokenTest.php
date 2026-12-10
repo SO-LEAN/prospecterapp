@@ -81,10 +81,26 @@ class AccessTokenTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(401);
     }
 
-    private function withToken(string $token): void
+    public function testARefusedTokenGetsAProblemTellingTheTokenIsInvalid(): void
+    {
+        $problem = $this->withToken('not-a-token');
+
+        $this->assertResponseStatusCodeSame(401);
+        $this->assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        $this->assertResponseHeaderSame('WWW-Authenticate', 'Bearer error="invalid_token"');
+        $this->assertSame('Unauthorized', $problem['title']);
+        $this->assertSame(401, $problem['status']);
+        $this->assertSame('A valid access token of the user pool is required.', $problem['detail']);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function withToken(string $token): array
     {
         $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$token);
-        $this->requestJson('GET', '/api/me');
+
+        return $this->requestJson('GET', '/api/me');
     }
 
     private function anotherClient(): string

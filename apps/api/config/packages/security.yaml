@@ -50,6 +50,7 @@ security:
             provider: members
             access_token:
                 token_handler: App\Security\AccessTokenHandler
+                failure_handler: App\Security\ApiAuthenticationEntryPoint
             entry_point: App\Security\ApiAuthenticationEntryPoint
             access_denied_handler: App\Security\ApiAccessDeniedHandler
 
