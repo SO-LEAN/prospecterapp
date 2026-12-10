@@ -13,6 +13,6 @@
     "connectors": { "indexes": ["GSI1", "GSI2"], "publishes": true },
     "personal-data": { "indexes": ["GSI1", "NAME", "EMAIL", "PHONE"], "publishes": true },
     "prospecting": { "indexes": ["GSI1", "GSI2", "NAME", "EMAIL", "PHONE"], "publishes": true },
-    "reporting": { "indexes": [], "publishes": true }
+    "reporting": { "indexes": [], "publishes": false }
   }
 }
