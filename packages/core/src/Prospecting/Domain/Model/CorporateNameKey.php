@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Domain\Model;
 
+use Prospecter\Core\Prospecting\Domain\Rule\LegalForms;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 
 /**
@@ -11,26 +12,31 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
  */
 final readonly class CorporateNameKey implements \Stringable
 {
-    /**
-     * French companies' legal forms. A word of the name that is one of them, ignoring its dots, does not count,
-     * wherever it stands.
-     */
-    private const array LEGAL_FORMS = ['sa', 'sas', 'sasu', 'sarl', 'sarlu', 'eurl', 'snc', 'sci', 'scop', 'sca', 'scs', 'scp', 'scm', 'selarl', 'selas', 'selasu', 'selafa', 'gie', 'ei', 'eirl', 'sem', 'spl'];
-
     private function __construct(public string $value)
     {
     }
 
     /**
-     * Null when the name holds nothing but its legal form, because there is nothing to compare.
+     * A word of the name that is a legal form's acronym, ignoring its case and dots, does not count, wherever it
+     * stands. Null when the name holds nothing but its legal form, because there is nothing to compare.
      */
     #[\NoDiscard]
     public static function of(?string $corporateName): ?self
     {
-        $words = array_map(static fn (string $word): string => (string) SearchKey::of($word), preg_split('/\s+/u', (string) $corporateName) ?: []);
-        $name = implode('', array_diff($words, self::LEGAL_FORMS));
+        $words = self::keysOf(preg_split('/\s+/u', (string) $corporateName) ?: []);
+        $name = implode('', array_diff($words, self::keysOf(LegalForms::acronyms())));
 
         return '' === $name ? null : new self($name);
+    }
+
+    /**
+     * @param list<string> $words
+     *
+     * @return list<string>
+     */
+    private static function keysOf(array $words): array
+    {
+        return array_map(static fn (string $word): string => (string) SearchKey::of($word), $words);
     }
 
     public function __toString(): string

@@ -80,7 +80,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
 - A client can identify organizations from the clues it gives about them (`IdentifyOrganizations`, ADR 0173). This only reads. It takes a whole list at once and keeps its order:
   - It looks by the organization's keys, the surest first: the SIRET, each link, the website's domain, and each email. Then it takes each email's domain as a website's domain, except a public mailbox (`OrganizationKeys`, `PublicMailDomains`).
   - When the keys designate one organization, the organization is **known**. When they designate several, they are **to confirm**, never known.
-  - When the keys designate none, it looks by the name without the legal form (`CorporateNameKey`). It searches the account's first 50 organizations whose name begins the same way, those of the same city first. What it finds is to confirm.
+  - When the keys designate none, it looks by the name without the legal form (`CorporateNameKey`). A word of the name is a legal form when it is one of the acronyms above, a family's form (SA, SARL, SNC), or SARLU, SELASU, EIRL or SPL (`LegalForms::acronyms()`). The resemblance key ignores the same words. It searches the account's first 50 organizations whose name begins the same way, those of the same city first. What it finds is to confirm.
   - Otherwise the organization is **new**.
   - A clue that is no key of its kind designates nothing. It does not refuse the list.
 - A holding is an organization of the same account (`AttachToHolding`). When the account stops prospecting a holding, its subsidiaries leave it, one command per subsidiary (`DetachFromHoldingNoLongerProspected`, ADR 0243). A subsidiary erased, detached or attached to another holding since is left alone.
