@@ -19,8 +19,14 @@ final class LegalForms
         'EPIC' => ['4110', '4120', '4140'],
         'SCS' => ['5306', '5307'],
         'SCA' => ['5308', '5309'],
+        'SLP' => ['5310'],
+        'SPFPL' => ['5370', '5470', '5570', '5670', '5770'],
         'SELCA' => ['5385'],
         'SEM' => ['5415', '5515', '5615'],
+        'SICOMI' => ['5422', '5522', '5622'],
+        'SAFER' => ['5430', '5530', '5630'],
+        'SMIA' => ['5431', '5531', '5631'],
+        'SICA' => ['5432', '5532', '5632', '6532'],
         'SCOP' => ['5458', '5558', '5658'],
         'SELARL' => ['5485'],
         'EURL' => ['5498'],
@@ -41,6 +47,13 @@ final class LegalForms
         'SCM' => ['6589'],
         'SCEA' => ['6597'],
         'EARL' => ['6598'],
+        'SIVOM' => ['7345'],
+        'SIVU' => ['7353'],
+        'PETR' => ['7357'],
+        'CIAS' => ['7367'],
+        'OPHLM' => ['7371'],
+        'SDIS' => ['7372'],
+        'GIP' => ['7410'],
     ];
     /** The forms of whole families of categories, by their first two digits. */
     private const array OF_FAMILIES = ['52' => 'SNC', '54' => 'SARL', '55' => 'SA', '56' => 'SA', '92' => 'association'];
