@@ -95,11 +95,13 @@ function ByTags({ campaign, kept, onAdded }: Props & { onAdded: () => void }) {
       <TagsFilter chosen={chosen} onChange={setChosen} />
       {chosen.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t('campaigns.recipients.dialog.chooseTags')}</p>
-      ) : counted === 0 ? (
-        <p className="text-muted-foreground text-sm">{t('campaigns.recipients.dialog.noneToAdd')}</p>
       ) : (
         <>
-          <p className="text-sm">{t(`campaigns.recipients.dialog.toAdd.${wording}`, { count: counted })}</p>
+          {counted === 0 ? (
+            <p className="text-muted-foreground text-sm">{t('campaigns.recipients.dialog.noneToAdd')}</p>
+          ) : (
+            <p className="text-sm">{t(`campaigns.recipients.dialog.toAdd.${wording}`, { count: counted })}</p>
+          )}
           {toAttach.length > 0 && (
             <p className="text-muted-foreground text-sm">
               {t('campaigns.recipients.dialog.toAttachLeftOut', { count: toAttach.length })}
@@ -111,13 +113,15 @@ function ByTags({ campaign, kept, onAdded }: Props & { onAdded: () => void }) {
               {t('common.loadMore')}
             </Button>
           )}
-          <Button
-            className="w-full"
-            disabled={add.isPending}
-            onClick={() => void confirm().catch(() => undefined)}
-          >
-            {t(`campaigns.recipients.dialog.addFound.${wording}`, { count: counted })}
-          </Button>
+          {counted > 0 && (
+            <Button
+              className="w-full"
+              disabled={add.isPending}
+              onClick={() => void confirm().catch(() => undefined)}
+            >
+              {t(`campaigns.recipients.dialog.addFound.${wording}`, { count: counted })}
+            </Button>
+          )}
         </>
       )}
     </div>
