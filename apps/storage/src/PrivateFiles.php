@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -20,7 +21,7 @@ final readonly class PrivateFiles
     private const string FORM_LASTING = '+15 minutes';
     private const string LINK_LASTING = '+1 minute';
 
-    public function __construct(private Bucket $privateBucket, private SignedRequests $signedRequests)
+    public function __construct(#[Target] private Bucket $privateBucket, private SignedRequests $signedRequests)
     {
     }
 
