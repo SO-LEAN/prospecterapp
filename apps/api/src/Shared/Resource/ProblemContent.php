@@ -17,7 +17,7 @@ final class ProblemContent extends OA\MediaType
     {
         parent::__construct(
             mediaType: 'application/problem+json',
-            // @phpstan-ignore prospecter.dependencyBuiltInConstructor, prospecter.dependencyBuiltInConstructor (an attribute's description of the contract, not a dependency)
+            // @phpstan-ignore prospecter.dependencyBuiltInConstructor, prospecter.dependencyBuiltInConstructor (once per new: an attribute's description of the contract, not a dependency)
             schema: new OA\Schema(ref: new Model(type: ProblemResource::class)),
         );
     }
