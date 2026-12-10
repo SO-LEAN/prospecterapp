@@ -103,7 +103,7 @@ Each exchange is erased by its own reaction, so a gesture never exceeds a transa
 | Policy | A reaction, as event storming means it: when an event happens, and when a condition on its data holds, a command runs. It only turns the event into the command, which the delivery sends through the command decorators (ADR 0203). When the event concerns several aggregates, it reads them through a read model port of its context, and returns one command per aggregate (ADR 0243). It runs in the worker, after the command, reached through a subscription. Every reaction is a policy. |
 | Subscription | An entry in `apps/api/config/subscriptions.json`, named `<context>-<intent>`. It lists its sources, its events, its policy and its inbox. On AWS, it is a bus rule. |
 | Outbox | The `OUTBOX#<commit>` item in the emitting context's table, one per commit, holding all its events. The table deletes it a week later (TTL). |
-| Relay | The function that reads the tables' streams and publishes the outboxes on the bus. |
+| Relay | The function that reads the publishing tables' streams and publishes the outboxes on the bus. |
 | Worker | The function that runs the reactions, one invocation per event and subscription, one transaction per command. |
 | Inbox | The `INBOX#<subscription>` / `<eventId>` item, or `<eventId>#<aggregateId>` for a command per aggregate, written with the command's effects: an event is applied once per subscription and aggregate. |
 | Delivery | `INTEGRATION_EVENTS_DELIVERY`: `outbox` (local stack, instances) or `sync` (tests). |
