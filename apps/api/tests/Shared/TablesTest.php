@@ -40,6 +40,16 @@ class TablesTest extends KernelTestCase
         }
     }
 
+    public function testTheContextsDeclaredPublishingAreThoseWhoseTablesTakeAnOutbox(): void
+    {
+        $publishing = array_keys(array_filter(Typed::document($this->declaration()['tables']), static fn (mixed $table): bool => Typed::bool(Typed::document($table)['publishes'])));
+        $takingAnOutbox = array_keys(Typed::document(self::getContainer()->getParameter('app.context_tables')));
+        sort($publishing);
+        sort($takingAnOutbox);
+
+        $this->assertSame($takingAnOutbox, $publishing);
+    }
+
     public function testAnIndexOfATableHasTheKeysAndTheProjectionTheDeclarationGivesIt(): void
     {
         $tables = $this->tables();
