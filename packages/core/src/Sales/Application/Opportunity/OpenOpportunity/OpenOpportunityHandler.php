@@ -48,11 +48,27 @@ final readonly class OpenOpportunityHandler implements CommandHandler
         $member = new MemberId($command->memberId);
         $gesture = new Gesture($this->sellers->accountOf($member), $member, $command->executedAt);
         $opening = null === $command->exchangeId ? null : $this->openingExchange($gesture->accountId, new ExchangeId($command->exchangeId));
+        $deal = $this->dealOf($command, $gesture->accountId, $opening);
+        $opportunity = Opportunity::open($gesture, new OpportunityId($command->opportunityId), $deal, $this->interlocutors);
+        $this->opportunities->save($opportunity);
+        $this->publishWhatHappenedTo($opportunity);
+    }
+
+    /**
+     * What the member declares, with the names Prospecting gives its organizations. The exchange it is opened from
+     * gives its organization and its interlocutor when the member names none.
+     *
+     * @throws ExchangeWithoutOrganization
+     * @throws OpportunityWithoutOrganization
+     */
+    private function dealOf(OpenOpportunity $command, AccountId $accountId, ?OpeningExchange $opening): Deal
+    {
         $organization = self::organizationOf($command, $opening);
         $endClient = null === $command->endClientId ? null : new OrganizationId($command->endClientId);
-        $names = $this->organizations->namesAmong($gesture->accountId, null === $endClient ? [$organization] : [$organization, $endClient]);
+        $names = $this->organizations->namesAmong($accountId, null === $endClient ? [$organization] : [$organization, $endClient]);
         $interlocutor = null === $command->interlocutorId ? $opening?->contact : new ContactId($command->interlocutorId);
-        $deal = new Deal(
+
+        return new Deal(
             OpportunityName::of($command->name),
             DealParty::named($organization, $names),
             null === $endClient ? null : DealParty::named($endClient, $names),
@@ -60,9 +76,6 @@ final readonly class OpenOpportunityHandler implements CommandHandler
             Engagement::of($command->dailyRate, $command->startsOn, $command->days),
             $opening?->id,
         );
-        $opportunity = Opportunity::open($gesture, new OpportunityId($command->opportunityId), $deal, $this->interlocutors);
-        $this->opportunities->save($opportunity);
-        $this->publishWhatHappenedTo($opportunity);
     }
 
     /**

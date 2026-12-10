@@ -27,7 +27,9 @@ final readonly class ConsultOpportunityHandler implements QueryHandler
         $accountId = $this->sellers->accountOf(new MemberId($query->memberId));
         $opportunity = $this->opportunities->get($accountId, new OpportunityId($query->opportunityId));
 
-        $output->present($opportunity->namedAsProspectingNamesThem($this->organizations->namesAmong($accountId, self::organizationsOf($opportunity))));
+        $currentNames = $this->organizations->namesAmong($accountId, self::organizationsOf($opportunity));
+
+        $output->present($opportunity->namedAsProspectingNamesThem($currentNames));
     }
 
     /**
