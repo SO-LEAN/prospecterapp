@@ -5,15 +5,8 @@ parameters:
         key: '%env(AWS_ACCESS_KEY_ID)%'
         secret: '%env(AWS_SECRET_ACCESS_KEY)%'
         token: '%env(default::AWS_SESSION_TOKEN)%'
-    # the table of each context, by the name its sources give it: where the outbox of a commit and the inbox of a
-    # subscription are written
-    app.context_tables:
-        accounts: '%env(DYNAMODB_TABLE_PREFIX)%-accounts'
-        booking: '%env(DYNAMODB_TABLE_PREFIX)%-booking'
-        campaigns: '%env(DYNAMODB_TABLE_PREFIX)%-campaigns'
-        connectors: '%env(DYNAMODB_TABLE_PREFIX)%-connectors'
-        personal-data: '%env(DYNAMODB_TABLE_PREFIX)%-personal-data'
-        prospecting: '%env(DYNAMODB_TABLE_PREFIX)%-prospecting'
+    # app.context_tables keeps a commit's outbox and a subscription's inbox. ContextTablesPass reads its tables from
+    # the contexts that config/tables.json declares as publishing (App\Shared\DependencyInjection\ContextTablesPass)
 
 services:
     _defaults:
