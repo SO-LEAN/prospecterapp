@@ -15,22 +15,31 @@ import {
   organizationQuery,
 } from './queries'
 
-/**
- * Every intention returns the fresh organization. It goes straight into the detail cache, without a refetch. The
- * lists are marked stale and refetched when displayed. The dashboard and the organizations to locate are read again
- * once the gesture's reactions counted it.
- */
+/** Stores the fresh organization, then confirms the intention in a toast. */
 function useStoreOrganization(confirmation: (organization: Organization) => string) {
-  const queryClient = useQueryClient()
+  const store = useStoreTheFreshOrganization()
 
   return (organization: Organization | undefined) => {
     if (!organization) {
       return
     }
+    store(organization)
+    toast.success(confirmation(organization))
+  }
+}
+
+/**
+ * Every intention returns the fresh organization. It goes straight into the detail cache, without a refetch. The
+ * lists are marked stale and refetched when displayed. The dashboard and the organizations to locate are read again
+ * once the gesture's reactions counted it.
+ */
+function useStoreTheFreshOrganization() {
+  const queryClient = useQueryClient()
+
+  return (organization: Organization) => {
     queryClient.setQueryData(organizationQuery(organization.id).queryKey, organization)
     void queryClient.invalidateQueries({ queryKey: queryKeys.organizationList })
     readAgainAfterTheReactions(queryClient, queryKeys.dashboard, queryKeys.organizationsToLocate)
-    toast.success(confirmation(organization))
   }
 }
 
@@ -57,6 +66,19 @@ export function useStartProspecting() {
 
   return useCommand('startProspecting', {
     ...formIntention,
+    onSuccess: (organization) => {
+      store(organization)
+      readTheTagsOfWhereItIsAgain(queryClient)
+    },
+  })
+}
+
+/** One line of an import starts prospecting its organization. The import page tells what came of each line. */
+export function useImportOrganization() {
+  const queryClient = useQueryClient()
+  const store = useStoreTheFreshOrganization()
+
+  return useCommand('startProspecting', {
     onSuccess: (organization) => {
       store(organization)
       readTheTagsOfWhereItIsAgain(queryClient)
