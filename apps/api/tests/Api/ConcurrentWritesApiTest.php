@@ -14,9 +14,8 @@ use Tests\App\Double\OrganizationChangedMeanwhile;
 
 /**
  * Two writes of an organization at once lose neither: an addition is replayed from what it reads again, a change
- * made on the organization as it was read is refused, its author told (ADR 0181). With the delivery `sync` of the
- * tests, a contact collected is attached within its command, which is replayed; with the delivery `outbox` of the
- * instances, the reaction attaching it is applied again by the worker (ADR 0104).
+ * made on the organization as it was read is refused, its author told (ADR 0181). A contact collected is attached by
+ * a reaction, applied again on a conflict: by the sync delivery of the tests, as by the worker (ADR 0104).
  */
 #[Group('api')]
 class ConcurrentWritesApiTest extends ApiTestCase
