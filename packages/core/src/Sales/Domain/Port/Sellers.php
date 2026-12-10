@@ -9,7 +9,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The account of the member who acts on opportunities, as Accounts knows them (ADR 0045).
+ * The acting member's account, as Accounts knows it (ADR 0045).
  */
 interface Sellers
 {

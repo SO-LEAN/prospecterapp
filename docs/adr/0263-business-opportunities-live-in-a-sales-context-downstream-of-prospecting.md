@@ -29,7 +29,7 @@ An opportunity speaks its own language (stage, daily rate, won, lost). It outliv
 
 ## Alternatives considered
 
-Weighed while planning the ticket, with the architect:
+The developer and the architect weighed these while planning the ticket:
 
 - A stage on each organization (the audit's Q-01 and Q-02). Rejected by the maintainer: imported organizations would all sit in the first column, and an organization may bring several deals.
 - Prospecting publishes an integration event carrying the organization's name when its prospecting stops. Rejected: its domain event would carry a name, and an event carries identities only.

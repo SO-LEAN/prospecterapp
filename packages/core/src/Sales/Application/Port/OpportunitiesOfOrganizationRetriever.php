@@ -8,7 +8,7 @@ use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The opportunities a reaction applies a fact of an organization to (ADR 0243).
+ * The opportunities a reaction applies an organization's fact to (ADR 0243).
  */
 interface OpportunitiesOfOrganizationRetriever
 {
