@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Domain\Rule;
 
 /**
- * The short legal form (SA, SARL…) of a legal category, as INSEE codes it in four digits (`nature juridique`).
+ * The legal forms' acronyms (SA, SARL…), and the short form of a legal category, as INSEE codes it in four digits
+ * (`nature juridique`).
  */
 final class LegalForms
 {
@@ -55,8 +56,12 @@ final class LegalForms
         'SDIS' => ['7372'],
         'GIP' => ['7410'],
     ];
+    /** Acronyms that companies write in their names, but that name no INSEE category of their own. */
+    private const array WITHOUT_A_CATEGORY = ['SARLU', 'SELASU', 'EIRL', 'SPL'];
+    /** A declared association's form, a word rather than an acronym. */
+    private const string ASSOCIATION = 'association';
     /** The forms of whole families of categories, by their first two digits. */
-    private const array OF_FAMILIES = ['52' => 'SNC', '54' => 'SARL', '55' => 'SA', '56' => 'SA', '92' => 'association'];
+    private const array OF_FAMILIES = ['52' => 'SNC', '54' => 'SARL', '55' => 'SA', '56' => 'SA', '92' => self::ASSOCIATION];
 
     #[\NoDiscard]
     public static function shortFormOf(?string $category): ?string
@@ -64,6 +69,25 @@ final class LegalForms
         $category = (string) $category;
 
         return self::acronymOf($category) ?? self::OF_FAMILIES[substr($category, 0, 2)] ?? null;
+    }
+
+    /**
+     * Every legal form's acronym, with or without an INSEE category of its own.
+     *
+     * @return list<string>
+     */
+    #[\NoDiscard]
+    public static function acronyms(): array
+    {
+        return [...array_keys(self::OF_CATEGORIES), ...self::familiesAcronyms(), ...self::WITHOUT_A_CATEGORY];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function familiesAcronyms(): array
+    {
+        return array_values(array_diff(array_unique(self::OF_FAMILIES), [self::ASSOCIATION]));
     }
 
     private static function acronymOf(string $category): ?string
