@@ -79,6 +79,7 @@ export function useImportOrganization() {
   const store = useStoreTheFreshOrganization()
 
   return useCommand('startProspecting', {
+    meta: { silentErrors: true },
     onSuccess: (organization) => {
       store(organization)
       readTheTagsOfWhereItIsAgain(queryClient)

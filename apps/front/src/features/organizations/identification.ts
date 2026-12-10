@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import { api } from '@/shared/api/client'
+import { api, fetchClient } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
+import { dataOf } from '@/shared/api/slices'
 import { orNull } from '@/shared/forms/text'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 
@@ -149,6 +150,15 @@ const batchesOf = (organizations: OrganizationClues[]) =>
   Array.from({ length: Math.ceil(organizations.length / IDENTIFIED_AT_ONCE) }, (_, index) =>
     organizations.slice(index * IDENTIFIED_AT_ONCE, (index + 1) * IDENTIFIED_AT_ONCE),
   )
+
+/** What the account knows of an organization now, read again at once. */
+export async function identificationOf(clues: OrganizationClues): Promise<Identification | undefined> {
+  const { organizations } = dataOf(
+    await fetchClient.POST('/api/identifications', { body: { persons: [], organizations: [clues] } }),
+  )
+
+  return organizations[0]
+}
 
 /** What the account knows of the person being typed. */
 export function usePersonIdentification(clues: PersonClues): Identification | undefined {
