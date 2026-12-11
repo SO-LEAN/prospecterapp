@@ -76,6 +76,7 @@ const safran: OrganizationInList = {
   name: 'Safran SA',
   possibleDuplicates: [],
   contacts: 0,
+  contactsFound: [],
   tags: { own: [], automatic: [] },
 }
 

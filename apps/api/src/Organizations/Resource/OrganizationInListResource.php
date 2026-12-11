@@ -20,6 +20,7 @@ final readonly class OrganizationInListResource
 {
     /**
      * @param list<PossibleDuplicateResource> $possibleDuplicates the account's organizations that it resembles
+     * @param list<FoundContactResource>      $contactsFound      its contacts that a search found it by
      */
     public function __construct(
         public string $id,
@@ -33,6 +34,8 @@ final readonly class OrganizationInListResource
         public TagsOfOrganizationResource $tags,
         #[OA\Property(description: 'How many contacts the organization has')]
         public int $contacts,
+        #[OA\Property(description: 'The organization\'s contacts whose first or last name begins with the search. None outside a search, and none for a member who reads the names masked')]
+        public array $contactsFound = [],
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         #[OA\Property(nullable: false, description: 'Where my account stands with the organization. Given by the organizations list and the dashboard\'s map, once the organization\'s follow-up is kept')]
         public ?FollowUpResource $followUp = null,
@@ -43,7 +46,10 @@ final readonly class OrganizationInListResource
     ) {
     }
 
-    public static function of(OrganizationSummaryResource $summary, TagsOfOrganizationResource $tags): self
+    /**
+     * @param list<FoundContactResource> $contactsFound
+     */
+    public static function of(OrganizationSummaryResource $summary, TagsOfOrganizationResource $tags, array $contactsFound = []): self
     {
         return new self(
             id: $summary->id,
@@ -56,6 +62,7 @@ final readonly class OrganizationInListResource
             possibleDuplicates: $summary->possibleDuplicates,
             tags: $tags,
             contacts: $summary->contacts,
+            contactsFound: $contactsFound,
             followUp: $summary->followUp,
             links: $summary->links,
         );

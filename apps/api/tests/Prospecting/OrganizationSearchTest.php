@@ -11,8 +11,8 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
 /**
- * An organization is found by the beginning of its corporate name or of its email, read in the indexes of
- * the search of its table (ADR 0071).
+ * An organization is found by the beginning of its corporate name, email or city, or of its contacts' names,
+ * read in its table's search indexes (ADR 0071).
  */
 #[Group('api')]
 class OrganizationSearchTest extends ApiTestCase
@@ -53,6 +53,36 @@ class OrganizationSearchTest extends ApiTestCase
         $this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet'], 'organizationIds' => [$safran]]);
 
         $this->assertSame(['Safran'], $this->found('bonn'));
+    }
+
+    public function testAnOrganizationFoundByItsContactsNamesThem(): void
+    {
+        $safran = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Safran']]), 'id');
+        $bonnet = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet'], 'organizationIds' => [$safran]]), 'id');
+        $this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Ada', 'lastName' => 'Lovelace'], 'organizationIds' => [$safran]]);
+
+        $found = self::records(self::valueAt($this->requestJson('GET', '/api/organizations?q=bonn'), 'items'));
+
+        $this->assertSame([['id' => $bonnet, 'firstName' => 'Nicolas', 'lastName' => 'Bonnet']], self::valueAt($found[0] ?? [], 'contactsFound'));
+    }
+
+    public function testAMemberWithoutTheRightToManagePersonalDataDoesNotFindAnOrganizationByItsContacts(): void
+    {
+        $safran = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Safran']]), 'id');
+        $this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet'], 'organizationIds' => [$safran]]);
+
+        $this->login('assistant-user');
+
+        $this->assertSame([], $this->found('bonn'));
+    }
+
+    public function testAnOrganizationFoundByItsOwnKeysNamesNoContact(): void
+    {
+        $this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kuhn']]);
+
+        $found = self::records(self::valueAt($this->requestJson('GET', '/api/organizations?q=kuhn'), 'items'));
+
+        $this->assertSame([], self::valueAt($found[0] ?? [], 'contactsFound'));
     }
 
     public function testAnOrganizationThatLeavesItsCityIsNoLongerFoundByIt(): void
