@@ -91,6 +91,8 @@ final class PublicHolidaysTest extends TestCase
         yield '2038, the latest' => [2038, '2038-04-26'];
         yield '2039' => [2039, '2039-04-11'];
         yield '2040' => [2040, '2040-04-02'];
+        yield '2049, Easter moved back a week' => [2049, '2049-04-19'];
+        yield '2076, Easter moved back a week' => [2076, '2076-04-20'];
         yield '2100, the last year a calendar reads' => [2100, '2100-03-29'];
         yield '1818, Easter at its earliest' => [1818, '1818-03-23'];
         yield '1943, Easter at its latest' => [1943, '1943-04-26'];
