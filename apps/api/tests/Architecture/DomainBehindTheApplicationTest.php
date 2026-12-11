@@ -19,6 +19,7 @@ class DomainBehindTheApplicationTest extends TestCase
     private const array ADAPTERS = [
         'Prospecting/AntiCorruption/AccountsProspectors.php',
         'Prospecting/AntiCorruption/PersonalDataContactEmails.php',
+        'Prospecting/AntiCorruption/PersonalDataFoundContacts.php',
         'Prospecting/AntiCorruption/PersonalDataKnownContacts.php',
         'Prospecting/AntiCorruption/CampaignsCampaignRecipients.php',
         'Prospecting/AntiCorruption/CampaignsCampaignNames.php',

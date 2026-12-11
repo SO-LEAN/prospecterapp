@@ -10,12 +10,13 @@ use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 /**
  * An organization in a list. It holds enough to recognize the organization and to place it on a map. It also names
  * the organizations it may be a duplicate of, and how many contacts it has. The organizations list also gives where
- * the account stands with it, once its follow-up is kept.
+ * the account stands with it, once its follow-up is kept, and the contacts its search found it by.
  */
 final readonly class FoundOrganization
 {
     /**
      * @param list<PossibleDuplicate> $possibleDuplicates
+     * @param list<string>            $contactsFound      the ids of its contacts that the search found by their name
      */
     public function __construct(
         public string $id,
@@ -29,6 +30,7 @@ final readonly class FoundOrganization
         public array $possibleDuplicates,
         public int $contacts,
         public ?FoundFollowUp $followUp = null,
+        public array $contactsFound = [],
     ) {
     }
 
@@ -38,5 +40,15 @@ final readonly class FoundOrganization
     public function followedUp(FoundFollowUp $followUp): self
     {
         return clone ($this, ['followUp' => $followUp]);
+    }
+
+    /**
+     * The same organization, with the contacts its search found it by.
+     *
+     * @param list<string> $contacts
+     */
+    public function foundBy(array $contacts): self
+    {
+        return clone ($this, ['contactsFound' => $contacts]);
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations;
 
+use Prospecter\Core\Prospecting\Application\Port\FoundContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
+use Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -19,8 +21,9 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 
 /**
- * Lists the newest organizations first from their own index. Another order, or the organizations without a next step,
- * come from the account's follow-ups, ordered and sliced in memory, then read by their keys.
+ * Lists the newest organizations first from their own index. A search finds them by their own keys and by their
+ * contacts' names, which PersonalData finds for the member. Another order, or the organizations without a next step,
+ * come from the account's follow-ups, ordered and sliced in memory. Then the organizations are read by their keys.
  */
 final readonly class SearchProspectedOrganizationsHandler implements QueryHandler
 {
@@ -29,55 +32,119 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         private OrganizationSummaryRetriever $summaries,
         private FollowUpRepository $followUps,
         private Prospectors $prospectors,
+        private FoundContactRetriever $foundContactRetriever,
+        private OrganizationOfContactRetriever $organizationOfContactRetriever,
     ) {
     }
 
     public function __invoke(SearchProspectedOrganizations $query, SearchProspectedOrganizationsOutput $output): void
     {
-        $accountId = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId))->accountId;
+        $prospectorId = new MemberId($query->prospectorId);
+        $accountId = $this->prospectors->prospectorFrom($prospectorId)->accountId;
         $search = SearchKey::of($query->query);
         $order = OrganizationOrder::from($query->order);
+        $contactsFound = null === $search ? [] : $this->contactsFoundByOrganization($prospectorId, $accountId, $query->query);
+        $found = null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound));
 
         if (OrganizationOrder::Newest === $order && !$query->withoutNextStep) {
-            $page = $this->foundOrganizationRetriever->sliceProspectedBy($accountId, $search, $query->after, $query->max);
+            $page = null === $found ? $this->foundOrganizationRetriever->sliceProspectedBy($accountId, null, $query->after, $query->max) : $this->sliceOf($accountId, self::newestFirst($found), $query->after, $query->max);
             $followUps = $this->followUps->ofOrganizations($accountId, array_map(static fn (FoundOrganization $organization): OrganizationId => new OrganizationId($organization->id), $page->organizations));
         } else {
-            $followUps = FollowUpOrder::of($this->followUpsFoundBy($accountId, $search), $order, $query->withoutNextStep, $query->asOf);
-            $page = $this->sliceOf($accountId, $followUps, $query->after, $query->max);
+            $followUps = FollowUpOrder::of($this->followUpsFoundBy($accountId, $found), $order, $query->withoutNextStep, $query->asOf);
+            $page = $this->sliceOf($accountId, array_map(static fn (FollowUp $followUp): OrganizationId => $followUp->organization(), $followUps), $query->after, $query->max);
         }
 
-        $output->present($page->with($this->followedUp($page->organizations, $followUps, $query->asOf)));
+        $output->present($page->with(self::withContactsFound($this->followedUp($page->organizations, $followUps, $query->asOf), $contactsFound)));
     }
 
     /**
+     * The contacts the member finds by their name, grouped by the organizations of the account that name them.
+     *
+     * @return array<string, list<string>> the contacts' ids, by organization id
+     */
+    private function contactsFoundByOrganization(MemberId $prospectorId, AccountId $accountId, string $search): array
+    {
+        $contacts = $this->foundContactRetriever->foundBy($prospectorId, $search);
+        $byOrganization = [];
+
+        foreach ($this->organizationOfContactRetriever->ofContacts($contacts, $accountId) as $contact => $organizations) {
+            foreach ($organizations as $organization) {
+                $byOrganization[$organization->id][] = $contact;
+            }
+        }
+
+        return $byOrganization;
+    }
+
+    /**
+     * The organizations the search finds by their own keys, and those whose contacts it finds.
+     *
+     * @param list<int|string> $namingAContactFound
+     *
+     * @return list<OrganizationId>
+     */
+    private function idsFoundBy(AccountId $accountId, SearchKey $search, array $namingAContactFound): array
+    {
+        $found = array_map(static fn (OrganizationId $organization): string => $organization->value, $this->foundOrganizationRetriever->idsFoundBy($accountId, $search));
+
+        return array_map(static fn (string $id): OrganizationId => new OrganizationId($id), array_values(array_unique([...$found, ...array_map(strval(...), $namingAContactFound)])));
+    }
+
+    /**
+     * The newest first: their ids are UUID v7, ordered by their creation.
+     *
+     * @param list<OrganizationId> $organizations
+     *
+     * @return list<OrganizationId>
+     */
+    private static function newestFirst(array $organizations): array
+    {
+        usort($organizations, static fn (OrganizationId $a, OrganizationId $b): int => strcmp($b->value, $a->value));
+
+        return $organizations;
+    }
+
+    /**
+     * @param list<OrganizationId>|null $found the organizations a search found, none without a search
+     *
      * @return list<FollowUp>
      */
-    private function followUpsFoundBy(AccountId $accountId, ?SearchKey $search): array
+    private function followUpsFoundBy(AccountId $accountId, ?array $found): array
     {
         $followUps = $this->followUps->ofAccount($accountId);
 
-        if (null === $search) {
+        if (null === $found) {
             return $followUps;
         }
 
-        $found = array_flip(array_map(static fn (OrganizationId $organization): string => $organization->value, $this->foundOrganizationRetriever->idsFoundBy($accountId, $search)));
+        $kept = array_flip(array_map(static fn (OrganizationId $organization): string => $organization->value, $found));
 
-        return array_values(array_filter($followUps, static fn (FollowUp $followUp): bool => isset($found[$followUp->organization()->value])));
+        return array_values(array_filter($followUps, static fn (FollowUp $followUp): bool => isset($kept[$followUp->organization()->value])));
     }
 
     /**
-     * The organizations that follow the cursor's in the ordered follow-ups. A cursor no longer listed ends the list.
+     * The organizations that follow the cursor's in the ordered list. A cursor no longer listed ends the list.
      *
-     * @param list<FollowUp> $ordered
+     * @param list<OrganizationId> $organizations
      */
-    private function sliceOf(AccountId $accountId, array $ordered, ?string $after, int $max): FoundOrganizationPage
+    private function sliceOf(AccountId $accountId, array $organizations, ?string $after, int $max): FoundOrganizationPage
     {
-        $organizations = array_map(static fn (FollowUp $followUp): OrganizationId => $followUp->organization(), $ordered);
         $cursor = null === $after ? -1 : array_find_key($organizations, static fn (OrganizationId $organization): bool => $organization->value === $after) ?? count($organizations);
         $slice = array_slice($organizations, $cursor + 1, $max);
         $next = count($organizations) > $cursor + 1 + $max ? array_last($slice)?->value : null;
 
         return FoundOrganizationPage::of(new Slice($this->summaries->summariesOf($accountId, $slice), $next));
+    }
+
+    /**
+     * @param list<FoundOrganization>     $organizations
+     * @param array<string, list<string>> $contactsFound
+     *
+     * @return list<FoundOrganization>
+     */
+    private static function withContactsFound(array $organizations, array $contactsFound): array
+    {
+        return array_map(static fn (FoundOrganization $organization): FoundOrganization => $organization->foundBy($contactsFound[$organization->id] ?? []), $organizations);
     }
 
     /**

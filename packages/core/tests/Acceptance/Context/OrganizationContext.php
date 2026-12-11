@@ -429,6 +429,14 @@ final class OrganizationContext implements Context
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query));
     }
 
+    #[When('je cherche :query dans mes organisations, :max à la fois')]
+    public function iSearchMyOrganizationsBySlices(string $query, int $max): void
+    {
+        $this->query = $query;
+        $this->max = $max;
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query, max: $max));
+    }
+
     #[When('je liste mes organisations, :max à la fois')]
     public function iListMyOrganizationsBySlices(int $max): void
     {
@@ -656,7 +664,7 @@ final class OrganizationContext implements Context
     {
         $found = Expect::present($this->found, 'Organizations were expected');
         $columns = array_flip(array_keys($table->getColumnsHash()[0] ?? []));
-        $shown = array_map(static fn (FoundOrganization $organization): array => array_intersect_key([
+        $shown = array_map(fn (FoundOrganization $organization): array => array_intersect_key([
             'nom' => $organization->fullName,
             'ville' => (string) $organization->city,
             'doublon possible de' => implode(', ', array_map(static fn (PossibleDuplicate $duplicate): string => $duplicate->fullName, $organization->possibleDuplicates)),
@@ -664,6 +672,7 @@ final class OrganizationContext implements Context
             'prochain échange' => self::describeMilestone($organization->followUp?->nextExchangeChannel, $organization->followUp?->nextExchangeAt),
             'actions ouvertes' => (string) $organization->followUp?->openToDos,
             'contacts' => (string) $organization->contacts,
+            'contacts trouvés' => implode(', ', array_map(fn (string $id): string => $this->scenario->nameOfPerson(new ContactId($id)), $organization->contactsFound)),
             'prochaine action' => null === $organization->followUp?->nextToDoDueOn ? '' : Vocabulary::describeFrenchDay($organization->followUp->nextToDoDueOn),
         ], $columns), $found->organizations);
 
