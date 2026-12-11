@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\App\Sales;
+
+use Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever;
+use Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever;
+use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
+use Prospecter\Core\Sales\Domain\Model\ContactId;
+use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\DealParty;
+use Prospecter\Core\Sales\Domain\Model\Engagement;
+use Prospecter\Core\Sales\Domain\Model\ExchangeId;
+use Prospecter\Core\Sales\Domain\Model\LossReason;
+use Prospecter\Core\Sales\Domain\Model\Opportunity;
+use Prospecter\Core\Sales\Domain\Model\OpportunityId;
+use Prospecter\Core\Sales\Domain\Model\OpportunityName;
+use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
+use Prospecter\Core\Sales\Domain\Model\OrganizationId;
+use Prospecter\Core\Sales\Domain\Port\Interlocutors;
+use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
+use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Tests\App\Base\ApiTestCase;
+
+/**
+ * An account's opportunities in its partition of Sales' table (ADR 0263): restored as saved, read without being
+ * restored, every one of the account at once and filtered, none of another account.
+ */
+class DynamoOpportunityRepositoryTest extends ApiTestCase
+{
+    private const string SAFRAN = '0190a1c0-0000-7000-8000-00000000050a';
+    private const string ALTEN = '0190a1c0-0000-7000-8000-0000000005a1';
+    private const string NICOLAS = '0190a1c0-0000-7000-8000-00000000c0c0';
+    private const string EXCHANGE = '0190a1c0-0000-7000-8000-000000000e0e';
+
+    private AccountId $account;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->account = new AccountId(self::newIdentity());
+    }
+
+    public function testAnOpenOpportunityIsRestoredAsSaved(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027', endClient: self::ALTEN, interlocutor: self::NICOLAS);
+        $opportunity->moveTo(OpportunityStage::Proposal, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($opportunity);
+        $opportunity->releaseEvents();
+
+        $this->assertEquals($opportunity, $this->repository()->get($this->account, $opportunity->id()));
+    }
+
+    public function testALostOpportunityIsRestoredAsSaved(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $opportunity->lose(LossReason::Timing, 'Budget reporté', new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($opportunity);
+        $opportunity->releaseEvents();
+
+        $this->assertEquals($opportunity, $this->repository()->get($this->account, $opportunity->id()));
+    }
+
+    public function testAWonOpportunityIsRestoredAsSaved(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $opportunity->win(new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($opportunity);
+        $opportunity->releaseEvents();
+
+        $this->assertEquals($opportunity, $this->repository()->get($this->account, $opportunity->id()));
+    }
+
+    public function testItsSheetSaysWhatItEngagesAndWhatItsStateOffers(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027', endClient: self::ALTEN, interlocutor: self::NICOLAS);
+        $this->repository()->save($opportunity);
+
+        $sheet = $this->retriever()->get($this->account, $opportunity->id());
+
+        $this->assertSame(
+            [$this->account->value, 'Audit SI 2027', self::SAFRAN, 'Safran SA', self::ALTEN, 'Alten', self::NICOLAS, self::EXCHANGE, 'discovery', 65000, '2027-01-04', 60, 3900000, null],
+            [$sheet->accountId, $sheet->name, $sheet->organizationId, $sheet->organizationName, $sheet->endClientId, $sheet->endClientName, $sheet->interlocutorId, $sheet->openedFromExchangeId, $sheet->stage, $sheet->dailyRate, $sheet->startsOn?->format('Y-m-d'), $sheet->days, $sheet->estimatedAmount, $sheet->outcome],
+        );
+        $this->assertContains('MoveOpportunity', $sheet->possibleIntents);
+    }
+
+    public function testTheSheetOfALostOneSaysWhyAndWhen(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $opportunity->lose(LossReason::Timing, 'Budget reporté', new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($opportunity);
+
+        $sheet = $this->retriever()->get($this->account, $opportunity->id());
+
+        $this->assertSame(['lost', 'timing', 'Budget reporté', true], [$sheet->outcome, $sheet->lossReason, $sheet->lossComment, new \DateTimeImmutable('2026-12-11 09:00:00') == $sheet->closedAt]);
+    }
+
+    public function testAnotherAccountsOpportunityIsUnknown(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $this->repository()->save($opportunity);
+
+        $this->expectException(UnknownOpportunity::class);
+
+        $this->retriever()->get(new AccountId(self::newIdentity()), $opportunity->id());
+    }
+
+    public function testARemovedOpportunityIsGone(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $this->repository()->save($opportunity);
+
+        $this->repository()->remove($opportunity);
+
+        $this->assertNull($this->repository()->find($this->account, $opportunity->id()));
+    }
+
+    public function testThePipelineReadsTheOpenOnesOfTheAccountOnly(): void
+    {
+        $open = $this->anOpportunity('TMA 2027');
+        $won = $this->anOpportunity('Audit SI 2027');
+        $won->win(new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $elsewhere = $this->anOpportunity('Mission PLM', account: new AccountId(self::newIdentity()));
+        array_map($this->repository()->save(...), [$open, $won, $elsewhere]);
+
+        $this->assertSame(['TMA 2027'], array_column($this->retriever()->openOf($this->account), 'name'));
+    }
+
+    public function testAnOrganizationsOnesAreThoseItDealsInOrIsTheEndClientOf(): void
+    {
+        $dealing = $this->anOpportunity('TMA 2027');
+        $throughAlten = $this->anOpportunity('Mission PLM', organization: self::ALTEN, endClient: self::SAFRAN);
+        $other = $this->anOpportunity('Refonte', organization: self::ALTEN);
+        array_map($this->repository()->save(...), [$dealing, $throughAlten, $other]);
+
+        $involving = array_column($this->retriever()->involving($this->account, new OrganizationId(self::SAFRAN)), 'name');
+        sort($involving);
+
+        $this->assertSame(['Mission PLM', 'TMA 2027'], $involving);
+        $this->assertSame([$dealing->id()->value], $this->organizationsOnes()->dealingWith($this->account, new OrganizationId(self::SAFRAN)));
+    }
+
+    public function testAContactsOnesAreThoseNamingItAsInterlocutor(): void
+    {
+        $naming = $this->anOpportunity('Audit SI 2027', interlocutor: self::NICOLAS);
+        $other = $this->anOpportunity('TMA 2027');
+        array_map($this->repository()->save(...), [$naming, $other]);
+
+        $this->assertSame(['Audit SI 2027'], array_column($this->retriever()->namingInterlocutor($this->account, new ContactId(self::NICOLAS)), 'name'));
+        $this->assertSame([$naming->id()->value], $this->interlocutorsOnes()->naming($this->account, new ContactId(self::NICOLAS)));
+    }
+
+    private function anOpportunity(string $name, string $organization = self::SAFRAN, ?string $endClient = null, ?string $interlocutor = null, ?AccountId $account = null): Opportunity
+    {
+        $deal = new Deal(
+            OpportunityName::of($name),
+            new DealParty(new OrganizationId($organization), self::SAFRAN === $organization ? 'Safran SA' : 'Alten'),
+            null === $endClient ? null : new DealParty(new OrganizationId($endClient), self::SAFRAN === $endClient ? 'Safran SA' : 'Alten'),
+            null === $interlocutor ? null : new ContactId($interlocutor),
+            Engagement::of(65000, new \DateTimeImmutable('2027-01-04'), 60),
+            new ExchangeId(self::EXCHANGE),
+        );
+
+        return Opportunity::open(
+            new Gesture($account ?? $this->account, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-10 10:00:00')),
+            new OpportunityId(self::newIdentity()),
+            $deal,
+            new class implements Interlocutors {
+                public function isAContactOf(AccountId $accountId, ContactId $contact, OrganizationId $organization): bool
+                {
+                    return true;
+                }
+            },
+        );
+    }
+
+    private function repository(): OpportunityRepository
+    {
+        return self::service(OpportunityRepository::class);
+    }
+
+    private function retriever(): OpportunitySheetRetriever
+    {
+        return self::service(OpportunitySheetRetriever::class);
+    }
+
+    private function organizationsOnes(): OpportunitiesOfOrganizationRetriever
+    {
+        return self::service(OpportunitiesOfOrganizationRetriever::class);
+    }
+
+    private function interlocutorsOnes(): OpportunitiesOfInterlocutorRetriever
+    {
+        return self::service(OpportunitiesOfInterlocutorRetriever::class);
+    }
+}

@@ -39,6 +39,8 @@ final readonly class Tables
         private Table $campaignsTable,
         #[Target]
         private Table $bookingTable,
+        #[Target]
+        private Table $salesTable,
         private AccountSecrets $accountSecrets,
         private string $declaration,
     ) {
@@ -107,6 +109,7 @@ final readonly class Tables
             'connectors' => $this->connectorsTable,
             'campaigns' => $this->campaignsTable,
             'booking' => $this->bookingTable,
+            'sales' => $this->salesTable,
         ];
     }
 

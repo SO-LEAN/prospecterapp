@@ -46,7 +46,7 @@ services:
     # Handlers of the core: commands go through the command bus, queries are called by the controllers, the
     # published services by the anticorruption layers of the other contexts (ADR 0045, 0089)
     Prospecter\Core\:
-        resource: '../vendor/prospecter/core/src/{Accounts,Booking,Campaigns,Connectors,PersonalData,Prospecting,Reporting}/Application/{*,*/*}/*Handler.php'
+        resource: '../vendor/prospecter/core/src/{Accounts,Booking,Campaigns,Connectors,PersonalData,Prospecting,Reporting,Sales}/Application/{*,*/*}/*Handler.php'
         exclude:
             - '../vendor/prospecter/core/src/Reporting/Application/RebuildFigures/RebuildFiguresHandler.php'
             - '../vendor/prospecter/core/src/Campaigns/Application/Tagging/RebuildTags/RebuildTagsHandler.php'
@@ -143,6 +143,9 @@ services:
     app.table.booking:
         class: App\Shared\Persistence\Table
         arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-booking' }
+    app.table.sales:
+        class: App\Shared\Persistence\Table
+        arguments: { $name: '%env(DYNAMODB_TABLE_PREFIX)%-sales' }
     App\Shared\Persistence\Table $accountsTable: '@app.table.accounts'
     App\Shared\Persistence\Table $personalDataTable: '@app.table.personal_data'
     App\Shared\Persistence\Table $prospectingTable: '@app.table.prospecting'
@@ -150,6 +153,7 @@ services:
     App\Shared\Persistence\Table $connectorsTable: '@app.table.connectors'
     App\Shared\Persistence\Table $campaignsTable: '@app.table.campaigns'
     App\Shared\Persistence\Table $bookingTable: '@app.table.booking'
+    App\Shared\Persistence\Table $salesTable: '@app.table.sales'
     # each table's indexes and whether its context publishes, a declaration the infrastructure reads too
     App\Shared\Persistence\Tables:
         arguments: { $declaration: '%kernel.project_dir%/config/tables.json' }
@@ -180,6 +184,7 @@ services:
     Prospecter\Core\Campaigns\Contract\Service\NameCampaigns\NameCampaignsService: '@Prospecter\Core\Campaigns\Application\Campaign\NameCampaigns\NameCampaignsHandler'
     Prospecter\Core\Connectors\Contract\Service\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarService: '@Prospecter\Core\Connectors\Application\Connection\WhichHaveAConnectedCalendar\WhichHaveAConnectedCalendarHandler'
     Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointmentsService: '@Prospecter\Core\Booking\Application\Appointment\ConsultAppointments\ConsultAppointmentsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\NameOrganizations\NameOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\NameOrganizations\NameOrganizationsHandler'
 
     # Ports of the core, implemented by the application
     Prospecter\Core\Accounts\Domain\Repository\AccountRepository: '@App\Accounts\Persistence\DynamoAccountRepository'
@@ -292,6 +297,15 @@ services:
     Prospecter\Core\PersonalData\Application\Port\OrganizationIdentificationRetriever: '@App\PersonalData\AntiCorruption\ProspectingOrganizationIdentifications'
     Prospecter\Core\PersonalData\Domain\Port\Bookers: '@App\PersonalData\AntiCorruption\BookingBookers'
     Prospecter\Core\Prospecting\Domain\Port\BookedAppointments: '@App\Prospecting\AntiCorruption\BookingBookedAppointments'
+    Prospecter\Core\Sales\Domain\Repository\OpportunityRepository: '@App\Sales\Persistence\DynamoOpportunityRepository'
+    Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Domain\Port\Sellers: '@App\Sales\AntiCorruption\AccountsSellers'
+    Prospecter\Core\Sales\Domain\Port\DealOrganizations: '@App\Sales\AntiCorruption\ProspectingDealOrganizations'
+    Prospecter\Core\Sales\Domain\Port\Interlocutors: '@App\Sales\AntiCorruption\ProspectingInterlocutors'
+    Prospecter\Core\Sales\Domain\Port\OpeningExchanges: '@App\Sales\AntiCorruption\ProspectingOpeningExchanges'
+    Prospecter\Core\Sales\Domain\Port\KnownContacts: '@App\Sales\AntiCorruption\PersonalDataContacts'
     Prospecter\Core\Booking\Domain\Repository\BookingPageRepository: '@App\Booking\Persistence\DynamoBookingPageRepository'
     Prospecter\Core\Booking\Domain\Repository\AppointmentRepository: '@App\Booking\Persistence\DynamoAppointmentRepository'
     # the moment an appointment is forgotten at counted from now, the real one (ADR 0164)
