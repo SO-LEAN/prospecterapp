@@ -36,6 +36,7 @@ import { Route as AppSettingsPlatformsRouteImport } from './../routes/_app/setti
 import { Route as AppSettingsProfileRouteImport } from './../routes/_app/settings/profile'
 import { Route as AppSettingsRemindersRouteImport } from './../routes/_app/settings/reminders'
 import { Route as AppSettingsSignInRouteImport } from './../routes/_app/settings/sign-in'
+import { Route as AppSettingsTeamRouteImport } from './../routes/_app/settings/team'
 import { Route as AppContactsContactIdIndexRouteImport } from './../routes/_app/contacts/$contactId/index'
 import { Route as AppOrganizationsOrganizationIdIndexRouteImport } from './../routes/_app/organizations/$organizationId/index'
 import { Route as AppSettingsConnectorsGoogleRouteImport } from './../routes/_app/settings_.connectors.google'
@@ -174,6 +175,11 @@ const AppSettingsSignInRoute = AppSettingsSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const AppSettingsTeamRoute = AppSettingsTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 const AppContactsContactIdIndexRoute =
   AppContactsContactIdIndexRouteImport.update({
     id: '/contacts/$contactId/',
@@ -216,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/reminders': typeof AppSettingsRemindersRoute
   '/settings/sign-in': typeof AppSettingsSignInRoute
+  '/settings/team': typeof AppSettingsTeamRoute
   '/campaigns/': typeof AppCampaignsIndexRoute
   '/contacts/': typeof AppContactsIndexRoute
   '/organizations/': typeof AppOrganizationsIndexRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof AppSettingsProfileRoute
   '/settings/reminders': typeof AppSettingsRemindersRoute
   '/settings/sign-in': typeof AppSettingsSignInRoute
+  '/settings/team': typeof AppSettingsTeamRoute
   '/campaigns': typeof AppCampaignsIndexRoute
   '/contacts': typeof AppContactsIndexRoute
   '/organizations': typeof AppOrganizationsIndexRoute
@@ -279,6 +287,7 @@ export interface FileRoutesById {
   '/_app/settings/profile': typeof AppSettingsProfileRoute
   '/_app/settings/reminders': typeof AppSettingsRemindersRoute
   '/_app/settings/sign-in': typeof AppSettingsSignInRoute
+  '/_app/settings/team': typeof AppSettingsTeamRoute
   '/_app/campaigns/': typeof AppCampaignsIndexRoute
   '/_app/contacts/': typeof AppContactsIndexRoute
   '/_app/organizations/': typeof AppOrganizationsIndexRoute
@@ -312,6 +321,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/reminders'
     | '/settings/sign-in'
+    | '/settings/team'
     | '/campaigns/'
     | '/contacts/'
     | '/organizations/'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/reminders'
     | '/settings/sign-in'
+    | '/settings/team'
     | '/campaigns'
     | '/contacts'
     | '/organizations'
@@ -374,6 +385,7 @@ export interface FileRouteTypes {
     | '/_app/settings/profile'
     | '/_app/settings/reminders'
     | '/_app/settings/sign-in'
+    | '/_app/settings/team'
     | '/_app/campaigns/'
     | '/_app/contacts/'
     | '/_app/organizations/'
@@ -582,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSignInRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/_app/settings/team': {
+      id: '/_app/settings/team'
+      path: '/team'
+      fullPath: '/settings/team'
+      preLoaderRoute: typeof AppSettingsTeamRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
     '/_app/contacts/$contactId/': {
       id: '/_app/contacts/$contactId/'
       path: '/contacts/$contactId'
@@ -615,6 +634,7 @@ interface AppSettingsRouteChildren {
   AppSettingsProfileRoute: typeof AppSettingsProfileRoute
   AppSettingsRemindersRoute: typeof AppSettingsRemindersRoute
   AppSettingsSignInRoute: typeof AppSettingsSignInRoute
+  AppSettingsTeamRoute: typeof AppSettingsTeamRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
 }
 
@@ -627,6 +647,7 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsProfileRoute: AppSettingsProfileRoute,
   AppSettingsRemindersRoute: AppSettingsRemindersRoute,
   AppSettingsSignInRoute: AppSettingsSignInRoute,
+  AppSettingsTeamRoute: AppSettingsTeamRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
 }
 

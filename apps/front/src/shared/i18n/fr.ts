@@ -868,6 +868,7 @@ export const fr = {
       'sign-in': 'Connexion',
       reminders: 'Rappels',
       platforms: 'Plateformes',
+      team: 'Équipe',
       calendar: 'Calendrier',
       booking: 'Prise de rendez-vous',
       connectors: 'Connecteurs',
@@ -895,6 +896,17 @@ export const fr = {
       moveUp: 'Monter {{name}}',
       moveDown: 'Descendre {{name}}',
       remove: 'Retirer {{name}}',
+    },
+    team: {
+      title: 'Équipe',
+      description: 'Les membres de votre compte, dans l’ordre de leur arrivée, et leurs rôles.',
+      list: 'Membres de l’équipe',
+      profileToComplete: 'Profil à compléter',
+      roles: {
+        prospector: 'Prospecteur',
+        personalData: 'Données personnelles',
+        administrator: 'Administrateur',
+      },
     },
     administration: {
       title: 'Administration',
