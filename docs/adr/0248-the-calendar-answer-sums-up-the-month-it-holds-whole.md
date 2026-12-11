@@ -3,7 +3,7 @@
 - Date: 2026-12-01
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`)
+- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`); amended by `packages/core/src/Accounts/Domain/Rule/PublicHolidays.php`, `LikelyBridges.php`, `Accounts/Domain/Model/HolidayCalendar.php`, `Accounts/Application/SalesCalendar/ConsultMySalesCalendar`, `features/mon-calendrier-de-vente.feature`, `apps/api/src/Me/Controller/ConsultMySalesCalendarController.php` (`GET /api/me/sales-calendar`), `apps/api/src/Me/Mcp/ConsultMySalesCalendarTool.php`
 
 ## Context
 
@@ -35,6 +35,16 @@ For the public holidays' number, the architect laid out three options, and the m
 - The summary leaves the public holidays out until then. The ticket's rule and the mock-up would only be partly delivered.
 - The core gets the public holidays now. That is the sales calendar's ticket, outside this one's scope, and it makes this ticket much bigger.
 
+## Amendment, 2026-12-11: the core holds the public holidays
+
+The maintainer chose to amend this record rather than add one. The sales calendar comes to the core in four steps: the public holidays and the likely bridges, then the school holidays, then the booking page, then the screen.
+
+- The rule lives in Accounts, next to the account's address that decides it. The account's postal code gives its region: 57, 67 and 68 are Alsace-Moselle, which adds Good Friday and Saint Stephen's Day (`HolidayCalendar`). `PublicHolidays` computes a year's public holidays, Easter by Meeus's algorithm, with no table and no call to the outside. `LikelyBridges` finds the Monday before a holiday on a Tuesday and the Friday after one on a Thursday.
+- `ConsultMySalesCalendar` gives a member their account's public holidays, a weekend one included, and its likely bridges, over a year or a month. `GET /api/me/sales-calendar` and the `get-my-sales-calendar` tool read it.
+- The rule stays out of the shared kernel: only Accounts uses it for now, and the shared kernel holds what several contexts share. Booking will read it through a service of Accounts' Contract, asked through its own anticorruption port, when its booking page leaves the public holidays out.
+- Another option was weighed: the Sales context. The word "sales" would stay in Sales' language, but Sales would ask Accounts for the account's postal code, and Booking would ask Sales. The maintainer chose Accounts.
+- The front still reads its own table, the summary's number included, until its screen reads the API.
+
 ## Revisit when
 
-The core holds the sales calendar: the calendar's answer then gives the month's public holidays too, and the front stops reading its own table for them.
+The screen reads the core's sales calendar: the calendar's answer then gives the month's public holidays too, and the front stops reading its own table for them.
