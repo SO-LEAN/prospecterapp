@@ -40,7 +40,7 @@ final readonly class PipelineComposition
     }
 
     /**
-     * @param ?string $timeZone the reader's clock, on which the days in a stage are counted; UTC when null
+     * @param ?string $timeZone the reader's time zone, which counts the days in a stage; UTC when null
      * @param ?string $after    the last opportunity a stage showed: that stage continues after it
      */
     public function read(string $reader, ?string $timeZone, ?string $after = null): PipelineResource
@@ -51,15 +51,16 @@ final readonly class PipelineComposition
         $interlocutors = $this->personsOfAView->shownTo($reader, self::interlocutorsOf($stages))->contacts;
 
         return new PipelineResource(
-            array_map(fn (PipelineStage $stage): PipelineStageResource => $this->stageOf($stage, $interlocutors), $stages),
+            array_map(fn (PipelineStage $stage): PipelineStageResource => $this->stageOf($stage, $interlocutors, $timeZone), $stages),
             new PipelineLinksResource($this->links->to('api_pipeline')),
         );
     }
 
     /**
      * @param array<string, PersonCard> $interlocutors by person id
+     * @param ?string                    $timeZone      the reader's, which the next opportunities are read on too
      */
-    private function stageOf(PipelineStage $stage, array $interlocutors): PipelineStageResource
+    private function stageOf(PipelineStage $stage, array $interlocutors, ?string $timeZone): PipelineStageResource
     {
         return new PipelineStageResource(
             $stage->stage,
@@ -75,7 +76,7 @@ final readonly class PipelineComposition
                 $opportunity->daysInStage,
                 new PipelineOpportunityLinksResource($this->links->to('api_opportunities_show', ['id' => $opportunity->id])),
             ), $stage->opportunities),
-            new PipelineStageLinksResource(null === $stage->next ? null : $this->links->to('api_pipeline', ['after' => $stage->next])),
+            new PipelineStageLinksResource(null === $stage->next ? null : $this->links->to('api_pipeline', array_filter(['after' => $stage->next, 'timeZone' => $timeZone]))),
         );
     }
 

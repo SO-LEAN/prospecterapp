@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Clock\MockClock;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
@@ -67,7 +69,77 @@ class OpportunitiesApiTest extends ApiTestCase
         $won = $this->requestJson('POST', '/api/opportunities/'.$id.'/won');
 
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame('won', $won['outcome']);
+        $this->assertSame(['won', '2026-10-15T09:00:00+00:00'], [$won['outcome'], $won['closedAt']]);
+        $this->assertSame(['self', 'organization', 'revise', 'erase'], array_keys(self::recordAt($won, '_links')));
+    }
+
+    public function testAnOpportunityGivesTheMomentItEnteredEachStageAndWasClosed(): void
+    {
+        $this->keepTheKernel();
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+        $this->theClockMoves('+2 days');
+        $this->requestJson('PATCH', '/api/opportunities/'.$id.'/stage', ['stage' => 'proposal']);
+        $this->theClockMoves('+1 day');
+
+        $lost = $this->requestJson('POST', '/api/opportunities/'.$id.'/lost', ['reason' => 'price']);
+
+        $this->assertSame([
+            ['stage' => 'discovery', 'enteredAt' => '2026-10-15T09:00:00+00:00'],
+            ['stage' => 'proposal', 'enteredAt' => '2026-10-17T09:00:00+00:00'],
+        ], $lost['timeline']);
+        $this->assertSame(['2026-10-18T09:00:00+00:00', '2026-10-15T09:00:00+00:00', '2026-10-18T09:00:00+00:00'], [$lost['closedAt'], $lost['createdAt'], $lost['modifiedAt']]);
+    }
+
+    public function testAStageGoesOnAfterItsTwentyLastEnteredOnTheReadersClock(): void
+    {
+        $this->keepTheKernel();
+        $safran = $this->anOrganization('Safran SA');
+        foreach (range(1, 21) as $number) {
+            $this->anOpportunityWith($safran, 'Mission '.$number);
+        }
+        $this->theClockMoves('+2 hours');
+
+        $discovery = $this->stageOfThePipeline('discovery', 'Pacific/Kiritimati');
+        $after = self::stringAt($discovery, 'opportunities', 19, 'id');
+
+        $this->assertSame([21, 20], [$discovery['count'], \count(self::recordsAt($discovery, 'opportunities'))]);
+        $this->assertSame(['href' => '/api/pipeline?after='.$after.'&timeZone=Pacific/Kiritimati', 'method' => 'GET'], self::valueAt($discovery, '_links', 'next'));
+
+        $next = $this->requestJson('GET', self::stringAt($discovery, '_links', 'next', 'href'));
+        $rest = self::recordsAt(self::recordsAt($next, 'stages')[0], 'opportunities');
+
+        $this->assertSame([1], array_column($rest, 'daysInStage'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, array<string, mixed>}>
+     */
+    public static function refusedRequests(): iterable
+    {
+        yield 'an unknown time zone' => ['GET', '/api/pipeline?timeZone=Mars/Olympus', []];
+        yield 'a stage that goes on after no id' => ['GET', '/api/pipeline?after=not-an-id', []];
+        yield 'an organization that is no id' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => 'not-an-id']];
+        yield 'a start that is no day' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => '01a265ec-3f12-76bc-8da4-2688a959c02d', 'startsOn' => '2027-02-30']];
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     */
+    #[DataProvider('refusedRequests')]
+    public function testAMalformedRequestIsRefused(string $method, string $path, array $body): void
+    {
+        $this->requestJson($method, $path, $body);
+
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    public function testALossCommentOfMoreThanFiveHundredCharactersIsRefused(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $this->requestJson('POST', '/api/opportunities/'.$id.'/lost', ['reason' => 'price', 'comment' => str_repeat('a', 501)]);
+
+        $this->assertResponseStatusCodeSame(422);
     }
 
     public function testAnOpportunityIsRevised(): void
@@ -199,9 +271,16 @@ class OpportunitiesApiTest extends ApiTestCase
     /**
      * @return array<string, mixed>
      */
-    private function stageOfThePipeline(string $stage): array
+    private function stageOfThePipeline(string $stage, string $timeZone = 'UTC'): array
     {
-        return array_find(self::recordsAt($this->requestJson('GET', '/api/pipeline'), 'stages'), static fn (array $shown): bool => $shown['stage'] === $stage) ?? throw new \LogicException(sprintf('No stage %s', $stage));
+        return array_find(self::recordsAt($this->requestJson('GET', '/api/pipeline?timeZone='.$timeZone), 'stages'), static fn (array $shown): bool => $shown['stage'] === $stage) ?? throw new \LogicException(sprintf('No stage %s', $stage));
+    }
+
+    private function theClockMoves(string $by): void
+    {
+        $clock = $this->client->getContainer()->get('clock');
+        self::assertInstanceOf(MockClock::class, $clock);
+        $clock->modify($by);
     }
 
     private function anOrganization(string $name): string
