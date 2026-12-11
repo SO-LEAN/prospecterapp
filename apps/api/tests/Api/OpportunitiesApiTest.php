@@ -113,34 +113,36 @@ class OpportunitiesApiTest extends ApiTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, array<string, mixed>}>
+     * @return iterable<string, array{string, string, array<string, mixed>, string}>
      */
     public static function refusedRequests(): iterable
     {
-        yield 'an unknown time zone' => ['GET', '/api/pipeline?timeZone=Mars/Olympus', []];
-        yield 'a stage that goes on after no id' => ['GET', '/api/pipeline?after=not-an-id', []];
-        yield 'an organization that is no id' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => 'not-an-id']];
-        yield 'a start that is no day' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => '01a265ec-3f12-76bc-8da4-2688a959c02d', 'startsOn' => '2027-02-30']];
+        yield 'an unknown time zone' => ['GET', '/api/pipeline?timeZone=Mars/Olympus', [], 'timeZone'];
+        yield 'a stage that goes on after no id' => ['GET', '/api/pipeline?after=not-an-id', [], 'after'];
+        yield 'an organization that is no id' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => 'not-an-id'], 'organizationId'];
+        yield 'a start that is no day' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => '01a265ec-3f12-76bc-8da4-2688a959c02d', 'startsOn' => '2027-02-30'], 'startsOn'];
     }
 
     /**
      * @param array<string, mixed> $body
      */
     #[DataProvider('refusedRequests')]
-    public function testAMalformedRequestIsRefused(string $method, string $path, array $body): void
+    public function testAMalformedRequestIsRefused(string $method, string $path, array $body, string $field): void
     {
-        $this->requestJson($method, $path, $body);
+        $refused = $this->requestJson($method, $path, $body);
 
         $this->assertResponseStatusCodeSame(422);
+        $this->assertSame([$field], $this->violatedFields($refused));
     }
 
     public function testALossCommentOfMoreThanFiveHundredCharactersIsRefused(): void
     {
         $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
 
-        $this->requestJson('POST', '/api/opportunities/'.$id.'/lost', ['reason' => 'price', 'comment' => str_repeat('a', 501)]);
+        $refused = $this->requestJson('POST', '/api/opportunities/'.$id.'/lost', ['reason' => 'price', 'comment' => str_repeat('a', 501)]);
 
         $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['comment'], $this->violatedFields($refused));
     }
 
     public function testAnOpportunityIsRevised(): void
