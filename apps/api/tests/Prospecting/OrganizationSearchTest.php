@@ -40,6 +40,31 @@ class OrganizationSearchTest extends ApiTestCase
         $this->assertSame([], $this->found('generale'));
     }
 
+    public function testAnOrganizationIsFoundByTheBeginningOfItsCity(): void
+    {
+        $this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kuhn'], 'address' => ['city' => 'Saverne']]);
+
+        $this->assertSame(['Kuhn'], $this->found('saver'));
+    }
+
+    public function testAnOrganizationThatLeavesItsCityIsNoLongerFoundByIt(): void
+    {
+        $id = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kuhn'], 'address' => ['city' => 'Saverne']]), 'id');
+
+        $this->requestJson('PATCH', '/api/organizations/'.$id.'/address', []);
+
+        $this->assertSame([], $this->found('saver'));
+    }
+
+    public function testAnOrganizationNoLongerProspectedIsNotFoundByItsCity(): void
+    {
+        $id = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kuhn'], 'address' => ['city' => 'Saverne']]), 'id');
+
+        $this->requestJson('DELETE', '/api/organizations/'.$id);
+
+        $this->assertSame([], self::tableOf('prospecting')->query('ORGANIZATION#'.$id));
+    }
+
     public function testTheOrganizationsFoundComeNewestFirstAfterTheCursor(): void
     {
         $ids = array_map(fn (string $name): string => self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => $name]]), 'id'), ['Acme 1', 'Acme 2', 'Acme 3']);
@@ -77,6 +102,18 @@ class OrganizationSearchTest extends ApiTestCase
         $this->assertSame(1, $written);
         $this->assertSame([], $table->scan('TOKEN'));
         $this->assertSame(['Babbage & Co SAS'], $this->found('babb'));
+    }
+
+    public function testTheKeysOfTheCitiesAreWrittenAgain(): void
+    {
+        $id = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kuhn'], 'address' => ['city' => 'Saverne']]), 'id');
+        $table = self::tableOf('prospecting');
+        $table->batch([], [['ORGANIZATION#'.$id, 'CITY']]);
+
+        $written = self::service(DynamoOrganizationRepository::class)->writeTheKeysAgain();
+
+        $this->assertSame(2, $written);
+        $this->assertSame(['Kuhn'], $this->found('saver'));
     }
 
     /**

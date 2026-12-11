@@ -11,8 +11,8 @@ use Prospecter\Core\SharedKernel\Domain\Search\SearchKeys;
 /**
  * What finds a context's aggregate: its search keys (ADR 0071) and its phone number (ADR 0072). They are carried
  * within a scope (an account, or an account and a purpose) as the keys of the `NAME`, `EMAIL` and `PHONE` indexes,
- * and left out when the aggregate has none. A second key for the name, a person's first name, goes on an item beside
- * it (ADR 0149). A search reads the keys that begin with it in `NAME` and `EMAIL`. A call reads the number's keys in
+ * and left out when the aggregate has none. A second key for the name goes on an item beside it: a person's first
+ * name (ADR 0149), an organization's city. A search reads the keys that begin with it in `NAME` and `EMAIL`. A call reads the number's keys in
  * `PHONE`. Then both read the aggregates found.
  */
 final class SearchIndexes
@@ -30,8 +30,8 @@ final class SearchIndexes
     }
 
     /**
-     * The attributes that put an item in the `NAME` index under a key. The key is an aggregate's name on its item, or a
-     * person's first name on an item beside it, with the same partition key (ADR 0149).
+     * The attributes that put an item in the `NAME` index under a key. The key is an aggregate's name on its item. It
+     * is a person's first name (ADR 0149) or an organization's city on an item beside it, with the same partition key.
      *
      * @return array{NAMEPK: string, NAMESK: string}
      */
