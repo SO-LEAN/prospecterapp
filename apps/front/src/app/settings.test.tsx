@@ -66,6 +66,18 @@ const myPlatforms = {
   _links: { self: link('/api/me/platforms', 'GET'), changeMyPlatforms: link('/api/me/platforms', 'PATCH') },
 }
 
+const myTeam = {
+  members: [
+    {
+      name: { firstName: 'Grace', lastName: 'Hopper' },
+      email: 'grace@babbage.example',
+      picture: null,
+      roles: ['prospector', 'administrator'],
+    },
+  ],
+  _links: { self: link('/api/me/team', 'GET') },
+}
+
 const noConnection: Connections = {
   connections: [],
   _links: {
@@ -79,6 +91,7 @@ const SECTIONS_THAT_LOAD = [
   ['/settings/sign-in', '/api/me/sign-in'],
   ['/settings/reminders', '/api/me/reminders'],
   ['/settings/platforms', '/api/me/platforms'],
+  ['/settings/team', '/api/me/team'],
   ['/settings/booking', '/api/me/booking-page'],
   ['/settings/connectors', '/api/me/connections/checks'],
 ] as const
@@ -110,6 +123,7 @@ function theApiAnswers(otherwise: Record<string, () => Promise<Response> | Respo
       '/api/me/sign-in': mySignIn,
       '/api/me/reminders': myReminders,
       '/api/me/platforms': myPlatforms,
+      '/api/me/team': myTeam,
       '/api/me/connections': noConnection,
       '/api/me/connections/checks': noConnection,
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
@@ -193,6 +207,16 @@ describe('the settings', () => {
     expect(await screen.findByText('Photo de profil')).toBeInTheDocument()
     expect(theSectionShown()).toBe('Profil')
     expect(theCardsShown()).toEqual(['Photo de profil', 'Nom', 'Coordonnées'])
+  })
+
+  it('shows my team in « Réglages › Équipe »: its members with their e-mail and roles', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/settings/team')
+
+    const team = await screen.findByRole('list', { name: 'Membres de l’équipe' })
+    expect(theSectionShown()).toBe('Équipe')
+    expect(within(team).getByText('Grace Hopper')).toBeInTheDocument()
+    expect(within(team).getByText('grace@babbage.example')).toBeInTheDocument()
   })
 
   it('shows my organization in « Réglages › Société »: its identity, its address and its logo', async () => {
@@ -323,6 +347,7 @@ describe('the settings', () => {
       ['Connexion', '/settings/sign-in'],
       ['Rappels', '/settings/reminders'],
       ['Plateformes', '/settings/platforms'],
+      ['Équipe', '/settings/team'],
       ['Calendrier', '/settings/calendar'],
       ['Prise de rendez-vous', '/settings/booking'],
       ['Connecteurs', '/settings/connectors'],
