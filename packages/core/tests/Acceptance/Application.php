@@ -1149,7 +1149,7 @@ final class Application
     {
         $kept = new KeptOrganizationPage();
 
-        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->followUps, $this->prospectors), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors), $query, $kept) ? $kept->page : null;
     }
 
     /**
@@ -1762,7 +1762,7 @@ final class Application
             new RelocateHandler($this->organizations, $this->events, $this->geoLocalizer, $this->duplicateSuspicion),
             new ReviseFromDirectoryHandler($this->organizations, $this->events, $this->organizationSirets, $this->geoLocalizer, $this->duplicateSuspicion),
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
-            new TrackFollowUpHandler($this->followUpSources, $this->heldExchangeRetriever, $this->toDoListRetriever, $this->followUps),
+            new TrackFollowUpHandler($this->followUpSources, $this->heldExchangeRetriever, $this->toDoListRetriever, $this->followUps, $this->organizations),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
             new DetachFromHoldingHandler($this->organizations, $this->events),

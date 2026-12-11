@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use App\Prospecting\Persistence\FollowUpKeys;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
 use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
@@ -48,6 +49,30 @@ class DynamoFollowUpTest extends ApiTestCase
         self::service(FollowUpRepository::class)->save($followUp);
 
         $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization, new OrganizationId(self::newIdentity())]));
+    }
+
+    public function testAFollowUpSavedUnchangedIsNotWrittenAgain(): void
+    {
+        $followUp = FollowUp::of(new AccountId(self::newIdentity()), new OrganizationId(self::newIdentity()), [], [new Due('2026-11-25')]);
+
+        self::service(FollowUpRepository::class)->save($followUp);
+        self::service(FollowUpRepository::class)->save($followUp);
+
+        $this->assertSame(1, self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($followUp->accountId()->value), FollowUpKeys::organization($followUp->organization()->value))['revision'] ?? null);
+    }
+
+    public function testAnAccountsFollowUpsAreReadWithoutThoseOfAnotherAccount(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $acme = FollowUp::of($accountId, new OrganizationId(self::newIdentity()), [], []);
+        $globex = FollowUp::of($accountId, new OrganizationId(self::newIdentity()), [], [new Due('2026-11-25')]);
+        self::service(FollowUpRepository::class)->save($acme);
+        self::service(FollowUpRepository::class)->save($globex);
+        self::service(FollowUpRepository::class)->save(FollowUp::of(new AccountId(self::newIdentity()), new OrganizationId(self::newIdentity()), [], []));
+
+        $followUps = self::service(FollowUpRepository::class)->ofAccount($accountId);
+
+        $this->assertEqualsCanonicalizing([$acme, $globex], $followUps);
     }
 
     public function testAFollowUpRemovedIsGone(): void

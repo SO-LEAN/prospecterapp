@@ -42,6 +42,16 @@ final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizati
     }
 
     /**
+     * Reads all the keys that the search finds in the `NAME` and `EMAIL` indexes, without the organizations' items.
+     */
+    public function idsFoundBy(AccountId $accountId, SearchKey $search): array
+    {
+        $keys = SearchIndexes::found($this->prospectingTable, $accountId->value, $search, null, PHP_INT_MAX);
+
+        return array_map(static fn (string $key): OrganizationId => new OrganizationId(OrganizationKeys::idOf($key)), $keys);
+    }
+
+    /**
      * Reads the links `TO_LOCATE#<account>` / `ORGANIZATION#<id>` that `DynamoOrganizationRepository` writes while an
      * organization has no geo point, newest first, then the organizations' items.
      */

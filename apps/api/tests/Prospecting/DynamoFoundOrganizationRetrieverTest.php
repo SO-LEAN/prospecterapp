@@ -24,6 +24,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Location\GeoPoint;
 use Prospecter\Core\SharedKernel\Domain\Location\Location;
+use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 use Tests\App\Base\ApiTestCase;
 
 /**
@@ -58,6 +59,22 @@ class DynamoFoundOrganizationRetrieverTest extends ApiTestCase
         $found = self::service(FoundOrganizationRetriever::class)->sliceProspectedBy($prospector->accountId, null, null, 10)->organizations;
 
         $this->assertSame([2], array_column($found, 'contacts'));
+    }
+
+    public function testTheIdsFoundAreThoseOfAllTheAccountsOrganizationsTheSearchFinds(): void
+    {
+        $prospector = $this->aProspector();
+        $aircraft = $this->prospect($prospector, 'Safran Aircraft');
+        $nacelles = $this->prospect($prospector, 'Safran Nacelles');
+        $this->prospect($prospector, 'Globex');
+        $this->prospect($this->aProspector(), 'Safran Landing');
+
+        $search = SearchKey::of('safran');
+        $this->assertNotNull($search);
+
+        $found = self::service(FoundOrganizationRetriever::class)->idsFoundBy($prospector->accountId, $search);
+
+        $this->assertEqualsCanonicalizing([$aircraft->id(), $nacelles->id()], $found);
     }
 
     public function testTheOrganizationsToLocateAreTheAccountsOrganizationsWithoutAGeoPointNewestFirst(): void
