@@ -20,4 +20,12 @@ enum HolidayCalendar: string
     {
         return in_array(substr((string) $postalCode, 0, 2), self::ALSACE_MOSELLE_DEPARTMENTS, true) ? self::AlsaceMoselle : self::National;
     }
+
+    /**
+     * Whether the region's members are off on a public holiday: every region observes the national ones.
+     */
+    public function observes(PublicHoliday $holiday): bool
+    {
+        return self::AlsaceMoselle === $this || !$holiday->isRegional();
+    }
 }
