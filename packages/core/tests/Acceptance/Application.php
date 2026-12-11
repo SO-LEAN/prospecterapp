@@ -32,6 +32,10 @@ use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyR
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\KeptReminders;
 use Prospecter\Core\Accounts\Application\Reminders\MyReminders;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\ConsultMySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\ConsultMySalesCalendarHandler;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\KeptSalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUpHandler;
@@ -1189,6 +1193,13 @@ final class Application
         $kept = new KeptReminders();
 
         return $this->ask(new ConsultMyRemindersHandler($this->myRemindersRetriever), new ConsultMyReminders($this->signedIn()), $kept) ? $kept->reminders : null;
+    }
+
+    public function consultMySalesCalendar(int $year, ?int $month): ?MySalesCalendar
+    {
+        $kept = new KeptSalesCalendar();
+
+        return $this->ask(new ConsultMySalesCalendarHandler($this->myAccountRetriever), new ConsultMySalesCalendar($this->signedIn(), $year, $month), $kept) ? $kept->calendar : null;
     }
 
     public function consultMySignUp(string $id): ?MySignUp
