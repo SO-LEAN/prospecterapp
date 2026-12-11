@@ -182,11 +182,11 @@ final class Organization implements ReleasesEvents
     }
 
     /**
-     * A member finds an organization by the beginning of its corporate name or of its email.
+     * A member finds an organization by the beginning of its corporate name, of its email or of its city.
      */
     public function searchKeys(): SearchKeys
     {
-        return new SearchKeys($this->legalIdentity->corporateName, $this->contactDetails->email);
+        return new SearchKeys($this->legalIdentity->corporateName, $this->contactDetails->email, city: $this->address?->city);
     }
 
     /**

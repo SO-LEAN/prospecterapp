@@ -36,6 +36,17 @@ Fonctionnalité: Rechercher parmi mes organisations
       | Globex |
       | ACME   |
 
+  Scénario: Je trouve une organisation par le début de sa ville
+    Soit l'organisation "Kuhn" fait partie de mes organisations avec :
+      | forme juridique | SAS     |
+      | ville           | Saverne |
+    Et l'organisation "Globex" fait partie de mes organisations avec :
+      | ville | Strasbourg |
+    Quand je cherche "saver" dans mes organisations
+    Alors la liste affiche :
+      | nom      | ville   |
+      | Kuhn SAS | Saverne |
+
   Scénario: Je trouve une organisation sans souci des accents, des majuscules, des espaces ni de la ponctuation
     Soit l'organisation "Société Générale d'Électricité" fait partie de mes organisations
     Et l'organisation "Globex" fait partie de mes organisations
