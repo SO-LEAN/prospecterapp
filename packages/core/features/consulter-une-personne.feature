@@ -46,6 +46,17 @@ Fonctionnalité: Consulter les données personnelles d'une personne
       | photo     | aucune   |
       | masquée   | oui      |
 
+  Scénario: Sans le droit, l'e-mail d'un contact reste masqué, à la différence de celui d'un collègue
+    Soit l'organisation "ACME" appartient à "SOLEAN IT"
+    Et le contact "Ada Lovelace" de "ACME" a l'adresse e-mail "ada@acme.test"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
+    Quand je consulte la fiche de "Ada Lovelace"
+    Alors je vois la fiche :
+      | prénom  | Ada      |
+      | nom     | Lovelace |
+      | e-mail  | a***@*** |
+      | masquée | oui      |
+
   Scénario: Je me lis toujours en clair, même sans le droit
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
     Et mon profil est :
