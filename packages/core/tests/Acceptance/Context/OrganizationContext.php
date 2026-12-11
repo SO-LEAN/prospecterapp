@@ -412,9 +412,9 @@ final class OrganizationContext implements Context
     }
 
     #[When('le suivi des organisations est recalculé')]
-    public function theFollowUpsAreTrackedAgain(): void
+    public function theFollowUpsAreRebuilt(): void
     {
-        $this->application->trackEveryFollowUp();
+        $this->application->rebuildFollowUps();
     }
 
     #[When('je liste mes organisations')]

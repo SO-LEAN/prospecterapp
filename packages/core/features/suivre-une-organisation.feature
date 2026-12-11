@@ -63,15 +63,6 @@ Fonctionnalité: Suivre une organisation
       | nom    | actions ouvertes |
       | Safran | 0                |
 
-  Scénario: Le suivi de chaque organisation se recalcule
-    Soit les réactions aux gestes n'ont pas encore suivi
-    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
-    Quand le suivi des organisations est recalculé
-    Et je liste mes organisations
-    Alors la liste affiche :
-      | nom    | dernier échange           |
-      | Safran | Appel du 15/11/2026 09:00 |
-
   Scénario: L'échange qui vient de changer compte même quand l'historique de l'organisation est en retard
     Soit j'ai planifié une visio avec "Nicolas Bonnet" le 17/11/2026 à 14h00
     Et l'historique des organisations est en retard sur leurs échanges

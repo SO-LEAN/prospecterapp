@@ -50,6 +50,7 @@ services:
         exclude:
             - '../vendor/prospecter/core/src/Reporting/Application/RebuildFigures/RebuildFiguresHandler.php'
             - '../vendor/prospecter/core/src/Campaigns/Application/Tagging/RebuildTags/RebuildTagsHandler.php'
+            - '../vendor/prospecter/core/src/Prospecting/Application/Organization/RebuildFollowUps/RebuildFollowUpsHandler.php'
     # its steps commit their own units (ADR 0103): called through App\Reporting\RebuildOfTheFigures, out of the command
     # bus. It waits for the worker's recordings in flight (ADR 0106)
     Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler:
@@ -75,6 +76,10 @@ services:
     # each fact commits its own unit (ADR 0141): called by app:tags:rebuild, out of the command bus
     Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTagsHandler:
         autoconfigure: false
+    # each organization's follow-up commits its own unit (ADR 0103): called by app:follow-ups:rebuild, out of the
+    # command bus
+    Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler:
+        autoconfigure: false
 
     # Services of the hexagon, injected in its handlers (ADR 0044)
     Prospecter\Core\SharedKernel\Application\Service\FileStore: ~
@@ -94,6 +99,7 @@ services:
     Prospecter\Core\Reporting\Application\RebuildFigures\SourceFacts: ~
     Prospecter\Core\Connectors\Application\Calendar\CalendarPusher: ~
     Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges: ~
+    Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker: ~
     Prospecter\Core\Campaigns\Domain\Service\TaggableHolders: ~
     Prospecter\Core\Campaigns\Domain\Service\Addressees: ~
     Prospecter\Core\Campaigns\Application\Tagging\FactRecorder: ~
@@ -210,6 +216,7 @@ services:
     Prospecter\Core\Prospecting\Application\Port\OrganizationOfContactRetriever: '@App\Prospecting\Persistence\DynamoOrganizationOfContactRetriever'
     Prospecter\Core\Prospecting\Application\Port\OrganizationFactsRetriever: '@App\Prospecting\Persistence\DynamoOrganizationFactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateAgainRetriever: '@App\Prospecting\Persistence\DynamoOrganizationsToLocateAgainRetriever'
+    Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever: '@App\Prospecting\Persistence\DynamoProspectedOrganizationsRetriever'
     Prospecter\Core\Prospecting\Application\Port\ExchangeFactsRetriever: '@App\Prospecting\Persistence\DynamoExchangeFactsRetriever'
     Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever: '@App\Prospecting\Persistence\DynamoHeldExchangeRetriever'
     Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever: '@App\Prospecting\Persistence\DynamoFollowUpSourceRetriever'
