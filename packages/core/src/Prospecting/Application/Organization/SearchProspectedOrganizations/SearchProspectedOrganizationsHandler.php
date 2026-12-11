@@ -97,13 +97,13 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     {
         $next = $followUp->nextExchangeAsOf($asOf);
 
-        return $organization->followedUp(
+        return $organization->followedUp(new FoundFollowUp(
             lastExchangeAt: $followUp->lastExchange()?->at,
             lastExchangeChannel: $followUp->lastExchange()?->channel->value,
             nextExchangeAt: $next?->at,
             nextExchangeChannel: $next?->channel->value,
-            nextToDoDueOn: $followUp->nextDue()?->day,
             openToDos: $followUp->openToDos(),
-        );
+            nextToDoDueOn: $followUp->nextDue()?->day,
+        ));
     }
 }

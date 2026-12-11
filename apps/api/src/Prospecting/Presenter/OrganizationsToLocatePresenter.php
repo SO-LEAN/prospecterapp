@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Presenter;
 
+use App\Prospecting\Input\OrganizationListQuery;
 use App\Prospecting\Resource\OrganizationsToLocateLinksResource;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Security\IntentLinks;
@@ -30,7 +31,7 @@ final class OrganizationsToLocatePresenter implements ListOrganizationsToLocateO
 
     public function present(FoundOrganizationPage $page): void
     {
-        $summaries = OrganizationPagePresenter::offeringTheirCommands($this->imageResourceFactory, $this->linkFactory, $this->intentLinks, '');
+        $summaries = OrganizationPagePresenter::offeringTheirCommands($this->imageResourceFactory, $this->linkFactory, $this->intentLinks, new OrganizationListQuery());
         $summaries->present($page);
         $this->items = $summaries->resource->items;
         $this->links = new OrganizationsToLocateLinksResource(

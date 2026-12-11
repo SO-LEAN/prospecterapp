@@ -660,11 +660,11 @@ final class OrganizationContext implements Context
             'nom' => $organization->fullName,
             'ville' => (string) $organization->city,
             'doublon possible de' => implode(', ', array_map(static fn (PossibleDuplicate $duplicate): string => $duplicate->fullName, $organization->possibleDuplicates)),
-            'dernier échange' => self::describeMilestone($organization->lastExchangeChannel, $organization->lastExchangeAt),
-            'prochain échange' => self::describeMilestone($organization->nextExchangeChannel, $organization->nextExchangeAt),
-            'actions ouvertes' => (string) $organization->openToDos,
+            'dernier échange' => self::describeMilestone($organization->followUp?->lastExchangeChannel, $organization->followUp?->lastExchangeAt),
+            'prochain échange' => self::describeMilestone($organization->followUp?->nextExchangeChannel, $organization->followUp?->nextExchangeAt),
+            'actions ouvertes' => (string) $organization->followUp?->openToDos,
             'contacts' => (string) $organization->contacts,
-            'prochaine action' => null === $organization->nextToDoDueOn ? '' : Vocabulary::describeFrenchDay($organization->nextToDoDueOn),
+            'prochaine action' => null === $organization->followUp?->nextToDoDueOn ? '' : Vocabulary::describeFrenchDay($organization->followUp->nextToDoDueOn),
         ], $columns), $found->organizations);
 
         Expect::same($table->getColumnsHash(), $shown);

@@ -40,6 +40,7 @@ const anOrganization = (index: number): OrganizationInList => ({
   id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
   name: `Organisation ${index}`,
   possibleDuplicates: [],
+  contacts: 0,
   tags: NO_TAG,
 })
 
@@ -49,6 +50,7 @@ const safran: OrganizationInList = {
   name: 'Safran SA',
   city: 'Paris',
   possibleDuplicates: [],
+  contacts: 0,
   tags: NO_TAG,
 }
 const acme = anOrganization(1)

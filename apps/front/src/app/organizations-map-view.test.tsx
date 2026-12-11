@@ -39,6 +39,7 @@ const located = (index: number, name: string): OrganizationInList => ({
   name,
   location: { latitude: 48.85, longitude: 2.35 },
   possibleDuplicates: [],
+  contacts: 0,
   tags: { own: [], automatic: [] },
 })
 

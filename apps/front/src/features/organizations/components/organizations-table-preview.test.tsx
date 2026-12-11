@@ -25,6 +25,7 @@ const anOrganization = (
     name: duplicate.name,
     _links: { self: { href: `/api/organizations/${duplicate.id}`, method: 'GET' } },
   })),
+  contacts: 0,
   tags: { own: [], automatic: [] },
 })
 

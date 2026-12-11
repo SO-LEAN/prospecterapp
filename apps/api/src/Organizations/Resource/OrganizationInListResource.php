@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Organizations\Resource;
 
+use App\Prospecting\Resource\FollowUpResource;
 use App\Prospecting\Resource\OrganizationSummaryLinksResource;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Prospecting\Resource\PossibleDuplicateResource;
@@ -30,6 +31,11 @@ final readonly class OrganizationInListResource
         public ?ImageResource $logo,
         public array $possibleDuplicates,
         public TagsOfOrganizationResource $tags,
+        #[OA\Property(description: 'How many contacts the organization has')]
+        public int $contacts,
+        #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
+        #[OA\Property(nullable: false, description: 'Where my account stands with the organization. Given by the organizations list and the dashboard\'s map, once the organization\'s follow-up is kept')]
+        public ?FollowUpResource $followUp = null,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         #[OA\Property(nullable: false, description: 'What I may do with the organization')]
@@ -39,6 +45,19 @@ final readonly class OrganizationInListResource
 
     public static function of(OrganizationSummaryResource $summary, TagsOfOrganizationResource $tags): self
     {
-        return new self($summary->id, $summary->name, $summary->postalCode, $summary->city, $summary->country, $summary->location, $summary->logo, $summary->possibleDuplicates, $tags, $summary->links);
+        return new self(
+            id: $summary->id,
+            name: $summary->name,
+            postalCode: $summary->postalCode,
+            city: $summary->city,
+            country: $summary->country,
+            location: $summary->location,
+            logo: $summary->logo,
+            possibleDuplicates: $summary->possibleDuplicates,
+            tags: $tags,
+            contacts: $summary->contacts,
+            followUp: $summary->followUp,
+            links: $summary->links,
+        );
     }
 }

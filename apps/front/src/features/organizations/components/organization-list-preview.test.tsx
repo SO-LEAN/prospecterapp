@@ -20,6 +20,7 @@ const safran: OrganizationInList = {
     mediumUrl: 'https://static.test/safran-medium.png',
   },
   possibleDuplicates: [],
+  contacts: 0,
   tags: { own: [], automatic: [] },
 }
 

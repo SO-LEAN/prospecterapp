@@ -16,6 +16,7 @@ function markersIn(postalCode: string, count: number): DashboardMarker[] {
     location: STRASBOURG,
     logo: null,
     possibleDuplicates: [],
+    contacts: 0,
   }))
 }
 
