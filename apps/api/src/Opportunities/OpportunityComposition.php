@@ -87,7 +87,7 @@ final readonly class OpportunityComposition
      *
      * @return array<string, PersonCard> by person id
      */
-    public function interlocutorsOf(string $reader, array $opportunities): array
+    private function interlocutorsOf(string $reader, array $opportunities): array
     {
         $interlocutors = array_values(array_filter(array_map(static fn (OpportunitySheet $opportunity): ?string => $opportunity->interlocutorId, $opportunities)));
 

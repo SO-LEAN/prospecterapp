@@ -57,7 +57,7 @@ final readonly class ConsultOpportunitiesHandler implements QueryHandler
     }
 
     /**
-     * One the organization is the end client of came through the organization it deals with.
+     * When the organization is its end client, the opportunity came through the organization it deals with.
      */
     private static function listed(OpportunitySheet $opportunity, ?string $organization): OpportunityInList
     {

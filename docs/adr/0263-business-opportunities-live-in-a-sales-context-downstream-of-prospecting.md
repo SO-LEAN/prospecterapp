@@ -29,7 +29,7 @@ An opportunity speaks its own language (stage, daily rate, won, lost). It outliv
 
 ## Amendment of 2026-12-11
 
-The maintainer decided to amend this accepted record rather than add a new one. It is a deliberate exception to ADR 0090, which keeps the records immutable. The amendment adds the persistence and the reading of the opportunities, which no record settled.
+The maintainer decided to amend this accepted record rather than add a new one. It is a deliberate exception to ADR 0090, which keeps the records immutable. No record settled how Sales stores and reads its opportunities: this amendment does.
 
 - **Sales' table.** Sales keeps its opportunities in its own table, `sales`, with no index. Each account's opportunities sit in its partition (`ACCOUNT#<account>`), one item per opportunity (`OPPORTUNITY#<id>`). The table keeps Sales' outbox and its subscriptions' inbox.
 - **Read whole.** The pipeline and the lists of an organization's or a contact's opportunities read the account's partition at once and filter it in the function, as Campaigns reads its campaigns (ADR 0144). An account keeps a few hundred opportunities, open and closed.

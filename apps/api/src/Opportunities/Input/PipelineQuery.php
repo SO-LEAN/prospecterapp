@@ -8,7 +8,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * The reader's clock, on which the days in a stage are counted, and where a stage continues.
+ * The reader's time zone, which counts the days in a stage, and the opportunity after which a stage continues.
  */
 final readonly class PipelineQuery
 {

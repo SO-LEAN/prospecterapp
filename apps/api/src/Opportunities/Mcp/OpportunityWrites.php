@@ -60,7 +60,7 @@ final readonly class OpportunityWrites
     }
 
     /**
-     * Dispatches the command and returns nothing.
+     * Dispatches the command and returns the opportunity it read.
      *
      * @param \Closure(OpportunitySheet, string, \DateTimeImmutable): object $command
      */
