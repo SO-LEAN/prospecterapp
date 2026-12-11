@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\PersonalData\Application\Port;
 
 use Prospecter\Core\PersonalData\Application\Contact\ContactPage;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
 
@@ -19,4 +20,12 @@ interface ContactPageRetriever
      * Without one, it returns all of them.
      */
     public function sliceFor(Reader $reader, ?SearchKey $search, ?string $after, int $max): ContactPage;
+
+    /**
+     * Returns the ids of all the contacts that the search finds by the beginning of their first or last name, in no
+     * particular order.
+     *
+     * @return list<PersonId>
+     */
+    public function idsFoundByName(Reader $reader, SearchKey $search): array;
 }

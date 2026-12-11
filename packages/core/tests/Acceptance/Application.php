@@ -221,6 +221,7 @@ use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\KeptContactP
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContacts;
 use Prospecter\Core\PersonalData\Application\Contact\SearchContacts\SearchContactsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\WhichAreContacts\WhichAreContactsHandler;
+use Prospecter\Core\PersonalData\Application\Contact\WhichContactsAreFoundBy\WhichContactsAreFoundByHandler;
 use Prospecter\Core\PersonalData\Application\Contact\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsHandler;
 use Prospecter\Core\PersonalData\Application\Contact\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsHandler;
 use Prospecter\Core\PersonalData\Application\Duplicate\DismissPossibleDuplicate\DismissPossibleDuplicateHandler as DismissPossibleDuplicateOfContactHandler;
@@ -275,6 +276,8 @@ use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\MemberPresentat
 use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembers;
 use Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\KeptContacts;
 use Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContacts;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\KeptContactsFound;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundBy;
 use Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\KeptContactsByEmail;
 use Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmails;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\KeptEmailsOfContacts;
@@ -2107,6 +2110,17 @@ final class Application
         new WhichEmailsHaveTheseOrganizationsHandler($this->organizations)($query, $kept);
 
         return $kept->emails;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function whichContactsAreFoundBy(WhichContactsAreFoundBy $query): array
+    {
+        $kept = new KeptContactsFound();
+        new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)($query, $kept);
+
+        return $kept->contactIds;
     }
 
     /**

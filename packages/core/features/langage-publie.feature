@@ -1,7 +1,7 @@
 # language: fr
 @ConsultMembers @ListAccounts @ConsultAppointments @NameCampaigns @WhichRecipientsArePending
 @WhichHaveAConnectedCalendar @ListContactFacts @NameContacts @PresentMembers @WhichAreContacts
-@WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @ConsultHeldExchanges @ConsultPlannedExchanges
+@WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @WhichContactsAreFoundBy @ConsultHeldExchanges @ConsultPlannedExchanges
 @ListExchangeFacts @ListOrganizationFacts @NameOrganizationsOfContacts @WhichAreProspected
 @WhichContactsHaveExchangesOfCampaign @WhichEmailsHaveTheseOrganizations @WhichOrganizationsHaveTheseEmails
 @WhichOrganizationsNameTheseContacts @IdentifyOrganizations @NameOrganizations
@@ -148,6 +148,34 @@ Fonctionnalité: Le langage publié des contextes
     Quand un autre contexte demande à Prospecting quelles organisations de "Concurrent" ont les adresses :
       | contact@globex.test |
     Alors Prospecting ne répond aucune organisation
+
+  Scénario: PersonalData dit quels contacts un membre trouve par le début de leur nom
+    Soit "Grace Hopper" est membre de "SOLEAN IT" avec le droit aux données personnelles
+    Et le contact "Charles Babbage" de "ACME"
+    Quand un autre contexte demande à PersonalData quels contacts "Grace Hopper" trouve en cherchant "lov"
+    Alors PersonalData répond les contacts trouvés :
+      | Ada Lovelace |
+
+  Scénario: PersonalData dit quels contacts un membre trouve par le début de leur prénom
+    Soit "Grace Hopper" est membre de "SOLEAN IT" avec le droit aux données personnelles
+    Et le contact "Charles Babbage" de "ACME"
+    Quand un autre contexte demande à PersonalData quels contacts "Grace Hopper" trouve en cherchant "ada"
+    Alors PersonalData répond les contacts trouvés :
+      | Ada Lovelace |
+
+  Scénario: PersonalData dit quels contacts un membre trouve par leur nom, jamais par leur e-mail
+    Soit "Grace Hopper" est membre de "SOLEAN IT" avec le droit aux données personnelles
+    Quand un autre contexte demande à PersonalData quels contacts "Grace Hopper" trouve en cherchant "ada@acme"
+    Alors PersonalData ne répond aucun contact trouvé
+
+  Scénario: PersonalData dit quels contacts un membre trouve, jamais à un membre qui lit leur nom masqué
+    Soit "Alan Turing" est membre de "SOLEAN IT" sans le droit aux données personnelles
+    Quand un autre contexte demande à PersonalData quels contacts "Alan Turing" trouve en cherchant "lov"
+    Alors PersonalData ne répond aucun contact trouvé
+
+  Scénario: PersonalData dit quels contacts un membre trouve, et rien à qui n'est pas membre
+    Quand un autre contexte demande à PersonalData quels contacts "Personne" trouve en cherchant "lov"
+    Alors PersonalData ne répond aucun contact trouvé
 
   Scénario: PersonalData dit les adresses e-mail de contacts au seul membre qui les lit en clair
     Soit "Grace Hopper" est membre de "SOLEAN IT" avec le droit aux données personnelles

@@ -159,6 +159,25 @@ class DynamoPersonalDataRetrieversTest extends ApiTestCase
         $this->assertSame([], $retriever->sliceFor($reader, SearchKey::of('ada@love'), null, 20)->contacts);
     }
 
+    public function testTheIdsOfTheContactsFoundByTheBeginningOfTheirFirstOrLastNameAreAllRead(): void
+    {
+        $ada = $this->aContact('Ada', 'Lovelace');
+        $adler = $this->aContactWithoutAnEmail('Charles', 'Adler');
+        $this->aContact('Grace', 'Hopper');
+        $retriever = self::service(ContactPageRetriever::class);
+
+        $found = array_map(static fn (PersonId $id): string => $id->value, $retriever->idsFoundByName($this->readerWithTheRight(), self::searchKey('ad')));
+
+        $this->assertEqualsCanonicalizing([$ada->id()->value, $adler->id()->value], $found);
+    }
+
+    public function testTheIdsOfTheContactsAreNotFoundByTheirEmail(): void
+    {
+        $this->aContact('Ada', 'Lovelace');
+
+        $this->assertSame([], self::service(ContactPageRetriever::class)->idsFoundByName($this->readerWithTheRight(), self::searchKey('ada@love')));
+    }
+
     public function testAContactWithoutAnEmailIsFoundByTheBeginningOfTheirFirstNameAsOfTheirLastName(): void
     {
         $alan = $this->aContactWithoutAnEmail('Alan', 'Turing');
@@ -255,5 +274,10 @@ class DynamoPersonalDataRetrieversTest extends ApiTestCase
     private function persons(): PersonRepository
     {
         return self::service(PersonRepository::class);
+    }
+
+    private static function searchKey(string $search): SearchKey
+    {
+        return SearchKey::of($search) ?? throw new \LogicException(sprintf('"%s" searches nothing', $search));
     }
 }

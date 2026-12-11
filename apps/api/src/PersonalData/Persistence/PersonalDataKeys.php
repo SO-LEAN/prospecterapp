@@ -25,6 +25,14 @@ final class PersonalDataKeys
     }
 
     /**
+     * The id of a person, from the partition key of their item.
+     */
+    public static function idOf(string $key): string
+    {
+        return substr($key, strlen(self::person('')));
+    }
+
+    /**
      * The scope of a person's search: the persons their account keeps for the same purpose.
      */
     public static function scopeOf(AccountId $accountId, Purpose $purpose): string
