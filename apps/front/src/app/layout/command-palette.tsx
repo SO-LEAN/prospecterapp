@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { TFunction } from 'i18next'
 import { Building2, type LucideIcon, SlidersHorizontal, UserPlus, UserRound } from 'lucide-react'
 import { type KeyboardEvent as KeyPressed, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +25,7 @@ import {
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import {
   nameOfTheOrganization,
+  type OrganizationInList,
   type OrganizationSummary,
   organizationQuery,
   organizationSlicesQuery,
@@ -195,13 +197,22 @@ function useFound(q: string): Result[] {
         kind: 'organization',
         id: organization.id,
         name: organization.name,
-        details: [placeOf(organization)],
+        details: [contactsFoundIn(organization, t), placeOf(organization)],
       }),
     ),
     ...(contacts.data?.pages[0]?.items ?? []).map((contact) =>
       contactFound(contact, t('palette.unnamedContact')),
     ),
   ]
+}
+
+/** The contacts whose names the search found the organization by, if any. */
+function contactsFoundIn({ contactsFound }: OrganizationInList, t: TFunction) {
+  if (contactsFound.length === 0) return undefined
+  const names = contactsFound.map(({ firstName, lastName }) =>
+    [firstName, lastName].filter(Boolean).join(' '),
+  )
+  return t('palette.foundByContacts', { count: names.length, names: names.join(', ') })
 }
 
 /** A contact as a result, named `unnamed` when they have no name. */

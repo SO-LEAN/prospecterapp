@@ -49,7 +49,16 @@ const SAFRAN = '0190a1c0-0000-7000-8000-00000000a001'
 const SOPHIE = '0190a1c0-0000-7000-8000-00000000b001'
 
 const safranFound = {
-  items: [{ id: SAFRAN, name: 'Safran SA', postalCode: '75015', city: 'Paris', possibleDuplicates: [] }],
+  items: [
+    {
+      id: SAFRAN,
+      name: 'Safran SA',
+      postalCode: '75015',
+      city: 'Paris',
+      possibleDuplicates: [],
+      contactsFound: [],
+    },
+  ],
   _links: { self: { href: '/api/organizations?q=saf', method: 'GET' } },
 }
 
@@ -309,15 +318,17 @@ describe('the ⌘K palette', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('says that the search reads the start of the names and the emails, and promises nothing more', async () => {
+  it('says that the search reads the start of the names, the emails and the cities, and the contacts of an organization', async () => {
     await openThePaletteAt('/contacts')
 
-    expect(thePalette()).toHaveAccessibleDescription('La recherche lit le début des noms et des e-mails.')
+    expect(thePalette()).toHaveAccessibleDescription(
+      'La recherche lit le début des noms, des e-mails et des villes, et trouve une organisation par ses contacts.',
+    )
     expect(within(thePalette()).getByRole('combobox')).toHaveAttribute(
       'placeholder',
       'Une organisation, un contact, une page…',
     )
-    expect(thePalette()).not.toHaveTextContent(/ville|échange/i)
+    expect(thePalette()).not.toHaveTextContent(/échange/i)
   })
 
   it('tells the keys that move through it and open what it found', async () => {
@@ -349,6 +360,46 @@ describe('the ⌘K palette', () => {
 
     expect(await theOptionsOf('Organisations')).toEqual(['Safran SA · 75015 Paris'])
     expect(await theOptionsOf('Contacts')).toEqual(['Sophie Safra · Acheteuse · Safran SA'])
+  })
+
+  it('names first the contacts whose names found an organization, which a long line would cut', async () => {
+    theApiAnswers({
+      '/api/organizations?q=bonn': {
+        ...safranFound,
+        items: [
+          {
+            ...safranFound.items[0],
+            contactsFound: [
+              { id: SOPHIE, firstName: 'Nicolas', lastName: 'Bonnet' },
+              { id: '0190a1c0-0000-7000-8000-00000000b002', firstName: 'Léa', lastName: 'Bonneau' },
+            ],
+          },
+        ],
+      },
+    })
+    await openThePaletteAt('/contacts')
+
+    await userEvent.type(within(thePalette()).getByRole('combobox'), 'bonn')
+
+    expect(await theOptionsOf('Organisations')).toEqual([
+      'Safran SA · contacts\u00a0: Nicolas Bonnet, Léa Bonneau · 75015 Paris',
+    ])
+  })
+
+  it('names the one contact whose name found an organization, and keeps a contact without a first name', async () => {
+    theApiAnswers({
+      '/api/organizations?q=bonn': {
+        ...safranFound,
+        items: [
+          { ...safranFound.items[0], contactsFound: [{ id: SOPHIE, firstName: null, lastName: 'Bonnet' }] },
+        ],
+      },
+    })
+    await openThePaletteAt('/contacts')
+
+    await userEvent.type(within(thePalette()).getByRole('combobox'), 'bonn')
+
+    expect(await theOptionsOf('Organisations')).toEqual(['Safran SA · contact\u00a0: Bonnet · 75015 Paris'])
   })
 
   it('shows only the details an organization and a contact have', async () => {
