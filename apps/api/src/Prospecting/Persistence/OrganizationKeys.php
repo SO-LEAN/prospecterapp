@@ -22,6 +22,14 @@ final class OrganizationKeys
     }
 
     /**
+     * The organization's id that `organization()` put in its key.
+     */
+    public static function idOf(string $key): string
+    {
+        return substr($key, strlen(self::organization('')));
+    }
+
+    /**
      * The organizations an account prospects, in `GSI1`.
      */
     public static function ofAccount(string $accountId): string

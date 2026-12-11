@@ -25,4 +25,11 @@ interface FollowUpRepository
      * @return list<FollowUp>
      */
     public function ofOrganizations(AccountId $accountId, array $organizations): array;
+
+    /**
+     * Returns all the account's follow-ups, in no particular order.
+     *
+     * @return list<FollowUp>
+     */
+    public function ofAccount(AccountId $accountId): array;
 }

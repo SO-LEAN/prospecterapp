@@ -32,4 +32,9 @@ final readonly class InMemoryFollowUpRepository implements FollowUpRepository
     {
         return array_values(array_filter(array_map(fn (OrganizationId $organization): ?FollowUp => $this->database->followUp($accountId, $organization), $organizations)));
     }
+
+    public function ofAccount(AccountId $accountId): array
+    {
+        return $this->database->followUpsOf($accountId);
+    }
 }

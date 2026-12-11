@@ -130,3 +130,117 @@ Fonctionnalité: Rechercher parmi mes organisations
       | nom    | contacts |
       | Globex | 0        |
       | Safran | 2        |
+
+  Scénario: Je liste mes organisations du dernier échange le plus ancien au plus récent, celles sans échange d'abord
+    Soit l'organisation "Initech" fait partie de mes organisations
+    Et l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Globex"
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 10/11/2026 à 9h00
+    Quand je liste mes organisations du dernier échange le plus ancien au plus récent
+    Alors la liste affiche :
+      | nom     | dernier échange           |
+      | Initech |                           |
+      | Globex  | Appel du 10/11/2026 09:00 |
+      | Safran  | Appel du 16/11/2026 09:00 |
+
+  Scénario: Je liste mes organisations du dernier échange le plus récent au plus ancien, celles sans échange à la fin
+    Soit l'organisation "Initech" fait partie de mes organisations
+    Et l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Globex"
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 10/11/2026 à 9h00
+    Quand je liste mes organisations du dernier échange le plus récent au plus ancien
+    Alors la liste affiche :
+      | nom     | dernier échange           |
+      | Safran  | Appel du 16/11/2026 09:00 |
+      | Globex  | Appel du 10/11/2026 09:00 |
+      | Initech |                           |
+
+  Scénario: L'ordre du dernier échange s'applique aux organisations que je cherche
+    Soit l'organisation "Safran Aircraft" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran Aircraft"
+    Et l'organisation "Safran Nacelles" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Safran Nacelles"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 10/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
+    Quand je cherche "safran" dans mes organisations, du dernier échange le plus ancien au plus récent
+    Alors la liste affiche :
+      | nom             |
+      | Safran Aircraft |
+      | Safran Nacelles |
+
+  Scénario: Les organisations dans l'ordre du dernier échange viennent par tranches
+    Soit l'organisation "Initech" fait partie de mes organisations
+    Et l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Globex"
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 16/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 10/11/2026 à 9h00
+    Quand je liste mes organisations du dernier échange le plus ancien au plus récent, 2 à la fois
+    Alors la liste affiche :
+      | nom     |
+      | Initech |
+      | Globex  |
+    Quand je demande la suite
+    Alors la liste affiche :
+      | nom    |
+      | Safran |
+    Et il n'y a pas de suite
+
+  Scénario: Sans prochaine étape, je ne vois que les organisations sans échange à venir ni action ouverte
+    Soit l'organisation "Initech" fait partie de mes organisations
+    Et l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et l'organisation "Umbrella" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Umbrella"
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 29/11/2026 à 18h45
+    Et j'ai noté à faire pour "Globex" "Préparer la proposition" pour le 25/11/2026
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
+    Quand je liste mes organisations sans prochaine étape
+    Alors la liste affiche :
+      | nom      |
+      | Umbrella |
+      | Initech  |
+
+  Scénario: Sans prochaine étape s'applique aux organisations que je cherche
+    Soit l'organisation "Safran Aircraft" fait partie de mes organisations
+    Et l'organisation "Safran Nacelles" fait partie de mes organisations
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le suivi des organisations est recalculé
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté à faire pour "Safran Nacelles" "Préparer la proposition" pour le 25/11/2026
+    Quand je cherche "safran" dans mes organisations sans prochaine étape
+    Alors la liste affiche :
+      | nom             |
+      | Safran Aircraft |
+
+  Scénario: Une organisation que je ne prospecte plus ne prend pas de place dans une tranche dans l'ordre du dernier échange
+    Soit l'organisation "Initech" fait partie de mes organisations
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et l'organisation "Umbrella" fait partie de mes organisations
+    Et le suivi des organisations est recalculé
+    Quand j'arrête de prospecter "Globex"
+    Et je liste mes organisations du dernier échange le plus ancien au plus récent, 2 à la fois
+    Alors la liste affiche :
+      | nom      |
+      | Umbrella |
+      | Initech  |
+    Et il n'y a pas de suite

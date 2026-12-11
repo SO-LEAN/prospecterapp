@@ -27,13 +27,28 @@ final readonly class DynamoFollowUpRepository implements FollowUpRepository
         $partition = FollowUpKeys::ofAccount($followUp->accountId()->value);
         $sortKey = FollowUpKeys::organization($followUp->organization()->value);
         $stored = $this->prospectingTable->item($partition, $sortKey);
+        $document = FollowUpDocument::of($followUp);
+        if (self::alreadyKeeps($stored, $document)) {
+            return;
+        }
 
         $this->prospectingTable->transact([$this->prospectingTable->revising([
             'PK' => $partition,
             'SK' => $sortKey,
-            'followUp' => FollowUpDocument::of($followUp),
+            'followUp' => $document,
             Revision::ATTRIBUTE => Revision::after($stored),
         ])]);
+    }
+
+    /**
+     * The table may give the document's attributes back in another order, so the comparison ignores it.
+     *
+     * @param array<string, mixed>|null $stored
+     * @param array<string, mixed>      $document
+     */
+    private static function alreadyKeeps(?array $stored, array $document): bool
+    {
+        return null !== $stored && $document == $stored['followUp'];
     }
 
     public function remove(AccountId $accountId, OrganizationId $organization): void
@@ -50,5 +65,10 @@ final readonly class DynamoFollowUpRepository implements FollowUpRepository
         $items = $this->prospectingTable->items(array_map(static fn (OrganizationId $organization): array => [$partition, FollowUpKeys::organization($organization->value)], $organizations));
 
         return array_map(static fn (array $item): FollowUp => FollowUpDocument::followUp($item['followUp']), $items);
+    }
+
+    public function ofAccount(AccountId $accountId): array
+    {
+        return array_map(static fn (array $item): FollowUp => FollowUpDocument::followUp($item['followUp']), $this->prospectingTable->query(FollowUpKeys::ofAccount($accountId->value)));
     }
 }

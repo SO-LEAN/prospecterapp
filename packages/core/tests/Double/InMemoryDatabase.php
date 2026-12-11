@@ -145,6 +145,14 @@ final class InMemoryDatabase
         unset($this->followUps[self::followUpKey($accountId, $organization)]);
     }
 
+    /**
+     * @return list<FollowUp>
+     */
+    public function followUpsOf(AccountId $accountId): array
+    {
+        return array_values(array_filter($this->followUps, static fn (FollowUp $followUp): bool => $followUp->accountId()->equals($accountId)));
+    }
+
     public function followUp(AccountId $accountId, OrganizationId $organization): ?FollowUp
     {
         return $this->followUps[self::followUpKey($accountId, $organization)] ?? null;

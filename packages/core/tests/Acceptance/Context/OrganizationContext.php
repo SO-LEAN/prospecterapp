@@ -41,6 +41,7 @@ use Prospecter\Core\Prospecting\Domain\Event\Relocated;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationOrder;
 use Prospecter\Core\Prospecting\Domain\Model\StartingPoint;
 use Prospecter\Core\Prospecting\Domain\Model\WebPresence;
 use Prospecter\Core\Prospecting\Domain\Model\Website;
@@ -67,6 +68,8 @@ final class OrganizationContext implements Context
     private ?SearchOrganizationsByTags $searchedByTags = null;
     private ?int $foundByTags = null;
     private int $max = 20;
+    private string $query = '';
+    private OrganizationOrder $order = OrganizationOrder::Newest;
     private int $revisionBeforeTheReaction = 0;
 
     #[Given('l\'organisation :name fait partie de mes organisations')]
@@ -433,6 +436,44 @@ final class OrganizationContext implements Context
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max));
     }
 
+    #[When('je liste mes organisations du dernier échange le plus ancien au plus récent')]
+    public function iListMyOrganizationsFromTheOldestLastExchange(): void
+    {
+        $this->listInOrder(OrganizationOrder::LastExchangeAscending);
+    }
+
+    #[When('je liste mes organisations du dernier échange le plus récent au plus ancien')]
+    public function iListMyOrganizationsFromTheLatestLastExchange(): void
+    {
+        $this->listInOrder(OrganizationOrder::LastExchangeDescending);
+    }
+
+    #[When('je liste mes organisations du dernier échange le plus ancien au plus récent, :max à la fois')]
+    public function iListMyOrganizationsFromTheOldestLastExchangeBySlices(int $max): void
+    {
+        $this->max = $max;
+        $this->listInOrder(OrganizationOrder::LastExchangeAscending);
+    }
+
+    #[When('je cherche :query dans mes organisations, du dernier échange le plus ancien au plus récent')]
+    public function iSearchMyOrganizationsFromTheOldestLastExchange(string $query): void
+    {
+        $this->query = $query;
+        $this->listInOrder(OrganizationOrder::LastExchangeAscending);
+    }
+
+    #[When('je liste mes organisations sans prochaine étape')]
+    public function iListMyOrganizationsWithoutNextStep(): void
+    {
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), withoutNextStep: true));
+    }
+
+    #[When('je cherche :query dans mes organisations sans prochaine étape')]
+    public function iSearchMyOrganizationsWithoutNextStep(string $query): void
+    {
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query, withoutNextStep: true));
+    }
+
     #[When('je liste mes organisations à placer sur la carte')]
     public function iListMyOrganizationsToLocate(): void
     {
@@ -446,6 +487,12 @@ final class OrganizationContext implements Context
         $this->found = $this->application->listOrganizationsToLocate(new ListOrganizationsToLocate($this->me(), max: $max));
     }
 
+    private function listInOrder(OrganizationOrder $order): void
+    {
+        $this->order = $order;
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $this->query, max: $this->max, order: $order->value));
+    }
+
     #[When('je demande la suite des organisations à placer sur la carte')]
     public function iAskForTheNextSliceToLocate(): void
     {
@@ -457,7 +504,7 @@ final class OrganizationContext implements Context
     public function iAskForTheNextSlice(): void
     {
         $next = Expect::present($this->found?->next, 'A next slice was expected');
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), after: $next, max: $this->max));
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $this->query, after: $next, max: $this->max, order: $this->order->value));
     }
 
     #[When('je cherche mes organisations taguées :tags')]

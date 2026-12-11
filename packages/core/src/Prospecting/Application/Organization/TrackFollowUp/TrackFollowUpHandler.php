@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
@@ -17,13 +18,14 @@ use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
+use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Recomputes an organization's follow-up from the exchanges and to-dos it keeps, whatever changed and in whatever
  * order the changes come. The organization's timeline may lag behind, so the exchange whose change asks for it is read
- * by its key.
+ * by its key. An organization the account no longer prospects loses its follow-up.
  */
 final readonly class TrackFollowUpHandler implements CommandHandler
 {
@@ -32,6 +34,7 @@ final readonly class TrackFollowUpHandler implements CommandHandler
         private HeldExchangeRetriever $heldExchanges,
         private ToDoListRetriever $toDos,
         private FollowUpRepository $followUps,
+        private OrganizationRepository $organizations,
     ) {
     }
 
@@ -40,7 +43,22 @@ final readonly class TrackFollowUpHandler implements CommandHandler
         $accountId = new AccountId($command->accountId);
         $organization = new OrganizationId($command->organizationId);
 
+        if (!$this->isProspected($accountId, $organization)) {
+            $this->followUps->remove($accountId, $organization);
+
+            return;
+        }
+
         $this->followUps->save(FollowUp::of($accountId, $organization, $this->exchangesOf($command, $accountId, $organization), $this->openToDosOf($organization)));
+    }
+
+    private function isProspected(AccountId $accountId, OrganizationId $organization): bool
+    {
+        try {
+            return $this->organizations->get($organization)->isProspectedBy($accountId);
+        } catch (UnknownOrganization) {
+            return false;
+        }
     }
 
     /**

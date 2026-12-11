@@ -39,6 +39,13 @@ final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganiza
         return $this->page(NewestFirst::slice($prospected, static fn (Organization $organization): string => (string) $organization->id(), static fn (Organization $organization): SearchKeys => $organization->searchKeys(), $search, $after, $max));
     }
 
+    public function idsFoundBy(AccountId $accountId, SearchKey $search): array
+    {
+        $found = array_filter($this->database->organizations(), static fn (Organization $organization): bool => $organization->isProspectedBy($accountId) && $organization->searchKeys()->areFoundBy($search));
+
+        return array_values(array_map(static fn (Organization $organization): OrganizationId => $organization->id(), $found));
+    }
+
     public function sliceOf(AccountId $accountId, ?string $after, int $max): FoundOrganizationPage
     {
         $toLocate = array_values(array_filter($this->database->organizations(), static fn (Organization $organization): bool => $organization->isProspectedBy($accountId) && null === StateOf::the($organization)->objectOrNull('geoPoint', GeoPoint::class)));
