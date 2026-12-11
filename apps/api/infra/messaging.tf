@@ -284,12 +284,20 @@ resource "aws_cloudwatch_event_target" "subscription" {
   }
 }
 
-resource "aws_lambda_permission" "subscription" {
-  for_each = local.subscriptions
-
-  statement_id  = "subscription-${each.key}"
+# One statement lets every rule of the bus invoke the worker. The worker's policy keeps its size however many
+# subscriptions there are: a statement per rule went over its 20 KB at the 51st.
+resource "aws_lambda_permission" "integration_rules" {
+  statement_id  = "TheIntegrationBusRulesInvoke"
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.worker.function_name
   principal     = "events.amazonaws.com"
-  source_arn    = aws_cloudwatch_event_rule.subscription[each.key].arn
+  source_arn    = "${replace(aws_cloudwatch_event_bus.integration.arn, ":event-bus/", ":rule/")}/*"
+}
+
+# The statements, one per rule, fill the worker's policy, which has no room for one more. Moving one of them here
+# makes Terraform replace it: it removes that statement before it adds the new one. A rule that cannot invoke the
+# worker in the meantime sends its event straight to integration-failures, which app:integration:redrive replays.
+moved {
+  from = aws_lambda_permission.subscription["accounts-register-the-founder"]
+  to   = aws_lambda_permission.integration_rules
 }
