@@ -48,7 +48,7 @@ final class PersonCards
         $id = new PersonId(Typed::string($document['id']));
         $purpose = Purpose::from(Typed::string($document['purpose']));
         $masked = Reading::Masked === PersonReading::by($reader, $id);
-        $nameMasked = Reading::Masked === PersonReading::ofTheName($reader, $id, $purpose);
+        $emailMasked = Reading::Masked === PersonReading::ofTheEmail($reader, $id, $purpose);
         $name = Typed::document($document['name']);
         $firstName = Typed::stringOrNull($name['firstName'] ?? null);
         $lastName = Typed::stringOrNull($name['lastName'] ?? null);
@@ -60,11 +60,11 @@ final class PersonCards
         return new PersonCard(
             id: $id->value,
             masked: $masked,
-            firstName: $nameMasked ? Masking::name($firstName) : $firstName,
-            lastName: $nameMasked ? Masking::name($lastName) : $lastName,
+            firstName: $firstName,
+            lastName: $lastName,
             civility: PersonDocument::civilityOf($document)->value,
             jobTitle: $masked ? Masking::jobTitle($jobTitle) : $jobTitle,
-            email: $masked ? Masking::email($contact->email?->value) : $contact->email?->value,
+            email: $emailMasked ? Masking::email($contact->email?->value) : $contact->email?->value,
             phoneNumber: $masked ? Masking::phoneNumber($contact->phoneNumber) : $contact->phoneNumber?->international(),
             language: $contact->language,
             links: $masked ? array_map(ExternalLink::masked(...), Masking::references($references)) : ExternalLink::allOf($references),
