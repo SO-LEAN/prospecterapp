@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Core\Application\Prospecting;
+
+use PHPUnit\Framework\TestCase;
+use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
+use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUps;
+use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler;
+use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
+use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
+use Tests\Core\Double\InMemoryDatabase;
+use Tests\Core\Double\InMemoryFollowUpRepository;
+use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
+use Tests\Core\Double\InMemoryHeldExchangeRetriever;
+use Tests\Core\Double\InMemoryOrganizationRepository;
+use Tests\Core\Double\InMemoryToDoListRetriever;
+
+/**
+ * A unit of work writes at most 100 items, and a rebuild writes a follow-up for every organization of every account.
+ */
+final class RebuildFollowUpsHandlerTest extends TestCase
+{
+    public const string ACCOUNT = '01960000-0000-7000-8000-000000000001';
+
+    public function testEachOrganizationsFollowUpIsRebuiltInItsOwnUnitOfWork(): void
+    {
+        $units = new class implements UnitOfWork {
+            public int $committed = 0;
+            public int $open = 0;
+
+            public function begin(): void
+            {
+                ++$this->open;
+            }
+
+            public function commit(): void
+            {
+                ++$this->committed;
+            }
+
+            public function discard(): void
+            {
+                --$this->open;
+            }
+        };
+
+        $this->handler($units)(new RebuildFollowUps(new \DateTimeImmutable('2026-11-25 09:00 UTC')));
+
+        $this->assertSame([3, 0], [$units->committed, $units->open]);
+    }
+
+    private function handler(UnitOfWork $units): RebuildFollowUpsHandler
+    {
+        $database = new InMemoryDatabase();
+        $organizations = new class implements ProspectedOrganizationsRetriever {
+            public function all(): iterable
+            {
+                yield '01960000-0000-7000-8000-000000000003' => RebuildFollowUpsHandlerTest::ACCOUNT;
+                yield '01960000-0000-7000-8000-000000000004' => RebuildFollowUpsHandlerTest::ACCOUNT;
+                yield '01960000-0000-7000-8000-000000000005' => RebuildFollowUpsHandlerTest::ACCOUNT;
+            }
+        };
+        $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new InMemoryHeldExchangeRetriever($database), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database));
+
+        return new RebuildFollowUpsHandler($organizations, $tracker, $units);
+    }
+}

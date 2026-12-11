@@ -407,12 +407,15 @@ use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLong
 use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\DiscardRemovedLogoHandler;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishments;
 use Prospecter\Core\Prospecting\Application\Organization\FindEstablishments\FindEstablishmentsHandler;
+use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\KeptOrganizationsToLocate;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocate;
 use Prospecter\Core\Prospecting\Application\Organization\ListOrganizationsToLocate\ListOrganizationsToLocateHandler;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgain;
 use Prospecter\Core\Prospecting\Application\Organization\LocateAgain\LocateAgainHandler;
 use Prospecter\Core\Prospecting\Application\Organization\NameOrganizations\NameOrganizationsHandler;
+use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUps;
+use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\Relocate\RelocateHandler;
 use Prospecter\Core\Prospecting\Application\Organization\RemoveLogo\RemoveLogoHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ReviseFromDirectory\ReviseFromDirectoryHandler;
@@ -431,7 +434,6 @@ use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopPro
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\KeptOrganizationSummaries;
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizationsHandler;
-use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler;
@@ -652,6 +654,7 @@ use Tests\Core\Double\InMemoryPersonRepository;
 use Tests\Core\Double\InMemoryPrivateStorage;
 use Tests\Core\Double\InMemoryProjectionVersions;
 use Tests\Core\Double\InMemoryProposedOrganizationRetriever;
+use Tests\Core\Double\InMemoryProspectedOrganizationsRetriever;
 use Tests\Core\Double\InMemoryProviderAccess;
 use Tests\Core\Double\InMemoryProviderCalendar;
 use Tests\Core\Double\InMemoryProviderClientRepository;
@@ -1008,6 +1011,7 @@ final class Application
         }
 
         $this->handlers[RebuildFigures::class] = new RefusalTranslatingCommandHandler($this->rebuildFigures());
+        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork));
         $this->handlers[RebuildTags::class] = new RefusalTranslatingCommandHandler(new RebuildTagsHandler(
             new AccountsTaggedAccounts($this->listAccountsService),
             new ProspectingOrganizationsAndTheirContacts($this->listOrganizationFactsService),
@@ -1247,20 +1251,18 @@ final class Application
     }
 
     /**
+     * Rebuilds every organization's follow-up, as the console command does.
+     */
+    public function rebuildFollowUps(): void
+    {
+        $this->dispatch(new RebuildFollowUps($this->now));
+    }
+
+    /**
      * Geocodes again each organization located without its municipality, as the console command does (ADR 0142).
      *
      * @return int how many organizations were geocoded again
      */
-    /**
-     * Sends `TrackFollowUp` for every organization of every account, as the console command does.
-     */
-    public function trackEveryFollowUp(): void
-    {
-        foreach ($this->database->organizations() as $organization) {
-            $this->dispatch(new TrackFollowUp($organization->accountId()->value, $organization->id()->value, $this->now));
-        }
-    }
-
     public function locateOrganizationsAgain(): int
     {
         $located = 0;
@@ -1699,6 +1701,11 @@ final class Application
         return $this->refusal;
     }
 
+    private function followUpTracker(): FollowUpTracker
+    {
+        return new FollowUpTracker($this->followUpSources, $this->heldExchangeRetriever, $this->toDoListRetriever, $this->followUps, $this->organizations);
+    }
+
     /**
      * @return list<CommandHandler>
      */
@@ -1762,7 +1769,7 @@ final class Application
             new RelocateHandler($this->organizations, $this->events, $this->geoLocalizer, $this->duplicateSuspicion),
             new ReviseFromDirectoryHandler($this->organizations, $this->events, $this->organizationSirets, $this->geoLocalizer, $this->duplicateSuspicion),
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
-            new TrackFollowUpHandler($this->followUpSources, $this->heldExchangeRetriever, $this->toDoListRetriever, $this->followUps, $this->organizations),
+            new TrackFollowUpHandler($this->followUpTracker()),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
             new DetachFromHoldingHandler($this->organizations, $this->events),

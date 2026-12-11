@@ -26,7 +26,8 @@ Run these from the repository root. `make` alone lists the commands. A new targe
   - empties the relay's and the worker's failure queues, whose messages refer to the destroyed data;
   - counts the demonstration's figures once it is loaded (`app:tables:recreate --demo`, a few seconds, ADR 0209);
   - deploys the worker, the subscription rules and the outbox relay again, on the new tables' streams (ADR 0098, 0101);
-  - rebuilds the contacts' tags (`app:tags:rebuild`, ADR 0141).
+  - rebuilds the contacts' tags (`app:tags:rebuild`, ADR 0141);
+  - rebuilds the organizations' follow-ups (`app:follow-ups:rebuild`, ADR 0103).
 
 ## Checks
 
@@ -80,6 +81,7 @@ Each of the following commands runs one use case. A member completes their profi
 - `app:member:register <login email of an administrator> <login email>`: registers a member in the administrator's account, as a prospector unless `--personal-data` or `--admin` is given (ADR 0075).
 - `app:campaign:erase <account> <id>`: erases an account's campaign whatever its status, to clean up after a test or to answer a person's request. The exchanges logged for it forget it (ADR 0235).
 - `app:demo:restore`: gives the local tables and user pool the demonstration back without recreating them. It empties the tables, loads the demonstration again and gives its members back. It deletes the users and the clients added since. It then counts the demonstration's figures without waiting for the worker, which only a retry after a conflict does (ADR 0209). `make check-e2e` runs it through `make -C apps/api restore`. **This destroys local data.**
+- `app:follow-ups:rebuild`: recomputes the follow-up of every organization, in every account, from its exchanges and its to-dos: its last and next exchanges and its open to-dos, which the organizations list shows and orders by (ADR 0103). Run it on an instance once it keeps the follow-ups, and whenever one lags behind. `make db` and `make -C apps/api restore` run it.
 - `app:integration:redrive`: hands the events in the failure queue back to the worker (ADR 0101).
 - `app:organizations:locate-again`: a one-time command. It geocodes again the organizations that were located before their municipality was stored. Then run `app:tags:rebuild` to give them their geographic tags (ADR 0142).
 - `app:reporting:rebuild`: recounts every account's figures and says how many accounts it counted, after five minutes of waiting for the worker's recordings (ADR 0106, 0182). The demonstration's commands count without this wait (ADR 0209). Run it on an instance where Reporting is new, after `app:keys:rebuild` (ADR 0104).
