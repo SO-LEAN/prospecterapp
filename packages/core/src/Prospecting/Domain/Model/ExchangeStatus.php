@@ -23,4 +23,12 @@ enum ExchangeStatus: string
     {
         return $missed ? self::Missed : self::Done;
     }
+
+    /**
+     * A done or missed exchange took place, or should have: the contact was there, or did not come.
+     */
+    public function wasHeld(): bool
+    {
+        return self::Done === $this || self::Missed === $this;
+    }
 }

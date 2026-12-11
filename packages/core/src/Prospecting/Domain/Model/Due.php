@@ -42,6 +42,15 @@ final readonly class Due
     }
 
     /**
+     * Whether it is due before the other, by its day, then by its hour: a to-do without an hour comes first on its day.
+     */
+    #[\NoDiscard]
+    public function comesBefore(self $other): bool
+    {
+        return [$this->day, $this->time ?? ''] < [$other->day, $other->time ?? ''];
+    }
+
+    /**
      * The number of days from its day to the moment's day, read on the reader's clock. It is zero on its day, and
      * negative before it.
      */
