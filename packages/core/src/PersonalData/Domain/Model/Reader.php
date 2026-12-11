@@ -43,6 +43,15 @@ final readonly class Reader
     }
 
     /**
+     * A reader of masked data reads a contact's name masked. Another context's search finds nothing by name for
+     * them, because the result would reveal a name they cannot read.
+     */
+    public function readsTheNames(): bool
+    {
+        return $this->readsPersonalData;
+    }
+
+    /**
      * Identifying a person by their links, emails or phone numbers reads them. A reader of masked data could guess what
      * they cannot read, so they identify a person by name only.
      */

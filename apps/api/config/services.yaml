@@ -159,6 +159,7 @@ services:
     Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichAreContacts\WhichAreContactsHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsHandler'
+    Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundByService: '@Prospecter\Core\PersonalData\Application\Contact\WhichContactsAreFoundBy\WhichContactsAreFoundByHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichAreProspected\WhichAreProspectedService: '@Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichContactsOthersHold\WhichContactsOthersHoldService: '@Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold\WhichContactsOthersHoldHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService: '@Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler'

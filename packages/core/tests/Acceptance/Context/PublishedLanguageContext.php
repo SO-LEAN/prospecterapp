@@ -24,6 +24,7 @@ use Prospecter\Core\PersonalData\Contract\Service\NameContacts\NameContacts;
 use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\MemberPresentationResponse;
 use Prospecter\Core\PersonalData\Contract\Service\PresentMembers\PresentMembers;
 use Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContacts;
+use Prospecter\Core\PersonalData\Contract\Service\WhichContactsAreFoundBy\WhichContactsAreFoundBy;
 use Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmails;
 use Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContacts;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -119,6 +120,11 @@ final class PublishedLanguageContext implements Context
      * @var array<string, ?string> the address of each one answered, by its identity
      */
     private array $emailsOf = [];
+
+    /**
+     * @var list<string>
+     */
+    private array $contactsFound = [];
 
     #[Given(':name est membre de :account avec le droit aux données personnelles')]
     public function aMemberManagingPersonalData(string $name, string $account): void
@@ -216,6 +222,24 @@ final class PublishedLanguageContext implements Context
     public function personalDataAnswersNoContactByEmail(): void
     {
         Expect::same([], $this->byEmail);
+    }
+
+    #[When('un autre contexte demande à PersonalData quels contacts :reader trouve en cherchant :search')]
+    public function anotherContextAsksWhichContactsAreFound(string $reader, string $search): void
+    {
+        $this->contactsFound = $this->application->whichContactsAreFoundBy(new WhichContactsAreFoundBy($this->memberIdOf($reader), $search));
+    }
+
+    #[Then('PersonalData répond les contacts trouvés :')]
+    public function personalDataAnswersTheContactsFound(TableNode $expected): void
+    {
+        Expect::same($expected->getColumn(0), array_map(fn (string $id): string => $this->scenario->nameOfPerson(new PersonId($id)), $this->contactsFound));
+    }
+
+    #[Then('PersonalData ne répond aucun contact trouvé')]
+    public function personalDataAnswersNoContactFound(): void
+    {
+        Expect::same([], $this->contactsFound);
     }
 
     #[When('un autre contexte demande à PersonalData les adresses e-mail, comme :reader les lit, de :')]

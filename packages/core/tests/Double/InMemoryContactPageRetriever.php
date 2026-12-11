@@ -9,6 +9,7 @@ use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\PersonalData\Application\Port\ContactPageRetriever;
 use Prospecter\Core\PersonalData\Domain\Model\ContactsIntent;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
+use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\Purpose;
 use Prospecter\Core\PersonalData\Domain\Model\Reader;
 use Prospecter\Core\SharedKernel\Domain\Search\SearchKey;
@@ -35,13 +36,25 @@ final readonly class InMemoryContactPageRetriever implements ContactPageRetrieve
         );
     }
 
+    public function idsFoundByName(Reader $reader, SearchKey $search): array
+    {
+        $found = array_filter($this->database->persons(), static fn (Person $person): bool => $person->accountId()->equals($reader->accountId) && Purpose::Prospecting === $person->purpose() && self::nameKeysOf($person)->areFoundBy($search));
+
+        return array_values(array_map(static fn (Person $person): PersonId => $person->id(), $found));
+    }
+
     /**
      * The adapter reads the names' index alone (last and first names) for a reader who does not search the emails.
      */
     private static function searchKeysOf(Person $person, Reader $reader): SearchKeys
     {
+        return $reader->searchesTheEmails() ? $person->searchKeys() : self::nameKeysOf($person);
+    }
+
+    private static function nameKeysOf(Person $person): SearchKeys
+    {
         $keys = $person->searchKeys();
 
-        return $reader->searchesTheEmails() ? $keys : new SearchKeys($keys->name?->value, null, $keys->firstName?->value);
+        return new SearchKeys($keys->name?->value, null, $keys->firstName?->value);
     }
 }
