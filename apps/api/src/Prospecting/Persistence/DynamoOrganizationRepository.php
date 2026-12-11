@@ -44,6 +44,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  *   first one is proposed to attach a contact with an email in that domain (ADR 0146).
  * - `TO_LOCATE#<account>` / `ORGANIZATION#<id>`: an account's organizations without a geo point, which the map cannot
  *   place (ADR 0241).
+ * - `ORGANIZATION#<id>` / `CITY`: the city's key of an organization that has one, in the `NAME` index next to the
+ *   organization's name.
  * The organization carries its search keys and its phone number among its account's organizations (`SearchIndexes`).
  * It also carries its `revision`, which each save increments. It is the revision of its facts, which the aggregate
  * does not know. Its save and its removal also require the revision that their unit of work read (ADR 0181).
@@ -141,7 +143,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
             $writes[] = $this->prospectingTable->deleting(self::emailKey($organization->accountId(), $storedEmail), self::EMAIL);
         }
 
-        $this->prospectingTable->transact([...$writes, ...$this->reservationsChanged($document, $storedDocument), ...$this->emailDomainLinkChanged(self::accountOf($document), $id, $email, $storedEmail), ...$this->resemblanceLinkChanged($document, $organization->resemblanceKey()?->value, Typed::stringOrNull($stored[self::RESEMBLANCE_KEY] ?? null)), ...$this->toLocateLinkChanged($document, $storedDocument), ...$this->contactLinksChanged($document, null === $storedDocument ? [] : self::contactsOf($storedDocument))]);
+        $this->prospectingTable->transact([...$writes, ...$this->cityWrites($organization, $storedDocument), ...$this->reservationsChanged($document, $storedDocument), ...$this->emailDomainLinkChanged(self::accountOf($document), $id, $email, $storedEmail), ...$this->resemblanceLinkChanged($document, $organization->resemblanceKey()?->value, Typed::stringOrNull($stored[self::RESEMBLANCE_KEY] ?? null)), ...$this->toLocateLinkChanged($document, $storedDocument), ...$this->contactLinksChanged($document, null === $storedDocument ? [] : self::contactsOf($storedDocument))]);
     }
 
     public function remove(Organization $organization): void
@@ -151,6 +153,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
 
         $this->prospectingTable->transact([
             $this->prospectingTable->deletingRevised(OrganizationKeys::organization($organization->id()->value), OrganizationKeys::ORGANIZATION),
+            ...(null === $organization->searchKeys()->city ? [] : [$this->deletingTheCity($organization)]),
             ...(null === $email ? [] : [
                 $this->prospectingTable->deleting(self::emailKey($organization->accountId(), $email), self::EMAIL),
                 $this->prospectingTable->deleting(...self::emailDomainKeys(self::accountOf($document), $email, self::idOf($document))),
@@ -179,15 +182,16 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
     }
 
     /**
-     * Writes again every organization's item, with its search keys and its keys in its lists. It also writes its email
-     * domain's link (ADR 0146), its resemblance key's link, its link among the organizations to locate while it has no
+     * Writes again every organization's item, with its search keys and its keys in its lists. It also writes its city's
+     * item, its email domain's link (ADR 0146), its resemblance key's link, its link among the organizations to locate while it has no
      * geo point (ADR 0241), and the reservations of its links and of its website's
      * domain. It forgets the search items from before ADR 0071, and the LinkedIn pages' reservations from before the
      * links. A table written before these keys needs this once.
      */
     public function writeTheKeysAgain(): int
     {
-        $items = array_map(static fn (array $item): array => ['organization' => OrganizationDocument::recognizedAgain(Typed::document($item['organization']))] + $item, $this->prospectingTable->scan(OrganizationKeys::ORGANIZATION.'#'));
+        $stored = array_values(array_filter($this->prospectingTable->scan(OrganizationKeys::ORGANIZATION.'#'), static fn (array $item): bool => OrganizationKeys::ORGANIZATION === $item['SK']));
+        $items = array_map(static fn (array $item): array => ['organization' => OrganizationDocument::recognizedAgain(Typed::document($item['organization']))] + $item, $stored);
         $documents = array_column($items, 'organization');
         $reservations = array_merge(...array_map(self::reservationsOf(...), $documents));
         $withAnEmail = array_values(array_filter($documents, static fn (array $document): bool => null !== self::emailOf($document)));
@@ -197,6 +201,7 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
         $this->prospectingTable->batch(
             [
                 ...array_map(fn (Organization $organization, array $item): array => $this->itemOf($organization, $item['organization'], Revision::of($item)), $organizations, $items),
+                ...array_filter(array_map(self::cityItemOf(...), $organizations)),
                 ...array_map(static fn (array $document): array => self::emailDomainLink(self::accountOf($document), (string) self::emailOf($document), self::idOf($document)), $withAnEmail),
                 ...array_map(static fn (Organization $organization): array => self::resemblanceLink($organization->accountId()->value, (string) $organization->resemblanceKey(), $organization->id()->value), $resembling),
                 ...array_map(static fn (array $document): array => self::toLocateLink(self::accountOf($document), self::idOf($document)), $toLocate),
@@ -244,6 +249,43 @@ final readonly class DynamoOrganizationRepository implements OrganizationReposit
             'organization' => $document,
             ...SearchIndexes::of($organization->accountId()->value, $organization->searchKeys(), $organization->contactDetails()->phoneNumber),
             ...(null === $holdingId ? [] : ['GSI2PK' => OrganizationKeys::holding($holdingId), 'GSI2SK' => $id]),
+        ];
+    }
+
+    /**
+     * Puts the city's item when the organization has a city. Deletes it when the stored organization had one and the
+     * organization no longer has. Writes nothing otherwise.
+     *
+     * @param array<string, mixed>|null $stored
+     *
+     * @return list<Write>
+     */
+    private function cityWrites(Organization $organization, ?array $stored): array
+    {
+        $item = self::cityItemOf($organization);
+
+        if (null !== $item) {
+            return [$this->prospectingTable->putting($item)];
+        }
+
+        return null === $stored || null === Documents::addressOf($stored['address'])?->city ? [] : [$this->deletingTheCity($organization)];
+    }
+
+    private function deletingTheCity(Organization $organization): Write
+    {
+        return $this->prospectingTable->deleting(OrganizationKeys::organization($organization->id()->value), OrganizationKeys::CITY);
+    }
+
+    /**
+     * @return array{PK: string, SK: string, ...}|null
+     */
+    private static function cityItemOf(Organization $organization): ?array
+    {
+        $city = $organization->searchKeys()->city;
+
+        return null === $city ? null : SearchIndexes::inTheNames($organization->accountId()->value, $city) + [
+            'PK' => OrganizationKeys::organization($organization->id()->value),
+            'SK' => OrganizationKeys::CITY,
         ];
     }
 

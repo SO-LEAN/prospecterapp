@@ -15,6 +15,7 @@ final class OrganizationKeys
     public const string SIRET = 'SIRET';
     public const string REFERENCE = 'REFERENCE';
     public const string WEBSITE = 'WEBSITE';
+    public const string CITY = 'CITY';
 
     public static function organization(string $id): string
     {
