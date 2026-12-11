@@ -98,6 +98,7 @@ final class ExchangeDetailPresenter implements ConsultExchangeOutput
             ...array_map(fn (array $link): LinkResource => $this->routes->to($link['route'], $id), $granted),
             campaign: $this->campaignOf($exchange),
             openInMailbox: $this->openInMailboxOf($exchange),
+            openOpportunity: [] === $exchange->organizationIds ? null : $this->routes->to('api_opportunities_open'),
         );
     }
 

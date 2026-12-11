@@ -51,6 +51,9 @@ final readonly class ExchangeDetailLinksResource
         public ?LinkResource $campaign = null,
         #[OA\Property(nullable: false, description: 'Opens an imported exchange\'s message in a new tab of the provider\'s mailbox. Offered once the message\'s id in the mailbox is kept (ADR 0174)')]
         public ?LinkResource $openInMailbox = null,
+        #[OA\Property(description: 'Open an opportunity from the exchange, while an organization keeps it (ADR 0263)', nullable: false)]
+        #[Offers('api_opportunities_open')]
+        public ?LinkResource $openOpportunity = null,
     ) {
     }
 }

@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\App\Api;
+
+use Tests\App\Base\ApiTestCase;
+use Tests\App\Base\ReadsResources;
+
+/**
+ * An opportunity opened, read, moved, revised, closed and erased through the API, and the lists of an organization's
+ * and a contact's opportunities (ADR 0263).
+ */
+class OpportunitiesApiTest extends ApiTestCase
+{
+    use ReadsResources;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->login();
+    }
+
+    public function testAnOpportunityIsOpenedWithAnOrganizationThenRead(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $nicolas = $this->aContactOf($safran, 'Nicolas', 'Bonnet');
+
+        $opened = $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran, 'interlocutorId' => $nicolas, 'dailyRate' => 65000, 'startsOn' => '2027-01-04', 'days' => 60]);
+
+        $this->assertResponseStatusCodeSame(201);
+        $id = self::stringAt($opened, 'id');
+        $this->assertSame(
+            ['Audit SI 2027', ['id' => $safran, 'name' => 'Safran SA'], null, ['id' => $nicolas, 'name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet']], 'discovery', 65000, '2027-01-04', 60, 3900000, null],
+            [$opened['name'], $opened['organization'], $opened['endClient'], $opened['interlocutor'], $opened['stage'], $opened['dailyRate'], $opened['startsOn'], $opened['days'], $opened['estimatedAmount'], $opened['outcome']],
+        );
+        $this->assertSame(['discovery'], array_column(self::recordsAt($opened, 'timeline'), 'stage'));
+        $this->assertSame(['href' => '/api/opportunities/'.$id.'/stage', 'method' => 'PATCH'], self::valueAt($opened, '_links', 'move'));
+        $this->assertSame(['href' => '/api/organizations/'.$safran, 'method' => 'GET'], self::valueAt($opened, '_links', 'organization'));
+        $this->assertSame($opened, $this->requestJson('GET', '/api/opportunities/'.$id));
+    }
+
+    public function testAnOpportunityIsMovedThenLostAndLeavesThePipelineButNotItsOrganization(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $id = $this->anOpportunityWith($safran, 'Audit SI 2027');
+
+        $moved = $this->requestJson('PATCH', '/api/opportunities/'.$id.'/stage', ['stage' => 'proposal']);
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame('proposal', $moved['stage']);
+        $this->assertSame(['Audit SI 2027'], array_column(self::recordsAt($this->stageOfThePipeline('proposal'), 'opportunities'), 'name'));
+
+        $lost = $this->requestJson('POST', '/api/opportunities/'.$id.'/lost', ['reason' => 'timing', 'comment' => 'Budget reporté']);
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(['lost', 'timing', 'Budget reporté'], [$lost['outcome'], $lost['lossReason'], $lost['lossComment']]);
+        $this->assertArrayNotHasKey('move', self::arrayAt($lost, '_links'));
+        $this->assertSame([], self::recordsAt($this->stageOfThePipeline('proposal'), 'opportunities'));
+        $this->assertSame(['Audit SI 2027'], array_column(array_column(self::recordsAt($this->requestJson('GET', '/api/organizations/'.$safran.'/opportunities'), 'items'), 'opportunity'), 'name'));
+    }
+
+    public function testAnOpportunityIsWon(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $won = $this->requestJson('POST', '/api/opportunities/'.$id.'/won');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame('won', $won['outcome']);
+    }
+
+    public function testAnOpportunityIsRevised(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $revised = $this->requestJson('PATCH', '/api/opportunities/'.$id, ['name' => 'Audit SI 2028', 'dailyRate' => 70000, 'days' => 10]);
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(['Audit SI 2028', 70000, 10, 700000], [$revised['name'], $revised['dailyRate'], $revised['days'], $revised['estimatedAmount']]);
+    }
+
+    public function testAnErasedOpportunityIsGone(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $this->requestJson('DELETE', '/api/opportunities/'.$id);
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->requestJson('GET', '/api/opportunities/'.$id);
+        $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnOpportunityOfAnotherAccountIsUnknown(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+        $this->login($this->aMemberOfAnotherAccount('the other prospector'));
+
+        $problem = $this->requestJson('GET', '/api/opportunities/'.$id);
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame('unknownOpportunity', $problem['reason'] ?? null);
+    }
+
+    public function testAnOrganizationListsThoseItIsTheEndClientOfThroughTheOrganizationDealtWith(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $alten = $this->anOrganization('Alten');
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Mission PLM', 'organizationId' => $alten, 'endClientId' => $safran]);
+
+        $list = $this->requestJson('GET', '/api/organizations/'.$safran.'/opportunities');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame([['id' => $alten, 'name' => 'Alten']], array_column(self::recordsAt($list, 'items'), 'via'));
+        $this->assertSame(['href' => '/api/opportunities', 'method' => 'POST'], self::valueAt($list, '_links', 'openOpportunity'));
+    }
+
+    public function testAContactListsThoseNamingItAsInterlocutor(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $nicolas = $this->aContactOf($safran, 'Nicolas', 'Bonnet');
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran, 'interlocutorId' => $nicolas]);
+        $this->anOpportunityWith($safran, 'TMA 2027');
+
+        $list = $this->requestJson('GET', '/api/contacts/'.$nicolas.'/opportunities');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(['Audit SI 2027'], array_column(array_column(self::recordsAt($list, 'items'), 'opportunity'), 'name'));
+    }
+
+    public function testTheOpportunitiesOfAnotherAccountsContactAreUnknown(): void
+    {
+        $nicolas = $this->aContactOf($this->anOrganization('Safran SA'), 'Nicolas', 'Bonnet');
+        $this->login($this->aMemberOfAnotherAccount('the other prospector'));
+
+        $problem = $this->requestJson('GET', '/api/contacts/'.$nicolas.'/opportunities');
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertSame('unknownContact', $problem['reason'] ?? null);
+    }
+
+    public function testStoppingProspectingAnOrganizationLosesItsOpenOpportunities(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $id = $this->anOpportunityWith($safran, 'Audit SI 2027');
+
+        $this->requestJson('DELETE', '/api/organizations/'.$safran);
+
+        $this->assertSame(['lost', 'projectAbandoned'], [$this->requestJson('GET', '/api/opportunities/'.$id)['outcome'], $this->requestJson('GET', '/api/opportunities/'.$id)['lossReason']]);
+    }
+
+    public function testThePipelineCountsAndSumsEachStage(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran, 'dailyRate' => 65000, 'days' => 60]);
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'TMA 2027', 'organizationId' => $safran, 'dailyRate' => 50000, 'days' => 100]);
+
+        $pipeline = $this->requestJson('GET', '/api/pipeline?timeZone=Europe/Paris');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(['discovery', 'qualification', 'proposal', 'clientInterviews', 'negotiation'], array_column(self::recordsAt($pipeline, 'stages'), 'stage'));
+        $discovery = $this->stageOfThePipeline('discovery');
+        $this->assertSame([2, 8900000], [$discovery['count'], $discovery['estimatedAmount']]);
+        $this->assertSame(0, self::valueAt($discovery, 'opportunities', 0, 'daysInStage'));
+    }
+
+    public function testAnOrganizationAndAContactLinkTheirOpportunitiesAndOfferToOpenOne(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $nicolas = $this->aContactOf($safran, 'Nicolas', 'Bonnet');
+        $open = ['href' => '/api/opportunities', 'method' => 'POST'];
+
+        $organization = $this->requestJson('GET', '/api/organizations/'.$safran);
+        $contact = $this->requestJson('GET', '/api/contacts/'.$nicolas);
+
+        $this->assertSame([['href' => '/api/organizations/'.$safran.'/opportunities', 'method' => 'GET'], $open], [self::valueAt($organization, '_links', 'opportunities'), self::valueAt($organization, '_links', 'openOpportunity')]);
+        $this->assertSame([['href' => '/api/contacts/'.$nicolas.'/opportunities', 'method' => 'GET'], $open], [self::valueAt($contact, '_links', 'opportunities'), self::valueAt($contact, '_links', 'openOpportunity')]);
+    }
+
+    public function testAnExchangeWithAnOrganizationOffersToOpenAnOpportunityFromIt(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $timeline = $this->requestJson('POST', '/api/organizations/'.$safran.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'inbound', 'occurredAt' => '2026-10-14T16:00:00+00:00']]);
+        $exchange = self::stringAt($timeline, 'items', 0, 'exchange', 'id');
+
+        $this->assertSame(['href' => '/api/opportunities', 'method' => 'POST'], self::valueAt($this->requestJson('GET', '/api/exchanges/'.$exchange), '_links', 'openOpportunity'));
+
+        $opened = $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'exchangeId' => $exchange]);
+
+        $this->assertResponseStatusCodeSame(201);
+        $this->assertSame([$safran, $exchange, ['href' => '/api/exchanges/'.$exchange, 'method' => 'GET']], [self::valueAt($opened, 'organization', 'id'), $opened['openedFrom'], self::valueAt($opened, '_links', 'openedFrom')]);
+    }
+
+    private function anOpportunityWith(string $organization, string $name): string
+    {
+        return self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => $name, 'organizationId' => $organization]), 'id');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function stageOfThePipeline(string $stage): array
+    {
+        return array_find(self::recordsAt($this->requestJson('GET', '/api/pipeline'), 'stages'), static fn (array $shown): bool => $shown['stage'] === $stage) ?? throw new \LogicException(sprintf('No stage %s', $stage));
+    }
+
+    private function anOrganization(string $name): string
+    {
+        return self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => $name]]), 'id');
+    }
+
+    private function aContactOf(string $organization, string $firstName, string $lastName): string
+    {
+        return self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => $firstName, 'lastName' => $lastName], 'organizationIds' => [$organization]]), 'id');
+    }
+}

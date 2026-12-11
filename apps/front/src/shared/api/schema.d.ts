@@ -1786,6 +1786,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/opportunities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an opportunity of my account, its timeline, and what can be done with it */
+        get: operations["get_api_opportunities_show"];
+        put?: never;
+        post?: never;
+        /** Erase an opportunity, open or closed */
+        delete: operations["delete_api_opportunities_erase"];
+        options?: never;
+        head?: never;
+        /** Correct an opportunity's name, end client, interlocutor and engagement. What is left out is taken off */
+        patch: operations["patch_api_opportunities_revise"];
+        trace?: never;
+    };
+    "/api/opportunities/{id}/lost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lose an open opportunity, for a reason */
+        post: operations["post_api_opportunities_lose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move an open opportunity to another stage, forward or back */
+        patch: operations["patch_api_opportunities_move"];
+        trace?: never;
+    };
+    "/api/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an opportunity with an organization, or from an exchange with one. It starts at the discovery stage */
+        post: operations["post_api_opportunities_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contacts/{id}/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the opportunities that name the contact as their interlocutor, closed ones included */
+        get: operations["get_api_contacts_opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/organizations/{id}/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the organization's opportunities, closed ones included: those it deals in, and those it is the end client of, through the IT services company that brings them */
+        get: operations["get_api_organizations_opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's open opportunities by stage: each stage's count and estimated amount, and its last entered opportunities, twenty at a time */
+        get: operations["get_api_pipeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/won": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Win an open opportunity */
+        post: operations["post_api_opportunities_win"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/booking-page/inactive-periods": {
         parameters: {
             query?: never;
@@ -2606,6 +2744,113 @@ export interface components {
              */
             timeZone: string | null;
         };
+        LossInput: {
+            /**
+             * @description Why it is lost
+             * @default null
+             * @enum {string|null}
+             */
+            reason: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other" | null;
+            /**
+             * @description What the member says about it
+             * @default null
+             */
+            comment: string | null;
+        };
+        StageInput: {
+            /**
+             * @description The stage it moves to
+             * @default
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+        };
+        OpportunityInput: {
+            /**
+             * @description Its name, which the member chooses
+             * @default
+             */
+            name: string;
+            /**
+             * @description The organization it deals with. Without it, the exchange's organization
+             * @default null
+             */
+            organizationId: string | null;
+            /**
+             * @description The exchange it is opened from. It is linked to it
+             * @default null
+             */
+            exchangeId: string | null;
+            /**
+             * @description The end client, when the organization dealt with is an IT services company
+             * @default null
+             */
+            endClientId: string | null;
+            /**
+             * @description The contact it deals with, a contact of the organization. Without it, the exchange's contact
+             * @default null
+             */
+            interlocutorId: string | null;
+            /**
+             * @description The daily rate, in euro cents
+             * @default null
+             */
+            dailyRate: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             * @default null
+             */
+            startsOn: string | null;
+            /**
+             * @description How many days it would last
+             * @default null
+             */
+            days: number | null;
+        };
+        OpportunityRevisionInput: {
+            /** @default  */
+            name: string;
+            /**
+             * @description The end client, when the organization dealt with is an IT services company
+             * @default null
+             */
+            endClientId: string | null;
+            /**
+             * @description The contact it deals with, a contact of its organization
+             * @default null
+             */
+            interlocutorId: string | null;
+            /**
+             * @description The daily rate, in euro cents
+             * @default null
+             */
+            dailyRate: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             * @default null
+             */
+            startsOn: string | null;
+            /**
+             * @description How many days it would last
+             * @default null
+             */
+            days: number | null;
+        };
+        PipelineQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. UTC by default.
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * @description The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it
+             * @default null
+             */
+            after: string | null;
+        };
         InactivePeriodInput: {
             /**
              * Format: date
@@ -2840,6 +3085,7 @@ export interface components {
             calendar?: components["schemas"]["LinkResource"];
             campaigns?: components["schemas"]["LinkResource"];
             toDos?: components["schemas"]["LinkResource"];
+            pipeline?: components["schemas"]["LinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
             prepare?: components["schemas"]["LinkResource"];
@@ -3021,6 +3267,8 @@ export interface components {
             toDos?: components["schemas"]["LinkResource"];
             tags?: components["schemas"]["LinkResource"];
             tag?: components["schemas"]["LinkResource"];
+            opportunities?: components["schemas"]["LinkResource"];
+            openOpportunity?: components["schemas"]["LinkResource"];
         };
         PossibleDuplicateLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -3336,6 +3584,8 @@ export interface components {
             tags?: components["schemas"]["LinkResource"];
             proposedOrganization?: components["schemas"]["LinkResource"];
             reimportGmail?: components["schemas"]["LinkResource"];
+            opportunities?: components["schemas"]["LinkResource"];
+            openOpportunity?: components["schemas"]["LinkResource"];
         };
         PossibleDuplicateOfContactLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -3668,6 +3918,7 @@ export interface components {
             cancel?: components["schemas"]["LinkResource"];
             campaign?: components["schemas"]["LinkResource"];
             openInMailbox?: components["schemas"]["LinkResource"];
+            openOpportunity?: components["schemas"]["LinkResource"];
         };
         ExchangeDetailResource: {
             id: string;
@@ -4063,6 +4314,134 @@ export interface components {
             /** @description An e-mail's subject */
             subject?: string | null;
             text: string;
+        };
+        DealPartyResource: {
+            id: string;
+            /** @description Its current name, or the one the opportunity kept once the account no longer prospects it */
+            name: string;
+        };
+        OpportunityInterlocutorResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+        };
+        StageEntryResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** Format: date-time */
+            enteredAt: string;
+        };
+        OpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            organization: components["schemas"]["LinkResource"];
+            endClient?: components["schemas"]["LinkResource"];
+            interlocutor?: components["schemas"]["LinkResource"];
+            openedFrom?: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            win?: components["schemas"]["LinkResource"];
+            lose?: components["schemas"]["LinkResource"];
+            revise?: components["schemas"]["LinkResource"];
+            erase?: components["schemas"]["LinkResource"];
+        };
+        OpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            /** @description The end client, when an IT services company brings the deal */
+            endClient?: components["schemas"]["DealPartyResource"] | null;
+            /** @description The contact it deals with, a contact of its organization */
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | null;
+            /**
+             * @description The stage it reached
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** @description The daily rate, in euro cents */
+            dailyRate?: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             */
+            startsOn?: string | null;
+            /** @description How many days it would last */
+            days?: number | null;
+            /** @description The daily rate times the days, in euro cents; null without either */
+            estimatedAmount?: number | null;
+            /** @description Each stage it entered, in order, and when */
+            timeline: components["schemas"]["StageEntryResource"][];
+            /**
+             * @description How it was closed; null while it is open
+             * @enum {string|null}
+             */
+            outcome?: "won" | "lost" | null;
+            /**
+             * @description Why it was lost
+             * @enum {string|null}
+             */
+            lossReason?: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other" | null;
+            /** @description What the member said when losing it */
+            lossComment?: string | null;
+            /**
+             * Format: date-time
+             * @description When it was won or lost
+             */
+            closedAt?: string | null;
+            /** @description The exchange it was opened from, which is linked to it */
+            openedFrom?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            modifiedAt: string;
+            _links: components["schemas"]["OpportunityLinksResource"];
+        };
+        ListedOpportunityResource: {
+            opportunity: components["schemas"]["OpportunityResource"];
+            /** @description The IT services company that brings it, when the listed organization is its end client */
+            via?: components["schemas"]["DealPartyResource"] | null;
+        };
+        OpportunityListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            openOpportunity: components["schemas"]["LinkResource"];
+        };
+        OpportunityListResource: {
+            items: components["schemas"]["ListedOpportunityResource"][];
+            _links: components["schemas"]["OpportunityListLinksResource"];
+        };
+        PipelineOpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        PipelineOpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | null;
+            /** @description The daily rate, in euro cents */
+            dailyRate?: number | null;
+            /** @description The daily rate times the days, in euro cents */
+            estimatedAmount?: number | null;
+            /** @description The days since it entered its stage, on the reader's calendar */
+            daysInStage: number;
+            _links: components["schemas"]["PipelineOpportunityLinksResource"];
+        };
+        PipelineStageLinksResource: {
+            next?: components["schemas"]["LinkResource"];
+        };
+        PipelineStageResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** @description How many open opportunities it holds */
+            count: number;
+            /** @description The sum of their estimated amounts, in euro cents */
+            estimatedAmount: number;
+            opportunities: components["schemas"]["PipelineOpportunityResource"][];
+            _links: components["schemas"]["PipelineStageLinksResource"];
+        };
+        PipelineLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        PipelineResource: {
+            /** @description The five stages, in order */
+            stages: components["schemas"]["PipelineStageResource"][];
+            _links: components["schemas"]["PipelineLinksResource"];
         };
         InactivePeriodLinksResource: {
             remove: components["schemas"]["LinkResource"];
@@ -11411,6 +11790,539 @@ export interface operations {
             };
             /** @description Not started */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_opportunities_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_opportunities_erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Erased */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_opportunities_revise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityRevisionInput"];
+            };
+        };
+        responses: {
+            /** @description The corrected opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, or a day that is not a date */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_lose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossInput"];
+            };
+        };
+        responses: {
+            /** @description The lost opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A closed opportunity (`closedOpportunity`), no reason (`lossWithoutReason`), or a comment too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    patch_api_opportunities_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageInput"];
+            };
+        };
+        responses: {
+            /** @description The moved opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A closed opportunity (`closedOpportunity`), an unknown stage (`unknownStage`), or won or lost given as a stage (`closingIsNotAMove`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityInput"];
+            };
+        };
+        responses: {
+            /** @description The opened opportunity */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An organization, an exchange or a member unknown to my account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No name, no organization, an exchange with no organization, an interlocutor who is not a contact of the organization, a daily rate or a duration below one, or a day that is not a date */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_contacts_opportunities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The contact's opportunities */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not a contact of my account (`unknownContact`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_organizations_opportunities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization's opportunities */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown organization, or an organization of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_pipeline: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it */
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The pipeline */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone, or an `after` that is not an id */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_opportunities_win: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The won opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A closed opportunity (`closedOpportunity`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

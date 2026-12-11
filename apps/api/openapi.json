@@ -8695,6 +8695,641 @@
                 }
             }
         },
+        "/api/opportunities/{id}": {
+            "get": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Get an opportunity of my account, its timeline, and what can be done with it",
+                "operationId": "get_api_opportunities_show",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Erase an opportunity, open or closed",
+                "operationId": "delete_api_opportunities_erase",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Erased"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Correct an opportunity's name, end client, interlocutor and engagement. What is left out is taken off",
+                "operationId": "patch_api_opportunities_revise",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OpportunityRevisionInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The corrected opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, or a day that is not a date",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/opportunities/{id}/lost": {
+            "post": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Lose an open opportunity, for a reason",
+                "operationId": "post_api_opportunities_lose",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LossInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The lost opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A closed opportunity (`closedOpportunity`), no reason (`lossWithoutReason`), or a comment too long",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/opportunities/{id}/stage": {
+            "patch": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Move an open opportunity to another stage, forward or back",
+                "operationId": "patch_api_opportunities_move",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StageInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The moved opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A closed opportunity (`closedOpportunity`), an unknown stage (`unknownStage`), or won or lost given as a stage (`closingIsNotAMove`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/opportunities": {
+            "post": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Open an opportunity with an organization, or from an exchange with one. It starts at the discovery stage",
+                "operationId": "post_api_opportunities_open",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OpportunityInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The opened opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "An organization, an exchange or a member unknown to my account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No name, no organization, an exchange with no organization, an interlocutor who is not a contact of the organization, a daily rate or a duration below one, or a day that is not a date",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/contacts/{id}/opportunities": {
+            "get": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Get the opportunities that name the contact as their interlocutor, closed ones included",
+                "operationId": "get_api_contacts_opportunities",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The contact's opportunities",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a contact of my account (`unknownContact`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/organizations/{id}/opportunities": {
+            "get": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Get the organization's opportunities, closed ones included: those it deals in, and those it is the end client of, through the IT services company that brings them",
+                "operationId": "get_api_organizations_opportunities",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The organization's opportunities",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown organization, or an organization of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/pipeline": {
+            "get": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Get my account's open opportunities by stage: each stage's count and estimated amount, and its last entered opportunities, twenty at a time",
+                "operationId": "get_api_pipeline",
+                "parameters": [
+                    {
+                        "name": "timeZone",
+                        "in": "query",
+                        "description": "The reader's time zone, by its name in the time zone database. UTC by default.",
+                        "required": false,
+                        "schema": {
+                            "description": "The reader's time zone, by its name in the time zone database. UTC by default.",
+                            "type": "string",
+                            "example": "Europe/Paris",
+                            "nullable": true,
+                            "default": null
+                        },
+                        "example": "Europe/Paris"
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "description": "The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it",
+                        "required": false,
+                        "schema": {
+                            "description": "The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it",
+                            "type": "string",
+                            "nullable": true,
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The pipeline",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PipelineResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown time zone, or an `after` that is not an id",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/opportunities/{id}/won": {
+            "post": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Win an open opportunity",
+                "operationId": "post_api_opportunities_win",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The won opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A closed opportunity (`closedOpportunity`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/booking-page/inactive-periods": {
             "post": {
                 "tags": [
@@ -10405,6 +11040,159 @@
                 },
                 "type": "object"
             },
+            "LossInput": {
+                "properties": {
+                    "reason": {
+                        "description": "Why it is lost",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "enum": [
+                            "price",
+                            "timing",
+                            "anotherCandidateChosen",
+                            "projectAbandoned",
+                            "other"
+                        ]
+                    },
+                    "comment": {
+                        "description": "What the member says about it",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 500
+                    }
+                },
+                "type": "object"
+            },
+            "StageInput": {
+                "properties": {
+                    "stage": {
+                        "description": "The stage it moves to",
+                        "type": "string",
+                        "default": "",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityInput": {
+                "properties": {
+                    "name": {
+                        "description": "Its name, which the member chooses",
+                        "type": "string",
+                        "default": ""
+                    },
+                    "organizationId": {
+                        "description": "The organization it deals with. Without it, the exchange's organization",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "exchangeId": {
+                        "description": "The exchange it is opened from. It is linked to it",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "endClientId": {
+                        "description": "The end client, when the organization dealt with is an IT services company",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "interlocutorId": {
+                        "description": "The contact it deals with, a contact of the organization. Without it, the exchange's contact",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "dailyRate": {
+                        "description": "The daily rate, in euro cents",
+                        "type": "integer",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "startsOn": {
+                        "description": "The day it would start, `Y-m-d`",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "days": {
+                        "description": "How many days it would last",
+                        "type": "integer",
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityRevisionInput": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "endClientId": {
+                        "description": "The end client, when the organization dealt with is an IT services company",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "interlocutorId": {
+                        "description": "The contact it deals with, a contact of its organization",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "dailyRate": {
+                        "description": "The daily rate, in euro cents",
+                        "type": "integer",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "startsOn": {
+                        "description": "The day it would start, `Y-m-d`",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "days": {
+                        "description": "How many days it would last",
+                        "type": "integer",
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineQuery": {
+                "properties": {
+                    "timeZone": {
+                        "description": "The reader's time zone, by its name in the time zone database. UTC by default.",
+                        "type": "string",
+                        "example": "Europe/Paris",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "after": {
+                        "description": "The last opportunity a stage showed: that stage continues after it. A stage's `next` link gives it",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "InactivePeriodInput": {
                 "properties": {
                     "firstDay": {
@@ -10927,6 +11715,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "toDos": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "pipeline": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "startProspecting": {
@@ -11490,6 +12281,12 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "tag": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "opportunities": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "openOpportunity": {
                         "$ref": "#/components/schemas/LinkResource"
                     }
                 },
@@ -12502,6 +13299,12 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "reimportGmail": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "opportunities": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "openOpportunity": {
                         "$ref": "#/components/schemas/LinkResource"
                     }
                 },
@@ -13578,6 +14381,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "openInMailbox": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "openOpportunity": {
                         "$ref": "#/components/schemas/LinkResource"
                     }
                 },
@@ -14705,6 +15511,415 @@
                 },
                 "type": "object"
             },
+            "DealPartyResource": {
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Its current name, or the one the opportunity kept once the account no longer prospects it",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityInterlocutorResource": {
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "$ref": "#/components/schemas/PersonNameResource"
+                    }
+                },
+                "type": "object"
+            },
+            "StageEntryResource": {
+                "required": [
+                    "stage",
+                    "enteredAt"
+                ],
+                "properties": {
+                    "stage": {
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    },
+                    "enteredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityLinksResource": {
+                "required": [
+                    "self",
+                    "organization"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "endClient": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "interlocutor": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "openedFrom": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "move": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "win": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "lose": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "revise": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "erase": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "organization",
+                    "stage",
+                    "timeline",
+                    "createdAt",
+                    "modifiedAt",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/DealPartyResource"
+                    },
+                    "endClient": {
+                        "description": "The end client, when an IT services company brings the deal",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DealPartyResource"
+                            }
+                        ]
+                    },
+                    "interlocutor": {
+                        "description": "The contact it deals with, a contact of its organization",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OpportunityInterlocutorResource"
+                            }
+                        ]
+                    },
+                    "stage": {
+                        "description": "The stage it reached",
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    },
+                    "dailyRate": {
+                        "description": "The daily rate, in euro cents",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "startsOn": {
+                        "description": "The day it would start, `Y-m-d`",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "days": {
+                        "description": "How many days it would last",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "estimatedAmount": {
+                        "description": "The daily rate times the days, in euro cents; null without either",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "timeline": {
+                        "description": "Each stage it entered, in order, and when",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageEntryResource"
+                        }
+                    },
+                    "outcome": {
+                        "description": "How it was closed; null while it is open",
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "won",
+                            "lost"
+                        ]
+                    },
+                    "lossReason": {
+                        "description": "Why it was lost",
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "price",
+                            "timing",
+                            "anotherCandidateChosen",
+                            "projectAbandoned",
+                            "other"
+                        ]
+                    },
+                    "lossComment": {
+                        "description": "What the member said when losing it",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "closedAt": {
+                        "description": "When it was won or lost",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "openedFrom": {
+                        "description": "The exchange it was opened from, which is linked to it",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modifiedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OpportunityLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "ListedOpportunityResource": {
+                "required": [
+                    "opportunity"
+                ],
+                "properties": {
+                    "opportunity": {
+                        "$ref": "#/components/schemas/OpportunityResource"
+                    },
+                    "via": {
+                        "description": "The IT services company that brings it, when the listed organization is its end client",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DealPartyResource"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityListLinksResource": {
+                "required": [
+                    "self",
+                    "openOpportunity"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "openOpportunity": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityListResource": {
+                "required": [
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListedOpportunityResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OpportunityListLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineOpportunityLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineOpportunityResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "organization",
+                    "daysInStage",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/DealPartyResource"
+                    },
+                    "interlocutor": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OpportunityInterlocutorResource"
+                            }
+                        ]
+                    },
+                    "dailyRate": {
+                        "description": "The daily rate, in euro cents",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "estimatedAmount": {
+                        "description": "The daily rate times the days, in euro cents",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "daysInStage": {
+                        "description": "The days since it entered its stage, on the reader's calendar",
+                        "type": "integer"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/PipelineOpportunityLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineStageLinksResource": {
+                "properties": {
+                    "next": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineStageResource": {
+                "required": [
+                    "stage",
+                    "count",
+                    "estimatedAmount",
+                    "opportunities",
+                    "_links"
+                ],
+                "properties": {
+                    "stage": {
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    },
+                    "count": {
+                        "description": "How many open opportunities it holds",
+                        "type": "integer"
+                    },
+                    "estimatedAmount": {
+                        "description": "The sum of their estimated amounts, in euro cents",
+                        "type": "integer"
+                    },
+                    "opportunities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PipelineOpportunityResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/PipelineStageLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PipelineResource": {
+                "required": [
+                    "stages",
+                    "_links"
+                ],
+                "properties": {
+                    "stages": {
+                        "description": "The five stages, in order",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PipelineStageResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/PipelineLinksResource"
+                    }
+                },
+                "type": "object"
+            },
             "InactivePeriodLinksResource": {
                 "required": [
                     "remove"
@@ -15100,6 +16315,9 @@
         },
         {
             "name": "Tags"
+        },
+        {
+            "name": "Opportunities"
         },
         {
             "name": "Booking"

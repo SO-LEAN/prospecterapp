@@ -50,9 +50,9 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
     ];
 
     /**
-     * Every member who reaches the organization reads its timeline and its tags, and tags it (ADR 0138). Logging an exchange in it
-     * needs the right to manage personal data. So does reading its to-dos, because their text may hold some (ADR
-     * 0113).
+     * Every member who reaches the organization reads its timeline, its tags and its opportunities, and tags it (ADR 0138,
+     * 0263). Logging an exchange in it needs the right to manage personal data. So does reading its to-dos, because
+     * their text may hold some (ADR 0113).
      *
      * @var array<string, array{route: string, role: ?string}>
      */
@@ -62,6 +62,7 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
         'toDos' => ['route' => 'api_organizations_to_dos', 'role' => User::PERSONAL_DATA],
         'tags' => ['route' => 'api_organizations_tags', 'role' => null],
         'tag' => ['route' => 'api_organizations_tag', 'role' => null],
+        'opportunities' => ['route' => 'api_organizations_opportunities', 'role' => null],
     ];
 
     public private(set) OrganizationResource $resource;
@@ -127,6 +128,7 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
         return new OrganizationLinksResource(
             $this->links->to('api_organizations_show', $id),
             ...array_map(fn (string $route): LinkResource => $this->links->to($route, $id), $granted),
+            openOpportunity: $this->links->to('api_opportunities_open'),
         );
     }
 

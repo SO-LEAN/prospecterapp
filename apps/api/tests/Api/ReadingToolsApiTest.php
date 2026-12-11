@@ -305,6 +305,36 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('list-contact-tags', ['id' => $ada], '/api/contacts/'.$ada.'/tags');
     }
 
+    public function testTheAiReadsThePipeline(): void
+    {
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $this->babbage()]);
+
+        $this->assertTheToolAnswersAsItsEndpoint('get-pipeline', ['timeZone' => 'Europe/Paris'], '/api/pipeline?timeZone=Europe/Paris');
+    }
+
+    public function testTheAiReadsAnOpportunity(): void
+    {
+        $opportunity = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $this->babbage()]), 'id');
+
+        $this->assertTheToolAnswersAsItsEndpoint('get-opportunity', ['id' => $opportunity], '/api/opportunities/'.$opportunity);
+    }
+
+    public function testTheAiReadsTheOpportunitiesOfAnOrganization(): void
+    {
+        $babbage = $this->babbage();
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $babbage]);
+
+        $this->assertTheToolAnswersAsItsEndpoint('list-organization-opportunities', ['id' => $babbage], '/api/organizations/'.$babbage.'/opportunities');
+    }
+
+    public function testTheAiReadsTheOpportunitiesOfAContact(): void
+    {
+        $ada = $this->ada();
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $this->babbage(), 'interlocutorId' => $ada]);
+
+        $this->assertTheToolAnswersAsItsEndpoint('list-contact-opportunities', ['id' => $ada], '/api/contacts/'.$ada.'/opportunities');
+    }
+
     public function testTheAiReadsTheTagsOfAnOrganization(): void
     {
         $babbage = $this->babbage();

@@ -12,4 +12,4 @@ mcp:
                 store: none
             registry:
                 prompts: ['App\Campaigning\Mcp\', 'App\Identification\Mcp\']
-                tools: ['App\Booking\Mcp\', 'App\Campaigning\Mcp\', 'App\Connectors\Mcp\', 'App\Contacts\Mcp\', 'App\Dashboard\Mcp\', 'App\Exchanges\Mcp\', 'App\Identification\Mcp\', 'App\Me\Mcp\', 'App\PersonalData\Mcp\', 'App\Prospecting\Mcp\', 'App\Tags\Mcp\', 'App\ToDos\Mcp\']
+                tools: ['App\Booking\Mcp\', 'App\Campaigning\Mcp\', 'App\Connectors\Mcp\', 'App\Contacts\Mcp\', 'App\Dashboard\Mcp\', 'App\Exchanges\Mcp\', 'App\Identification\Mcp\', 'App\Me\Mcp\', 'App\Opportunities\Mcp\', 'App\PersonalData\Mcp\', 'App\Prospecting\Mcp\', 'App\Tags\Mcp\', 'App\ToDos\Mcp\']

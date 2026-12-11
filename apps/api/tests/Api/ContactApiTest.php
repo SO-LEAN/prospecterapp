@@ -44,7 +44,7 @@ class ContactApiTest extends ApiTestCase
         $this->assertResponseHeaderSame('Location', '/api/contacts/'.self::stringAt($collected, 'id'));
         $this->assertSame('Directrice commerciale', $collected['jobTitle']);
         $this->assertSame('ms', $collected['title']);
-        $this->assertSame(['self', 'rename', 'changeJobTitle', 'changeTitle', 'changeContactDetails', 'changePicture', 'forget', 'exchanges', 'toDos', 'tags'], array_keys(self::recordAt($collected, '_links')));
+        $this->assertSame(['self', 'rename', 'changeJobTitle', 'changeTitle', 'changeContactDetails', 'changePicture', 'forget', 'exchanges', 'toDos', 'tags', 'opportunities', 'openOpportunity'], array_keys(self::recordAt($collected, '_links')));
         $this->assertSame(['href' => '/api/contacts/'.self::stringAt($collected, 'id').'/exchanges', 'method' => 'GET'], self::valueAt($collected, '_links', 'exchanges'));
         $this->assertSame([self::stringAt($collected, 'id')], self::valueAt($this->requestJson('GET', '/api/organizations/'.$organization), 'contactIds'));
         $this->assertSame(['ACME'], array_column(self::recordsAt($this->requestJson('GET', '/api/contacts/'.self::stringAt($collected, 'id').'/organizations'), 'items'), 'name'));
@@ -338,7 +338,7 @@ class ContactApiTest extends ApiTestCase
         $this->assertTrue($contact['masked']);
         $this->assertSame(['Ada', 'Lovelace', 'ms'], [self::valueAt($contact, 'name', 'firstName'), self::valueAt($contact, 'name', 'lastName'), $contact['title']]);
         $this->assertSame(['a***@***', '******42', [['source' => '***', 'identifier' => '***', 'address' => '***']], 'D***e'], [self::valueAt($contact, 'contactDetails', 'email'), self::valueAt($contact, 'contactDetails', 'phoneNumber'), self::valueAt($contact, 'contactDetails', 'links'), $contact['jobTitle']]);
-        $this->assertSame(['self', 'exchanges', 'tags'], array_keys(self::recordAt($contact, '_links')));
+        $this->assertSame(['self', 'exchanges', 'tags', 'opportunities', 'openOpportunity'], array_keys(self::recordAt($contact, '_links')));
         $this->assertSame(['self', 'search', 'searchByTags'], array_keys(self::recordAt($this->requestJson('GET', '/api/contacts'), '_links')));
 
         $this->collect(self::ADA, $organization);

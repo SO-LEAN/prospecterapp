@@ -41,6 +41,11 @@ final readonly class ContactLinksResource
         #[OA\Property(description: 'Reimport the e-mails that the reader\'s Gmail mailbox exchanged with the contact. It is there while the import is active and the contact has an e-mail, with the right to manage personal data', nullable: false)]
         #[Offers('api_contacts_reimport_gmail')]
         public ?LinkResource $reimportGmail = null,
+        #[OA\Property(description: 'The opportunities that name the contact as their interlocutor. Sales keeps them (ADR 0263)', nullable: false)]
+        public ?LinkResource $opportunities = null,
+        #[OA\Property(description: 'Open an opportunity with one of the contact\'s organizations, the contact as its interlocutor', nullable: false)]
+        #[Offers('api_opportunities_open')]
+        public ?LinkResource $openOpportunity = null,
     ) {
     }
 }

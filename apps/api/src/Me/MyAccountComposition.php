@@ -71,6 +71,7 @@ final readonly class MyAccountComposition
                 calendar: $sections->calendar,
                 campaigns: $sections->campaigns,
                 toDos: $sections->toDos,
+                pipeline: $sections->pipeline,
                 startProspecting: $creations->startProspecting,
                 collect: $creations->collect,
                 prepare: $creations->prepare,
