@@ -54,7 +54,7 @@ final readonly class ConsultPipelineHandler implements QueryHandler
      */
     private static function stageOf(OpportunityStage $stage, array $open, ConsultPipeline $query): PipelineStage
     {
-        $inStage = array_values(array_filter($open, static fn (OpportunitySheet $opportunity): bool => $opportunity->stage === $stage->value));
+        $inStage = array_filter($open, static fn (OpportunitySheet $opportunity): bool => $opportunity->stage === $stage->value);
         usort($inStage, static fn (OpportunitySheet $one, OpportunitySheet $other): int => [self::enteredItsStageAt($other), $other->id] <=> [self::enteredItsStageAt($one), $one->id]);
         $first = self::rankAfter($query->after, $inStage);
         $slice = array_slice($inStage, $first, self::PER_STAGE);

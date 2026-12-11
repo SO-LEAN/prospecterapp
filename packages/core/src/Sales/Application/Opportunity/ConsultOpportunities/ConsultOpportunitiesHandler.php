@@ -71,6 +71,11 @@ final readonly class ConsultOpportunitiesHandler implements QueryHandler
      */
     private static function openFirstThenNewest(OpportunitySheet $one, OpportunitySheet $other): int
     {
-        return [null !== $one->closedAt, $other->closedAt ?? $other->createdAt] <=> [null !== $other->closedAt, $one->closedAt ?? $one->createdAt];
+        return [null !== $one->closedAt, self::lastMomentOf($other)] <=> [null !== $other->closedAt, self::lastMomentOf($one)];
+    }
+
+    private static function lastMomentOf(OpportunitySheet $opportunity): \DateTimeImmutable
+    {
+        return $opportunity->closedAt ?? $opportunity->createdAt;
     }
 }
