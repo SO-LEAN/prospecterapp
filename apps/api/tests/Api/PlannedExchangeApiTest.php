@@ -174,7 +174,7 @@ class PlannedExchangeApiTest extends ApiTestCase
         $exchange = $this->requestJson('GET', '/api/exchanges/'.$id);
 
         $this->assertSame(['Grace Hopper', null], [self::valueAt($exchange, 'interlocutor', 'name'), $exchange['phoneNumber']]);
-        $this->assertSame(['self', 'interlocutor', 'correctText', 'move', 'cancel'], array_keys(array_filter(self::recordAt($exchange, '_links'))));
+        $this->assertSame(['self', 'interlocutor', 'correctText', 'move', 'cancel', 'openOpportunity'], array_keys(array_filter(self::recordAt($exchange, '_links'))));
     }
 
     /**

@@ -30,7 +30,7 @@ class AccountApiTest extends ApiTestCase
     private const array CREATIONS = ['startProspecting', 'collect', 'prepare'];
 
     /** The links of the sections my account may lead me to. */
-    private const array SECTIONS = ['dashboard', 'organizations', 'contacts', 'calendar', 'campaigns', 'toDos'];
+    private const array SECTIONS = ['dashboard', 'organizations', 'contacts', 'calendar', 'campaigns', 'toDos', 'pipeline'];
 
     /** The templates of the records that my account no longer gives: the SPA reads a record by its typed path (ADR 0254). */
     private const array RECORDS = ['organization', 'contact', 'campaign'];
@@ -109,6 +109,7 @@ class AccountApiTest extends ApiTestCase
             'calendar' => ['href' => '/api/me/calendar', 'method' => 'GET'],
             'campaigns' => ['href' => '/api/campaigns', 'method' => 'GET'],
             'toDos' => ['href' => '/api/me/to-dos', 'method' => 'GET'],
+            'pipeline' => ['href' => '/api/pipeline', 'method' => 'GET'],
         ], array_intersect_key($links, array_flip(self::SECTIONS)));
     }
 
@@ -118,7 +119,7 @@ class AccountApiTest extends ApiTestCase
 
         $links = self::recordAt($this->requestJson('GET', '/api/me'), '_links');
 
-        $this->assertSame(['dashboard', 'organizations', 'contacts', 'calendar'], array_values(array_intersect(array_keys($links), self::SECTIONS)));
+        $this->assertSame(['dashboard', 'organizations', 'contacts', 'calendar', 'pipeline'], array_values(array_intersect(array_keys($links), self::SECTIONS)));
     }
 
     public function testMyAccountLinksNoSectionToAMemberWhoDoesNotProspect(): void

@@ -53,6 +53,7 @@ class EndpointRightsApiTest extends ApiTestCase
         '/api/exchanges/{id}' => '404 unknownExchange',
         '/api/to-dos/{id}' => '404 unknownToDo',
         '/api/campaigns/{id}' => '404 unknownCampaign',
+        '/api/opportunities/{id}' => '404 unknownOpportunity',
     ];
 
     /** After the controller's attribute listeners, `#[IsGranted]` included, and before its input is resolved. */
@@ -124,7 +125,7 @@ class EndpointRightsApiTest extends ApiTestCase
 
     /**
      * The demonstration account's resources that the paths name by their `id`: Babbage & Co, its contact
-     * Ada Lovelace, an exchange with her, a to-do and a campaign.
+     * Ada Lovelace, an exchange with her, a to-do, a campaign and an opportunity.
      *
      * @return array<string, string> the id by the beginning of the path
      */
@@ -141,6 +142,7 @@ class EndpointRightsApiTest extends ApiTestCase
             '/api/exchanges/{id}' => self::stringAt($this->requestJson('GET', '/api/contacts/'.$ada.'/exchanges'), 'items', 0, 'id'),
             '/api/to-dos/{id}' => self::stringAt($this->requestJson('POST', '/api/organizations/'.$babbage.'/to-dos', ['text' => 'Préparer la proposition', 'dueOn' => '2026-10-20']), 'id'),
             '/api/campaigns/{id}' => self::stringAt($this->requestJson('POST', '/api/campaigns', ['name' => 'Relance des clients', 'channel' => 'email', 'tags' => ['#CLIENT'], 'message' => 'Bonjour {firstName}', 'subject' => '{firstName}, une question']), 'id'),
+            '/api/opportunities/{id}' => self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $babbage]), 'id'),
         ];
     }
 

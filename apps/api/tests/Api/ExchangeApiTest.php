@@ -193,7 +193,7 @@ class ExchangeApiTest extends ApiTestCase
         $this->assertSame(['at' => '2026-10-15T09:00:00+00:00', 'by' => ['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io']], $exchange['noted']);
         $this->assertNull($exchange['corrected']);
         $this->assertSame([], $exchange['attachments']);
-        $this->assertSame(['self', 'interlocutor', 'correctExchange', 'correctText', 'eraseExchange', 'attachFile'], array_keys(self::recordAt($exchange, '_links')));
+        $this->assertSame(['self', 'interlocutor', 'correctExchange', 'correctText', 'eraseExchange', 'attachFile', 'openOpportunity'], array_keys(self::recordAt($exchange, '_links')));
         $this->assertSame(['href' => '/api/contacts/'.$contact, 'method' => 'GET'], self::valueAt($exchange, '_links', 'interlocutor'));
         $this->assertSame(['href' => '/api/exchanges/'.self::stringAt($exchange, 'id').'/facts', 'method' => 'PATCH'], self::valueAt($exchange, '_links', 'correctExchange'));
         $this->assertSame(['href' => '/api/exchanges/'.self::stringAt($exchange, 'id').'/text', 'method' => 'PATCH'], self::valueAt($exchange, '_links', 'correctText'));
@@ -271,7 +271,7 @@ class ExchangeApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(200);
         $this->assertSame('Grace', self::valueAt($exchange, 'interlocutor', 'name'));
         $this->assertSame(['Grace rappellera lundi', true], [$exchange['text'], $exchange['textFlagged']]);
-        $this->assertSame(['self', 'interlocutor', 'correctText'], array_keys(self::recordAt($exchange, '_links')));
+        $this->assertSame(['self', 'interlocutor', 'correctText', 'openOpportunity'], array_keys(self::recordAt($exchange, '_links')));
     }
 
     public function testTheTextCorrectedAloneIsShownWithWhoCorrectedIt(): void

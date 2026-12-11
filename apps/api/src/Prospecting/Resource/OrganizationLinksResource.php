@@ -65,6 +65,11 @@ final readonly class OrganizationLinksResource
         #[OA\Property(nullable: false, description: 'Put tags on it by hand')]
         #[Offers('api_organizations_tag')]
         public ?LinkResource $tag = null,
+        #[OA\Property(nullable: false, description: 'The opportunities it deals in or is the end client of. Sales keeps them (ADR 0263)')]
+        public ?LinkResource $opportunities = null,
+        #[OA\Property(nullable: false, description: 'Open an opportunity with it')]
+        #[Offers('api_opportunities_open')]
+        public ?LinkResource $openOpportunity = null,
     ) {
     }
 }

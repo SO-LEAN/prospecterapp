@@ -80,6 +80,8 @@ final readonly class ContactComposition
                 tags: $this->links->to('api_contacts_tags', ['id' => $id]),
                 proposedOrganization: $toAttach->proposedOrganization,
                 reimportGmail: $mail->links->reimportGmail,
+                opportunities: $this->links->to('api_contacts_opportunities', ['id' => $id]),
+                openOpportunity: $this->links->to('api_opportunities_open'),
             ),
             possibleDuplicates: $card->possibleDuplicates,
             createdByAnAI: $contact->createdByAnAI,

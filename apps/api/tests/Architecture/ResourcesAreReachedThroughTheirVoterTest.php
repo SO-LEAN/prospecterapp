@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Architecture;
 
 use App\Exchanges\ExchangeVoter;
+use App\Opportunities\OpportunityVoter;
 use App\Prospecting\OrganizationVoter;
 use App\Shared\Typed;
 use App\ToDos\ToDoVoter;
@@ -24,6 +25,7 @@ class ResourcesAreReachedThroughTheirVoterTest extends KernelTestCase
         '/api/organizations/{id}' => OrganizationVoter::ACCESS,
         '/api/exchanges/{id}' => ExchangeVoter::ACCESS,
         '/api/to-dos/{id}' => ToDoVoter::ACCESS,
+        '/api/opportunities/{id}' => OpportunityVoter::ACCESS,
     ];
 
     public function testEveryEndpointOfAResourceIsGrantedByItsVoter(): void

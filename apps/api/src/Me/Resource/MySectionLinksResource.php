@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Me\Resource;
 
 use App\Shared\Resource\LinkResource;
+use OpenApi\Attributes as OA;
 
 /**
  * The sections my roles let me reach. My account's composition copies them into `AccountLinksResource` (ADR 0251).
@@ -18,6 +19,8 @@ final readonly class MySectionLinksResource
         public ?LinkResource $calendar = null,
         public ?LinkResource $campaigns = null,
         public ?LinkResource $toDos = null,
+        #[OA\Property(description: 'The open opportunities by stage (ADR 0263)', nullable: false)]
+        public ?LinkResource $pipeline = null,
     ) {
     }
 }
