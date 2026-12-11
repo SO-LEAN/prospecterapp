@@ -53,6 +53,7 @@ class MyTeamApiTest extends ApiTestCase
         $this->login();
         $picture = self::valueAt($this->uploadImage('/api/me/picture'), 'picture');
 
+        $this->login($this->aMemberOfTheFixtures('another manager of personal data', Role::User, Role::Prospector, Role::PersonalData));
         $this->assertSame($picture, self::valueAt($this->requestJson('GET', '/api/me/team'), 'members', 0, 'picture'));
 
         $this->login('assistant-user');
