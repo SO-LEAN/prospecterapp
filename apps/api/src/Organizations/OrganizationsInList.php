@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Organizations;
 
+use App\Organizations\Resource\FoundContactResource;
 use App\Organizations\Resource\OrganizationInListResource;
 use App\Organizations\Resource\TagsOfOrganizationResource;
 use App\Prospecting\Resource\OrganizationSummaryResource;
@@ -19,14 +20,15 @@ final readonly class OrganizationsInList
     }
 
     /**
-     * @param list<OrganizationSummaryResource> $summaries
+     * @param list<OrganizationSummaryResource>         $summaries
+     * @param array<string, list<FoundContactResource>> $contactsFound the contacts a search found, by organization id
      *
      * @return list<OrganizationInListResource> in the summaries' order
      */
-    public function of(string $reader, array $summaries): array
+    public function of(string $reader, array $summaries, array $contactsFound = []): array
     {
         $tags = $this->tagsOfOrganizations->read($reader, array_map(static fn (OrganizationSummaryResource $summary): string => $summary->id, $summaries));
 
-        return array_map(static fn (OrganizationSummaryResource $summary): OrganizationInListResource => OrganizationInListResource::of($summary, $tags[$summary->id] ?? TagsOfOrganizationResource::none()), $summaries);
+        return array_map(static fn (OrganizationSummaryResource $summary): OrganizationInListResource => OrganizationInListResource::of($summary, $tags[$summary->id] ?? TagsOfOrganizationResource::none(), $contactsFound[$summary->id] ?? []), $summaries);
     }
 }

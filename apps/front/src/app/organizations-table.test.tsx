@@ -41,6 +41,7 @@ const anOrganization = (index: number): OrganizationInList => ({
   name: `Organisation ${index}`,
   possibleDuplicates: [],
   contacts: 0,
+  contactsFound: [],
   tags: NO_TAG,
 })
 
@@ -51,6 +52,7 @@ const safran: OrganizationInList = {
   city: 'Paris',
   possibleDuplicates: [],
   contacts: 0,
+  contactsFound: [],
   tags: NO_TAG,
 }
 const acme = anOrganization(1)

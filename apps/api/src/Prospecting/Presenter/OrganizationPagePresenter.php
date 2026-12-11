@@ -34,6 +34,11 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     public private(set) OrganizationPageResource $resource;
 
     /**
+     * @var array<string, list<string>> the ids of the contacts a search found, by organization id
+     */
+    public private(set) array $contactsFound = [];
+
+    /**
      * @param ?IntentLinks          $intentLinks what decides each organization's links, null for summaries that offer none
      * @param array<string, string> $listing     the search, the order and the filter, which the list's links keep
      */
@@ -53,6 +58,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
 
     public function present(FoundOrganizationPage $page): void
     {
+        $this->contactsFound = array_column(array_map(static fn (FoundOrganization $organization): array => [$organization->id, $organization->contactsFound], $page->organizations), 1, 0);
         $this->resource = new OrganizationPageResource(
             items: $this->summarized($page->organizations),
             links: new OrganizationPageLinksResource(

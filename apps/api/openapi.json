@@ -2374,7 +2374,7 @@
                 "tags": [
                     "Organizations"
                 ],
-                "summary": "Search the organizations that my account prospects, by corporate name or email, and say where my account stands with each one",
+                "summary": "Search the organizations that my account prospects, by corporate name, email, city or contact name, and say where my account stands with each one",
                 "operationId": "get_api_organizations_search",
                 "parameters": [
                     {
@@ -11874,6 +11874,25 @@
                 },
                 "type": "object"
             },
+            "FoundContactResource": {
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationInListResource": {
                 "required": [
                     "id",
@@ -11929,6 +11948,14 @@
                     "contacts": {
                         "description": "How many contacts the organization has",
                         "type": "integer"
+                    },
+                    "contactsFound": {
+                        "description": "The organization's contacts whose first or last name begins with the search. None outside a search, and none for a member who reads the names masked",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FoundContactResource"
+                        },
+                        "default": []
                     },
                     "followUp": {
                         "$ref": "#/components/schemas/FollowUpResource"

@@ -21,6 +21,7 @@ const safran: OrganizationInList = {
   },
   possibleDuplicates: [],
   contacts: 0,
+  contactsFound: [],
   tags: { own: [], automatic: [] },
 }
 

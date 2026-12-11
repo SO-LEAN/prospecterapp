@@ -478,7 +478,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the organizations that my account prospects, by corporate name or email, and say where my account stands with each one */
+        /** Search the organizations that my account prospects, by corporate name, email, city or contact name, and say where my account stands with each one */
         get: operations["get_api_organizations_search"];
         put?: never;
         /** Start prospecting an organization for my account */
@@ -3155,6 +3155,11 @@ export interface components {
             own: string[];
             automatic: string[];
         };
+        FoundContactResource: {
+            id: string;
+            firstName?: string | null;
+            lastName?: string | null;
+        };
         OrganizationInListResource: {
             id: string;
             name: string;
@@ -3167,6 +3172,11 @@ export interface components {
             tags: components["schemas"]["TagsOfOrganizationResource"];
             /** @description How many contacts the organization has */
             contacts: number;
+            /**
+             * @description The organization's contacts whose first or last name begins with the search. None outside a search, and none for a member who reads the names masked
+             * @default []
+             */
+            contactsFound: components["schemas"]["FoundContactResource"][];
             followUp?: components["schemas"]["FollowUpResource"];
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };

@@ -28,7 +28,7 @@ final readonly class SearchOrganizationsController
     }
 
     #[Route('/api/organizations', name: 'api_organizations_search', methods: ['GET'])]
-    #[OA\Get(summary: 'Search the organizations that my account prospects, by corporate name or email, and say where my account stands with each one')]
+    #[OA\Get(summary: 'Search the organizations that my account prospects, by corporate name, email, city or contact name, and say where my account stands with each one')]
     #[OA\Response(response: 200, description: 'A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice', content: new Model(type: OrganizationListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'The signed-in user is not a prospector', content: new ProblemContent())]
