@@ -478,7 +478,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search the organizations that my account prospects, by corporate name or email */
+        /** Search the organizations that my account prospects, by corporate name or email, and say where my account stands with each one */
         get: operations["get_api_organizations_search"];
         put?: never;
         /** Start prospecting an organization for my account */
@@ -2183,6 +2183,17 @@ export interface components {
             q: string;
             /** @default null */
             after: string | null;
+            /**
+             * @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after
+             * @default newest
+             * @enum {string}
+             */
+            order: "newest" | "lastExchangeAscending" | "lastExchangeDescending";
+            /**
+             * @description Only the organizations with neither an exchange to come nor an open to-do
+             * @default false
+             */
+            withoutNextStep: boolean;
         };
         TimelineQuery: {
             /** @default null */
@@ -3008,6 +3019,25 @@ export interface components {
         EstablishmentsResource: {
             establishments: components["schemas"]["EstablishmentResource"][];
         };
+        FollowUpExchangeResource: {
+            /** Format: date-time */
+            at: string;
+            /** @enum {string} */
+            channel: "call" | "sms" | "email" | "linkedIn" | "malt" | "meeting" | "videoCall" | "other";
+        };
+        FollowUpResource: {
+            /** @description The latest exchange marked done or missed. A past exchange that nobody marked counts as neither the last nor the next */
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            /** @description The first planned exchange still to come */
+            nextExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            /** @description How many open to-dos the organization and its contacts have */
+            openToDos: number;
+            /**
+             * Format: date
+             * @description The day the earliest open to-do is due, overdue included, `Y-m-d`
+             */
+            nextToDoDueOn?: string | null;
+        };
         OrganizationSummaryLinksResource: {
             self: components["schemas"]["LinkResource"];
             addContact?: components["schemas"]["LinkResource"];
@@ -3021,6 +3051,9 @@ export interface components {
             location?: components["schemas"]["LocationResource"] | null;
             logo?: components["schemas"]["ImageResource"] | null;
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
+            /** @description How many contacts the organization has */
+            contacts: number;
+            followUp?: components["schemas"]["FollowUpResource"];
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         OrganizationsToLocateLinksResource: {
@@ -3132,6 +3165,9 @@ export interface components {
             logo?: components["schemas"]["ImageResource"] | null;
             possibleDuplicates: components["schemas"]["PossibleDuplicateResource"][];
             tags: components["schemas"]["TagsOfOrganizationResource"];
+            /** @description How many contacts the organization has */
+            contacts: number;
+            followUp?: components["schemas"]["FollowUpResource"];
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         TaggedOrganizationListLinksResource: {
@@ -6003,6 +6039,10 @@ export interface operations {
             query?: {
                 q?: string;
                 after?: string | null;
+                /** @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after */
+                order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending";
+                /** @description Only the organizations with neither an exchange to come nor an open to-do */
+                withoutNextStep?: boolean;
             };
             header?: never;
             path?: never;
@@ -6010,7 +6050,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A slice of organizations, most recent first. The link next leads to the next slice */
+            /** @description A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice */
             200: {
                 headers: {
                     [name: string]: unknown;

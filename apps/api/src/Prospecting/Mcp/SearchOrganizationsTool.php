@@ -28,17 +28,19 @@ final readonly class SearchOrganizationsTool
     }
 
     /**
-     * @param string  $q     the start of the searched organizations' corporate name, or their email. All organizations when empty
-     * @param ?string $after the cursor of the next slice, read in the previous slice's `next` link
+     * @param string  $q               the start of the searched organizations' corporate name, or their email. All organizations when empty
+     * @param ?string $after           the cursor of the next slice, read in the previous slice's `next` link
+     * @param string  $order           newest (the default): the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after
+     * @param bool    $withoutNextStep only the organizations with neither an exchange to come nor an open to-do
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'search-organizations', description: 'Search the organizations that the member\'s account prospects, by the start of their corporate name or by their e-mail. Returns them in slices, the most recent first.', annotations: new ToolAnnotations(readOnlyHint: true))]
-    public function __invoke(string $q = '', ?string $after = null): array
+    #[McpTool(name: 'search-organizations', description: 'Search the organizations that the member\'s account prospects, by the start of their corporate name or by their e-mail. Returns them in slices, the most recent first unless another order is asked for. Each one gives its last exchange, its next exchange, its open to-dos, the earliest due date among them, and its number of contacts.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    public function __invoke(string $q = '', ?string $after = null, string $order = 'newest', bool $withoutNextStep = false): array
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
-        $query = $this->inputs->valid(new OrganizationListQuery($q, $after));
+        $query = $this->inputs->valid(new OrganizationListQuery($q, $after, $order, $withoutNextStep));
 
-        return $this->results->of($this->organizations->search($this->access->member()->memberId(), $query->q, $query->after));
+        return $this->results->of($this->organizations->search($this->access->member()->memberId(), $query));
     }
 }

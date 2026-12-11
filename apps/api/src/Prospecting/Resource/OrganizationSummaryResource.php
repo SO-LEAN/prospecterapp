@@ -25,6 +25,11 @@ final readonly class OrganizationSummaryResource
         public ?LocationResource $location,
         public ?ImageResource $logo,
         public array $possibleDuplicates,
+        #[OA\Property(description: 'How many contacts the organization has')]
+        public int $contacts,
+        #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
+        #[OA\Property(nullable: false, description: 'Where my account stands with the organization. Given by the organizations list and the dashboard\'s map, once the organization\'s follow-up is kept')]
+        public ?FollowUpResource $followUp = null,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         #[OA\Property(nullable: false, description: 'What I may do with the organization. Offered only in the organizations list, not on the dashboard\'s map')]

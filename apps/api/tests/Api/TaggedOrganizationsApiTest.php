@@ -51,6 +51,11 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->assertArrayNotHasKey('next', self::recordAt($found, '_links'));
     }
 
+    public function testTheTaggedOrganizationsGiveNoFollowUp(): void
+    {
+        $this->assertArrayNotHasKey('followUp', self::recordAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452'), 'items', 0));
+    }
+
     public function testATagOfWhereTheyAreCountsAsATagPutByHand(): void
     {
         $found = $this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452,67');

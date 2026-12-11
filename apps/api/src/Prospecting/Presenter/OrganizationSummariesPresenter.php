@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Presenter;
 
+use App\Prospecting\Input\OrganizationListQuery;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Security\IntentLinks;
 use App\Shared\ImageResourceFactory;
@@ -27,6 +28,6 @@ final class OrganizationSummariesPresenter implements SumUpOrganizationsOutput
 
     public function present(array $organizations): void
     {
-        $this->items = OrganizationPagePresenter::offeringTheirCommands($this->imageResourceFactory, $this->links, $this->intentLinks, '')->summarized($organizations);
+        $this->items = OrganizationPagePresenter::offeringTheirCommands($this->imageResourceFactory, $this->links, $this->intentLinks, new OrganizationListQuery())->summarized($organizations);
     }
 }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Prospecting\Presenter;
 
+use App\Prospecting\Input\OrganizationListQuery;
+use App\Prospecting\Resource\FollowUpExchangeResource;
+use App\Prospecting\Resource\FollowUpResource;
 use App\Prospecting\Resource\OrganizationPageLinksResource;
 use App\Prospecting\Resource\OrganizationPageResource;
 use App\Prospecting\Resource\OrganizationSummaryLinksResource;
@@ -15,6 +18,7 @@ use App\Security\User;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use App\Shared\Resource\LocationResource;
+use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\FoundOrganizationPage;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizationsOutput;
@@ -30,21 +34,21 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
     public private(set) OrganizationPageResource $resource;
 
     /**
-     * @param ?IntentLinks $intentLinks what decides each organization's links, null for summaries that offer none
-     * @param string       $query       the search, which the link to the next slice keeps
+     * @param ?IntentLinks          $intentLinks what decides each organization's links, null for summaries that offer none
+     * @param array<string, string> $listing     the search, the order and the filter, which the list's links keep
      */
-    private function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly ?IntentLinks $intentLinks, private readonly string $query)
+    private function __construct(private readonly ImageResourceFactory $imageResourceFactory, private readonly Links $links, private readonly ?IntentLinks $intentLinks, private readonly array $listing)
     {
     }
 
-    public static function offeringTheirCommands(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, string $query): self
+    public static function offeringTheirCommands(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, OrganizationListQuery $query): self
     {
-        return new self($imageResourceFactory, $links, $intentLinks, $query);
+        return new self($imageResourceFactory, $links, $intentLinks, array_filter(['q' => $query->q, 'order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '']));
     }
 
     public static function asMarkers(ImageResourceFactory $imageResourceFactory, Links $links): self
     {
-        return new self($imageResourceFactory, $links, null, '');
+        return new self($imageResourceFactory, $links, null, []);
     }
 
     public function present(FoundOrganizationPage $page): void
@@ -52,9 +56,9 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
         $this->resource = new OrganizationPageResource(
             items: $this->summarized($page->organizations),
             links: new OrganizationPageLinksResource(
-                $this->links->to('api_organizations_search', array_filter(['q' => $this->query])),
+                $this->links->to('api_organizations_search', $this->listing),
                 $this->links->to('api_organizations_start_prospecting'),
-                null === $page->next ? null : $this->links->to('api_organizations_search', array_filter(['q' => $this->query, 'after' => $page->next])),
+                null === $page->next ? null : $this->links->to('api_organizations_search', [...$this->listing, 'after' => $page->next]),
             ),
         );
     }
@@ -81,7 +85,19 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
             location: LocationResource::orNone($organization->latitude, $organization->longitude),
             logo: $this->imageResourceFactory->create($organization->logo?->url),
             possibleDuplicates: array_map($this->possibleDuplicateOf(...), $organization->possibleDuplicates),
+            contacts: $organization->contacts,
+            followUp: null === $organization->followUp ? null : self::followUpOf($organization->followUp),
             links: null === $this->intentLinks ? null : $this->linksOf($organization, $this->intentLinks),
+        );
+    }
+
+    private static function followUpOf(FoundFollowUp $followUp): FollowUpResource
+    {
+        return new FollowUpResource(
+            FollowUpExchangeResource::orNone($followUp->lastExchangeAt, $followUp->lastExchangeChannel),
+            FollowUpExchangeResource::orNone($followUp->nextExchangeAt, $followUp->nextExchangeChannel),
+            $followUp->openToDos,
+            $followUp->nextToDoDueOn,
         );
     }
 

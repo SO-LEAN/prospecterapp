@@ -61,10 +61,17 @@ const safran: OrganizationSummary = {
   location: { latitude: 48.8566, longitude: 2.3522 },
   logo: { url: '/safran.png', smallUrl: '/safran-small.png', mediumUrl: '/safran-medium.png' },
   possibleDuplicates: [],
+  contacts: 0,
 }
 const SNCF = '0190a1c0-0000-7000-8000-00000000a003'
 
-const acme: OrganizationSummary = { id: ACME, name: 'ACME', city: 'Lyon', possibleDuplicates: [] }
+const acme: OrganizationSummary = {
+  id: ACME,
+  name: 'ACME',
+  city: 'Lyon',
+  possibleDuplicates: [],
+  contacts: 0,
+}
 
 /** A slice of the organizations to locate, with Reporting's count, and its next slice's cursor when there is one. */
 const aSliceToLocate = (
@@ -117,7 +124,12 @@ describe('the organizations’ map', () => {
   })
 
   it('lists the unlocated organizations beside the map, each leading to its address section', async () => {
-    const nowhere: OrganizationSummary = { id: NOWHERE, name: 'Nowhere', possibleDuplicates: [] }
+    const nowhere: OrganizationSummary = {
+      id: NOWHERE,
+      name: 'Nowhere',
+      possibleDuplicates: [],
+      contacts: 0,
+    }
     await renderTheMapOf([safran, acme, nowhere])
 
     const unlocated = screen.getByRole('region', { name: '2 organisations non géolocalisées' })
@@ -143,7 +155,12 @@ describe('the organizations’ map', () => {
   })
 
   it('announces, without a search, every organization to locate as Reporting counts them, not the loaded ones', async () => {
-    const nowhere: OrganizationSummary = { id: NOWHERE, name: 'Nowhere', possibleDuplicates: [] }
+    const nowhere: OrganizationSummary = {
+      id: NOWHERE,
+      name: 'Nowhere',
+      possibleDuplicates: [],
+      contacts: 0,
+    }
     theApiListsToLocate({ '': aSliceToLocate(17, [acme]) })
     await renderTheMapOf([safran, nowhere], { searched: false })
 
@@ -169,6 +186,7 @@ describe('the organizations’ map', () => {
       name: 'SNCF SA',
       city: 'Saint-Denis',
       possibleDuplicates: [],
+      contacts: 0,
     }
     theApiListsToLocate({
       '': aSliceToLocate(2, [acme], ACME),

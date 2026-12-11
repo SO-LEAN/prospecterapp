@@ -2374,7 +2374,7 @@
                 "tags": [
                     "Organizations"
                 ],
-                "summary": "Search the organizations that my account prospects, by corporate name or email",
+                "summary": "Search the organizations that my account prospects, by corporate name or email, and say where my account stands with each one",
                 "operationId": "get_api_organizations_search",
                 "parameters": [
                     {
@@ -2397,11 +2397,38 @@
                             "default": null,
                             "maxLength": 200
                         }
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after",
+                        "required": false,
+                        "schema": {
+                            "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after",
+                            "type": "string",
+                            "default": "newest",
+                            "enum": [
+                                "newest",
+                                "lastExchangeAscending",
+                                "lastExchangeDescending"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "withoutNextStep",
+                        "in": "query",
+                        "description": "Only the organizations with neither an exchange to come nor an open to-do",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the organizations with neither an exchange to come nor an open to-do",
+                            "type": "boolean",
+                            "default": false
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "A slice of organizations, most recent first. The link next leads to the next slice",
+                        "description": "A slice of organizations in the order asked for, most recent first by default. The link next leads to the next slice",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9562,6 +9589,21 @@
                         "nullable": true,
                         "default": null,
                         "maxLength": 200
+                    },
+                    "order": {
+                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after",
+                        "type": "string",
+                        "default": "newest",
+                        "enum": [
+                            "newest",
+                            "lastExchangeAscending",
+                            "lastExchangeDescending"
+                        ]
+                    },
+                    "withoutNextStep": {
+                        "description": "Only the organizations with neither an exchange to come nor an open to-do",
+                        "type": "boolean",
+                        "default": false
                     }
                 },
                 "type": "object"
@@ -11394,6 +11436,68 @@
                 },
                 "type": "object"
             },
+            "FollowUpExchangeResource": {
+                "required": [
+                    "at",
+                    "channel"
+                ],
+                "properties": {
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "channel": {
+                        "type": "string",
+                        "enum": [
+                            "call",
+                            "sms",
+                            "email",
+                            "linkedIn",
+                            "malt",
+                            "meeting",
+                            "videoCall",
+                            "other"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "FollowUpResource": {
+                "required": [
+                    "openToDos"
+                ],
+                "properties": {
+                    "lastExchange": {
+                        "description": "The latest exchange marked done or missed. A past exchange that nobody marked counts as neither the last nor the next",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            }
+                        ]
+                    },
+                    "nextExchange": {
+                        "description": "The first planned exchange still to come",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            }
+                        ]
+                    },
+                    "openToDos": {
+                        "description": "How many open to-dos the organization and its contacts have",
+                        "type": "integer"
+                    },
+                    "nextToDoDueOn": {
+                        "description": "The day the earliest open to-do is due, overdue included, `Y-m-d`",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "OrganizationSummaryLinksResource": {
                 "required": [
                     "self"
@@ -11412,7 +11516,8 @@
                 "required": [
                     "id",
                     "name",
-                    "possibleDuplicates"
+                    "possibleDuplicates",
+                    "contacts"
                 ],
                 "properties": {
                     "id": {
@@ -11454,6 +11559,13 @@
                         "items": {
                             "$ref": "#/components/schemas/PossibleDuplicateResource"
                         }
+                    },
+                    "contacts": {
+                        "description": "How many contacts the organization has",
+                        "type": "integer"
+                    },
+                    "followUp": {
+                        "$ref": "#/components/schemas/FollowUpResource"
                     },
                     "_links": {
                         "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
@@ -11767,7 +11879,8 @@
                     "id",
                     "name",
                     "possibleDuplicates",
-                    "tags"
+                    "tags",
+                    "contacts"
                 ],
                 "properties": {
                     "id": {
@@ -11812,6 +11925,13 @@
                     },
                     "tags": {
                         "$ref": "#/components/schemas/TagsOfOrganizationResource"
+                    },
+                    "contacts": {
+                        "description": "How many contacts the organization has",
+                        "type": "integer"
+                    },
+                    "followUp": {
+                        "$ref": "#/components/schemas/FollowUpResource"
                     },
                     "_links": {
                         "$ref": "#/components/schemas/OrganizationSummaryLinksResource"

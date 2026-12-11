@@ -16,6 +16,7 @@ const aSummary = (organization: Partial<OrganizationInList>): OrganizationInList
   id: SAFRAN,
   name: 'Safran SA',
   possibleDuplicates: [],
+  contacts: 0,
   tags: { own: [], automatic: [] },
   ...organization,
 })

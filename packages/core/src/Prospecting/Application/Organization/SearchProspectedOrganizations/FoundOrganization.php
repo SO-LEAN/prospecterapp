@@ -9,16 +9,13 @@ use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 
 /**
  * An organization in a list. It holds enough to recognize the organization and to place it on a map. It also names
- * the organizations it may be a duplicate of, and where the account stands with it: its last exchange held, its next
- * exchange, its open to-dos.
+ * the organizations it may be a duplicate of, and how many contacts it has. The organizations list also gives where
+ * the account stands with it, once its follow-up is kept.
  */
 final readonly class FoundOrganization
 {
     /**
      * @param list<PossibleDuplicate> $possibleDuplicates
-     * @param string|null             $lastExchangeChannel the channel of its last exchange held
-     * @param string|null             $nextExchangeChannel the channel of its next exchange
-     * @param string|null             $nextToDoDueOn       the day its earliest open to-do is due, `Y-m-d`
      */
     public function __construct(
         public string $id,
@@ -30,28 +27,16 @@ final readonly class FoundOrganization
         public ?float $longitude,
         public ?float $latitude,
         public array $possibleDuplicates,
-        public ?\DateTimeImmutable $lastExchangeAt = null,
-        public ?string $lastExchangeChannel = null,
-        public ?\DateTimeImmutable $nextExchangeAt = null,
-        public ?string $nextExchangeChannel = null,
-        public ?string $nextToDoDueOn = null,
-        public int $openToDos = 0,
-        public int $contacts = 0,
+        public int $contacts,
+        public ?FoundFollowUp $followUp = null,
     ) {
     }
 
     /**
      * The same organization, with where the account stands with it.
      */
-    public function followedUp(?\DateTimeImmutable $lastExchangeAt, ?string $lastExchangeChannel, ?\DateTimeImmutable $nextExchangeAt, ?string $nextExchangeChannel, ?string $nextToDoDueOn, int $openToDos): self
+    public function followedUp(FoundFollowUp $followUp): self
     {
-        return clone ($this, [
-            'lastExchangeAt' => $lastExchangeAt,
-            'lastExchangeChannel' => $lastExchangeChannel,
-            'nextExchangeAt' => $nextExchangeAt,
-            'nextExchangeChannel' => $nextExchangeChannel,
-            'nextToDoDueOn' => $nextToDoDueOn,
-            'openToDos' => $openToDos,
-        ]);
+        return clone ($this, ['followUp' => $followUp]);
     }
 }
