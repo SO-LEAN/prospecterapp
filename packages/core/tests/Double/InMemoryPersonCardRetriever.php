@@ -82,18 +82,18 @@ final readonly class InMemoryPersonCardRetriever implements PersonCardRetriever
     {
         $state = StateOf::the($person);
         $masked = Reading::Masked === PersonReading::by($reader, $person->id());
-        $nameMasked = Reading::Masked === PersonReading::ofTheName($reader, $person->id(), $person->purpose());
+        $emailMasked = Reading::Masked === PersonReading::ofTheEmail($reader, $person->id(), $person->purpose());
         $name = $state->object('name', PersonName::class);
         $contact = $person->contactDetails();
 
         return new PersonCard(
             id: $person->id()->value,
             masked: $masked,
-            firstName: $nameMasked ? Masking::name($name->firstName) : $name->firstName,
-            lastName: $nameMasked ? Masking::name($name->lastName) : $name->lastName,
+            firstName: $name->firstName,
+            lastName: $name->lastName,
             civility: $person->civility()->value,
             jobTitle: $masked ? Masking::jobTitle($state->stringOrNull('jobTitle')) : $state->stringOrNull('jobTitle'),
-            email: $masked ? Masking::email($contact->email?->value) : $contact->email?->value,
+            email: $emailMasked ? Masking::email($contact->email?->value) : $contact->email?->value,
             phoneNumber: $masked ? Masking::phoneNumber($contact->phoneNumber) : $contact->phoneNumber?->international(),
             language: $contact->language,
             links: $masked ? array_map(ExternalLink::masked(...), Masking::references($person->references())) : ExternalLink::allOf($person->references()),

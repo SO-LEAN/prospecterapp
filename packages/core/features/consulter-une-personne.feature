@@ -23,16 +23,16 @@ Fonctionnalité: Consulter les données personnelles d'une personne
       | téléphone | +33 6 12 34 56 78    |
       | masquée   | non                  |
 
-  Scénario: Sans le droit, je lis un collègue masqué, sans que la longueur de ses données ne fuie
+  Scénario: Sans le droit, je lis le nom et l'e-mail d'un collègue en clair, le reste masqué sans que sa longueur ne fuie
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
     Quand je consulte la fiche de "Grace"
     Alors je vois la fiche :
-      | prénom    | G***e    |
-      | nom       | H***r    |
-      | e-mail    | g***@*** |
-      | téléphone | ******78 |
-      | photo     | aucune   |
-      | masquée   | oui      |
+      | prénom    | Grace                |
+      | nom       | Hopper               |
+      | e-mail    | grace@solean-it.test |
+      | téléphone | ******78             |
+      | photo     | aucune               |
+      | masquée   | oui                  |
 
   Scénario: Sans le droit, je lis le nom d'un contact en clair, ses coordonnées masquées
     Soit l'organisation "ACME" appartient à "SOLEAN IT"
@@ -81,5 +81,5 @@ Fonctionnalité: Consulter les données personnelles d'une personne
     Quand je consulte ensemble les fiches de Grace, Alan et Linus
     Alors je vois les fiches :
       | prénom | masquée |
-      | A***n  | oui     |
-      | G***e  | oui     |
+      | Alan   | oui     |
+      | Grace  | oui     |

@@ -34,7 +34,7 @@ class MyTeamApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/me/team', 'method' => 'GET'], self::valueAt($team, '_links', 'self'));
     }
 
-    public function testAMemberWithoutTheRightToManagePersonalDataReadsTheirColleaguesMasked(): void
+    public function testAMemberWithoutTheRightToManagePersonalDataStillReadsTheNamesAndEmailsOfTheirColleagues(): void
     {
         $this->login('assistant-user');
 
@@ -42,7 +42,7 @@ class MyTeamApiTest extends ApiTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSame([
-            ['name' => ['firstName' => 'C***e', 'lastName' => 'M***n'], 'email' => 'p***@***', 'picture' => null, 'roles' => ['prospector', 'personalData']],
+            ['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']],
             ['name' => ['firstName' => 'Louis', 'lastName' => 'Petit'], 'email' => 'assistant@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']],
         ], $team['members']);

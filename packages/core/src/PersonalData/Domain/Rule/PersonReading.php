@@ -13,7 +13,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 /**
  * Who reads a person, and how (ADR 0031). Another account does not even learn that the person exists. The person
  * themself, and a member of the account with the right to read personal data, read them unmasked. The other members
- * read them masked. The person and their reading both ask this rule (ADR 0088).
+ * read them masked, but for their name and a colleague's e-mail. The person and their reading both ask this rule
+ * (ADR 0088).
  */
 final class PersonReading
 {
@@ -30,13 +31,14 @@ final class PersonReading
     }
 
     /**
-     * Every member reads a contact's name unmasked, to know who they have an exchange with. A member's profile is read
-     * like the rest of the person (ADR 0129).
+     * Every member reads a person's name unmasked: a contact's, to know who they have an exchange with (ADR 0129), and a
+     * colleague's. A colleague's e-mail is unmasked too, so that each member knows their team (ADR 0129, amended). A
+     * contact's e-mail is read like the rest of the person.
      */
     #[\NoDiscard]
-    public static function ofTheName(Reader $reader, PersonId $person, Purpose $purpose): Reading
+    public static function ofTheEmail(Reader $reader, PersonId $person, Purpose $purpose): Reading
     {
-        return Purpose::Prospecting === $purpose ? Reading::Clear : self::by($reader, $person);
+        return Purpose::Membership === $purpose ? Reading::Clear : self::by($reader, $person);
     }
 
     /**

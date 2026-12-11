@@ -41,7 +41,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - a fixed number of stars, so that the length of a name or an address does not leak;
   - their links as a single link of stars, whatever their number.
 
-  The exception: every member of the account reads a contact's name and title unmasked. The rest of the contact stays masked (`PersonReading::ofTheName()`; ADR 0129).
+  The exceptions: every member of the account reads a contact's name and title unmasked, and the rest of the contact stays masked (ADR 0129). Every member of the account also reads each colleague's name and e-mail unmasked, so that the team shows who each member is. The rest of a colleague's profile stays masked (`PersonReading::ofTheEmail()`; ADR 0129, amended).
 - A member's profile is collected empty when they are registered, the founder's when they register themselves on opening their account. The member fills it in themselves. At their first sign-in, the SPA asks for their name and their profile's email. It proposes their login email (`CollectTheMemberProfile`; ADR 0075, 0100, 0239).
   - A profile already collected stays as it is: collecting it again changes nothing (ADR 0239).
 - A person changes their own data. A member with the right changes the persons their account prospects, but not a colleague's profile. Only a prospected person can be forgotten or have a title. A member with the right logs that title (`PersonPossibilities`; ADR 0031, 0075).

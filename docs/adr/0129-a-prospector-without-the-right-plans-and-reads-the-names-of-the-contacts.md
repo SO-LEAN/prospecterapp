@@ -29,3 +29,11 @@ The names in clear only in the calendar of the assistant and the detail of their
 ## Revisit when
 
 The assistant goes away as a role, or a contact must be hidden by name from some members.
+
+## Amendment of 2026-12-11
+
+This accepted record is amended by the maintainer's decision, as an exception to the immutable journal of ADR 0090, rather than superseded by a new record.
+
+- The point "The profiles of the members, no contacts, stay masked" no longer holds for their names and e-mails. Every member of the account reads each colleague's first name, last name and e-mail unmasked, with or without the right to manage personal data, so that the team (« Réglages › Équipe », `ConsultMyTeam`) shows who each member is. The rest of a colleague's profile (job title, phone, links, picture) stays masked without the right.
+- The exception covers the account's members only. A prospected contact's e-mail stays masked without the right, as above.
+- Implemented by: `PersonReading::ofTheEmail()` (it replaces `ofTheName()`: every reader who reaches a person reads their name unmasked), `PersonCards`, `features/consulter-une-personne.feature`.
