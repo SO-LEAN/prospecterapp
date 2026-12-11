@@ -281,6 +281,7 @@ services:
         arguments: { $clock: '@app.commit_clock' }
     Prospecter\Core\Prospecting\Domain\Port\Prospectors: '@App\Prospecting\AntiCorruption\AccountsProspectors'
     Prospecter\Core\Prospecting\Application\Port\ContactEmailRetriever: '@App\Prospecting\AntiCorruption\PersonalDataContactEmails'
+    Prospecter\Core\Prospecting\Application\Port\FoundContactRetriever: '@App\Prospecting\AntiCorruption\PersonalDataFoundContacts'
     Prospecter\Core\Prospecting\Domain\Port\KnownContacts: '@App\Prospecting\AntiCorruption\PersonalDataKnownContacts'
     Prospecter\Core\Prospecting\Domain\Port\CampaignRecipients: '@App\Prospecting\AntiCorruption\CampaignsCampaignRecipients'
     Prospecter\Core\Prospecting\Domain\Port\CampaignNames: '@App\Prospecting\AntiCorruption\CampaignsCampaignNames'

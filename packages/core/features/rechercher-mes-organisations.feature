@@ -47,6 +47,57 @@ Fonctionnalité: Rechercher parmi mes organisations
       | nom      | ville   |
       | Kuhn SAS | Saverne |
 
+  Scénario: Je trouve une organisation par ses contacts, par le début de leur nom, et je vois lesquels
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et le contact "Ada Lovelace" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Quand je cherche "bonn" dans mes organisations
+    Alors la liste affiche :
+      | nom    | contacts trouvés |
+      | Safran | Nicolas Bonnet   |
+
+  Scénario: Je trouve une organisation par ses contacts seulement avec le droit aux données personnelles, sans lui je lis leur nom masqué
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT" sans le droit aux données personnelles
+    Quand je cherche "bonn" dans mes organisations
+    Alors je trouve 0 organisation
+
+  Scénario: Je trouve une organisation par ses contacts et par son nom, et elle n'est listée qu'une fois
+    Soit l'organisation "Bonnet Frères" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Bonnet Frères"
+    Quand je cherche "bonnet" dans mes organisations
+    Alors la liste affiche :
+      | nom           | contacts trouvés |
+      | Bonnet Frères | Nicolas Bonnet   |
+
+  Scénario: Je trouve une organisation par ses contacts ou par son nom, les plus récentes d'abord, par tranches
+    Soit l'organisation "Bonnet Frères" fait partie de mes organisations
+    Et l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Bonnet Industries" fait partie de mes organisations
+    Quand je cherche "bonnet" dans mes organisations, 2 à la fois
+    Alors la liste affiche :
+      | nom               |
+      | Bonnet Industries |
+      | Safran            |
+    Quand je demande la suite
+    Alors la liste affiche :
+      | nom           |
+      | Bonnet Frères |
+    Et il n'y a pas de suite
+
+  Scénario: Je trouve une organisation par ses contacts aussi dans l'ordre du dernier échange
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le suivi des organisations est recalculé
+    Quand je cherche "bonnet" dans mes organisations, du dernier échange le plus ancien au plus récent
+    Alors la liste affiche :
+      | nom    | contacts trouvés |
+      | Safran | Nicolas Bonnet   |
+
   Scénario: Je trouve une organisation sans souci des accents, des majuscules, des espaces ni de la ponctuation
     Soit l'organisation "Société Générale d'Électricité" fait partie de mes organisations
     Et l'organisation "Globex" fait partie de mes organisations

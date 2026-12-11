@@ -47,6 +47,14 @@ class OrganizationSearchTest extends ApiTestCase
         $this->assertSame(['Kuhn'], $this->found('saver'));
     }
 
+    public function testAnOrganizationIsFoundByTheBeginningOfItsContactsNames(): void
+    {
+        $safran = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Safran']]), 'id');
+        $this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet'], 'organizationIds' => [$safran]]);
+
+        $this->assertSame(['Safran'], $this->found('bonn'));
+    }
+
     public function testAnOrganizationThatLeavesItsCityIsNoLongerFoundByIt(): void
     {
         $id = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kuhn'], 'address' => ['city' => 'Saverne']]), 'id');
