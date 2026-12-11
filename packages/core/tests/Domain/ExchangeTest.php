@@ -858,14 +858,14 @@ class ExchangeTest extends TestCase
         $this->assertFalse($exchange->isTextFlaggedFor($this->colleagueWithoutTheRight()));
     }
 
-    public function testErasingRecordsItWithTheFilesLeftToRemoveAndItsContact(): void
+    public function testErasingRecordsItWithTheFilesLeftToRemoveItsContactAndTheOrganizationsKeepingIt(): void
     {
         $exchange = $this->withAnAttachment();
         $exchange->releaseEvents();
 
         $exchange->erase(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
-        $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [self::FILE], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT))], $exchange->releaseEvents());
+        $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [self::FILE], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), keptFor: [new OrganizationId(self::ACME), new OrganizationId(self::GROUP)])], $exchange->releaseEvents());
     }
 
     public function testErasingAnExchangeOfACampaignNamesItsCampaign(): void
@@ -877,7 +877,7 @@ class ExchangeTest extends TestCase
 
         $exchange->erase(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
-        $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), new CampaignId(self::CAMPAIGN))], $exchange->releaseEvents());
+        $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), new CampaignId(self::CAMPAIGN), keptFor: [new OrganizationId(self::ACME)])], $exchange->releaseEvents());
     }
 
     public function testAnExchangeForgetsItsErasedCampaignWithoutAMember(): void
@@ -997,7 +997,7 @@ class ExchangeTest extends TestCase
 
         $exchange->eraseWithItsOrganization(by: $this->me()->id, at: new \DateTimeImmutable(self::NOW));
 
-        $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), withItsOrganization: true)], $exchange->releaseEvents());
+        $this->assertEquals([new ExchangeErased(new AccountId(self::MINE), $this->me()->id, new ExchangeId(self::EXCHANGE), [], new \DateTimeImmutable(self::NOW), new ContactId(self::CONTACT), withItsOrganization: true, keptFor: [new OrganizationId(self::ACME), new OrganizationId(self::GROUP)])], $exchange->releaseEvents());
     }
 
     private function ofACampaign(): Exchange

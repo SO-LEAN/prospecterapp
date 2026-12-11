@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Prospecting\Persistence;
+
+use App\Shared\Persistence\Documents;
+use App\Shared\Persistence\Hydrator;
+use App\Shared\Typed;
+use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\Due;
+use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
+use Prospecter\Core\Prospecting\Domain\Model\Milestone;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+
+/**
+ * An organization's follow-up as its item keeps it: moments, channels and counts only.
+ */
+final class FollowUpDocument
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function of(FollowUp $followUp): array
+    {
+        $state = Hydrator::stateOf($followUp);
+        $due = Typed::objectOrNull($state['nextDue'], Due::class);
+
+        return [
+            'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
+            'organization' => Typed::object($state['organization'], OrganizationId::class)->value,
+            'lastExchange' => self::milestoneDocument(Typed::objectOrNull($state['lastExchange'], Milestone::class)),
+            'planned' => array_map(self::milestoneDocument(...), Typed::objects($state['planned'], Milestone::class)),
+            'openToDos' => Typed::int($state['openToDos']),
+            'nextDue' => null === $due ? null : ['day' => $due->day, 'time' => $due->time],
+        ];
+    }
+
+    public static function followUp(mixed $document): FollowUp
+    {
+        $document = Typed::document($document);
+        $due = null === $document['nextDue'] ? null : Typed::document($document['nextDue']);
+
+        return Hydrator::restore(FollowUp::class, [
+            'accountId' => new AccountId(Typed::string($document['accountId'])),
+            'organization' => new OrganizationId(Typed::string($document['organization'])),
+            'lastExchange' => null === $document['lastExchange'] ? null : self::milestone($document['lastExchange']),
+            'planned' => array_map(self::milestone(...), Typed::documents($document['planned'])),
+            'openToDos' => Typed::int($document['openToDos']),
+            'nextDue' => null === $due ? null : Hydrator::restore(Due::class, ['day' => Typed::string($due['day']), 'time' => Typed::stringOrNull($due['time'])]),
+        ]);
+    }
+
+    /**
+     * @return array{at: string, channel: string}|null
+     */
+    private static function milestoneDocument(?Milestone $milestone): ?array
+    {
+        return null === $milestone ? null : ['at' => Documents::moment($milestone->at), 'channel' => $milestone->channel->value];
+    }
+
+    private static function milestone(mixed $document): Milestone
+    {
+        $document = Typed::document($document);
+
+        return new Milestone(Documents::momentOf(Typed::string($document['at'])), Channel::from(Typed::string($document['channel'])));
+    }
+}

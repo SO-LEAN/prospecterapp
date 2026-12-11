@@ -66,6 +66,25 @@ class SubscriptionsTest extends TestCase
         $this->assertSame(['prospecting-erase-exchanges-of-contact-left-unattached'], $this->subscriptionsReactingTo('prospecter.prospecting.internal', 'UnattachedContactErased.v1', ['accountId' => 'an-account', 'by' => 'a-member', 'contact' => 'a-contact', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));
     }
 
+    #[DataProvider('changesToAFollowUp')]
+    public function testEachChangeToAnOrganizationsFollowUpReachesItsRecompute(string $detailType): void
+    {
+        $this->assertContains('prospecting-track-follow-up', $this->subscriptionsReactingTo('prospecter.prospecting.internal', $detailType, []));
+    }
+
+    /**
+     * The events the follow-up's policy takes, as published now, and the erasures as published before they named the
+     * organizations that kept them.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function changesToAFollowUp(): iterable
+    {
+        foreach (['ProspectingStarted.v2', 'ProspectingStopped.v1', 'ExchangeNoted.v1', 'ExchangePlanned.v1', 'ExchangeMarkedDone.v1', 'ExchangeMarkedMissed.v1', 'ExchangeCancelled.v1', 'ExchangeMoved.v1', 'ExchangeCorrected.v1', 'ExchangeKeptFor.v1', 'ExchangeNoLongerKeptFor.v1', 'ExchangeErased.v3', 'ExchangeErased.v4', 'ToDoNoted.v1', 'ToDoRevised.v1', 'ToDoTickedOff.v1', 'ToDoUnticked.v1', 'ToDoKeptFor.v1', 'ToDoNoLongerKeptFor.v1', 'ToDoErased.v1', 'ToDoErased.v2'] as $detailType) {
+            yield $detailType => [$detailType];
+        }
+    }
+
     public function testTheErasureOfAContactLeftUnattachedPublishedUnderItsFormerNameReachesPersonalData(): void
     {
         $this->assertSame(['personal-data-forget-contact-left-unattached'], $this->subscriptionsReactingTo('prospecter.prospecting', 'ContactLeftUnattached.v1', ['accountId' => 'an-account', 'memberId' => 'a-member', 'personId' => 'a-person', 'occurredAt' => '2026-11-16T09:00:00.000000Z']));

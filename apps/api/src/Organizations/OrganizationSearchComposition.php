@@ -11,6 +11,7 @@ use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations\SearchProspectedOrganizations;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
@@ -27,13 +28,14 @@ final readonly class OrganizationSearchComposition
         private ImageResourceFactory $imageResourceFactory,
         private Links $links,
         private IntentLinks $intentLinks,
+        private ClockInterface $clock,
     ) {
     }
 
     public function search(string $memberId, string $query, ?string $after): OrganizationListResource
     {
         $presenter = OrganizationPagePresenter::offeringTheirCommands($this->imageResourceFactory, $this->links, $this->intentLinks, $query);
-        $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations($memberId, $query, $after), $presenter);
+        $this->searchProspectedOrganizations->__invoke(new SearchProspectedOrganizations(prospectorId: $memberId, asOf: $this->clock->now(), query: $query, after: $after), $presenter);
 
         return new OrganizationListResource($this->organizationsInList->of($memberId, $presenter->resource->items), $presenter->resource->links);
     }

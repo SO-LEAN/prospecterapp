@@ -402,23 +402,35 @@ final class OrganizationContext implements Context
         $this->consulted = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name)));
     }
 
+    #[Given('l\'historique des organisations est en retard sur leurs échanges')]
+    public function theTimelinesLagBehind(): void
+    {
+        $this->application->followUpSources->lagBehind();
+    }
+
+    #[When('le suivi des organisations est recalculé')]
+    public function theFollowUpsAreTrackedAgain(): void
+    {
+        $this->application->trackEveryFollowUp();
+    }
+
     #[When('je liste mes organisations')]
     public function iListMyOrganizations(): void
     {
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me()));
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now()));
     }
 
     #[When('je cherche :query dans mes organisations')]
     public function iSearchMyOrganizations(string $query): void
     {
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), query: $query));
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), query: $query));
     }
 
     #[When('je liste mes organisations, :max à la fois')]
     public function iListMyOrganizationsBySlices(int $max): void
     {
         $this->max = $max;
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), max: $max));
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max));
     }
 
     #[When('je liste mes organisations à placer sur la carte')]
@@ -445,7 +457,7 @@ final class OrganizationContext implements Context
     public function iAskForTheNextSlice(): void
     {
         $next = Expect::present($this->found?->next, 'A next slice was expected');
-        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), after: $next, max: $this->max));
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), after: $next, max: $this->max));
     }
 
     #[When('je cherche mes organisations taguées :tags')]
@@ -601,9 +613,21 @@ final class OrganizationContext implements Context
             'nom' => $organization->fullName,
             'ville' => (string) $organization->city,
             'doublon possible de' => implode(', ', array_map(static fn (PossibleDuplicate $duplicate): string => $duplicate->fullName, $organization->possibleDuplicates)),
+            'dernier échange' => self::describeMilestone($organization->lastExchangeChannel, $organization->lastExchangeAt),
+            'prochain échange' => self::describeMilestone($organization->nextExchangeChannel, $organization->nextExchangeAt),
+            'actions ouvertes' => (string) $organization->openToDos,
+            'prochaine action' => null === $organization->nextToDoDueOn ? '' : Vocabulary::describeFrenchDay($organization->nextToDoDueOn),
         ], $columns), $found->organizations);
 
         Expect::same($table->getColumnsHash(), $shown);
+    }
+
+    /**
+     * An exchange as the list names it: "Visio du 29/11/2026 18:45".
+     */
+    private static function describeMilestone(?string $channel, ?\DateTimeImmutable $at): string
+    {
+        return null === $channel || null === $at ? '' : sprintf('%s du %s', Vocabulary::describeChannel($channel), Vocabulary::describeFrenchMoment($at));
     }
 
     #[Then('le stockage contient :fileName')]

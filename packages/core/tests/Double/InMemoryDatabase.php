@@ -25,7 +25,9 @@ use Prospecter\Core\Prospecting\Domain\Model\Erasure;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFingerprint;
 use Prospecter\Core\Prospecting\Domain\Model\Fingerprinted;
+use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ToDo;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
@@ -87,6 +89,8 @@ final class InMemoryDatabase
     private array $signUps = [];
     /** @var array<string, Opportunity> by the account and the opportunity's id */
     private array $opportunities = [];
+    /** @var array<string, FollowUp> by account and organization */
+    private array $followUps = [];
 
     public function isEmpty(): bool
     {
@@ -128,6 +132,27 @@ final class InMemoryDatabase
         $this->appointments = $snapshot->appointments;
         $this->signUps = $snapshot->signUps;
         $this->opportunities = $snapshot->opportunities;
+        $this->followUps = $snapshot->followUps;
+    }
+
+    public function storeFollowUp(FollowUp $followUp): void
+    {
+        $this->followUps[self::followUpKey($followUp->accountId(), $followUp->organization())] = $followUp;
+    }
+
+    public function forgetFollowUp(AccountId $accountId, OrganizationId $organization): void
+    {
+        unset($this->followUps[self::followUpKey($accountId, $organization)]);
+    }
+
+    public function followUp(AccountId $accountId, OrganizationId $organization): ?FollowUp
+    {
+        return $this->followUps[self::followUpKey($accountId, $organization)] ?? null;
+    }
+
+    private static function followUpKey(AccountId $accountId, OrganizationId $organization): string
+    {
+        return sprintf('%s#%s', $accountId, $organization);
     }
 
     public function storeSignUp(SignUp $signUp): void

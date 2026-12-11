@@ -29,11 +29,13 @@ use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeErased;
 use Prospecter\Core\Prospecting\Domain\Event\ProspectingStarted;
+use Prospecter\Core\Prospecting\Domain\Event\ToDoErased;
 use Prospecter\Core\Prospecting\Domain\Event\UnattachedContactErased;
 use Prospecter\Core\Prospecting\Domain\Model\CampaignId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\ToDoId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Prospecter\Core\SharedKernel\Domain\Identity\Uuid;
@@ -195,7 +197,31 @@ class EventCodecTest extends TestCase
     {
         $erased = new ExchangeErased(new AccountId(self::ID), new MemberId(self::ID), new ExchangeId(self::ID), [], new \DateTimeImmutable(self::MOMENT), new ContactId(self::ID), new CampaignId(self::ID), withItsOrganization: true);
 
-        $this->assertSame('ExchangeErased.v3', $this->codec()->encode($erased, new Cause(self::ID, null, 0))->detailType);
+        $this->assertSame('ExchangeErased.v4', $this->codec()->encode($erased, new Cause(self::ID, null, 0))->detailType);
+    }
+
+    public function testTheErasuresOfAnExchangeAndOfAToDoTravelWithTheOrganizationsThatKeptThem(): void
+    {
+        $exchange = new ExchangeErased(new AccountId(self::ID), new MemberId(self::ID), new ExchangeId(self::ID), [], new \DateTimeImmutable(self::MOMENT), keptFor: [new OrganizationId(self::ID)]);
+        $toDo = new ToDoErased(new AccountId(self::ID), new MemberId(self::ID), new ToDoId(self::ID), new \DateTimeImmutable(self::MOMENT), [new OrganizationId(self::ID)]);
+
+        $this->assertEquals([$exchange, $toDo], [$this->codec()->decode($this->transported($this->codec()->encode($exchange, new Cause(self::ID, null, 0)))), $this->codec()->decode($this->transported($this->codec()->encode($toDo, new Cause(self::ID, null, 0))))]);
+        $this->assertSame('ToDoErased.v2', $this->codec()->encode($toDo, new Cause(self::ID, null, 0))->detailType);
+    }
+
+    public function testTheErasuresPublishedBeforeTheyNamedTheOrganizationsThatKeptThemAreReadWithoutThem(): void
+    {
+        $exchange = new TransportedEvent('prospecter.prospecting.internal', 'ExchangeErased.v3', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ID, 'by' => self::ID, 'exchange' => self::ID, 'files' => [], 'occurredAt' => self::MOMENT_OF_THE_BUS, 'contact' => null, 'campaign' => null, 'withItsOrganization' => false,
+        ]);
+        $toDo = new TransportedEvent('prospecter.prospecting.internal', 'ToDoErased.v1', self::ID, self::MOMENT_OF_THE_BUS, self::ID, null, 0, [
+            'accountId' => self::ID, 'by' => self::ID, 'toDo' => self::ID, 'occurredAt' => self::MOMENT_OF_THE_BUS,
+        ]);
+
+        $this->assertEquals([
+            new ExchangeErased(new AccountId(self::ID), new MemberId(self::ID), new ExchangeId(self::ID), [], new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)),
+            new ToDoErased(new AccountId(self::ID), new MemberId(self::ID), new ToDoId(self::ID), new \DateTimeImmutable(self::MOMENT_OF_THE_BUS)),
+        ], [$this->codec()->decode($exchange), $this->codec()->decode($toDo)]);
     }
 
     public function testTheErasureOfAnExchangePublishedBeforeItNamedItsContactAndItsCampaignIsReadWithoutThem(): void

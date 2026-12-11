@@ -143,7 +143,7 @@ final class ToDo implements ReleasesEvents
     public function erase(MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(ToDoIntent::EraseToDo);
-        $this->recordThat(new ToDoErased($this->accountId, $by, $this->id, $at));
+        $this->recordThat(new ToDoErased($this->accountId, $by, $this->id, $at, $this->keptFor));
     }
 
     /**

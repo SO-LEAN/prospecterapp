@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\App\Prospecting;
+
+use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
+use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
+use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\Direction;
+use Prospecter\Core\Prospecting\Domain\Model\Due;
+use Prospecter\Core\Prospecting\Domain\Model\Duration;
+use Prospecter\Core\Prospecting\Domain\Model\Exchange;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
+use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
+use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
+use Prospecter\Core\Prospecting\Domain\Model\Noting;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
+use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
+use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
+use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Tests\App\Base\ApiTestCase;
+
+/**
+ * An organization's follow-up, kept in its account's partition, and the exchanges it is computed from, read from the
+ * organization's timeline.
+ */
+class DynamoFollowUpTest extends ApiTestCase
+{
+    private const string NOW = '2026-11-20 10:00 UTC';
+
+    public function testAFollowUpIsReadAsItWasSaved(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $exchanges = [
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call),
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Planned, new \DateTimeImmutable('2026-11-29 18:45 UTC'), Channel::VideoCall),
+        ];
+        $followUp = FollowUp::of($accountId, $organization, $exchanges, [new Due('2026-11-25'), new Due('2026-11-21', '09:00')]);
+
+        self::service(FollowUpRepository::class)->save($followUp);
+
+        $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization, new OrganizationId(self::newIdentity())]));
+    }
+
+    public function testAFollowUpRemovedIsGone(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [], []));
+
+        self::service(FollowUpRepository::class)->remove($accountId, $organization);
+
+        $this->assertSame([], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
+    }
+
+    public function testTheSourcesAreTheLastExchangeHeldAndThoseStillPlanned(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $older = $this->noted($accountId, $organization, '2026-11-10 09:00 UTC');
+        $last = $this->noted($accountId, $organization, '2026-11-17 09:00 UTC');
+        $this->planned($accountId, $organization, '2026-11-19 09:00 UTC', '2026-11-18 09:00 UTC');
+        $toCome = $this->planned($accountId, $organization, '2026-11-29 18:45 UTC', self::NOW);
+        $this->planned($accountId, $organization, '2026-11-25 09:00 UTC', self::NOW, cancelled: true);
+
+        $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
+
+        $this->assertSame([$last->id()->value, $toCome->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertNotContains($older->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+    }
+
+    public function testTheLastExchangeHeldIsFoundBeyondASliceOfExchangesLeftPlanned(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $last = $this->noted($accountId, $organization, '2026-11-01 09:00 UTC');
+
+        foreach (range(2, 19) as $day) {
+            $this->planned($accountId, $organization, sprintf('2026-11-%02d 14:00 UTC', $day), '2026-11-01 10:00 UTC');
+            $this->planned($accountId, $organization, sprintf('2026-11-%02d 16:00 UTC', $day), '2026-11-01 10:00 UTC');
+        }
+
+        $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
+
+        $this->assertSame([$last->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+    }
+
+    private function noted(AccountId $accountId, OrganizationId $organization, string $at): Exchange
+    {
+        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [$organization]), Noting::of(new ExchangeFacts(Channel::Call, Direction::Outbound, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
+        self::service(ExchangeRepository::class)->save($exchange);
+
+        return $exchange;
+    }
+
+    private function planned(AccountId $accountId, OrganizationId $organization, string $at, string $plannedOn, bool $cancelled = false): Exchange
+    {
+        $holder = new MemberId(self::newIdentity());
+        $exchange = Exchange::planned(new Gesture($accountId, $holder, new \DateTimeImmutable($plannedOn)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [$organization]), ExchangeFacts::planned(Channel::VideoCall, new \DateTimeImmutable($at), Duration::inMinutes(30), null));
+
+        if ($cancelled) {
+            $exchange->cancel(null, $holder, new \DateTimeImmutable($plannedOn));
+        }
+
+        self::service(ExchangeRepository::class)->save($exchange);
+
+        return $exchange;
+    }
+}
