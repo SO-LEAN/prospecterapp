@@ -119,3 +119,14 @@ Fonctionnalité: Rechercher parmi mes organisations
     Alors la liste affiche :
       | nom    | actions ouvertes | prochaine action |
       | Safran | 2                | 20/11/2026       |
+
+  Scénario: Chaque organisation donne son nombre de contacts
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et le contact "Ada Lovelace" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | contacts |
+      | Globex | 0        |
+      | Safran | 2        |

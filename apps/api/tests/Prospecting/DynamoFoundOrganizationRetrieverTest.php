@@ -10,6 +10,7 @@ use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
@@ -44,6 +45,19 @@ class DynamoFoundOrganizationRetrieverTest extends ApiTestCase
         $found = self::service(FoundOrganizationRetriever::class)->sliceProspectedBy($prospector->accountId, null, null, 10)->organizations;
 
         $this->assertEquals([[new PossibleDuplicate($acme->id()->value, 'Acme SAS')], [new PossibleDuplicate($duplicate->id()->value, 'ACME s.a.s')]], array_column($found, 'possibleDuplicates'));
+    }
+
+    public function testAnOrganizationOfAListCountsItsContacts(): void
+    {
+        $prospector = $this->aProspector();
+        $acme = $this->prospect($prospector, 'Acme SAS');
+        $acme->addContact(new ContactId(self::newIdentity()), $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $acme->addContact(new ContactId(self::newIdentity()), $prospector->id, new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        self::service(OrganizationRepository::class)->save($acme);
+
+        $found = self::service(FoundOrganizationRetriever::class)->sliceProspectedBy($prospector->accountId, null, null, 10)->organizations;
+
+        $this->assertSame([2], array_column($found, 'contacts'));
     }
 
     public function testTheOrganizationsToLocateAreTheAccountsOrganizationsWithoutAGeoPointNewestFirst(): void
