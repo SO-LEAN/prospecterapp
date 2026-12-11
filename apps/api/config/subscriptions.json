@@ -153,6 +153,13 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\StopKeepingToDoPolicy",
     "inbox": true
   },
+  "prospecting-track-follow-up": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ProspectingStarted.v2", "ProspectingStopped.v1", "ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCancelled.v1", "ExchangeMoved.v1", "ExchangeCorrected.v1", "ExchangeKeptFor.v1", "ExchangeNoLongerKeptFor.v1", "ExchangeErased.v3", "ExchangeErased.v4", "ToDoNoted.v1", "ToDoRevised.v1", "ToDoTickedOff.v1", "ToDoUnticked.v1", "ToDoKeptFor.v1", "ToDoNoLongerKeptFor.v1", "ToDoErased.v1", "ToDoErased.v2"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackFollowUpPolicy",
+    "inbox": false
+  },
   "prospecting-erase-to-do": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
@@ -191,7 +198,7 @@
   "prospecting-discard-attachments-of-erased-exchange": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
-    "events": ["ExchangeErased.v1", "ExchangeErased.v2", "ExchangeErased.v3"],
+    "events": ["ExchangeErased.v1", "ExchangeErased.v2", "ExchangeErased.v3", "ExchangeErased.v4"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\DiscardAttachmentsOfErasedExchangePolicy",
     "inbox": false
   },

@@ -431,6 +431,8 @@ use Prospecter\Core\Prospecting\Application\Organization\StopProspecting\StopPro
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\KeptOrganizationSummaries;
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizationsHandler;
+use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler;
@@ -463,6 +465,7 @@ use Prospecter\Core\Prospecting\Application\Policy\PushBackErasureOfContactToAtt
 use Prospecter\Core\Prospecting\Application\Policy\StopKeepingExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConformHandler;
@@ -622,6 +625,8 @@ use Tests\Core\Double\InMemoryExchangeRepository;
 use Tests\Core\Double\InMemoryExchangeSyncRetriever;
 use Tests\Core\Double\InMemoryFactRepository;
 use Tests\Core\Double\InMemoryFiguresRetriever;
+use Tests\Core\Double\InMemoryFollowUpRepository;
+use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
 use Tests\Core\Double\InMemoryFoundOrganizationRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 use Tests\Core\Double\InMemoryMailImportsRetriever;
@@ -749,6 +754,9 @@ final class Application
     public readonly InMemoryContactToAttachRepository $contactsToAttach;
     private readonly InMemoryContactsToAttachRetriever $contactsToAttachRetriever;
     private readonly InMemoryToDoListRetriever $toDoListRetriever;
+    private readonly InMemoryHeldExchangeRetriever $heldExchangeRetriever;
+    private readonly InMemoryFollowUpRepository $followUps;
+    public readonly InMemoryFollowUpSourceRetriever $followUpSources;
     public readonly InMemoryAccountRepository $accounts;
     public readonly InMemoryMemberRepository $members;
     public readonly InMemoryPersonRepository $persons;
@@ -930,7 +938,9 @@ final class Application
         $this->accountClientsRetriever = new InMemoryAccountClientsRetriever($database);
         $this->calendars = new InMemoryProviderCalendar($this->providerAccess);
         $this->mailboxes = new InMemoryProviderMailbox($this->providerAccess, $this->privateStorage, fn (): \DateTimeImmutable => $this->now);
-        $heldExchangeRetriever = new InMemoryHeldExchangeRetriever($database);
+        $this->heldExchangeRetriever = $heldExchangeRetriever = new InMemoryHeldExchangeRetriever($database);
+        $this->followUps = new InMemoryFollowUpRepository($database);
+        $this->followUpSources = new InMemoryFollowUpSourceRetriever($database);
         $publishedHeldExchanges = new PublishedHeldExchanges($this->organizationSheetRetriever);
         $this->consultHeldExchangesService = new ConsultHeldExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
         $this->consultPlannedExchangesService = new ConsultPlannedExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
@@ -1139,7 +1149,7 @@ final class Application
     {
         $kept = new KeptOrganizationPage();
 
-        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->page : null;
+        return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->followUps, $this->prospectors), $query, $kept) ? $kept->page : null;
     }
 
     /**
@@ -1241,6 +1251,16 @@ final class Application
      *
      * @return int how many organizations were geocoded again
      */
+    /**
+     * Sends `TrackFollowUp` for every organization of every account, as the console command does.
+     */
+    public function trackEveryFollowUp(): void
+    {
+        foreach ($this->database->organizations() as $organization) {
+            $this->dispatch(new TrackFollowUp($organization->accountId()->value, $organization->id()->value, $this->now));
+        }
+    }
+
     public function locateOrganizationsAgain(): int
     {
         $located = 0;
@@ -1742,6 +1762,7 @@ final class Application
             new RelocateHandler($this->organizations, $this->events, $this->geoLocalizer, $this->duplicateSuspicion),
             new ReviseFromDirectoryHandler($this->organizations, $this->events, $this->organizationSirets, $this->geoLocalizer, $this->duplicateSuspicion),
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
+            new TrackFollowUpHandler($this->followUpSources, $this->heldExchangeRetriever, $this->toDoListRetriever, $this->followUps),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
             new DetachFromHoldingHandler($this->organizations, $this->events),
@@ -2189,6 +2210,7 @@ final class Application
             new StopKeepingToDoPolicy($this->toDoListRetriever),
             new EraseToDoLeftWithoutOrganizationPolicy(),
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
+            new TrackFollowUpPolicy($this->heldExchangeRetriever, $this->toDoListRetriever),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAccountLogoPolicy(),
             new DiscardRemovedPicturePolicy(),

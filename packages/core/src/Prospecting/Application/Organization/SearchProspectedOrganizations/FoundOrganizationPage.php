@@ -22,6 +22,16 @@ final readonly class FoundOrganizationPage
     }
 
     /**
+     * The same slice, its organizations replaced.
+     *
+     * @param list<FoundOrganization> $organizations
+     */
+    public function with(array $organizations): self
+    {
+        return new self($organizations, $this->next);
+    }
+
+    /**
      * @param Slice<FoundOrganization> $slice
      */
     public static function of(Slice $slice): self

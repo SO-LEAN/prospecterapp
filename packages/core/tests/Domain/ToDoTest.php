@@ -161,13 +161,13 @@ final class ToDoTest extends TestCase
         $this->assertInstanceOf(ToDoLeftWithoutOrganization::class, array_last($toDo->releaseEvents()));
     }
 
-    public function testErasingRecordsIt(): void
+    public function testErasingRecordsItWithTheOrganizationsKeepingIt(): void
     {
         $toDo = $this->noted();
         $toDo->releaseEvents();
         $toDo->erase(new MemberId(self::ME), $this->now());
 
-        $this->assertEquals([new ToDoErased(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ToDoId(self::TO_DO), $this->now())], $toDo->releaseEvents());
+        $this->assertEquals([new ToDoErased(new AccountId(self::ACCOUNT), new MemberId(self::ME), new ToDoId(self::TO_DO), $this->now(), [new OrganizationId(self::ACME), new OrganizationId(self::GROUP)])], $toDo->releaseEvents());
     }
 
     private function carryOut(ToDoIntent $intent, ToDo $toDo): void

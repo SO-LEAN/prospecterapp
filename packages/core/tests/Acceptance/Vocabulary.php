@@ -385,6 +385,14 @@ final class Vocabulary
     }
 
     /**
+     * A day as a table writes it: "20/11/2026" for "2026-11-20".
+     */
+    public static function describeFrenchDay(string $day): string
+    {
+        return (\DateTimeImmutable::createFromFormat('!Y-m-d', $day) ?: throw new \LogicException(sprintf('"%s" is no day', $day)))->format('d/m/Y');
+    }
+
+    /**
      * Whether an exchange's contact still belongs to the timeline's organization, was removed from it, or was
      * forgotten. Nothing for the organization itself.
      */

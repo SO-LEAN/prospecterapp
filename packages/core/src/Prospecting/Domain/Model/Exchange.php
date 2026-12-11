@@ -498,7 +498,7 @@ final class Exchange implements ReleasesEvents
         $this->ensurePossible(ExchangeIntent::EraseExchange, $by, $at);
         $this->erasure = new Erasure($by, $at);
         $files = array_map(static fn (Attachment $attachment): string => $attachment->file, $this->attachments);
-        $this->recordThat(new ExchangeErased($this->accountId, $by, $this->id, $files, $at, $this->contact, $this->campaign, $withItsOrganization));
+        $this->recordThat(new ExchangeErased($this->accountId, $by, $this->id, $files, $at, $this->contact, $this->campaign, $withItsOrganization, $this->keptFor));
     }
 
     /**

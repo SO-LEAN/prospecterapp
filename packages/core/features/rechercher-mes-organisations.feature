@@ -72,3 +72,50 @@ Fonctionnalité: Rechercher parmi mes organisations
     Quand je liste mes organisations
     Alors je trouve 0 organisation
     Et il n'y a pas de suite
+
+  Scénario: Chaque organisation donne son dernier échange et son prochain
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et nous sommes le 17/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 17/11/2026 à 9h00
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 29/11/2026 à 18h45
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | dernier échange           | prochain échange          |
+      | Safran | Appel du 17/11/2026 09:00 | Visio du 29/11/2026 18:45 |
+
+  Scénario: Un échange manqué est le dernier échange
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et nous sommes le 16/11/2026 à 10h00
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 17/11/2026 à 14h00
+    Et nous sommes le 17/11/2026 à 15h00
+    Et j'ai marqué cette visio manquée
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | dernier échange           | prochain échange |
+      | Safran | Visio du 17/11/2026 14:00 |                  |
+
+  Scénario: Un échange passé que personne n'a marqué n'est ni le dernier ni le prochain
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et nous sommes le 16/11/2026 à 10h00
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 17/11/2026 à 14h00
+    Et nous sommes le 18/11/2026 à 10h00
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | dernier échange | prochain échange |
+      | Safran |                 |                  |
+
+  Scénario: Les actions ouvertes sont celles de l'organisation et de ses contacts, la prochaine est la plus proche
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et nous sommes le 13/11/2026 à 10h00
+    Et j'ai noté à faire pour "Safran" "Préparer la proposition" pour le 25/11/2026
+    Et j'ai noté à faire pour "Nicolas Bonnet" "Envoyer mon CV" pour le 20/11/2026
+    Et j'ai noté à faire pour "Nicolas Bonnet" "Relancer" pour le 14/11/2026
+    Et j'ai coché "Relancer"
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | actions ouvertes | prochaine action |
+      | Safran | 2                | 20/11/2026       |

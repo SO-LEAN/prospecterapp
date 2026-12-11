@@ -128,7 +128,7 @@ final readonly class DomainEventTypes extends EventTypes
             'ExchangeCancelled.v1' => Prospecting\ExchangeCancelled::class,
             'ExchangeContactForgotten.v1' => Prospecting\ExchangeContactForgotten::class,
             'ExchangeCorrected.v1' => Prospecting\ExchangeCorrected::class,
-            'ExchangeErased.v3' => Prospecting\ExchangeErased::class,
+            'ExchangeErased.v4' => Prospecting\ExchangeErased::class,
             'ExchangeJoinedCampaign.v1' => Prospecting\ExchangeJoinedCampaign::class,
             'ExchangeKeptFor.v1' => Prospecting\ExchangeKeptFor::class,
             'ExchangeLeftWithoutOrganization.v1' => Prospecting\ExchangeLeftWithoutOrganization::class,
@@ -154,7 +154,7 @@ final readonly class DomainEventTypes extends EventTypes
             'DuplicateSuspected.v1' => Prospecting\DuplicateSuspected::class,
             'DuplicateSuspicionLifted.v1' => Prospecting\DuplicateSuspicionLifted::class,
             'DuplicateSuspicionDismissed.v1' => Prospecting\DuplicateSuspicionDismissed::class,
-            'ToDoErased.v1' => Prospecting\ToDoErased::class,
+            'ToDoErased.v2' => Prospecting\ToDoErased::class,
             'ToDoKeptFor.v1' => Prospecting\ToDoKeptFor::class,
             'ToDoLeftWithoutOrganization.v1' => Prospecting\ToDoLeftWithoutOrganization::class,
             'ToDoNoLongerKeptFor.v1' => Prospecting\ToDoNoLongerKeptFor::class,
@@ -185,8 +185,10 @@ final readonly class DomainEventTypes extends EventTypes
         'prospecter.prospecting.internal' => [
             'ExchangeErased.v1' => Prospecting\ExchangeErased::class,
             'ExchangeErased.v2' => Prospecting\ExchangeErased::class,
+            'ExchangeErased.v3' => Prospecting\ExchangeErased::class,
             'ProspectingStarted.v1' => Prospecting\ProspectingStarted::class,
             'ContactLeftUnattached.v1' => Prospecting\UnattachedContactErased::class,
+            'ToDoErased.v1' => Prospecting\ToDoErased::class,
         ],
     ];
 }
