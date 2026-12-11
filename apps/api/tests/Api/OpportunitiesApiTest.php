@@ -32,6 +32,7 @@ class OpportunitiesApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(201);
         $id = self::stringAt($opened, 'id');
+        $this->assertResponseHeaderSame('Location', '/api/opportunities/'.$id);
         $this->assertSame(
             ['Audit SI 2027', ['id' => $safran, 'name' => 'Safran SA'], null, ['id' => $nicolas, 'name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet']], 'discovery', 65000, '2027-01-04', 60, 3900000, null],
             [$opened['name'], $opened['organization'], $opened['endClient'], $opened['interlocutor'], $opened['stage'], $opened['dailyRate'], $opened['startsOn'], $opened['days'], $opened['estimatedAmount'], $opened['outcome']],
@@ -219,6 +220,18 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->requestJson('DELETE', '/api/organizations/'.$safran);
 
         $this->assertSame(['lost', 'projectAbandoned'], [$this->requestJson('GET', '/api/opportunities/'.$id)['outcome'], $this->requestJson('GET', '/api/opportunities/'.$id)['lossReason']]);
+    }
+
+    public function testForgettingAContactLeavesItsOpportunitiesWithoutInterlocutor(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $nicolas = $this->aContactOf($safran, 'Nicolas', 'Bonnet');
+        $id = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran, 'interlocutorId' => $nicolas]), 'id');
+
+        $this->requestJson('DELETE', '/api/contacts/'.$nicolas);
+
+        $this->assertResponseStatusCodeSame(204);
+        $this->assertNull($this->requestJson('GET', '/api/opportunities/'.$id)['interlocutor']);
     }
 
     public function testThePipelineCountsAndSumsEachStage(): void

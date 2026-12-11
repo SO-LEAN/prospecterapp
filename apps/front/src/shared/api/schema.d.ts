@@ -12087,6 +12087,8 @@ export interface operations {
             /** @description The opened opportunity */
             201: {
                 headers: {
+                    /** @description The opened opportunity */
+                    Location?: string;
                     [name: string]: unknown;
                 };
                 content: {
