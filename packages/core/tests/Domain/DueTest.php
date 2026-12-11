@@ -113,4 +113,23 @@ final class DueTest extends TestCase
         yield 'still its day for a reader behind' => ['2026-11-14T03:00:00+01:00', 1];
         yield 'still its day where it is read' => ['2026-11-13T21:00:00-05:00', 0];
     }
+
+    #[DataProvider('dueOrders')]
+    public function testItComesBeforeByItsDayThenByItsHour(Due $one, Due $other, bool $before): void
+    {
+        $this->assertSame($before, $one->comesBefore($other));
+    }
+
+    /**
+     * @return iterable<string, array{Due, Due, bool}>
+     */
+    public static function dueOrders(): iterable
+    {
+        yield 'an earlier day' => [new Due('2026-11-14', '18:00'), new Due('2026-11-15', '08:00'), true];
+        yield 'a later day' => [new Due('2026-11-15', '08:00'), new Due('2026-11-14', '18:00'), false];
+        yield 'an earlier hour of the same day' => [new Due('2026-11-14', '09:00'), new Due('2026-11-14', '14:00'), true];
+        yield 'a later hour of the same day' => [new Due('2026-11-14', '14:00'), new Due('2026-11-14', '09:00'), false];
+        yield 'no hour before an hour of the same day' => [new Due('2026-11-14'), new Due('2026-11-14', '00:00'), true];
+        yield 'the same day and hour' => [new Due('2026-11-14', '09:00'), new Due('2026-11-14', '09:00'), false];
+    }
 }
