@@ -88,7 +88,7 @@ final class PipelineContext implements Context
         $shown = array_map(static fn (PipelineStage $stage): array => [
             'étape' => self::STAGES[$stage->stage],
             'nombre' => (string) $stage->count,
-            'montant estimé' => intdiv($stage->estimatedAmount, self::CENTS).' €',
+            'montant estimé' => ($stage->estimatedAmount / self::CENTS).' €',
             'opportunités' => implode(', ', array_map(static fn (OpportunityInPipeline $opportunity): string => $opportunity->name, $stage->opportunities)),
         ], $this->consultedPipeline()->stages);
 
