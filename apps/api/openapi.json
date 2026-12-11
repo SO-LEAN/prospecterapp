@@ -9039,6 +9039,14 @@
                 "responses": {
                     "201": {
                         "description": "The opened opportunity",
+                        "headers": {
+                            "Location": {
+                                "description": "The opened opportunity",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
                         "content": {
                             "application/json": {
                                 "schema": {
