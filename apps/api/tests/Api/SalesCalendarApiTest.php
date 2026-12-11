@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\App\Api;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use Tests\App\Base\ApiTestCase;
+use Tests\App\Base\ReadsResources;
+
+/**
+ * My account's sales calendar: the public holidays and the likely bridges of its region. The demonstration's account
+ * is in Strasbourg, in Alsace-Moselle.
+ */
+#[Group('api')]
+class SalesCalendarApiTest extends ApiTestCase
+{
+    use ReadsResources;
+
+    public function testAMonthGivesItsPublicHolidaysInTheAccountsRegion(): void
+    {
+        $this->login();
+
+        $calendar = $this->requestJson('GET', '/api/me/sales-calendar?year=2026&month=4');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([
+            'holidayCalendar' => 'alsaceMoselle',
+            'publicHolidays' => [
+                ['day' => '2026-04-03', 'holiday' => 'goodFriday', 'regional' => true],
+                ['day' => '2026-04-06', 'holiday' => 'easterMonday', 'regional' => false],
+            ],
+            'likelyBridges' => [],
+            '_links' => ['self' => ['href' => '/api/me/sales-calendar?year=2026&month=4', 'method' => 'GET']],
+        ], $calendar);
+    }
+
+    public function testAYearGivesItsLikelyBridges(): void
+    {
+        $this->login();
+
+        $calendar = $this->requestJson('GET', '/api/me/sales-calendar?year=2026');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([
+            ['day' => '2026-01-02', 'holiday' => 'newYearsDay'],
+            ['day' => '2026-05-15', 'holiday' => 'ascension'],
+            ['day' => '2026-07-13', 'holiday' => 'bastilleDay'],
+        ], $calendar['likelyBridges']);
+        $this->assertCount(13, self::arrayAt($calendar, 'publicHolidays'));
+        $this->assertSame(['href' => '/api/me/sales-calendar?year=2026', 'method' => 'GET'], self::valueAt($calendar, '_links', 'self'));
+    }
+
+    #[DataProvider('invalidPeriods')]
+    public function testAnInvalidPeriodIsUnprocessable(string $query, string $field): void
+    {
+        $this->login();
+
+        $problem = $this->requestJson('GET', '/api/me/sales-calendar?'.$query);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame([$field], $this->violatedFields($problem));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function invalidPeriods(): iterable
+    {
+        yield 'no year' => ['month=4', 'year'];
+        yield 'a year before 2000' => ['year=1999', 'year'];
+        yield 'a year after 2100' => ['year=2101', 'year'];
+        yield 'month 0' => ['year=2026&month=0', 'month'];
+        yield 'month 13' => ['year=2026&month=13', 'month'];
+    }
+}
