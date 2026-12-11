@@ -57,6 +57,17 @@ Fonctionnalité: Rechercher parmi mes organisations
       | nom    | contacts trouvés |
       | Safran | Nicolas Bonnet   |
 
+  Scénario: Je trouve une organisation par ses contacts, chacune avec les siens
+    Soit l'organisation "Safran" fait partie de mes organisations
+    Et le contact "Nicolas Bonnet" de "Safran"
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Léa Bonneau" de "Globex"
+    Quand je cherche "bonn" dans mes organisations
+    Alors la liste affiche :
+      | nom    | contacts trouvés |
+      | Globex | Léa Bonneau      |
+      | Safran | Nicolas Bonnet   |
+
   Scénario: Je trouve une organisation par ses contacts seulement avec le droit aux données personnelles, sans lui je lis leur nom masqué
     Soit l'organisation "Safran" fait partie de mes organisations
     Et le contact "Nicolas Bonnet" de "Safran"
