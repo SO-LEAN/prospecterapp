@@ -19,12 +19,12 @@ use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityName;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
 use Prospecter\Core\Sales\Domain\Model\OrganizationId;
-use Prospecter\Core\Sales\Domain\Port\Interlocutors;
 use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
+use Tests\App\Double\EveryContactIsAnInterlocutor;
 
 /**
  * An account's opportunities in its partition of Sales' table (ADR 0263): restored as saved, read without being
@@ -86,7 +86,7 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
             [$this->account->value, 'Audit SI 2027', self::SAFRAN, 'Safran SA', self::ALTEN, 'Alten', self::NICOLAS, self::EXCHANGE, 'discovery', 65000, '2027-01-04', 60, 3900000, null],
             [$sheet->accountId, $sheet->name, $sheet->organizationId, $sheet->organizationName, $sheet->endClientId, $sheet->endClientName, $sheet->interlocutorId, $sheet->openedFromExchangeId, $sheet->stage, $sheet->dailyRate, $sheet->startsOn?->format('Y-m-d'), $sheet->days, $sheet->estimatedAmount, $sheet->outcome],
         );
-        $this->assertContains('MoveOpportunity', $sheet->possibleIntents);
+        $this->assertSame(['MoveOpportunity', 'WinOpportunity', 'LoseOpportunity', 'ReviseOpportunity', 'EraseOpportunity'], $sheet->possibleIntents);
     }
 
     public function testTheSheetOfALostOneSaysWhyAndWhen(): void
@@ -133,26 +133,61 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
 
     public function testAnOrganizationsOnesAreThoseItDealsInOrIsTheEndClientOf(): void
     {
-        $dealing = $this->anOpportunity('TMA 2027');
-        $throughAlten = $this->anOpportunity('Mission PLM', organization: self::ALTEN, endClient: self::SAFRAN);
-        $other = $this->anOpportunity('Refonte', organization: self::ALTEN);
-        array_map($this->repository()->save(...), [$dealing, $throughAlten, $other]);
+        $this->theOpportunitiesOfSafranAndAlten();
 
         $involving = array_column($this->retriever()->involving($this->account, new OrganizationId(self::SAFRAN)), 'name');
         sort($involving);
 
         $this->assertSame(['Mission PLM', 'TMA 2027'], $involving);
+    }
+
+    public function testTheOnesDealingWithAnOrganizationLeaveOutThoseItIsTheEndClientOf(): void
+    {
+        [$dealing] = $this->theOpportunitiesOfSafranAndAlten();
+
         $this->assertSame([$dealing->id()->value], $this->organizationsOnes()->dealingWith($this->account, new OrganizationId(self::SAFRAN)));
     }
 
     public function testAContactsOnesAreThoseNamingItAsInterlocutor(): void
     {
-        $naming = $this->anOpportunity('Audit SI 2027', interlocutor: self::NICOLAS);
-        $other = $this->anOpportunity('TMA 2027');
-        array_map($this->repository()->save(...), [$naming, $other]);
+        $this->theOpportunitiesOfNicolas();
 
         $this->assertSame(['Audit SI 2027'], array_column($this->retriever()->namingInterlocutor($this->account, new ContactId(self::NICOLAS)), 'name'));
+    }
+
+    public function testTheIdsOfTheOnesNamingAContactAreTheirsOnly(): void
+    {
+        $naming = $this->theOpportunitiesOfNicolas();
+
         $this->assertSame([$naming->id()->value], $this->interlocutorsOnes()->naming($this->account, new ContactId(self::NICOLAS)));
+    }
+
+    /**
+     * Safran's own opportunity, one that Alten brings to Safran, and one of Alten only.
+     *
+     * @return list<Opportunity>
+     */
+    private function theOpportunitiesOfSafranAndAlten(): array
+    {
+        $opportunities = [
+            $this->anOpportunity('TMA 2027'),
+            $this->anOpportunity('Mission PLM', organization: self::ALTEN, endClient: self::SAFRAN),
+            $this->anOpportunity('Refonte', organization: self::ALTEN),
+        ];
+        array_map($this->repository()->save(...), $opportunities);
+
+        return $opportunities;
+    }
+
+    /**
+     * One opportunity naming Nicolas as its interlocutor, and another one naming nobody: returns the first.
+     */
+    private function theOpportunitiesOfNicolas(): Opportunity
+    {
+        $naming = $this->anOpportunity('Audit SI 2027', interlocutor: self::NICOLAS);
+        array_map($this->repository()->save(...), [$naming, $this->anOpportunity('TMA 2027')]);
+
+        return $naming;
     }
 
     private function anOpportunity(string $name, string $organization = self::SAFRAN, ?string $endClient = null, ?string $interlocutor = null, ?AccountId $account = null): Opportunity
@@ -170,12 +205,7 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
             new Gesture($account ?? $this->account, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-10 10:00:00')),
             new OpportunityId(self::newIdentity()),
             $deal,
-            new class implements Interlocutors {
-                public function isAContactOf(AccountId $accountId, ContactId $contact, OrganizationId $organization): bool
-                {
-                    return true;
-                }
-            },
+            new EveryContactIsAnInterlocutor(),
         );
     }
 
