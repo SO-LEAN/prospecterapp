@@ -6,7 +6,7 @@ An organization using Prospecter, and the members working in it. Code: `packages
 
 ![Accounts' event storming wall](../event-storming/accounts/wall.svg)
 
-Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../event-storming/accounts/member.svg), [Platforms](../event-storming/accounts/platforms.svg), [Reminders](../event-storming/accounts/reminders.svg), [Sign-up](../event-storming/accounts/sign-up.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/accounts/`: https://prospecter.localhost/docs/event-storming/accounts/ locally, the same path on an instance that serves the documents.
+Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../event-storming/accounts/member.svg), [Platforms](../event-storming/accounts/platforms.svg), [Reminders](../event-storming/accounts/reminders.svg), [Sales calendar](../event-storming/accounts/sales-calendar.svg), [Sign-up](../event-storming/accounts/sign-up.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/accounts/`: https://prospecter.localhost/docs/event-storming/accounts/ locally, the same path on an instance that serves the documents.
 
 ## Language
 
@@ -21,6 +21,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - **Sign-up** (`SignUp`): a person's request to open an account for their organization, made alone from the sign-in screen. It names the organization and keeps the id of the account it will open once accepted. It awaits the confirmation of the person's email (`awaitingConfirmation`), then a super administrator's validation (`awaitingValidation`).
 - **Platforms** (`Platforms`, `Platform`): the web addresses of the platforms a member prospects on (LinkedIn, Malt, Collective.work, Free-Work…), in the member's order. The member alone reads them, and opens each one from the sidebar (ADR 0247).
 - **Reminders** (`Reminders`): whether a member is reminded of the exchanges they planned, and how long before (`ReminderDelay`: on time, 5, 10, 15, 30 or 60 minutes). They belong to the member, whatever the device, and the application shows them while it is open (`docs/architecture/front.md`).
+- **Sales calendar**: what the account's region makes of the days for selling: its public holidays (`PublicHoliday`) and its likely bridges. The region's public holidays are its `HolidayCalendar`: national, or Alsace-Moselle.
 
 ## Rules
 
@@ -46,6 +47,11 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
   `ChangeMyPlatforms` and `Member::changePlatforms()` replace the whole list, so adding, ordering and removing are one intent (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, with each platform's domain name. The member's contact details' links are not their platforms: other members read those (ADR 0247).
 
+- A member reads their account's sales calendar over a year or a month (`ConsultMySalesCalendar`, ADR 0248):
+  - the account's postal code gives its region: 57, 67 and 68 are Alsace-Moselle, which adds Good Friday and Saint Stephen's Day to France's eleven public holidays. An account without a postal code observes the national ones (`HolidayCalendar`);
+  - every public holiday counts, a weekend one included. Easter comes from Meeus's algorithm, with no table to update (`PublicHolidays`);
+  - a likely bridge is the Monday before a public holiday on a Tuesday, or the Friday after one on a Thursday. A public holiday is never a bridge. The next year's New Year's Day on a Tuesday makes a bridge of the year's last day (`LikelyBridges`).
+
 ## What it publishes
 
 - The service `ConsultMembersService`, which Prospecting, PersonalData, Connectors and Booking ask (ADR 0089, 0125, 0127, 0153). It tells who the members are:
@@ -59,7 +65,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `mon-calendrier-de-vente`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -72,10 +78,12 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075). `PublishMemberRegistered` publishes every `MemberRegistered`, the founder's included, with the member who registered them (`registeredBy`, ADR 0239).
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
-- `src/Accounts/Application` groups its use cases in five modules (ADR 0206):
+- `ConsultMySalesCalendar` reads the acting member's account's postal code through `MyAccountRetriever`, then asks the rules `PublicHolidays` and `LikelyBridges` over its `SalesPeriod`.
+- `src/Accounts/Application` groups its use cases in six modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
   - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
+  - `SalesCalendar`, the public holidays and likely bridges of the account's region: `ConsultMySalesCalendar` (`MySalesCalendar`);
   - `SignUp`, a person's request to open an account: `SignUpMyOrganization`, `ConfirmMySignUp` and `ConsultMySignUp` (`MySignUp`);
   - at the application's root, the ports (`Port/`) and the policies (`Policy/RegisterTheFounderPolicy`, `Policy/DiscardRemovedAccountLogoPolicy`).
