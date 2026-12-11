@@ -9,6 +9,7 @@ use Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganiz
 use Prospecter\Core\Prospecting\Application\Port\FoundOrganizationRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationsToLocateRetriever;
 use Prospecter\Core\Prospecting\Application\Port\OrganizationSummaryRetriever;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Organization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
@@ -79,6 +80,7 @@ final readonly class InMemoryFoundOrganizationRetriever implements FoundOrganiza
             longitude: $geoPoint?->longitude,
             latitude: $geoPoint?->latitude,
             possibleDuplicates: PossibleDuplicates::of($organization, $this->database),
+            contacts: count($state->listOf('contacts', ContactId::class)),
         );
     }
 }

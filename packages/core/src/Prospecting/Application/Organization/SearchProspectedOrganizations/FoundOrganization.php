@@ -36,6 +36,7 @@ final readonly class FoundOrganization
         public ?string $nextExchangeChannel = null,
         public ?string $nextToDoDueOn = null,
         public int $openToDos = 0,
+        public int $contacts = 0,
     ) {
     }
 

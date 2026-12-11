@@ -616,6 +616,7 @@ final class OrganizationContext implements Context
             'dernier échange' => self::describeMilestone($organization->lastExchangeChannel, $organization->lastExchangeAt),
             'prochain échange' => self::describeMilestone($organization->nextExchangeChannel, $organization->nextExchangeAt),
             'actions ouvertes' => (string) $organization->openToDos,
+            'contacts' => (string) $organization->contacts,
             'prochaine action' => null === $organization->nextToDoDueOn ? '' : Vocabulary::describeFrenchDay($organization->nextToDoDueOn),
         ], $columns), $found->organizations);
 

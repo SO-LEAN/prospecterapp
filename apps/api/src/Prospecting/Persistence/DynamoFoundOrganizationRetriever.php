@@ -105,6 +105,7 @@ final readonly class DynamoFoundOrganizationRetriever implements FoundOrganizati
             longitude: $geoPoint?->longitude,
             latitude: $geoPoint?->latitude,
             possibleDuplicates: $possibleDuplicates,
+            contacts: count(Typed::strings($document['contacts'])),
         );
     }
 }
