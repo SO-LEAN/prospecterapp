@@ -10,8 +10,8 @@ use Prospecter\Core\Sales\Domain\Port\Interlocutors;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Lets an opportunity name any contact as its interlocutor, for the tests of its persistence, which Prospecting's
- * contacts do not concern.
+ * Lets an opportunity name any contact as its interlocutor, in the tests of its persistence, where Prospecting's
+ * contacts do not matter.
  */
 final readonly class EveryContactIsAnInterlocutor implements Interlocutors
 {
