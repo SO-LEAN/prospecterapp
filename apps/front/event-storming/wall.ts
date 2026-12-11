@@ -227,6 +227,9 @@ export const HEAD = VIEW + SIZE.sticky + 86 + SIZE.actor - 1
 /** The actor post-its left of a use case: the top of a lone one, and how far apart they stand when there are more. */
 const ACTORS = { alone: 30, pitch: SIZE.actor + 4 } as const
 
+/** The most events a policy's "whenever" names: beyond, it names the first and counts the others, which its card lists. */
+const MOST_EVENTS_NAMED = 4
+
 /** The room between an "Offered where?" hotspot and the actor it stands before. */
 const GAP_ROOM = 10
 
@@ -564,9 +567,11 @@ class WallUnderConstruction {
   }
 
   private wheneverOf(policy: Sticky): string {
-    return this.into(policy.id, 'event')
-      .map((heard) => this.sticky(heard.from).label)
-      .join(' or ')
+    const heard = this.into(policy.id, 'event').map((link) => this.sticky(link.from).label)
+
+    return heard.length > MOST_EVENTS_NAMED
+      ? `${heard[0]} or ${heard.length - 1} other events`
+      : heard.join(' or ')
   }
 
   private commandStep(command: Sticky, lane: string): Step {

@@ -200,6 +200,16 @@ describe('the wall of a context', () => {
     expect(noteOf('policy:ForgetAppointmentOfErasedExchangePolicy').whenever).toBe('Exchange facts changed')
   })
 
+  it('names up to four events a policy hears, and counts the others beyond the first', () => {
+    const policies = wallOf(modelOf('prospecting')).notes.filter((note) => note.kind === 'policy')
+    const wheneverOf = (label: string) => policies.find((note) => note.label === label)?.whenever
+
+    expect([wheneverOf('Push back erasure of contact to attach'), wheneverOf('Track follow up')]).toEqual([
+      'Exchange corrected or Exchange moved or Exchange noted or Exchange planned',
+      'Exchange cancelled or 18 other events',
+    ])
+  })
+
   it('stands an actor post-it just left of each command it sends, one per command', () => {
     const commands = wall.notes.filter((note) => note.kind === 'command' && !note.foreign)
     const sent = commands.filter((command) =>
