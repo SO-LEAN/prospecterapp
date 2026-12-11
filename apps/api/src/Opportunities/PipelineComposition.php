@@ -58,7 +58,7 @@ final readonly class PipelineComposition
 
     /**
      * @param array<string, PersonCard> $interlocutors by person id
-     * @param ?string                    $timeZone      the reader's, which the next opportunities are read on too
+     * @param ?string                   $timeZone      the reader's, which the next opportunities are read on too
      */
     private function stageOf(PipelineStage $stage, array $interlocutors, ?string $timeZone): PipelineStageResource
     {
