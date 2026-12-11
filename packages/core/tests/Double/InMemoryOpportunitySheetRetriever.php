@@ -71,6 +71,7 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
 
         return new OpportunitySheet(
             id: $opportunity->id()->value,
+            accountId: $opportunity->accountId()->value,
             name: $deal->name->value,
             organizationId: $deal->organization->id->value,
             organizationName: $deal->organization->name,

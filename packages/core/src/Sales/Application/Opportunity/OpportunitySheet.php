@@ -24,6 +24,7 @@ final readonly class OpportunitySheet
      */
     public function __construct(
         public string $id,
+        public string $accountId,
         public string $name,
         public string $organizationId,
         public string $organizationName,

@@ -290,6 +290,21 @@
     "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\ReopenRecipientOfErasedExchangePolicy",
     "inbox": false
   },
+  "sales-lose-opportunity-of-unprospected-organization": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["OrganizationFactsChanged.v1", "OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\LoseOpportunityOfUnprospectedOrganizationPolicy",
+    "inbox": true
+  },
+  "sales-forget-interlocutor-of-forgotten-contact": {
+    "context": "sales",
+    "sources": ["prospecter.personal-data"],
+    "events": ["ContactForgotten.v1"],
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\ForgetInterlocutorOfForgottenContactPolicy",
+    "inbox": true
+  },
   "booking-forget-appointment-of-erased-exchange": {
     "context": "booking",
     "sources": ["prospecter.prospecting"],

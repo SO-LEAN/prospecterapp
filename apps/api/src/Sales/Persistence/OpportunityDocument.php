@@ -1,0 +1,199 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sales\Persistence;
+
+use App\Shared\Persistence\Documents;
+use App\Shared\Persistence\Hydrator;
+use App\Shared\Typed;
+use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Domain\Model\ContactId;
+use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\DealParty;
+use Prospecter\Core\Sales\Domain\Model\Engagement;
+use Prospecter\Core\Sales\Domain\Model\ExchangeId;
+use Prospecter\Core\Sales\Domain\Model\LossReason;
+use Prospecter\Core\Sales\Domain\Model\Opportunity;
+use Prospecter\Core\Sales\Domain\Model\OpportunityId;
+use Prospecter\Core\Sales\Domain\Model\OpportunityIntent;
+use Prospecter\Core\Sales\Domain\Model\OpportunityName;
+use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
+use Prospecter\Core\Sales\Domain\Model\OrganizationId;
+use Prospecter\Core\Sales\Domain\Model\Outcome;
+use Prospecter\Core\Sales\Domain\Model\StageEntry;
+use Prospecter\Core\Sales\Domain\Rule\OpportunityPossibilities;
+use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+
+/**
+ * An opportunity as its item keeps it, and the read model read from it without restoring the opportunity (ADR 0088).
+ */
+final class OpportunityDocument
+{
+    /** A start date is a calendar day, without a time or a time zone. */
+    private const string DAY = 'Y-m-d';
+    /** The day's midnight, in the zone its input gave it */
+    private const string MIDNIGHT_OF_DAY = '!Y-m-d';
+    private const string WON = 'won';
+    private const string LOST = 'lost';
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function of(Opportunity $opportunity): array
+    {
+        $state = Hydrator::stateOf($opportunity);
+        $deal = Typed::object($state['deal'], Deal::class);
+        $outcome = Typed::objectOrNull($state['outcome'], Outcome::class);
+
+        return [
+            'id' => Typed::object($state['id'], OpportunityId::class)->value,
+            'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
+            'author' => Typed::object($state['author'], MemberId::class)->value,
+            'name' => $deal->name->value,
+            'organization' => self::party($deal->organization),
+            'endClient' => null === $deal->endClient ? null : self::party($deal->endClient),
+            'interlocutor' => $deal->interlocutor?->value,
+            'openedFrom' => $deal->openedFrom?->value,
+            'dailyRate' => $deal->engagement->dailyRate,
+            'startsOn' => $deal->engagement->startsOn?->format(self::DAY),
+            'days' => $deal->engagement->days,
+            'stage' => Typed::object($state['stage'], OpportunityStage::class)->value,
+            'stages' => array_map(static fn (StageEntry $entry): array => ['stage' => $entry->stage->value, 'enteredAt' => Documents::moment($entry->enteredAt)], Typed::objects($state['stages'], StageEntry::class)),
+            'outcome' => null === $outcome ? null : [
+                'won' => $outcome->isWon(),
+                'lossReason' => $outcome->lossReason?->value,
+                'comment' => $outcome->comment,
+                'closedAt' => Documents::moment($outcome->closedAt),
+            ],
+            'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
+            'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
+        ];
+    }
+
+    /**
+     * Restores the opportunity from its item's untyped document.
+     */
+    public static function opportunity(mixed $document): Opportunity
+    {
+        $document = Typed::document($document);
+
+        return Hydrator::restore(Opportunity::class, [
+            'id' => new OpportunityId(Typed::string($document['id'])),
+            'accountId' => new AccountId(Typed::string($document['accountId'])),
+            'author' => new MemberId(Typed::string($document['author'])),
+            'deal' => self::dealOf($document),
+            'stage' => OpportunityStage::from(Typed::string($document['stage'])),
+            'stages' => self::stagesOf($document),
+            'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
+            'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
+            'outcome' => self::outcomeOf($document),
+        ]);
+    }
+
+    /**
+     * The read model from its item's untyped document.
+     */
+    public static function sheet(mixed $document): OpportunitySheet
+    {
+        $document = Typed::document($document);
+        $deal = self::dealOf($document);
+        $outcome = self::outcomeOf($document);
+
+        return new OpportunitySheet(
+            id: Typed::string($document['id']),
+            accountId: Typed::string($document['accountId']),
+            name: $deal->name->value,
+            organizationId: $deal->organization->id->value,
+            organizationName: $deal->organization->name,
+            endClientId: $deal->endClient?->id->value,
+            endClientName: $deal->endClient?->name,
+            interlocutorId: $deal->interlocutor?->value,
+            openedFromExchangeId: $deal->openedFrom?->value,
+            stage: Typed::string($document['stage']),
+            dailyRate: $deal->engagement->dailyRate,
+            startsOn: $deal->engagement->startsOn,
+            days: $deal->engagement->days,
+            estimatedAmount: $deal->engagement->estimatedAmount(),
+            stages: array_map(static fn (StageEntry $entry): StageInSheet => new StageInSheet($entry->stage->value, $entry->enteredAt), self::stagesOf($document)),
+            outcome: null === $outcome ? null : ($outcome->isWon() ? self::WON : self::LOST),
+            lossReason: $outcome?->lossReason?->value,
+            lossComment: $outcome?->comment,
+            closedAt: $outcome?->closedAt,
+            possibleIntents: array_map(static fn (OpportunityIntent $intent): string => $intent->name, OpportunityPossibilities::given(closed: null !== $outcome)),
+            authorId: Typed::string($document['author']),
+            createdAt: Documents::momentOf(Typed::string($document['createdAt'])),
+            modifiedAt: Documents::momentOf(Typed::string($document['modifiedAt'])),
+        );
+    }
+
+    /**
+     * @return array{id: string, name: string}
+     */
+    private static function party(DealParty $party): array
+    {
+        return ['id' => $party->id->value, 'name' => $party->name];
+    }
+
+    private static function partyOf(mixed $document): DealParty
+    {
+        $document = Typed::document($document);
+
+        return new DealParty(new OrganizationId(Typed::string($document['id'])), Typed::string($document['name']));
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function dealOf(array $document): Deal
+    {
+        $interlocutor = Typed::stringOrNull($document['interlocutor']);
+        $openedFrom = Typed::stringOrNull($document['openedFrom']);
+        $startsOn = Typed::stringOrNull($document['startsOn']);
+
+        return new Deal(
+            OpportunityName::of(Typed::string($document['name'])),
+            self::partyOf($document['organization']),
+            null === $document['endClient'] ? null : self::partyOf($document['endClient']),
+            null === $interlocutor ? null : new ContactId($interlocutor),
+            Engagement::of(
+                Typed::intOrNull($document['dailyRate']),
+                null === $startsOn ? null : (\DateTimeImmutable::createFromFormat(self::MIDNIGHT_OF_DAY, $startsOn) ?: throw new \UnexpectedValueException(sprintf('"%s" is no stored day', $startsOn))),
+                Typed::intOrNull($document['days']),
+            ),
+            null === $openedFrom ? null : new ExchangeId($openedFrom),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return list<StageEntry>
+     */
+    private static function stagesOf(array $document): array
+    {
+        return array_map(
+            static fn (array $entry): StageEntry => new StageEntry(OpportunityStage::from(Typed::string($entry['stage'])), Documents::momentOf(Typed::string($entry['enteredAt']))),
+            Typed::documents($document['stages']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function outcomeOf(array $document): ?Outcome
+    {
+        if (null === $document['outcome']) {
+            return null;
+        }
+
+        $outcome = Typed::document($document['outcome']);
+        $closedAt = Documents::momentOf(Typed::string($outcome['closedAt']));
+
+        return Typed::bool($outcome['won'])
+            ? Outcome::won($closedAt)
+            : Outcome::lost(LossReason::from(Typed::string($outcome['lossReason'])), Typed::stringOrNull($outcome['comment']), $closedAt);
+    }
+}
