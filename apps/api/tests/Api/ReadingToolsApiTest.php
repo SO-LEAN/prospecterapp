@@ -364,6 +364,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('get-my-reminders', [], '/api/me/reminders');
     }
 
+    public function testTheAiReadsTheSalesCalendarOfItsMembersAccount(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('get-my-sales-calendar', ['year' => 2026, 'month' => 5], '/api/me/sales-calendar?year=2026&month=5');
+    }
+
     public function testTheAiReadsThePlatformsOfItsMember(): void
     {
         $this->assertTheToolAnswersAsItsEndpoint('get-my-platforms', [], '/api/me/platforms');

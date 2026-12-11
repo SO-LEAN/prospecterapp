@@ -109,6 +109,23 @@ export interface paths {
         patch: operations["patch_api_me_change_reminders"];
         trace?: never;
     };
+    "/api/me/sales-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's sales calendar over a year or a month: the public holidays of its region, a weekend one included, and the likely bridges. The account's postal code gives the region: Alsace-Moselle adds Good Friday and Saint Stephen's Day */
+        get: operations["get_api_me_sales_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/organization/address": {
         parameters: {
             query?: never;
@@ -1986,6 +2003,20 @@ export interface components {
             /** @default null */
             minutesBefore: number | null;
         };
+        SalesCalendarQuery: {
+            /**
+             * @description The year
+             * @default null
+             * @example 2026
+             */
+            year: number | null;
+            /**
+             * @description The month, from 1 to 12. Without it, the whole year
+             * @default null
+             * @example 4
+             */
+            month: number | null;
+        };
         AddressInput: {
             /** @default null */
             street: string | null;
@@ -2867,6 +2898,38 @@ export interface components {
             /** @enum {integer} */
             minutesBefore: 0 | 5 | 10 | 15 | 30 | 60;
             _links: components["schemas"]["RemindersLinksResource"];
+        };
+        PublicHolidayResource: {
+            /**
+             * Format: date
+             * @example 2026-04-03
+             */
+            day: string;
+            /** @enum {string} */
+            holiday: "newYearsDay" | "goodFriday" | "easterMonday" | "labourDay" | "victoryInEurope" | "ascension" | "whitMonday" | "bastilleDay" | "assumption" | "allSaints" | "armistice" | "christmas" | "saintStephensDay";
+            regional: boolean;
+        };
+        LikelyBridgeResource: {
+            /**
+             * Format: date
+             * @example 2026-05-15
+             */
+            day: string;
+            /** @enum {string} */
+            holiday: "newYearsDay" | "goodFriday" | "easterMonday" | "labourDay" | "victoryInEurope" | "ascension" | "whitMonday" | "bastilleDay" | "assumption" | "allSaints" | "armistice" | "christmas" | "saintStephensDay";
+        };
+        SalesCalendarLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SalesCalendarResource: {
+            /**
+             * @description The public holidays the account's region observes
+             * @enum {string}
+             */
+            holidayCalendar: "national" | "alsaceMoselle";
+            publicHolidays: components["schemas"]["PublicHolidayResource"][];
+            likelyBridges: components["schemas"]["LikelyBridgeResource"][];
+            _links: components["schemas"]["SalesCalendarLinksResource"];
         };
         OrganizationContactLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -4500,6 +4563,62 @@ export interface operations {
                 };
             };
             /** @description Delay not offered */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_sales_calendar: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The year
+                 * @example 2026
+                 */
+                year?: number | null;
+                /**
+                 * @description The month, from 1 to 12. Without it, the whole year
+                 * @example 4
+                 */
+                month?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My sales calendar */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesCalendarResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Invalid period: a missing year, a year outside 2000 to 2100, or a month outside 1 to 12 */
             422: {
                 headers: {
                     [name: string]: unknown;

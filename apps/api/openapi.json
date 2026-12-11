@@ -446,6 +446,84 @@
                 }
             }
         },
+        "/api/me/sales-calendar": {
+            "get": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Get my account's sales calendar over a year or a month: the public holidays of its region, a weekend one included, and the likely bridges. The account's postal code gives the region: Alsace-Moselle adds Good Friday and Saint Stephen's Day",
+                "operationId": "get_api_me_sales_calendar",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "The year",
+                        "required": false,
+                        "schema": {
+                            "description": "The year",
+                            "type": "integer",
+                            "example": 2026,
+                            "nullable": true,
+                            "default": null,
+                            "maximum": 2100,
+                            "minimum": 2000
+                        },
+                        "example": 2026
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "description": "The month, from 1 to 12. Without it, the whole year",
+                        "required": false,
+                        "schema": {
+                            "description": "The month, from 1 to 12. Without it, the whole year",
+                            "type": "integer",
+                            "example": 4,
+                            "nullable": true,
+                            "default": null,
+                            "maximum": 12,
+                            "minimum": 1
+                        },
+                        "example": 4
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "My sales calendar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SalesCalendarResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a user",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid period: a missing year, a year outside 2000 to 2100, or a month outside 1 to 12",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/organization/address": {
             "patch": {
                 "tags": [
@@ -9209,6 +9287,29 @@
                 },
                 "type": "object"
             },
+            "SalesCalendarQuery": {
+                "properties": {
+                    "year": {
+                        "description": "The year",
+                        "type": "integer",
+                        "example": 2026,
+                        "nullable": true,
+                        "default": null,
+                        "maximum": 2100,
+                        "minimum": 2000
+                    },
+                    "month": {
+                        "description": "The month, from 1 to 12. Without it, the whole year",
+                        "type": "integer",
+                        "example": 4,
+                        "nullable": true,
+                        "default": null,
+                        "maximum": 12,
+                        "minimum": 1
+                    }
+                },
+                "type": "object"
+            },
             "AddressInput": {
                 "properties": {
                     "street": {
@@ -10997,6 +11098,119 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/RemindersLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "PublicHolidayResource": {
+                "required": [
+                    "day",
+                    "holiday",
+                    "regional"
+                ],
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-04-03"
+                    },
+                    "holiday": {
+                        "type": "string",
+                        "enum": [
+                            "newYearsDay",
+                            "goodFriday",
+                            "easterMonday",
+                            "labourDay",
+                            "victoryInEurope",
+                            "ascension",
+                            "whitMonday",
+                            "bastilleDay",
+                            "assumption",
+                            "allSaints",
+                            "armistice",
+                            "christmas",
+                            "saintStephensDay"
+                        ]
+                    },
+                    "regional": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "LikelyBridgeResource": {
+                "required": [
+                    "day",
+                    "holiday"
+                ],
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-05-15"
+                    },
+                    "holiday": {
+                        "type": "string",
+                        "enum": [
+                            "newYearsDay",
+                            "goodFriday",
+                            "easterMonday",
+                            "labourDay",
+                            "victoryInEurope",
+                            "ascension",
+                            "whitMonday",
+                            "bastilleDay",
+                            "assumption",
+                            "allSaints",
+                            "armistice",
+                            "christmas",
+                            "saintStephensDay"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "SalesCalendarLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SalesCalendarResource": {
+                "required": [
+                    "holidayCalendar",
+                    "publicHolidays",
+                    "likelyBridges",
+                    "_links"
+                ],
+                "properties": {
+                    "holidayCalendar": {
+                        "description": "The public holidays the account's region observes",
+                        "type": "string",
+                        "enum": [
+                            "national",
+                            "alsaceMoselle"
+                        ]
+                    },
+                    "publicHolidays": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PublicHolidayResource"
+                        }
+                    },
+                    "likelyBridges": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LikelyBridgeResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/SalesCalendarLinksResource"
                     }
                 },
                 "type": "object"
