@@ -47,4 +47,17 @@ class MyTeamApiTest extends ApiTestCase
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']],
         ], $team['members']);
     }
+
+    public function testOnlyAMemberWithTheRightToManagePersonalDataSeesTheirColleaguesPictures(): void
+    {
+        $this->login();
+        $picture = self::valueAt($this->uploadImage('/api/me/picture'), 'picture');
+
+        $this->assertSame($picture, self::valueAt($this->requestJson('GET', '/api/me/team'), 'members', 0, 'picture'));
+
+        $this->login('assistant-user');
+        $colleague = self::valueAt($this->requestJson('GET', '/api/me/team'), 'members', 0);
+
+        $this->assertSame(['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']], $colleague);
+    }
 }
