@@ -6,6 +6,7 @@ namespace App\Contacts;
 
 use App\Contacts\Resource\ContactLinksResource;
 use App\Contacts\Resource\ContactResource;
+use App\Opportunities\ContactOpportunities;
 use App\PersonalData\Persistence\PersonRevisions;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
@@ -23,7 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  * Composes a contact's sheet (ADR 0217). PersonalData reads the person, with what the reader may do with them.
  * Prospecting says what the reader may do with the contact's timeline, and whether the contact waits for the reader to
  * attach them. Connectors says whether the e-mails exchanged with the contact may be caught up. Campaigns keeps their
- * tags. Each context answers its own query about the contact, and the composition puts the parts side by side. A
+ * tags. Sales offers their opportunities. Each context answers its own query about the contact, and the composition puts the parts side by side. A
  * command returns nothing, so a controller reads the contact again after it to answer with the fresh resource.
  */
 final readonly class ContactComposition
@@ -41,6 +42,7 @@ final readonly class ContactComposition
         private IntentLinks $intentLinks,
         private PersonRevisions $revisions,
         private ImageResourceFactory $images,
+        private ContactOpportunities $opportunities,
     ) {
     }
 
@@ -52,6 +54,7 @@ final readonly class ContactComposition
         $this->consultContactToAttach->__invoke(new ConsultContactToAttach($reader, $id), $toAttach);
         $mail = new ContactMailPresenter($this->links, $this->intentLinks, $id);
         $this->consultMailCatchUpIntents->__invoke(ConsultMailCatchUpIntents::ofContact($reader, $id), $mail);
+        $opportunities = $this->opportunities->linksOf($id);
         $card = new ContactCardPresenter($this->links);
         $this->revisions->watch($id);
         $this->consultPerson->__invoke(new ConsultPerson($reader, $id), $card);
@@ -80,8 +83,8 @@ final readonly class ContactComposition
                 tags: $this->links->to('api_contacts_tags', ['id' => $id]),
                 proposedOrganization: $toAttach->proposedOrganization,
                 reimportGmail: $mail->links->reimportGmail,
-                opportunities: $this->links->to('api_contacts_opportunities', ['id' => $id]),
-                openOpportunity: $this->links->to('api_opportunities_open'),
+                opportunities: $opportunities->opportunities,
+                openOpportunity: $opportunities->openOpportunity,
             ),
             possibleDuplicates: $card->possibleDuplicates,
             createdByAnAI: $contact->createdByAnAI,
