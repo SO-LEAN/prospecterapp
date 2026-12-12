@@ -7,7 +7,7 @@ namespace App\Shared\Messaging;
 use App\Shared\Typed;
 
 /**
- * A message in the failures queue, the worker's invocation it holds (null when it holds none) and the receipt that
+ * A message in the failures queue. It holds the worker's invocation (null when it holds none) and the receipt that
  * deletes the message. Lambda and the worker write the message in Lambda's failure envelope: the invocation is its
  * `requestPayload`. A rule of the bus that could not deliver writes the event as the bus received it, with the rule
  * and the error in the message's attributes: the invocation is what the rule's target would have made of the event.
