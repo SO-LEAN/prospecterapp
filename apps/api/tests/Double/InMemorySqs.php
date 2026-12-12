@@ -12,7 +12,8 @@ use GuzzleHttp\Promise\PromiseInterface;
 
 /**
  * SQS as the client of the SDK reaches it, in memory: one queue per name, its messages kept in order, received ten
- * at most at a time and hidden once received, until deleted; it counts those waiting, visible or hidden.
+ * at most at a time with their attributes, and hidden once received, until deleted; it counts those waiting, visible
+ * or hidden.
  */
 final class InMemorySqs
 {
@@ -22,6 +23,8 @@ final class InMemorySqs
     private array $queues = [];
     /** @var array<string, true> the receipts received, hidden from the next receive */
     private array $received = [];
+    /** @var array<string, array<string, string>> the string attributes of each message that has some, by its receipt */
+    private array $attributes = [];
     private int $sent = 0;
 
     /**
@@ -32,9 +35,14 @@ final class InMemorySqs
         return array_values(array_map(static fn (string $body): array => Typed::document(json_decode($body, true, flags: \JSON_THROW_ON_ERROR)), $this->queues[$queue] ?? []));
     }
 
-    public function send(string $queue, string $body): void
+    /**
+     * @param array<string, string> $attributes
+     */
+    public function send(string $queue, string $body, array $attributes = []): void
     {
-        $this->queues[$queue]['receipt-'.++$this->sent] = $body;
+        $receipt = 'receipt-'.++$this->sent;
+        $this->queues[$queue][$receipt] = $body;
+        $this->attributes[$receipt] = $attributes;
     }
 
     public function __invoke(CommandInterface $command): PromiseInterface
@@ -42,11 +50,16 @@ final class InMemorySqs
         return Create::promiseFor(new Result(match ($command->getName()) {
             'GetQueueUrl' => ['QueueUrl' => self::URL.Typed::string($command['QueueName'])],
             'SendMessage' => $this->sendMessage($this->queueOf($command), Typed::string($command['MessageBody'])),
-            'ReceiveMessage' => ['Messages' => $this->receive($this->queueOf($command), Typed::int($command['MaxNumberOfMessages'] ?? 1))],
+            'ReceiveMessage' => ['Messages' => $this->receive($this->queueOf($command), Typed::int($command['MaxNumberOfMessages'] ?? 1), $this->asksAllAttributes($command))],
             'DeleteMessage' => $this->delete($this->queueOf($command), Typed::string($command['ReceiptHandle'])),
             'GetQueueAttributes' => ['Attributes' => $this->countsOf($this->queueOf($command))],
             default => throw new \LogicException(sprintf('The SQS of the tests does not answer %s', $command->getName())),
         }));
+    }
+
+    private function asksAllAttributes(CommandInterface $command): bool
+    {
+        return in_array('All', Typed::array($command['MessageAttributeNames'] ?? []), true);
     }
 
     private function queueOf(CommandInterface $command): string
@@ -65,14 +78,53 @@ final class InMemorySqs
     }
 
     /**
-     * @return list<array{MessageId: string, ReceiptHandle: string, Body: string}>
+     * @return list<array{MessageId: string, ReceiptHandle: string, Body: string, MessageAttributes?: array<string, array{DataType: string, StringValue: string}>, MD5OfMessageAttributes?: string}>
      */
-    private function receive(string $queue, int $most): array
+    private function receive(string $queue, int $most, bool $withAttributes): array
     {
         $visible = array_slice(array_diff_key($this->queues[$queue] ?? [], $this->received), 0, $most, true);
         $this->received += array_fill_keys(array_keys($visible), true);
 
-        return array_map(static fn (string $receipt, string $body): array => ['MessageId' => 'message-of-'.$receipt, 'ReceiptHandle' => $receipt, 'Body' => $body], array_keys($visible), $visible);
+        return array_map(fn (string $receipt, string $body): array => ['MessageId' => 'message-of-'.$receipt, 'ReceiptHandle' => $receipt, 'Body' => $body] + $this->attributesOf($receipt, $withAttributes), array_keys($visible), $visible);
+    }
+
+    /**
+     * SQS gives a message's attributes only when asked, and leaves the key out when the message has none.
+     *
+     * @return array{MessageAttributes?: array<string, array{DataType: string, StringValue: string}>, MD5OfMessageAttributes?: string}
+     */
+    private function attributesOf(string $receipt, bool $asked): array
+    {
+        $attributes = $this->attributes[$receipt] ?? [];
+        if (!$asked || [] === $attributes) {
+            return [];
+        }
+
+        return [
+            'MessageAttributes' => array_map(static fn (string $value): array => ['DataType' => 'String', 'StringValue' => $value], $attributes),
+            'MD5OfMessageAttributes' => self::md5Of($attributes),
+        ];
+    }
+
+    /**
+     * The digest that SQS gives with string attributes, and that the SDK checks.
+     *
+     * @param array<string, string> $attributes
+     */
+    private static function md5Of(array $attributes): string
+    {
+        ksort($attributes);
+        $encoded = '';
+        foreach ($attributes as $name => $value) {
+            $encoded .= self::piece($name).self::piece('String').pack('c', 0x01).self::piece($value);
+        }
+
+        return md5($encoded);
+    }
+
+    private static function piece(string $text): string
+    {
+        return pack('N', strlen($text)).$text;
     }
 
     /**

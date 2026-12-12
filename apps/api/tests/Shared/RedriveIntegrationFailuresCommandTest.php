@@ -14,7 +14,8 @@ use Tests\App\Double\InMemorySqs;
 
 /**
  * The redrive gives the worker again, asynchronously, the invocation each failure keeps, whether Lambda gave it up
- * or the worker refused it, then forgets it; a message keeping none is left in the queue.
+ * or the worker refused it, or the invocation a rule of the bus could not deliver, then forgets it; a message keeping
+ * none is left in the queue.
  */
 class RedriveIntegrationFailuresCommandTest extends KernelTestCase
 {
@@ -36,6 +37,28 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
         $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
     }
 
+    public function testAnEventThatARuleCouldNotDeliverIsGivenAsTheRuleWouldHaveGivenIt(): void
+    {
+        $this->queue()->send(self::FAILURES, $this->eventOfTheBus(), [
+            'RULE_ARN' => 'arn:aws:events:eu-west-3:123456789012:rule/prospecter-test-integration/prospecting-track-follow-up',
+            'TARGET_ARN' => 'arn:aws:lambda:eu-west-3:123456789012:function:prospecter-test-worker',
+            'ERROR_CODE' => 'NO_PERMISSIONS',
+            'ERROR_MESSAGE' => 'The rule may not invoke the worker',
+        ]);
+
+        $tester = $this->tester();
+        $this->assertSame(Command::SUCCESS, $tester->execute([]));
+
+        $this->assertSame([['function' => 'prospecter-test-worker', 'type' => 'Event', 'payload' => [
+            'subscription' => 'prospecting-track-follow-up',
+            'source' => 'prospecter.prospecting',
+            'detailType' => 'ProspectingStopped.v1',
+            'detail' => ['eventId' => 'event-1', 'payload' => ['organizationId' => 'organization-1']],
+        ]]], $this->lambda()->invocations);
+        $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
+        $this->assertStringContainsString('The message message-of-receipt-1 (NO_PERMISSIONS: The rule may not invoke the worker): given to the worker again', $this->flattened($tester->getDisplay()));
+    }
+
     public function testAMessageKeepingNoInvocationIsLeftInTheQueue(): void
     {
         $this->queue()->send(self::FAILURES, '{"source": "prospecter.prospecting"}');
@@ -48,7 +71,35 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
 
     private function redrive(): int
     {
-        return new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:integration:redrive'))->execute([]);
+        return $this->tester()->execute([]);
+    }
+
+    private function tester(): CommandTester
+    {
+        return new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:integration:redrive'));
+    }
+
+    private function flattened(string $display): string
+    {
+        return trim((string) preg_replace('/[\s!\[\]]+/', ' ', $display));
+    }
+
+    /**
+     * The event as the bus received it, before the rule's target turned it into the worker's invocation.
+     */
+    private function eventOfTheBus(): string
+    {
+        return json_encode([
+            'version' => '0',
+            'id' => 'bus-event-1',
+            'detail-type' => 'ProspectingStopped.v1',
+            'source' => 'prospecter.prospecting',
+            'account' => '123456789012',
+            'time' => '2026-12-11T13:20:00Z',
+            'region' => 'eu-west-3',
+            'resources' => [],
+            'detail' => ['eventId' => 'event-1', 'payload' => ['organizationId' => 'organization-1']],
+        ], \JSON_THROW_ON_ERROR);
     }
 
     private function queue(): InMemorySqs
