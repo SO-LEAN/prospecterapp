@@ -133,6 +133,15 @@ describe('« À relancer »', () => {
     expect(names()).toHaveLength(5)
   })
 
+  it('unfolds nothing when exactly five organizations are to follow up', async () => {
+    theApiAnswers({ ...SEVEN_LEFT_QUIET, items: SEVEN_LEFT_QUIET.items.slice(0, 5) })
+    await showTheCard(theAppsCache())
+
+    const card = await screen.findByRole('region', { name: 'À relancer' })
+    expect(await within(card).findAllByRole('link')).toHaveLength(5)
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument()
+  })
+
   it('offers to see them all only when more than five are to follow up', async () => {
     theApiAnswers(SAFRAN_LEFT_QUIET)
     await showTheCard(theAppsCache())
