@@ -19,4 +19,9 @@ interface OpportunitySheetRetriever
      * @throws UnknownOpportunity when the account has no opportunity with this id
      */
     public function get(AccountId $accountId, OpportunityId $id): OpportunitySheet;
+
+    /**
+     * @return list<OpportunitySheet> the account's open opportunities, in no order
+     */
+    public function openOf(AccountId $accountId): array;
 }

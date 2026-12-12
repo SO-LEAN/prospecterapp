@@ -572,6 +572,10 @@ use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\KeptOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipelineHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\Pipeline;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunityHandler;
@@ -1155,6 +1159,16 @@ final class Application
         $kept = new KeptOpportunity();
 
         return $this->ask(new ConsultOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations), $query, $kept) ? $kept->opportunity : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     */
+    public function consultPipeline(ConsultPipeline $query): ?Pipeline
+    {
+        $kept = new KeptPipeline();
+
+        return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations), $query, $kept) ? $kept->pipeline : null;
     }
 
     public function consultOrganization(ConsultOrganization $query): ?OrganizationSheet
