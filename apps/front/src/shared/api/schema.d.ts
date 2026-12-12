@@ -541,6 +541,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/organizations-to-follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the organizations of the member's account to follow up. An organization is to follow up when a call planned with it has passed and nobody logged it. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member's clock. That clock is UTC unless the request gives their time zone */
+        get: operations["get_api_me_organizations_to_follow_up"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organizations/{id}/observations": {
         parameters: {
             query?: never;
@@ -2381,6 +2398,19 @@ export interface components {
              */
             withoutNextStep: boolean;
         };
+        WhoToFollowUpQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * @description The days without an exchange held after which an organization without a next step is to follow up
+             * @default 14
+             */
+            quietForDays: number;
+        };
         TimelineQuery: {
             /** @default null */
             after: string | null;
@@ -3545,6 +3575,37 @@ export interface components {
         OrganizationListResource: {
             items: components["schemas"]["OrganizationInListResource"][];
             _links: components["schemas"]["OrganizationPageLinksResource"];
+        };
+        OrganizationToFollowUpLinksResource: {
+            organization: components["schemas"]["LinkResource"];
+        };
+        OrganizationToFollowUpResource: {
+            id: string;
+            name: string;
+            /**
+             * @description missedCall: a call planned with it has passed and nobody logged it; quiet: it has had no next step and no exchange held for the days asked
+             * @enum {string}
+             */
+            reason: "missedCall" | "quiet";
+            /** @description The days since its last exchange held, on the reader's clock. None without one */
+            quietDays?: number | null;
+            /** @description Its last exchange done or missed */
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            /**
+             * Format: date-time
+             * @description When the oldest call planned with it and never logged was to take place
+             */
+            missedCallAt?: string | null;
+            _links: components["schemas"]["OrganizationToFollowUpLinksResource"];
+        };
+        WhoToFollowUpLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        WhoToFollowUpResource: {
+            /** @description The days without an exchange held after which an organization without a next step is to follow up */
+            quietForDays: number;
+            items: components["schemas"]["OrganizationToFollowUpResource"][];
+            _links: components["schemas"]["WhoToFollowUpLinksResource"];
         };
         RegionFigureResource: {
             code: string;
@@ -6803,6 +6864,59 @@ export interface operations {
             };
             /** @description Unknown organization, or one in another account */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_organizations_to_follow_up: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The days without an exchange held after which an organization without a next step is to follow up */
+                quietForDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The missed calls first, the oldest first, then the organizations quiet for the longest */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhoToFollowUpResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone, or fewer than one quiet day */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
