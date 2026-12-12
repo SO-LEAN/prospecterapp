@@ -107,3 +107,12 @@ Fonctionnalité: Consulter ce que j'ai à traiter
     Et je suis connecté en tant qu'un autre prospecteur de "SOLEAN IT"
     Quand je consulte ce que j'ai à traiter
     Alors je n'ai rien à traiter
+
+  Scénario: Ce que j'ai à traiter compte les organisations à relancer
+    Soit l'organisation "Globex" appartient à "SOLEAN IT"
+    Et le contact "Grace Hopper" de "Globex"
+    Et nous sommes le 27/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 10/11/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Grace Hopper" le 12/11/2026 à 9h00
+    Quand je consulte ce que j'ai à traiter
+    Alors il y a 2 organisations à relancer

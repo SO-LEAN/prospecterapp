@@ -24,8 +24,10 @@ final readonly class WhatIsToProcess
      *                                                      due on the reading day
      * @param list<ContactToAttachInList> $contactsToAttach the contacts who wait for the prospector to attach them, the
      *                                                      next to be erased first (ADR 0146)
+     * @param int                         $toFollowUp       how many of the account's organizations are to follow up
+     *                                                      after the usual quiet days (`ConsultWhoToFollowUp`)
      */
-    public function __construct(public array $exchanges, public array $possibleIntents, public array $toDos, public array $daysOverdue, public array $contactsToAttach, public Interlocutors $interlocutors)
+    public function __construct(public array $exchanges, public array $possibleIntents, public array $toDos, public array $daysOverdue, public array $contactsToAttach, public Interlocutors $interlocutors, public int $toFollowUp)
     {
     }
 }
