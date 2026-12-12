@@ -89,6 +89,17 @@ const previewButtonOf = (name: string) =>
 
 const rowOf = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
 
+/** The cell of the organization's row under the column's header. */
+function cellOf(name: string, header: string) {
+  const column = screen.getAllByRole('columnheader').findIndex((each) => each.textContent === header)
+  const cell = within(rowOf(name)).getAllByRole('cell')[column]
+  if (!cell) throw new Error(`No cell under ${header}`)
+  return cell
+}
+
+/** Nothing planned and nothing to do: what the follow-up of an organization says before any exchange. */
+const NO_FOLLOW_UP = { openToDos: 0 }
+
 describe('OrganizationsTable', () => {
   it('shows on its row the organization’s name, linked to its card, and its locality', async () => {
     await renderTheTable(aSummary({ postalCode: '75015', city: 'Paris', country: 'FR' }))
@@ -107,6 +118,10 @@ describe('OrganizationsTable', () => {
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Organisation',
       'Localité',
+      'Dernier échange',
+      'Prochaine étape',
+      'Actions ouvertes',
+      'Contacts',
       'Tags',
       'Signalements',
       'Aperçu',
@@ -142,6 +157,86 @@ describe('OrganizationsTable', () => {
     const name = screen.getByRole('link', { name: 'Safran SA' })
     expect(name).toHaveClass('hover:underline')
     expect(name.className).not.toMatch(/text-(primary|link)/)
+  })
+
+  describe('its follow-up', () => {
+    it('shows the last exchange’s channel and its day, with how long ago it was', async () => {
+      await renderTheTable(
+        aSummary({
+          followUp: { ...NO_FOLLOW_UP, lastExchange: { at: '2026-11-11T10:00:00+00:00', channel: 'call' } },
+        }),
+      )
+
+      const cell = cellOf('Safran SA', 'Dernier échange')
+      expect(within(cell).getByText('Appel')).toBeInTheDocument()
+      expect(within(cell).getByText('mer. 11 nov. (il y a 7 jours)')).toBeInTheDocument()
+    })
+
+    it('shows as the next step the next exchange’s channel and its day, with how far it is', async () => {
+      await renderTheTable(
+        aSummary({
+          followUp: {
+            ...NO_FOLLOW_UP,
+            nextExchange: { at: '2026-11-29T17:45:00+00:00', channel: 'videoCall' },
+          },
+        }),
+      )
+
+      const cell = cellOf('Safran SA', 'Prochaine étape')
+      expect(within(cell).getByText('Visio')).toBeInTheDocument()
+      expect(within(cell).getByText('dim. 29 nov. (dans 11 jours)')).toBeInTheDocument()
+    })
+
+    it('shows as the next step the next to-do’s day when no exchange is planned', async () => {
+      await renderTheTable(aSummary({ followUp: { openToDos: 2, nextToDoDueOn: '2026-11-20' } }))
+
+      const cell = cellOf('Safran SA', 'Prochaine étape')
+      expect(within(cell).getByText('Action')).toBeInTheDocument()
+      expect(within(cell).getByText('ven. 20 nov. (après-demain)')).toBeInTheDocument()
+    })
+
+    it('says in red that nothing is planned and nothing is left to do', async () => {
+      await renderTheTable(aSummary({ followUp: NO_FOLLOW_UP }))
+
+      const none = within(cellOf('Safran SA', 'Prochaine étape')).getByText('Aucune prochaine étape')
+      expect(none).toHaveClass('text-destructive')
+    })
+
+    it('counts the open to-dos', async () => {
+      await renderTheTable(aSummary({ followUp: { openToDos: 2, nextToDoDueOn: '2026-11-20' } }))
+
+      expect(cellOf('Safran SA', 'Actions ouvertes')).toHaveTextContent(/^2$/)
+    })
+
+    it('counts the contacts', async () => {
+      await renderTheTable(aSummary({ contacts: 3 }))
+
+      expect(cellOf('Safran SA', 'Contacts')).toHaveTextContent(/^3$/)
+    })
+
+    it('says nothing of a follow-up the search does not give, as a tag search', async () => {
+      await renderTheTable(aSummary({}))
+
+      for (const header of ['Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
+        expect(cellOf('Safran SA', header)).toBeEmptyDOMElement()
+      }
+    })
+
+    it('shows the exchange planned rather than the to-do as the next step', async () => {
+      await renderTheTable(
+        aSummary({
+          followUp: {
+            openToDos: 1,
+            nextToDoDueOn: '2026-11-20',
+            nextExchange: { at: '2026-11-29T17:45:00+00:00', channel: 'videoCall' },
+          },
+        }),
+      )
+
+      expect(cellOf('Safran SA', 'Prochaine étape')).toHaveTextContent(
+        /^Visiodim\. 29 nov\. \(dans 11 jours\)$/,
+      )
+    })
   })
 
   it('shows the organization’s logo in its small size', async () => {
