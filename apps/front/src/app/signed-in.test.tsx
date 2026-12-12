@@ -116,9 +116,18 @@ function theApiAnswers(...myAccount: Answer[]) {
     }
     if (pathname === '/api/me/exchanges-to-process') {
       return json(
-        { items: [], toDos: [], contactsToAttach: [], _links: { self: { href: pathname, method: 'GET' } } },
+        {
+          items: [],
+          toDos: [],
+          contactsToAttach: [],
+          toFollowUp: 0,
+          _links: { self: { href: pathname, method: 'GET' } },
+        },
         200,
       )
+    }
+    if (pathname === '/api/me/organizations-to-follow-up') {
+      return json({ quietForDays: 14, items: [], _links: { self: { href: pathname, method: 'GET' } } }, 200)
     }
     return refused(404, 'notFound')
   })

@@ -159,9 +159,22 @@ const aContactToAttachWithALongName = {
   _links: { self: { href: '/api/contacts/0190a1c0-0000-7000-8000-0000000e2e00', method: 'GET' } },
 }
 
+/** An organization whose name is too long for a phone, to follow up for a missed call. */
+const anOrganizationToFollowUpWithALongName = {
+  id: '0190a1c0-0000-7000-8000-0000000e2e01',
+  name: A_LONG_NAME,
+  reason: 'missedCall',
+  quietDays: null,
+  lastExchange: null,
+  missedCallAt: '2026-11-02T09:00:00.000Z',
+  _links: {
+    organization: { href: '/api/organizations/0190a1c0-0000-7000-8000-0000000e2e01', method: 'GET' },
+  },
+}
+
 /**
  * The names « Aujourd’hui » lists are too long for a phone, whatever the local data say: what is to process, with one
- * more contact to attach, and the exchanges of my day.
+ * more contact to attach, the exchanges of my day, and one organization to follow up.
  */
 async function myDayWithLongNames(page: Page) {
   await page.route(
@@ -190,6 +203,17 @@ async function myDayWithLongNames(page: Page) {
       })
     },
   )
+  await page.route(
+    (url) => url.pathname === '/api/me/organizations-to-follow-up',
+    async (route) => {
+      const response = await route.fetch()
+      const whoToFollowUp = await response.json()
+      await route.fulfill({
+        response,
+        json: { ...whoToFollowUp, items: [anOrganizationToFollowUpWithALongName] },
+      })
+    },
+  )
 }
 
 /** « À traiter » shows its five most urgent lines: past them, « Voir tout » unfolds the rest, the contact at its end. */
@@ -207,6 +231,7 @@ test('on a phone, the dashboard fits the width of the screen, whatever the names
   await unfoldWhatIsToProcess(page)
 
   await expect(page.getByText(A_LONG_EMAIL)).toBeVisible()
+  await expect(page.getByRole('link', { name: A_LONG_NAME })).toBeVisible()
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
 })
 

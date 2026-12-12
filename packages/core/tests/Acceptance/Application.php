@@ -413,6 +413,10 @@ use Prospecter\Core\Prospecting\Application\Organization\CompleteOrganization\Co
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganizationHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\KeptOrganization;
+use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\ConsultWhoToFollowUpHandler;
+use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\KeptWhoToFollowUp;
+use Prospecter\Core\Prospecting\Application\Organization\ConsultWhoToFollowUp\WhoToFollowUp;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHolding\DetachFromHoldingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\DetachFromHoldingNoLongerProspected\DetachFromHoldingNoLongerProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\DiscardRemovedLogo\DiscardRemovedLogoHandler;
@@ -1202,6 +1206,13 @@ final class Application
         return $this->ask(new SearchProspectedOrganizationsHandler($this->foundOrganizationRetriever, $this->foundOrganizationRetriever, $this->followUps, $this->prospectors, new PersonalDataFoundContacts(new WhichContactsAreFoundByHandler($this->contactPageRetriever, $this->readers)), new InMemoryOrganizationOfContactRetriever($this->database)), $query, $kept) ? $kept->page : null;
     }
 
+    public function consultWhoToFollowUp(ConsultWhoToFollowUp $query): ?WhoToFollowUp
+    {
+        $kept = new KeptWhoToFollowUp();
+
+        return $this->ask(new ConsultWhoToFollowUpHandler($this->followUps, $this->foundOrganizationRetriever, $this->prospectors), $query, $kept) ? $kept->toFollowUp : null;
+    }
+
     /**
      * @return list<FoundOrganization>|null
      */
@@ -1639,7 +1650,7 @@ final class Application
     {
         $kept = new KeptWhatIsToProcess();
 
-        return $this->ask(new ConsultWhatIsToProcessHandler($this->agendaRetriever, $this->toDoListRetriever, $this->prospectors, $this->contactsToAttachRetriever, $this->agendaInterlocutors, $this->knownContacts), $query, $kept) ? $kept->toProcess : null;
+        return $this->ask(new ConsultWhatIsToProcessHandler($this->agendaRetriever, $this->toDoListRetriever, $this->prospectors, $this->contactsToAttachRetriever, $this->agendaInterlocutors, $this->knownContacts, $this->followUps), $query, $kept) ? $kept->toProcess : null;
     }
 
     /**

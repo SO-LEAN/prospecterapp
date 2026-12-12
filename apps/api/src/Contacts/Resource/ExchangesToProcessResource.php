@@ -25,6 +25,8 @@ final readonly class ExchangesToProcessResource
         public array $toDos,
         #[OA\Property(description: 'The contacts the member met who wait for the member to attach them to an organization. The first to be erased comes first (ADR 0146)')]
         public array $contactsToAttach,
+        #[OA\Property(description: 'How many of the account\'s organizations are to follow up after 14 quiet days, as `GET /api/me/organizations-to-follow-up` lists them')]
+        public int $toFollowUp,
         #[SerializedName('_links')]
         public ExchangesToProcessLinksResource $links,
     ) {
