@@ -36,8 +36,9 @@ final class InMemoryFollowUpSourceRetriever implements FollowUpSourceRetriever
         $held = new InMemoryHeldExchangeRetriever($database)->ofIds($accountId, array_map(static fn (Exchange $exchange): ExchangeId => $exchange->id(), $kept));
         $past = array_filter($held, static fn (HeldExchange $exchange): bool => $exchange->startsAt <= $asOf && ExchangeStatus::from($exchange->status)->wasHeld());
         usort($past, static fn (HeldExchange $one, HeldExchange $other): int => $other->startsAt <=> $one->startsAt);
-        $toCome = array_filter($held, static fn (HeldExchange $exchange): bool => $exchange->startsAt > $asOf && ExchangeStatus::Planned->value === $exchange->status);
+        $lastHeld = $past[0] ?? null;
+        $planned = array_filter($held, static fn (HeldExchange $exchange): bool => ExchangeStatus::Planned->value === $exchange->status && ($exchange->startsAt > $asOf || $exchange->startsAt > $lastHeld?->startsAt));
 
-        return [...array_slice($past, 0, 1), ...array_values($toCome)];
+        return [...array_slice($past, 0, 1), ...array_values($planned)];
     }
 }

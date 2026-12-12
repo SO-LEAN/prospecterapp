@@ -118,6 +118,16 @@ final class FollowUpTest extends TestCase
         $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-18 09:00'), Channel::Call), $followUp->missedCallAsOf(new \DateTimeImmutable(self::READING)));
     }
 
+    public function testACallPlannedBeforeTheLastExchangeHeldIsNoLongerMissed(): void
+    {
+        $followUp = $this->followUpOf([
+            $this->exchange(ExchangeStatus::Planned, '2026-11-18 09:00', Channel::Call),
+            $this->exchange(ExchangeStatus::Done, '2026-11-19 09:00', Channel::Email),
+        ]);
+
+        $this->assertNull($followUp->missedCallAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
     /**
      * @param array{ExchangeStatus, string, Channel} $exchange
      */

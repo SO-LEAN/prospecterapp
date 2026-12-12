@@ -90,11 +90,12 @@ final readonly class FollowUp
     }
 
     /**
-     * The oldest call planned before the moment that nobody logged done, missed or cancelled.
+     * The oldest call planned before the moment that nobody logged done, missed or cancelled. A call planned before
+     * the last exchange held is no longer missed: the organization was met since.
      */
     public function missedCallAsOf(\DateTimeImmutable $asOf): ?Milestone
     {
-        return array_find($this->planned, static fn (Milestone $planned): bool => Channel::Call === $planned->channel && $planned->at < $asOf);
+        return array_find($this->planned, fn (Milestone $planned): bool => Channel::Call === $planned->channel && $planned->at < $asOf && $planned->at > $this->lastExchange?->at);
     }
 
     /**
