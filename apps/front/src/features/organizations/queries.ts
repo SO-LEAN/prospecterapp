@@ -25,8 +25,11 @@ export const ORGANIZATIONS_ORDERS = [
   'lastExchangeDescending',
 ] as const satisfies OrganizationsOrder[]
 
-/** How the search lists what it finds: in which order. The address keeps it, without its default. */
-export type OrganizationsView = { order?: OrganizationsOrder }
+/**
+ * How the search lists what it finds: in which order, and whether only the organizations without a next step. The
+ * address keeps them, without their defaults.
+ */
+export type OrganizationsView = { order?: OrganizationsOrder; withoutNextStep?: true }
 
 /** The organizations that the search finds, one slice at a time. "Load more" asks for the next slice. */
 export const organizationSlicesQuery = (q: string, view: OrganizationsView = {}) =>

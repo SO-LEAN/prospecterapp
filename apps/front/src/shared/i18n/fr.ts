@@ -592,6 +592,7 @@ export const fr = {
         toDo: 'action',
       },
     },
+    withoutNextStep: 'Sans prochaine étape',
     order: {
       title: 'Trier',
       newest: 'Les plus récentes',

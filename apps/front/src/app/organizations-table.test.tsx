@@ -505,6 +505,42 @@ describe('the organizations’ table', () => {
       expect(router.state.location.search).toMatchObject({ order: 'lastExchangeAscending' })
     })
 
+    it('keeps only the organizations with nothing planned and nothing to do, once filtered so', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&withoutNextStep=true': aSlice([safran]),
+      })
+      const router = await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sans prochaine étape' }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Safran SA']))
+      expect(screen.getByRole('button', { name: 'Sans prochaine étape' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(router.state.location.search).toMatchObject({ withoutNextStep: true })
+    })
+
+    it('lists them all again once the filter is off, which the address no longer names', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&withoutNextStep=true': aSlice([safran]),
+      })
+      const router = await renderTheSpaAt('/organizations?withoutNextStep=true')
+      await screen.findByRole('link', { name: 'Safran SA' })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Sans prochaine étape' }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Organisation 1', 'Safran SA']))
+      expect(screen.getByRole('button', { name: 'Sans prochaine étape' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      )
+      expect(router.state.location.href).not.toContain('withoutNextStep')
+    })
+
     it('lists the most recently prospected first again, without naming that order in the address', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice([acme, safran]),
