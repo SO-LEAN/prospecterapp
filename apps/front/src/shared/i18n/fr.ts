@@ -573,6 +573,12 @@ export const fr = {
     table: {
       organization: 'Organisation',
       locality: 'Localité',
+      lastExchange: 'Dernier échange',
+      nextStep: 'Prochaine étape',
+      openToDos: 'Actions ouvertes',
+      contacts: 'Contacts',
+      toDo: 'Action',
+      noNextStep: 'Aucune prochaine étape',
       tags: 'Tags',
       flags: 'Signalements',
       preview: 'Aperçu',

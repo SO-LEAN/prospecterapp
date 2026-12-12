@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { CopyCheck } from 'lucide-react'
+import { CopyCheck, ListTodo, type LucideIcon, Users } from 'lucide-react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -18,6 +18,7 @@ import { PreviewButton } from '@/shared/ui/preview-button'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
+import { LastExchange, NextStep } from './follow-up'
 import { OrganizationTags } from './organization-tags'
 
 /**
@@ -50,6 +51,18 @@ export function OrganizationsTable({ organizations, preview, onGesture }: Props)
           </th>
           <th scope="col" className="px-4 py-2.5">
             {t('organizations.table.locality')}
+          </th>
+          <th scope="col" className="px-4 py-2.5">
+            {t('organizations.table.lastExchange')}
+          </th>
+          <th scope="col" className="px-4 py-2.5">
+            {t('organizations.table.nextStep')}
+          </th>
+          <th scope="col" className="px-4 py-2.5">
+            {t('organizations.table.openToDos')}
+          </th>
+          <th scope="col" className="px-4 py-2.5">
+            {t('organizations.table.contacts')}
           </th>
           <th scope="col" className="px-4 py-2.5">
             {t('organizations.table.tags')}
@@ -102,7 +115,7 @@ function OrganizationRow({
       onFocus={onActivate}
       onPointerEnter={onPointerEnter}
     >
-      <td className="w-full min-w-0 md:w-2/5 md:max-w-0 md:px-4 md:py-1.5">
+      <td className="w-full min-w-0 md:w-1/4 md:max-w-0 md:px-4 md:py-1.5">
         <span className="flex min-w-0 items-center gap-3">
           <OrganizationAvatar
             id={organization.id}
@@ -120,8 +133,20 @@ function OrganizationRow({
           </Link>
         </span>
       </td>
-      <td className="max-w-full truncate pl-10 text-muted-foreground md:w-1/5 md:max-w-0 md:px-4 md:py-1.5">
+      <td className="max-w-full truncate pl-10 text-muted-foreground md:w-1/8 md:max-w-0 md:px-4 md:py-1.5">
         {localityOf(organization)}
+      </td>
+      <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
+        <LastExchange exchange={organization.followUp?.lastExchange} />
+      </td>
+      <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
+        <NextStep followUp={organization.followUp} />
+      </td>
+      <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
+        <Count icon={ListTodo} count={organization.followUp?.openToDos} />
+      </td>
+      <td className="pl-10 md:px-4 md:py-1.5">
+        <Count icon={Users} count={organization.contacts} />
       </td>
       <td className="w-full pl-10 has-[ul:empty]:hidden md:w-auto md:px-4 md:py-1.5 md:has-[ul:empty]:table-cell">
         <OrganizationTags name={organization.name} tags={organization.tags} />
@@ -141,6 +166,18 @@ function OrganizationRow({
         />
       </td>
     </tr>
+  )
+}
+
+/** A count, nothing when the search does not give it. A phone, where the column has no header, shows its icon. */
+function Count({ icon: Icon, count }: { icon: LucideIcon; count?: number }) {
+  if (count === undefined) return null
+
+  return (
+    <span className="flex items-center gap-1.5 tabular-nums">
+      <Icon aria-hidden className="size-3.5 text-muted-foreground md:hidden" />
+      {count}
+    </span>
   )
 }
 
