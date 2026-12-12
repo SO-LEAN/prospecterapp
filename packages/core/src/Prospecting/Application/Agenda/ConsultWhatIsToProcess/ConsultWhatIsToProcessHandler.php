@@ -18,6 +18,8 @@ use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Prospector;
 use Prospecter\Core\Prospecting\Domain\Port\KnownContacts;
 use Prospecter\Core\Prospecting\Domain\Port\Prospectors;
+use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
+use Prospecter\Core\Prospecting\Domain\Rule\ToFollowUp;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -30,6 +32,7 @@ final readonly class ConsultWhatIsToProcessHandler implements QueryHandler
         private ContactsToAttachRetriever $contactsToAttachRetriever,
         private AgendaInterlocutors $agendaInterlocutors,
         private KnownContacts $knownContacts,
+        private FollowUpRepository $followUps,
     ) {
     }
 
@@ -50,6 +53,7 @@ final readonly class ConsultWhatIsToProcessHandler implements QueryHandler
             self::daysOverdue($toDos, $query->at),
             $contactsToAttach,
             $interlocutors,
+            count(ToFollowUp::among($this->followUps->ofAccount($holder->accountId), $query->at, ToFollowUp::QUIET_FOR_DAYS)),
         ));
     }
 

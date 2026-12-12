@@ -60,6 +60,12 @@ final class WhatIsToProcessContext implements Context
         ], $this->toProcess()->toDos));
     }
 
+    #[Then('il y a :count organisations à relancer')]
+    public function thereAreOrganizationsToFollowUp(int $count): void
+    {
+        Expect::same($count, $this->toProcess()->toFollowUp);
+    }
+
     #[Then('je n\'ai rien à traiter')]
     public function iHaveNothingToProcess(): void
     {
