@@ -35,6 +35,13 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
         return self::sheetOf($opportunity);
     }
 
+    public function openOf(AccountId $accountId): array
+    {
+        $open = array_filter($this->database->opportunities(), static fn (Opportunity $opportunity): bool => $opportunity->accountId()->equals($accountId) && null === StateOf::the($opportunity)->objectOrNull('outcome', Outcome::class));
+
+        return array_values(array_map(self::sheetOf(...), $open));
+    }
+
     private static function sheetOf(Opportunity $opportunity): OpportunitySheet
     {
         $state = StateOf::the($opportunity);
