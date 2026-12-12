@@ -224,6 +224,19 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['lost', 'projectAbandoned'], [$this->requestJson('GET', '/api/opportunities/'.$id)['outcome'], $this->requestJson('GET', '/api/opportunities/'.$id)['lossReason']]);
     }
 
+    public function testAnOpportunityNamesItsOrganizationsAsProspectingNamesThemNow(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $alten = $this->anOrganization('Alten');
+        $id = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Mission PLM', 'organizationId' => $alten, 'endClientId' => $safran]), 'id');
+
+        $this->requestJson('PATCH', '/api/organizations/'.$alten.'/legal-identity', ['corporateName' => 'Alten Group', 'form' => null, 'type' => null]);
+
+        $opportunity = $this->requestJson('GET', '/api/opportunities/'.$id);
+        $this->assertSame([['id' => $alten, 'name' => 'Alten Group'], ['id' => $safran, 'name' => 'Safran SA']], [$opportunity['organization'], $opportunity['endClient']]);
+        $this->assertSame([['id' => $alten, 'name' => 'Alten Group']], array_column(self::recordsAt($this->requestJson('GET', '/api/organizations/'.$safran.'/opportunities'), 'items'), 'via'));
+    }
+
     public function testForgettingAContactLeavesItsOpportunitiesWithoutInterlocutor(): void
     {
         $safran = $this->anOrganization('Safran SA');
@@ -249,6 +262,7 @@ class OpportunitiesApiTest extends ApiTestCase
         $discovery = $this->stageOfThePipeline('discovery');
         $this->assertSame([2, 8900000], [$discovery['count'], $discovery['estimatedAmount']]);
         $this->assertSame(0, self::valueAt($discovery, 'opportunities', 0, 'daysInStage'));
+        $this->assertSame(['id' => $safran, 'name' => 'Safran SA'], self::valueAt($discovery, 'opportunities', 0, 'organization'));
     }
 
     public function testAnOrganizationAndAContactLinkTheirOpportunitiesAndOfferToOpenOne(): void
