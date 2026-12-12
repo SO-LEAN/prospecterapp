@@ -3916,6 +3916,8 @@ export interface components {
             toDos: components["schemas"]["ToDoToProcessResource"][];
             /** @description The contacts the member met who wait for the member to attach them to an organization. The first to be erased comes first (ADR 0146) */
             contactsToAttach: components["schemas"]["ContactToAttachResource"][];
+            /** @description How many of the account's organizations are to follow up after 14 quiet days, as `GET /api/me/organizations-to-follow-up` lists them */
+            toFollowUp: number;
             _links: components["schemas"]["ExchangesToProcessLinksResource"];
         };
         MyDayLinksResource: {

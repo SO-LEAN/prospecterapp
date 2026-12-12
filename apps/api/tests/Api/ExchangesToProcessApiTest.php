@@ -192,6 +192,18 @@ class ExchangesToProcessApiTest extends ApiTestCase
         $this->assertSame([], self::valueAt($this->requestJson('GET', self::TO_PROCESS.'?timeZone=Pacific/Honolulu'), 'toDos'));
     }
 
+    /**
+     * The demonstration's organizations may be to follow up too: the count grows by the organization left quiet.
+     */
+    public function testWhatIsToProcessCountsTheOrganizationsToFollowUp(): void
+    {
+        $before = self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'toFollowUp');
+        $this->requestJson('POST', '/api/organizations/'.$this->organization.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
+
+        $this->assertIsInt($before);
+        $this->assertSame($before + 1, self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'toFollowUp'));
+    }
+
     public function testTheTimeZoneOfTheReaderIsOneOfTheWorld(): void
     {
         $refused = $this->requestJson('GET', self::TO_PROCESS.'?timeZone=Mars/Olympus');

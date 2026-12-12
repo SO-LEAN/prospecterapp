@@ -14329,6 +14329,7 @@
                     "items",
                     "toDos",
                     "contactsToAttach",
+                    "toFollowUp",
                     "_links"
                 ],
                 "properties": {
@@ -14351,6 +14352,10 @@
                         "items": {
                             "$ref": "#/components/schemas/ContactToAttachResource"
                         }
+                    },
+                    "toFollowUp": {
+                        "description": "How many of the account's organizations are to follow up after 14 quiet days, as `GET /api/me/organizations-to-follow-up` lists them",
+                        "type": "integer"
                     },
                     "_links": {
                         "$ref": "#/components/schemas/ExchangesToProcessLinksResource"
