@@ -13,7 +13,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 /**
  * Who reads a person, and how (ADR 0031). Another account does not even learn that the person exists. The person
  * themself, and a member of the account with the right to read personal data, read them unmasked. The other members
- * read them masked, but for their name and a colleague's e-mail. The person and their reading both ask this rule
+ * read them masked, except a person's name and a colleague's e-mail. The person and their reading both ask this rule
  * (ADR 0088).
  */
 final class PersonReading

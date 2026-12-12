@@ -18,7 +18,7 @@ final readonly class TeammateResource
      */
     public function __construct(
         public PersonNameResource $name,
-        #[OA\Property(description: 'Their profile\'s email, masked when I may not read it')]
+        #[OA\Property(description: 'Their profile\'s email. Every member of the account reads it unmasked (ADR 0129, amended).')]
         public ?string $email,
         public ?ImageResource $picture,
         #[OA\Property(description: 'What they work with, besides signing in', items: new OA\Items(type: 'string', enum: ['prospector', 'personalData', 'administrator']))]
