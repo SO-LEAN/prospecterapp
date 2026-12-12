@@ -9,7 +9,9 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
+use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
@@ -25,6 +27,8 @@ use Tests\Core\Double\StateOf;
 final class MemberContext implements Context
 {
     use SharesTheScenario;
+
+    private ?MyTeam $team = null;
 
     #[Given(':name est administrateur de :account')]
     public function anAdministrator(string $name, string $account): void
@@ -44,6 +48,36 @@ final class MemberContext implements Context
             $this->scenario->rememberMember($name, new MemberId($member));
             $this->scenario->rememberPerson($name, new PersonId($profile));
         }
+    }
+
+    #[When('je consulte mon équipe')]
+    public function iConsultMyTeam(): void
+    {
+        $this->team = $this->application->consultMyTeam();
+    }
+
+    #[Then('mon équipe est :')]
+    public function myTeamIs(TableNode $table): void
+    {
+        $team = Expect::present($this->team, sprintf('My team was expected, got: %s', $this->application->refusal()?->getMessage()));
+
+        Expect::same($table->getColumnsHash(), array_map(fn (Teammate $teammate): array => [
+            'membre' => $this->scenario->nameOfMember(new MemberId($teammate->memberId)),
+            'rôles' => implode(', ', $teammate->roles),
+        ], $team->members));
+    }
+
+    #[Then('je peux sur mon équipe :')]
+    public function iMayOnMyTeam(TableNode $table): void
+    {
+        $team = Expect::present($this->team, 'My team was expected');
+        Expect::same($table->getColumn(0), Vocabulary::describeIntents($team->teamIntents));
+    }
+
+    #[Then('je ne peux rien sur mon équipe')]
+    public function iMayDoNothingOnMyTeam(): void
+    {
+        Expect::same([], Expect::present($this->team, 'My team was expected')->teamIntents);
     }
 
     #[Then(':name est membre de :account avec les rôles :roles')]

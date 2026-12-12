@@ -76,6 +76,7 @@ final class Vocabulary
         'UntickToDo' => 'décocher l\'action',
         'EraseToDo' => 'supprimer l\'action',
         'Complete' => 'compléter',
+        'RegisterAMember' => 'inscrire un membre',
     ];
 
     private const string MOMENT = 'Y-m-d H:i';
