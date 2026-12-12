@@ -6,7 +6,9 @@ namespace Prospecter\Core\Sales\Application\Port;
 
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
+use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
+use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
@@ -24,4 +26,16 @@ interface OpportunitySheetRetriever
      * @return list<OpportunitySheet> the account's open opportunities, in no order
      */
     public function openOf(AccountId $accountId): array;
+
+    /**
+     * @return list<OpportunitySheet> the account's opportunities that deal with the organization or name it as their end
+     *                                client, open or closed, in no order
+     */
+    public function involving(AccountId $accountId, OrganizationId $organization): array;
+
+    /**
+     * @return list<OpportunitySheet> the account's opportunities that name the contact as their interlocutor, open or
+     *                                closed, in no order
+     */
+    public function namingInterlocutor(AccountId $accountId, ContactId $contact): array;
 }

@@ -569,6 +569,10 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunitiesHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\KeptOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\OpportunityInList;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\KeptOpportunity;
@@ -702,6 +706,7 @@ use Tests\Core\Double\PersonalDataFoundContacts;
 use Tests\Core\Double\PersonalDataHostPresentations;
 use Tests\Core\Double\PersonalDataKnownContacts;
 use Tests\Core\Double\PersonalDataMemberFirstNames;
+use Tests\Core\Double\PersonalDataSalesContacts;
 use Tests\Core\Double\PersonalDataTaggableContacts;
 use Tests\Core\Double\ProspectingAddresseeOrganizations;
 use Tests\Core\Double\ProspectingCampaignExchanges;
@@ -1159,6 +1164,18 @@ final class Application
         $kept = new KeptOpportunity();
 
         return $this->ask(new ConsultOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations), $query, $kept) ? $kept->opportunity : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     *
+     * @return list<OpportunityInList>|null
+     */
+    public function consultOpportunities(ConsultOpportunities $query): ?array
+    {
+        $kept = new KeptOpportunities();
+
+        return $this->ask(new ConsultOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations, new PersonalDataSalesContacts($this->whichAreContactsService)), $query, $kept) ? $kept->opportunities : null;
     }
 
     /**

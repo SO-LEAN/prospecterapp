@@ -8,11 +8,13 @@ use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
+use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityIntent;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
+use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\Sales\Domain\Model\Outcome;
 use Prospecter\Core\Sales\Domain\Model\StageEntry;
 use Prospecter\Core\Sales\Domain\Rule\OpportunityPossibilities;
@@ -40,6 +42,24 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
         $open = array_filter($this->database->opportunities(), static fn (Opportunity $opportunity): bool => $opportunity->accountId()->equals($accountId) && null === StateOf::the($opportunity)->objectOrNull('outcome', Outcome::class));
 
         return array_values(array_map(self::sheetOf(...), $open));
+    }
+
+    public function involving(AccountId $accountId, OrganizationId $organization): array
+    {
+        $involving = array_filter($this->database->opportunities(), static function (Opportunity $opportunity) use ($accountId, $organization): bool {
+            $deal = StateOf::the($opportunity)->object('deal', Deal::class);
+
+            return $opportunity->accountId()->equals($accountId) && ($deal->organization->id->equals($organization) || true === $deal->endClient?->id->equals($organization));
+        });
+
+        return array_values(array_map(self::sheetOf(...), $involving));
+    }
+
+    public function namingInterlocutor(AccountId $accountId, ContactId $contact): array
+    {
+        $naming = array_filter($this->database->opportunities(), static fn (Opportunity $opportunity): bool => $opportunity->accountId()->equals($accountId) && true === StateOf::the($opportunity)->object('deal', Deal::class)->interlocutor?->equals($contact));
+
+        return array_values(array_map(self::sheetOf(...), $naming));
     }
 
     private static function sheetOf(Opportunity $opportunity): OpportunitySheet
