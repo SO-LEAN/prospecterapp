@@ -34,6 +34,27 @@ Fonctionnalité: Savoir qui relancer
     Quand je consulte qui relancer
     Alors "Kiabi SAS" est à relancer : appel manqué du 26/11/2026 à 14h00
 
+  Scénario: Un appel manqué reste à relancer quand le suivi est recalculé ensuite
+    Soit l'organisation "Kiabi SAS" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Kiabi SAS"
+    Et nous sommes le 20/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 20/11/2026 à 9h00
+    Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00
+    Et nous sommes le 27/11/2026 à 10h00
+    Quand le suivi des organisations est recalculé
+    Et je consulte qui relancer
+    Alors "Kiabi SAS" est à relancer : appel manqué du 26/11/2026 à 14h00
+
+  Scénario: Un appel manqué avant mon dernier échange n'est plus à relancer
+    Soit l'organisation "Kiabi SAS" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "Kiabi SAS"
+    Et nous sommes le 25/11/2026 à 10h00
+    Et j'ai planifié un appel avec "Ada Lovelace" le 26/11/2026 à 14h00
+    Et nous sommes le 27/11/2026 à 10h00
+    Et j'ai noté un appel envoyé à "Ada Lovelace" le 27/11/2026 à 9h00
+    Quand je consulte qui relancer
+    Alors "Kiabi SAS" n'est pas à relancer
+
   Scénario: Une autre durée de silence
     Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 17/11/2026 à 9h00
     Quand je consulte qui relancer après 7 jours de silence

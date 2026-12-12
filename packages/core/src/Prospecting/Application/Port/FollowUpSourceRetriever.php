@@ -14,8 +14,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 interface FollowUpSourceRetriever
 {
     /**
-     * Returns the organization's last exchange held (done or missed) before the moment, and its exchanges planned
-     * after it. The timeline may lag behind the latest changes.
+     * Returns the organization's last exchange held (done or missed) before the moment, and its exchanges still
+     * planned after that last exchange held, whether they are to come or have passed. The timeline may lag behind the
+     * latest changes.
      *
      * @return list<HeldExchange>
      */

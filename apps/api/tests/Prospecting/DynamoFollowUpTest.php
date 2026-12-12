@@ -86,20 +86,25 @@ class DynamoFollowUpTest extends ApiTestCase
         $this->assertSame([], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
     }
 
-    public function testTheSourcesAreTheLastExchangeHeldAndThoseStillPlanned(): void
+    /**
+     * A call left planned before the last exchange held is no longer missed, so it is no source.
+     */
+    public function testTheSourcesAreTheLastExchangeHeldAndThoseStillPlannedSince(): void
     {
         $accountId = new AccountId(self::newIdentity());
         $organization = new OrganizationId(self::newIdentity());
         $older = $this->noted($accountId, $organization, '2026-11-10 09:00 UTC');
+        $leftBefore = $this->planned($accountId, $organization, '2026-11-12 09:00 UTC', '2026-11-11 09:00 UTC');
         $last = $this->noted($accountId, $organization, '2026-11-17 09:00 UTC');
-        $this->planned($accountId, $organization, '2026-11-19 09:00 UTC', '2026-11-18 09:00 UTC');
+        $leftSince = $this->planned($accountId, $organization, '2026-11-19 09:00 UTC', '2026-11-18 09:00 UTC');
         $toCome = $this->planned($accountId, $organization, '2026-11-29 18:45 UTC', self::NOW);
         $this->planned($accountId, $organization, '2026-11-25 09:00 UTC', self::NOW, cancelled: true);
 
         $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
 
-        $this->assertSame([$last->id()->value, $toCome->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertSame([$last->id()->value, $leftSince->id()->value, $toCome->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
         $this->assertNotContains($older->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertNotContains($leftBefore->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
     }
 
     public function testTheLastExchangeHeldIsFoundBeyondASliceOfExchangesLeftPlanned(): void
@@ -115,7 +120,8 @@ class DynamoFollowUpTest extends ApiTestCase
 
         $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
 
-        $this->assertSame([$last->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertSame($last->id()->value, $sources[0]->id);
+        $this->assertCount(1 + 36, $sources, 'The last exchange held, and the 36 left planned since');
     }
 
     private function noted(AccountId $accountId, OrganizationId $organization, string $at): Exchange
