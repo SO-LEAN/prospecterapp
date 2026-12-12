@@ -11,7 +11,6 @@ use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
-use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
@@ -53,8 +52,8 @@ final class OpportunityDocument
             'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
             'author' => Typed::object($state['author'], MemberId::class)->value,
             'name' => $deal->name->value,
-            'organization' => self::party($deal->organization),
-            'endClient' => null === $deal->endClient ? null : self::party($deal->endClient),
+            'organization' => $deal->organization->value,
+            'endClient' => $deal->endClient?->value,
             'interlocutor' => $deal->interlocutor?->value,
             'openedFrom' => $deal->openedFrom?->value,
             'dailyRate' => $deal->engagement->dailyRate,
@@ -106,10 +105,8 @@ final class OpportunityDocument
             id: Typed::string($document['id']),
             accountId: Typed::string($document['accountId']),
             name: $deal->name->value,
-            organizationId: $deal->organization->id->value,
-            organizationName: $deal->organization->name,
-            endClientId: $deal->endClient?->id->value,
-            endClientName: $deal->endClient?->name,
+            organizationId: $deal->organization->value,
+            endClientId: $deal->endClient?->value,
             interlocutorId: $deal->interlocutor?->value,
             openedFromExchangeId: $deal->openedFrom?->value,
             stage: Typed::string($document['stage']),
@@ -130,21 +127,6 @@ final class OpportunityDocument
     }
 
     /**
-     * @return array{id: string, name: string}
-     */
-    private static function party(DealParty $party): array
-    {
-        return ['id' => $party->id->value, 'name' => $party->name];
-    }
-
-    private static function partyOf(mixed $document): DealParty
-    {
-        $document = Typed::document($document);
-
-        return new DealParty(new OrganizationId(Typed::string($document['id'])), Typed::string($document['name']));
-    }
-
-    /**
      * @param array<string, mixed> $document
      */
     private static function dealOf(array $document): Deal
@@ -155,8 +137,8 @@ final class OpportunityDocument
 
         return new Deal(
             OpportunityName::of(Typed::string($document['name'])),
-            self::partyOf($document['organization']),
-            null === $document['endClient'] ? null : self::partyOf($document['endClient']),
+            new OrganizationId(Typed::string($document['organization'])),
+            null === $document['endClient'] ? null : new OrganizationId(Typed::string($document['endClient'])),
             null === $interlocutor ? null : new ContactId($interlocutor),
             Engagement::of(
                 Typed::intOrNull($document['dailyRate']),

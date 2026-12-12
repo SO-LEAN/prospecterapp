@@ -18,7 +18,6 @@ final readonly class OpportunityInPipeline
         public string $id,
         public string $name,
         public string $organizationId,
-        public string $organizationName,
         public ?string $interlocutorId,
         public ?int $dailyRate,
         public ?int $estimatedAmount,

@@ -35,6 +35,6 @@ final readonly class ShowPipelineController
     #[OA\Response(response: 422, description: 'An unknown time zone, or an `after` that is not an id', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user, #[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY, mapWhenEmpty: true)] PipelineQuery $query): JsonResponse
     {
-        return $this->jsonResponses->of($this->pipeline->read($user->memberId(), $query->timeZone, $query->after));
+        return $this->jsonResponses->of($this->pipeline->read($user, $query->timeZone, $query->after));
     }
 }

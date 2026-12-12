@@ -7,11 +7,8 @@ namespace Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
-use Prospecter\Core\Sales\Domain\Model\OrganizationId;
-use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
 use Prospecter\Core\Sales\Domain\Port\Sellers;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
-use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 final readonly class ConsultPipelineHandler implements QueryHandler
@@ -21,29 +18,15 @@ final readonly class ConsultPipelineHandler implements QueryHandler
     public function __construct(
         private OpportunitySheetRetriever $opportunities,
         private Sellers $sellers,
-        private DealOrganizations $organizations,
     ) {
     }
 
     public function __invoke(ConsultPipeline $query, ConsultPipelineOutput $output): void
     {
         $accountId = $this->sellers->accountOf(new MemberId($query->memberId));
-        $open = $this->namedAsProspectingNamesThem($accountId, $this->opportunities->openOf($accountId));
+        $open = $this->opportunities->openOf($accountId);
 
         $output->present(new Pipeline(array_map(static fn (OpportunityStage $stage): PipelineStage => self::stageOf($stage, $open, $query), OpportunityStage::cases())));
-    }
-
-    /**
-     * @param list<OpportunitySheet> $opportunities
-     *
-     * @return list<OpportunitySheet>
-     */
-    private function namedAsProspectingNamesThem(AccountId $accountId, array $opportunities): array
-    {
-        $organizations = array_values(array_unique(array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->organizationId, $opportunities)));
-        $currentNames = $this->organizations->namesAmong($accountId, array_map(static fn (string $id): OrganizationId => new OrganizationId($id), $organizations));
-
-        return array_map(static fn (OpportunitySheet $opportunity): OpportunitySheet => $opportunity->namedAsProspectingNamesThem($currentNames), $opportunities);
     }
 
     /**
@@ -86,7 +69,6 @@ final readonly class ConsultPipelineHandler implements QueryHandler
             id: $opportunity->id,
             name: $opportunity->name,
             organizationId: $opportunity->organizationId,
-            organizationName: $opportunity->organizationName,
             interlocutorId: $opportunity->interlocutorId,
             dailyRate: $opportunity->dailyRate,
             estimatedAmount: $opportunity->estimatedAmount,

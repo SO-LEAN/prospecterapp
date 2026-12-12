@@ -13,12 +13,11 @@ Its one lane: [Opportunity](../event-storming/sales/opportunity.svg). The wall i
 - **Opportunity** (`Opportunity`): a deal a member declares, from the moment a need appears until it is won or lost. Its identity is `OpportunityId`.
 - **Deal** (`Deal`): what an opportunity carries:
   - its **name** (`OpportunityName`, « Audit SI 2027 »), trimmed and never empty (`OpportunityWithoutName`);
-  - the **organization** the member deals with: the client directly, or the IT services company that offers the mission;
-  - an optional **end client**, another organization of the account, often unknown at first;
+  - the **organization** the member deals with: the client directly, or the IT services company that offers the mission (`OrganizationId`, its id only);
+  - an optional **end client**, another organization of the account, often unknown at first (its id only);
   - an optional **interlocutor**, a contact of the organization it deals with (`ContactId`, its id only);
   - its **engagement** (`Engagement`): an optional daily rate in euro cents, start date and duration in days;
   - the **exchange it was opened from**, if any (`ExchangeId`).
-- **Deal party** (`DealParty`): an organization the opportunity names (`OrganizationId`), with the name Prospecting gave it when the opportunity was opened or revised.
 - **Estimated amount**: the daily rate times the days, in euro cents. It is computed in the core (`Engagement::estimatedAmount()`), never in the front. Without a rate or days, there is none.
 - **Stage** (`OpportunityStage`), in order: `Discovery`, `Qualification`, `Proposal`, `ClientInterviews`, `Negotiation`. A new opportunity starts at `Discovery`.
 - **Stage entry** (`StageEntry`): a stage the opportunity entered, with its moment. The opportunity keeps them all in its state, in order: its timeline.
@@ -34,14 +33,14 @@ Its one lane: [Opportunity](../event-storming/sales/opportunity.svg). The wall i
 - A member moves an opportunity to any stage, forward or back (`MoveOpportunity`). It enters the stage at that moment. Moving it to its current stage changes nothing and publishes nothing. An unknown stage is refused (`UnknownStage`). Won and lost are refused too: a member closes an opportunity rather than moving it there (`ClosingIsNotAMove`).
 - A member wins an opportunity at the stage it reached (`WinOpportunity`), or loses it for a reason (`LoseOpportunity`). A loss without a known reason is refused (`LossWithoutReason`). A blank comment is no comment.
 - A closed opportunity is never reopened: the member opens a new one, so the figures stay right. It can no longer move, and it cannot be won or lost again (`ClosedOpportunity`). It can still be revised and erased (`OpportunityPossibilities`).
-- A member revises an opportunity, open or closed (`ReviseOpportunity`): its name, end client, interlocutor and engagement. The organization it deals with and the exchange it was opened from stay. The opportunity takes the names Prospecting gives its organizations now. It keeps the name it had for an organization no longer prospected. A new interlocutor must be a contact of the organization. An interlocutor the opportunity already names stays, even once they leave the organization. The name kept for an end client no longer prospected never serves another organization.
+- A member revises an opportunity, open or closed (`ReviseOpportunity`): its name, end client, interlocutor and engagement. The organization it deals with and the exchange it was opened from stay. A new end client must be an organization the account prospects (`UnknownOrganization`). The end client it already has stays, even once it is no longer prospected. A new interlocutor must be a contact of the organization. An interlocutor the opportunity already names stays, even once they leave the organization.
 - A member erases an opportunity after a typing error, open or closed (`EraseOpportunity`).
 - Every member of the account acts on its opportunities. The core checks no role; the API checks that the opportunity belongs to the member's account (`OpportunityVoter`).
 - **The pipeline** (`ConsultPipeline`) shows the account's open opportunities by stage, the five stages in order. Each stage gives its count and the sum of its estimated amounts, and twenty of its opportunities, the last entered first, with a cursor to the next ones (ADR 0263). Each opportunity gives its name, its organization, its interlocutor, its daily rate, its estimated amount, and the days since it entered its stage, counted on the reader's calendar. The closed ones and the organizations with no opportunity are not there.
-- **An organization's opportunities** (`ConsultOpportunities`) are those it deals in and those it is the end client of, closed ones included. One it is the end client of comes through the organization it deals with (`via`). **A contact's opportunities** are those that name it as their interlocutor. Another account's contact is not found (`UnknownContact`). Both lists give the open ones first, the last opened first, then the closed ones, the last closed first, under the names Prospecting gives their organizations now. Each opportunity gives its timeline and the exchange it was opened from.
+- **An organization's opportunities** (`ConsultOpportunities`) are those it deals in and those it is the end client of, closed ones included. One it is the end client of comes through the organization it deals with (`via`). **A contact's opportunities** are those that name it as their interlocutor. Another account's contact is not found (`UnknownContact`). Both lists give the open ones first, the last opened first, then the closed ones, the last closed first. Each opportunity gives its timeline and the exchange it was opened from.
 - When the account stops prospecting the organization an opportunity deals with, the opportunity stays, and an open one is lost for `ProjectAbandoned` by nobody (`LoseOpportunityOfUnprospectedOrganization`). A closed one stays as it is. The reaction ignores an opportunity erased before it runs. When the end client stops being prospected, the opportunity stays open.
 - When PersonalData forgets a contact, the opportunities that name it as their interlocutor no longer name anyone (`ForgetInterlocutorOfForgottenContact`, ADR 0041).
-- Reading an opportunity (`ConsultOpportunity`) shows the name Prospecting gives each of its organizations now, and the kept name once the organization is no longer prospected. A rename after the opportunity's last opening or revision, followed by the end of prospecting, leaves the older name (ADR 0263).
+- Sales knows no organization's name: an opportunity keeps only its organizations' ids. The API names them when it answers, as Prospecting names them then (`App\Opportunities\OrganizationNames`, ADR 0263). An organization Prospecting no longer knows, because its prospecting stopped or it was erased, has no name: the screens show « Entreprise qui n'est plus suivie ».
 
 ## What it publishes
 
@@ -55,12 +54,12 @@ Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `Opport
 
 - `src/Sales/Domain`:
   - the aggregate `Opportunity`, its identity `OpportunityId`, and the identities of the other contexts' objects it names: `OrganizationId` and `ExchangeId` (Prospecting's), `ContactId` (PersonalData's persons);
-  - its value objects: `OpportunityName`, `Deal`, `DealParty`, `Engagement`, `OpportunityStage`, `StageEntry`, `Outcome`, `LossReason`, `OpeningExchange`, `Revision` (what a member corrects), `OpportunityIntent`;
+  - its value objects: `OpportunityName`, `Deal`, `Engagement`, `OpportunityStage`, `StageEntry`, `Outcome`, `LossReason`, `OpeningExchange`, `Revision` (what a member corrects), `OpportunityIntent`;
   - the rule `OpportunityPossibilities`;
   - the repository `OpportunityRepository`;
   - the ports, implemented by anticorruption layers:
     - from Accounts: `Sellers` (a member's account);
-    - from Prospecting: `DealOrganizations` (the names of the organizations the account prospects, `NameOrganizationsService`), `Interlocutors` (whether an organization names a contact, `WhichOrganizationsNameTheseContactsService`) and `OpeningExchanges` (an exchange's organization and contact, `ConsultHeldExchangesService`);
+    - from Prospecting: `DealOrganizations` (which organizations the account prospects, `WhichAreProspectedService`), `Interlocutors` (whether an organization names a contact, `WhichOrganizationsNameTheseContactsService`) and `OpeningExchanges` (an exchange's organization and contact, `ConsultHeldExchangesService`);
     - from PersonalData: `KnownContacts` (whether a person is a contact of the account, `WhichAreContactsService`).
 - `src/Sales/Application`, in one module, `Opportunity` (ADR 0206):
   - `OpenOpportunity`, `MoveOpportunity`, `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`, `ConsultOpportunity`, `ConsultPipeline`, `ConsultOpportunities`, `LoseOpportunityOfUnprospectedOrganization` and `ForgetInterlocutorOfForgottenContact`;

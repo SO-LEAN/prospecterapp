@@ -27,9 +27,7 @@ final readonly class OpportunitySheet
         public string $accountId,
         public string $name,
         public string $organizationId,
-        public string $organizationName,
         public ?string $endClientId,
-        public ?string $endClientName,
         public ?string $interlocutorId,
         public ?string $openedFromExchangeId,
         public string $stage,
@@ -47,20 +45,5 @@ final readonly class OpportunitySheet
         public \DateTimeImmutable $createdAt,
         public \DateTimeImmutable $modifiedAt,
     ) {
-    }
-
-    /**
-     * Its organizations under the names Prospecting gives them now. One the account no longer prospects keeps the name
-     * the opportunity kept for it (ADR 0263).
-     *
-     * @param array<string, string> $names the name of each organization the account prospects, by its id
-     */
-    #[\NoDiscard]
-    public function namedAsProspectingNamesThem(array $names): self
-    {
-        return clone ($this, [
-            'organizationName' => $names[$this->organizationId] ?? $this->organizationName,
-            'endClientName' => null === $this->endClientId ? null : $names[$this->endClientId] ?? $this->endClientName,
-        ]);
     }
 }

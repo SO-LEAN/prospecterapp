@@ -101,8 +101,8 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Open or closed, it can be corrected. It keeps the names Prospecting gives its organizations now, or else the ones
-     * it kept. A new interlocutor must be a contact of the organization it deals with.
+     * Open or closed, it can be corrected. A new end client must be an organization the account prospects. A new
+     * interlocutor must be a contact of the organization it deals with.
      *
      * @throws UnknownOrganization
      * @throws NotAContactOfTheOrganization
@@ -110,12 +110,11 @@ final class Opportunity implements ReleasesEvents
     public function revise(Gesture $gesture, Revision $revision, DealOrganizations $organizations, Interlocutors $interlocutors): void
     {
         $this->ensurePossible(OpportunityIntent::ReviseOpportunity);
-        $organization = $this->deal->organization->id;
-        $names = $organizations->namesAmong($this->accountId, null === $revision->endClient ? [$organization] : [$organization, $revision->endClient]);
+        $this->ensureANewEndClientIsProspected($revision->endClient, $organizations);
         $deal = new Deal(
             $revision->name,
-            DealParty::named($organization, $names, $this->deal->organization),
-            null === $revision->endClient ? null : DealParty::named($revision->endClient, $names, $this->deal->endClient),
+            $this->deal->organization,
+            $revision->endClient,
             $revision->interlocutor,
             $revision->engagement,
             $this->deal->openedFrom,
@@ -203,11 +202,41 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
+     * The opportunity deals only with organizations the account prospects.
+     *
+     * @param list<OrganizationId> $organizations
+     *
+     * @throws UnknownOrganization
+     */
+    public static function ensureProspected(AccountId $accountId, array $organizations, DealOrganizations $dealOrganizations): void
+    {
+        $prospected = $dealOrganizations->prospectedAmong($accountId, $organizations);
+        foreach ($organizations as $organization) {
+            if (!array_any($prospected, static fn (OrganizationId $known): bool => $known->equals($organization))) {
+                throw UnknownOrganization::identifiedBy($organization);
+            }
+        }
+    }
+
+    /**
+     * The end client it already has stays, even once the account no longer prospects it.
+     *
+     * @throws UnknownOrganization
+     */
+    private function ensureANewEndClientIsProspected(?OrganizationId $endClient, DealOrganizations $organizations): void
+    {
+        if (null === $endClient || (null !== $this->deal->endClient && $endClient->equals($this->deal->endClient))) {
+            return;
+        }
+        self::ensureProspected($this->accountId, [$endClient], $organizations);
+    }
+
+    /**
      * @throws NotAContactOfTheOrganization
      */
     private static function ensureTheInterlocutorIsAContact(AccountId $accountId, Deal $deal, Interlocutors $interlocutors): void
     {
-        if (null !== $deal->interlocutor && !$interlocutors->isAContactOf($accountId, $deal->interlocutor, $deal->organization->id)) {
+        if (null !== $deal->interlocutor && !$interlocutors->isAContactOf($accountId, $deal->interlocutor, $deal->organization)) {
             throw NotAContactOfTheOrganization::refused($deal->interlocutor);
         }
     }

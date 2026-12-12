@@ -22,7 +22,7 @@ final readonly class InMemoryOpportunitiesRetriever implements OpportunitiesOfOr
 
     public function dealingWith(AccountId $accountId, OrganizationId $organization): array
     {
-        return $this->idsOf($accountId, static fn (Deal $deal): bool => $deal->organization->id->equals($organization));
+        return $this->idsOf($accountId, static fn (Deal $deal): bool => $deal->organization->equals($organization));
     }
 
     public function naming(AccountId $accountId, ContactId $interlocutor): array

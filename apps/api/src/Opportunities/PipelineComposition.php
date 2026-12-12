@@ -12,6 +12,7 @@ use App\Opportunities\Resource\PipelineOpportunityResource;
 use App\Opportunities\Resource\PipelineResource;
 use App\Opportunities\Resource\PipelineStageLinksResource;
 use App\Opportunities\Resource\PipelineStageResource;
+use App\Security\User;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
@@ -34,6 +35,7 @@ final readonly class PipelineComposition
         #[Target]
         private QueryHandler $consultPipeline,
         private PersonsOfAViewComposition $personsOfAView,
+        private OrganizationNames $organizationNames,
         private Links $links,
         private ClockInterface $clock,
     ) {
@@ -43,24 +45,27 @@ final readonly class PipelineComposition
      * @param ?string $timeZone the reader's time zone, which counts the days in a stage; UTC when null
      * @param ?string $after    the last opportunity a stage showed: that stage continues after it
      */
-    public function read(string $reader, ?string $timeZone, ?string $after = null): PipelineResource
+    public function read(User $reader, ?string $timeZone, ?string $after = null): PipelineResource
     {
         $kept = new KeptPipeline();
-        $this->consultPipeline->__invoke(new ConsultPipeline($reader, $this->clock->now()->setTimezone(new \DateTimeZone($timeZone ?? self::NO_CLOCK)), $after), $kept);
+        $this->consultPipeline->__invoke(new ConsultPipeline($reader->memberId(), $this->clock->now()->setTimezone(new \DateTimeZone($timeZone ?? self::NO_CLOCK)), $after), $kept);
         $stages = $kept->pipeline->stages ?? [];
-        $interlocutors = $this->personsOfAView->shownTo($reader, self::interlocutorsOf($stages))->contacts;
+        $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $stages));
+        $names = $this->organizationNames->of($reader->accountId(), array_map(static fn (OpportunityInPipeline $opportunity): string => $opportunity->organizationId, $opportunities));
+        $interlocutors = $this->personsOfAView->shownTo($reader->memberId(), self::interlocutorsOf($opportunities))->contacts;
 
         return new PipelineResource(
-            array_map(fn (PipelineStage $stage): PipelineStageResource => $this->stageOf($stage, $interlocutors, $timeZone), $stages),
+            array_map(fn (PipelineStage $stage): PipelineStageResource => $this->stageOf($stage, $names, $interlocutors, $timeZone), $stages),
             new PipelineLinksResource($this->links->to('api_pipeline')),
         );
     }
 
     /**
+     * @param array<string, string>     $names         by organization id
      * @param array<string, PersonCard> $interlocutors by person id
      * @param ?string                   $timeZone      the reader's, which the next opportunities are read on too
      */
-    private function stageOf(PipelineStage $stage, array $interlocutors, ?string $timeZone): PipelineStageResource
+    private function stageOf(PipelineStage $stage, array $names, array $interlocutors, ?string $timeZone): PipelineStageResource
     {
         return new PipelineStageResource(
             $stage->stage,
@@ -69,7 +74,7 @@ final readonly class PipelineComposition
             array_map(fn (OpportunityInPipeline $opportunity): PipelineOpportunityResource => new PipelineOpportunityResource(
                 $opportunity->id,
                 $opportunity->name,
-                new DealPartyResource($opportunity->organizationId, $opportunity->organizationName),
+                new DealPartyResource($opportunity->organizationId, $names[$opportunity->organizationId] ?? null),
                 OpportunityComposition::interlocutor($opportunity->interlocutorId, $interlocutors),
                 $opportunity->dailyRate,
                 $opportunity->estimatedAmount,
@@ -81,14 +86,12 @@ final readonly class PipelineComposition
     }
 
     /**
-     * @param list<PipelineStage> $stages
+     * @param list<OpportunityInPipeline> $opportunities
      *
      * @return list<string>
      */
-    private static function interlocutorsOf(array $stages): array
+    private static function interlocutorsOf(array $opportunities): array
     {
-        $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $stages));
-
         return array_values(array_filter(array_map(static fn (OpportunityInPipeline $opportunity): ?string => $opportunity->interlocutorId, $opportunities)));
     }
 }

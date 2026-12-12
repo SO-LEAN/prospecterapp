@@ -17,22 +17,19 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
-/** Sales names its opportunities' organizations as Prospecting names those the account prospects (ADR 0263). */
+/** Sales deals only with the organizations the account prospects, as Prospecting says (ADR 0263). */
 class ProspectingDealOrganizationsTest extends ApiTestCase
 {
-    public function testTheOrganizationsTheAccountProspectsAreNamedByTheirIds(): void
+    public function testOnlyTheOrganizationsTheAccountProspectsRemain(): void
     {
         $account = new AccountId(self::newIdentity());
         $safran = $this->prospectedBy($account, 'Safran SA');
         $alten = $this->prospectedBy($account, 'Alten');
         $elsewhere = $this->prospectedBy(new AccountId(self::newIdentity()), 'Kiabi SAS');
 
-        $names = self::service(DealOrganizations::class)->namesAmong($account, [$safran, $elsewhere, $alten]);
-        $expected = [$safran->value => 'Safran SA', $alten->value => 'Alten'];
-        ksort($names);
-        ksort($expected);
+        $prospected = self::service(DealOrganizations::class)->prospectedAmong($account, [$safran, $elsewhere, $alten]);
 
-        $this->assertSame($expected, $names);
+        $this->assertEqualsCanonicalizing([$safran->value, $alten->value], array_map(static fn (SalesOrganizationId $organization): string => $organization->value, $prospected));
     }
 
     private function prospectedBy(AccountId $account, string $name): SalesOrganizationId

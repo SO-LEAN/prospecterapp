@@ -39,6 +39,6 @@ final readonly class ShowPipelineTool
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
         $query = $this->inputs->valid(new PipelineQuery($timeZone, $after));
 
-        return $this->results->of($this->pipeline->read($this->access->member()->memberId(), $query->timeZone, $query->after));
+        return $this->results->of($this->pipeline->read($this->access->member(), $query->timeZone, $query->after));
     }
 }

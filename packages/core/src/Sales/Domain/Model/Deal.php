@@ -13,8 +13,8 @@ final readonly class Deal
 {
     public function __construct(
         public OpportunityName $name,
-        public DealParty $organization,
-        public ?DealParty $endClient,
+        public OrganizationId $organization,
+        public ?OrganizationId $endClient,
         public ?ContactId $interlocutor,
         public Engagement $engagement,
         public ?ExchangeId $openedFrom = null,

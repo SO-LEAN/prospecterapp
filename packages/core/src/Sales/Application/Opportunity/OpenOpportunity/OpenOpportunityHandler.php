@@ -9,7 +9,6 @@ use Prospecter\Core\Sales\Domain\Exception\OpportunityWithoutOrganization;
 use Prospecter\Core\Sales\Domain\Exception\UnknownExchange;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
-use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\OpeningExchange;
@@ -55,8 +54,8 @@ final readonly class OpenOpportunityHandler implements CommandHandler
     }
 
     /**
-     * What the member declares, with the names Prospecting gives its organizations. The exchange it is opened from
-     * gives its organization and its interlocutor when the member names none.
+     * What the member declares, with organizations the account prospects. The exchange it is opened from gives its
+     * organization and its interlocutor when the member names none.
      *
      * @throws ExchangeWithoutOrganization
      * @throws OpportunityWithoutOrganization
@@ -65,13 +64,13 @@ final readonly class OpenOpportunityHandler implements CommandHandler
     {
         $organization = self::organizationOf($command, $opening);
         $endClient = null === $command->endClientId ? null : new OrganizationId($command->endClientId);
-        $names = $this->organizations->namesAmong($accountId, null === $endClient ? [$organization] : [$organization, $endClient]);
+        Opportunity::ensureProspected($accountId, null === $endClient ? [$organization] : [$organization, $endClient], $this->organizations);
         $interlocutor = null === $command->interlocutorId ? $opening?->contact : new ContactId($command->interlocutorId);
 
         return new Deal(
             OpportunityName::of($command->name),
-            DealParty::named($organization, $names),
-            null === $endClient ? null : DealParty::named($endClient, $names),
+            $organization,
+            $endClient,
             $interlocutor,
             Engagement::of($command->dailyRate, $command->startsOn, $command->days),
             $opening?->id,

@@ -25,20 +25,6 @@ Fonctionnalité: Corriger ou effacer une opportunité
     Quand je renomme l'opportunité "Audit SI 2027" en "Audit SI 2028"
     Alors l'opportunité "Audit SI 2027" s'appelle "Audit SI 2028"
 
-  Scénario: Corrigée, elle prend le nom que l'organisation porte aujourd'hui
-    Soit je révise l'identité de "Safran SA" :
-      | raison sociale | Safran Group |
-    Quand je renomme l'opportunité "Audit SI 2027" en "Audit SI 2028"
-    Alors l'organisation de "Audit SI 2027" s'appelle désormais "Safran Group"
-
-  Scénario: Corrigée avec son client final, elle prend aussi le nom que l'organisation porte aujourd'hui
-    Soit l'organisation "Airbus SAS" appartient à "SOLEAN IT"
-    Et j'ai ouvert l'opportunité "Mission PLM" avec "Safran SA", pour le client final "Airbus SAS"
-    Et je révise l'identité de "Safran SA" :
-      | raison sociale | Safran Group |
-    Quand je renomme l'opportunité "Mission PLM" en "Mission PLM 2027"
-    Alors l'organisation de "Mission PLM" s'appelle désormais "Safran Group"
-
   Scénario: Un nom vide est refusé
     Quand je renomme l'opportunité "Audit SI 2027" en " "
     Alors c'est refusé : "An opportunity needs a name"

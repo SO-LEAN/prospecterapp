@@ -90,29 +90,13 @@ final class OpportunitiesContext implements Context
     {
         $shown = $this->shown($name);
 
-        Expect::same([$this->scenario->idOf($organization), $organization], [$shown->viaOrganizationId, $shown->viaOrganizationName]);
-    }
-
-    #[Then('dans la liste, :name vient de :organization, désormais nommée :current')]
-    public function inTheListItComesThroughTheRenamed(string $name, string $organization, string $current): void
-    {
-        $shown = $this->shown($name);
-
-        Expect::same([$this->scenario->idOf($organization), $current, $current], [$shown->viaOrganizationId, $shown->viaOrganizationName, $shown->opportunity->organizationName]);
-    }
-
-    #[Then('dans la liste, le client final de :name s\'appelle :current')]
-    public function inTheListTheEndClientIsNamed(string $name, string $current): void
-    {
-        Expect::same($current, $this->listed($name)->endClientName);
+        Expect::same($this->scenario->idOf($organization), $shown->viaOrganizationId);
     }
 
     #[Then('dans la liste, :name ne vient d\'aucune autre organisation')]
     public function inTheListItComesThroughNoOther(string $name): void
     {
-        $shown = $this->shown($name);
-
-        Expect::same([null, null], [$shown->viaOrganizationId, $shown->viaOrganizationName]);
+        Expect::same(null, $this->shown($name)->viaOrganizationId);
     }
 
     private function listed(string $name): OpportunitySheet

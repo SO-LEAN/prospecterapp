@@ -6,7 +6,6 @@ namespace Tests\Core\Application\Sales;
 
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
-use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
@@ -30,7 +29,7 @@ final class OpenedOpportunity
         $gesture = new Gesture(new AccountId($accountId), new MemberId($memberId), new \DateTimeImmutable(self::AT));
         $deal = new Deal(
             OpportunityName::of($id),
-            new DealParty(new OrganizationId($organization), $organization),
+            new OrganizationId($organization),
             null,
             null === $interlocutor ? null : new ContactId($interlocutor),
             Engagement::of(null, null, null),

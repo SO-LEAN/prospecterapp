@@ -99,9 +99,9 @@ final class PipelineContext implements Context
     public function theStageShows(string $stage, TableNode $table): void
     {
         $expected = array_map(fn (array $row): array => isset($row['interlocuteur']) ? array_replace($row, ['interlocuteur' => $this->scenario->personIdOf($row['interlocuteur'])]) : $row, $table->getColumnsHash());
-        $shown = array_map(static fn (OpportunityInPipeline $opportunity): array => [
+        $shown = array_map(fn (OpportunityInPipeline $opportunity): array => [
             'nom' => $opportunity->name,
-            'organisation' => $opportunity->organizationName,
+            'organisation' => $this->scenario->organizationNameOf($opportunity->organizationId),
             'interlocuteur' => $opportunity->interlocutorId,
             'TJM' => null === $opportunity->dailyRate ? null : intdiv($opportunity->dailyRate, self::CENTS).' €',
             'jours dans l\'étape' => (string) $opportunity->daysInStage,

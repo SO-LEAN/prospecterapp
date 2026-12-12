@@ -49,7 +49,7 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
         $involving = array_filter($this->database->opportunities(), static function (Opportunity $opportunity) use ($accountId, $organization): bool {
             $deal = StateOf::the($opportunity)->object('deal', Deal::class);
 
-            return $opportunity->accountId()->equals($accountId) && ($deal->organization->id->equals($organization) || true === $deal->endClient?->id->equals($organization));
+            return $opportunity->accountId()->equals($accountId) && ($deal->organization->equals($organization) || true === $deal->endClient?->equals($organization));
         });
 
         return array_values(array_map(self::sheetOf(...), $involving));
@@ -73,10 +73,8 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
             id: $opportunity->id()->value,
             accountId: $opportunity->accountId()->value,
             name: $deal->name->value,
-            organizationId: $deal->organization->id->value,
-            organizationName: $deal->organization->name,
-            endClientId: $deal->endClient?->id->value,
-            endClientName: $deal->endClient?->name,
+            organizationId: $deal->organization->value,
+            endClientId: $deal->endClient?->value,
             interlocutorId: $deal->interlocutor?->value,
             openedFromExchangeId: $deal->openedFrom?->value,
             stage: $stage instanceof OpportunityStage ? $stage->value : throw new \UnexpectedValueException('An opportunity has a stage'),

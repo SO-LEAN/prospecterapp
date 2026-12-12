@@ -237,6 +237,17 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame([['id' => $alten, 'name' => 'Alten Group']], array_column(self::recordsAt($this->requestJson('GET', '/api/organizations/'.$safran.'/opportunities'), 'items'), 'via'));
     }
 
+    public function testAnOrganizationNoLongerProspectedHasNoName(): void
+    {
+        $safran = $this->anOrganization('Safran SA');
+        $alten = $this->anOrganization('Alten');
+        $id = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Mission PLM', 'organizationId' => $alten, 'endClientId' => $safran]), 'id');
+
+        $this->requestJson('DELETE', '/api/organizations/'.$safran);
+
+        $this->assertSame(['id' => $safran, 'name' => null], $this->requestJson('GET', '/api/opportunities/'.$id)['endClient']);
+    }
+
     public function testForgettingAContactLeavesItsOpportunitiesWithoutInterlocutor(): void
     {
         $safran = $this->anOrganization('Safran SA');

@@ -27,8 +27,8 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Composes the opportunities (ADR 0217, 0263). Sales keeps them and names their organizations through Prospecting.
- * PersonalData names their interlocutors (`PersonsOfAViewComposition`). A command returns nothing, so a controller
+ * Composes the opportunities (ADR 0217, 0263). Sales keeps them with their organizations' ids. Prospecting names
+ * those organizations (`OrganizationNames`). PersonalData names their interlocutors (`PersonsOfAViewComposition`). A command returns nothing, so a controller
  * reads the opportunity again after it to answer with the fresh resource.
  */
 final readonly class OpportunityComposition
@@ -41,6 +41,7 @@ final readonly class OpportunityComposition
         #[Target]
         private QueryHandler $consultOpportunities,
         private PersonsOfAViewComposition $personsOfAView,
+        private OrganizationNames $organizationNames,
         private Links $links,
         private IntentLinks $intentLinks,
     ) {
@@ -52,7 +53,7 @@ final readonly class OpportunityComposition
         $this->consultOpportunity->__invoke(new ConsultOpportunity(memberId: $reader, opportunityId: $id), $presenter);
         $opportunity = $presenter->opportunity;
 
-        return $this->resourceOf($opportunity, $this->interlocutorsOf($reader, [$opportunity]), $presenter);
+        return $this->resourceOf($opportunity, $this->organizationNames->ofOpportunities([$opportunity]), $this->interlocutorsOf($reader, [$opportunity]), $presenter);
     }
 
     public function ofOrganization(string $reader, string $organizationId): OpportunityListResource
@@ -70,13 +71,15 @@ final readonly class OpportunityComposition
         $kept = new KeptOpportunities();
         $this->consultOpportunities->__invoke($query, $kept);
         $listed = $kept->opportunities ?? [];
-        $interlocutors = $this->interlocutorsOf($reader, array_map(static fn (OpportunityInList $shown): OpportunitySheet => $shown->opportunity, $listed));
+        $opportunities = array_map(static fn (OpportunityInList $shown): OpportunitySheet => $shown->opportunity, $listed);
+        $names = $this->organizationNames->ofOpportunities($opportunities);
+        $interlocutors = $this->interlocutorsOf($reader, $opportunities);
         $presenter = $this->presenter();
 
         return new OpportunityListResource(
             array_map(fn (OpportunityInList $shown): ListedOpportunityResource => new ListedOpportunityResource(
-                $this->resourceOf($shown->opportunity, $interlocutors, $presenter),
-                null === $shown->viaOrganizationId ? null : new DealPartyResource($shown->viaOrganizationId, (string) $shown->viaOrganizationName),
+                $this->resourceOf($shown->opportunity, $names, $interlocutors, $presenter),
+                self::party($shown->viaOrganizationId, $names),
             ), $listed),
             new OpportunityListLinksResource($self, $this->links->to('api_opportunities_open')),
         );
@@ -95,15 +98,16 @@ final readonly class OpportunityComposition
     }
 
     /**
+     * @param array<string, string>     $names         by organization id
      * @param array<string, PersonCard> $interlocutors by person id
      */
-    private function resourceOf(OpportunitySheet $opportunity, array $interlocutors, OpportunityPresenter $presenter): OpportunityResource
+    private function resourceOf(OpportunitySheet $opportunity, array $names, array $interlocutors, OpportunityPresenter $presenter): OpportunityResource
     {
         return new OpportunityResource(
             id: $opportunity->id,
             name: $opportunity->name,
-            organization: new DealPartyResource($opportunity->organizationId, $opportunity->organizationName),
-            endClient: null === $opportunity->endClientId ? null : new DealPartyResource($opportunity->endClientId, (string) $opportunity->endClientName),
+            organization: new DealPartyResource($opportunity->organizationId, $names[$opportunity->organizationId] ?? null),
+            endClient: self::party($opportunity->endClientId, $names),
             interlocutor: self::interlocutor($opportunity->interlocutorId, $interlocutors),
             stage: $opportunity->stage,
             dailyRate: $opportunity->dailyRate,
@@ -120,6 +124,14 @@ final readonly class OpportunityComposition
             modifiedAt: $opportunity->modifiedAt->format(\DateTimeInterface::ATOM),
             links: $presenter->linksOf($opportunity),
         );
+    }
+
+    /**
+     * @param array<string, string> $names by organization id
+     */
+    private static function party(?string $id, array $names): ?DealPartyResource
+    {
+        return null === $id ? null : new DealPartyResource($id, $names[$id] ?? null);
     }
 
     /**
