@@ -592,6 +592,12 @@ export const fr = {
         toDo: 'action',
       },
     },
+    order: {
+      title: 'Trier',
+      newest: 'Les plus récentes',
+      lastExchangeAscending: 'Dernier échange, le plus ancien d’abord',
+      lastExchangeDescending: 'Dernier échange, le plus récent d’abord',
+    },
     tagsOf: 'Tags {{name, de}}',
     automaticTags: {
       unfold_one: 'Voir le tag automatique',

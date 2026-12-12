@@ -16,13 +16,28 @@ export type CollectContactInput = components['schemas']['CollectContactInput']
 export const organizationsQuery = (q: string) =>
   api.queryOptions('get', '/api/organizations', { params: { query: { q } } })
 
+/** The orders the search lists the organizations in: the most recently prospected first by default. */
+export type OrganizationsOrder = components['schemas']['OrganizationListQuery']['order']
+
+export const ORGANIZATIONS_ORDERS = [
+  'newest',
+  'lastExchangeAscending',
+  'lastExchangeDescending',
+] as const satisfies OrganizationsOrder[]
+
+/** How the search lists what it finds: in which order. The address keeps it, without its default. */
+export type OrganizationsView = { order?: OrganizationsOrder }
+
 /** The organizations that the search finds, one slice at a time. "Load more" asks for the next slice. */
-export const organizationSlicesQuery = (q: string) =>
+export const organizationSlicesQuery = (q: string, view: OrganizationsView = {}) =>
   infiniteQueryOptions({
-    queryKey: ['get', '/api/organizations', { params: { query: { q } } }, 'slices'],
+    queryKey: ['get', '/api/organizations', { params: { query: { q, ...view } } }, 'slices'],
     queryFn: async ({ pageParam, signal }) =>
       dataOf(
-        await fetchClient.GET('/api/organizations', { params: { query: { q, after: pageParam } }, signal }),
+        await fetchClient.GET('/api/organizations', {
+          params: { query: { q, after: pageParam, ...view } },
+          signal,
+        }),
       ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (slice) => nextSliceOf(slice._links),

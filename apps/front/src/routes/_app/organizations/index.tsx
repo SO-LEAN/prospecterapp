@@ -18,8 +18,11 @@ import { OrganizationListPreview } from '@/features/organizations/components/org
 import { OrganizationsMap } from '@/features/organizations/components/organizations-map'
 import { OrganizationsTable } from '@/features/organizations/components/organizations-table'
 import {
+  ORGANIZATIONS_ORDERS,
   type OrganizationInList,
   type OrganizationSummary,
+  type OrganizationsOrder,
+  type OrganizationsView,
   organizationSlicesQuery,
   taggedOrganizationSlicesQuery,
 } from '@/features/organizations/queries'
@@ -41,6 +44,7 @@ import { Input } from '@/shared/ui/input'
 import { Kbd } from '@/shared/ui/kbd'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 
 const searchSchema = z
@@ -49,6 +53,7 @@ const searchSchema = z
     /** A number when its only tag is a department (`?tags=67`), read as text. */
     tags: z.coerce.string().catch('').default(''),
     view: z.enum(['list', 'map']).catch('list').default('list'),
+    order: z.enum(ORGANIZATIONS_ORDERS).optional().catch(undefined),
   })
   .extend(chosenRowSearch.shape)
 
@@ -62,11 +67,11 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search: { q, tags } }) => ({ q, tags }),
-  loader: ({ context, deps }) =>
-    deps.tags
-      ? context.queryClient.ensureInfiniteQueryData(taggedOrganizationSlicesQuery(deps.tags))
-      : ensureSharedInfiniteQueryData(context.queryClient, organizationSlicesQuery(deps.q)),
+  loaderDeps: ({ search: { q, tags, order } }) => ({ q, tags, order }),
+  loader: ({ context, deps: { q, tags, ...view } }) =>
+    tags
+      ? context.queryClient.ensureInfiniteQueryData(taggedOrganizationSlicesQuery(tags))
+      : ensureSharedInfiniteQueryData(context.queryClient, organizationSlicesQuery(q, view)),
   pendingComponent: () => <PageSkeleton rows={6} />,
   errorComponent: ({ error, reset }) => <ErrorState error={error} reset={reset} />,
   component: Organizations,
@@ -77,7 +82,7 @@ function Organizations() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const chosen = chosenTagsIn(search.tags)
-  const list = useOrganizationList(search.q, search.tags)
+  const list = useOrganizationList(search.q, search.tags, { order: search.order })
   const searched = search.q !== '' || chosen.length > 0
   const wantedOnTheMap = search.view === 'map' && searched ? PLACED_AT_MOST : 0
   const placed = list.items.slice(0, PLACED_AT_MOST)
@@ -157,6 +162,17 @@ function Organizations() {
                 navigate({ search: (previous) => ({ view: previous.view, q: '', tags: searchOfTags(tags) }) })
               }
             />
+            {!search.tags && (
+              <OrderChoice
+                order={search.order ?? 'newest'}
+                onChange={(order) =>
+                  navigate({
+                    search: (previous) => ({ ...previous, order: withoutTheDefault(order) }),
+                    replace: true,
+                  })
+                }
+              />
+            )}
             {list.found !== undefined && (
               <p className="text-muted-foreground text-sm">
                 {t('organizations.found', { count: list.found })}
@@ -297,9 +313,9 @@ function PreviewBeside({ organization, onGesture, onClose }: PreviewBesideProps)
  * The organizations found by text, or, once a tag is chosen, the organizations that carry every chosen tag, with their
  * count. The list shown links whether the member may start prospecting.
  */
-function useOrganizationList(q: string, tags: string) {
+function useOrganizationList(q: string, tags: string, view: OrganizationsView) {
   const byText = useInfiniteQuery({
-    ...organizationSlicesQuery(q),
+    ...organizationSlicesQuery(q, view),
     placeholderData: keepPreviousData,
     enabled: !tags,
   })
@@ -348,6 +364,37 @@ function useSlicesUpTo(
 
   return canRead && loaded < wanted
 }
+
+/** The order the organizations are listed in. */
+function OrderChoice({
+  order,
+  onChange,
+}: {
+  order: OrganizationsOrder
+  onChange: (order: OrganizationsOrder) => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <Select value={order} onValueChange={(next) => onChange(orderNamed(next))}>
+      <SelectTrigger className="w-auto" aria-label={t('organizations.order.title')}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {ORGANIZATIONS_ORDERS.map((each) => (
+          <SelectItem key={each} value={each}>
+            {t(`organizations.order.${each}`)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+const orderNamed = (value: string) => z.enum(ORGANIZATIONS_ORDERS).parse(value)
+
+/** The address names an order other than the default only, so the default list reads as it always did. */
+const withoutTheDefault = (order: OrganizationsOrder) => (order === 'newest' ? undefined : order)
 
 /** The keys the table answers to, shown on wide screens. */
 function KeysLegend() {
