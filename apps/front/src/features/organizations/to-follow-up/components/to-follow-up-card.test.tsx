@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { readerTimeZone } from '@/shared/lib/time-zone'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 import type { WhoToFollowUp } from '../queries'
@@ -36,6 +37,23 @@ const SAFRAN_LEFT_QUIET: WhoToFollowUp = {
   _links: { self: { href: '/api/me/organizations-to-follow-up', method: 'GET' } },
 }
 
+/** Kiabi, whose call planned on 2 November at 14:00 UTC was never logged, then Safran, left quiet. */
+const KIABI_MISSED_THEN_SAFRAN: WhoToFollowUp = {
+  ...SAFRAN_LEFT_QUIET,
+  items: [
+    {
+      id: 'kiabi',
+      name: 'Kiabi SAS',
+      reason: 'missedCall',
+      quietDays: 30,
+      lastExchange: { at: '2026-10-19T09:00:00Z', channel: 'email' },
+      missedCallAt: '2026-11-02T14:00:00Z',
+      _links: { organization: { href: '/api/organizations/kiabi', method: 'GET' } },
+    },
+    ...SAFRAN_LEFT_QUIET.items,
+  ],
+}
+
 /** Seven organizations left quiet, the quietest first. */
 const SEVEN_LEFT_QUIET: WhoToFollowUp = {
   ...SAFRAN_LEFT_QUIET,
@@ -55,6 +73,12 @@ function theApiAnswers(whoToFollowUp: WhoToFollowUp) {
 
 /** The time to note an action on an organization's page, then to come back. */
 const A_FEW_SECONDS = 5_000
+
+/** The address of the last request the card sent. */
+function lastAsked() {
+  const input = theApi.mock.lastCall?.[0]
+  return new URL(input instanceof Request ? input.url : String(input))
+}
 
 const theAppsCache = () =>
   new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: false } } })
@@ -117,5 +141,47 @@ describe('« À relancer »', () => {
     const card = await screen.findByRole('region', { name: 'À relancer' })
     await within(card).findByRole('link', { name: 'Safran SA' })
     expect(within(card).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('says why each organization is to follow up, its missed call or how long it has been quiet', async () => {
+    theApiAnswers(KIABI_MISSED_THEN_SAFRAN)
+    await showTheCard(theAppsCache())
+
+    const card = await screen.findByRole('region', { name: 'À relancer' })
+    const lines = await within(card).findAllByRole('listitem')
+    expect(lines.map((line) => line.textContent)).toEqual([
+      expect.stringMatching(/^Kiabi SASAppel manqué du .+ · \d+h00$/),
+      'Safran SASilencieuse depuis 17 jours',
+    ])
+  })
+
+  it('says what it lists, and counts the organizations to follow up for a screen reader', async () => {
+    theApiAnswers(KIABI_MISSED_THEN_SAFRAN)
+    await showTheCard(theAppsCache())
+
+    const card = await screen.findByRole('region', { name: 'À relancer' })
+    expect(
+      await within(card).findByText('Sans prochaine étape depuis 14 jours, ou un appel manqué'),
+    ).toBeInTheDocument()
+    expect(within(card).getByText('2 organisations à relancer')).toBeInTheDocument()
+  })
+
+  it('counts nothing when nobody is to follow up', async () => {
+    theApiAnswers(NOBODY)
+    await showTheCard(theAppsCache())
+
+    const card = await screen.findByRole('region', { name: 'À relancer' })
+    await within(card).findByText('Aucune organisation à relancer après 14 jours de silence.')
+    expect(within(card).queryByText(/organisations? à relancer$/)).not.toBeInTheDocument()
+  })
+
+  it('asks who to follow up on the reader’s clock', async () => {
+    theApiAnswers(NOBODY)
+    await showTheCard(theAppsCache())
+
+    await screen.findByRole('region', { name: 'À relancer' })
+    const asked = lastAsked()
+    expect(asked.pathname).toBe('/api/me/organizations-to-follow-up')
+    expect(asked.searchParams.get('timeZone')).toBe(readerTimeZone())
   })
 })
