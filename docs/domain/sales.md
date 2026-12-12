@@ -36,7 +36,9 @@ Its one lane: [Opportunity](../event-storming/sales/opportunity.svg). The wall i
 - A closed opportunity is never reopened: the member opens a new one, so the figures stay right. It can no longer move, and it cannot be won or lost again (`ClosedOpportunity`). It can still be revised and erased (`OpportunityPossibilities`).
 - A member revises an opportunity, open or closed (`ReviseOpportunity`): its name, end client, interlocutor and engagement. The organization it deals with and the exchange it was opened from stay. The opportunity takes the names Prospecting gives its organizations now. It keeps the name it had for an organization no longer prospected. A new interlocutor must be a contact of the organization. An interlocutor the opportunity already names stays, even once they leave the organization. The name kept for an end client no longer prospected never serves another organization.
 - A member erases an opportunity after a typing error, open or closed (`EraseOpportunity`).
-- Every member of the account acts on its opportunities. The core checks no role; the API will check that the opportunity belongs to the member's account.
+- Every member of the account acts on its opportunities. The core checks no role; the API checks that the opportunity belongs to the member's account (`OpportunityVoter`).
+- **The pipeline** (`ConsultPipeline`) shows the account's open opportunities by stage, the five stages in order. Each stage gives its count and the sum of its estimated amounts, and twenty of its opportunities, the last entered first, with a cursor to the next ones (ADR 0263). Each opportunity gives its name, its organization, its interlocutor, its daily rate, its estimated amount, and the days since it entered its stage, counted on the reader's calendar. The closed ones and the organizations with no opportunity are not there.
+- **An organization's opportunities** (`ConsultOpportunities`) are those it deals in and those it is the end client of, closed ones included. One it is the end client of comes through the organization it deals with (`via`). **A contact's opportunities** are those that name it as their interlocutor. Another account's contact is not found (`UnknownContact`). Both lists give the open ones first, the last opened first, then the closed ones, the last closed first, under the names Prospecting gives their organizations now. Each opportunity gives its timeline and the exchange it was opened from.
 - When the account stops prospecting the organization an opportunity deals with, the opportunity stays, and an open one is lost for `ProjectAbandoned` by nobody (`LoseOpportunityOfUnprospectedOrganization`). A closed one stays as it is. The reaction ignores an opportunity erased before it runs. When the end client stops being prospected, the opportunity stays open.
 - When PersonalData forgets a contact, the opportunities that name it as their interlocutor no longer name anyone (`ForgetInterlocutorOfForgottenContact`, ADR 0041).
 - Reading an opportunity (`ConsultOpportunity`) shows the name Prospecting gives each of its organizations now, and the kept name once the organization is no longer prospected. A rename after the opportunity's last opening or revision, followed by the end of prospecting, leaves the older name (ADR 0263).
@@ -47,7 +49,7 @@ Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `Opport
 
 ## Features
 
-`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`. Each intent's feature checks the event it records.
+`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-les-opportunites`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`. Each intent's feature checks the event it records.
 
 ## In the code
 
@@ -58,10 +60,16 @@ Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `Opport
   - the repository `OpportunityRepository`;
   - the ports, implemented by anticorruption layers:
     - from Accounts: `Sellers` (a member's account);
-    - from Prospecting: `DealOrganizations` (the names of the organizations the account prospects, `NameOrganizationsService`), `Interlocutors` (whether an organization names a contact, `WhichOrganizationsNameTheseContactsService`) and `OpeningExchanges` (an exchange's organization and contact, `ConsultHeldExchangesService`).
+    - from Prospecting: `DealOrganizations` (the names of the organizations the account prospects, `NameOrganizationsService`), `Interlocutors` (whether an organization names a contact, `WhichOrganizationsNameTheseContactsService`) and `OpeningExchanges` (an exchange's organization and contact, `ConsultHeldExchangesService`);
+    - from PersonalData: `KnownContacts` (whether a person is a contact of the account, `WhichAreContactsService`).
 - `src/Sales/Application`, in one module, `Opportunity` (ADR 0206):
-  - `OpenOpportunity`, `MoveOpportunity`, `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`, `ConsultOpportunity`, `LoseOpportunityOfUnprospectedOrganization` and `ForgetInterlocutorOfForgottenContact`;
+  - `OpenOpportunity`, `MoveOpportunity`, `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`, `ConsultOpportunity`, `ConsultPipeline`, `ConsultOpportunities`, `LoseOpportunityOfUnprospectedOrganization` and `ForgetInterlocutorOfForgottenContact`;
   - at the module's root, what the query shares with its port: `OpportunitySheet` and its `StageInSheet`;
   - the policies of `Policy/`, which turn the other contexts' events into commands, one per opportunity (ADR 0203, 0243): `LoseOpportunityOfUnprospectedOrganizationPolicy` on Prospecting's terminal `OrganizationFactsChanged`, `ForgetInterlocutorOfForgottenContactPolicy` on PersonalData's `ContactForgotten`;
   - the ports `OpportunitySheetRetriever`, `OpportunitiesOfOrganizationRetriever` and `OpportunitiesOfInterlocutorRetriever`.
-- In the API: its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`. Its endpoints, table, anticorruption layers and subscriptions come with its screens.
+- In the API:
+  - its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`;
+  - its table `sales` and its adapters in `App\Sales\Persistence` (`DynamoOpportunityRepository`, `DynamoOpportunitySheetRetriever`), each account's opportunities read whole from its partition (ADR 0263);
+  - its anticorruption layers in `App\Sales\AntiCorruption`;
+  - its subscriptions `sales-lose-opportunity-of-unprospected-organization` and `sales-forget-interlocutor-of-forgotten-contact`;
+  - its endpoints and MCP tools in `App\Opportunities`: `GET /api/pipeline`, `POST /api/opportunities`, `GET`, `PATCH` and `DELETE /api/opportunities/{id}`, `PATCH /api/opportunities/{id}/stage`, `POST /api/opportunities/{id}/won` and `/lost`, `GET /api/organizations/{id}/opportunities` and `GET /api/contacts/{id}/opportunities`. The organization, the contact and an exchange an organization keeps link `openOpportunity`.
