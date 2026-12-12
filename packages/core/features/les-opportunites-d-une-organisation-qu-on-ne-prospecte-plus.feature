@@ -31,6 +31,12 @@ Fonctionnalité: Les opportunités d'une organisation qu'on ne prospecte plus
     Quand j'ouvre l'opportunité "Audit SI 2028" avec "Safran SA"
     Alors c'est introuvable, pour la raison "unknownOrganization"
 
+  Scénario: On n'ouvre plus d'opportunité avec une organisation qu'on ne prospecte plus, même pour un client final qu'on prospecte
+    Soit l'organisation "Airbus SAS" appartient à "SOLEAN IT"
+    Et j'arrête de prospecter "Safran SA"
+    Quand j'ouvre l'opportunité "Mission PLM" avec "Safran SA", pour le client final "Airbus SAS"
+    Alors c'est introuvable, pour la raison "unknownOrganization"
+
   Scénario: Une opportunité dont on ne prospecte plus l'organisation se corrige encore
     Soit j'arrête de prospecter "Safran SA"
     Quand je renomme l'opportunité "Audit SI 2027" en "Audit SI 2027 (lot 1)"
