@@ -16,6 +16,7 @@ use App\Me\Resource\MyCreationLinksResource;
 use App\Me\Resource\MyOrganizationLinksResource;
 use App\Me\Resource\MyProfileLinksResource;
 use App\Me\Resource\MySectionLinksResource;
+use App\Opportunities\Resource\ContactOpportunityLinksResource;
 use App\Prospecting\Resource\TimelineLinksResource;
 use App\Shared\Resource\Offers;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,6 +38,7 @@ final class PiecesOffersMatchTheirContractsTest extends TestCase
         NextRecipientLinksResource::class => RecipientLinksResource::class,
         ContactProfileLinksResource::class => ContactLinksResource::class,
         ContactMailLinksResource::class => ContactLinksResource::class,
+        ContactOpportunityLinksResource::class => ContactLinksResource::class,
         OrganizationMailLinksResource::class => TimelineLinksResource::class,
         OrganizationTimelineLinksResource::class => TimelineLinksResource::class,
         MyProfileLinksResource::class => AccountLinksResource::class,
