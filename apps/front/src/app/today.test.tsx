@@ -102,8 +102,40 @@ const myAnswers: Record<string, unknown> = {
     items: [],
     toDos: [],
     contactsToAttach: [],
+    toFollowUp: 0,
     _links: self('/api/me/exchanges-to-process'),
   },
+  '/api/me/organizations-to-follow-up': {
+    quietForDays: 14,
+    items: [],
+    _links: self('/api/me/organizations-to-follow-up'),
+  },
+}
+
+/** Kiabi, whose call planned yesterday at 14:00 was never logged, then Safran, quiet for 17 days. */
+const TWO_ORGANIZATIONS_TO_FOLLOW_UP = {
+  quietForDays: 14,
+  items: [
+    {
+      id: 'kiabi',
+      name: 'Kiabi SAS',
+      reason: 'missedCall',
+      quietDays: null,
+      lastExchange: null,
+      missedCallAt: new Date(2026, 10, 12, 14, 0).toISOString(),
+      _links: { organization: { href: '/api/organizations/kiabi', method: 'GET' } },
+    },
+    {
+      id: 'safran',
+      name: 'Safran SA',
+      reason: 'quiet',
+      quietDays: 17,
+      lastExchange: { at: new Date(2026, 9, 27, 9, 0).toISOString(), channel: 'call' },
+      missedCallAt: null,
+      _links: { organization: { href: '/api/organizations/safran', method: 'GET' } },
+    },
+  ],
+  _links: self('/api/me/organizations-to-follow-up'),
 }
 
 const ENDED = planned('ended-meeting', 'meeting', new Date(2026, 10, 12, 14, 30))
@@ -126,6 +158,7 @@ const AN_ENDED_MEETING_TO_PROCESS = {
   ],
   toDos: [],
   contactsToAttach: [],
+  toFollowUp: 0,
   _links: self('/api/me/exchanges-to-process'),
 }
 
@@ -181,7 +214,7 @@ describe('« Aujourd’hui »', () => {
     expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
   })
 
-  it('lays « À traiter », my day’s agenda, the sales climate and « Terrain » out on one grid, in that order', async () => {
+  it('lays « À traiter », my day’s agenda, « À relancer », the sales climate and « Terrain » out on one grid, in that order', async () => {
     theApiAnswersMyDay()
     await renderTheSpaAt('/')
 
@@ -191,14 +224,46 @@ describe('« Aujourd’hui »', () => {
     const blocks = [
       screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement,
       agenda,
+      await screen.findByRole('region', { name: 'À relancer' }),
       screen.getByRole('region', { name: 'Climat de vente' }),
       screen.getByRole('region', { name: 'Terrain' }),
     ]
     const grid = screen.getByTestId('today-grid')
-    expect(blocks.map((block) => grid.contains(block))).toEqual([true, true, true, true])
+    expect(blocks.map((block) => grid.contains(block))).toEqual([true, true, true, true, true])
     expect(blocks.every((block, index) => index === 0 || comesBefore(blocks[index - 1] as Node, block))).toBe(
       true,
     )
+  })
+
+  it('shows « À relancer », a missed call first, then an organization left quiet, each leading to its page', async () => {
+    theApiAnswersMyDay({ '/api/me/organizations-to-follow-up': TWO_ORGANIZATIONS_TO_FOLLOW_UP })
+    await renderTheSpaAt('/')
+
+    const toFollowUp = await screen.findByRole('region', { name: 'À relancer' })
+    const lines = await within(toFollowUp).findAllByRole('listitem')
+    expect(lines.map((line) => line.textContent)).toEqual([
+      'Kiabi SASAppel manqué du jeu. 12 nov. · 14h00',
+      'Safran SASilencieuse depuis 17 jours',
+    ])
+    expect(within(toFollowUp).getByRole('link', { name: 'Kiabi SAS' })).toHaveAttribute(
+      'href',
+      '/organizations/kiabi',
+    )
+    expect(within(toFollowUp).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+      'href',
+      '/organizations/safran',
+    )
+    expect(within(toFollowUp).getByText('2')).toBeInTheDocument()
+  })
+
+  it('says that nobody is to follow up after 14 quiet days', async () => {
+    theApiAnswersMyDay()
+    await renderTheSpaAt('/')
+
+    const toFollowUp = await screen.findByRole('region', { name: 'À relancer' })
+    expect(
+      await within(toFollowUp).findByText('Aucune organisation à relancer après 14 jours de silence.'),
+    ).toBeInTheDocument()
   })
 
   it('writes my figures on one line at the foot of the page, the appointments to come last', async () => {

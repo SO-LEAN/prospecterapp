@@ -18,6 +18,8 @@ import { myDayQuery } from '@/features/exchanges/my-day/queries'
 import { DaySummary } from '@/features/exchanges/to-process/components/day-summary'
 import { ExchangesToProcessCard } from '@/features/exchanges/to-process/components/exchanges-to-process-card'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
+import { ToFollowUpCard } from '@/features/organizations/to-follow-up/components/to-follow-up-card'
+import { whoToFollowUpQuery } from '@/features/organizations/to-follow-up/queries'
 import { ToDoLine } from '@/features/to-dos/components/to-do-line'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
 import { useHolidayCalendar } from '@/shared/hooks/use-holiday-calendar'
@@ -30,6 +32,7 @@ export const Route = createFileRoute('/_app/')({
   loader: ({ context: { queryClient } }) => {
     void queryClient.prefetchQuery(myDayQuery(startOfDay(new Date())))
     void queryClient.prefetchQuery(exchangesToProcessQuery())
+    void queryClient.prefetchQuery(whoToFollowUpQuery())
     return Promise.all([
       queryClient.ensureQueryData(dashboardQuery()),
       ensureSharedQueryData(queryClient, accountQuery()),
@@ -42,7 +45,8 @@ export const Route = createFileRoute('/_app/')({
 
 /**
  * « Aujourd’hui », the home page: the greeting and my day in a sentence, then a grid whose blocks keep their place,
- * full or empty. What I have to process takes two thirds beside my day's agenda. The sales climate of the next weeks
+ * full or empty. What I have to process takes two thirds beside my day's agenda. The organizations to follow up take
+ * the whole row below. The sales climate of the next weeks
  * takes two thirds below, beside where my organizations stand. My figures close the page on one discreet line.
  */
 function Today() {
@@ -77,6 +81,11 @@ function Today() {
         <div className="[&>[data-slot=card]]:h-full">
           <Suspense fallback={<DayAgendaSkeleton />}>
             <DayAgenda plan={<PlanAnExchange />} />
+          </Suspense>
+        </div>
+        <div className="xl:col-span-3">
+          <Suspense>
+            <ToFollowUpCard />
           </Suspense>
         </div>
         <div className="xl:col-span-2">

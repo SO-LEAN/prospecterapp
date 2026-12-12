@@ -100,7 +100,14 @@ const nothingToProcess = {
   items: [],
   toDos: [],
   contactsToAttach: [],
+  toFollowUp: 0,
   _links: { self: { href: '/api/me/exchanges-to-process', method: 'GET' } },
+}
+
+const nobodyToFollowUp = {
+  quietForDays: 14,
+  items: [],
+  _links: { self: { href: '/api/me/organizations-to-follow-up', method: 'GET' } },
 }
 
 const anEmptyDay = {
@@ -143,6 +150,7 @@ const myPages: Record<string, unknown> = {
   '/api/dashboard': aDashboard,
   '/api/me/day': anEmptyDay,
   '/api/me/exchanges-to-process': nothingToProcess,
+  '/api/me/organizations-to-follow-up': nobodyToFollowUp,
   '/api/organizations': { items: [], _links: {} },
 }
 

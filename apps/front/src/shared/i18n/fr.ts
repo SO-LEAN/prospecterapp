@@ -444,6 +444,18 @@ export const fr = {
     exchanges_one: 'un échange prévu aujourd’hui',
     exchanges_other: '{{count}} échanges prévus aujourd’hui',
   },
+  toFollowUp: {
+    title: 'À relancer',
+    description_one: 'Sans prochaine étape depuis {{count}} jour, ou un appel manqué',
+    description_other: 'Sans prochaine étape depuis {{count}} jours, ou un appel manqué',
+    count_one: '{{count}} organisation à relancer',
+    count_other: '{{count}} organisations à relancer',
+    nobody_one: 'Aucune organisation à relancer après {{count}} jour de silence.',
+    nobody_other: 'Aucune organisation à relancer après {{count}} jours de silence.',
+    missedCall: 'Appel manqué du {{moment}}',
+    quiet_one: 'Silencieuse depuis {{count}} jour',
+    quiet_other: 'Silencieuse depuis {{count}} jours',
+  },
   toProcess: {
     title: 'À traiter',
     cancelled: 'Annulé',
