@@ -193,15 +193,15 @@ class ExchangesToProcessApiTest extends ApiTestCase
     }
 
     /**
-     * The demonstration's organizations may be to follow up too: the count grows by the organization left quiet.
+     * An account of its own, which the demonstration's organizations leave out: its only organization, left quiet, counts.
      */
     public function testWhatIsToProcessCountsTheOrganizationsToFollowUp(): void
     {
-        $before = self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'toFollowUp');
-        $this->requestJson('POST', '/api/organizations/'.$this->organization.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
+        $this->login($this->aMemberOfAnotherAccount('stranger'));
+        $leftQuiet = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kiabi']]), 'id');
+        $this->requestJson('POST', '/api/organizations/'.$leftQuiet.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
 
-        $this->assertIsInt($before);
-        $this->assertSame($before + 1, self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'toFollowUp'));
+        $this->assertSame(1, self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'toFollowUp'));
     }
 
     public function testTheTimeZoneOfTheReaderIsOneOfTheWorld(): void
