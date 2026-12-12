@@ -59,6 +59,20 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
         $this->assertStringContainsString('The message message-of-receipt-1 (NO_PERMISSIONS: The rule may not invoke the worker): given to the worker again', $this->flattened($tester->getDisplay()));
     }
 
+    public function testAnEventFromARuleThatNotedNoErrorIsGivenAgainWithAnUnknownReason(): void
+    {
+        $this->queue()->send(self::FAILURES, $this->eventOfTheBus(), [
+            'RULE_ARN' => 'arn:aws:events:eu-west-3:123456789012:rule/prospecter-test-integration/prospecting-track-follow-up',
+        ]);
+
+        $tester = $this->tester();
+        $this->assertSame(Command::SUCCESS, $tester->execute([]));
+
+        $this->assertCount(1, $this->lambda()->invocations);
+        $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
+        $this->assertStringContainsString('The message message-of-receipt-1 (unknown: no message): given to the worker again', $this->flattened($tester->getDisplay()));
+    }
+
     public function testAMessageKeepingNoInvocationIsLeftInTheQueue(): void
     {
         $this->queue()->send(self::FAILURES, '{"source": "prospecter.prospecting"}');
