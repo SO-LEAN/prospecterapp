@@ -26,6 +26,14 @@ final class AccountsKeys
         return self::MEMBER.'#'.$id;
     }
 
+    /**
+     * An account's members, listed in `GSI1` by their ids.
+     */
+    public static function membersOf(string $account): string
+    {
+        return 'MEMBERS#'.$account;
+    }
+
     public static function signUp(string $id): string
     {
         return self::SIGN_UP.'#'.$id;

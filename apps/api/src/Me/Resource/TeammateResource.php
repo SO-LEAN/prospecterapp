@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Me\Resource;
+
+use App\PersonalData\Resource\PersonNameResource;
+use App\Shared\Resource\ImageResource;
+use OpenApi\Attributes as OA;
+
+/**
+ * A member of my account, named by their profile as I may read it.
+ */
+final readonly class TeammateResource
+{
+    /**
+     * @param list<string> $roles
+     */
+    public function __construct(
+        public PersonNameResource $name,
+        #[OA\Property(description: 'Their profile\'s email, masked when I may not read it')]
+        public ?string $email,
+        public ?ImageResource $picture,
+        #[OA\Property(description: 'What they work with, besides signing in', items: new OA\Items(type: 'string', enum: ['prospector', 'personalData', 'administrator']))]
+        public array $roles,
+    ) {
+    }
+}
