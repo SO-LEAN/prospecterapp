@@ -3,7 +3,6 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { readerTimeZone } from '@/shared/lib/time-zone'
 import { renderInARouter } from '@/test/render-in-a-router'
 import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 import type { WhoToFollowUp } from '../queries'
@@ -182,6 +181,6 @@ describe('« À relancer »', () => {
     await screen.findByRole('region', { name: 'À relancer' })
     const asked = lastAsked()
     expect(asked.pathname).toBe('/api/me/organizations-to-follow-up')
-    expect(asked.searchParams.get('timeZone')).toBe(readerTimeZone())
+    expect(asked.searchParams.get('timeZone')).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone)
   })
 })
