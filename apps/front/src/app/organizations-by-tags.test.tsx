@@ -193,6 +193,7 @@ describe('my organizations by their tags', () => {
 
     expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Trier' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sans prochaine étape' })).not.toBeInTheDocument()
   })
 
   it('offers to start prospecting while tags are chosen, as the tagged list links it', async () => {
