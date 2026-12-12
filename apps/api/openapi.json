@@ -2738,6 +2738,79 @@
                 }
             }
         },
+        "/api/me/organizations-to-follow-up": {
+            "get": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Get the organizations of the member's account to follow up. An organization is to follow up when a call planned with it has passed and nobody logged it. It is also to follow up when it has neither an exchange to come nor an open to-do, and its last exchange held is at least the given days old, on the member's clock. That clock is UTC unless the request gives their time zone",
+                "operationId": "get_api_me_organizations_to_follow_up",
+                "parameters": [
+                    {
+                        "name": "timeZone",
+                        "in": "query",
+                        "description": "The reader's time zone, by its name in the time zone database. Without it, UTC applies",
+                        "required": false,
+                        "schema": {
+                            "description": "The reader's time zone, by its name in the time zone database. Without it, UTC applies",
+                            "type": "string",
+                            "example": "Europe/Paris",
+                            "nullable": true,
+                            "default": null
+                        },
+                        "example": "Europe/Paris"
+                    },
+                    {
+                        "name": "quietForDays",
+                        "in": "query",
+                        "description": "The days without an exchange held after which an organization without a next step is to follow up",
+                        "required": false,
+                        "schema": {
+                            "description": "The days without an exchange held after which an organization without a next step is to follow up",
+                            "type": "integer",
+                            "default": 14,
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The missed calls first, the oldest first, then the organizations quiet for the longest",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WhoToFollowUpResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown time zone, or fewer than one quiet day",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/organizations/{id}/observations": {
             "patch": {
                 "tags": [
@@ -10386,6 +10459,25 @@
                 },
                 "type": "object"
             },
+            "WhoToFollowUpQuery": {
+                "properties": {
+                    "timeZone": {
+                        "description": "The reader's time zone, by its name in the time zone database. Without it, UTC applies",
+                        "type": "string",
+                        "example": "Europe/Paris",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "quietForDays": {
+                        "description": "The days without an exchange held after which an organization without a next step is to follow up",
+                        "type": "integer",
+                        "default": 14,
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                    }
+                },
+                "type": "object"
+            },
             "TimelineQuery": {
                 "properties": {
                     "after": {
@@ -13159,6 +13251,99 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/OrganizationPageLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationToFollowUpLinksResource": {
+                "required": [
+                    "organization"
+                ],
+                "properties": {
+                    "organization": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OrganizationToFollowUpResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "reason",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "description": "missedCall: a call planned with it has passed and nobody logged it; quiet: it has had no next step and no exchange held for the days asked",
+                        "type": "string",
+                        "enum": [
+                            "missedCall",
+                            "quiet"
+                        ]
+                    },
+                    "quietDays": {
+                        "description": "The days since its last exchange held, on the reader's clock. None without one",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "lastExchange": {
+                        "description": "Its last exchange done or missed",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            }
+                        ]
+                    },
+                    "missedCallAt": {
+                        "description": "When the oldest call planned with it and never logged was to take place",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OrganizationToFollowUpLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "WhoToFollowUpLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "WhoToFollowUpResource": {
+                "required": [
+                    "quietForDays",
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "quietForDays": {
+                        "description": "The days without an exchange held after which an organization without a next step is to follow up",
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrganizationToFollowUpResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/WhoToFollowUpLinksResource"
                     }
                 },
                 "type": "object"

@@ -224,6 +224,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('list-exchanges-to-handle', ['timeZone' => 'Europe/Paris'], '/api/me/exchanges-to-process?timeZone=Europe/Paris');
     }
 
+    public function testTheAiReadsWhichOrganizationsToFollowUp(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('list-organizations-to-follow-up', ['timeZone' => 'Europe/Paris', 'quietForDays' => 7], '/api/me/organizations-to-follow-up?timeZone=Europe/Paris&quietForDays=7');
+    }
+
     public function testTheAiReadsTheExchangesASlotOverlaps(): void
     {
         $this->assertTheToolAnswersAsItsEndpoint(

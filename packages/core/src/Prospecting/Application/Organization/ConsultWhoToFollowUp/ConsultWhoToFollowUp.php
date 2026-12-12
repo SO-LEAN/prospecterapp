@@ -13,10 +13,12 @@ use Prospecter\Core\Prospecting\Domain\Rule\ToFollowUp;
  */
 final readonly class ConsultWhoToFollowUp
 {
+    public const int QUIET_FOR_DAYS = ToFollowUp::QUIET_FOR_DAYS;
+
     public function __construct(
         public string $prospectorId,
         public \DateTimeImmutable $at,
-        public int $quietForDays = ToFollowUp::QUIET_FOR_DAYS,
+        public int $quietForDays = self::QUIET_FOR_DAYS,
     ) {
     }
 }
