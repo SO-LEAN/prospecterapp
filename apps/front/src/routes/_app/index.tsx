@@ -46,8 +46,8 @@ export const Route = createFileRoute('/_app/')({
 /**
  * « Aujourd’hui », the home page: the greeting and my day in a sentence, then a grid whose blocks keep their place,
  * full or empty. What I have to process takes two thirds beside my day's agenda. The organizations to follow up take
- * the whole row below. The sales climate of the next weeks
- * takes two thirds below, beside where my organizations stand. My figures close the page on one discreet line.
+ * the whole row below. The sales climate of the next weeks takes two thirds below them, beside where my organizations
+ * stand. My figures close the page on one discreet line.
  */
 function Today() {
   const { t } = useTranslation()
