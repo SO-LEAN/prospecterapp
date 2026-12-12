@@ -89,6 +89,31 @@ final readonly class FollowUp
         return array_find($this->planned, static fn (Milestone $planned): bool => $planned->at > $asOf);
     }
 
+    /**
+     * The oldest call planned before the moment that nobody logged done, missed or cancelled.
+     */
+    public function missedCallAsOf(\DateTimeImmutable $asOf): ?Milestone
+    {
+        return array_find($this->planned, static fn (Milestone $planned): bool => Channel::Call === $planned->channel && $planned->at < $asOf);
+    }
+
+    /**
+     * The days since its last exchange held, from its day to the moment's day on the reader's clock. None without one.
+     */
+    public function quietDaysAsOf(\DateTimeImmutable $asOf): ?int
+    {
+        if (null === $this->lastExchange) {
+            return null;
+        }
+
+        return self::dayOf($this->lastExchange->at->setTimezone($asOf->getTimezone()))->diff(self::dayOf($asOf))->days;
+    }
+
+    private static function dayOf(\DateTimeImmutable $moment): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable($moment->format('Y-m-d'), new \DateTimeZone('UTC'));
+    }
+
     public function openToDos(): int
     {
         return $this->openToDos;
