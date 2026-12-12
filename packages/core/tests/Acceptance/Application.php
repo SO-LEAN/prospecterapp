@@ -1020,7 +1020,7 @@ final class Application
         $this->opportunities = new InMemoryOpportunityRepository($database);
         $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);
         $this->sellers = new AccountsSellers($this->consultMembersService);
-        $this->dealOrganizations = new ProspectingDealOrganizations($this->nameOrganizationsService);
+        $this->dealOrganizations = new ProspectingDealOrganizations($this->whichAreProspectedService);
 
         foreach ($this->translators() as $translator) {
             $this->events->translateWith($translator);
@@ -1163,7 +1163,7 @@ final class Application
     {
         $kept = new KeptOpportunity();
 
-        return $this->ask(new ConsultOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations), $query, $kept) ? $kept->opportunity : null;
+        return $this->ask(new ConsultOpportunityHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->opportunity : null;
     }
 
     /**
@@ -1175,7 +1175,7 @@ final class Application
     {
         $kept = new KeptOpportunities();
 
-        return $this->ask(new ConsultOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations, new PersonalDataSalesContacts($this->whichAreContactsService)), $query, $kept) ? $kept->opportunities : null;
+        return $this->ask(new ConsultOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, new PersonalDataSalesContacts($this->whichAreContactsService)), $query, $kept) ? $kept->opportunities : null;
     }
 
     /**
@@ -1185,7 +1185,7 @@ final class Application
     {
         $kept = new KeptPipeline();
 
-        return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->dealOrganizations), $query, $kept) ? $kept->pipeline : null;
+        return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->pipeline : null;
     }
 
     public function consultOrganization(ConsultOrganization $query): ?OrganizationSheet

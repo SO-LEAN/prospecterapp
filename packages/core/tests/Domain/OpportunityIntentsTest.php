@@ -14,7 +14,6 @@ use Prospecter\Core\Sales\Domain\Event\OpportunityWon;
 use Prospecter\Core\Sales\Domain\Exception\ClosedOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
-use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
@@ -149,7 +148,7 @@ final class OpportunityIntentsTest extends TestCase
 
     private function anOpenOpportunity(): Opportunity
     {
-        $deal = new Deal(OpportunityName::of('Audit SI 2027'), new DealParty(new OrganizationId(self::ORGANIZATION), 'Safran SA'), null, null, Engagement::of(null, null, null));
+        $deal = new Deal(OpportunityName::of('Audit SI 2027'), new OrganizationId(self::ORGANIZATION), null, null, Engagement::of(null, null, null));
 
         return Opportunity::open($this->gesture(), new OpportunityId(self::OPPORTUNITY), $deal, $this->interlocutors());
     }
@@ -172,9 +171,12 @@ final class OpportunityIntentsTest extends TestCase
     private function organizations(): DealOrganizations
     {
         return new class implements DealOrganizations {
-            public function namesAmong(AccountId $accountId, array $organizations): array
+            /**
+             * @return list<OrganizationId>
+             */
+            public function prospectedAmong(AccountId $accountId, array $organizations): array
             {
-                return [];
+                return $organizations;
             }
         };
     }

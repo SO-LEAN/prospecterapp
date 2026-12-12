@@ -210,7 +210,7 @@ The Sales table (`<prefix>-sales`, ADR 0263) keeps each account's opportunities 
 
 | Item | PK | SK | Attributes |
 |---|---|---|---|
-| Opportunity | `ACCOUNT#<account>` | `OPPORTUNITY#<id>` | `opportunity`: its account, author, name, organization and end client (each an id and the name kept for it), interlocutor, the exchange it was opened from (`openedFrom`), daily rate, start day (`startsOn`, `Y-m-d`), days, stage, its timeline (`stages`, each a stage and when it was entered), its outcome (`won`, `lossReason`, `comment`, `closedAt`) once closed, `createdAt`, `modifiedAt` |
+| Opportunity | `ACCOUNT#<account>` | `OPPORTUNITY#<id>` | `opportunity`: its account, author, name, organization and end client (their ids only), interlocutor, the exchange it was opened from (`openedFrom`), daily rate, start day (`startsOn`, `Y-m-d`), days, stage, its timeline (`stages`, each a stage and when it was entered), its outcome (`won`, `lossReason`, `comment`, `closedAt`) once closed, `createdAt`, `modifiedAt` |
 
 ## Booking
 

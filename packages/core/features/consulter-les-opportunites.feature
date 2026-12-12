@@ -34,22 +34,6 @@ Fonctionnalité: Les opportunités d'une organisation et d'un contact
     Et dans la liste, "Mission PLM" vient de "Alten"
     Et dans la liste, "TMA 2027" ne vient d'aucune autre organisation
 
-  Scénario: Elles montrent le nom que leurs organisations portent aujourd'hui
-    Soit l'organisation "Alten" appartient à "SOLEAN IT"
-    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Safran SA"
-    Et je révise l'identité de "Alten" :
-      | raison sociale | Alten Group |
-    Quand je consulte les opportunités de l'organisation "Safran SA"
-    Alors dans la liste, "Mission PLM" vient de "Alten", désormais nommée "Alten Group"
-
-  Scénario: Elles montrent le nom que leur client final porte aujourd'hui
-    Soit l'organisation "Alten" appartient à "SOLEAN IT"
-    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Safran SA"
-    Et je révise l'identité de "Safran SA" :
-      | raison sociale | Safran Group |
-    Quand je consulte les opportunités de l'organisation "Alten"
-    Alors dans la liste, le client final de "Mission PLM" s'appelle "Safran Group"
-
   Scénario: Les opportunités d'un contact d'un autre compte sont introuvables
     Soit l'organisation "ACME" qui utilise Prospecter
     Quand un prospecteur de "ACME" consulte les opportunités du contact "Nicolas Bonnet"

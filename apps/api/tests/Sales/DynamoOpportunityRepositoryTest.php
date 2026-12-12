@@ -10,7 +10,6 @@ use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
-use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
@@ -83,8 +82,8 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $sheet = $this->retriever()->get($this->account, $opportunity->id());
 
         $this->assertSame(
-            [$this->account->value, 'Audit SI 2027', self::SAFRAN, 'Safran SA', self::ALTEN, 'Alten', self::NICOLAS, self::EXCHANGE, 'discovery', 65000, '2027-01-04', 60, 3900000, null],
-            [$sheet->accountId, $sheet->name, $sheet->organizationId, $sheet->organizationName, $sheet->endClientId, $sheet->endClientName, $sheet->interlocutorId, $sheet->openedFromExchangeId, $sheet->stage, $sheet->dailyRate, $sheet->startsOn?->format('Y-m-d'), $sheet->days, $sheet->estimatedAmount, $sheet->outcome],
+            [$this->account->value, 'Audit SI 2027', self::SAFRAN, self::ALTEN, self::NICOLAS, self::EXCHANGE, 'discovery', 65000, '2027-01-04', 60, 3900000, null],
+            [$sheet->accountId, $sheet->name, $sheet->organizationId, $sheet->endClientId, $sheet->interlocutorId, $sheet->openedFromExchangeId, $sheet->stage, $sheet->dailyRate, $sheet->startsOn?->format('Y-m-d'), $sheet->days, $sheet->estimatedAmount, $sheet->outcome],
         );
         $this->assertSame(['MoveOpportunity', 'WinOpportunity', 'LoseOpportunity', 'ReviseOpportunity', 'EraseOpportunity'], $sheet->possibleIntents);
     }
@@ -194,8 +193,8 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
     {
         $deal = new Deal(
             OpportunityName::of($name),
-            new DealParty(new OrganizationId($organization), self::SAFRAN === $organization ? 'Safran SA' : 'Alten'),
-            null === $endClient ? null : new DealParty(new OrganizationId($endClient), self::SAFRAN === $endClient ? 'Safran SA' : 'Alten'),
+            new OrganizationId($organization),
+            null === $endClient ? null : new OrganizationId($endClient),
             null === $interlocutor ? null : new ContactId($interlocutor),
             Engagement::of(65000, new \DateTimeImmutable('2027-01-04'), 60),
             new ExchangeId(self::EXCHANGE),

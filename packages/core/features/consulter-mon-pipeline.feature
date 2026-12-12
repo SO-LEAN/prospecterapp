@@ -45,15 +45,6 @@ Fonctionnalité: Consulter mon pipeline
       | nom           | jours dans l'étape |
       | Audit SI 2027 | 1                  |
 
-  Scénario: Une opportunité montre le nom que son organisation porte aujourd'hui
-    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
-    Et je révise l'identité de "Safran SA" :
-      | raison sociale | Safran Group |
-    Quand je consulte mon pipeline
-    Alors l'étape "Découverte" montre :
-      | nom           | organisation |
-      | Audit SI 2027 | Safran Group |
-
   Scénario: Dans une étape, la dernière entrée d'abord
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Et nous sommes le 11/12/2026 à 10h00

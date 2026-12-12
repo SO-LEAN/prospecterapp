@@ -15,7 +15,6 @@ final readonly class OpportunityInList
     public function __construct(
         public OpportunitySheet $opportunity,
         public ?string $viaOrganizationId = null,
-        public ?string $viaOrganizationName = null,
     ) {
     }
 }

@@ -43,31 +43,6 @@ Fonctionnalité: Consulter une opportunité
       | close le    | 18/12/2026 à 11h00 |
     Et elle permet "ReviseOpportunity, EraseOpportunity"
 
-  Scénario: Elle montre le nom que l'organisation porte aujourd'hui
-    Soit je révise l'identité de "Safran SA" :
-      | raison sociale | Safran Group |
-    Quand je consulte l'opportunité "Audit SI 2027"
-    Alors je lis l'opportunité :
-      | organisation | Safran Group |
-
-  Scénario: Elle montre le nom que le client final porte aujourd'hui
-    Soit l'organisation "Alten" appartient à "SOLEAN IT"
-    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Safran SA"
-    Et je révise l'identité de "Safran SA" :
-      | raison sociale | Safran Group |
-    Quand je consulte l'opportunité "Mission PLM"
-    Alors je lis l'opportunité :
-      | organisation | Alten        |
-      | client final | Safran Group |
-
-  Scénario: Elle garde le nom d'une organisation qu'on ne prospecte plus
-    Soit j'arrête de prospecter "Safran SA"
-    Quand je consulte l'opportunité "Audit SI 2027"
-    Alors je lis l'opportunité :
-      | organisation | Safran SA          |
-      | issue        | perdue             |
-      | raison       | Projet abandonné   |
-
   Scénario: Elle montre le client final et l'échange d'où elle vient
     Soit l'organisation "Alten" appartient à "SOLEAN IT"
     Et le contact "Nicolas Bonnet" de "Alten"

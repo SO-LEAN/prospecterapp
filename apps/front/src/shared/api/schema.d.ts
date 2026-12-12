@@ -4317,8 +4317,8 @@ export interface components {
         };
         DealPartyResource: {
             id: string;
-            /** @description Its current name, or the one the opportunity kept once the account no longer prospects it */
-            name: string;
+            /** @description Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as « Entreprise qui n'est plus suivie » */
+            name?: string | null;
         };
         OpportunityInterlocutorResource: {
             id: string;

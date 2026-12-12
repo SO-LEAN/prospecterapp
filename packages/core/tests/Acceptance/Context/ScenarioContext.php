@@ -225,6 +225,19 @@ final class ScenarioContext implements Context
         throw new \LogicException(sprintf('Nothing named %s in the scenario', $id));
     }
 
+    /**
+     * The name the scenario gave the organization another context identifies by its id.
+     */
+    public function organizationNameOf(?string $id): ?string
+    {
+        if (null === $id) {
+            return null;
+        }
+        $name = array_search($id, array_map(static fn (OrganizationId $known): string => $known->value, $this->organizationIds), true);
+
+        return false === $name ? throw new \LogicException(sprintf('No organization %s in the scenario', $id)) : (string) $name;
+    }
+
     public function isAnOrganization(string $name): bool
     {
         return isset($this->organizationIds[$name]);

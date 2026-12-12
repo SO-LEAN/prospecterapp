@@ -13,18 +13,16 @@ An opportunity speaks its own language (stage, daily rate, won, lost). It outliv
 
 ## Decision
 
-- **A new bounded context, `Sales`**, holds the `Opportunity` aggregate. It replaces the audit's answer to Q-02. Sales is downstream of Prospecting: it asks which organizations an account prospects and their names, which organizations name a contact, and which organization and contact an exchange has. It reacts to the end of an organization's prospecting and to a forgotten contact. Later, only Prospecting's follow-up projection will read the facts Sales publishes (an opportunity opened or won). No Prospecting aggregate depends on Sales, so no cycle enters the code.
+- **A new bounded context, `Sales`**, holds the `Opportunity` aggregate. It replaces the audit's answer to Q-02. Sales is downstream of Prospecting: it asks which organizations an account prospects, which organizations name a contact, and which organization and contact an exchange has. It reacts to the end of an organization's prospecting and to a forgotten contact. Later, only Prospecting's follow-up projection will read the facts Sales publishes (an opportunity opened or won). No Prospecting aggregate depends on Sales, so no cycle enters the code.
 - **An opportunity** has a name, the organization the member deals with (the client directly, or the IT services company that offers the mission), an optional end client among the account's organizations, an optional interlocutor among the organization's contacts, a stage, and an optional daily rate (euro cents), start date and duration in days. Its estimated amount is the rate times the days, computed in the core. It keeps the exchange it was opened from, if any. Opened from an exchange, it deals with the first organization that keeps the exchange. An exchange no organization keeps is refused.
 - **Stages**, in order: `Discovery`, `Qualification`, `Proposal`, `ClientInterviews`, `Negotiation`. The member moves an opportunity to any stage, forward or back. Won and lost are not stages: the member closes an opportunity won or lost, the loss with its `LossReason` (`Price`, `Timing`, `AnotherCandidateChosen`, `ProjectAbandoned`, `Other`) and an optional comment. The opportunity keeps each stage it entered with its moment, in its state. A closed opportunity is never reopened: the member opens a new one, so the figures stay right. It can still be revised or erased.
 - **The end of prospecting.** When the account stops prospecting the organization an opportunity deals with, the opportunity stays, and an open one is lost for `ProjectAbandoned`. When the end client stops being prospected, the opportunity stays open.
-- **The name of an organization no longer prospected.** The opportunity keeps the names of its organizations as Prospecting gives them when the opportunity is opened or revised (`NameOrganizationsService`). Reading an opportunity shows Prospecting's current name while the organization is prospected, and the kept name afterwards.
 - **A forgotten interlocutor** disappears from the opportunity (ADR 0041). The opportunity keeps no personal data: only the contact's id.
 - **The links to later exchanges** will live in Sales, on the opportunity.
 
 ## Consequences
 
-- Prospecting publishes one more service, `NameOrganizationsService`.
-- A rename in Prospecting after the opportunity's last opening or revision, followed by the end of prospecting, leaves the older name.
+- Prospecting publishes one more service, `NameOrganizationsService`. The API reads it to name an opportunity's organizations (amendment of 2026-12-12).
 - The API, the MCP server and the screens come later, with Sales's table.
 
 ## Amendment of 2026-12-11
@@ -36,6 +34,13 @@ The maintainer decided to amend this accepted record rather than add a new one. 
 - **Counted and summed.** The pipeline shows each stage's count and the sum of its estimated amounts, and twenty of its opportunities at a time after a cursor. It is an exception to ADR 0049, as the search by tags is (ADR 0143).
 - **Revisit when** an account keeps thousands of opportunities: the pipeline would then read its open ones through an index, and keep its counts and sums as figures.
 
+## Amendment of 2026-12-12
+
+The maintainer amended this record again on review, in the same exception to ADR 0090. This amendment removed the decision on the name of an organization no longer prospected, its consequence on a rename, and the revisit about names.
+
+- **Organizations' names.** Sales keeps no copy of its organizations' names. An opportunity keeps only their ids, and Sales' core knows no name. The API names them when it answers, through Prospecting's `NameOrganizationsService`, as it names the interlocutors through PersonalData (ADR 0217).
+- **An organization Prospecting no longer knows** (its prospecting stopped, or it was erased) has no name. The screens show it as « Entreprise qui n'est plus suivie ». A closed opportunity then matters only for the figures and for reading it, and its own name says what it was about.
+
 ## Alternatives considered
 
 The developer and the architect weighed these while planning the ticket:
@@ -43,7 +48,8 @@ The developer and the architect weighed these while planning the ticket:
 - A stage on each organization (the audit's Q-01 and Q-02). Rejected by the maintainer: imported organizations would all sit in the first column, and an organization may bring several deals.
 - Prospecting publishes an integration event carrying the organization's name when its prospecting stops. Rejected: its domain event would carry a name, and an event carries identities only.
 - `OrganizationFactsChanged` carries the name, and Sales keeps each organization's latest name. Rejected: it means a new version of a published fact, and a Sales subscription to every fact of an organization with opportunities, to avoid a stale name in a rare case.
+- The opportunity keeps its organizations' names as Prospecting gives them when it is opened or revised, and shows the kept name once the organization is no longer prospected. Built first, then dropped by the maintainer on review: Sales kept a copy of names it does not own, for a case a label covers.
 
 ## Revisit when
 
-Members rename organizations they deal with before stopping their prospecting, and miss the new name on the closed opportunities.
+On an opportunity whose organization they no longer prospect, members no longer see that organization's name.

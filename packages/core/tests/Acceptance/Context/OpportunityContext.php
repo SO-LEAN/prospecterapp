@@ -27,7 +27,6 @@ use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
 use Prospecter\Core\Sales\Domain\Event\OpportunityWon;
 use Prospecter\Core\Sales\Domain\Model\Deal;
-use Prospecter\Core\Sales\Domain\Model\DealParty;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
@@ -137,7 +136,7 @@ final class OpportunityContext implements Context
     {
         $deal = $this->dealOf($name);
 
-        Expect::same([$this->scenario->idOf($organization), $organization, null], [$deal->organization->id->value, $deal->organization->name, $deal->endClient]);
+        Expect::same([$this->scenario->idOf($organization), null], [$deal->organization->value, $deal->endClient]);
     }
 
     #[Then(':name reste liée à l\'échange avec :contact')]
@@ -150,7 +149,7 @@ final class OpportunityContext implements Context
     public function theOrganizationHasOpenOpportunities(string $organization, int $count): void
     {
         $organizationId = $this->scenario->idOf($organization);
-        $open = array_filter($this->application->opportunities->of($this->scenario->me()->accountId()), static fn (Opportunity $opportunity): bool => StateOf::the($opportunity)->object('deal', Deal::class)->organization->id->value === $organizationId);
+        $open = array_filter($this->application->opportunities->of($this->scenario->me()->accountId()), static fn (Opportunity $opportunity): bool => StateOf::the($opportunity)->object('deal', Deal::class)->organization->value === $organizationId);
 
         Expect::same($count, count($open));
     }
@@ -209,12 +208,6 @@ final class OpportunityContext implements Context
         Expect::same(null, $this->dealOf($name)->interlocutor);
     }
 
-    #[Then('l\'organisation de :name s\'appelle désormais :current')]
-    public function itsOrganizationIsNowNamed(string $name, string $current): void
-    {
-        Expect::same($current, $this->dealOf($name)->organization->name);
-    }
-
     #[Then('l\'interlocuteur de :name est :contact')]
     public function theInterlocutorIs(string $name, string $contact): void
     {
@@ -269,18 +262,14 @@ final class OpportunityContext implements Context
     }
 
     /**
-     * Each organization as the opportunity keeps it: its identity and the name Prospecting gave it.
+     * Each organization as the opportunity keeps it: its identity only.
      */
     #[Then(':name est avec :organization, pour :endClient')]
     public function theOpportunityDealsWithFor(string $name, string $organization, string $endClient): void
     {
         $deal = $this->dealOf($name);
-        $kept = static fn (?DealParty $party): ?array => null === $party ? null : [$party->id->value, $party->name];
 
-        Expect::same(
-            [[$this->scenario->idOf($organization), $organization], [$this->scenario->idOf($endClient), $endClient]],
-            [$kept($deal->organization), $kept($deal->endClient)],
-        );
+        Expect::same([$this->scenario->idOf($organization), $this->scenario->idOf($endClient)], [$deal->organization->value, $deal->endClient?->value]);
     }
 
     #[Given('j\'ai ouvert l\'opportunité :name avec :organization, un TJM de :rate €, un démarrage le :startsOn et une durée de :days jours')]
@@ -522,7 +511,7 @@ final class OpportunityContext implements Context
             memberId: $this->scenario->me()->id()->value,
             opportunityId: $this->idOf($name),
             name: $newName ?? $deal->name->value,
-            endClientId: $endClientId ?? $deal->endClient?->id->value,
+            endClientId: $endClientId ?? $deal->endClient?->value,
             interlocutorId: $interlocutorId ?? $deal->interlocutor?->value,
             dailyRate: $dailyRate ?? $deal->engagement->dailyRate,
             startsOn: $startsOn ?? $deal->engagement->startsOn,
@@ -593,8 +582,8 @@ final class OpportunityContext implements Context
 
         return [
             'nom' => $sheet->name,
-            'organisation' => $sheet->organizationName,
-            'client final' => $sheet->endClientName,
+            'organisation' => $this->scenario->organizationNameOf($sheet->organizationId),
+            'client final' => $this->scenario->organizationNameOf($sheet->endClientId),
             'interlocuteur' => $sheet->interlocutorId,
             'étape' => $stages[$sheet->stage],
             'TJM' => null === $sheet->dailyRate ? null : intdiv($sheet->dailyRate, self::CENTS).' €',

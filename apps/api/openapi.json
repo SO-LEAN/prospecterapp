@@ -15521,16 +15521,16 @@
             },
             "DealPartyResource": {
                 "required": [
-                    "id",
-                    "name"
+                    "id"
                 ],
                 "properties": {
                     "id": {
                         "type": "string"
                     },
                     "name": {
-                        "description": "Its current name, or the one the opportunity kept once the account no longer prospects it",
-                        "type": "string"
+                        "description": "Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as \u00ab Entreprise qui n'est plus suivie \u00bb",
+                        "type": "string",
+                        "nullable": true
                     }
                 },
                 "type": "object"
