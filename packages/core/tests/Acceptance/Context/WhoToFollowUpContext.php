@@ -34,7 +34,7 @@ final class WhoToFollowUpContext implements Context
     {
         $this->organization = $this->toFollowUp($name);
 
-        Expect::same(['quiet', $days], [$this->organization->reason, $this->organization->quietForDays]);
+        Expect::same(['quiet', $days], [$this->organization->reason, $this->organization->quietDays]);
     }
 
     #[Then('/^son dernier échange est un appel du (?<day>\S+) à (?<time>\S+)$/')]
