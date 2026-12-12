@@ -73,7 +73,7 @@ function WhyToFollowUp({ organization }: { organization: OrganizationToFollowUp 
 
   return (
     <span className="text-muted-foreground">
-      {organization.reason === 'missedCall' && organization.missedCallAt
+      {organization.missedCallAt
         ? t('toFollowUp.missedCall', { moment: formatMoment(organization.missedCallAt) })
         : t('toFollowUp.quiet', { count: organization.quietDays ?? 0 })}
     </span>
