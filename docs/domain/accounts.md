@@ -31,6 +31,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - A member may revise their own account's identity and relocate it, and change nothing in another account: other accounts are unknown to them (`AccountPossibilities`; ADR 0088).
 - Only an administrator of the account changes or removes its organization's logo. Any other member is refused with `AdministratorsOnly` (`AccountPossibilities`, `Member::administers()`; ADR 0257).
 - An administrator removes their organization's logo while it has one, and `NoLogoToRemove` refuses it otherwise (`RemoveMyOrganizationLogo`, `Account::removeLogo()`, `AccountLogoRemoved`). Once the removal is written, `DiscardRemovedAccountLogoPolicy` sends `DiscardRemovedAccountLogo`, which takes the file out of the storage. A removal that fails keeps the file (ADR 0101).
+- A member sees their team: their account's members, in the order they were registered, with their roles. Their names and e-mails are their profiles in PersonalData. Only an administrator is offered to register a member (`ConsultMyTeam`, `TeamPossibilities`).
 - A member reads and manages personal data if they have the right to, or as an administrator (`PersonalDataRight`; ADR 0031).
 - An administrator administers their account: they register its members, change or remove its logo, and configure its clients with the providers (`AdministrationRight`; ADR 0125; Connectors keeps the clients themselves).
 - A member chooses their own reminders:
@@ -65,7 +66,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `mon-calendrier-de-vente`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `mon-calendrier-de-vente`, `voir-mon-equipe`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -81,7 +82,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `ConsultMySalesCalendar` reads the acting member's account's postal code through `MyAccountRetriever`, then asks the rules `PublicHolidays` and `LikelyBridges` over its `SalesPeriod`.
 - `src/Accounts/Application` groups its use cases in six modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
-  - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
+  - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMyTeam` (`MyTeam`, read through `MyTeamRetriever`), `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
   - `SalesCalendar`, the public holidays and likely bridges of the account's region: `ConsultMySalesCalendar` (`MySalesCalendar`);

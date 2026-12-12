@@ -17,6 +17,10 @@ use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\Relocate
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentityHandler;
 use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler;
+use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
+use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeamHandler;
+use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
+use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
@@ -648,6 +652,7 @@ use Tests\Core\Double\InMemoryMyConnectionsRetriever;
 use Tests\Core\Double\InMemoryMyPlatformsRetriever;
 use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
+use Tests\Core\Double\InMemoryMyTeamRetriever;
 use Tests\Core\Double\InMemoryOpportunitiesRetriever;
 use Tests\Core\Double\InMemoryOpportunityRepository;
 use Tests\Core\Double\InMemoryOpportunitySheetRetriever;
@@ -737,6 +742,7 @@ final class Application
     private readonly InMemoryMySignUpRetriever $mySignUpRetriever;
     private readonly InMemorySignUpRepository $signUps;
     private readonly InMemoryMyPlatformsRetriever $myPlatformsRetriever;
+    private readonly InMemoryMyTeamRetriever $myTeamRetriever;
     private readonly InMemoryMemberRetriever $memberRetriever;
     private readonly InMemoryPersonCardRetriever $personCardRetriever;
     private readonly InMemoryDesignatedOrganizationRetriever $designatedOrganizationRetriever;
@@ -891,6 +897,7 @@ final class Application
         $this->mySignUpRetriever = new InMemoryMySignUpRetriever($database);
         $this->signUps = new InMemorySignUpRepository($database);
         $this->myPlatformsRetriever = new InMemoryMyPlatformsRetriever($database);
+        $this->myTeamRetriever = new InMemoryMyTeamRetriever($database);
         $this->memberRetriever = new InMemoryMemberRetriever($database);
         $this->persons = new InMemoryPersonRepository($database);
         $this->personCardRetriever = new InMemoryPersonCardRetriever($database);
@@ -1214,6 +1221,13 @@ final class Application
         $kept = new KeptPlatforms();
 
         return $this->ask(new ConsultMyPlatformsHandler($this->myPlatformsRetriever), new ConsultMyPlatforms($this->signedIn()), $kept) ? $kept->platforms : null;
+    }
+
+    public function consultMyTeam(): ?MyTeam
+    {
+        $kept = new KeptTeam();
+
+        return $this->ask(new ConsultMyTeamHandler($this->myTeamRetriever), new ConsultMyTeam($this->signedIn()), $kept) ? $kept->team : null;
     }
 
     public function consultMyConnections(?string $member = null): ?KeptConnections

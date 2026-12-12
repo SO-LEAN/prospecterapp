@@ -647,6 +647,17 @@ final class InMemoryDatabase
         return isset($this->members[$id]) ? clone $this->members[$id] : null;
     }
 
+    /**
+     * @return list<Member> the account's members, by their ids
+     */
+    public function membersOf(string $account): array
+    {
+        $members = array_filter($this->members, static fn (Member $member): bool => $account === $member->accountId()->value);
+        ksort($members);
+
+        return array_values(array_map(static fn (Member $member): Member => clone $member, $members));
+    }
+
     public function person(string $id): ?Person
     {
         return isset($this->persons[$id]) ? clone $this->persons[$id] : null;
