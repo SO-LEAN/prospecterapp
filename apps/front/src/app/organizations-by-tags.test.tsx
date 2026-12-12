@@ -186,6 +186,15 @@ describe('my organizations by their tags', () => {
     expect(tagsAsked).toContain('ESN')
   })
 
+  it('offers no order nor follow-up filter, which the tag search does not take', async () => {
+    theApiAnswers()
+
+    await renderTheSpaAt('/organizations?tags=ESN')
+
+    expect(await screen.findByText('2 organisations trouvées')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Trier' })).not.toBeInTheDocument()
+  })
+
   it('offers to start prospecting while tags are chosen, as the tagged list links it', async () => {
     theApiAnswers()
 

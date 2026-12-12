@@ -489,6 +489,38 @@ describe('the organizations’ table', () => {
     expect(screen.getByRole('link', { name: 'Safran SA' })).toBeInTheDocument()
   })
 
+  describe('its follow-up', () => {
+    it('lists the organizations reached longest ago first, once sorted by their last exchange', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&order=lastExchangeAscending': aSlice([safran, acme]),
+      })
+      const router = await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      await userEvent.click(screen.getByRole('combobox', { name: 'Trier' }))
+      await userEvent.click(screen.getByRole('option', { name: 'Dernier échange, le plus ancien d’abord' }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Safran SA', 'Organisation 1']))
+      expect(router.state.location.search).toMatchObject({ order: 'lastExchangeAscending' })
+    })
+
+    it('lists the most recently prospected first again, without naming that order in the address', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&order=lastExchangeAscending': aSlice([safran, acme]),
+      })
+      const router = await renderTheSpaAt('/organizations?order=lastExchangeAscending')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      await userEvent.click(screen.getByRole('combobox', { name: 'Trier' }))
+      await userEvent.click(screen.getByRole('option', { name: 'Les plus récentes' }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Organisation 1', 'Safran SA']))
+      expect(router.state.location.search).not.toHaveProperty('order')
+    })
+  })
+
   it('offers to clear a search that finds no organization, which lists them all again', async () => {
     theApiAnswers({ '/api/organizations?q=': aSlice([safran]), '/api/organizations?q=zz': aSlice([]) })
     await renderTheSpaAt('/organizations?q=zz')
@@ -610,6 +642,13 @@ describe('the organizations’ table', () => {
     ])
   })
 })
+
+/** The organizations' names, in the table's order. */
+const theNamesInTheTable = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('link')[0]?.textContent)
 
 async function rowOf(name: string) {
   return (await screen.findByRole('link', { name })).closest('tr') as HTMLElement
