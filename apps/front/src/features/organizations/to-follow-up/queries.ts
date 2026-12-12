@@ -7,8 +7,9 @@ export type OrganizationToFollowUp = WhoToFollowUp['items'][number]
 
 /**
  * The organizations of my account to follow up: the missed calls first, then those left quiet for the longest. The
- * core decides who they are; the screen only shows them. An action or an exchange noted elsewhere recomputes an
- * organization's follow-up in a reaction, after its own answer: so the list is read again each time it shows.
+ * core decides who they are; the screen only shows them. An action or an exchange noted elsewhere recomputes the
+ * organization's follow-up in a reaction, after the request that noted it has answered. So the list is read again each
+ * time it shows.
  */
 export const whoToFollowUpQuery = () =>
   api.queryOptions(
