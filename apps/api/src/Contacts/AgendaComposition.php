@@ -126,6 +126,7 @@ final readonly class AgendaComposition
                 $contact->erasableFrom,
                 $presenter->contactToAttachLinks[$contact->personId],
             ), $toProcess->contactsToAttach),
+            $toProcess->toFollowUp,
             $presenter->links,
         );
     }
