@@ -13,8 +13,9 @@ use Psr\Clock\ClockInterface;
 /**
  * The SQS queue that keeps the events the worker could not apply, for 14 days, without a consumer. It holds the
  * events that Lambda gave up on after its retries, through the worker's failure destination. It also holds the events
- * that the worker refused itself. Both share one envelope (`requestPayload` is what the invocation received), so that
- * app:integration:redrive sends both again.
+ * that the worker refused itself. Both share one envelope (`requestPayload` is what the invocation received). It also
+ * holds the events that a rule of the bus could not deliver, with the error in the message's attributes.
+ * app:integration:redrive sends them all again.
  */
 final readonly class IntegrationFailures
 {
@@ -55,7 +56,7 @@ final readonly class IntegrationFailures
      */
     public function next(): array
     {
-        $received = $this->client->receiveMessage(['QueueUrl' => $this->url(), 'MaxNumberOfMessages' => self::MOST_MESSAGES_OF_A_RECEIVE, 'VisibilityTimeout' => self::HIDDEN_FOR_SECONDS, 'WaitTimeSeconds' => self::WAITED_FOR_SECONDS]);
+        $received = $this->client->receiveMessage(['QueueUrl' => $this->url(), 'MaxNumberOfMessages' => self::MOST_MESSAGES_OF_A_RECEIVE, 'MessageAttributeNames' => ['All'], 'VisibilityTimeout' => self::HIDDEN_FOR_SECONDS, 'WaitTimeSeconds' => self::WAITED_FOR_SECONDS]);
 
         return array_values(array_map(FailedInvocation::of(...), Typed::array($received['Messages'] ?? [])));
     }
