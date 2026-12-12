@@ -48,6 +48,18 @@ export function formatCalendarDay(day: string, now = new Date(), time?: string |
   return time ? i18n.t('dates.moment', { day: shownDay, hour: formatClockTime(time) }) : shownDay
 }
 
+/** "2026-11-20" -> "ven. 20 nov. (il y a 5 jours)": a day kept as written, with how far it is from now. */
+export function formatCalendarDayFromNow(day: string, now = new Date()): string {
+  return formatDayFromNow(dateOfCalendarDay(day), now)
+}
+
+/** "2026-11-20" -> 20 November 2026 at midnight, on the browser's clock. */
+function dateOfCalendarDay(day: string): Date {
+  const [year = 0, month = 1, dayOfMonth = 1] = day.split('-').map(Number)
+
+  return new Date(year, month - 1, dayOfMonth)
+}
+
 /** "2026-11-17T13:00:00+00:00" -> "14h00", on the browser's clock or on the clock of the time zone given */
 export function formatHour(moment: string, timeZone?: string): string {
   const { hour, minute } = clockOf(new Date(moment), timeZone)
@@ -123,6 +135,32 @@ export function formatUpcoming(moment: string, now = new Date()): string {
   return days >= 0 && days <= LAST_DAY_SAID_FROM_NOW
     ? i18n.t('dates.upcoming', { moment: absolute, relative: relativeDayFormat.format(days, 'day') })
     : absolute
+}
+
+/**
+ * "mar. 17 nov. (il y a 8 jours)", "mer. 11 nov. (il y a 2 semaines)": a day, with how far it is from now as a
+ * complement, in the longest unit that fits twice at least.
+ */
+export function formatDayFromNow(day: Date, now = new Date()): string {
+  const days = Math.round((startOfDay(day) - startOfDay(now)) / DAY_MS)
+
+  return i18n.t('dates.fromNow', { day: formatDay(day, now), relative: relativeFromNow(days) })
+}
+
+type UnitFromNow = { unit: Intl.RelativeTimeFormatUnit; days: number }
+
+/** The units a distance from now is said in, the longest first, with how many days each lasts. */
+const UNITS_FROM_NOW: UnitFromNow[] = [
+  { unit: 'year', days: 365 },
+  { unit: 'month', days: 30 },
+  { unit: 'week', days: 7 },
+]
+const IN_DAYS: UnitFromNow = { unit: 'day', days: 1 }
+
+function relativeFromNow(days: number): string {
+  const { unit, days: length } = UNITS_FROM_NOW.find((each) => Math.abs(days) >= 2 * each.days) ?? IN_DAYS
+
+  return relativeDayFormat.format(Math.trunc(days / length), unit)
 }
 
 const MINUTE_MS = 60_000

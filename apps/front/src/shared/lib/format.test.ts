@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatCalendarDay,
+  formatCalendarDayFromNow,
   formatClockTime,
   formatDayAndWeek,
+  formatDayFromNow,
   formatDayTitle,
   formatDayTitleAndWeek,
   formatFullDay,
@@ -245,6 +247,38 @@ describe('formatUpcoming', () => {
 
   it('says the date alone afterwards', () => {
     expect(formatUpcoming(at('2026-11-28T09:00'), NOW)).toBe('sam. 28 nov. · 9h00')
+  })
+})
+
+describe('formatDayFromNow', () => {
+  it('adds the days gone by to the day, never in its place', () => {
+    expect(formatDayFromNow(new Date('2026-11-17T11:00'), NOW)).toBe('mar. 17 nov. (il y a 8 jours)')
+  })
+
+  it('counts in weeks from two weeks on', () => {
+    expect(formatDayFromNow(new Date('2026-11-11T11:00'), NOW)).toBe('mer. 11 nov. (il y a 2 semaines)')
+  })
+
+  it('counts the whole weeks gone by, not those begun', () => {
+    expect(formatDayFromNow(new Date('2026-10-01T11:00'), NOW)).toBe('jeu. 1 oct. (il y a 7 semaines)')
+  })
+
+  it('counts in months from two months on', () => {
+    expect(formatDayFromNow(new Date('2026-09-23T11:00'), NOW)).toBe('mer. 23 sept. (il y a 2 mois)')
+  })
+
+  it('counts in years from two years on', () => {
+    expect(formatDayFromNow(new Date('2024-11-20T11:00'), NOW)).toBe('mer. 20 nov. 2024 (il y a 2 ans)')
+  })
+
+  it('says how far a day to come is', () => {
+    expect(formatDayFromNow(new Date('2026-11-29T18:45'), NOW)).toBe('dim. 29 nov. (dans 4 jours)')
+  })
+})
+
+describe('formatCalendarDayFromNow', () => {
+  it('writes a day kept as written, with how far it is from now', () => {
+    expect(formatCalendarDayFromNow('2026-11-20', NOW)).toBe('ven. 20 nov. (il y a 5 jours)')
   })
 })
 
