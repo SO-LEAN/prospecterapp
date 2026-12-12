@@ -3,7 +3,7 @@
 - Date: 2026-12-10
 - Type: domain
 - Status: Accepted
-- Implemented by: `packages/core/src/Sales`, `packages/core/src/Prospecting/Application/Organization/NameOrganizations`, `packages/core/src/Prospecting/Contract/Service/NameOrganizations`, `packages/core/features/*-opportunite*.feature`, `docs/domain/sales.md`
+- Implemented by: `packages/core/src/Sales`, `apps/api/src/Sales`, `apps/api/src/Opportunities`, `packages/core/src/Prospecting/Application/Organization/NameOrganizations`, `packages/core/src/Prospecting/Contract/Service/NameOrganizations`, `packages/core/features/*-opportunite*.feature`, `docs/domain/sales.md`
 
 ## Context
 
@@ -26,6 +26,15 @@ An opportunity speaks its own language (stage, daily rate, won, lost). It outliv
 - Prospecting publishes one more service, `NameOrganizationsService`.
 - A rename in Prospecting after the opportunity's last opening or revision, followed by the end of prospecting, leaves the older name.
 - The API, the MCP server and the screens come later, with Sales's table.
+
+## Amendment of 2026-12-11
+
+The maintainer decided to amend this accepted record rather than add a new one. It is a deliberate exception to ADR 0090, which keeps the records immutable. The amendment adds the persistence and the reading of the opportunities, which no record settled.
+
+- **Sales' table.** Sales keeps its opportunities in its own table, `sales`, with no index. Each account's opportunities sit in its partition (`ACCOUNT#<account>`), one item per opportunity (`OPPORTUNITY#<id>`). The table keeps Sales' outbox and its subscriptions' inbox.
+- **Read whole.** The pipeline and the lists of an organization's or a contact's opportunities read the account's partition at once and filter it in the function, as Campaigns reads its campaigns (ADR 0144). An account keeps a few hundred opportunities, open and closed.
+- **Counted and summed.** The pipeline shows each stage's count and the sum of its estimated amounts, and twenty of its opportunities at a time after a cursor. It is an exception to ADR 0049, as the search by tags is (ADR 0143).
+- **Revisit when** an account keeps thousands of opportunities: the pipeline would then read its open ones through an index, and keep its counts and sums as figures.
 
 ## Alternatives considered
 

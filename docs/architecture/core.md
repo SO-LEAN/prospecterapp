@@ -80,6 +80,7 @@ A folder exists only when it holds something.
   - an organization's exchanges to redact (ADR 0079);
   - the contacts found by tags (ADR 0143);
   - an account's campaigns, read whole with each one's target counted (ADR 0144);
+  - an account's open opportunities, read whole and counted and summed by stage in the pipeline (ADR 0263);
   - an account's organizations listed by their last exchange, or without a next step: the account's follow-ups are read whole, ordered and filtered by `FollowUpOrder`, then the slice's organizations are read by their keys (ADR 0103).
 
   The repositories, or the read model retrievers, return a slice after a cursor and search by the aggregate's `searchKeys()`. A read model retriever is a port in `Application/Port` that reads the aggregate's table without restoring it (ADR 0088: `FoundOrganizationRetriever`).
