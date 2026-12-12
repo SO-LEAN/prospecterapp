@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderInARouter } from '@/test/render-in-a-router'
@@ -33,6 +34,17 @@ const SAFRAN_LEFT_QUIET: WhoToFollowUp = {
     },
   ],
   _links: { self: { href: '/api/me/organizations-to-follow-up', method: 'GET' } },
+}
+
+/** Seven organizations left quiet, the quietest first. */
+const SEVEN_LEFT_QUIET: WhoToFollowUp = {
+  ...SAFRAN_LEFT_QUIET,
+  items: [30, 29, 28, 27, 26, 25, 24].map((quietDays) => ({
+    ...(SAFRAN_LEFT_QUIET.items[0] as WhoToFollowUp['items'][number]),
+    id: `quiet-${quietDays}`,
+    name: `Silencieuse ${quietDays}`,
+    quietDays,
+  })),
 }
 
 const NOBODY: WhoToFollowUp = { ...SAFRAN_LEFT_QUIET, items: [] }
@@ -72,5 +84,38 @@ describe('« À relancer »', () => {
     expect(
       await screen.findByText('Aucune organisation à relancer après 14 jours de silence.'),
     ).toBeInTheDocument()
+  })
+
+  it('shows the five organizations to follow up first, then unfolds the others in place, and folds them again', async () => {
+    theApiAnswers(SEVEN_LEFT_QUIET)
+    await showTheCard(theAppsCache())
+    const card = await screen.findByRole('region', { name: 'À relancer' })
+    const names = () =>
+      within(card)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    expect(await within(card).findAllByRole('link')).toHaveLength(5)
+    expect(names()).toEqual([
+      'Silencieuse 30',
+      'Silencieuse 29',
+      'Silencieuse 28',
+      'Silencieuse 27',
+      'Silencieuse 26',
+    ])
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Voir tout (7)' }))
+    expect(names()).toHaveLength(7)
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Réduire' }))
+    expect(names()).toHaveLength(5)
+  })
+
+  it('offers to see them all only when more than five are to follow up', async () => {
+    theApiAnswers(SAFRAN_LEFT_QUIET)
+    await showTheCard(theAppsCache())
+
+    const card = await screen.findByRole('region', { name: 'À relancer' })
+    await within(card).findByRole('link', { name: 'Safran SA' })
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument()
   })
 })
