@@ -524,6 +524,40 @@
                 }
             }
         },
+        "/api/me/team": {
+            "get": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Get my team: the members of my account, in the order they were registered, with their roles.",
+                "operationId": "get_api_me_team",
+                "responses": {
+                    "200": {
+                        "description": "My team",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "The signed-in user is not a user",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/organization/address": {
             "patch": {
                 "tags": [
@@ -11211,6 +11245,72 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/SalesCalendarLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TeammateResource": {
+                "required": [
+                    "name",
+                    "roles"
+                ],
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/PersonNameResource"
+                    },
+                    "email": {
+                        "description": "Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended).",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "picture": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
+                    },
+                    "roles": {
+                        "description": "What they work with, besides signing in",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "prospector",
+                                "personalData",
+                                "administrator"
+                            ]
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TeamLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TeamResource": {
+                "required": [
+                    "members",
+                    "_links"
+                ],
+                "properties": {
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeammateResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/TeamLinksResource"
                     }
                 },
                 "type": "object"
