@@ -126,6 +126,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my team: the members of my account, in the order they were registered, with their roles. */
+        get: operations["get_api_me_team"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/organization/address": {
         parameters: {
             query?: never;
@@ -2931,6 +2948,21 @@ export interface components {
             likelyBridges: components["schemas"]["LikelyBridgeResource"][];
             _links: components["schemas"]["SalesCalendarLinksResource"];
         };
+        TeammateResource: {
+            name: components["schemas"]["PersonNameResource"];
+            /** @description Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended). */
+            email?: string | null;
+            picture?: components["schemas"]["ImageResource"] | null;
+            /** @description What they work with, besides signing in */
+            roles: ("prospector" | "personalData" | "administrator")[];
+        };
+        TeamLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        TeamResource: {
+            members: components["schemas"]["TeammateResource"][];
+            _links: components["schemas"]["TeamLinksResource"];
+        };
         OrganizationContactLinksResource: {
             self: components["schemas"]["LinkResource"];
             removeFromOrganization?: components["schemas"]["LinkResource"];
@@ -4620,6 +4652,42 @@ export interface operations {
             };
             /** @description Invalid period: a missing year, a year outside 2000 to 2100, or a month outside 1 to 12 */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_team: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My team */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The signed-in user is not a user */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
