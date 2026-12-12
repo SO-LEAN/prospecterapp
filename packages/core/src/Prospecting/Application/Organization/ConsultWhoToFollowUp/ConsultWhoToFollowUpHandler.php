@@ -47,7 +47,7 @@ final readonly class ConsultWhoToFollowUpHandler implements QueryHandler
             id: $organization->id,
             name: $organization->fullName,
             reason: (ToFollowUp::reasonFor($followUp, $query->at, $query->quietForDays) ?? FollowUpReason::Quiet)->value,
-            quietForDays: $followUp->quietDaysAsOf($query->at),
+            quietDays: $followUp->quietDaysAsOf($query->at),
             lastExchangeAt: $followUp->lastExchange()?->at,
             lastExchangeChannel: $followUp->lastExchange()?->channel->value,
             missedCallAt: $followUp->missedCallAsOf($query->at)?->at,

@@ -11,7 +11,7 @@ final readonly class OrganizationToFollowUp
 {
     /**
      * @param string      $reason              `missedCall` or `quiet`
-     * @param int|null    $quietForDays        the days since its last exchange held, on the reader's clock, none
+     * @param int|null    $quietDays           the days since its last exchange held, on the reader's clock, none
      *                                         without one
      * @param string|null $lastExchangeChannel the channel of its last exchange held
      */
@@ -19,7 +19,7 @@ final readonly class OrganizationToFollowUp
         public string $id,
         public string $name,
         public string $reason,
-        public ?int $quietForDays,
+        public ?int $quietDays,
         public ?\DateTimeImmutable $lastExchangeAt,
         public ?string $lastExchangeChannel,
         public ?\DateTimeImmutable $missedCallAt,
