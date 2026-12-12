@@ -20,7 +20,7 @@ class RebuildKeysCommandTest extends ApiTestCase
         $tester = new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:keys:rebuild'));
 
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
-        $this->assertMatchesRegularExpression('/Wrote the keys of \d+ organizations, \d+ persons, \d+ exchanges, \d+ accounts and \d+ to-dos\./', (string) preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        $this->assertMatchesRegularExpression('/Wrote the keys of \d+ organizations, \d+ persons, \d+ exchanges, \d+ accounts, \d+ members and \d+ to-dos\./', (string) preg_replace('/\s+/', ' ', $tester->getDisplay()));
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
     }
 

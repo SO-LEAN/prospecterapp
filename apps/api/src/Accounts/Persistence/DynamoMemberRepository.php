@@ -46,13 +46,43 @@ final readonly class DynamoMemberRepository implements MemberRepository
     {
         $state = Hydrator::stateOf($member);
 
-        $this->accountsTable->transact([$this->accountsTable->putting(['PK' => AccountsKeys::member($member->id()->value), 'SK' => AccountsKeys::MEMBER, 'member' => [
+        $this->accountsTable->transact([$this->accountsTable->putting(self::itemOf([
             'id' => Typed::object($state['id'], MemberId::class)->value,
             'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
             'personId' => Typed::object($state['personId'], ProfileId::class)->value,
             'roles' => array_map(static fn (Role $role): string => $role->value, Typed::objects($state['roles'], Role::class)),
             'reminders' => RemindersDocument::of(Typed::object($state['reminders'], Reminders::class)),
             'platforms' => PlatformsDocument::of(Typed::object($state['platforms'], Platforms::class)),
-        ]])]);
+        ]))]);
+    }
+
+    /**
+     * Writes every member's item again, with the key that lists them in their account, for the members saved before
+     * it. It returns how many it wrote.
+     */
+    public function writeTheKeysAgain(): int
+    {
+        $items = $this->accountsTable->scan(AccountsKeys::MEMBER.'#');
+        $this->accountsTable->batch(array_map(static fn (array $item): array => self::itemOf(Typed::document($item['member'])), $items));
+
+        return count($items);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return array{PK: string, SK: string, ...}
+     */
+    private static function itemOf(array $document): array
+    {
+        $id = Typed::string($document['id']);
+
+        return [
+            'PK' => AccountsKeys::member($id),
+            'SK' => AccountsKeys::MEMBER,
+            'GSI1PK' => AccountsKeys::membersOf(Typed::string($document['accountId'])),
+            'GSI1SK' => $id,
+            'member' => $document,
+        ];
     }
 }

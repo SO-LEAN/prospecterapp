@@ -187,6 +187,7 @@ services:
     Prospecter\Core\Accounts\Application\Port\MyAccountRetriever: '@App\Accounts\Persistence\DynamoMyAccountRetriever'
     Prospecter\Core\Accounts\Application\Port\MyRemindersRetriever: '@App\Accounts\Persistence\DynamoMyRemindersRetriever'
     Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever: '@App\Accounts\Persistence\DynamoMyPlatformsRetriever'
+    Prospecter\Core\Accounts\Application\Port\MyTeamRetriever: '@App\Accounts\Persistence\DynamoMyTeamRetriever'
     Prospecter\Core\Accounts\Application\Port\MemberRetriever: '@App\Accounts\Persistence\DynamoMemberRetriever'
     Prospecter\Core\Accounts\Application\Port\AccountListRetriever: '@App\Accounts\Persistence\DynamoAccountListRetriever'
     Prospecter\Core\Accounts\Domain\Repository\SignUpRepository: '@App\Accounts\Persistence\DynamoSignUpRepository'

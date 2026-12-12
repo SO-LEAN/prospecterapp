@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Tests\App\Accounts;
 
 use App\Accounts\Persistence\AccountsKeys;
+use App\Accounts\Persistence\DynamoMemberRepository;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatform;
 use Prospecter\Core\Accounts\Application\Port\MemberRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyPlatformsRetriever;
 use Prospecter\Core\Accounts\Application\Port\MyRemindersRetriever;
+use Prospecter\Core\Accounts\Application\Port\MyTeamRetriever;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
@@ -144,6 +147,42 @@ class DynamoAccountsRetrieversTest extends ApiTestCase
 
         $this->assertSame([], $platforms->platforms);
         $this->assertEquals(Platforms::none(), Hydrator::stateOf(self::service(MemberRepository::class)->get($member->id()))['platforms']);
+    }
+
+    public function testMyTeamIsTheMembersOfMyAccountInTheOrderTheyWereRegistered(): void
+    {
+        $account = $this->anAccount();
+        $administrator = $this->aMemberOf($account, Role::User, Role::Prospector, Role::PersonalData, Role::Admin);
+        $me = $this->aMemberOf($account, Role::User, Role::Prospector);
+        $this->aMemberOf($this->anAccount(), Role::User, Role::Admin);
+
+        $team = self::service(MyTeamRetriever::class)->of($me->id());
+
+        $this->assertEquals([
+            new Teammate($administrator->id()->value, Typed::object(Hydrator::stateOf($administrator)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR', 'ROLE_PERSONAL_DATA', 'ROLE_ADMIN']),
+            new Teammate($me->id()->value, Typed::object(Hydrator::stateOf($me)['personId'], ProfileId::class)->value, ['ROLE_USER', 'ROLE_PROSPECTOR']),
+        ], $team);
+    }
+
+    public function testAMemberWrittenBeforeTheTeamsIsInTheirTeamOnceTheKeysAreWrittenAgain(): void
+    {
+        $me = $this->aMemberOf($this->anAccount(), Role::User, Role::Prospector);
+        $table = self::tableOf('accounts');
+        $item = self::storedItem($table, AccountsKeys::member($me->id()->value), AccountsKeys::MEMBER);
+        unset($item['GSI1PK'], $item['GSI1SK']);
+        $table->batch([$item]);
+        $this->assertSame([], self::service(MyTeamRetriever::class)->of($me->id()));
+
+        self::service(DynamoMemberRepository::class)->writeTheKeysAgain();
+
+        $this->assertSame([$me->id()->value], array_column(self::service(MyTeamRetriever::class)->of($me->id()), 'memberId'));
+    }
+
+    public function testAMemberNeverRegisteredHasNoTeam(): void
+    {
+        $this->expectException(UnknownMember::class);
+
+        self::service(MyTeamRetriever::class)->of(new MemberId(self::newIdentity()));
     }
 
     /**
