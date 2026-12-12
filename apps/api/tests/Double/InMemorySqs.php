@@ -23,7 +23,7 @@ final class InMemorySqs
     private array $queues = [];
     /** @var array<string, true> the receipts received, hidden from the next receive */
     private array $received = [];
-    /** @var array<string, array<string, string>> the string attributes of each message that has some, by its receipt */
+    /** @var array<string, array<string, string>> each message's string attributes, by its receipt */
     private array $attributes = [];
     private int $sent = 0;
 

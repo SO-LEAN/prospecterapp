@@ -13,9 +13,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
  * Gives each event in the failure queue to the worker again, then forgets it, one batch at a time. An event lands there
- * when Lambda gave it up, when the worker refused it, or when a rule of the bus could not deliver it. Give a refused event again once its cause is fixed and
- * deployed. An event delivered twice is applied once: the inbox keeps an event for 15 days, longer than the queue's 14
- * days. A message without an invocation stays in the queue, hidden while the redrive runs.
+ * when Lambda gave it up, when the worker refused it, or when a rule of the bus could not deliver it. Give a refused
+ * event again once its cause is fixed and deployed. An event delivered twice is applied once: the inbox keeps an event
+ * for 15 days, longer than the queue's 14 days. A message without an invocation stays in the queue, hidden while the
+ * redrive runs.
  */
 #[AsCommand(name: 'app:integration:redrive', description: 'Give the failure queue\'s events to the worker again')]
 final readonly class RedriveIntegrationFailuresCommand
