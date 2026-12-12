@@ -46,6 +46,15 @@ Fonctionnalité: Les opportunités d'une organisation qu'on ne prospecte plus
     Alors "Mission PLM" est ouverte, à l'étape "Découverte"
     Et "Mission PLM" est avec "Alten", pour "Airbus SAS"
 
+  Scénario: Une opportunité garde son client final qu'on ne prospecte plus, même corrigée
+    Soit l'organisation "Alten" appartient à "SOLEAN IT"
+    Et l'organisation "Airbus SAS" appartient à "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Airbus SAS"
+    Et j'arrête de prospecter "Airbus SAS"
+    Quand je renomme l'opportunité "Mission PLM" en "Mission PLM 2027"
+    Alors l'opportunité "Mission PLM" s'appelle "Mission PLM 2027"
+    Et "Mission PLM" est avec "Alten", pour "Airbus SAS"
+
   Scénario: Le nom gardé d'un client final ne sert pas à un autre
     Soit l'organisation "Alten" appartient à "SOLEAN IT"
     Et l'organisation "Airbus SAS" appartient à "SOLEAN IT"
