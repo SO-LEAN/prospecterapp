@@ -15991,6 +15991,15 @@
                 "properties": {
                     "self": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "move": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "win": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "lose": {
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"

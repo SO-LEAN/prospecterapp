@@ -12,8 +12,10 @@ use App\Opportunities\Resource\PipelineOpportunityResource;
 use App\Opportunities\Resource\PipelineResource;
 use App\Opportunities\Resource\PipelineStageLinksResource;
 use App\Opportunities\Resource\PipelineStageResource;
+use App\Security\IntentLinks;
 use App\Security\User;
 use App\Shared\Links;
+use App\Shared\Resource\LinkResource;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
@@ -37,6 +39,7 @@ final readonly class PipelineComposition
         private PersonsOfAViewComposition $personsOfAView,
         private OrganizationNames $organizationNames,
         private Links $links,
+        private IntentLinks $intentLinks,
         private ClockInterface $clock,
     ) {
     }
@@ -79,10 +82,28 @@ final readonly class PipelineComposition
                 $opportunity->dailyRate,
                 $opportunity->estimatedAmount,
                 $opportunity->daysInStage,
-                new PipelineOpportunityLinksResource($this->links->to('api_opportunities_show', ['id' => $opportunity->id])),
+                $this->linksOf($opportunity),
             ), $stage->opportunities),
             new PipelineStageLinksResource(null === $stage->next ? null : $this->links->to('api_pipeline', array_filter(['after' => $stage->next, 'timeZone' => $timeZone]))),
         );
+    }
+
+    /**
+     * Its own link, and the links of what its state offers now: a card moves, wins and loses it.
+     */
+    private function linksOf(OpportunityInPipeline $opportunity): PipelineOpportunityLinksResource
+    {
+        return new PipelineOpportunityLinksResource(
+            self: $this->links->to('api_opportunities_show', ['id' => $opportunity->id]),
+            move: $this->offered($opportunity, 'MoveOpportunity', 'api_opportunities_move'),
+            win: $this->offered($opportunity, 'WinOpportunity', 'api_opportunities_win'),
+            lose: $this->offered($opportunity, 'LoseOpportunity', 'api_opportunities_lose'),
+        );
+    }
+
+    private function offered(OpportunityInPipeline $opportunity, string $intent, string $route): ?LinkResource
+    {
+        return $this->intentLinks->shows($intent, $opportunity->possibleIntents) ? $this->links->to($route, ['id' => $opportunity->id]) : null;
     }
 
     /**

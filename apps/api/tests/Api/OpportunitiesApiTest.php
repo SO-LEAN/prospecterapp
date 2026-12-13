@@ -276,6 +276,18 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['id' => $safran, 'name' => 'Safran SA'], self::valueAt($discovery, 'opportunities', 0, 'organization'));
     }
 
+    public function testAnOpportunityOfThePipelineLinksItsMoveAndItsClosing(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $this->assertSame([
+            'self' => ['href' => '/api/opportunities/'.$id, 'method' => 'GET'],
+            'move' => ['href' => '/api/opportunities/'.$id.'/stage', 'method' => 'PATCH'],
+            'win' => ['href' => '/api/opportunities/'.$id.'/won', 'method' => 'POST'],
+            'lose' => ['href' => '/api/opportunities/'.$id.'/lost', 'method' => 'POST'],
+        ], self::valueAt($this->stageOfThePipeline('discovery'), 'opportunities', 0, '_links'));
+    }
+
     public function testAnOrganizationAndAContactLinkTheirOpportunitiesAndOfferToOpenOne(): void
     {
         $safran = $this->anOrganization('Safran SA');
