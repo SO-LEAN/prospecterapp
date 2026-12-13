@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -83,14 +83,55 @@ const auditInQualification = pipelineWith({
 
 type Call = { method: string; url: URL; body: unknown }
 
+/** The commands the SPA sent: what it did not only read. */
+const commandsIn = (calls: Call[]) =>
+  calls
+    .filter(({ method }) => method !== 'GET')
+    .map(({ method, url, body }) => ({ method, path: url.pathname, body }))
+
+/** Waits until a gesture's request, if any, reached the API: it awaits the access token first. */
+const theRequestsSent = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+
+/** Drags a card with the pointer, and drops it on a column or a zone. */
+function dragTo(card: HTMLElement, target: HTMLElement) {
+  fireEvent.dragStart(card)
+  fireEvent.dragOver(target)
+  fireEvent.drop(target)
+  fireEvent.dragEnd(card)
+}
+
+type Answers = {
+  /** What every command waits for before the API answers it. */
+  commandsWaitFor?: Promise<void>
+  /** The pipeline once a command is accepted. */
+  afterACommand?: Pipeline
+  /** The problem the API answers every command with. */
+  refusal?: { status: number; problem: Record<string, unknown> }
+}
+
 /** The API answers the pipeline given, and records each request. */
-function theApiAnswers(pipeline: Pipeline = auditInQualification) {
+function theApiAnswers(
+  before: Pipeline = auditInQualification,
+  { commandsWaitFor, afterACommand, refusal }: Answers = {},
+) {
   const calls: Call[] = []
+  let pipeline = before
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const url = new URL(request.url)
     const body = request.method === 'GET' ? null : await request.text()
     calls.push({ method: request.method, url, body: body ? JSON.parse(body) : null })
+    if (request.method !== 'GET') {
+      await commandsWaitFor
+      if (refusal) {
+        return Response.json(refusal.problem, {
+          status: refusal.status,
+          headers: { 'Content-Type': 'application/problem+json' },
+        })
+      }
+      pipeline = afterACommand ?? pipeline
+      return Response.json({ id: AUDIT })
+    }
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -162,6 +203,133 @@ describe('my pipeline', () => {
     expect(within(qualification).getByRole('listitem')).toHaveTextContent(
       'Audit SI 2027Safran SANicolas Bonnet650 €/jDepuis 4 jours',
     )
+  })
+
+  it('moves a card dragged to another stage by one command, and keeps it there once the pipeline is read again', async () => {
+    const calls = theApiAnswers(auditInQualification, {
+      afterACommand: pipelineWith({
+        stage: 'proposal',
+        count: 1,
+        estimatedAmount: 3900000,
+        opportunities: [{ ...audit, daysInStage: 0 }],
+        _links: {},
+      }),
+    })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    const proposal = screen.getByRole('region', { name: 'Étape Proposition' })
+    dragTo(within(qualification).getByRole('button', { name: /^Audit SI 2027/ }), proposal)
+
+    expect(await within(proposal).findByText('Entrée aujourd’hui')).toBeInTheDocument()
+    expect(within(qualification).queryByRole('listitem')).not.toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([
+      { method: 'PATCH', path: `/api/opportunities/${AUDIT}/stage`, body: { stage: 'proposal' } },
+    ])
+  })
+
+  it('shows a dragged card in the stage it enters while the API moves it', async () => {
+    const theAnswer = Promise.withResolvers<void>()
+    theApiAnswers(auditInQualification, { commandsWaitFor: theAnswer.promise })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    const proposal = screen.getByRole('region', { name: 'Étape Proposition' })
+    dragTo(within(qualification).getByRole('button', { name: /^Audit SI 2027/ }), proposal)
+
+    expect(within(proposal).getByRole('button', { name: /^Audit SI 2027/ })).toBeInTheDocument()
+    expect(within(qualification).queryByRole('listitem')).not.toBeInTheDocument()
+    await act(async () => theAnswer.resolve())
+  })
+
+  it('sends nothing for a card dropped back on its own stage', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(within(qualification).getByRole('button', { name: /^Audit SI 2027/ }), qualification)
+    await theRequestsSent()
+
+    expect(within(qualification).getByRole('listitem')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('puts the card back in its stage and says why when the API refuses the move', async () => {
+    theApiAnswers(auditInQualification, {
+      refusal: {
+        status: 409,
+        problem: { type: 'about:blank', title: 'Conflict', status: 409, reason: 'closedOpportunity' },
+      },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    const proposal = screen.getByRole('region', { name: 'Étape Proposition' })
+    dragTo(within(qualification).getByRole('button', { name: /^Audit SI 2027/ }), proposal)
+
+    expect(
+      await screen.findByText(
+        'Cette opportunité est close : elle ne change plus d’étape et ne se rouvre pas.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(qualification).getByRole('button', { name: /^Audit SI 2027/ })).toBeInTheDocument()
+    expect(within(proposal).queryByRole('listitem')).not.toBeInTheDocument()
+  })
+
+  it('moves a chosen card to the next stage with the right arrow, as a drag would', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    within(qualification)
+      .getByRole('button', { name: /^Audit SI 2027/ })
+      .focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await theRequestsSent()
+
+    expect(commandsIn(calls)).toEqual([
+      { method: 'PATCH', path: `/api/opportunities/${AUDIT}/stage`, body: { stage: 'proposal' } },
+    ])
+  })
+
+  it('moves a chosen card to the previous stage with the left arrow', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    within(qualification)
+      .getByRole('button', { name: /^Audit SI 2027/ })
+      .focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await theRequestsSent()
+
+    expect(commandsIn(calls)).toEqual([
+      { method: 'PATCH', path: `/api/opportunities/${AUDIT}/stage`, body: { stage: 'discovery' } },
+    ])
+  })
+
+  it('leaves a card of the last stage where it is with the right arrow, and one of the first with the left arrow', async () => {
+    const calls = theApiAnswers(
+      pipelineWith(
+        { stage: 'discovery', count: 1, estimatedAmount: 0, opportunities: [audit], _links: {} },
+        {
+          stage: 'negotiation',
+          count: 1,
+          estimatedAmount: 0,
+          opportunities: [{ ...audit, id: SAFRAN, name: 'TMA 2027' }],
+          _links: {},
+        },
+      ),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    ;(await screen.findByRole('button', { name: /^TMA 2027/ })).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    screen.getByRole('button', { name: /^Audit SI 2027/ }).focus()
+    await userEvent.keyboard('{ArrowLeft}')
+    await theRequestsSent()
+
+    expect(commandsIn(calls)).toEqual([])
   })
 
   it('says that an organization is no longer followed, and leaves out what an opportunity does not say', async () => {
