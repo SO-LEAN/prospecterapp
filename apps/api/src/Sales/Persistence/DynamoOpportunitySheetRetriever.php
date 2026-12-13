@@ -38,6 +38,11 @@ final readonly class DynamoOpportunitySheetRetriever implements OpportunitySheet
         return array_values(array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => null === $opportunity->outcome));
     }
 
+    public function closedOf(AccountId $accountId): array
+    {
+        return array_values(array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => null !== $opportunity->outcome));
+    }
+
     public function involving(AccountId $accountId, OrganizationId $organization): array
     {
         return array_values(array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => in_array($organization->value, [$opportunity->organizationId, $opportunity->endClientId], true)));
