@@ -28,6 +28,7 @@ import { Route as AppContactsNewRouteImport } from './../routes/_app/contacts/ne
 import { Route as AppOrganizationsIndexRouteImport } from './../routes/_app/organizations/index'
 import { Route as AppOrganizationsImportRouteImport } from './../routes/_app/organizations/import'
 import { Route as AppOrganizationsNewRouteImport } from './../routes/_app/organizations/new'
+import { Route as AppPipelineHistoryRouteImport } from './../routes/_app/pipeline_.history'
 import { Route as AppSettingsIndexRouteImport } from './../routes/_app/settings/index'
 import { Route as AppSettingsBookingRouteImport } from './../routes/_app/settings/booking'
 import { Route as AppSettingsCalendarRouteImport } from './../routes/_app/settings/calendar'
@@ -136,6 +137,11 @@ const AppOrganizationsNewRoute = AppOrganizationsNewRouteImport.update({
   path: '/organizations/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPipelineHistoryRoute = AppPipelineHistoryRouteImport.update({
+  id: '/pipeline_/history',
+  path: '/pipeline/history',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/contacts/new': typeof AppContactsNewRoute
   '/organizations/import': typeof AppOrganizationsImportRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
+  '/pipeline/history': typeof AppPipelineHistoryRoute
   '/settings/booking': typeof AppSettingsBookingRoute
   '/settings/calendar': typeof AppSettingsCalendarRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/contacts/new': typeof AppContactsNewRoute
   '/organizations/import': typeof AppOrganizationsImportRoute
   '/organizations/new': typeof AppOrganizationsNewRoute
+  '/pipeline/history': typeof AppPipelineHistoryRoute
   '/settings/booking': typeof AppSettingsBookingRoute
   '/settings/calendar': typeof AppSettingsCalendarRoute
   '/settings/connectors': typeof AppSettingsConnectorsRoute
@@ -288,6 +296,7 @@ export interface FileRoutesById {
   '/_app/contacts/new': typeof AppContactsNewRoute
   '/_app/organizations/import': typeof AppOrganizationsImportRoute
   '/_app/organizations/new': typeof AppOrganizationsNewRoute
+  '/_app/pipeline_/history': typeof AppPipelineHistoryRoute
   '/_app/settings/booking': typeof AppSettingsBookingRoute
   '/_app/settings/calendar': typeof AppSettingsCalendarRoute
   '/_app/settings/connectors': typeof AppSettingsConnectorsRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/contacts/new'
     | '/organizations/import'
     | '/organizations/new'
+    | '/pipeline/history'
     | '/settings/booking'
     | '/settings/calendar'
     | '/settings/connectors'
@@ -355,6 +365,7 @@ export interface FileRouteTypes {
     | '/contacts/new'
     | '/organizations/import'
     | '/organizations/new'
+    | '/pipeline/history'
     | '/settings/booking'
     | '/settings/calendar'
     | '/settings/connectors'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/_app/contacts/new'
     | '/_app/organizations/import'
     | '/_app/organizations/new'
+    | '/_app/pipeline_/history'
     | '/_app/settings/booking'
     | '/_app/settings/calendar'
     | '/_app/settings/connectors'
@@ -550,6 +562,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrganizationsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/pipeline_/history': {
+      id: '/_app/pipeline_/history'
+      path: '/pipeline/history'
+      fullPath: '/pipeline/history'
+      preLoaderRoute: typeof AppPipelineHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/': {
       id: '/_app/settings/'
       path: '/'
@@ -686,6 +705,7 @@ interface AppRouteChildren {
   AppContactsNewRoute: typeof AppContactsNewRoute
   AppOrganizationsImportRoute: typeof AppOrganizationsImportRoute
   AppOrganizationsNewRoute: typeof AppOrganizationsNewRoute
+  AppPipelineHistoryRoute: typeof AppPipelineHistoryRoute
   AppCampaignsIndexRoute: typeof AppCampaignsIndexRoute
   AppContactsIndexRoute: typeof AppContactsIndexRoute
   AppOrganizationsIndexRoute: typeof AppOrganizationsIndexRoute
@@ -706,6 +726,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppContactsNewRoute: AppContactsNewRoute,
   AppOrganizationsImportRoute: AppOrganizationsImportRoute,
   AppOrganizationsNewRoute: AppOrganizationsNewRoute,
+  AppPipelineHistoryRoute: AppPipelineHistoryRoute,
   AppCampaignsIndexRoute: AppCampaignsIndexRoute,
   AppContactsIndexRoute: AppContactsIndexRoute,
   AppOrganizationsIndexRoute: AppOrganizationsIndexRoute,
