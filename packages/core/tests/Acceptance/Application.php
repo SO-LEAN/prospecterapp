@@ -583,6 +583,10 @@ use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\Opportuni
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\KeptOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistoryHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\KeptOpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\OpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipelineHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
@@ -1191,6 +1195,16 @@ final class Application
         $kept = new KeptOpportunities();
 
         return $this->ask(new ConsultOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, new PersonalDataSalesContacts($this->whichAreContactsService)), $query, $kept) ? $kept->opportunities : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     */
+    public function consultOpportunityHistory(ConsultOpportunityHistory $query): ?OpportunityHistory
+    {
+        $kept = new KeptOpportunityHistory();
+
+        return $this->ask(new ConsultOpportunityHistoryHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->history : null;
     }
 
     /**

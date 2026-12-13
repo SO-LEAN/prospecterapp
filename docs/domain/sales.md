@@ -37,6 +37,7 @@ Each lane alone: [Facts](../event-storming/sales/facts.svg), [Opportunity](../ev
 - A member erases an opportunity after a typing error, open or closed (`EraseOpportunity`).
 - Every member of the account acts on its opportunities. The core checks no role; the API checks that the opportunity belongs to the member's account (`OpportunityVoter`).
 - **The pipeline** (`ConsultPipeline`) shows the account's open opportunities by stage, the five stages in order. Each stage gives its count and the sum of its estimated amounts, and twenty of its opportunities, the last entered first, with a cursor to the next ones (ADR 0263). Each opportunity gives its name, its organization, its interlocutor, its daily rate, its estimated amount, the days since it entered its stage, counted on the reader's calendar, and what its state allows (`OpportunityPossibilities`). The closed ones and the organizations with no opportunity are not there.
+- **The history** (`ConsultOpportunityHistory`) shows the account's closed opportunities, the last closed first, twenty at a time, with a cursor to the next ones. A member keeps only the won ones or the lost ones, and those closed in a period: from its first day's start to its last day's end, on the reader's clock. Each one gives what the pipeline gives, its outcome, its loss reason, its closing moment, its timeline and the exchange it was opened from. One whose organization is no longer prospected stays there. The open ones are not there.
 - **An organization's opportunities** (`ConsultOpportunities`) are those it deals in and those it is the end client of, closed ones included. One it is the end client of comes through the organization it deals with (`via`). **A contact's opportunities** are those that name it as their interlocutor. Another account's contact is not found (`UnknownContact`). Both lists give the open ones first, the last opened first, then the closed ones, the last closed first. Each opportunity gives its timeline and the exchange it was opened from.
 - When the account stops prospecting the organization an opportunity deals with, the opportunity stays, and an open one is lost for `ProjectAbandoned` by nobody (`LoseOpportunityOfUnprospectedOrganization`). A closed one stays as it is. The reaction ignores an opportunity erased before it runs. When the end client stops being prospected, the opportunity stays open.
 - When PersonalData forgets a contact, the opportunities that name it as their interlocutor no longer name anyone (`ForgetInterlocutorOfForgottenContact`, ADR 0041).
@@ -51,7 +52,7 @@ Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (
 
 ## Features
 
-`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-les-opportunites`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`, `publier-les-faits-de-sales`. Each intent's feature checks the event it records.
+`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-l-historique-des-opportunites`, `consulter-les-opportunites`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`, `publier-les-faits-de-sales`. Each intent's feature checks the event it records.
 
 ## In the code
 
@@ -65,7 +66,7 @@ Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (
     - from Prospecting: `DealOrganizations` (which organizations the account prospects, `WhichAreProspectedService`), `Interlocutors` (whether an organization names a contact, `WhichOrganizationsNameTheseContactsService`) and `OpeningExchanges` (an exchange's organization and contact, `ConsultHeldExchangesService`);
     - from PersonalData: `KnownContacts` (whether a person is a contact of the account, `WhichAreContactsService`).
 - `src/Sales/Application`, in one module, `Opportunity` (ADR 0206):
-  - `OpenOpportunity`, `MoveOpportunity`, `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`, `ConsultOpportunity`, `ConsultPipeline`, `ConsultOpportunities`, `LoseOpportunityOfUnprospectedOrganization` and `ForgetInterlocutorOfForgottenContact`;
+  - `OpenOpportunity`, `MoveOpportunity`, `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`, `ConsultOpportunity`, `ConsultPipeline`, `ConsultOpportunityHistory`, `ConsultOpportunities`, `LoseOpportunityOfUnprospectedOrganization` and `ForgetInterlocutorOfForgottenContact`;
   - at the module's root, what the query shares with its port: `OpportunitySheet` and its `StageInSheet`;
   - the policies of `Policy/`, which turn the other contexts' events into commands, one per opportunity (ADR 0203, 0243): `LoseOpportunityOfUnprospectedOrganizationPolicy` on Prospecting's terminal `OrganizationFactsChanged`, `ForgetInterlocutorOfForgottenContactPolicy` on PersonalData's `ContactForgotten`;
   - in `Facts/`, the translator `PublishOpportunityFacts` and the published service's handler `ListOpportunityFacts`;
