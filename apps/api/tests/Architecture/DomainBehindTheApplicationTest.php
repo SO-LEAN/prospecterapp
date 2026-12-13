@@ -33,6 +33,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'Reporting/AntiCorruption/AccountsSourceAccounts.php',
         'Reporting/AntiCorruption/ProspectingFactsFromProspecting.php',
         'Reporting/AntiCorruption/PersonalDataFactsFromPersonalData.php',
+        'Reporting/AntiCorruption/SalesFactsFromSales.php',
         'Connectors/AntiCorruption/AccountsMembers.php',
         'Connectors/AntiCorruption/PersonalDataMemberFirstNames.php',
         'Connectors/AntiCorruption/ProspectingHeldExchanges.php',

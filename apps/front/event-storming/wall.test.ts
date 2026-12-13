@@ -188,7 +188,12 @@ describe('the wall of a context', () => {
       heard.every((event) => event.x + event.w + SIZE.arrow <= (policy?.x ?? 0)),
       arrows,
     ]).toEqual([
-      ['Contact facts changed', 'Exchange facts changed', 'Organization facts changed'],
+      [
+        'Contact facts changed',
+        'Exchange facts changed',
+        'Organization facts changed',
+        'Opportunity facts changed',
+      ],
       true,
       true,
       true,

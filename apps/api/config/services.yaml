@@ -237,6 +237,7 @@ services:
     Prospecter\Core\Reporting\Domain\Port\SourceAccounts: '@App\Reporting\AntiCorruption\AccountsSourceAccounts'
     Prospecter\Core\Reporting\Domain\Port\ProspectingFacts: '@App\Reporting\AntiCorruption\ProspectingFactsFromProspecting'
     Prospecter\Core\Reporting\Domain\Port\PersonalDataFacts: '@App\Reporting\AntiCorruption\PersonalDataFactsFromPersonalData'
+    Prospecter\Core\Reporting\Domain\Port\SalesFacts: '@App\Reporting\AntiCorruption\SalesFactsFromSales'
     # the moment a terminal fact is forgotten at counted from now, the real one
     App\Reporting\Persistence\DynamoFactRepository:
         arguments: { $clock: '@app.commit_clock' }

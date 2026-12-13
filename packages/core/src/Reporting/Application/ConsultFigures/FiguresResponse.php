@@ -12,7 +12,7 @@ use Prospecter\Core\SharedKernel\Domain\Location\InseeGeography;
  * contacts, the exchanges it keeps, the exchanges in the requested month, and those of the six months ending with it,
  * the oldest first. The located organizations are counted by region: the three regions holding the most, the most
  * first and then by name, then the others together, including those abroad or in no known region (ADR 0244). So the
- * regions always add up to the located organizations.
+ * regions always add up to the located organizations. It also gives what the account's opportunities teach.
  */
 final readonly class FiguresResponse
 {
@@ -43,6 +43,7 @@ final readonly class FiguresResponse
         Month $month,
         array $exchangesByMonth = [],
         array $locatedByRegion = [],
+        public OpportunityFigures $opportunities = new OpportunityFigures(),
     ) {
         $this->exchangesThisMonth = $exchangesByMonth[$month->value] ?? 0;
         $this->exchangesByMonth = self::monthsEndingWith($month, $exchangesByMonth);

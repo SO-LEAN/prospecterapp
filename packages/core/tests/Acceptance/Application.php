@@ -571,6 +571,7 @@ use Prospecter\Core\Reporting\Application\RebuildFigures\RebuildFiguresHandler;
 use Prospecter\Core\Reporting\Application\RebuildFigures\SourceFacts;
 use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
+use Prospecter\Core\Reporting\Application\RecordOpportunityFacts\RecordOpportunityFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
@@ -733,6 +734,7 @@ use Tests\Core\Double\ProspectingOrganizations;
 use Tests\Core\Double\ProspectingOrganizationsAndTheirContacts;
 use Tests\Core\Double\ProspectingOrganizationsOfContacts;
 use Tests\Core\Double\ProspectingTaggableOrganizations;
+use Tests\Core\Double\SalesFactsFromSales;
 use Tests\Core\Double\SynchronousEvents;
 use Tests\Core\Double\TimeOrderedUuids;
 
@@ -1841,6 +1843,7 @@ final class Application
             new ForgetAppointmentOfErasedExchangeHandler($this->appointments, $this->events),
             new RecordOrganizationFactsHandler($this->factRecorder),
             new RecordExchangeFactsHandler($this->factRecorder),
+            new RecordOpportunityFactsHandler($this->factRecorder),
             new RecordContactFactsHandler($this->factRecorder),
             new EraseContactLeftUnattachedHandler($this->contactsToAttach, $this->events),
             new StartProspectingHandler($this->organizations, $this->prospectors, $this->events, $this->geoLocalizer, $this->organizationEmails, $this->organizationReferences, $this->organizationWebsites, $this->organizationSirets, $this->duplicateSuspicion),
@@ -2350,7 +2353,7 @@ final class Application
         return new RebuildFiguresHandler(
             $this->projectionVersions,
             new NoRecordingsInFlight(),
-            new SourceFacts($this->sourceAccounts, new ProspectingFactsFromProspecting($this->listOrganizationFactsService, $this->listExchangeFactsService), new PersonalDataFactsFromPersonalData($this->listContactFactsService)),
+            new SourceFacts($this->sourceAccounts, new ProspectingFactsFromProspecting($this->listOrganizationFactsService, $this->listExchangeFactsService), new PersonalDataFactsFromPersonalData($this->listContactFactsService), new SalesFactsFromSales($this->listOpportunityFactsService)),
             $this->factRecorder,
             $this->unitOfWork,
         );

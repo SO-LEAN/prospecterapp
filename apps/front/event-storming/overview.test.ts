@@ -139,7 +139,7 @@ describe('the overview of the contexts', () => {
     )
 
     expect(reporting?.querySelector('.counts')?.textContent).toBe(
-      '1 lane · 4 commands · 1 read model · 3 events heard · 1 policy',
+      '1 lane · 5 commands · 1 read model · 4 events heard · 1 policy',
     )
   })
 
