@@ -42,8 +42,7 @@ export function formatDay(date: Date, now = new Date(), timeZone?: string): stri
  * a to-do's due day, whatever the time zone (ADR 0134)
  */
 export function formatCalendarDay(day: string, now = new Date(), time?: string | null): string {
-  const [year = 0, month = 1, dayOfMonth = 1] = day.split('-').map(Number)
-  const shownDay = formatDay(new Date(year, month - 1, dayOfMonth), now)
+  const shownDay = formatDay(dateOfCalendarDay(day), now)
 
   return time ? i18n.t('dates.moment', { day: shownDay, hour: formatClockTime(time) }) : shownDay
 }
