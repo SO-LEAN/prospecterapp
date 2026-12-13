@@ -21,8 +21,14 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
   - those held in each of the last six months, the current one last, a month without exchanges at zero (`exchangesByMonth`, which `ConsultFigures` works out from each month's count).
 
   An exchange still to come, or cancelled, does not count.
-- **Fact** (`Fact`: `OrganizationFact`, `ExchangeFact`, `ContactFact`): the state of another context's aggregate as Reporting counts it, with its revision. A **terminal** fact (absent) ends the aggregate (ADR 0099).
-- **Change** (`FiguresChange`): what each of an account's figures gains or loses, with the exchanges by month.
+- **Opportunity figures** (`OpportunityFigures`, ADR 0099): what an account's opportunities teach:
+  - the won and lost ones (`won`, `lost`);
+  - the **conversion rate**, the share of the closed opportunities that were won, a whole percent (`conversionRate`). The open ones do not count. Without a closed opportunity there is no rate;
+  - each stage's **average time**, in days to one decimal, over the **passages** that ended in it (`stages`, the five stages in the pipeline's order). An opportunity still in a stage does not count there yet. A stage it skipped counts nothing;
+  - the **loss reasons**, each with the opportunities lost for it, the most frequent first, then by code (`lossReasons`).
+- **Fact** (`Fact`: `OrganizationFact`, `ExchangeFact`, `ContactFact`, `OpportunityFact`): the state of another context's aggregate as Reporting counts it, with its revision. A **terminal** fact (absent) ends the aggregate (ADR 0099).
+- **Change** (`FiguresChange`): what each of an account's figures gains or loses, with the exchanges by month, the opportunities by loss reason and the seconds and passages by stage.
+- **Passage** (`StagePassage`): the time an opportunity spent in a stage it left, from its entry into the stage to its entry into the next one, or to its closing.
 - **Month** (`Month`): a calendar month, `YYYY-MM`, cut in UTC.
 - **Version**: the facts and figures a count made. The **active** version is the one read. The version **being built** by a rebuild stays out of sight until it is complete. A version is **live** while it is active or being built.
 - **Rebuild**: counting every account again from the other contexts' state, in a new version.
@@ -34,6 +40,7 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
   - an organization moved without a point leaves the located ones, and its region;
   - an organization moved to another region leaves the former one for the new one. Its region is the region of the municipality that Prospecting publishes, read in the shared kernel's INSEE tables (`InseeGeography`, ADR 0244). A located organization abroad, or without a known municipality, counts in no region;
   - an exchange whose moment moves to another month moves from one month to the other;
+  - an opportunity counts once won or lost, and each stage it left counts its passage. An erased opportunity's terminal fact takes back all it counted;
   - a planned exchange counts once done or missed, in its moment's month, and never once cancelled (`ExchangeFact::withStatus()`: held unless planned or cancelled; a fact published before exchanges had a status, `ExchangeFactsChanged.v1`, was held).
 
   The change is written with the fact and added to the figures, so that facts recorded at the same time count as if recorded one after the other.
@@ -49,23 +56,23 @@ Each lane alone: [Reporting](../event-storming/reporting/reporting.svg). The wal
 
 ## What it publishes
 
-Nothing: Reporting is downstream of Accounts, PersonalData and Prospecting. It records no event either: its figures are a projection of the other contexts' facts, and its wall draws each of its commands toward the figures it keeps (ADR 0215). `packages/core/tests/Architecture/ReportingRecordsNoEventTest` fails when one of its classes is an event or an aggregate that records events.
+Nothing: Reporting is downstream of Accounts, PersonalData, Prospecting and Sales. It records no event either: its figures are a projection of the other contexts' facts, and its wall draws each of its commands toward the figures it keeps (ADR 0215). `packages/core/tests/Architecture/ReportingRecordsNoEventTest` fails when one of its classes is an event or an aggregate that records events.
 
 ## Features
 
-`tenir-les-chiffres`, `consulter-les-chiffres`, `recalculer-les-chiffres`.
+`tenir-les-chiffres`, `consulter-les-chiffres`, `recalculer-les-chiffres`, `les-chiffres-des-opportunites`.
 
 ## In the code
 
 - `src/Reporting/Domain`:
-  - the facts, `FiguresChange` and `Month`. `OrganizationFact::locatedIn()` derives an organization's region from its municipality;
+  - the facts, `StagePassage`, `FiguresChange` and `Month`. `OrganizationFact::locatedIn()` derives an organization's region from its municipality;
   - the rules `FactSuccession` and `FiguresDelta`;
   - the repository `FactRepository` (a version's facts and the figures they make);
-  - the ports `SourceAccounts` (the accounts, and a member's account, from Accounts), `ProspectingFacts` and `PersonalDataFacts` (an account's facts as they are now, from the fact services of Prospecting and PersonalData), implemented by anticorruption layers.
+  - the ports `SourceAccounts` (the accounts, and a member's account, from Accounts), `ProspectingFacts`, `PersonalDataFacts` and `SalesFacts` (an account's facts as they are now, from the fact services of Prospecting, PersonalData and Sales), implemented by anticorruption layers.
 - `src/Reporting/Application`:
   - `FactRecorder`;
-  - the commands `RecordOrganizationFacts`, `RecordExchangeFacts`, `RecordContactFacts`, which `Policy/RecordFactsPolicy` sends for `OrganizationFactsChanged`, `ExchangeFactsChanged`, `ContactFactsChanged` (ADR 0203);
-  - `ConsultFigures` (`FiguresResponse`, `RegionFigure`, `MonthFigure`);
+  - the commands `RecordOrganizationFacts`, `RecordExchangeFacts`, `RecordContactFacts`, `RecordOpportunityFacts`, which `Policy/RecordFactsPolicy` sends for `OrganizationFactsChanged`, `ExchangeFactsChanged`, `ContactFactsChanged`, `OpportunityFactsChanged` (ADR 0203);
+  - `ConsultFigures` (`FiguresResponse`, `RegionFigure`, `MonthFigure`, `OpportunityFigures`, `StageFigure`, `LossReasonFigure`);
   - `RebuildFigures` (`SourceFacts`, every account's facts), without a command's unit of work;
   - the ports `ProjectionVersions` (the active version, the live ones, abandon the one being built, remove the abandoned ones, start, activate), `FiguresRetriever` and `RecordingsInFlight` (awaits the end of the recordings already begun).
 - In the API (ADR 0104): its table, its items and the rebuild are in `docs/architecture/persistence.md`, the subscription `reporting-figures` in `docs/architecture/contexts.md`. The dashboard shows `ConsultFigures` (`GET /api/dashboard`, `docs/architecture/api.md`).
