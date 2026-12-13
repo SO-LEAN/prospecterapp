@@ -374,9 +374,14 @@ class OpportunitiesApiTest extends ApiTestCase
         $history = $this->requestJson('GET', '/api/opportunities/closed?outcome=lost&from=2026-10-01&to=2026-10-31&timeZone=Europe/Paris');
         $after = self::stringAt($history, 'items', 19, 'id');
 
+        $next = '/api/opportunities/closed?after='.$after.'&from=2026-10-01&outcome=lost&timeZone=Europe/Paris&to=2026-10-31';
+        $rest = $this->requestJson('GET', $next);
+
         $this->assertCount(20, self::recordsAt($history, 'items'));
-        $this->assertSame(['href' => '/api/opportunities/closed?after='.$after.'&from=2026-10-01&outcome=lost&timeZone=Europe/Paris&to=2026-10-31', 'method' => 'GET'], self::valueAt($history, '_links', 'next'));
-        $this->assertSame(['Mission 1'], array_column(self::recordsAt($this->requestJson('GET', self::stringAt($history, '_links', 'next', 'href')), 'items'), 'name'));
+        $this->assertSame(['href' => '/api/opportunities/closed?from=2026-10-01&outcome=lost&timeZone=Europe/Paris&to=2026-10-31', 'method' => 'GET'], self::valueAt($history, '_links', 'self'));
+        $this->assertSame(['href' => $next, 'method' => 'GET'], self::valueAt($history, '_links', 'next'));
+        $this->assertSame(['Mission 1'], array_column(self::recordsAt($rest, 'items'), 'name'));
+        $this->assertSame(['self' => ['href' => $next, 'method' => 'GET']], self::recordAt($rest, '_links'));
     }
 
     public function testTheHistoryKeepsTheOnesOfAnOrganizationNoLongerProspectedWithoutItsName(): void
