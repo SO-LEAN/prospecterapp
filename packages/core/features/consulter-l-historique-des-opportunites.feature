@@ -78,6 +78,11 @@ Fonctionnalité: L'historique des opportunités
     Alors je vois dans l'historique "Opportunité 5, Opportunité 4, Opportunité 3, Opportunité 2, Opportunité 1, Refonte e-commerce, Audit SI 2027"
     Et l'historique n'a pas de suite
 
+  Scénario: Les opportunités closes au même instant se suivent d'une tranche à l'autre
+    Soit 21 opportunités avec "Safran SA" perdues au même instant pour la raison "Prix"
+    Quand je consulte la suite de l'historique
+    Alors je vois dans l'historique "Opportunité 1, Refonte e-commerce, Audit SI 2027"
+
   Scénario: Les opportunités d'un autre compte n'y sont pas
     Soit l'organisation "ACME" qui utilise Prospecter
     Quand un prospecteur de "ACME" consulte l'historique des opportunités
