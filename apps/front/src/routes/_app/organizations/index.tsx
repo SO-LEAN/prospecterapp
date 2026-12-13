@@ -142,9 +142,9 @@ function Organizations() {
         className="gap-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="w-full max-w-md space-y-3">
+          <div className="w-full max-w-2xl space-y-3">
             {!search.tags && (
-              <div className="relative">
+              <div className="relative max-w-md">
                 <Search
                   className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-3 size-4 text-muted-foreground"
                   aria-hidden
@@ -408,7 +408,7 @@ function OrderChoice({
 
 const orderNamed = (value: string) => z.enum(ORGANIZATIONS_ORDERS).parse(value)
 
-/** The address names an order other than the default only, so the default list reads as it always did. */
+/** The address names the order only when it is not the default, so the default list's address stays as it was. */
 const withoutTheDefault = (order: OrganizationsOrder) => (order === 'newest' ? undefined : order)
 
 /** Keeps only the organizations with neither an exchange planned nor a to-do left, or lists them all again. */

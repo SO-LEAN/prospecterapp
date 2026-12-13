@@ -26,8 +26,8 @@ export const ORGANIZATIONS_ORDERS = [
 ] as const satisfies OrganizationsOrder[]
 
 /**
- * How the search lists what it finds: in which order, and whether only the organizations without a next step. The
- * address keeps them, without their defaults.
+ * How the search lists what it finds: in which order, and whether it keeps only the organizations without a next
+ * step. The address keeps both, except their defaults.
  */
 export type OrganizationsView = { order?: OrganizationsOrder; withoutNextStep?: true }
 

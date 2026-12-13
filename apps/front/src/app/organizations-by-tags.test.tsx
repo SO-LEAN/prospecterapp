@@ -186,7 +186,7 @@ describe('my organizations by their tags', () => {
     expect(tagsAsked).toContain('ESN')
   })
 
-  it('offers no order nor follow-up filter, which the tag search does not take', async () => {
+  it('offers neither an order nor a follow-up filter, since the tag search takes neither', async () => {
     theApiAnswers()
 
     await renderTheSpaAt('/organizations?tags=ESN')
