@@ -41,7 +41,7 @@ export function PipelineBoard({ pipeline, onOpen }: Props) {
   const over = () => setGesture(null)
 
   const move = (card: Dragged | null, to: Stage | undefined) => {
-    if (!card || !to || card.from === to) return
+    if (!card?.opportunity._links.move || !to || card.from === to) return
     setGesture({ ...card, to })
     moveOpportunity.mutate({ link: card.opportunity._links.move, body: { stage: to } }, { onSettled: over })
   }

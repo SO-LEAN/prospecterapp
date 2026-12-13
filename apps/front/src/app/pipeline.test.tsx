@@ -127,6 +127,12 @@ const commandsIn = (calls: Call[]) =>
 /** Waits until a gesture's request, if any, reached the API: it awaits the access token first. */
 const theRequestsSent = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)))
 
+/**
+ * Whether the element lets the card dragged be dropped on it: its `dragover` handler cancels the event. jsdom fires
+ * `drop` whatever `dragover` did, so only `dragover`'s answer tells.
+ */
+const theDropIsAllowedOn = (target: HTMLElement) => !fireEvent.dragOver(target)
+
 /** Drags a card with the pointer, and drops it on a column or a zone. */
 function dragTo(card: HTMLElement, target: HTMLElement) {
   fireEvent.dragStart(card)
@@ -144,12 +150,14 @@ type Answers = {
   refusal?: { status: number; problem: Record<string, unknown> }
   /** The pipeline read after an opportunity, by the opportunity's id. */
   after?: Record<string, Pipeline>
+  /** « Audit SI 2027 » as its own resource gives it. */
+  opportunity?: Opportunity
 }
 
 /** The API answers the pipeline given, and records each request. */
 function theApiAnswers(
   before: Pipeline = auditInQualification,
-  { commandsWaitFor, afterACommand, refusal, after = {} }: Answers = {},
+  { commandsWaitFor, afterACommand, refusal, after = {}, opportunity = auditItself }: Answers = {},
 ) {
   const calls: Call[] = []
   let pipeline = before
@@ -182,7 +190,7 @@ function theApiAnswers(
       },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/pipeline': after[url.searchParams.get('after') ?? ''] ?? pipeline,
-      [`/api/opportunities/${AUDIT}`]: auditItself,
+      [`/api/opportunities/${AUDIT}`]: opportunity,
     }
     return Response.json(answers[url.pathname] ?? { items: [], _links: {} })
   })
@@ -346,29 +354,108 @@ describe('my pipeline', () => {
     ])
   })
 
-  it('leaves a card of the last stage where it is with the right arrow, and one of the first with the left arrow', async () => {
+  it('leaves a card of the last stage where it is with the right arrow', async () => {
     const calls = theApiAnswers(
-      pipelineWith(
-        { stage: 'discovery', count: 1, estimatedAmount: 0, opportunities: [audit], _links: {} },
-        {
-          stage: 'negotiation',
-          count: 1,
-          estimatedAmount: 0,
-          opportunities: [{ ...audit, id: SAFRAN, name: 'TMA 2027' }],
-          _links: {},
-        },
-      ),
+      pipelineWith({
+        stage: 'negotiation',
+        count: 1,
+        estimatedAmount: 0,
+        opportunities: [audit],
+        _links: {},
+      }),
     )
     await renderTheSpaAt('/pipeline')
 
-    ;(await screen.findByRole('button', { name: /^TMA 2027/ })).focus()
+    ;(await screen.findByRole('button', { name: /^Audit SI 2027/ })).focus()
     await userEvent.keyboard('{ArrowRight}')
-    screen.getByRole('button', { name: /^Audit SI 2027/ }).focus()
+    await theRequestsSent()
+
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('leaves a card of the first stage where it is with the left arrow', async () => {
+    const calls = theApiAnswers(
+      pipelineWith({ stage: 'discovery', count: 1, estimatedAmount: 0, opportunities: [audit], _links: {} }),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    ;(await screen.findByRole('button', { name: /^Audit SI 2027/ })).focus()
     await userEvent.keyboard('{ArrowLeft}')
     await theRequestsSent()
 
     expect(commandsIn(calls)).toEqual([])
   })
+
+  it('leaves a card where it is when its opportunity cannot move', async () => {
+    const calls = theApiAnswers(
+      pipelineWith({
+        stage: 'qualification',
+        count: 1,
+        estimatedAmount: 0,
+        opportunities: [{ ...audit, _links: { self: audit._links.self } }],
+        _links: {},
+      }),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    within(qualification)
+      .getByRole('button', { name: /^Audit SI 2027/ })
+      .focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await theRequestsSent()
+
+    expect(within(qualification).getByRole('button', { name: /^Audit SI 2027/ })).toBeInTheDocument()
+    expect(
+      screen.queryByText('Impossible de joindre le serveur. Vérifiez votre connexion.'),
+    ).not.toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it.each([
+    ['Étape Proposition', 'move'],
+    ['Gagnée', 'win'],
+    ['Perdue', 'lose'],
+  ] as const)('lets a card be dropped on « %s » while its opportunity links « %s »', async (target, link) => {
+    theApiAnswers(
+      pipelineWith({
+        stage: 'qualification',
+        count: 1,
+        estimatedAmount: 0,
+        opportunities: [{ ...audit, _links: { self: audit._links.self, [link]: audit._links[link] } }],
+        _links: {},
+      }),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    fireEvent.dragStart(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+
+    expect(theDropIsAllowedOn(screen.getByRole('region', { name: target }))).toBe(true)
+  })
+
+  it.each([
+    ['Étape Proposition', 'move'],
+    ['Gagnée', 'win'],
+    ['Perdue', 'lose'],
+  ] as const)(
+    'refuses a card on « %s » while its opportunity does not link « %s »',
+    async (target, _link) => {
+      theApiAnswers(
+        pipelineWith({
+          stage: 'qualification',
+          count: 1,
+          estimatedAmount: 0,
+          opportunities: [{ ...audit, _links: { self: audit._links.self } }],
+          _links: {},
+        }),
+      )
+      await renderTheSpaAt('/pipeline')
+
+      fireEvent.dragStart(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+
+      expect(theDropIsAllowedOn(screen.getByRole('region', { name: target }))).toBe(false)
+    },
+  )
 
   it('wins an opportunity whose card is dropped on « Gagnée », and takes the card off the board', async () => {
     const calls = theApiAnswers(auditInQualification, { afterACommand: pipelineWith() })
@@ -485,6 +572,25 @@ describe('my pipeline', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Perdre l’opportunité' }))
 
     expect(await within(dialog).findByText('Dites pourquoi l’opportunité est perdue.')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('refuses a loss comment longer than 500 characters', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Perdue' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Timing' }))
+    await userEvent.click(within(dialog).getByLabelText(/^Commentaire\s?\(facultatif\)$/))
+    await userEvent.paste('x'.repeat(501))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Perdre l’opportunité' }))
+
+    expect(await within(dialog).findByText('500 caractères maximum.')).toBeInTheDocument()
     expect(commandsIn(calls)).toEqual([])
   })
 
@@ -606,7 +712,33 @@ describe('my pipeline', () => {
     ])
   })
 
-  it('takes off the daily rate and the duration left blank', async () => {
+  it('sends the engagement back as it is when the form is saved unchanged', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: 65000,
+          startsOn: '2027-01-04',
+          days: 60,
+        },
+      },
+    ])
+  })
+
+  it('takes off the daily rate left blank', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/pipeline')
 
@@ -614,7 +746,6 @@ describe('my pipeline', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
     await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
     await userEvent.clear(within(sheet).getByLabelText(/^TJM/))
-    await userEvent.clear(within(sheet).getByLabelText(/^Durée/))
     await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
     await screen.findByText('Opportunité corrigée.')
 
@@ -628,13 +759,40 @@ describe('my pipeline', () => {
           interlocutorId: NICOLAS,
           dailyRate: null,
           startsOn: '2027-01-04',
+          days: 60,
+        },
+      },
+    ])
+  })
+
+  it('takes off the duration left blank', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.clear(within(sheet).getByLabelText(/^Durée/))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: 65000,
+          startsOn: '2027-01-04',
           days: null,
         },
       },
     ])
   })
 
-  it('refuses a daily rate under one cent and a duration that is not a whole number of days', async () => {
+  it('refuses a daily rate under one cent', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/pipeline')
 
@@ -643,13 +801,85 @@ describe('my pipeline', () => {
     await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
     await userEvent.clear(within(sheet).getByLabelText(/^TJM/))
     await userEvent.type(within(sheet).getByLabelText(/^TJM/), '0.001')
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await within(sheet).findByText('Un TJM est d’au moins 1 centime.')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('refuses a duration that is not a whole number of days', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
     await userEvent.clear(within(sheet).getByLabelText(/^Durée/))
     await userEvent.type(within(sheet).getByLabelText(/^Durée/), '1.5')
     await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
 
-    expect(await within(sheet).findByText('Un TJM est d’au moins 1 centime.')).toBeInTheDocument()
-    expect(within(sheet).getByText('Une durée est d’au moins 1 jour.')).toBeInTheDocument()
+    expect(await within(sheet).findByText('Une durée est d’au moins 1 jour.')).toBeInTheDocument()
     expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('says why the API refuses a correction, by the field it names', async () => {
+    theApiAnswers(auditInQualification, {
+      refusal: {
+        status: 422,
+        problem: {
+          type: 'about:blank',
+          title: 'Unprocessable Content',
+          status: 422,
+          violations: [
+            {
+              propertyPath: 'name',
+              title: 'This value should not be blank.',
+              reason: 'opportunityWithoutName',
+            },
+          ],
+        },
+      },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await within(sheet).findByText('Une opportunité a un nom.')).toBeInTheDocument()
+    expect(within(sheet).getByLabelText('Nom')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('says why the API refuses a correction that names no field', async () => {
+    theApiAnswers(auditInQualification, {
+      refusal: {
+        status: 409,
+        problem: { type: 'about:blank', title: 'Conflict', status: 409, reason: 'closedOpportunity' },
+      },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(
+      'Cette opportunité est close : elle ne change plus d’étape et ne se rouvre pas.',
+    )
+  })
+
+  it('offers no correction while the opportunity does not link one', async () => {
+    const { revise: _, ...links } = auditItself._links
+    theApiAnswers(auditInQualification, { opportunity: { ...auditItself, _links: links } })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+
+    expect(within(sheet).getByText('Montant estimé')).toBeInTheDocument()
+    expect(within(sheet).queryByRole('button', { name: 'Corriger' })).not.toBeInTheDocument()
   })
 
   it('explains how to open an opportunity while none is open', async () => {
