@@ -119,6 +119,11 @@ class OpportunitiesApiTest extends ApiTestCase
     {
         yield 'an unknown time zone' => ['GET', '/api/pipeline?timeZone=Mars/Olympus', [], 'timeZone'];
         yield 'a stage that goes on after no id' => ['GET', '/api/pipeline?after=not-an-id', [], 'after'];
+        yield 'a history of an unknown outcome' => ['GET', '/api/opportunities/closed?outcome=open', [], 'outcome'];
+        yield 'a history from no day' => ['GET', '/api/opportunities/closed?from=2026-02-30', [], 'from'];
+        yield 'a history to no day' => ['GET', '/api/opportunities/closed?to=yesterday', [], 'to'];
+        yield 'a history on an unknown time zone' => ['GET', '/api/opportunities/closed?timeZone=Mars/Olympus', [], 'timeZone'];
+        yield 'a history that goes on after no id' => ['GET', '/api/opportunities/closed?after=not-an-id', [], 'after'];
         yield 'an organization that is no id' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => 'not-an-id'], 'organizationId'];
         yield 'a start that is no day' => ['POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => '01a265ec-3f12-76bc-8da4-2688a959c02d', 'startsOn' => '2027-02-30'], 'startsOn'];
     }
@@ -313,6 +318,75 @@ class OpportunitiesApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(201);
         $this->assertSame([$safran, $exchange, ['href' => '/api/exchanges/'.$exchange, 'method' => 'GET']], [self::valueAt($opened, 'organization', 'id'), $opened['openedFrom'], self::valueAt($opened, '_links', 'openedFrom')]);
+    }
+
+    public function testTheHistoryListsTheClosedOnesTheLastClosedFirst(): void
+    {
+        $this->keepTheKernel();
+        $safran = $this->anOrganization('Safran SA');
+        $nicolas = $this->aContactOf($safran, 'Nicolas', 'Bonnet');
+        $won = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran, 'dailyRate' => 65000]), 'id');
+        $lost = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Refonte e-commerce', 'organizationId' => $safran, 'interlocutorId' => $nicolas]), 'id');
+        $this->anOpportunityWith($safran, 'TMA 2027');
+        $this->requestJson('POST', '/api/opportunities/'.$won.'/won');
+        $this->theClockMoves('+1 day');
+        $this->requestJson('POST', '/api/opportunities/'.$lost.'/lost', ['reason' => 'price', 'comment' => 'Trop cher']);
+
+        $history = $this->requestJson('GET', '/api/opportunities/closed');
+
+        $this->assertResponseStatusCodeSame(200);
+        $items = self::recordsAt($history, 'items');
+        $this->assertSame(['Refonte e-commerce', 'Audit SI 2027'], array_column($items, 'name'));
+        $this->assertSame(
+            [['id' => $safran, 'name' => 'Safran SA'], ['id' => $nicolas, 'name' => ['firstName' => 'Nicolas', 'lastName' => 'Bonnet']], null, 'lost', 'price', 'Trop cher', '2026-10-16T09:00:00+00:00'],
+            [$items[0]['organization'], $items[0]['interlocutor'], $items[0]['dailyRate'], $items[0]['outcome'], $items[0]['lossReason'], $items[0]['lossComment'], $items[0]['closedAt']],
+        );
+        $this->assertSame([65000, 'won', null, '2026-10-15T09:00:00+00:00'], [$items[1]['dailyRate'], $items[1]['outcome'], $items[1]['lossReason'], $items[1]['closedAt']]);
+        $this->assertSame(['self' => ['href' => '/api/opportunities/closed', 'method' => 'GET']], self::recordAt($history, '_links'));
+    }
+
+    public function testTheHistoryKeepsAnOutcomeAndThePeriodsDaysOnTheReadersClock(): void
+    {
+        $this->keepTheKernel();
+        $safran = $this->anOrganization('Safran SA');
+        $won = $this->anOpportunityWith($safran, 'Audit SI 2027');
+        $lost = $this->anOpportunityWith($safran, 'Refonte e-commerce');
+        $alsoLost = $this->anOpportunityWith($safran, 'TMA 2027');
+        $this->requestJson('POST', '/api/opportunities/'.$won.'/won');
+        $this->requestJson('POST', '/api/opportunities/'.$alsoLost.'/lost', ['reason' => 'timing']);
+        $this->theClockMoves('+2 hours');
+        $this->requestJson('POST', '/api/opportunities/'.$lost.'/lost', ['reason' => 'price']);
+
+        $this->assertSame(['TMA 2027'], array_column(self::recordsAt($this->requestJson('GET', '/api/opportunities/closed?outcome=lost&from=2026-10-15&to=2026-10-15&timeZone=Pacific/Kiritimati'), 'items'), 'name'));
+        $this->assertSame(['Refonte e-commerce'], array_column(self::recordsAt($this->requestJson('GET', '/api/opportunities/closed?outcome=lost&from=2026-10-16&timeZone=Pacific/Kiritimati'), 'items'), 'name'));
+        $this->assertSame(['Audit SI 2027'], array_column(self::recordsAt($this->requestJson('GET', '/api/opportunities/closed?outcome=won'), 'items'), 'name'));
+    }
+
+    public function testTheHistoryGoesOnAfterItsTwentyLastClosedWithTheSameFilters(): void
+    {
+        $this->keepTheKernel();
+        $safran = $this->anOrganization('Safran SA');
+        foreach (range(1, 21) as $number) {
+            $this->requestJson('POST', '/api/opportunities/'.$this->anOpportunityWith($safran, 'Mission '.$number).'/lost', ['reason' => 'price']);
+            $this->theClockMoves('+1 minute');
+        }
+
+        $history = $this->requestJson('GET', '/api/opportunities/closed?outcome=lost&from=2026-10-01&to=2026-10-31&timeZone=Europe/Paris');
+        $after = self::stringAt($history, 'items', 19, 'id');
+
+        $this->assertCount(20, self::recordsAt($history, 'items'));
+        $this->assertSame(['href' => '/api/opportunities/closed?after='.$after.'&from=2026-10-01&outcome=lost&timeZone=Europe/Paris&to=2026-10-31', 'method' => 'GET'], self::valueAt($history, '_links', 'next'));
+        $this->assertSame(['Mission 1'], array_column(self::recordsAt($this->requestJson('GET', self::stringAt($history, '_links', 'next', 'href')), 'items'), 'name'));
+    }
+
+    public function testTheHistoryKeepsTheOnesOfAnOrganizationNoLongerProspectedWithoutItsName(): void
+    {
+        $kiabi = $this->anOrganization('Kiabi SAS');
+        $this->requestJson('POST', '/api/opportunities/'.$this->anOpportunityWith($kiabi, 'Refonte e-commerce').'/lost', ['reason' => 'price']);
+
+        $this->requestJson('DELETE', '/api/organizations/'.$kiabi);
+
+        $this->assertSame([['id' => $kiabi, 'name' => null]], array_column(self::recordsAt($this->requestJson('GET', '/api/opportunities/closed'), 'items'), 'organization'));
     }
 
     private function anOpportunityWith(string $organization, string $name): string
