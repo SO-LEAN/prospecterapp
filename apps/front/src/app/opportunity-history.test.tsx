@@ -309,6 +309,15 @@ describe('the history of my opportunities', () => {
     ).toBeInTheDocument()
   })
 
+  it('heads a closed one with how it was closed, not with the stage it left', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/pipeline/history?opportunity=${REFONTE}`)
+
+    const sheet = await screen.findByRole('dialog', { name: 'Refonte e-commerce' })
+    await within(sheet).findByRole('list', { name: 'Frise' })
+    expect(sheet).toHaveAccessibleDescription('Perdue')
+  })
+
   it('says why a closed one was lost on its timeline, and names no exchange it was not opened from', async () => {
     theApiAnswers()
     await renderTheSpaAt(`/pipeline/history?opportunity=${REFONTE}`)
