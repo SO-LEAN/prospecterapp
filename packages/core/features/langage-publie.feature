@@ -4,7 +4,7 @@
 @WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @WhichContactsAreFoundBy @ConsultHeldExchanges @ConsultPlannedExchanges
 @ListExchangeFacts @ListOrganizationFacts @NameOrganizationsOfContacts @WhichAreProspected
 @WhichContactsHaveExchangesOfCampaign @WhichEmailsHaveTheseOrganizations @WhichOrganizationsHaveTheseEmails
-@WhichOrganizationsNameTheseContacts @IdentifyOrganizations @NameOrganizations
+@WhichOrganizationsNameTheseContacts @IdentifyOrganizations @NameOrganizations @ListOpportunityFacts
 Fonctionnalité: Le langage publié des contextes
   En tant que contexte de Prospecter
   Je veux poser à un autre contexte les seules questions qu'il publie, sur plusieurs éléments à la fois
@@ -421,6 +421,21 @@ Fonctionnalité: Le langage publié des contextes
       | Ada Lovelace | 1        | oui     | e-mail        |
     Et PersonalData ne donne pas de suite
 
+  Scénario: Sales liste les faits des opportunités d'un compte, par tranche
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "ACME"
+    Et j'ai gagné "Audit SI 2027"
+    Et j'ai ouvert l'opportunité "Recette 2027" avec "ACME"
+    Quand un autre contexte demande à Sales 1 fait des opportunités de "SOLEAN IT"
+    Alors Sales répond les faits des opportunités :
+      | révision | présente | étapes    | issue |
+      | 1        | oui      | discovery |       |
+    Quand il demande la suite
+    Alors Sales répond les faits des opportunités :
+      | révision | présente | étapes    | issue |
+      | 2        | oui      | discovery | won   |
+    Et Sales ne donne pas de suite
+
   Scénario: Accounts liste les comptes, par tranche
     Quand un autre contexte demande à Accounts 1 compte
     Alors Accounts répond les comptes :
@@ -458,6 +473,8 @@ Fonctionnalité: Le langage publié des contextes
     Alors Prospecting ne répond aucun fait
     Quand un autre contexte demande à PersonalData 10 faits des contacts d'un compte inconnu
     Alors PersonalData ne répond aucun fait
+    Quand un autre contexte demande à Sales 10 faits des opportunités d'un compte inconnu
+    Alors Sales ne répond aucun fait
 
   Scénario: Booking dit ce qu'on a réservé et qui l'a réservé, et tait un rendez-vous inconnu
     Soit le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
