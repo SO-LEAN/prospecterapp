@@ -44,6 +44,12 @@ type Props = { organizations: OrganizationInList[]; preview: Preview; onGesture:
  */
 const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
 
+/**
+ * A cell a phone leaves out when it holds nothing, since each row is a block there. A computer keeps it: a table row
+ * without it would move the next cells under the wrong columns.
+ */
+const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
+
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
 export function OrganizationsTable({ organizations, preview, onGesture }: Props) {
   const { t } = useTranslation()
@@ -144,13 +150,13 @@ function OrganizationRow({
           </span>
         </span>
       </td>
-      <td className="pl-10 empty:hidden md:px-4 md:py-1">
+      <td className={cn('pl-10 md:px-4 md:py-1', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <LastExchange exchange={organization.followUp?.lastExchange} />
       </td>
-      <td className="pl-10 empty:hidden md:px-4 md:py-1">
+      <td className={cn('pl-10 md:px-4 md:py-1', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <NextStep followUp={organization.followUp} />
       </td>
-      <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
+      <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <Count icon={ListTodo} count={organization.followUp?.openToDos} />
       </td>
       <td className={cn('pl-10 md:px-4 md:py-1.5', FOLDED_WHEN_NARROW)}>

@@ -100,6 +100,9 @@ function cellOf(name: string, header: string) {
 /** A column a computer leaves out while the list is narrower than its columns need. */
 const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
 
+/** A cell a phone leaves out when it holds nothing. A computer keeps it, or the next cells would move under the wrong columns. */
+const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
+
 /** An organization's follow-up before any exchange: nothing planned and nothing to do. */
 const NO_FOLLOW_UP = { openToDos: 0 }
 
@@ -234,6 +237,22 @@ describe('OrganizationsTable', () => {
 
       for (const header of ['Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
         expect(cellOf('Safran SA', header)).toBeEmptyDOMElement()
+      }
+    })
+
+    it('keeps on a computer the empty cell of an organization without an exchange, so the next values stay under their columns', async () => {
+      await renderTheTable(aSummary({ followUp: NO_FOLLOW_UP }))
+
+      expect(cellOf('Safran SA', 'Dernier échange')).toHaveClass(LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)
+      expect(cellOf('Safran SA', 'Dernier échange')).not.toHaveClass('empty:hidden')
+    })
+
+    it('keeps on a computer the empty cells of a follow-up the search does not give, so the next values stay under their columns', async () => {
+      await renderTheTable(aSummary({}))
+
+      for (const header of ['Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
+        expect(cellOf('Safran SA', header)).toHaveClass(LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)
+        expect(cellOf('Safran SA', header)).not.toHaveClass('empty:hidden')
       }
     })
 
