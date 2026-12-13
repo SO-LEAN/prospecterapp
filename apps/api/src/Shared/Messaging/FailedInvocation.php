@@ -9,8 +9,8 @@ use App\Shared\Typed;
 /**
  * A message in the failures queue. It holds the worker's invocation (null when it holds none) and the receipt that
  * deletes the message. Lambda and the worker write the message in Lambda's failure envelope: the invocation is its
- * `requestPayload`. A rule of the bus that could not deliver writes the event as the bus received it, with the rule
- * and the error in the message's attributes: the invocation is what the rule's target would have made of the event.
+ * `requestPayload`. A rule of the bus that could not deliver writes the input its target made of the event, with the
+ * rule and the error in the message's attributes: that input is the invocation.
  */
 final readonly class FailedInvocation
 {
@@ -39,7 +39,7 @@ final readonly class FailedInvocation
         return new self(
             Typed::string($message['MessageId'] ?? null),
             Typed::string($message['ReceiptHandle'] ?? null),
-            null === $rule ? self::invocationIn($body) : self::deliveryOf($body, $rule),
+            null === $rule ? self::invocationIn($body) : Typed::document($body),
             null === $rule ? self::reasonIn($body) : self::ruleErrorIn($attributes),
         );
     }
@@ -52,23 +52,6 @@ final readonly class FailedInvocation
     private static function invocationIn(array $body): ?array
     {
         return is_array($body['requestPayload'] ?? null) ? Typed::document($body['requestPayload']) : null;
-    }
-
-    /**
-     * The invocation that the rule's target makes of the event. Each rule is named after its subscription.
-     *
-     * @param array<mixed> $event
-     *
-     * @return array<string, mixed>
-     */
-    private static function deliveryOf(array $event, string $rule): array
-    {
-        return [
-            'subscription' => substr($rule, (int) strrpos($rule, '/') + 1),
-            'source' => $event['source'] ?? null,
-            'detailType' => $event['detail-type'] ?? null,
-            'detail' => $event['detail'] ?? null,
-        ];
     }
 
     /**
