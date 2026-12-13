@@ -212,10 +212,24 @@ describe('my pipeline', () => {
       within(navigation)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Organisations', 'Pipeline', 'Contacts'])
+    ).toEqual(['Organisations', 'Pipeline', 'Historique', 'Contacts'])
     await userEvent.click(within(navigation).getByRole('link', { name: 'Pipeline' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Pipeline' })).toBeInTheDocument()
+  })
+
+  it('leads to the history of the closed opportunities', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const header = (await screen.findByRole('heading', { level: 1, name: 'Pipeline' })).closest(
+      'header',
+    ) as HTMLElement
+    await userEvent.click(within(header).getByRole('link', { name: 'Historique' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Historique des opportunités' }),
+    ).toBeInTheDocument()
   })
 
   it('shows a column per stage with its count and its estimated amount, then the zones that win and lose', async () => {

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { exchangeQuery } from '@/features/exchanges/queries'
 import { applyViolations } from '@/shared/api/problem'
 import { DateField } from '@/shared/forms/date-field'
 import { FormField } from '@/shared/forms/form-field'
@@ -89,7 +90,7 @@ function Deal({ opportunity, onCorrect }: { opportunity: Opportunity; onCorrect:
   )
 }
 
-/** Each stage the opportunity entered, in order, and when. */
+/** Each stage the opportunity entered, in order, and when, then how it was closed and the exchange it came from. */
 function Timeline({ opportunity }: { opportunity: Opportunity }) {
   const { t } = useTranslation()
   const title = useId()
@@ -108,8 +109,36 @@ function Timeline({ opportunity }: { opportunity: Opportunity }) {
             </span>
           </li>
         ))}
+        {opportunity.outcome && opportunity.closedAt && (
+          <li className="flex flex-col">
+            <span className="font-medium">{t(`pipeline.${opportunity.outcome}`)}</span>
+            <span className="text-muted-foreground text-xs">
+              {opportunity.lossReason
+                ? t('pipeline.sheet.lostOn', {
+                    moment: formatMoment(opportunity.closedAt),
+                    reason: t(`lossReasons.${opportunity.lossReason}`),
+                  })
+                : t('pipeline.sheet.closedOn', { moment: formatMoment(opportunity.closedAt) })}
+            </span>
+          </li>
+        )}
       </ol>
+      {opportunity.openedFrom && <OpeningExchange id={opportunity.openedFrom} />}
     </section>
+  )
+}
+
+/** The exchange the opportunity was opened from, while an organization still keeps it. */
+function OpeningExchange({ id }: { id: string }) {
+  const { t } = useTranslation()
+  const { data: exchange } = useQuery({ ...exchangeQuery(id), retry: false })
+
+  if (!exchange) return null
+
+  return (
+    <p className="text-muted-foreground text-xs">
+      {t('pipeline.sheet.openedFrom', { moment: formatMoment(exchange.occurredAt) })}
+    </p>
   )
 }
 

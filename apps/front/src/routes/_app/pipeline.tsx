@@ -1,12 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { zodValidator } from '@tanstack/zod-adapter'
-import { Columns3 } from 'lucide-react'
+import { Columns3, History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { OpportunitySheet } from '@/features/opportunities/components/opportunity-sheet'
 import { PipelineBoard } from '@/features/opportunities/components/pipeline-board'
 import { type Pipeline, pipelineQuery } from '@/features/opportunities/queries'
+import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/feedback/empty-state'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
@@ -36,7 +37,18 @@ function PipelinePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('pipeline.title')} description={t('pipeline.subtitle')} />
+      <PageHeader
+        title={t('pipeline.title')}
+        description={t('pipeline.subtitle')}
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link to="/pipeline/history">
+              <History aria-hidden />
+              {t('nav.opportunityHistory')}
+            </Link>
+          </Button>
+        }
+      />
       {holdsAny(pipeline) ? (
         <PipelineBoard
           pipeline={pipeline}

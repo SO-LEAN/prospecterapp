@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarDays,
   Columns3,
+  History,
   House,
   type LucideIcon,
   Megaphone,
@@ -29,11 +30,12 @@ import { MyAccountLogo } from './my-account-logo'
 import { UserMenu } from './user-menu'
 
 type Item = {
-  to: '/' | '/organizations' | '/pipeline' | '/contacts' | '/calendar' | '/campaigns'
+  to: '/' | '/organizations' | '/pipeline' | '/pipeline/history' | '/contacts' | '/calendar' | '/campaigns'
   label:
     | 'nav.today'
     | 'nav.organizations'
     | 'nav.pipeline'
+    | 'nav.opportunityHistory'
     | 'nav.contacts'
     | 'nav.calendar'
     | 'nav.campaigns'
@@ -48,7 +50,8 @@ type Item = {
 export const MAIN_ENTRIES: Item[] = [
   { to: '/', label: 'nav.today', icon: House, exact: true, badge: ToProcessCount, link: 'dashboard' },
   { to: '/organizations', label: 'nav.organizations', icon: Building2, link: 'organizations' },
-  { to: '/pipeline', label: 'nav.pipeline', icon: Columns3, link: 'pipeline' },
+  { to: '/pipeline', label: 'nav.pipeline', icon: Columns3, exact: true, link: 'pipeline' },
+  { to: '/pipeline/history', label: 'nav.opportunityHistory', icon: History, link: 'pipeline' },
   { to: '/contacts', label: 'nav.contacts', icon: UsersRound, link: 'contacts' },
   { to: '/calendar', label: 'nav.calendar', icon: CalendarDays, link: 'calendar' },
   { to: '/campaigns', label: 'nav.campaigns', icon: Megaphone, link: 'campaigns' },

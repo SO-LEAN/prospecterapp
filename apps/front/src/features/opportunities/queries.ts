@@ -32,3 +32,18 @@ export const opportunityQuery = (id: string) =>
   api.queryOptions('get', '/api/opportunities/{id}', { params: { path: { id } } })
 
 export const OPPORTUNITY = ['get', '/api/opportunities/{id}'] as const
+
+export type OpportunityHistory = components['schemas']['OpportunityHistoryResource']
+export type Outcome = NonNullable<Opportunity['outcome']>
+
+/** What the history keeps: the won or the lost ones, closed from a day to a day. */
+export type HistoryFilters = { outcome?: Outcome; from?: string; to?: string }
+
+/**
+ * My account's closed opportunities, the last closed first. The API reads the period's days on my clock. `after`
+ * continues the history after the opportunity it names.
+ */
+export const opportunityHistoryQuery = (filters: HistoryFilters, after?: string) =>
+  api.queryOptions('get', '/api/opportunities/closed', {
+    params: { query: { ...filters, timeZone: readerTimeZone(), after } },
+  })
