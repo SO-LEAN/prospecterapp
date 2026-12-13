@@ -226,6 +226,13 @@ describe('OrganizationsTable', () => {
       }
     })
 
+    it('on a computer, folds the tags of an organization without a tag with their column, so the next values stay under theirs', async () => {
+      await renderTheTable(aSummary({ tags: { own: [], automatic: [] } }))
+
+      expect(cellOf('Safran SA', 'Tags')).toHaveClass(FOLDED_WHEN_NARROW, 'max-md:has-[ul:empty]:hidden')
+      expect(cellOf('Safran SA', 'Tags')).not.toHaveClass('md:has-[ul:empty]:table-cell')
+    })
+
     it('counts the contacts', async () => {
       await renderTheTable(aSummary({ contacts: 3 }))
 
