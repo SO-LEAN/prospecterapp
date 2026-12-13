@@ -37,9 +37,9 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
         $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
     }
 
-    public function testAnEventThatARuleCouldNotDeliverIsGivenAsTheRuleWouldHaveGivenIt(): void
+    public function testTheInputThatARuleCouldNotDeliverIsGivenToTheWorker(): void
     {
-        $this->queue()->send(self::FAILURES, $this->eventOfTheBus(), [
+        $this->queue()->send(self::FAILURES, $this->inputOfTheRule(), [
             'RULE_ARN' => 'arn:aws:events:eu-west-3:123456789012:rule/prospecter-test-integration/prospecting-track-follow-up',
             'TARGET_ARN' => 'arn:aws:lambda:eu-west-3:123456789012:function:prospecter-test-worker',
             'ERROR_CODE' => 'NO_PERMISSIONS',
@@ -59,9 +59,9 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
         $this->assertStringContainsString('The message message-of-receipt-1 (NO_PERMISSIONS: The rule may not invoke the worker): given to the worker again', $this->flattened($tester->getDisplay()));
     }
 
-    public function testAnEventFromARuleThatNotedNoErrorIsGivenAgainWithAnUnknownReason(): void
+    public function testAnInputFromARuleThatNotedNoErrorIsGivenAgainWithAnUnknownReason(): void
     {
-        $this->queue()->send(self::FAILURES, $this->eventOfTheBus(), [
+        $this->queue()->send(self::FAILURES, $this->inputOfTheRule(), [
             'RULE_ARN' => 'arn:aws:events:eu-west-3:123456789012:rule/prospecter-test-integration/prospecting-track-follow-up',
         ]);
 
@@ -99,19 +99,14 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
     }
 
     /**
-     * The event as the bus received it, before the rule's target turned it into the worker's invocation.
+     * What the rule's input transformer made of the event: the worker's invocation, which the rule could not deliver.
      */
-    private function eventOfTheBus(): string
+    private function inputOfTheRule(): string
     {
         return json_encode([
-            'version' => '0',
-            'id' => 'bus-event-1',
-            'detail-type' => 'ProspectingStopped.v1',
+            'subscription' => 'prospecting-track-follow-up',
             'source' => 'prospecter.prospecting',
-            'account' => '123456789012',
-            'time' => '2026-12-11T13:20:00Z',
-            'region' => 'eu-west-3',
-            'resources' => [],
+            'detailType' => 'ProspectingStopped.v1',
             'detail' => ['eventId' => 'event-1', 'payload' => ['organizationId' => 'organization-1']],
         ], \JSON_THROW_ON_ERROR);
     }
