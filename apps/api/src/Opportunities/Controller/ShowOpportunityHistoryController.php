@@ -27,7 +27,7 @@ final readonly class ShowOpportunityHistoryController
     {
     }
 
-    #[Route('/api/opportunities/closed', name: 'api_opportunities_closed', methods: ['GET'], priority: 1)]
+    #[Route('/api/opportunities/closed', name: 'api_opportunities_closed', methods: ['GET'])]
     #[OA\Get(summary: 'Get my account\'s closed opportunities, the last closed first, twenty at a time: the won or the lost ones, closed in a period')]
     #[OA\Response(response: 200, description: 'The history', content: new Model(type: OpportunityHistoryResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]

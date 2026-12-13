@@ -8,8 +8,8 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * What the history keeps of the closed opportunities, the reader's time zone that its days are read on, and the
- * opportunity after which it goes on.
+ * The history's filters: the outcome and the period. The period's days are read in the reader's time zone. `after`
+ * names the last opportunity shown, and the next slice starts after it.
  */
 final readonly class OpportunityHistoryQuery
 {
