@@ -79,6 +79,27 @@ const A_NAME_TOO_LONG_FOR_THE_TOP_BAR =
 /** The pattern of an organization's address in the API. */
 const AN_ORGANIZATION = (url: URL) => /^\/api\/organizations\/[^/]+$/.test(url.pathname)
 
+/** Lists every organization without an exchange, whatever the local data hold: its last exchange's cell is empty. */
+async function organizationsWithoutAnExchange(page: Page) {
+  await page.route(
+    (url) => url.pathname === '/api/organizations',
+    async (route) => {
+      const response = await route.fetch()
+      const slice = await response.json()
+      await route.fulfill({
+        response,
+        json: {
+          ...slice,
+          items: slice.items.map((organization: { followUp?: object }) => ({
+            ...organization,
+            followUp: { ...organization.followUp, lastExchange: null },
+          })),
+        },
+      })
+    },
+  )
+}
+
 /** Gives every organization's card this long name, whatever the local data hold. */
 async function organizationsWithANameTooLong(page: Page) {
   await page.route(AN_ORGANIZATION, async (route) => {
@@ -178,6 +199,27 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
     expect(Math.abs(order.y - filter.y), 'the order and the filter on one line').toBeLessThanOrEqual(
       ONE_PIXEL,
     )
+  })
+
+  await test.step('on a computer, an organization without an exchange keeps each value under its column', async () => {
+    await organizationsWithoutAnExchange(page)
+    await page.goto('/organizations')
+    const table = page.getByRole('table')
+    await expect(table.getByRole('row').nth(1)).toBeVisible()
+    const cellsAwayFromTheirHeader = await table.evaluate((element, onePixel) => {
+      const leftOf = (cell: Element) => cell.getBoundingClientRect().left
+      const shown = (cells: Element[]) => cells.filter((cell) => cell.checkVisibility())
+      const [header, ...rows] = [...element.querySelectorAll('tr')]
+      const headers = shown([...(header?.children ?? [])]).map(leftOf)
+      return rows.flatMap((row, index) => {
+        const cells = shown([...row.children]).map(leftOf)
+        const away =
+          cells.length !== headers.length ||
+          cells.some((left, column) => Math.abs(left - (headers[column] ?? Number.NaN)) > onePixel)
+        return away ? [`row ${index + 1}`] : []
+      })
+    }, ONE_PIXEL)
+    expect(cellsAwayFromTheirHeader, 'the rows whose cells stray from their headers').toEqual([])
   })
 
   await test.step('on a very large screen, an organization’s card stops at the widest content, centred', async () => {

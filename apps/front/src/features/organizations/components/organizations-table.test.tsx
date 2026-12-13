@@ -240,14 +240,14 @@ describe('OrganizationsTable', () => {
       }
     })
 
-    it('keeps on a computer the empty cell of an organization without an exchange, so the next values stay under their columns', async () => {
+    it('on a computer, keeps an organization’s empty last-exchange cell when it has no exchange, so the next values stay under their columns', async () => {
       await renderTheTable(aSummary({ followUp: NO_FOLLOW_UP }))
 
       expect(cellOf('Safran SA', 'Dernier échange')).toHaveClass(LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)
       expect(cellOf('Safran SA', 'Dernier échange')).not.toHaveClass('empty:hidden')
     })
 
-    it('keeps on a computer the empty cells of a follow-up the search does not give, so the next values stay under their columns', async () => {
+    it('on a computer, keeps the empty follow-up cells when the search gives no follow-up, so the next values stay under their columns', async () => {
       await renderTheTable(aSummary({}))
 
       for (const header of ['Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
