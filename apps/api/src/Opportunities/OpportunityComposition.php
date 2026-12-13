@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Opportunities;
 
 use App\Contacts\PersonsOfAViewComposition;
+use App\Opportunities\Input\OpportunityHistoryQuery;
 use App\Opportunities\Resource\DealPartyResource;
 use App\Opportunities\Resource\ListedOpportunityResource;
+use App\Opportunities\Resource\OpportunityHistoryLinksResource;
+use App\Opportunities\Resource\OpportunityHistoryResource;
 use App\Opportunities\Resource\OpportunityInterlocutorResource;
 use App\Opportunities\Resource\OpportunityListLinksResource;
 use App\Opportunities\Resource\OpportunityListResource;
@@ -21,6 +24,8 @@ use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOp
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\KeptOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\OpportunityInList;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\ConsultOpportunityHistory;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunityHistory\KeptOpportunityHistory;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -34,12 +39,15 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 final readonly class OpportunityComposition
 {
     private const string DAY = 'Y-m-d';
+    private const string NO_CLOCK = 'UTC';
 
     public function __construct(
         #[Target]
         private QueryHandler $consultOpportunity,
         #[Target]
         private QueryHandler $consultOpportunities,
+        #[Target]
+        private QueryHandler $consultOpportunityHistory,
         private PersonsOfAViewComposition $personsOfAView,
         private OrganizationNames $organizationNames,
         private Links $links,
@@ -64,6 +72,52 @@ final readonly class OpportunityComposition
     public function ofContact(string $reader, string $contactId): OpportunityListResource
     {
         return $this->list($reader, new ConsultOpportunities($reader, contactId: $contactId), $this->links->to('api_contacts_opportunities', ['id' => $contactId]));
+    }
+
+    /**
+     * The closed opportunities the query keeps, its days read on the reader's clock. The next slice keeps the same
+     * filters.
+     */
+    public function history(string $reader, OpportunityHistoryQuery $query): OpportunityHistoryResource
+    {
+        $clock = new \DateTimeZone($query->timeZone ?? self::NO_CLOCK);
+        $kept = new KeptOpportunityHistory();
+        $this->consultOpportunityHistory->__invoke(new ConsultOpportunityHistory(
+            memberId: $reader,
+            outcome: $query->outcome,
+            closedFrom: self::dayOn($query->from, $clock),
+            closedTo: self::dayOn($query->to, $clock),
+            after: $query->after,
+        ), $kept);
+        $opportunities = $kept->history->opportunities ?? [];
+        $names = $this->organizationNames->ofOpportunities($opportunities);
+        $interlocutors = $this->interlocutorsOf($reader, $opportunities);
+        $presenter = $this->presenter();
+        $filters = array_filter(['outcome' => $query->outcome, 'from' => $query->from, 'to' => $query->to, 'timeZone' => $query->timeZone]);
+        $next = $kept->history?->next;
+
+        return new OpportunityHistoryResource(
+            array_map(fn (OpportunitySheet $opportunity): OpportunityResource => $this->resourceOf($opportunity, $names, $interlocutors, $presenter), $opportunities),
+            new OpportunityHistoryLinksResource(
+                $this->closedOnes(array_filter([...$filters, 'after' => $query->after])),
+                null === $next ? null : $this->closedOnes([...$filters, 'after' => $next]),
+            ),
+        );
+    }
+
+    /**
+     * @param array<string, string> $parameters
+     */
+    private function closedOnes(array $parameters): LinkResource
+    {
+        ksort($parameters);
+
+        return $this->links->to('api_opportunities_closed', $parameters);
+    }
+
+    private static function dayOn(?string $day, \DateTimeZone $clock): ?\DateTimeImmutable
+    {
+        return null === $day ? null : (\DateTimeImmutable::createFromFormat('!'.self::DAY, $day, $clock) ?: throw new \UnexpectedValueException(sprintf('"%s" is no day', $day)));
     }
 
     private function list(string $reader, ConsultOpportunities $query, LinkResource $self): OpportunityListResource

@@ -317,6 +317,14 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('get-pipeline', ['timeZone' => 'Europe/Paris'], '/api/pipeline?timeZone=Europe/Paris');
     }
 
+    public function testTheAiReadsTheHistoryOfTheClosedOpportunities(): void
+    {
+        $opportunity = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $this->babbage()]), 'id');
+        $this->requestJson('POST', '/api/opportunities/'.$opportunity.'/lost', ['reason' => 'timing']);
+
+        $this->assertTheToolAnswersAsItsEndpoint('list-closed-opportunities', ['outcome' => 'lost', 'from' => '2026-10-01', 'to' => '2026-10-31', 'timeZone' => 'Europe/Paris'], '/api/opportunities/closed?outcome=lost&from=2026-10-01&to=2026-10-31&timeZone=Europe/Paris');
+    }
+
     public function testTheAiReadsAnOpportunity(): void
     {
         $opportunity = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $this->babbage()]), 'id');

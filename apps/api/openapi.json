@@ -6,6 +6,120 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/opportunities/closed": {
+            "get": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Get my account's closed opportunities, the last closed first, twenty at a time: the won or the lost ones, closed in a period",
+                "operationId": "get_api_opportunities_closed",
+                "parameters": [
+                    {
+                        "name": "outcome",
+                        "in": "query",
+                        "description": "Only the won ones, or only the lost ones. Both by default.",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the won ones, or only the lost ones. Both by default.",
+                            "type": "string",
+                            "nullable": true,
+                            "default": null,
+                            "enum": [
+                                "won",
+                                "lost"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "The period's first day, `Y-m-d`, from its start on the reader's clock",
+                        "required": false,
+                        "schema": {
+                            "description": "The period's first day, `Y-m-d`, from its start on the reader's clock",
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true,
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "description": "The period's last day, `Y-m-d`, to its end on the reader's clock",
+                        "required": false,
+                        "schema": {
+                            "description": "The period's last day, `Y-m-d`, to its end on the reader's clock",
+                            "type": "string",
+                            "format": "date",
+                            "nullable": true,
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "timeZone",
+                        "in": "query",
+                        "description": "The reader's time zone, by its name in the time zone database. UTC by default.",
+                        "required": false,
+                        "schema": {
+                            "description": "The reader's time zone, by its name in the time zone database. UTC by default.",
+                            "type": "string",
+                            "example": "Europe/Paris",
+                            "nullable": true,
+                            "default": null
+                        },
+                        "example": "Europe/Paris"
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "description": "The last opportunity the history showed: it goes on after it. The `next` link gives it",
+                        "required": false,
+                        "schema": {
+                            "description": "The last opportunity the history showed: it goes on after it. The `next` link gives it",
+                            "type": "string",
+                            "nullable": true,
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The history",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityHistoryResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown outcome or time zone, a period's bound that is not a day, or an `after` that is not an id",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/contact-details": {
             "patch": {
                 "tags": [
@@ -9953,6 +10067,48 @@
     },
     "components": {
         "schemas": {
+            "OpportunityHistoryQuery": {
+                "properties": {
+                    "outcome": {
+                        "description": "Only the won ones, or only the lost ones. Both by default.",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "enum": [
+                            "won",
+                            "lost"
+                        ]
+                    },
+                    "from": {
+                        "description": "The period's first day, `Y-m-d`, from its start on the reader's clock",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "to": {
+                        "description": "The period's last day, `Y-m-d`, to its end on the reader's clock",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "timeZone": {
+                        "description": "The reader's time zone, by its name in the time zone database. UTC by default.",
+                        "type": "string",
+                        "example": "Europe/Paris",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "after": {
+                        "description": "The last opportunity the history showed: it goes on after it. The `next` link gives it",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "PersonContactDetailsInput": {
                 "properties": {
                     "email": {
@@ -11575,6 +11731,22 @@
                 },
                 "type": "object"
             },
+            "DealPartyResource": {
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as \u00ab Entreprise qui n'est plus suivie \u00bb",
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "PersonNameResource": {
                 "properties": {
                     "firstName": {
@@ -11584,6 +11756,329 @@
                     "lastName": {
                         "type": "string",
                         "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityInterlocutorResource": {
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "$ref": "#/components/schemas/PersonNameResource"
+                    }
+                },
+                "type": "object"
+            },
+            "StageEntryResource": {
+                "required": [
+                    "stage",
+                    "enteredAt"
+                ],
+                "properties": {
+                    "stage": {
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    },
+                    "enteredAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "LinkResource": {
+                "required": [
+                    "href",
+                    "method"
+                ],
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityLinksResource": {
+                "required": [
+                    "self",
+                    "organization"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "endClient": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "interlocutor": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "openedFrom": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "move": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "win": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "lose": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "revise": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "erase": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "organization",
+                    "stage",
+                    "timeline",
+                    "createdAt",
+                    "modifiedAt",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/DealPartyResource"
+                    },
+                    "endClient": {
+                        "description": "The end client, when an IT services company brings the deal",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/DealPartyResource"
+                            }
+                        ]
+                    },
+                    "interlocutor": {
+                        "description": "The contact it deals with, a contact of its organization",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/OpportunityInterlocutorResource"
+                            }
+                        ]
+                    },
+                    "stage": {
+                        "description": "The stage it reached",
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    },
+                    "dailyRate": {
+                        "description": "The daily rate, in euro cents",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "startsOn": {
+                        "description": "The day it would start, `Y-m-d`",
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                    },
+                    "days": {
+                        "description": "How many days it would last",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "estimatedAmount": {
+                        "description": "The daily rate times the days, in euro cents; null without either",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "timeline": {
+                        "description": "Each stage it entered, in order, and when",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageEntryResource"
+                        }
+                    },
+                    "outcome": {
+                        "description": "How it was closed; null while it is open",
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "won",
+                            "lost"
+                        ]
+                    },
+                    "lossReason": {
+                        "description": "Why it was lost",
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "price",
+                            "timing",
+                            "anotherCandidateChosen",
+                            "projectAbandoned",
+                            "other"
+                        ]
+                    },
+                    "lossComment": {
+                        "description": "What the member said when losing it",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "closedAt": {
+                        "description": "When it was won or lost",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "openedFrom": {
+                        "description": "The exchange it was opened from, which is linked to it",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modifiedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OpportunityLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityHistoryLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "next": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityHistoryResource": {
+                "required": [
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OpportunityResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/OpportunityHistoryLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "ViolationResource": {
+                "required": [
+                    "propertyPath",
+                    "title"
+                ],
+                "properties": {
+                    "propertyPath": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "description": "The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.",
+                        "type": "string",
+                        "example": "invalidPhoneNumber",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "context": {
+                        "description": "What the refusal is about, by name",
+                        "type": "object",
+                        "example": {
+                            "phoneNumber": "03554411"
+                        },
+                        "default": [],
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ProblemResource": {
+                "required": [
+                    "title",
+                    "status",
+                    "detail"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "violations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ViolationResource"
+                        },
+                        "default": []
+                    },
+                    "type": {
+                        "type": "string",
+                        "default": "about:blank"
+                    },
+                    "reason": {
+                        "description": "The business refusal's name, for the client to word in its language (ADR 0073)",
+                        "type": "string",
+                        "example": "unknownOrganization",
+                        "nullable": true,
+                        "default": null
                     }
                 },
                 "type": "object"
@@ -11755,21 +12250,6 @@
                 },
                 "type": "object"
             },
-            "LinkResource": {
-                "required": [
-                    "href",
-                    "method"
-                ],
-                "properties": {
-                    "href": {
-                        "type": "string"
-                    },
-                    "method": {
-                        "type": "string"
-                    }
-                },
-                "type": "object"
-            },
             "AccountLinksResource": {
                 "required": [
                     "self"
@@ -11859,76 +12339,6 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/AccountLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "ViolationResource": {
-                "required": [
-                    "propertyPath",
-                    "title"
-                ],
-                "properties": {
-                    "propertyPath": {
-                        "type": "string"
-                    },
-                    "title": {
-                        "type": "string"
-                    },
-                    "reason": {
-                        "description": "The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.",
-                        "type": "string",
-                        "example": "invalidPhoneNumber",
-                        "nullable": true,
-                        "default": null
-                    },
-                    "context": {
-                        "description": "What the refusal is about, by name",
-                        "type": "object",
-                        "example": {
-                            "phoneNumber": "03554411"
-                        },
-                        "default": [],
-                        "additionalProperties": {
-                            "type": "string"
-                        }
-                    }
-                },
-                "type": "object"
-            },
-            "ProblemResource": {
-                "required": [
-                    "title",
-                    "status",
-                    "detail"
-                ],
-                "properties": {
-                    "title": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "integer"
-                    },
-                    "detail": {
-                        "type": "string"
-                    },
-                    "violations": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ViolationResource"
-                        },
-                        "default": []
-                    },
-                    "type": {
-                        "type": "string",
-                        "default": "about:blank"
-                    },
-                    "reason": {
-                        "description": "The business refusal's name, for the client to word in its language (ADR 0073)",
-                        "type": "string",
-                        "example": "unknownOrganization",
-                        "nullable": true,
-                        "default": null
                     }
                 },
                 "type": "object"
@@ -15795,228 +16205,6 @@
                 },
                 "type": "object"
             },
-            "DealPartyResource": {
-                "required": [
-                    "id"
-                ],
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "description": "Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as \u00ab Entreprise qui n'est plus suivie \u00bb",
-                        "type": "string",
-                        "nullable": true
-                    }
-                },
-                "type": "object"
-            },
-            "OpportunityInterlocutorResource": {
-                "required": [
-                    "id",
-                    "name"
-                ],
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "$ref": "#/components/schemas/PersonNameResource"
-                    }
-                },
-                "type": "object"
-            },
-            "StageEntryResource": {
-                "required": [
-                    "stage",
-                    "enteredAt"
-                ],
-                "properties": {
-                    "stage": {
-                        "type": "string",
-                        "enum": [
-                            "discovery",
-                            "qualification",
-                            "proposal",
-                            "clientInterviews",
-                            "negotiation"
-                        ]
-                    },
-                    "enteredAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "type": "object"
-            },
-            "OpportunityLinksResource": {
-                "required": [
-                    "self",
-                    "organization"
-                ],
-                "properties": {
-                    "self": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "organization": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "endClient": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "interlocutor": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "openedFrom": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "move": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "win": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "lose": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "revise": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "erase": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    }
-                },
-                "type": "object"
-            },
-            "OpportunityResource": {
-                "required": [
-                    "id",
-                    "name",
-                    "organization",
-                    "stage",
-                    "timeline",
-                    "createdAt",
-                    "modifiedAt",
-                    "_links"
-                ],
-                "properties": {
-                    "id": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "organization": {
-                        "$ref": "#/components/schemas/DealPartyResource"
-                    },
-                    "endClient": {
-                        "description": "The end client, when an IT services company brings the deal",
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/DealPartyResource"
-                            }
-                        ]
-                    },
-                    "interlocutor": {
-                        "description": "The contact it deals with, a contact of its organization",
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/OpportunityInterlocutorResource"
-                            }
-                        ]
-                    },
-                    "stage": {
-                        "description": "The stage it reached",
-                        "type": "string",
-                        "enum": [
-                            "discovery",
-                            "qualification",
-                            "proposal",
-                            "clientInterviews",
-                            "negotiation"
-                        ]
-                    },
-                    "dailyRate": {
-                        "description": "The daily rate, in euro cents",
-                        "type": "integer",
-                        "nullable": true
-                    },
-                    "startsOn": {
-                        "description": "The day it would start, `Y-m-d`",
-                        "type": "string",
-                        "format": "date",
-                        "nullable": true
-                    },
-                    "days": {
-                        "description": "How many days it would last",
-                        "type": "integer",
-                        "nullable": true
-                    },
-                    "estimatedAmount": {
-                        "description": "The daily rate times the days, in euro cents; null without either",
-                        "type": "integer",
-                        "nullable": true
-                    },
-                    "timeline": {
-                        "description": "Each stage it entered, in order, and when",
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/StageEntryResource"
-                        }
-                    },
-                    "outcome": {
-                        "description": "How it was closed; null while it is open",
-                        "type": "string",
-                        "nullable": true,
-                        "enum": [
-                            "won",
-                            "lost"
-                        ]
-                    },
-                    "lossReason": {
-                        "description": "Why it was lost",
-                        "type": "string",
-                        "nullable": true,
-                        "enum": [
-                            "price",
-                            "timing",
-                            "anotherCandidateChosen",
-                            "projectAbandoned",
-                            "other"
-                        ]
-                    },
-                    "lossComment": {
-                        "description": "What the member said when losing it",
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "closedAt": {
-                        "description": "When it was won or lost",
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    },
-                    "openedFrom": {
-                        "description": "The exchange it was opened from, which is linked to it",
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "createdAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "modifiedAt": {
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/OpportunityLinksResource"
-                    }
-                },
-                "type": "object"
-            },
             "ListedOpportunityResource": {
                 "required": [
                     "opportunity"
@@ -16583,6 +16771,9 @@
     ],
     "tags": [
         {
+            "name": "Opportunities"
+        },
+        {
             "name": "My account"
         },
         {
@@ -16608,9 +16799,6 @@
         },
         {
             "name": "Tags"
-        },
-        {
-            "name": "Opportunities"
         },
         {
             "name": "Booking"

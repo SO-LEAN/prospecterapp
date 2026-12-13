@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/opportunities/closed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's closed opportunities, the last closed first, twenty at a time: the won or the lost ones, closed in a period */
+        get: operations["get_api_opportunities_closed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/contact-details": {
         parameters: {
             query?: never;
@@ -2133,6 +2150,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        OpportunityHistoryQuery: {
+            /**
+             * @description Only the won ones, or only the lost ones. Both by default.
+             * @default null
+             * @enum {string|null}
+             */
+            outcome: "won" | "lost" | null;
+            /**
+             * Format: date
+             * @description The period's first day, `Y-m-d`, from its start on the reader's clock
+             * @default null
+             */
+            from: string | null;
+            /**
+             * Format: date
+             * @description The period's last day, `Y-m-d`, to its end on the reader's clock
+             * @default null
+             */
+            to: string | null;
+            /**
+             * @description The reader's time zone, by its name in the time zone database. UTC by default.
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * @description The last opportunity the history showed: it goes on after it. The `next` link gives it
+             * @default null
+             */
+            after: string | null;
+        };
         PersonContactDetailsInput: {
             /** @default null */
             email: string | null;
@@ -3035,9 +3083,134 @@ export interface components {
             /** @default [] */
             organizations: components["schemas"]["OrganizationCluesInput"][];
         };
+        DealPartyResource: {
+            id: string;
+            /** @description Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as « Entreprise qui n'est plus suivie » */
+            name?: string | null;
+        };
         PersonNameResource: {
             firstName?: string | null;
             lastName?: string | null;
+        };
+        OpportunityInterlocutorResource: {
+            id: string;
+            name: components["schemas"]["PersonNameResource"];
+        };
+        StageEntryResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** Format: date-time */
+            enteredAt: string;
+        };
+        LinkResource: {
+            href: string;
+            method: string;
+        };
+        OpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            organization: components["schemas"]["LinkResource"];
+            endClient?: components["schemas"]["LinkResource"];
+            interlocutor?: components["schemas"]["LinkResource"];
+            openedFrom?: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            win?: components["schemas"]["LinkResource"];
+            lose?: components["schemas"]["LinkResource"];
+            revise?: components["schemas"]["LinkResource"];
+            erase?: components["schemas"]["LinkResource"];
+        };
+        OpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            /** @description The end client, when an IT services company brings the deal */
+            endClient?: components["schemas"]["DealPartyResource"] | null;
+            /** @description The contact it deals with, a contact of its organization */
+            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | null;
+            /**
+             * @description The stage it reached
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            /** @description The daily rate, in euro cents */
+            dailyRate?: number | null;
+            /**
+             * Format: date
+             * @description The day it would start, `Y-m-d`
+             */
+            startsOn?: string | null;
+            /** @description How many days it would last */
+            days?: number | null;
+            /** @description The daily rate times the days, in euro cents; null without either */
+            estimatedAmount?: number | null;
+            /** @description Each stage it entered, in order, and when */
+            timeline: components["schemas"]["StageEntryResource"][];
+            /**
+             * @description How it was closed; null while it is open
+             * @enum {string|null}
+             */
+            outcome?: "won" | "lost" | null;
+            /**
+             * @description Why it was lost
+             * @enum {string|null}
+             */
+            lossReason?: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other" | null;
+            /** @description What the member said when losing it */
+            lossComment?: string | null;
+            /**
+             * Format: date-time
+             * @description When it was won or lost
+             */
+            closedAt?: string | null;
+            /** @description The exchange it was opened from, which is linked to it */
+            openedFrom?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            modifiedAt: string;
+            _links: components["schemas"]["OpportunityLinksResource"];
+        };
+        OpportunityHistoryLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        OpportunityHistoryResource: {
+            items: components["schemas"]["OpportunityResource"][];
+            _links: components["schemas"]["OpportunityHistoryLinksResource"];
+        };
+        ViolationResource: {
+            propertyPath: string;
+            title: string;
+            /**
+             * @description The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.
+             * @default null
+             * @example invalidPhoneNumber
+             */
+            reason: string | null;
+            /**
+             * @description What the refusal is about, by name
+             * @default []
+             * @example {
+             *       "phoneNumber": "03554411"
+             *     }
+             */
+            context: {
+                [key: string]: string;
+            };
+        };
+        ProblemResource: {
+            title: string;
+            status: number;
+            detail: string;
+            /** @default [] */
+            violations: components["schemas"]["ViolationResource"][];
+            /** @default about:blank */
+            type: string;
+            /**
+             * @description The business refusal's name, for the client to word in its language (ADR 0073)
+             * @default null
+             * @example unknownOrganization
+             */
+            reason: string | null;
         };
         ExternalLinkResource: {
             /**
@@ -3096,10 +3269,6 @@ export interface components {
             address?: components["schemas"]["AddressResource"] | null;
             location?: components["schemas"]["LocationResource"] | null;
         };
-        LinkResource: {
-            href: string;
-            method: string;
-        };
         AccountLinksResource: {
             self: components["schemas"]["LinkResource"];
             changeMyName?: components["schemas"]["LinkResource"];
@@ -3126,41 +3295,6 @@ export interface components {
             picture?: components["schemas"]["ImageResource"] | null;
             organization: components["schemas"]["AccountOrganizationResource"];
             _links: components["schemas"]["AccountLinksResource"];
-        };
-        ViolationResource: {
-            propertyPath: string;
-            title: string;
-            /**
-             * @description The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.
-             * @default null
-             * @example invalidPhoneNumber
-             */
-            reason: string | null;
-            /**
-             * @description What the refusal is about, by name
-             * @default []
-             * @example {
-             *       "phoneNumber": "03554411"
-             *     }
-             */
-            context: {
-                [key: string]: string;
-            };
-        };
-        ProblemResource: {
-            title: string;
-            status: number;
-            detail: string;
-            /** @default [] */
-            violations: components["schemas"]["ViolationResource"][];
-            /** @default about:blank */
-            type: string;
-            /**
-             * @description The business refusal's name, for the client to word in its language (ADR 0073)
-             * @default null
-             * @example unknownOrganization
-             */
-            reason: string | null;
         };
         PlatformResource: {
             /**
@@ -4398,84 +4532,6 @@ export interface components {
             subject?: string | null;
             text: string;
         };
-        DealPartyResource: {
-            id: string;
-            /** @description Its name in Prospecting now. Null once the account no longer prospects it, which the screens show as « Entreprise qui n'est plus suivie » */
-            name?: string | null;
-        };
-        OpportunityInterlocutorResource: {
-            id: string;
-            name: components["schemas"]["PersonNameResource"];
-        };
-        StageEntryResource: {
-            /** @enum {string} */
-            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
-            /** Format: date-time */
-            enteredAt: string;
-        };
-        OpportunityLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            organization: components["schemas"]["LinkResource"];
-            endClient?: components["schemas"]["LinkResource"];
-            interlocutor?: components["schemas"]["LinkResource"];
-            openedFrom?: components["schemas"]["LinkResource"];
-            move?: components["schemas"]["LinkResource"];
-            win?: components["schemas"]["LinkResource"];
-            lose?: components["schemas"]["LinkResource"];
-            revise?: components["schemas"]["LinkResource"];
-            erase?: components["schemas"]["LinkResource"];
-        };
-        OpportunityResource: {
-            id: string;
-            name: string;
-            organization: components["schemas"]["DealPartyResource"];
-            /** @description The end client, when an IT services company brings the deal */
-            endClient?: components["schemas"]["DealPartyResource"] | null;
-            /** @description The contact it deals with, a contact of its organization */
-            interlocutor?: components["schemas"]["OpportunityInterlocutorResource"] | null;
-            /**
-             * @description The stage it reached
-             * @enum {string}
-             */
-            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
-            /** @description The daily rate, in euro cents */
-            dailyRate?: number | null;
-            /**
-             * Format: date
-             * @description The day it would start, `Y-m-d`
-             */
-            startsOn?: string | null;
-            /** @description How many days it would last */
-            days?: number | null;
-            /** @description The daily rate times the days, in euro cents; null without either */
-            estimatedAmount?: number | null;
-            /** @description Each stage it entered, in order, and when */
-            timeline: components["schemas"]["StageEntryResource"][];
-            /**
-             * @description How it was closed; null while it is open
-             * @enum {string|null}
-             */
-            outcome?: "won" | "lost" | null;
-            /**
-             * @description Why it was lost
-             * @enum {string|null}
-             */
-            lossReason?: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other" | null;
-            /** @description What the member said when losing it */
-            lossComment?: string | null;
-            /**
-             * Format: date-time
-             * @description When it was won or lost
-             */
-            closedAt?: string | null;
-            /** @description The exchange it was opened from, which is linked to it */
-            openedFrom?: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            modifiedAt: string;
-            _links: components["schemas"]["OpportunityLinksResource"];
-        };
         ListedOpportunityResource: {
             opportunity: components["schemas"]["OpportunityResource"];
             /** @description The IT services company that brings it, when the listed organization is its end client */
@@ -4653,6 +4709,65 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_api_opportunities_closed: {
+        parameters: {
+            query?: {
+                /** @description Only the won ones, or only the lost ones. Both by default. */
+                outcome?: "won" | "lost" | null;
+                /** @description The period's first day, `Y-m-d`, from its start on the reader's clock */
+                from?: string | null;
+                /** @description The period's last day, `Y-m-d`, to its end on the reader's clock */
+                to?: string | null;
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. UTC by default.
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The last opportunity the history showed: it goes on after it. The `next` link gives it */
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityHistoryResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown outcome or time zone, a period's bound that is not a day, or an `after` that is not an id */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
     patch_api_me_change_contact_details: {
         parameters: {
             query?: never;
