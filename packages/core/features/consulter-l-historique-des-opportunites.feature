@@ -48,6 +48,20 @@ Fonctionnalité: L'historique des opportunités
     Quand je consulte l'historique des opportunités closes du 10/10/2026 au 03/11/2026
     Alors je vois dans l'historique "Refonte e-commerce, Audit SI 2027"
 
+  Scénario: Une opportunité close à minuit appartient au jour qui commence
+    Soit nous sommes le 01/11/2026 à 0h00
+    Et j'ai gagné "TMA 2027"
+    Et nous sommes le 13/12/2026 à 10h00
+    Quand je consulte l'historique des opportunités closes du 01/11/2026 au 30/11/2026
+    Alors je vois dans l'historique "Refonte e-commerce, TMA 2027"
+
+  Scénario: Une opportunité close à minuit n'appartient pas au jour qui finit
+    Soit nous sommes le 01/11/2026 à 0h00
+    Et j'ai gagné "TMA 2027"
+    Et nous sommes le 13/12/2026 à 10h00
+    Quand je consulte l'historique des opportunités closes du 01/10/2026 au 31/10/2026
+    Alors je vois dans l'historique "Audit SI 2027"
+
   Scénario: La frise d'une opportunité close
     Quand je consulte l'historique des opportunités
     Alors dans l'historique, la frise de "Audit SI 2027" montre :
