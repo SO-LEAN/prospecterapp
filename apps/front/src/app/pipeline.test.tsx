@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -329,6 +329,142 @@ describe('my pipeline', () => {
     await userEvent.keyboard('{ArrowLeft}')
     await theRequestsSent()
 
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('wins an opportunity whose card is dropped on « Gagnée », and takes the card off the board', async () => {
+    const calls = theApiAnswers(auditInQualification, { afterACommand: pipelineWith() })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Gagnée' }),
+    )
+
+    expect(await screen.findByText('Audit SI 2027 est gagnée.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Audit SI 2027/ })).not.toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([
+      { method: 'POST', path: `/api/opportunities/${AUDIT}/won`, body: null },
+    ])
+  })
+
+  it('takes the card off the board while the API wins its opportunity', async () => {
+    const theAnswer = Promise.withResolvers<void>()
+    theApiAnswers(auditInQualification, { commandsWaitFor: theAnswer.promise, afterACommand: pipelineWith() })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Gagnée' }),
+    )
+
+    expect(within(qualification).queryByRole('listitem')).not.toBeInTheDocument()
+    await act(async () => theAnswer.resolve())
+  })
+
+  it('asks why an opportunity dropped on « Perdue » is lost, then loses it for the reason chosen', async () => {
+    const calls = theApiAnswers(auditInQualification, { afterACommand: pipelineWith() })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Perdue' }),
+    )
+    const dialog = await screen.findByRole('dialog', { name: /^Pourquoi cette opportunité est-elle perdue/ })
+    expect(
+      within(dialog)
+        .getAllByRole('radio')
+        .map((radio) => radio.parentElement?.textContent),
+    ).toEqual(['Prix', 'Timing', 'Profil retenu ailleurs', 'Projet abandonné', 'Autre'])
+    expect(within(dialog).getByLabelText(/^Commentaire\s?\(facultatif\)$/)).toHaveValue('')
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Timing' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Perdre l’opportunité' }))
+
+    expect(await screen.findByText('Audit SI 2027 est perdue.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Audit SI 2027/ })).not.toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([
+      { method: 'POST', path: `/api/opportunities/${AUDIT}/lost`, body: { reason: 'timing', comment: null } },
+    ])
+  })
+
+  it('closes the dialog and keeps the card off the board while the API loses its opportunity', async () => {
+    const theAnswer = Promise.withResolvers<void>()
+    theApiAnswers(auditInQualification, { commandsWaitFor: theAnswer.promise, afterACommand: pipelineWith() })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Perdue' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Timing' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Perdre l’opportunité' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(within(qualification).queryByRole('listitem')).not.toBeInTheDocument()
+    await act(async () => theAnswer.resolve())
+  })
+
+  it('sends the comment written on a loss', async () => {
+    const calls = theApiAnswers(auditInQualification, { afterACommand: pipelineWith() })
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Perdue' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Prix' }))
+    await userEvent.type(within(dialog).getByLabelText(/^Commentaire\s?\(facultatif\)$/), '  100 € de trop ')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Perdre l’opportunité' }))
+    await screen.findByText('Audit SI 2027 est perdue.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'POST',
+        path: `/api/opportunities/${AUDIT}/lost`,
+        body: { reason: 'price', comment: '100 € de trop' },
+      },
+    ])
+  })
+
+  it('asks for a reason before it loses an opportunity', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Perdue' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Perdre l’opportunité' }))
+
+    expect(await within(dialog).findByText('Dites pourquoi l’opportunité est perdue.')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('sends nothing and puts the card back in its stage when the loss is cancelled', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    dragTo(
+      within(qualification).getByRole('button', { name: /^Audit SI 2027/ }),
+      screen.getByRole('region', { name: 'Perdue' }),
+    )
+    const dialog = await screen.findByRole('dialog')
+    expect(within(qualification).queryByRole('listitem')).not.toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(within(qualification).getByRole('button', { name: /^Audit SI 2027/ })).toBeInTheDocument()
     expect(commandsIn(calls)).toEqual([])
   })
 

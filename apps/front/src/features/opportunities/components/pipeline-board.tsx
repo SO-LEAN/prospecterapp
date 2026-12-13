@@ -1,9 +1,12 @@
 import { type DragEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { formatEuros } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
-import { useMoveOpportunity } from '../mutations'
+import { useLoseOpportunity, useMoveOpportunity, useWinOpportunity } from '../mutations'
 import type { Pipeline, PipelineOpportunity, PipelineStage, Stage } from '../queries'
+import { type LossValues, toLossInput } from '../schema'
+import { LossDialog } from './loss-dialog'
 import { OpportunityCard } from './opportunity-card'
 
 type Props = { pipeline: Pipeline }
@@ -11,26 +14,55 @@ type Props = { pipeline: Pipeline }
 /** The card being dragged, and the stage it leaves. */
 type Dragged = { opportunity: PipelineOpportunity; from: Stage }
 
-/** A card dropped on a stage, shown there while the API moves it. */
-type Moving = Dragged & { to: Stage }
+/** Where a card goes: another stage, or off the board once its opportunity is won or lost. */
+type Destination = Stage | 'won' | 'lost'
+
+/** A card dropped somewhere, shown there while the API follows it. */
+type Gesture = Dragged & { to: Destination }
 
 /**
  * A column per stage, in the pipeline's order, then the zones that close an opportunity. A card dragged to another
- * stage moves its opportunity there, through its `move` link.
+ * stage moves its opportunity there, through its `move` link. A card dropped on « Gagnée » wins it, through its `win`
+ * link.
  */
 export function PipelineBoard({ pipeline }: Props) {
   const { t } = useTranslation()
   const moveOpportunity = useMoveOpportunity()
+  const winOpportunity = useWinOpportunity()
+  const loseOpportunity = useLoseOpportunity()
   const [dragged, setDragged] = useState<Dragged | null>(null)
-  const [moving, setMoving] = useState<Moving | null>(null)
+  const [gesture, setGesture] = useState<Gesture | null>(null)
+  const over = () => setGesture(null)
 
   const move = (card: Dragged | null, to: Stage | undefined) => {
     if (!card || !to || card.from === to) return
-    const gesture = { ...card, to }
-    setMoving(gesture)
-    moveOpportunity.mutate(
-      { link: gesture.opportunity._links.move, body: { stage: to } },
-      { onSettled: () => setMoving(null) },
+    setGesture({ ...card, to })
+    moveOpportunity.mutate({ link: card.opportunity._links.move, body: { stage: to } }, { onSettled: over })
+  }
+  const win = (card: Dragged | null) => {
+    if (!card) return
+    setGesture({ ...card, to: 'won' })
+    winOpportunity.mutate(
+      { link: card.opportunity._links.win },
+      {
+        onSuccess: () => toast.success(t('pipeline.wonToast', { name: card.opportunity.name })),
+        onSettled: over,
+      },
+    )
+  }
+  /** The card leaves its stage while the member says why it is lost. Cancelling puts it back, and sends nothing. */
+  const askWhyLost = (card: Dragged | null) => {
+    if (card) setGesture({ ...card, to: 'lost' })
+  }
+  const lose = (values: LossValues) => {
+    if (!gesture) return
+    const { opportunity } = gesture
+    loseOpportunity.mutate(
+      { link: opportunity._links.lose, body: toLossInput(values) },
+      {
+        onSuccess: () => toast.success(t('pipeline.lostToast', { name: opportunity.name })),
+        onSettled: over,
+      },
     )
   }
   /** The stage before or after the one given, by the arrow pressed: none past the first and the last. */
@@ -43,7 +75,7 @@ export function PipelineBoard({ pipeline }: Props) {
         <StageColumn
           key={stage.stage}
           stage={stage}
-          shown={shownIn(stage, moving)}
+          shown={shownIn(stage, gesture)}
           accepts={dragged?.opportunity._links.move !== undefined}
           onDrop={() => move(dragged, stage.stage)}
         >
@@ -58,22 +90,53 @@ export function PipelineBoard({ pipeline }: Props) {
         </StageColumn>
       ))}
       <div className="flex w-44 shrink-0 flex-col gap-3">
-        <section aria-label={t('pipeline.won')} className="flex-1 rounded-2xl border border-dashed p-3">
-          <h2 className="font-semibold text-sm">{t('pipeline.won')}</h2>
-        </section>
-        <section aria-label={t('pipeline.lost')} className="flex-1 rounded-2xl border border-dashed p-3">
-          <h2 className="font-semibold text-sm">{t('pipeline.lost')}</h2>
-        </section>
+        <ClosingZone
+          label={t('pipeline.won')}
+          hint={t('pipeline.dropToWin')}
+          accepts={dragged?.opportunity._links.win !== undefined}
+          onDrop={() => win(dragged)}
+        />
+        <ClosingZone
+          label={t('pipeline.lost')}
+          hint={t('pipeline.dropToLose')}
+          accepts={dragged?.opportunity._links.lose !== undefined}
+          onDrop={() => askWhyLost(dragged)}
+        />
       </div>
+      <LossDialog
+        name={gesture?.to === 'lost' && !loseOpportunity.isPending ? gesture.opportunity.name : null}
+        onLose={lose}
+        onCancel={over}
+      />
     </div>
   )
 }
 
-/** A stage's cards, with the card being moved taken from the stage it leaves and put first in the one it enters. */
-function shownIn(stage: PipelineStage, moving: Moving | null): PipelineOpportunity[] {
-  if (!moving) return stage.opportunities
-  const others = stage.opportunities.filter(({ id }) => id !== moving.opportunity.id)
-  return moving.to === stage.stage ? [moving.opportunity, ...others] : others
+/** A stage's cards, with the card of a gesture taken from the stage it leaves and put first in the one it enters. */
+function shownIn(stage: PipelineStage, gesture: Gesture | null): PipelineOpportunity[] {
+  if (!gesture) return stage.opportunities
+  const others = stage.opportunities.filter(({ id }) => id !== gesture.opportunity.id)
+  return gesture.to === stage.stage ? [gesture.opportunity, ...others] : others
+}
+
+type ZoneProps = { label: string; hint: string; accepts: boolean; onDrop: () => void }
+
+/** A zone a card is dropped on to close its opportunity. */
+function ClosingZone({ label, hint, accepts, onDrop }: ZoneProps) {
+  return (
+    <section
+      aria-label={label}
+      onDragOver={allowingTheDrop(accepts)}
+      onDrop={(event) => {
+        event.preventDefault()
+        onDrop()
+      }}
+      className="flex flex-1 flex-col gap-1 rounded-2xl border border-dashed p-3"
+    >
+      <h2 className="font-semibold text-sm">{label}</h2>
+      <p className="text-muted-foreground text-xs">{hint}</p>
+    </section>
+  )
 }
 
 /** Lets a drop happen on the element while it accepts the card dragged. */

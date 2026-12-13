@@ -11,3 +11,15 @@ export function useMoveOpportunity() {
 
   return useCommand('moveOpportunity', { onSuccess: () => readThePipelineAgain(queryClient) })
 }
+
+export function useLoseOpportunity() {
+  const queryClient = useQueryClient()
+
+  return useCommand('loseOpportunity', { onSuccess: () => readThePipelineAgain(queryClient) })
+}
+
+export function useWinOpportunity() {
+  const queryClient = useQueryClient()
+
+  return useCommand('winOpportunity', { onSuccess: () => readThePipelineAgain(queryClient) })
+}
