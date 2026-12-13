@@ -14,6 +14,7 @@ import { Route as AppIndexRouteImport } from './../routes/_app/index'
 import { Route as AppAccountRouteImport } from './../routes/_app/account'
 import { Route as AppCalendarRouteImport } from './../routes/_app/calendar'
 import { Route as AppCatalogueRouteImport } from './../routes/_app/catalogue'
+import { Route as AppPipelineRouteImport } from './../routes/_app/pipeline'
 import { Route as AppSettingsRouteImport } from './../routes/_app/settings'
 import { Route as AuthForgottenPasswordRouteImport } from './../routes/auth/forgotten-password'
 import { Route as AuthSignInRouteImport } from './../routes/auth/sign-in'
@@ -63,6 +64,11 @@ const AppCalendarRoute = AppCalendarRouteImport.update({
 const AppCatalogueRoute = AppCatalogueRouteImport.update({
   id: '/catalogue',
   path: '/catalogue',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPipelineRoute = AppPipelineRouteImport.update({
+  id: '/pipeline',
+  path: '/pipeline',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AppAccountRoute
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
+  '/pipeline': typeof AppPipelineRoute
   '/settings': typeof AppSettingsRouteWithChildren
   '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/account': typeof AppAccountRoute
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
+  '/pipeline': typeof AppPipelineRoute
   '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/_app/account': typeof AppAccountRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/catalogue': typeof AppCatalogueRoute
+  '/_app/pipeline': typeof AppPipelineRoute
   '/_app/settings': typeof AppSettingsRouteWithChildren
   '/auth/forgotten-password': typeof AuthForgottenPasswordRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -303,6 +312,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/calendar'
     | '/catalogue'
+    | '/pipeline'
     | '/settings'
     | '/auth/forgotten-password'
     | '/auth/sign-in'
@@ -334,6 +344,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/calendar'
     | '/catalogue'
+    | '/pipeline'
     | '/auth/forgotten-password'
     | '/auth/sign-in'
     | '/auth/sign-up'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/_app/account'
     | '/_app/calendar'
     | '/_app/catalogue'
+    | '/_app/pipeline'
     | '/_app/settings'
     | '/auth/forgotten-password'
     | '/auth/sign-in'
@@ -438,6 +450,13 @@ declare module '@tanstack/react-router' {
       path: '/catalogue'
       fullPath: '/catalogue'
       preLoaderRoute: typeof AppCatalogueRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pipeline': {
+      id: '/_app/pipeline'
+      path: '/pipeline'
+      fullPath: '/pipeline'
+      preLoaderRoute: typeof AppPipelineRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -659,6 +678,7 @@ interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppCalendarRoute: typeof AppCalendarRoute
   AppCatalogueRoute: typeof AppCatalogueRoute
+  AppPipelineRoute: typeof AppPipelineRoute
   AppSettingsRoute: typeof AppSettingsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppCampaignsCampaignIdRoute: typeof AppCampaignsCampaignIdRoute
@@ -678,6 +698,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppCalendarRoute: AppCalendarRoute,
   AppCatalogueRoute: AppCatalogueRoute,
+  AppPipelineRoute: AppPipelineRoute,
   AppSettingsRoute: AppSettingsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppCampaignsCampaignIdRoute: AppCampaignsCampaignIdRoute,
