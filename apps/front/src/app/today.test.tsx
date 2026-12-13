@@ -237,6 +237,33 @@ describe('« Aujourd’hui »', () => {
     )
   })
 
+  it('shows what my opportunities teach below « Terrain », as Reporting counts it', async () => {
+    theApiAnswersMyDay({
+      '/api/dashboard': {
+        organizationName: 'Babbage & Co',
+        markers: [],
+        stats: {
+          activeOrganizations: 66,
+          locatedOrganizations: 49,
+          unlocatedOrganizations: 17,
+          leadingRegions: [],
+          otherLocatedOrganizations: 49,
+          contacts: 97,
+          exchanges: 34,
+          exchangesThisMonth: 26,
+          exchangesByMonth: [],
+          opportunities: { ...NO_OPPORTUNITY_FIGURES, won: 2, lost: 3, conversionRate: 40 },
+        },
+      },
+    })
+    await renderTheSpaAt('/')
+
+    const opportunities = await screen.findByRole('region', { name: 'Opportunités' })
+    expect(opportunities).toHaveTextContent('taux de transformation, sur 2 gagnées et 3 perdues')
+    expect(screen.getByTestId('today-grid')).toContainElement(opportunities)
+    expect(comesBefore(screen.getByRole('region', { name: 'Terrain' }), opportunities)).toBe(true)
+  })
+
   it('shows « À relancer », a missed call first, then an organization left quiet, each leading to its page', async () => {
     theApiAnswersMyDay({ '/api/me/organizations-to-follow-up': TWO_ORGANIZATIONS_TO_FOLLOW_UP })
     await renderTheSpaAt('/')
