@@ -519,6 +519,29 @@ describe('my pipeline', () => {
     ).toEqual([lastShown])
   })
 
+  it('explains how to open an opportunity while none is open', async () => {
+    theApiAnswers(pipelineWith())
+    await renderTheSpaAt('/pipeline')
+
+    expect(await screen.findByRole('heading', { name: 'Aucune opportunité ouverte' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Ouvrez une opportunité depuis la fiche d’une organisation ou d’un contact, ou depuis un échange : elle apparaît ici, à l’étape Découverte.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /^Étape/ })).not.toBeInTheDocument()
+  })
+
+  it('shows the board while a stage holds an opportunity beyond the ones it shows', async () => {
+    theApiAnswers(
+      pipelineWith({ stage: 'negotiation', count: 1, estimatedAmount: 0, opportunities: [], _links: {} }),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    expect(await screen.findByRole('region', { name: 'Étape Négociation' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Aucune opportunité ouverte' })).not.toBeInTheDocument()
+  })
+
   it('says that an organization is no longer followed, and leaves out what an opportunity does not say', async () => {
     const bare = {
       ...audit,
