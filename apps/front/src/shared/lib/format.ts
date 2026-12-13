@@ -23,7 +23,7 @@ export function formatNumber(value: number): string {
   return numberFormat.format(value)
 }
 
-const CENTS_IN_A_EURO = 100
+export const CENTS_IN_A_EURO = 100
 
 const euroFormat = new Intl.NumberFormat('fr-FR', {
   style: 'currency',

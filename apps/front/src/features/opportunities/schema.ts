@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { components } from '@/shared/api/schema'
 import { orNull, text } from '@/shared/forms/text'
 import { i18n } from '@/shared/i18n'
+import { CENTS_IN_A_EURO } from '@/shared/lib/format'
 import type { Opportunity } from './queries'
 
 type LossInput = components['schemas']['LossInput']
@@ -33,8 +34,6 @@ export const toLossInput = (values: LossValues): LossInput => ({
 
 type RevisionInput = components['schemas']['OpportunityRevisionInput']
 type Revised = Pick<Opportunity, 'name' | 'endClient' | 'interlocutor' | 'dailyRate' | 'startsOn' | 'days'>
-
-const CENTS_IN_A_EURO = 100
 
 /** Blank, or a whole number of days, one at least. */
 const days = z
