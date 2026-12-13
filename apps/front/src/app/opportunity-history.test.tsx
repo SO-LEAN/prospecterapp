@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Opportunity, OpportunityHistory } from '@/features/opportunities/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
@@ -290,6 +290,45 @@ describe('the history of my opportunities', () => {
       () => expect(screen.getByRole('main').querySelector('[aria-busy="true"]')).not.toBeNull(),
       { timeout: PAST_THE_PENDING_DELAY_MS },
     )
+  })
+
+  it('leaves the page where the member scrolled it when a filter changes', async () => {
+    const asked = theApiAnswers()
+    await renderTheSpaAt('/pipeline/history')
+    await screen.findByRole('list', { name: 'Opportunités closes' })
+    const scrolled = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    onTestFinished(() => scrolled.mockRestore())
+
+    await userEvent.click(screen.getByRole('button', { name: 'Perdues' }))
+
+    await vi.waitFor(() => expect(asked.at(-1)?.searchParams.get('outcome')).toBe('lost'))
+    expect(scrolled).not.toHaveBeenCalled()
+  })
+
+  it('leaves the page where the member scrolled it when a closed one opens', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt('/pipeline/history')
+    await screen.findByRole('list', { name: 'Opportunités closes' })
+    const scrolled = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    onTestFinished(() => scrolled.mockRestore())
+
+    await userEvent.click(screen.getByRole('button', { name: /^Refonte e-commerce/ }))
+
+    await vi.waitFor(() => expect(router.state.location.search).toMatchObject({ opportunity: REFONTE }))
+    expect(scrolled).not.toHaveBeenCalled()
+  })
+
+  it('leaves the page where the member scrolled it when a closed one closes', async () => {
+    theApiAnswers()
+    const router = await renderTheSpaAt(`/pipeline/history?opportunity=${REFONTE}`)
+    await screen.findByRole('dialog', { name: 'Refonte e-commerce' })
+    const scrolled = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    onTestFinished(() => scrolled.mockRestore())
+
+    await userEvent.keyboard('{Escape}')
+
+    await vi.waitFor(() => expect(router.state.location.search).not.toHaveProperty('opportunity'))
+    expect(scrolled).not.toHaveBeenCalled()
   })
 
   it('closes a closed one, and keeps the filters', async () => {
