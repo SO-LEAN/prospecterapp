@@ -107,12 +107,14 @@ type Answers = {
   afterACommand?: Pipeline
   /** The problem the API answers every command with. */
   refusal?: { status: number; problem: Record<string, unknown> }
+  /** The pipeline read after an opportunity, by the opportunity's id. */
+  after?: Record<string, Pipeline>
 }
 
 /** The API answers the pipeline given, and records each request. */
 function theApiAnswers(
   before: Pipeline = auditInQualification,
-  { commandsWaitFor, afterACommand, refusal }: Answers = {},
+  { commandsWaitFor, afterACommand, refusal, after = {} }: Answers = {},
 ) {
   const calls: Call[] = []
   let pipeline = before
@@ -144,7 +146,7 @@ function theApiAnswers(
         _links: { self: { href: '/api/me/reminders', method: 'GET' } },
       },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
-      '/api/pipeline': pipeline,
+      '/api/pipeline': after[url.searchParams.get('after') ?? ''] ?? pipeline,
     }
     return Response.json(answers[url.pathname] ?? { items: [], _links: {} })
   })
@@ -466,6 +468,55 @@ describe('my pipeline', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(within(qualification).getByRole('button', { name: /^Audit SI 2027/ })).toBeInTheDocument()
     expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('offers to show the rest of a stage that holds more than its first twenty, and shows it after them', async () => {
+    const numbered = (number: number): PipelineOpportunity => ({
+      ...audit,
+      id: `0190a1c0-0000-7000-8000-${String(number).padStart(12, '0')}`,
+      name: `Mission ${number}`,
+    })
+    const firsts = Array.from({ length: 20 }, (_, rank) => numbered(25 - rank))
+    const lastShown = numbered(6).id
+    const calls = theApiAnswers(
+      pipelineWith({
+        stage: 'discovery',
+        count: 25,
+        estimatedAmount: 0,
+        opportunities: firsts,
+        _links: { next: { href: `/api/pipeline?after=${lastShown}&timeZone=UTC`, method: 'GET' } },
+      }),
+      {
+        after: {
+          [lastShown]: pipelineWith({
+            stage: 'discovery',
+            count: 25,
+            estimatedAmount: 0,
+            opportunities: [5, 4, 3, 2, 1].map(numbered),
+            _links: {},
+          }),
+        },
+      },
+    )
+    await renderTheSpaAt('/pipeline')
+
+    const discovery = await screen.findByRole('region', { name: 'Étape Découverte' })
+    expect(within(discovery).getAllByRole('listitem')).toHaveLength(20)
+    await userEvent.click(within(discovery).getByRole('button', { name: 'Afficher la suite' }))
+
+    await waitFor(() => expect(within(discovery).getAllByRole('listitem')).toHaveLength(25))
+    expect(
+      within(discovery)
+        .getAllByRole('listitem')
+        .slice(18)
+        .map((card) => within(card).getByRole('button').firstChild?.textContent),
+    ).toEqual(['Mission 7', 'Mission 6', 'Mission 5', 'Mission 4', 'Mission 3', 'Mission 2', 'Mission 1'])
+    expect(within(discovery).queryByRole('button', { name: 'Afficher la suite' })).not.toBeInTheDocument()
+    expect(
+      calls
+        .filter(({ url }) => url.searchParams.has('after'))
+        .map(({ url }) => url.searchParams.get('after')),
+    ).toEqual([lastShown])
   })
 
   it('says that an organization is no longer followed, and leaves out what an opportunity does not say', async () => {
