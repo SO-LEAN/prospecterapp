@@ -28,6 +28,11 @@ interface OpportunitySheetRetriever
     public function openOf(AccountId $accountId): array;
 
     /**
+     * @return list<OpportunitySheet> the account's closed opportunities, in no order
+     */
+    public function closedOf(AccountId $accountId): array;
+
+    /**
      * @return list<OpportunitySheet> the account's opportunities that deal with the organization or name it as their end
      *                                client, open or closed, in no order
      */

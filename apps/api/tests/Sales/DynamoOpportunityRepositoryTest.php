@@ -133,6 +133,23 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $this->assertSame(['TMA 2027'], array_column($this->retriever()->openOf($this->account), 'name'));
     }
 
+    public function testTheHistoryReadsTheClosedOnesOfTheAccountOnly(): void
+    {
+        $open = $this->anOpportunity('TMA 2027');
+        $won = $this->anOpportunity('Audit SI 2027');
+        $won->win(new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $lost = $this->anOpportunity('Refonte e-commerce');
+        $lost->lose(LossReason::Price, null, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-12 09:00:00'));
+        $elsewhere = $this->anOpportunity('Mission PLM', account: new AccountId(self::newIdentity()));
+        $elsewhere->win(new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        array_map($this->repository()->save(...), [$open, $won, $lost, $elsewhere]);
+
+        $closed = array_column($this->retriever()->closedOf($this->account), 'name');
+        sort($closed);
+
+        $this->assertSame(['Audit SI 2027', 'Refonte e-commerce'], $closed);
+    }
+
     public function testAnOrganizationsOnesAreThoseItDealsInOrIsTheEndClientOf(): void
     {
         $this->theOpportunitiesOfSafranAndAlten();
