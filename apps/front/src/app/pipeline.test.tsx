@@ -225,6 +225,7 @@ describe('my pipeline', () => {
     const header = (await screen.findByRole('heading', { level: 1, name: 'Pipeline' })).closest(
       'header',
     ) as HTMLElement
+    expect(header).toHaveTextContent('Glissez une carte pour faire avancer l’opportunité, ou pour la clore.')
     await userEvent.click(within(header).getByRole('link', { name: 'Historique' }))
 
     expect(

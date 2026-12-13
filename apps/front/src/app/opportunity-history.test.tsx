@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Opportunity, OpportunityHistory } from '@/features/opportunities/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 
 /** My closed opportunities, on the SPA's routes: the last closed first, the won or the lost ones, in a period. */
 
@@ -155,6 +156,9 @@ function theApiAnswers(
   return asked
 }
 
+/** The router shows a page loading after a second (`defaultPendingMs`), on a clock that stands still in the tests. */
+const PAST_THE_PENDING_DELAY_MS = 2_000
+
 /** An element's text, its no-break spaces read as spaces. */
 const textOf = (element: HTMLElement) => element.textContent?.replace(/\s/g, ' ')
 
@@ -179,6 +183,124 @@ describe('the history of my opportunities', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Historique des opportunités' }),
     ).toBeInTheDocument()
+  })
+
+  it('shows itself as the history, apart from the pipeline, in the sidebar', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline/history')
+
+    expect(
+      await screen.findByText('Les opportunités gagnées ou perdues, de la dernière close à la première.'),
+    ).toBeInTheDocument()
+    const navigation = screen.getByRole('navigation', { name: 'Navigation principale' })
+    expect(within(navigation).getByRole('link', { name: 'Historique' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(navigation).getByRole('link', { name: 'Pipeline' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('offers each outcome, the one kept pressed, and the period from its first day', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline/history?from=2020-01-01')
+
+    const outcomes = await screen.findByRole('group', { name: 'Issue' })
+    expect(
+      within(outcomes)
+        .getAllByRole('button')
+        .map((button) => [button.textContent, button.getAttribute('aria-pressed'), button.dataset.variant]),
+    ).toEqual([
+      ['Toutes', 'true', 'secondary'],
+      ['Gagnées', 'false', 'ghost'],
+      ['Perdues', 'false', 'ghost'],
+    ])
+    const period = screen.getByRole('group', { name: 'Période de clôture' })
+    expect(textOf(period)).toMatch(
+      /^Période de clôtureCloses du.*mer\. 1 janv\. 2020.*auChoisir un jourToute la période$/,
+    )
+  })
+
+  it('takes the period off from its last day alone', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline/history?to=2020-12-31')
+
+    const period = await screen.findByRole('group', { name: 'Période de clôture' })
+    expect(within(period).getByRole('button', { name: 'au' })).toHaveTextContent('jeu. 31 déc. 2020')
+    expect(within(period).getByRole('button', { name: 'Toute la période' })).toBeInTheDocument()
+  })
+
+  it('ignores the filters of a link that holds no outcome and no day', async () => {
+    const asked = theApiAnswers()
+    await renderTheSpaAt('/pipeline/history?outcome=open&from=yesterday&to=2026-02')
+
+    expect(await screen.findByRole('button', { name: 'Toutes' })).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      asked
+        .filter(({ pathname }) => pathname === '/api/opportunities/closed')
+        .map(({ searchParams }) => [...searchParams.keys()]),
+    ).toEqual([['timeZone']])
+  })
+
+  it('keeps the won ones only, as the API reads them', async () => {
+    const asked = theApiAnswers()
+    await renderTheSpaAt('/pipeline/history')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Gagnées' }))
+
+    await vi.waitFor(() =>
+      expect(
+        asked
+          .filter(({ pathname }) => pathname === '/api/opportunities/closed')
+          .map(({ searchParams }) => searchParams.get('outcome')),
+      ).toEqual([null, 'won']),
+    )
+  })
+
+  it('says so when the history cannot be read', async () => {
+    theApiAnswers()
+    const answers = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input, init) =>
+      new URL((input as Request).url).pathname === '/api/opportunities/closed'
+        ? Response.json(
+            { type: 'about:blank', title: 'Internal Server Error', status: 500 },
+            { status: 500, headers: { 'Content-Type': 'application/problem+json' } },
+          )
+        : (answers as typeof globalThis.fetch)(input, init),
+    )
+    await renderTheSpaAt('/pipeline/history')
+
+    expect(await screen.findByText('Une erreur est survenue')).toBeInTheDocument()
+  })
+
+  it('shows the history loading while it comes', async () => {
+    theApiAnswers()
+    const answers = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input, init) =>
+      new URL((input as Request).url).pathname === '/api/opportunities/closed'
+        ? new Promise<Response>(() => {})
+        : (answers as typeof globalThis.fetch)(input, init),
+    )
+    const router = await renderTheSpaAt('/calendar')
+    await screen.findByRole('navigation', { name: 'Navigation principale' })
+
+    void router.navigate({ to: '/pipeline/history' })
+    vi.setSystemTime(theMomentOfTheTest().getTime() + PAST_THE_PENDING_DELAY_MS)
+
+    await vi.waitFor(
+      () => expect(screen.getByRole('main').querySelector('[aria-busy="true"]')).not.toBeNull(),
+      { timeout: PAST_THE_PENDING_DELAY_MS },
+    )
+  })
+
+  it('closes a closed one, and keeps the filters', async () => {
+    theApiAnswers()
+    await renderTheSpaAt(`/pipeline/history?outcome=lost&opportunity=${REFONTE}`)
+
+    await screen.findByRole('dialog', { name: 'Refonte e-commerce' })
+    await userEvent.keyboard('{Escape}')
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Perdues' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('shows each closed one, the last closed first, with its organization, its interlocutor, its daily rate, its closing and why it was lost', async () => {
@@ -252,6 +374,46 @@ describe('the history of my opportunities', () => {
     )
   })
 
+  it('goes on from the last slice read, and starts again from the first one under new filters', async () => {
+    theApiAnswers(
+      {
+        items: [refonte],
+        _links: {
+          self: { href: '/api/opportunities/closed', method: 'GET' },
+          next: { href: `/api/opportunities/closed?after=${REFONTE}`, method: 'GET' },
+        },
+      },
+      {
+        after: {
+          [REFONTE]: {
+            items: [audit],
+            _links: {
+              self: { href: `/api/opportunities/closed?after=${REFONTE}`, method: 'GET' },
+              next: { href: `/api/opportunities/closed?after=${AUDIT}`, method: 'GET' },
+            },
+          },
+        },
+      },
+    )
+    await renderTheSpaAt('/pipeline/history')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Afficher la suite' }))
+    const closed = screen.getByRole('list', { name: 'Opportunités closes' })
+    await vi.waitFor(() => expect(within(closed).getAllByRole('listitem')).toHaveLength(2))
+    expect(screen.getByRole('button', { name: 'Afficher la suite' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Gagnées' }))
+
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Gagnées' })).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(
+      within(screen.getByRole('list', { name: 'Opportunités closes' }))
+        .getAllByRole('listitem')
+        .map(textOf),
+    ).toEqual(['Refonte e-commerceEntreprise qui n’est plus suivieNicolas BonnetPerdue le mar. 3 nov.Prix'])
+  })
+
   it('explains where the closed ones come from while none is closed', async () => {
     theApiAnswers(historyOf())
     await renderTheSpaAt('/pipeline/history')
@@ -271,7 +433,13 @@ describe('the history of my opportunities', () => {
     ).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Voir toutes les opportunités closes' }))
 
-    await vi.waitFor(() => expect(asked.at(-1)?.searchParams.get('outcome')).toBeNull())
+    await vi.waitFor(() =>
+      expect(
+        asked
+          .filter(({ pathname }) => pathname === '/api/opportunities/closed')
+          .map(({ searchParams }) => searchParams.get('outcome')),
+      ).toEqual(['won', null]),
+    )
   })
 
   it('takes the period off, and keeps the outcome', async () => {
