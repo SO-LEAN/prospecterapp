@@ -270,7 +270,6 @@ export const fr = {
     fullMoment: '{{day}} à {{hour}}',
     range: '{{start}} à {{end}}',
     upcoming: '{{moment}} ({{relative}})',
-    fromNow: '{{day}} ({{relative}})',
     week: '{{first}} au {{last}} · S{{number}}',
     dayAndWeek: '{{day}} · S{{number}}',
     weekNumber: 'S{{number}}',
@@ -572,7 +571,6 @@ export const fr = {
     },
     table: {
       organization: 'Organisation',
-      locality: 'Localité',
       lastExchange: 'Dernier échange',
       nextStep: 'Prochaine étape',
       openToDos: 'Actions ouvertes',

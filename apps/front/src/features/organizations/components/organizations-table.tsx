@@ -12,6 +12,7 @@ import {
   type Preview as PreviewOfARow,
   usePreviewedRows,
 } from '@/shared/hooks/use-previewed-rows'
+import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
@@ -37,50 +38,55 @@ export const ORGANIZATIONS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
 type Props = { organizations: OrganizationInList[]; preview: Preview; onGesture: OnGesture }
 
+/**
+ * The columns a computer leaves out while the list is narrower than its columns need, as beside the preview: the
+ * follow-up and the flags matter more there. A phone shows every row as a block, and keeps them.
+ */
+const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
+
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
 export function OrganizationsTable({ organizations, preview, onGesture }: Props) {
   const { t } = useTranslation()
   const rows = usePreviewedRows(organizations, { preview, onGesture })
 
   return (
-    <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
-      <thead className="max-md:sr-only">
-        <tr className="border-b text-left text-label text-muted-foreground uppercase">
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.organization')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.locality')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.lastExchange')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.nextStep')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.openToDos')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.contacts')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.tags')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            {t('organizations.table.flags')}
-          </th>
-          <th scope="col" className="px-4 py-2.5">
-            <span className="sr-only">{t('organizations.table.preview')}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody className="block md:table-row-group">
-        {organizations.map((organization, index) => (
-          <OrganizationRow key={organization.id} organization={organization} {...rows.rowAt(index)} />
-        ))}
-      </tbody>
-    </table>
+    <div className="@container">
+      <table className="block w-full overflow-hidden rounded-card border bg-card text-body shadow-card md:table">
+        <thead className="max-md:sr-only">
+          <tr className="border-b text-left text-label text-muted-foreground uppercase">
+            <th scope="col" className="px-4 py-2.5">
+              {t('organizations.table.organization')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              {t('organizations.table.lastExchange')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              {t('organizations.table.nextStep')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              {t('organizations.table.openToDos')}
+            </th>
+            <th scope="col" className={cn('px-4 py-2.5', FOLDED_WHEN_NARROW)}>
+              {t('organizations.table.contacts')}
+            </th>
+            <th scope="col" className={cn('px-4 py-2.5', FOLDED_WHEN_NARROW)}>
+              {t('organizations.table.tags')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              {t('organizations.table.flags')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              <span className="sr-only">{t('organizations.table.preview')}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="block md:table-row-group">
+          {organizations.map((organization, index) => (
+            <OrganizationRow key={organization.id} organization={organization} {...rows.rowAt(index)} />
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -115,26 +121,28 @@ function OrganizationRow({
       onFocus={onActivate}
       onPointerEnter={onPointerEnter}
     >
-      <td className="w-full min-w-0 md:w-1/4 md:max-w-0 md:px-4 md:py-1.5">
+      <td className="w-full min-w-0 md:w-1/3 md:max-w-0 md:px-4 md:py-1">
         <span className="flex min-w-0 items-center gap-3">
           <OrganizationAvatar
             id={organization.id}
             name={organization.name}
             logoUrl={organization.logo?.smallUrl}
-            className="size-7 rounded-chip"
+            className="size-7 shrink-0 rounded-chip"
           />
-          <Link
-            tabIndex={active ? 0 : -1}
-            to="/organizations/$organizationId"
-            params={{ organizationId: organization.id }}
-            className="min-w-0 truncate font-semibold underline-offset-4 hover:underline"
-          >
-            {organization.name}
-          </Link>
+          <span className="flex min-w-0 flex-col">
+            <Link
+              tabIndex={active ? 0 : -1}
+              to="/organizations/$organizationId"
+              params={{ organizationId: organization.id }}
+              className="min-w-0 truncate font-semibold leading-5 underline-offset-4 hover:underline"
+            >
+              {organization.name}
+            </Link>
+            <span className="truncate text-muted-foreground text-xs leading-4 empty:hidden">
+              {localityOf(organization)}
+            </span>
+          </span>
         </span>
-      </td>
-      <td className="max-w-full truncate pl-10 text-muted-foreground md:w-1/8 md:max-w-0 md:px-4 md:py-1.5">
-        {localityOf(organization)}
       </td>
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
         <LastExchange exchange={organization.followUp?.lastExchange} />
@@ -145,10 +153,15 @@ function OrganizationRow({
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
         <Count icon={ListTodo} count={organization.followUp?.openToDos} />
       </td>
-      <td className="pl-10 md:px-4 md:py-1.5">
+      <td className={cn('pl-10 md:px-4 md:py-1.5', FOLDED_WHEN_NARROW)}>
         <Count icon={Users} count={organization.contacts} />
       </td>
-      <td className="w-full pl-10 has-[ul:empty]:hidden md:w-auto md:px-4 md:py-1.5 md:has-[ul:empty]:table-cell">
+      <td
+        className={cn(
+          'w-full pl-10 has-[ul:empty]:hidden md:w-auto md:px-4 md:py-1.5 md:has-[ul:empty]:table-cell',
+          FOLDED_WHEN_NARROW,
+        )}
+      >
         <OrganizationTags name={organization.name} tags={organization.tags} />
       </td>
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
@@ -169,7 +182,10 @@ function OrganizationRow({
   )
 }
 
-/** A count, nothing when the search does not give it. A phone, where the column has no header, shows its icon. */
+/**
+ * Shows a count, or nothing when the search does not give it. On a phone, where the column has no header, an icon names
+ * the count.
+ */
 function Count({ icon: Icon, count }: { icon: LucideIcon; count?: number }) {
   if (count === undefined) return null
 

@@ -47,9 +47,9 @@ export function formatCalendarDay(day: string, now = new Date(), time?: string |
   return time ? i18n.t('dates.moment', { day: shownDay, hour: formatClockTime(time) }) : shownDay
 }
 
-/** "2026-11-20" -> "ven. 20 nov. (il y a 5 jours)": a day kept as written, with how far it is from now. */
-export function formatCalendarDayFromNow(day: string, now = new Date()): string {
-  return formatDayFromNow(dateOfCalendarDay(day), now)
+/** "2026-11-20" -> "il y a 5 jours": how far a day kept as written is from now, written with the day. */
+export function formatCalendarDistanceFromNow(day: string, now = new Date()): string {
+  return formatDistanceFromNow(dateOfCalendarDay(day), now)
 }
 
 /** "2026-11-20" -> 20 November 2026 at midnight, on the browser's clock. */
@@ -137,13 +137,11 @@ export function formatUpcoming(moment: string, now = new Date()): string {
 }
 
 /**
- * "mar. 17 nov. (il y a 8 jours)", "mer. 11 nov. (il y a 2 semaines)": a day, with how far it is from now as a
- * complement, in the longest unit that fits twice at least.
+ * "il y a 8 jours", "il y a 2 semaines": how far a day is from now, written with the day. It counts in the longest unit that
+ * fits at least twice.
  */
-export function formatDayFromNow(day: Date, now = new Date()): string {
-  const days = Math.round((startOfDay(day) - startOfDay(now)) / DAY_MS)
-
-  return i18n.t('dates.fromNow', { day: formatDay(day, now), relative: relativeFromNow(days) })
+export function formatDistanceFromNow(day: Date, now = new Date()): string {
+  return relativeFromNow(Math.round((startOfDay(day) - startOfDay(now)) / DAY_MS))
 }
 
 type UnitFromNow = { unit: Intl.RelativeTimeFormatUnit; days: number }

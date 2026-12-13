@@ -97,19 +97,22 @@ function cellOf(name: string, header: string) {
   return cell
 }
 
-/** Nothing planned and nothing to do: what the follow-up of an organization says before any exchange. */
+/** A column a computer leaves out while the list is narrower than its columns need. */
+const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
+
+/** An organization's follow-up before any exchange: nothing planned and nothing to do. */
 const NO_FOLLOW_UP = { openToDos: 0 }
 
 describe('OrganizationsTable', () => {
-  it('shows on its row the organization’s name, linked to its card, and its locality', async () => {
+  it('shows the organization’s name, linked to its card, with its locality below it', async () => {
     await renderTheTable(aSummary({ postalCode: '75015', city: 'Paris', country: 'FR' }))
 
-    const row = rowOf('Safran SA')
-    expect(within(row).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
+    const cell = cellOf('Safran SA', 'Organisation')
+    expect(within(cell).getByRole('link', { name: 'Safran SA' })).toHaveAttribute(
       'href',
       `/organizations/${SAFRAN}`,
     )
-    expect(row).toHaveTextContent('75015 Paris, France')
+    expect(cell).toHaveTextContent(/Safran SA75015 Paris, France$/)
   })
 
   it('heads its columns', async () => {
@@ -117,7 +120,6 @@ describe('OrganizationsTable', () => {
 
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Organisation',
-      'Localité',
       'Dernier échange',
       'Prochaine étape',
       'Actions ouvertes',
@@ -169,7 +171,8 @@ describe('OrganizationsTable', () => {
 
       const cell = cellOf('Safran SA', 'Dernier échange')
       expect(within(cell).getByText('Appel')).toBeInTheDocument()
-      expect(within(cell).getByText('mer. 11 nov. (il y a 7 jours)')).toBeInTheDocument()
+      expect(within(cell).getByText('mer. 11 nov.')).toBeInTheDocument()
+      expect(within(cell).getByText('il y a 7 jours')).toBeInTheDocument()
     })
 
     it('shows as the next step the next exchange’s channel and its day, with how far it is', async () => {
@@ -184,7 +187,8 @@ describe('OrganizationsTable', () => {
 
       const cell = cellOf('Safran SA', 'Prochaine étape')
       expect(within(cell).getByText('Visio')).toBeInTheDocument()
-      expect(within(cell).getByText('dim. 29 nov. (dans 11 jours)')).toBeInTheDocument()
+      expect(within(cell).getByText('dim. 29 nov.')).toBeInTheDocument()
+      expect(within(cell).getByText('dans 11 jours')).toBeInTheDocument()
     })
 
     it('shows as the next step the next to-do’s day when no exchange is planned', async () => {
@@ -192,7 +196,8 @@ describe('OrganizationsTable', () => {
 
       const cell = cellOf('Safran SA', 'Prochaine étape')
       expect(within(cell).getByText('Action')).toBeInTheDocument()
-      expect(within(cell).getByText('ven. 20 nov. (après-demain)')).toBeInTheDocument()
+      expect(within(cell).getByText('ven. 20 nov.')).toBeInTheDocument()
+      expect(within(cell).getByText('après-demain')).toBeInTheDocument()
     })
 
     it('says in red that nothing is planned and nothing is left to do', async () => {
@@ -206,6 +211,16 @@ describe('OrganizationsTable', () => {
       await renderTheTable(aSummary({ followUp: { openToDos: 2, nextToDoDueOn: '2026-11-20' } }))
 
       expect(cellOf('Safran SA', 'Actions ouvertes')).toHaveTextContent(/^2$/)
+    })
+
+    it('leaves out the contacts and the tags on a computer when the list is narrow, as beside the preview', async () => {
+      await renderTheTable(aSummary({ contacts: 3 }))
+
+      expect(screen.getByRole('table').parentElement).toHaveClass('@container')
+      for (const header of ['Contacts', 'Tags']) {
+        expect(screen.getByRole('columnheader', { name: header })).toHaveClass(FOLDED_WHEN_NARROW)
+        expect(cellOf('Safran SA', header)).toHaveClass(FOLDED_WHEN_NARROW)
+      }
     })
 
     it('counts the contacts', async () => {
@@ -233,9 +248,7 @@ describe('OrganizationsTable', () => {
         }),
       )
 
-      expect(cellOf('Safran SA', 'Prochaine étape')).toHaveTextContent(
-        /^Visiodim\. 29 nov\. \(dans 11 jours\)$/,
-      )
+      expect(cellOf('Safran SA', 'Prochaine étape')).toHaveTextContent(/^Visiodim\. 29 nov\. dans 11 jours$/)
     })
   })
 
