@@ -13,13 +13,16 @@ use Tests\App\Double\InMemoryLambda;
 use Tests\App\Double\InMemorySqs;
 
 /**
- * The redrive gives the worker again, asynchronously, the invocation each failure keeps, whether Lambda gave it up
- * or the worker refused it, or the invocation a rule of the bus could not deliver, then forgets it; a message keeping
- * none is left in the queue.
+ * The redrive gives the worker again, asynchronously, the invocation each waiting failure keeps, whether Lambda gave it
+ * up or the worker refused it, or the invocation a rule of the bus could not deliver, then forgets it; a message keeping
+ * none is left in the queue. What the worker keeps again during the redrive waits for the next one.
  */
 class RedriveIntegrationFailuresCommandTest extends KernelTestCase
 {
     private const string FAILURES = 'prospecter-test-integration-failures';
+    private const int MOST_MESSAGES_OF_A_RECEIVE = 10;
+    /** a redrive that reads the events it has just given back would never end */
+    private const int MOST_INVOCATIONS_BEFORE_THE_TEST_GIVES_UP = 5;
 
     public function testTheEventsGivenUpByLambdaAndRefusedByTheWorkerAreGivenAgain(): void
     {
@@ -71,6 +74,35 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
         $this->assertCount(1, $this->lambda()->invocations);
         $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
         $this->assertStringContainsString('The message message-of-receipt-1 (unknown: no message): given to the worker again', $this->flattened($tester->getDisplay()));
+    }
+
+    public function testTheEventsBeyondTheFirstReceiveAreGivenAgainToo(): void
+    {
+        $failures = array_map(fn (int $number): array => $this->invocation('subscription-'.$number), range(1, self::MOST_MESSAGES_OF_A_RECEIVE + 1));
+        foreach ($failures as $refused) {
+            $this->queue()->send(self::FAILURES, $this->failureOf($refused, 'Refused'));
+        }
+
+        $this->assertSame(Command::SUCCESS, $this->redrive());
+
+        $this->assertSame($failures, array_column($this->lambda()->invocations, 'payload'));
+        $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
+    }
+
+    public function testAnEventThatTheWorkerKeepsAgainIsGivenOnceByTheRedrive(): void
+    {
+        $refused = $this->invocation('prospecting-track-follow-up');
+        $this->queue()->send(self::FAILURES, $this->failureOf($refused, 'Refused'));
+        $this->lambda()->runEachPayloadThrough(function (array $payload): void {
+            if (count($this->lambda()->invocations) < self::MOST_INVOCATIONS_BEFORE_THE_TEST_GIVES_UP) {
+                $this->queue()->send(self::FAILURES, $this->failureOf($payload, 'Refused'));
+            }
+        });
+
+        $this->assertSame(Command::SUCCESS, $this->redrive());
+
+        $this->assertSame([['function' => 'prospecter-test-worker', 'type' => 'Event', 'payload' => $refused]], $this->lambda()->invocations);
+        $this->assertSame([$refused], array_column($this->queue()->messagesOf(self::FAILURES), 'requestPayload'));
     }
 
     public function testAMessageKeepingNoInvocationIsLeftInTheQueue(): void
