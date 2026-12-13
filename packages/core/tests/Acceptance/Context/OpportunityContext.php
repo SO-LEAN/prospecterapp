@@ -22,6 +22,7 @@ use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunity;
+use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
 use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
@@ -411,6 +412,51 @@ final class OpportunityContext implements Context
         }
 
         Expect::same(array_map(static fn (array $row): array => ['étape' => $row['étape'], 'depuis' => Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($row['depuis']))], $table->getColumnsHash()), $shown);
+    }
+
+    #[Then('le fait publié de :name est présent, révision :revision, avec les étapes :')]
+    public function itsPublishedFactsArePresentWithTheStages(string $name, int $revision, TableNode $table): void
+    {
+        $facts = $this->lastFactsOf($name);
+        $labels = array_flip(array_map(static fn (OpportunityStage $stage): string => $stage->value, self::STAGES));
+        $stages = array_map(static fn (string $stage, \DateTimeImmutable $enteredAt): array => ['étape' => $labels[$stage], 'depuis' => Vocabulary::describeFrenchMoment($enteredAt)], $facts->stages, $facts->stagesEnteredAt);
+
+        Expect::same(
+            [$this->scenario->me()->accountId()->value, true, $revision, array_map(static fn (array $row): array => ['étape' => $row['étape'], 'depuis' => Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($row['depuis']))], $table->getColumnsHash()), null],
+            [$facts->accountId, $facts->present, $facts->revision, $stages, $facts->outcome],
+        );
+    }
+
+    #[Then('le fait publié de :name la dit gagnée le :moment')]
+    public function itsPublishedFactsSayItWon(string $name, string $moment): void
+    {
+        $facts = $this->lastFactsOf($name);
+
+        Expect::same(['won', null, Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($moment))], [$facts->outcome, $facts->lossReason, null === $facts->closedAt ? null : Vocabulary::describeFrenchMoment($facts->closedAt)]);
+    }
+
+    #[Then('le fait publié de :name la dit perdue pour la raison :reason le :moment')]
+    public function itsPublishedFactsSayItWasLost(string $name, string $reason, string $moment): void
+    {
+        $facts = $this->lastFactsOf($name);
+
+        Expect::same(['lost', self::LOSS_REASONS[$reason]->value, Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($moment))], [$facts->outcome, $facts->lossReason, null === $facts->closedAt ? null : Vocabulary::describeFrenchMoment($facts->closedAt)]);
+    }
+
+    #[Then('le fait publié de :name est absent, révision :revision')]
+    public function itsPublishedFactsAreAbsent(string $name, int $revision): void
+    {
+        $facts = $this->lastFactsOf($name);
+
+        Expect::same([false, $revision, [], []], [$facts->present, $facts->revision, $facts->stages, $facts->stagesEnteredAt]);
+    }
+
+    private function lastFactsOf(string $name): OpportunityFactsChanged
+    {
+        $id = $this->idOf($name);
+        $published = array_filter($this->application->events->published(OpportunityFactsChanged::class), static fn (OpportunityFactsChanged $facts): bool => $facts->opportunityId === $id);
+
+        return Expect::present(array_last($published), sprintf('No facts of "%s" were published', $name));
     }
 
     private function lose(string $name, ?string $reason, ?string $comment): void

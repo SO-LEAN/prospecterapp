@@ -274,11 +274,12 @@ final class InMemoryDatabase
     public function storeOpportunity(Opportunity $opportunity): void
     {
         $this->opportunities[self::campaignKey($opportunity->accountId()->value, $opportunity->id()->value)] = self::withoutItsEvents($opportunity);
+        $this->revise($opportunity->id()->value);
     }
 
     public function forgetOpportunity(Opportunity $opportunity): void
     {
-        unset($this->opportunities[self::campaignKey($opportunity->accountId()->value, $opportunity->id()->value)]);
+        unset($this->opportunities[self::campaignKey($opportunity->accountId()->value, $opportunity->id()->value)], $this->revisions[$opportunity->id()->value]);
     }
 
     public function opportunity(string $account, string $id): ?Opportunity
