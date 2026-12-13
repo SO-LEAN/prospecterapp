@@ -43,7 +43,11 @@ function OpportunityOpened({ id }: { id: string }) {
     <>
       <SheetHeader>
         <SheetTitle>{opportunity.name}</SheetTitle>
-        <SheetDescription>{t(`pipeline.stages.${opportunity.stage}`)}</SheetDescription>
+        <SheetDescription>
+          {opportunity.outcome
+            ? t(`pipeline.${opportunity.outcome}`)
+            : t(`pipeline.stages.${opportunity.stage}`)}
+        </SheetDescription>
       </SheetHeader>
       <div className="space-y-6 px-4 pb-4 text-sm">
         {correcting ? (
