@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { rememberTheCard, theCardsViewed } from '@/app/layout/recently-viewed'
 import type { Account } from '@/features/account/mutations'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
@@ -77,6 +78,7 @@ const anEmptyDashboard = {
     exchanges: 0,
     exchangesThisMonth: 0,
     exchangesByMonth: [],
+    opportunities: NO_OPPORTUNITY_FIGURES,
   },
 }
 

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
 import { usePreferences } from '@/shared/stores/preferences'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
@@ -93,6 +94,7 @@ const aDashboard = {
     exchanges: 34,
     exchangesThisMonth: 26,
     exchangesByMonth: [],
+    opportunities: NO_OPPORTUNITY_FIGURES,
   },
 }
 

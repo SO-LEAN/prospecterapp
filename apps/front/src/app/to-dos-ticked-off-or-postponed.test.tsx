@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { ToDo } from '@/features/to-dos/queries'
 import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { chooseTheShortcut } from '@/test/sales-date-picker'
 
@@ -48,6 +49,7 @@ const anEmptyDashboard = {
     exchanges: 0,
     exchangesThisMonth: 0,
     exchangesByMonth: [],
+    opportunities: NO_OPPORTUNITY_FIGURES,
   },
 }
 

@@ -6,6 +6,7 @@ import type { Contact } from '@/features/contacts/queries'
 import type { DayExchange } from '@/features/exchanges/my-day/queries'
 import type { Exchange, ExchangeDetail } from '@/features/exchanges/queries'
 import type { Organization } from '@/features/organizations/queries'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The exchange's panel, on the SPA's routes: the same on every page, its address naming the exchange it shows. */
@@ -124,7 +125,7 @@ const theVideoCallOfMyDay: DayExchange = {
 }
 
 const nothingYet = {
-  stats: { leadingRegions: [], exchangesByMonth: [] },
+  stats: { leadingRegions: [], exchangesByMonth: [], opportunities: NO_OPPORTUNITY_FIGURES },
   markers: [],
   items: [],
   toDos: [],

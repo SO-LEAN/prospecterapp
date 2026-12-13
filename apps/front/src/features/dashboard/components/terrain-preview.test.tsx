@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { DashboardMarker, DashboardStats } from '../queries'
 import { TerrainPreview } from './terrain-preview'
@@ -42,6 +43,7 @@ const myStats: DashboardStats = {
   exchanges: 0,
   exchangesThisMonth: 0,
   exchangesByMonth: [],
+  opportunities: NO_OPPORTUNITY_FIGURES,
 }
 
 const linesOf = (list: HTMLElement) =>

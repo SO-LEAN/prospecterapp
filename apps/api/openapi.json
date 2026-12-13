@@ -13382,6 +13382,88 @@
                 },
                 "type": "object"
             },
+            "StageFigureResource": {
+                "required": [
+                    "stage",
+                    "passages"
+                ],
+                "properties": {
+                    "stage": {
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
+                    },
+                    "passages": {
+                        "type": "integer"
+                    },
+                    "averageDays": {
+                        "type": "number",
+                        "format": "float",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "LossReasonFigureResource": {
+                "required": [
+                    "reason",
+                    "opportunities"
+                ],
+                "properties": {
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "price",
+                            "timing",
+                            "anotherCandidateChosen",
+                            "projectAbandoned",
+                            "other"
+                        ]
+                    },
+                    "opportunities": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "OpportunityFiguresResource": {
+                "required": [
+                    "won",
+                    "lost",
+                    "stages",
+                    "lossReasons"
+                ],
+                "properties": {
+                    "won": {
+                        "type": "integer"
+                    },
+                    "lost": {
+                        "type": "integer"
+                    },
+                    "conversionRate": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "stages": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StageFigureResource"
+                        }
+                    },
+                    "lossReasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LossReasonFigureResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "DashboardStatsResource": {
                 "required": [
                     "activeOrganizations",
@@ -13392,7 +13474,8 @@
                     "contacts",
                     "exchanges",
                     "exchangesThisMonth",
-                    "exchangesByMonth"
+                    "exchangesByMonth",
+                    "opportunities"
                 ],
                 "properties": {
                     "activeOrganizations": {
@@ -13427,6 +13510,9 @@
                         "items": {
                             "$ref": "#/components/schemas/MonthFigureResource"
                         }
+                    },
+                    "opportunities": {
+                        "$ref": "#/components/schemas/OpportunityFiguresResource"
                     }
                 },
                 "type": "object"

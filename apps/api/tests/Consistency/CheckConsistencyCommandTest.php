@@ -108,6 +108,17 @@ class CheckConsistencyCommandTest extends ApiTestCase
         $this->assertStringContainsString('No discrepancy', $this->tester->getDisplay());
     }
 
+    public function testTheOpportunitiesFiguresAreLeftOut(): void
+    {
+        $this->reportingTable()->batch([
+            ['PK' => 'FIGURES#1#'.DemoData::SOLEAN_IT, 'SK' => 'LOSS#price', 'opportunities' => 2],
+            ['PK' => 'FIGURES#1#'.DemoData::SOLEAN_IT, 'SK' => 'STAGE#discovery', 'seconds' => 86400, 'passages' => 1],
+        ]);
+
+        $this->assertSame(Command::SUCCESS, $this->tester->execute([]));
+        $this->assertStringContainsString('No discrepancy', $this->tester->getDisplay());
+    }
+
     public function testFiguresNeverCountedAreShown(): void
     {
         $this->reportingTable()->batch([], [['PROJECTION', 'ACTIVE']]);
