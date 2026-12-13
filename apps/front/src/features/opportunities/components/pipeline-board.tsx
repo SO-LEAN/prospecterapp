@@ -10,7 +10,11 @@ import { useWholeStage } from '../use-whole-stage'
 import { LossDialog } from './loss-dialog'
 import { OpportunityCard } from './opportunity-card'
 
-type Props = { pipeline: Pipeline }
+type Props = {
+  pipeline: Pipeline
+  /** Opens a card's opportunity. */
+  onOpen: (id: string) => void
+}
 
 /** The card being dragged, and the stage it leaves. */
 type Dragged = { opportunity: PipelineOpportunity; from: Stage }
@@ -26,7 +30,7 @@ type Gesture = Dragged & { to: Destination }
  * stage moves its opportunity there, through its `move` link. A card dropped on « Gagnée » wins it, through its `win`
  * link.
  */
-export function PipelineBoard({ pipeline }: Props) {
+export function PipelineBoard({ pipeline, onOpen }: Props) {
   const { t } = useTranslation()
   const moveOpportunity = useMoveOpportunity()
   const winOpportunity = useWinOpportunity()
@@ -85,6 +89,7 @@ export function PipelineBoard({ pipeline }: Props) {
               opportunity={opportunity}
               onDragStart={() => setDragged({ opportunity, from: stage.stage })}
               onDragEnd={() => setDragged(null)}
+              onOpen={() => onOpen(opportunity.id)}
               onStep={(step) => move({ opportunity, from: stage.stage }, besides(stage.stage, step))}
             />
           )}

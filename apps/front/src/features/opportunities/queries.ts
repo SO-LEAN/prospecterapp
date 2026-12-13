@@ -7,6 +7,7 @@ export type Pipeline = components['schemas']['PipelineResource']
 export type PipelineStage = Pipeline['stages'][number]
 export type PipelineOpportunity = PipelineStage['opportunities'][number]
 export type Stage = PipelineStage['stage']
+export type Opportunity = components['schemas']['OpportunityResource']
 type Party = components['schemas']['DealPartyResource']
 type Interlocutor = components['schemas']['OpportunityInterlocutorResource']
 
@@ -25,3 +26,9 @@ export const PIPELINE = ['get', '/api/pipeline'] as const
  */
 export const pipelineQuery = (after?: string) =>
   api.queryOptions('get', '/api/pipeline', { params: { query: { timeZone: readerTimeZone(), after } } })
+
+/** An opportunity of my account: its deal, its engagement, its timeline, and what can be done with it. */
+export const opportunityQuery = (id: string) =>
+  api.queryOptions('get', '/api/opportunities/{id}', { params: { path: { id } } })
+
+export const OPPORTUNITY = ['get', '/api/opportunities/{id}'] as const
