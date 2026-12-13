@@ -144,10 +144,10 @@ function OrganizationRow({
           </span>
         </span>
       </td>
-      <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
+      <td className="pl-10 empty:hidden md:px-4 md:py-1">
         <LastExchange exchange={organization.followUp?.lastExchange} />
       </td>
-      <td className="pl-10 empty:hidden md:px-4 md:py-1.5">
+      <td className="pl-10 empty:hidden md:px-4 md:py-1">
         <NextStep followUp={organization.followUp} />
       </td>
       <td className="pl-10 empty:hidden md:px-4 md:py-1.5">

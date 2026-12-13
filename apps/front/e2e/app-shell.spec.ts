@@ -113,6 +113,10 @@ const targetsSmallerThanAThumb = (targets: Locator) =>
   )
 
 const ACCOUNT_LOGO_HEIGHT = 32
+/** A computer's screen, where the organizations' table shares the width with its reading pane. */
+const A_COMPUTER_BESIDE_THE_PANE = { width: 1600, height: 900 }
+/** The order whose label is the longest: « Dernier échange, le plus récent d’abord ». */
+const THE_LONGEST_ORDERS_NAME = 'lastExchangeDescending'
 const A_PHONE = { width: 390, height: 844 }
 
 const openSignedIn = signInOncePerFile()
@@ -143,6 +147,37 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
       return list && pane ? pane.x + pane.width - list.x : undefined
     }
     await expect.poll(fromTheListToThePane, 'from the list to the pane').toBe(WIDEST_CONTENT)
+  })
+
+  await test.step('on a computer, the organizations’ table fits beside its reading pane, its order and filter on one line', async () => {
+    await page.setViewportSize(A_COMPUTER_BESIDE_THE_PANE)
+    await page.goto(`/organizations?order=${THE_LONGEST_ORDERS_NAME}`)
+    const table = page.getByRole('table')
+    const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
+    await expect(readingPane).toBeVisible()
+    const firstRow = table.getByRole('row').nth(1)
+    const [frame, pane, row, preview] = await Promise.all([
+      table.boundingBox(),
+      readingPane.boundingBox(),
+      firstRow.boundingBox(),
+      firstRow.getByRole('button', { name: /^Aperçu/ }).boundingBox(),
+    ])
+    if (!frame || !pane || !row || !preview)
+      throw new Error('The table, its first row or the pane is not on the screen.')
+    expect(frame.x + frame.width, 'the table left of the pane').toBeLessThanOrEqual(pane.x)
+    expect(preview.x + preview.width, 'the preview button inside the table').toBeLessThanOrEqual(
+      frame.x + frame.width,
+    )
+    expect(row.height, 'a row of 44 px').toBeLessThanOrEqual(A_THUMB + ONE_PIXEL)
+
+    const [order, filter] = await Promise.all([
+      page.getByRole('combobox', { name: 'Trier' }).boundingBox(),
+      page.getByRole('button', { name: 'Sans prochaine étape' }).boundingBox(),
+    ])
+    if (!order || !filter) throw new Error('The order or the filter is not on the screen.')
+    expect(Math.abs(order.y - filter.y), 'the order and the filter on one line').toBeLessThanOrEqual(
+      ONE_PIXEL,
+    )
   })
 
   await test.step('on a very large screen, an organization’s card stops at the widest content, centred', async () => {
