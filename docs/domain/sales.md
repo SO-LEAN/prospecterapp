@@ -6,7 +6,7 @@ A member follows their deals: the business opportunities they declare with the o
 
 ![Sales' event storming wall](../event-storming/sales/wall.svg)
 
-Its one lane: [Opportunity](../event-storming/sales/opportunity.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/sales/`: https://prospecter.localhost/docs/event-storming/sales/ locally, the same path on an instance that serves the documents.
+Each lane alone: [Facts](../event-storming/sales/facts.svg), [Opportunity](../event-storming/sales/opportunity.svg). The wall is drawn from the code (`make event-storming`, `docs/architecture/event-storming.md`). Its interactive page is served under `/docs/event-storming/sales/`: https://prospecter.localhost/docs/event-storming/sales/ locally, the same path on an instance that serves the documents.
 
 ## Language
 
@@ -44,11 +44,14 @@ Its one lane: [Opportunity](../event-storming/sales/opportunity.svg). The wall i
 
 ## What it publishes
 
-Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (from a stage to another, as their codes), `OpportunityWon` (at its stage's code), `OpportunityLost` (for its reason's code, by a member or nobody), `OpportunityRevised`, `OpportunityErased` and `InterlocutorForgotten`. Prospecting's follow-up projection will read the opportunities opened and won (ADR 0263).
+- `OpportunityFactsChanged` (ADR 0099), after each of an opportunity's domain events: its revision, its stages and the moment it entered each, its outcome (`won` or `lost`), its loss reason's code and its closing. Its erasure publishes the terminal fact: absent, at revision 0. Each save of an opportunity increments its revision.
+- The service `ListOpportunityFactsService`: an account's opportunity facts by slice, the newest first, for a rebuild of Reporting's figures. An unknown account has none.
+
+Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (from a stage to another, as their codes), `OpportunityWon` (at its stage's code), `OpportunityLost` (for its reason's code, by a member or nobody), `OpportunityRevised`, `OpportunityErased` and `InterlocutorForgotten`. Prospecting's follow-up projection will read the opportunities opened and won (ADR 0263).
 
 ## Features
 
-`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-les-opportunites`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`. Each intent's feature checks the event it records.
+`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-les-opportunites`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`, `publier-les-faits-de-sales`. Each intent's feature checks the event it records.
 
 ## In the code
 
@@ -65,10 +68,12 @@ Nothing yet. Its domain events stay in the context: `OpportunityOpened`, `Opport
   - `OpenOpportunity`, `MoveOpportunity`, `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`, `ConsultOpportunity`, `ConsultPipeline`, `ConsultOpportunities`, `LoseOpportunityOfUnprospectedOrganization` and `ForgetInterlocutorOfForgottenContact`;
   - at the module's root, what the query shares with its port: `OpportunitySheet` and its `StageInSheet`;
   - the policies of `Policy/`, which turn the other contexts' events into commands, one per opportunity (ADR 0203, 0243): `LoseOpportunityOfUnprospectedOrganizationPolicy` on Prospecting's terminal `OrganizationFactsChanged`, `ForgetInterlocutorOfForgottenContactPolicy` on PersonalData's `ContactForgotten`;
-  - the ports `OpportunitySheetRetriever`, `OpportunitiesOfOrganizationRetriever` and `OpportunitiesOfInterlocutorRetriever`.
+  - in `Facts/`, the translator `PublishOpportunityFacts` and the published service's handler `ListOpportunityFacts`;
+  - the ports `OpportunitySheetRetriever`, `OpportunitiesOfOrganizationRetriever`, `OpportunitiesOfInterlocutorRetriever` and `OpportunityFactsRetriever`.
+- `src/Sales/Contract`: the event `OpportunityFactsChanged` and the service `ListOpportunityFacts`.
 - In the API:
-  - its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`;
-  - its table `sales` and its adapters in `App\Sales\Persistence` (`DynamoOpportunityRepository`, `DynamoOpportunitySheetRetriever`), each account's opportunities read whole from its partition (ADR 0263);
+  - its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`, and `OpportunityFactsChanged.v1` in `IntegrationEventTypes`, under `prospecter.sales`;
+  - its table `sales` and its adapters in `App\Sales\Persistence` (`DynamoOpportunityRepository`, `DynamoOpportunitySheetRetriever`, `DynamoOpportunityFactsRetriever`), each account's opportunities read whole from its partition (ADR 0263);
   - its anticorruption layers in `App\Sales\AntiCorruption`;
   - its subscriptions `sales-lose-opportunity-of-unprospected-organization` and `sales-forget-interlocutor-of-forgotten-contact`;
   - a pipeline's opportunity links its `move`, `win` and `lose` while its state allows them, as the opportunity itself does;
