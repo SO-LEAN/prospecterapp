@@ -14,6 +14,10 @@ final readonly class FiguresChange
      * @param array<string, int>     $exchangesByMonth each month's change in exchanges, keyed by the month (YYYY-MM)
      * @param array<int|string, int> $locatedByRegion  each region's change in located organizations, keyed by the region's
      *                                                 INSEE code (an int once PHP reads it as a number)
+     * @param array<string, int>     $lossReasons      each loss reason's change in lost opportunities, keyed by its code
+     * @param array<string, int>     $secondsByStage   each stage's change in the seconds the opportunities spent in it before
+     *                                                 they left it, keyed by the stage's code
+     * @param array<string, int>     $passagesByStage  each stage's change in the passages that ended, keyed by the stage's code
      */
     public function __construct(
         public int $activeOrganizations = 0,
@@ -22,6 +26,11 @@ final readonly class FiguresChange
         public int $exchanges = 0,
         public array $exchangesByMonth = [],
         public array $locatedByRegion = [],
+        public int $wonOpportunities = 0,
+        public int $lostOpportunities = 0,
+        public array $lossReasons = [],
+        public array $secondsByStage = [],
+        public array $passagesByStage = [],
     ) {
     }
 
@@ -40,6 +49,11 @@ final readonly class FiguresChange
             $this->exchanges - $other->exchanges,
             self::differences($this->exchangesByMonth, $other->exchangesByMonth),
             self::differences($this->locatedByRegion, $other->locatedByRegion),
+            $this->wonOpportunities - $other->wonOpportunities,
+            $this->lostOpportunities - $other->lostOpportunities,
+            self::differences($this->lossReasons, $other->lossReasons),
+            self::differences($this->secondsByStage, $other->secondsByStage),
+            self::differences($this->passagesByStage, $other->passagesByStage),
         );
     }
 
