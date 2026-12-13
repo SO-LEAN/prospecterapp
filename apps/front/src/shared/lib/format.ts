@@ -36,6 +36,13 @@ export function formatEuros(cents: number): string {
   return euroFormat.format(cents / CENTS_IN_A_EURO)
 }
 
+const percentFormat = new Intl.NumberFormat('fr-FR', { style: 'percent' })
+
+/** « 40 % » for 40, a percentage the API gives whole, a no-break space before its sign. */
+export function formatPercent(percent: number): string {
+  return percentFormat.format(percent / 100)
+}
+
 // Every date and hour the SPA shows is written by one of the functions below, in one way for each case
 // (docs/architecture/front.md, "Dates and hours"). They read the browser's clock unless a time zone is given.
 

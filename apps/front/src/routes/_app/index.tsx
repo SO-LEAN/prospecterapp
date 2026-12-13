@@ -8,6 +8,7 @@ import { myFirstName } from '@/features/account/me'
 import { accountQuery } from '@/features/account/queries'
 import { ContactToAttachLine } from '@/features/contacts-to-attach/components/contact-to-attach-line'
 import { DashboardFigures } from '@/features/dashboard/components/dashboard-figures'
+import { OpportunityFigures } from '@/features/dashboard/components/opportunity-figures'
 import { SalesClimate } from '@/features/dashboard/components/sales-climate'
 import { TerrainPreview } from '@/features/dashboard/components/terrain-preview'
 import { dashboardQuery } from '@/features/dashboard/queries'
@@ -92,6 +93,9 @@ function Today() {
           <SalesClimate today={new Date()} calendar={holidayCalendar} />
         </div>
         <TerrainPreview markers={dashboard.markers} stats={dashboard.stats} />
+        <div className="xl:col-span-3">
+          <OpportunityFigures figures={dashboard.stats.opportunities} />
+        </div>
       </div>
 
       <DashboardFigures stats={dashboard.stats}>
