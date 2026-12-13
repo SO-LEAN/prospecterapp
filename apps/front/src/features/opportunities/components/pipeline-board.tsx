@@ -28,7 +28,8 @@ type Gesture = Dragged & { to: Destination }
 /**
  * A column per stage, in the pipeline's order, then the zones that close an opportunity. A card dragged to another
  * stage moves its opportunity there, through its `move` link. A card dropped on « Gagnée » wins it, through its `win`
- * link.
+ * link. The columns scroll sideways while the closing zones stay in sight beside them, so a card of any stage reaches
+ * them.
  */
 export function PipelineBoard({ pipeline, onOpen }: Props) {
   const { t } = useTranslation()
@@ -75,27 +76,29 @@ export function PipelineBoard({ pipeline, onOpen }: Props) {
     pipeline.stages[pipeline.stages.findIndex((shown) => shown.stage === stage) + step]?.stage
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-2">
-      {pipeline.stages.map((stage) => (
-        <StageColumn
-          key={stage.stage}
-          stage={stage}
-          place={(opportunities) => placed(stage.stage, opportunities, gesture)}
-          accepts={dragged?.opportunity._links.move !== undefined}
-          onDrop={() => move(dragged, stage.stage)}
-        >
-          {(opportunity) => (
-            <OpportunityCard
-              opportunity={opportunity}
-              onDragStart={() => setDragged({ opportunity, from: stage.stage })}
-              onDragEnd={() => setDragged(null)}
-              onOpen={() => onOpen(opportunity.id)}
-              onStep={(step) => move({ opportunity, from: stage.stage }, besides(stage.stage, step))}
-            />
-          )}
-        </StageColumn>
-      ))}
-      <div className="flex w-44 shrink-0 flex-col gap-3">
+    <div className="flex gap-3">
+      <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-2">
+        {pipeline.stages.map((stage) => (
+          <StageColumn
+            key={stage.stage}
+            stage={stage}
+            place={(opportunities) => placed(stage.stage, opportunities, gesture)}
+            accepts={dragged?.opportunity._links.move !== undefined}
+            onDrop={() => move(dragged, stage.stage)}
+          >
+            {(opportunity) => (
+              <OpportunityCard
+                opportunity={opportunity}
+                onDragStart={() => setDragged({ opportunity, from: stage.stage })}
+                onDragEnd={() => setDragged(null)}
+                onOpen={() => onOpen(opportunity.id)}
+                onStep={(step) => move({ opportunity, from: stage.stage }, besides(stage.stage, step))}
+              />
+            )}
+          </StageColumn>
+        ))}
+      </div>
+      <div className="flex w-44 shrink-0 flex-col gap-3 pb-2">
         <ClosingZone
           label={t('pipeline.won')}
           hint={t('pipeline.dropToWin')}
