@@ -64,7 +64,7 @@ function LossForm({ onLose, onCancel }: Omit<Props, 'name'>) {
           <Choice
             key={reason}
             icon={ICONS[reason]}
-            label={t(`pipeline.loss.reasons.${reason}`)}
+            label={t(`lossReasons.${reason}`)}
             value={reason}
             {...form.register('reason')}
           />
