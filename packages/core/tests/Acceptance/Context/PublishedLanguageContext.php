@@ -52,6 +52,9 @@ use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveTheseEmai
 use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsNameTheseContacts\OrganizationsNamingContactResponse;
 use Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContacts;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\KeptOpportunityFacts;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFacts;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
@@ -91,10 +94,10 @@ final class PublishedLanguageContext implements Context
      */
     private array $asked = [];
     /**
-     * @var \Closure(?string): (KeptOrganizationFacts|KeptExchangeFacts|KeptContactFacts|KeptAccounts) the slice asked, given the cursor
+     * @var \Closure(?string): (KeptOrganizationFacts|KeptExchangeFacts|KeptContactFacts|KeptOpportunityFacts|KeptAccounts) the slice asked, given the cursor
      */
     private \Closure $askFacts;
-    private KeptOrganizationFacts|KeptExchangeFacts|KeptContactFacts|KeptAccounts|null $facts = null;
+    private KeptOrganizationFacts|KeptExchangeFacts|KeptContactFacts|KeptOpportunityFacts|KeptAccounts|null $facts = null;
     /**
      * @var list<ContactNameResponse>
      */
@@ -376,6 +379,18 @@ final class PublishedLanguageContext implements Context
         $this->listContactFacts($this->application->newIdentity(), $max);
     }
 
+    #[When('/^un autre contexte demande à Sales (?<max>\d+) faits? des opportunités de "(?<account>[^"]+)"$/')]
+    public function anotherContextListsTheOpportunityFacts(int $max, string $account): void
+    {
+        $this->listOpportunityFacts($this->scenario->accountIdOf($account)->value, $max);
+    }
+
+    #[When('un autre contexte demande à Sales :max faits des opportunités d\'un compte inconnu')]
+    public function anotherContextListsTheOpportunityFactsOfAnUnknownAccount(int $max): void
+    {
+        $this->listOpportunityFacts($this->application->newIdentity(), $max);
+    }
+
     #[When('/^un autre contexte demande à Accounts (?<max>\d+) comptes?$/')]
     public function anotherContextListsTheAccounts(int $max): void
     {
@@ -424,6 +439,19 @@ final class PublishedLanguageContext implements Context
         ], $facts));
     }
 
+    #[Then('Sales répond les faits des opportunités :')]
+    public function salesAnswersTheOpportunityFacts(TableNode $table): void
+    {
+        $facts = $this->facts instanceof KeptOpportunityFacts ? $this->facts->facts : [];
+
+        Expect::same($table->getColumnsHash(), array_map(static fn (OpportunityFactsResponse $facts): array => [
+            'révision' => (string) $facts->revision,
+            'présente' => Vocabulary::describeYesOrNo($facts->present),
+            'étapes' => implode(', ', $facts->stages),
+            'issue' => (string) $facts->outcome,
+        ], $facts));
+    }
+
     #[Then('Accounts répond les comptes :')]
     public function accountsAnswersTheAccounts(TableNode $accounts): void
     {
@@ -435,6 +463,7 @@ final class PublishedLanguageContext implements Context
     #[Then('Prospecting ne donne pas de suite')]
     #[Then('PersonalData ne donne pas de suite')]
     #[Then('Accounts ne donne pas de suite')]
+    #[Then('Sales ne donne pas de suite')]
     public function theContextGivesNothingToFollow(): void
     {
         Expect::same(null, $this->facts?->next);
@@ -442,6 +471,7 @@ final class PublishedLanguageContext implements Context
 
     #[Then('Prospecting ne répond aucun fait')]
     #[Then('PersonalData ne répond aucun fait')]
+    #[Then('Sales ne répond aucun fait')]
     public function theContextAnswersNoFacts(): void
     {
         Expect::same([], $this->facts instanceof KeptAccounts ? null : $this->facts?->facts);
@@ -480,6 +510,12 @@ final class PublishedLanguageContext implements Context
     private function listExchangeFacts(string $accountId, int $max): void
     {
         $this->askFacts = fn (?string $after): KeptExchangeFacts => $this->application->listExchangeFacts(new ListExchangeFacts($accountId, $after, $max));
+        $this->facts = ($this->askFacts)(null);
+    }
+
+    private function listOpportunityFacts(string $accountId, int $max): void
+    {
+        $this->askFacts = fn (?string $after): KeptOpportunityFacts => $this->application->listOpportunityFacts(new ListOpportunityFacts($accountId, $after, $max));
         $this->facts = ($this->askFacts)(null);
     }
 

@@ -171,6 +171,7 @@ services:
     Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler'
     Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\ListOrganizationFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler'
     Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ListExchangeFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler'
+    Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsService: '@Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler'
     Prospecter\Core\PersonalData\Contract\Service\ListContactFacts\ListContactFactsService: '@Prospecter\Core\PersonalData\Application\Facts\ListContactFacts\ListContactFactsHandler'
     Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccountsService: '@Prospecter\Core\Accounts\Application\Account\ListAccounts\ListAccountsHandler'
     Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchangesService: '@Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\ConsultHeldExchangesHandler'

@@ -573,6 +573,7 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Facts\PublishOpportunityFacts\PublishOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunitiesHandler;
@@ -596,6 +597,8 @@ use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpport
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
 use Prospecter\Core\Sales\Application\Policy\ForgetInterlocutorOfForgottenContactPolicy;
 use Prospecter\Core\Sales\Application\Policy\LoseOpportunityOfUnprospectedOrganizationPolicy;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\KeptOpportunityFacts;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFacts;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\EventHandler;
@@ -878,6 +881,7 @@ final class Application
     public readonly InMemoryOpportunityRepository $opportunities;
     private readonly InMemoryOpportunitiesRetriever $opportunitiesRetriever;
     private readonly InMemoryOpportunityFactsRetriever $opportunityFactsRetriever;
+    private readonly ListOpportunityFactsHandler $listOpportunityFactsService;
     private readonly AccountsSellers $sellers;
     private readonly ProspectingDealOrganizations $dealOrganizations;
     private ?string $lastBookingCode = null;
@@ -1027,6 +1031,7 @@ final class Application
         $this->opportunities = new InMemoryOpportunityRepository($database);
         $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);
         $this->opportunityFactsRetriever = new InMemoryOpportunityFactsRetriever($database);
+        $this->listOpportunityFactsService = new ListOpportunityFactsHandler($this->opportunityFactsRetriever);
         $this->sellers = new AccountsSellers($this->consultMembersService);
         $this->dealOrganizations = new ProspectingDealOrganizations($this->whichAreProspectedService);
 
@@ -2226,6 +2231,14 @@ final class Application
     {
         $kept = new KeptContactFacts();
         ($this->listContactFactsService)($query, $kept);
+
+        return $kept;
+    }
+
+    public function listOpportunityFacts(ListOpportunityFacts $query): KeptOpportunityFacts
+    {
+        $kept = new KeptOpportunityFacts();
+        ($this->listOpportunityFactsService)($query, $kept);
 
         return $kept;
     }
