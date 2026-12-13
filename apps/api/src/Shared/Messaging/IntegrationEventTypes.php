@@ -10,6 +10,7 @@ use Prospecter\Core\Campaigns\Contract\Event as Campaigns;
 use Prospecter\Core\Connectors\Contract\Event as Connectors;
 use Prospecter\Core\PersonalData\Contract\Event as PersonalData;
 use Prospecter\Core\Prospecting\Contract\Event as Prospecting;
+use Prospecter\Core\Sales\Contract\Event as Sales;
 
 /**
  * The integration events each context publishes in its Contract (ADR 0046, 0047).
@@ -42,6 +43,9 @@ final readonly class IntegrationEventTypes extends EventTypes
             'UnattachedContactErased.v1' => Prospecting\UnattachedContactErased::class,
             'OrganizationFactsChanged.v3' => Prospecting\OrganizationFactsChanged::class,
             'ExchangeFactsChanged.v4' => Prospecting\ExchangeFactsChanged::class,
+        ],
+        'prospecter.sales' => [
+            'OpportunityFactsChanged.v1' => Sales\OpportunityFactsChanged::class,
         ],
     ];
 

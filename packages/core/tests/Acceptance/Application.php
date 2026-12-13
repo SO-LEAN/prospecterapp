@@ -573,6 +573,7 @@ use Prospecter\Core\Reporting\Application\RecordContactFacts\RecordContactFactsH
 use Prospecter\Core\Reporting\Application\RecordExchangeFacts\RecordExchangeFactsHandler;
 use Prospecter\Core\Reporting\Application\RecordOrganizationFacts\RecordOrganizationFactsHandler;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
+use Prospecter\Core\Sales\Application\Facts\PublishOpportunityFacts\PublishOpportunityFactsHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\ConsultOpportunitiesHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunities\KeptOpportunities;
@@ -666,6 +667,7 @@ use Tests\Core\Double\InMemoryMyRemindersRetriever;
 use Tests\Core\Double\InMemoryMySignUpRetriever;
 use Tests\Core\Double\InMemoryMyTeamRetriever;
 use Tests\Core\Double\InMemoryOpportunitiesRetriever;
+use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
 use Tests\Core\Double\InMemoryOpportunityRepository;
 use Tests\Core\Double\InMemoryOpportunitySheetRetriever;
 use Tests\Core\Double\InMemoryOrganizationFactsRetriever;
@@ -875,6 +877,7 @@ final class Application
     private readonly HostIdentities $hostIdentities;
     public readonly InMemoryOpportunityRepository $opportunities;
     private readonly InMemoryOpportunitiesRetriever $opportunitiesRetriever;
+    private readonly InMemoryOpportunityFactsRetriever $opportunityFactsRetriever;
     private readonly AccountsSellers $sellers;
     private readonly ProspectingDealOrganizations $dealOrganizations;
     private ?string $lastBookingCode = null;
@@ -1023,6 +1026,7 @@ final class Application
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
         $this->opportunitiesRetriever = new InMemoryOpportunitiesRetriever($database);
+        $this->opportunityFactsRetriever = new InMemoryOpportunityFactsRetriever($database);
         $this->sellers = new AccountsSellers($this->consultMembersService);
         $this->dealOrganizations = new ProspectingDealOrganizations($this->whichAreProspectedService);
 
@@ -2246,6 +2250,7 @@ final class Application
             new PublishOrganizationFactsHandler($this->organizationFactsRetriever, $this->events),
             new PublishExchangeFactsHandler($this->exchangeFactsRetriever, $this->events),
             new PublishContactFactsHandler($this->contactFactsRetriever, $this->events),
+            new PublishOpportunityFactsHandler($this->opportunityFactsRetriever, $this->events),
             new PublishAccountOpenedHandler($this->events),
             new PublishMemberRegisteredHandler($this->events),
             new PublishContactCollectedHandler($this->events),

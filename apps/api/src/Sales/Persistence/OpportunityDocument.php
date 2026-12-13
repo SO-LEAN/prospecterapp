@@ -9,6 +9,7 @@ use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\StageInSheet;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
@@ -123,6 +124,27 @@ final class OpportunityDocument
             authorId: Typed::string($document['author']),
             createdAt: Documents::momentOf(Typed::string($document['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($document['modifiedAt'])),
+        );
+    }
+
+    /**
+     * The facts that the other contexts count, from its item's untyped document and the item's revision.
+     */
+    public static function facts(mixed $document, int $revision): OpportunityFactsResponse
+    {
+        $document = Typed::document($document);
+        $stages = self::stagesOf($document);
+        $outcome = self::outcomeOf($document);
+
+        return new OpportunityFactsResponse(
+            Typed::string($document['id']),
+            $revision,
+            true,
+            array_map(static fn (StageEntry $entry): string => $entry->stage->value, $stages),
+            array_map(static fn (StageEntry $entry): \DateTimeImmutable => $entry->enteredAt, $stages),
+            null === $outcome ? null : ($outcome->isWon() ? self::WON : self::LOST),
+            $outcome?->lossReason?->value,
+            $outcome?->closedAt,
         );
     }
 

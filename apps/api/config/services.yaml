@@ -299,6 +299,7 @@ services:
     Prospecter\Core\Prospecting\Domain\Port\BookedAppointments: '@App\Prospecting\AntiCorruption\BookingBookedAppointments'
     Prospecter\Core\Sales\Domain\Repository\OpportunityRepository: '@App\Sales\Persistence\DynamoOpportunityRepository'
     Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever: '@App\Sales\Persistence\DynamoOpportunityFactsRetriever'
     Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
     Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
     Prospecter\Core\Sales\Domain\Port\Sellers: '@App\Sales\AntiCorruption\AccountsSellers'
