@@ -429,13 +429,6 @@ export const fr = {
         clientInterviews: 'Entretiens client',
         negotiation: 'Négociation',
       },
-      reasons: {
-        price: 'Prix',
-        timing: 'Calendrier',
-        anotherCandidateChosen: 'Autre candidat choisi',
-        projectAbandoned: 'Projet abandonné',
-        other: 'Autre',
-      },
     },
     terrain: {
       title: 'Terrain',
@@ -866,6 +859,13 @@ export const fr = {
   members: { unnamed: 'Membre sans nom' },
   /** A contact's title, keyed by its API value. */
   civilities: { ms: 'Madame', mr: 'Monsieur', x: 'Non renseignée' },
+  lossReasons: {
+    price: 'Prix',
+    timing: 'Timing',
+    anotherCandidateChosen: 'Profil retenu ailleurs',
+    projectAbandoned: 'Projet abandonné',
+    other: 'Autre',
+  },
   links: {
     web: 'Site web',
     sources: { linkedIn: 'LinkedIn', malt: 'Malt', welcomeToTheJungle: 'Welcome to the Jungle' },
@@ -1677,13 +1677,6 @@ export const fr = {
     loss: {
       title: 'Pourquoi cette opportunité est-elle perdue ?',
       reason: 'Raison',
-      reasons: {
-        price: 'Prix',
-        timing: 'Timing',
-        anotherCandidateChosen: 'Profil retenu ailleurs',
-        projectAbandoned: 'Projet abandonné',
-        other: 'Autre',
-      },
       comment: 'Commentaire',
       confirm: 'Perdre l’opportunité',
     },

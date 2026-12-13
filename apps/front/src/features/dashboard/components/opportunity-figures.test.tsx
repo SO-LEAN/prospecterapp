@@ -20,6 +20,7 @@ const myFigures: Figures = {
   lossReasons: [
     { reason: 'price', opportunities: 2 },
     { reason: 'timing', opportunities: 1 },
+    { reason: 'anotherCandidateChosen', opportunities: 1 },
   ],
 }
 
@@ -65,12 +66,13 @@ describe('the figures of my opportunities', () => {
     ])
   })
 
-  it('gives the loss reasons in the order Reporting gives them, each with its count', () => {
+  it('gives the loss reasons in the order Reporting gives them, each named as the loss dialog offers it, with its count', () => {
     render(<OpportunityFigures figures={myFigures} />)
 
     expect(itemsOf('Raisons de perte')).toEqual([
       `Prix${NO_BREAK_SPACE}: 2`,
-      `Calendrier${NO_BREAK_SPACE}: 1`,
+      `Timing${NO_BREAK_SPACE}: 1`,
+      `Profil retenu ailleurs${NO_BREAK_SPACE}: 1`,
     ])
   })
 

@@ -96,7 +96,7 @@ function LossReasons({ reasons }: { reasons: LossReason[] }) {
           {reasons.map(({ reason, opportunities }) => (
             <li key={reason}>
               {t('dashboard.opportunities.lossReason', {
-                reason: t(`dashboard.opportunities.reasons.${reason}`),
+                reason: t(`lossReasons.${reason}`),
                 opportunities: formatNumber(opportunities),
               })}
             </li>
