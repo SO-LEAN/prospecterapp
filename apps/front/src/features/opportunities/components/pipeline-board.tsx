@@ -2,10 +2,11 @@ import { type DragEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { formatEuros } from '@/shared/lib/format'
-import { cn } from '@/shared/lib/utils'
+import { Button } from '@/shared/ui/button'
 import { useLoseOpportunity, useMoveOpportunity, useWinOpportunity } from '../mutations'
 import type { Pipeline, PipelineOpportunity, PipelineStage, Stage } from '../queries'
 import { type LossValues, toLossInput } from '../schema'
+import { useWholeStage } from '../use-whole-stage'
 import { LossDialog } from './loss-dialog'
 import { OpportunityCard } from './opportunity-card'
 
@@ -75,7 +76,7 @@ export function PipelineBoard({ pipeline }: Props) {
         <StageColumn
           key={stage.stage}
           stage={stage}
-          shown={shownIn(stage, gesture)}
+          place={(opportunities) => placed(stage.stage, opportunities, gesture)}
           accepts={dragged?.opportunity._links.move !== undefined}
           onDrop={() => move(dragged, stage.stage)}
         >
@@ -113,10 +114,14 @@ export function PipelineBoard({ pipeline }: Props) {
 }
 
 /** A stage's cards, with the card of a gesture taken from the stage it leaves and put first in the one it enters. */
-function shownIn(stage: PipelineStage, gesture: Gesture | null): PipelineOpportunity[] {
-  if (!gesture) return stage.opportunities
-  const others = stage.opportunities.filter(({ id }) => id !== gesture.opportunity.id)
-  return gesture.to === stage.stage ? [gesture.opportunity, ...others] : others
+function placed(
+  stage: Stage,
+  opportunities: PipelineOpportunity[],
+  gesture: Gesture | null,
+): PipelineOpportunity[] {
+  if (!gesture) return opportunities
+  const others = opportunities.filter(({ id }) => id !== gesture.opportunity.id)
+  return gesture.to === stage ? [gesture.opportunity, ...others] : others
 }
 
 type ZoneProps = { label: string; hint: string; accepts: boolean; onDrop: () => void }
@@ -146,16 +151,21 @@ const allowingTheDrop = (accepts: boolean) => (event: DragEvent) => {
 
 type ColumnProps = {
   stage: PipelineStage
-  shown: PipelineOpportunity[]
+  /** Places the card of a gesture among the stage's cards. */
+  place: (opportunities: PipelineOpportunity[]) => PipelineOpportunity[]
   accepts: boolean
   onDrop: () => void
   children: (opportunity: PipelineOpportunity) => ReactNode
 }
 
-/** A stage's column: its name, its count and its estimated amount as the API gives them, then its cards. */
-function StageColumn({ stage, shown, accepts, onDrop, children }: ColumnProps) {
+/**
+ * A stage's column: its name, its count and its estimated amount as the API gives them, then its cards, and the button
+ * that shows the next ones while the stage holds more.
+ */
+function StageColumn({ stage, place, accepts, onDrop, children }: ColumnProps) {
   const { t } = useTranslation()
   const label = t(`pipeline.stages.${stage.stage}`)
+  const { opportunities, more } = useWholeStage(stage)
 
   return (
     <section
@@ -165,7 +175,7 @@ function StageColumn({ stage, shown, accepts, onDrop, children }: ColumnProps) {
         event.preventDefault()
         onDrop()
       }}
-      className={cn('flex w-64 shrink-0 flex-col gap-2 rounded-2xl bg-muted/60 p-2')}
+      className="flex w-64 shrink-0 flex-col gap-2 rounded-2xl bg-muted/60 p-2"
     >
       <h2 className="flex items-baseline gap-2 px-1 font-semibold text-sm">
         <span className="flex-1">{label}</span>
@@ -175,10 +185,15 @@ function StageColumn({ stage, shown, accepts, onDrop, children }: ColumnProps) {
         </span>
       </h2>
       <ul className="flex flex-col gap-2">
-        {shown.map((opportunity) => (
+        {place(opportunities).map((opportunity) => (
           <li key={opportunity.id}>{children(opportunity)}</li>
         ))}
       </ul>
+      {more && (
+        <Button type="button" variant="ghost" size="sm" onClick={more}>
+          {t('pipeline.more')}
+        </Button>
+      )}
     </section>
   )
 }
