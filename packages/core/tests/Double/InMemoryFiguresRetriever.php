@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Double;
 
 use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
+use Prospecter\Core\Reporting\Application\ConsultFigures\OpportunityFigures;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
 use Prospecter\Core\Reporting\Domain\Model\Month;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -30,6 +31,13 @@ final readonly class InMemoryFiguresRetriever implements FiguresRetriever
             $month,
             $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::EXCHANGES_OF_THE_MONTH),
             $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::LOCATED_IN_THE_REGION),
+            new OpportunityFigures(
+                $figure(InMemoryFactRepository::WON_OPPORTUNITIES),
+                $figure(InMemoryFactRepository::LOST_OPPORTUNITIES),
+                $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::LOST_FOR_THE_REASON),
+                $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::SECONDS_IN_THE_STAGE),
+                $this->database->figuresStartingWith($version, $accountId->value, InMemoryFactRepository::PASSAGES_IN_THE_STAGE),
+            ),
         );
     }
 }

@@ -109,7 +109,16 @@ describe('the grid of a wall', () => {
       sent.map((command) => command.label),
       at.every((place) => Math.abs((place?.x ?? 0) - (at[0]?.x ?? 0)) < 1 && (place?.x ?? 0) > right),
       at.every((place, index) => index === 0 || (place?.y ?? 0) > (at[index - 1]?.y ?? 0)),
-    ]).toEqual([['Record contact facts', 'Record exchange facts', 'Record organization facts'], true, true])
+    ]).toEqual([
+      [
+        'Record contact facts',
+        'Record exchange facts',
+        'Record opportunity facts',
+        'Record organization facts',
+      ],
+      true,
+      true,
+    ])
   })
 
   it.each([

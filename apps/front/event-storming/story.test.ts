@@ -326,7 +326,7 @@ describe('the story of a post-it', () => {
     )
 
     expect(toldIn({ ...reporting, links }, 'Record contact facts')).toBe(
-      'Whenever Contact facts changed (Personal data) or Exchange facts changed (Prospecting) or Organization facts changed (Prospecting), Record facts sends Record contact facts.',
+      'Whenever Contact facts changed (Personal data) or Exchange facts changed (Prospecting) or Organization facts changed (Prospecting) or Opportunity facts changed (Sales), Record facts sends Record contact facts.',
     )
   })
 

@@ -21,6 +21,11 @@ final readonly class InMemoryFactRepository implements FactRepository
     public const string EXCHANGES = 'exchanges';
     public const string LOCATED_IN_THE_REGION = 'located#';
     public const string EXCHANGES_OF_THE_MONTH = 'exchanges#';
+    public const string WON_OPPORTUNITIES = 'wonOpportunities';
+    public const string LOST_OPPORTUNITIES = 'lostOpportunities';
+    public const string LOST_FOR_THE_REASON = 'lost#';
+    public const string SECONDS_IN_THE_STAGE = 'seconds#';
+    public const string PASSAGES_IN_THE_STAGE = 'passages#';
 
     public function __construct(private InMemoryDatabase $database)
     {
@@ -87,6 +92,27 @@ final readonly class InMemoryFactRepository implements FactRepository
             self::EXCHANGES => $change->exchanges,
             ...$months,
             ...$regions,
+            self::WON_OPPORTUNITIES => $change->wonOpportunities,
+            self::LOST_OPPORTUNITIES => $change->lostOpportunities,
+            ...self::prefixed(self::LOST_FOR_THE_REASON, $change->lossReasons),
+            ...self::prefixed(self::SECONDS_IN_THE_STAGE, $change->secondsByStage),
+            ...self::prefixed(self::PASSAGES_IN_THE_STAGE, $change->passagesByStage),
         ];
+    }
+
+    /**
+     * @param array<string, int> $figures
+     *
+     * @return array<string, int> the figures, each name after the prefix
+     */
+    private static function prefixed(string $prefix, array $figures): array
+    {
+        $prefixed = [];
+
+        foreach ($figures as $name => $difference) {
+            $prefixed[$prefix.$name] = $difference;
+        }
+
+        return $prefixed;
     }
 }
