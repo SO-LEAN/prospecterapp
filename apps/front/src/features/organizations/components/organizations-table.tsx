@@ -164,7 +164,7 @@ function OrganizationRow({
       </td>
       <td
         className={cn(
-          'w-full pl-10 has-[ul:empty]:hidden md:w-auto md:px-4 md:py-1.5 md:has-[ul:empty]:table-cell',
+          'w-full pl-10 max-md:has-[ul:empty]:hidden md:w-auto md:px-4 md:py-1.5',
           FOLDED_WHEN_NARROW,
         )}
       >

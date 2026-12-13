@@ -79,8 +79,11 @@ const A_NAME_TOO_LONG_FOR_THE_TOP_BAR =
 /** The pattern of an organization's address in the API. */
 const AN_ORGANIZATION = (url: URL) => /^\/api\/organizations\/[^/]+$/.test(url.pathname)
 
-/** Takes every listed organization's last exchange away, whatever the local data hold, so its last-exchange cell is empty. */
-async function organizationsWithoutAnExchange(page: Page) {
+/**
+ * Takes every listed organization's last exchange and tags away, whatever the local data hold, so its last-exchange
+ * cell and its tag list are empty.
+ */
+async function organizationsWithoutAnExchangeOrATag(page: Page) {
   await page.route(
     (url) => url.pathname === '/api/organizations',
     async (route) => {
@@ -93,6 +96,7 @@ async function organizationsWithoutAnExchange(page: Page) {
           items: slice.items.map((organization: { followUp?: object }) => ({
             ...organization,
             followUp: { ...organization.followUp, lastExchange: null },
+            tags: { own: [], automatic: [] },
           })),
         },
       })
@@ -201,8 +205,8 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
     )
   })
 
-  await test.step('on a computer, an organization without an exchange keeps each value under its column', async () => {
-    await organizationsWithoutAnExchange(page)
+  await test.step('on a computer, an organization without an exchange or a tag keeps each value under its column', async () => {
+    await organizationsWithoutAnExchangeOrATag(page)
     await page.goto('/organizations')
     const table = page.getByRole('table')
     await expect(table.getByRole('row').nth(1)).toBeVisible()
