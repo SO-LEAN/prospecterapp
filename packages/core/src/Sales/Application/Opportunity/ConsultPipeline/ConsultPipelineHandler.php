@@ -73,6 +73,7 @@ final readonly class ConsultPipelineHandler implements QueryHandler
             dailyRate: $opportunity->dailyRate,
             estimatedAmount: $opportunity->estimatedAmount,
             daysInStage: self::daysInStage($opportunity, $at),
+            possibleIntents: $opportunity->possibleIntents,
         );
     }
 

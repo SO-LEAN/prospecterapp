@@ -35,6 +35,11 @@ Fonctionnalité: Consulter mon pipeline
       | nom           | organisation | interlocuteur  | TJM   | jours dans l'étape |
       | Audit SI 2027 | Safran SA    | Nicolas Bonnet | 650 € | 4                  |
 
+  Scénario: Ce que permet une opportunité du pipeline
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Quand je consulte mon pipeline
+    Alors dans mon pipeline, "Audit SI 2027" permet "MoveOpportunity, WinOpportunity, LoseOpportunity, ReviseOpportunity, EraseOpportunity"
+
   Scénario: Les jours dans l'étape se comptent sur l'horloge du lecteur
     Soit je lis l'heure de "UTC"
     Et nous sommes le 11/12/2026 à 0h30
