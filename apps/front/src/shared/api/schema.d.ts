@@ -4471,6 +4471,9 @@ export interface components {
         };
         PipelineOpportunityLinksResource: {
             self: components["schemas"]["LinkResource"];
+            move?: components["schemas"]["LinkResource"];
+            win?: components["schemas"]["LinkResource"];
+            lose?: components["schemas"]["LinkResource"];
         };
         PipelineOpportunityResource: {
             id: string;
