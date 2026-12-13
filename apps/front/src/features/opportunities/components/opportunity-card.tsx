@@ -8,18 +8,20 @@ type Props = {
   onDragEnd: () => void
   /** The arrows move the card to the stage before or after its own, as a drag would. */
   onStep: (step: -1 | 1) => void
+  onOpen: () => void
 }
 
 const STEPS: Record<string, -1 | 1> = { ArrowLeft: -1, ArrowRight: 1 }
 
 /** An open opportunity in its stage's column: what it is, with whom, at what rate, and for how long it has waited there. */
-export function OpportunityCard({ opportunity, onDragStart, onDragEnd, onStep }: Props) {
+export function OpportunityCard({ opportunity, onDragStart, onDragEnd, onStep, onOpen }: Props) {
   const { t } = useTranslation()
 
   return (
     <button
       type="button"
       draggable
+      onClick={onOpen}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       aria-keyshortcuts="ArrowLeft ArrowRight"

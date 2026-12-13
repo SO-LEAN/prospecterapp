@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
-import type { Pipeline, PipelineOpportunity, PipelineStage } from '@/features/opportunities/queries'
+import type {
+  Opportunity,
+  Pipeline,
+  PipelineOpportunity,
+  PipelineStage,
+} from '@/features/opportunities/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** My pipeline, on the SPA's routes: my open opportunities in a column per stage, and the cards I drag to move or close them. */
@@ -81,6 +86,36 @@ const auditInQualification = pipelineWith({
   _links: {},
 })
 
+/** « Audit SI 2027 » as its own resource gives it: its timeline, its engagement and what can be done with it. */
+const auditItself: Opportunity = {
+  id: AUDIT,
+  name: 'Audit SI 2027',
+  organization: { id: SAFRAN, name: 'Safran SA' },
+  endClient: null,
+  interlocutor: { id: NICOLAS, name: { firstName: 'Nicolas', lastName: 'Bonnet' } },
+  stage: 'qualification',
+  dailyRate: 65000,
+  startsOn: '2027-01-04',
+  days: 60,
+  estimatedAmount: 3900000,
+  timeline: [
+    { stage: 'discovery', enteredAt: '2026-11-10T09:00:00+00:00' },
+    { stage: 'qualification', enteredAt: '2026-11-14T15:30:00+00:00' },
+  ],
+  outcome: null,
+  lossReason: null,
+  lossComment: null,
+  closedAt: null,
+  openedFrom: null,
+  createdAt: '2026-11-10T09:00:00+00:00',
+  modifiedAt: '2026-11-14T15:30:00+00:00',
+  _links: {
+    self: { href: `/api/opportunities/${AUDIT}`, method: 'GET' },
+    organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' },
+    revise: { href: `/api/opportunities/${AUDIT}`, method: 'PATCH' },
+  },
+}
+
 type Call = { method: string; url: URL; body: unknown }
 
 /** The commands the SPA sent: what it did not only read. */
@@ -147,6 +182,7 @@ function theApiAnswers(
       },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/pipeline': after[url.searchParams.get('after') ?? ''] ?? pipeline,
+      [`/api/opportunities/${AUDIT}`]: auditItself,
     }
     return Response.json(answers[url.pathname] ?? { items: [], _links: {} })
   })
@@ -517,6 +553,103 @@ describe('my pipeline', () => {
         .filter(({ url }) => url.searchParams.has('after'))
         .map(({ url }) => url.searchParams.get('after')),
     ).toEqual([lastShown])
+  })
+
+  it('opens a card on its opportunity, with its engagement and its timeline', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    expect(within(sheet).getByText('Organisation').nextElementSibling).toHaveTextContent('Safran SA')
+    expect(within(sheet).getByText('Interlocuteur').nextElementSibling).toHaveTextContent('Nicolas Bonnet')
+    expect(within(sheet).getByText('Client final').nextElementSibling).toHaveTextContent('Aucun')
+    expect(within(sheet).getByText('TJM').nextElementSibling).toHaveTextContent('650 €')
+    expect(within(sheet).getByText('Démarrage').nextElementSibling).toHaveTextContent('lun. 4 janv. 2027')
+    expect(within(sheet).getByText('Durée').nextElementSibling).toHaveTextContent('60 jours')
+    expect(within(sheet).getByText('Montant estimé').nextElementSibling).toHaveTextContent('39 000 €')
+    expect(
+      within(within(sheet).getByRole('list', { name: 'Frise' }))
+        .getAllByRole('listitem')
+        .map((entry) => entry.textContent),
+    ).toEqual(['DécouverteEntrée le mar. 10 nov. · 9h00', 'QualificationEntrée le sam. 14 nov. · 15h30'])
+  })
+
+  it('corrects the opportunity of a card, and keeps what the form does not change', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.clear(within(sheet).getByLabelText('Nom'))
+    await userEvent.type(within(sheet).getByLabelText('Nom'), 'Audit SI 2027 bis')
+    await userEvent.clear(within(sheet).getByLabelText(/^TJM/))
+    await userEvent.type(within(sheet).getByLabelText(/^TJM/), '700')
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByText('Opportunité corrigée.')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027 bis',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: 70000,
+          startsOn: '2027-01-04',
+          days: 60,
+        },
+      },
+    ])
+  })
+
+  it('takes off the daily rate and the duration left blank', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.clear(within(sheet).getByLabelText(/^TJM/))
+    await userEvent.clear(within(sheet).getByLabelText(/^Durée/))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: null,
+          startsOn: '2027-01-04',
+          days: null,
+        },
+      },
+    ])
+  })
+
+  it('refuses a daily rate under one cent and a duration that is not a whole number of days', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.clear(within(sheet).getByLabelText(/^TJM/))
+    await userEvent.type(within(sheet).getByLabelText(/^TJM/), '0.001')
+    await userEvent.clear(within(sheet).getByLabelText(/^Durée/))
+    await userEvent.type(within(sheet).getByLabelText(/^Durée/), '1.5')
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await within(sheet).findByText('Un TJM est d’au moins 1 centime.')).toBeInTheDocument()
+    expect(within(sheet).getByText('Une durée est d’au moins 1 jour.')).toBeInTheDocument()
+    expect(commandsIn(calls)).toEqual([])
   })
 
   it('explains how to open an opportunity while none is open', async () => {
