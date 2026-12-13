@@ -79,7 +79,7 @@ const A_NAME_TOO_LONG_FOR_THE_TOP_BAR =
 /** The pattern of an organization's address in the API. */
 const AN_ORGANIZATION = (url: URL) => /^\/api\/organizations\/[^/]+$/.test(url.pathname)
 
-/** Lists every organization without an exchange, whatever the local data hold: its last exchange's cell is empty. */
+/** Takes every listed organization's last exchange away, whatever the local data hold, so its last-exchange cell is empty. */
 async function organizationsWithoutAnExchange(page: Page) {
   await page.route(
     (url) => url.pathname === '/api/organizations',
