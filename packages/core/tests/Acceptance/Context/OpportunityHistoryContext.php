@@ -62,6 +62,22 @@ final class OpportunityHistoryContext implements Context
         }
     }
 
+    /**
+     * Opened and lost at one moment, one minute after the last one, each with an identity after the previous one.
+     */
+    #[Given(':count opportunités avec :organization perdues au même instant pour la raison :reason')]
+    public function lostAtTheSameMoment(int $count, string $organization, string $reason): void
+    {
+        $member = $this->scenario->me()->id()->value;
+        $this->application->itIs($this->application->now()->modify('+1 minute'));
+
+        for ($rank = 1; $rank <= $count; ++$rank) {
+            $id = $this->application->newIdentity();
+            $this->application->dispatch(new OpenOpportunity(memberId: $member, opportunityId: $id, name: 'Opportunité '.$rank, organizationId: $this->scenario->idOf($organization), exchangeId: null, endClientId: null, interlocutorId: null, dailyRate: null, startsOn: null, days: null, executedAt: $this->application->now()));
+            $this->application->dispatch(new LoseOpportunity($member, $id, (string) array_search($reason, self::LOSS_REASONS, true), null, $this->application->now()));
+        }
+    }
+
     #[When('je consulte l\'historique des opportunités')]
     public function iConsultTheHistory(): void
     {
