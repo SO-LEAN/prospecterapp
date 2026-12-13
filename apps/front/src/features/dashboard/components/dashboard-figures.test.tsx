@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderInARouter } from '@/test/render-in-a-router'
 import type { DashboardStats } from '../queries'
 import { DashboardFigures } from './dashboard-figures'
@@ -24,6 +25,7 @@ const myStats: DashboardStats = {
     { month: '2026-10', exchanges: 3 },
     { month: '2026-11', exchanges: 8 },
   ],
+  opportunities: NO_OPPORTUNITY_FIGURES,
 }
 
 const oneOfEach: DashboardStats = {

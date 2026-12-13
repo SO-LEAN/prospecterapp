@@ -11,6 +11,7 @@ use App\Shared\Persistence\DynamoUnitOfWork;
 use App\Shared\Persistence\Table;
 use Prospecter\Core\Reporting\Application\ConsultFigures\FiguresResponse;
 use Prospecter\Core\Reporting\Application\ConsultFigures\MonthFigure;
+use Prospecter\Core\Reporting\Application\ConsultFigures\OpportunityFigures;
 use Prospecter\Core\Reporting\Application\ConsultFigures\RegionFigure;
 use Prospecter\Core\Reporting\Application\FactRecorder;
 use Prospecter\Core\Reporting\Application\Port\FiguresRetriever;
@@ -19,8 +20,11 @@ use Prospecter\Core\Reporting\Domain\Model\ExchangeFact;
 use Prospecter\Core\Reporting\Domain\Model\ExchangeId;
 use Prospecter\Core\Reporting\Domain\Model\FiguresChange;
 use Prospecter\Core\Reporting\Domain\Model\Month;
+use Prospecter\Core\Reporting\Domain\Model\OpportunityFact;
+use Prospecter\Core\Reporting\Domain\Model\OpportunityId;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationFact;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationId;
+use Prospecter\Core\Reporting\Domain\Model\StagePassage;
 use Prospecter\Core\Reporting\Domain\Repository\FactRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Psr\Clock\ClockInterface;
@@ -39,6 +43,7 @@ class DynamoFactRepositoryTest extends ApiTestCase
     private const string STRASBOURG = '67482';
     private const string LYON = '69382';
     private const string AUVERGNE_RHONE_ALPES = '84';
+    private const int A_DAY = 86400;
 
     private AccountId $account;
 
@@ -162,6 +167,33 @@ class DynamoFactRepositoryTest extends ApiTestCase
         $unitOfWork->discard();
 
         $this->assertSame([2, 2], [$this->figures(self::OCTOBER)->exchanges, $this->figures(self::OCTOBER)->exchangesThisMonth]);
+    }
+
+    public function testAnOpportunitysFactIsKeptAsRecorded(): void
+    {
+        $fact = new OpportunityFact($this->account, new OpportunityId(self::newIdentity()), 3, true, [new StagePassage('discovery', 4 * self::A_DAY)], 'lost', 'price');
+
+        $this->recorder()->record($fact);
+
+        $this->assertEquals($fact, $this->repository()->find(self::VERSION, $fact));
+    }
+
+    public function testTheOpportunitiesMakeTheirFigures(): void
+    {
+        $this->recorder()->record(new OpportunityFact($this->account, new OpportunityId(self::newIdentity()), 1, true, [new StagePassage('discovery', 4 * self::A_DAY)], 'lost', 'price'));
+        $this->recorder()->record(new OpportunityFact($this->account, new OpportunityId(self::newIdentity()), 1, true, [new StagePassage('discovery', 10 * self::A_DAY), new StagePassage('proposal', 2 * self::A_DAY)], 'won'));
+
+        $this->assertEquals(new OpportunityFigures(1, 1, ['price' => 1], ['discovery' => 14 * self::A_DAY, 'proposal' => 2 * self::A_DAY], ['discovery' => 2, 'proposal' => 1]), $this->figures()->opportunities);
+    }
+
+    public function testAnErasedOpportunityLeavesItsFigures(): void
+    {
+        $opportunity = new OpportunityId(self::newIdentity());
+        $this->recorder()->record(new OpportunityFact($this->account, $opportunity, 1, true, [new StagePassage('discovery', 4 * self::A_DAY)], 'lost', 'price'));
+
+        $this->recorder()->record(new OpportunityFact($this->account, $opportunity, 0, false));
+
+        $this->assertEquals(new OpportunityFigures(), $this->figures()->opportunities);
     }
 
     private function organization(OrganizationId $id, int $revision, bool $located = false): OrganizationFact

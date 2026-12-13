@@ -8,6 +8,7 @@ use Prospecter\Core\Reporting\Domain\Model\ContactFact;
 use Prospecter\Core\Reporting\Domain\Model\ExchangeFact;
 use Prospecter\Core\Reporting\Domain\Model\Fact;
 use Prospecter\Core\Reporting\Domain\Model\Month;
+use Prospecter\Core\Reporting\Domain\Model\OpportunityFact;
 use Prospecter\Core\Reporting\Domain\Model\OrganizationFact;
 
 /**
@@ -30,11 +31,26 @@ final class ReportingKeys
     public const string ORGANIZATIONS = 'organizations';
     /** the sort key prefix for a region's figures */
     public const string REGION = 'REGION#';
+    /** the number of won opportunities, in an account's total figures */
+    public const string WON_OPPORTUNITIES = 'wonOpportunities';
+    /** the number of lost opportunities, in an account's total figures */
+    public const string LOST_OPPORTUNITIES = 'lostOpportunities';
+    /** the number of opportunities lost for a reason, in that reason's figures */
+    public const string OPPORTUNITIES = 'opportunities';
+    /** the sort key prefix for a loss reason's figures */
+    public const string LOSS = 'LOSS#';
+    /** the seconds spent in a stage before leaving it, in that stage's figures */
+    public const string SECONDS = 'seconds';
+    /** the passages that ended in a stage, in that stage's figures */
+    public const string PASSAGES = 'passages';
+    /** the sort key prefix for a stage's figures */
+    public const string STAGE = 'STAGE#';
     private const string FACTS = 'FACTS#';
     private const string FIGURES = 'FIGURES#';
     private const string ORGANIZATION = 'ORGANIZATION#';
     private const string EXCHANGE = 'EXCHANGE#';
     private const string CONTACT = 'CONTACT#';
+    private const string OPPORTUNITY = 'OPPORTUNITY#';
 
     public static function facts(int $version, string $accountId): string
     {
@@ -47,6 +63,7 @@ final class ReportingKeys
             $fact instanceof OrganizationFact => self::ORGANIZATION,
             $fact instanceof ExchangeFact => self::EXCHANGE,
             $fact instanceof ContactFact => self::CONTACT,
+            $fact instanceof OpportunityFact => self::OPPORTUNITY,
             default => throw new \LogicException(sprintf('No item keeps a %s', $fact::class)),
         }.$fact->id->value;
     }
@@ -64,6 +81,16 @@ final class ReportingKeys
     public static function region(string $code): string
     {
         return self::REGION.$code;
+    }
+
+    public static function lossReason(string $reason): string
+    {
+        return self::LOSS.$reason;
+    }
+
+    public static function stage(string $stage): string
+    {
+        return self::STAGE.$stage;
     }
 
     /**

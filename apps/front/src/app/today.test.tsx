@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { organizationsQuery } from '@/features/organizations/queries'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
@@ -87,6 +88,7 @@ const myAnswers: Record<string, unknown> = {
       exchanges: 34,
       exchangesThisMonth: 26,
       exchangesByMonth: [],
+      opportunities: NO_OPPORTUNITY_FIGURES,
     },
   },
   '/api/me/day': {

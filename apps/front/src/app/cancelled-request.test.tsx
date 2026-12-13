@@ -21,6 +21,7 @@ import {
 import { remindersQuery } from '@/features/settings/queries'
 import { queryKeys } from '@/shared/api/keys'
 import type { components } from '@/shared/api/schema'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /**
@@ -159,6 +160,7 @@ const myEmptyDashboard: components['schemas']['DashboardResource'] = {
     exchanges: 0,
     exchangesThisMonth: 0,
     exchangesByMonth: [],
+    opportunities: NO_OPPORTUNITY_FIGURES,
   },
 }
 

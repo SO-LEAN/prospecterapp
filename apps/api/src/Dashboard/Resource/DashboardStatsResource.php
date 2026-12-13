@@ -7,7 +7,8 @@ namespace App\Dashboard\Resource;
 /**
  * My organization's figures: the organizations it prospects, those placed on the map and those still to place, the
  * located ones by region (the three regions holding the most, then the others together), its contacts, the exchanges
- * it keeps, the exchanges in the current month, and those of the last six months, the oldest first.
+ * it keeps, the exchanges in the current month, those of the last six months, the oldest first, and what its
+ * opportunities teach.
  */
 final readonly class DashboardStatsResource
 {
@@ -25,6 +26,7 @@ final readonly class DashboardStatsResource
         public int $exchanges,
         public int $exchangesThisMonth,
         public array $exchangesByMonth,
+        public OpportunityFiguresResource $opportunities,
     ) {
     }
 }

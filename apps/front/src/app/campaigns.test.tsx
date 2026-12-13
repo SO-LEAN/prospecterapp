@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Campaign, CampaignList, CampaignMessage, TargetedContact } from '@/features/campaigns/queries'
 import type { SuggestedTags } from '@/features/tags/queries'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The team's campaigns, on the SPA's routes (ADR 0144): the list, and a draft that is prepared, revised and discarded. */
@@ -156,6 +157,7 @@ const anEmptyDashboard = {
     exchanges: 0,
     exchangesThisMonth: 0,
     exchangesByMonth: [],
+    opportunities: NO_OPPORTUNITY_FIGURES,
   },
 }
 

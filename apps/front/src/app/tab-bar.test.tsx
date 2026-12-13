@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
 /** The tab bar at the foot of a phone's screen, on the SPA's routes: one hand is enough to go anywhere and to create. */
@@ -59,6 +60,7 @@ const anEmptyDashboard = {
     exchanges: 0,
     exchangesThisMonth: 0,
     exchangesByMonth: [],
+    opportunities: NO_OPPORTUNITY_FIGURES,
   },
 }
 

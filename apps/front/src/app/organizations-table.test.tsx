@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { Organization, OrganizationContact, OrganizationInList } from '@/features/organizations/queries'
 import { onAWideScreen } from '@/test/a-screen'
+import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
@@ -140,6 +141,7 @@ const THE_SHELLS_READS = {
       exchanges: 0,
       exchangesThisMonth: 0,
       exchangesByMonth: [],
+      opportunities: NO_OPPORTUNITY_FIGURES,
     },
   },
 }

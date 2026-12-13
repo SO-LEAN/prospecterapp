@@ -3616,6 +3616,25 @@ export interface components {
             month: string;
             exchanges: number;
         };
+        StageFigureResource: {
+            /** @enum {string} */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
+            passages: number;
+            /** Format: float */
+            averageDays?: number | null;
+        };
+        LossReasonFigureResource: {
+            /** @enum {string} */
+            reason: "price" | "timing" | "anotherCandidateChosen" | "projectAbandoned" | "other";
+            opportunities: number;
+        };
+        OpportunityFiguresResource: {
+            won: number;
+            lost: number;
+            conversionRate?: number | null;
+            stages: components["schemas"]["StageFigureResource"][];
+            lossReasons: components["schemas"]["LossReasonFigureResource"][];
+        };
         DashboardStatsResource: {
             activeOrganizations: number;
             locatedOrganizations: number;
@@ -3626,6 +3645,7 @@ export interface components {
             exchanges: number;
             exchangesThisMonth: number;
             exchangesByMonth: components["schemas"]["MonthFigureResource"][];
+            opportunities: components["schemas"]["OpportunityFiguresResource"];
         };
         DashboardResource: {
             organizationName: string;
