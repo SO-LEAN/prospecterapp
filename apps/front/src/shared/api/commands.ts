@@ -56,7 +56,9 @@ type Commands = Table<{
   importGmail: ['post', '/api/me/connections/google/gmail-import/authorizations']
   markDone: ['post', '/api/exchanges/{id}/done']
   markMissed: ['post', '/api/exchanges/{id}/missed']
+  loseOpportunity: ['post', '/api/opportunities/{id}/lost']
   move: ['patch', '/api/exchanges/{id}/moment']
+  moveOpportunity: ['patch', '/api/opportunities/{id}/stage']
   noteCampaignExchange: ['post', '/api/campaigns/{id}/recipients/{contactId}/exchanges']
   noteExchange: ['post', '/api/contacts/{id}/exchanges']
   noteOrganizationExchange: ['post', '/api/organizations/{id}/exchanges']
@@ -86,6 +88,7 @@ type Commands = Table<{
   reviseFromDirectory: ['post', '/api/organizations/{id}/directory-revision']
   reviseLegalIdentity: ['patch', '/api/organizations/{id}/legal-identity']
   reviseMyOrganizationIdentity: ['patch', '/api/me/organization/legal-identity']
+  reviseOpportunity: ['patch', '/api/opportunities/{id}']
   reviseToDo: ['patch', '/api/to-dos/{id}']
   setDailyCap: ['patch', '/api/campaigns/{id}/daily-cap']
   setWindows: ['patch', '/api/me/booking-page/windows']
@@ -100,6 +103,7 @@ type Commands = Table<{
   takeOffOrganizationTag: ['delete', '/api/organizations/{id}/tags/{tag}']
   tickOffToDo: ['post', '/api/to-dos/{id}/done']
   untickToDo: ['delete', '/api/to-dos/{id}/done']
+  winOpportunity: ['post', '/api/opportunities/{id}/won']
   writeObservations: ['patch', '/api/organizations/{id}/observations']
 }>
 

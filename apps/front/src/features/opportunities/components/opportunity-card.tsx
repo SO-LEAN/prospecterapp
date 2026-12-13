@@ -2,23 +2,44 @@ import { useTranslation } from 'react-i18next'
 import { formatEuros } from '@/shared/lib/format'
 import { type PipelineOpportunity, partyName, personName } from '../queries'
 
-type Props = { opportunity: PipelineOpportunity }
+type Props = {
+  opportunity: PipelineOpportunity
+  onDragStart: () => void
+  onDragEnd: () => void
+  /** The arrows move the card to the stage before or after its own, as a drag would. */
+  onStep: (step: -1 | 1) => void
+}
+
+const STEPS: Record<string, -1 | 1> = { ArrowLeft: -1, ArrowRight: 1 }
 
 /** An open opportunity in its stage's column: what it is, with whom, at what rate, and for how long it has waited there. */
-export function OpportunityCard({ opportunity }: Props) {
+export function OpportunityCard({ opportunity, onDragStart, onDragEnd, onStep }: Props) {
   const { t } = useTranslation()
 
   return (
-    <div className="flex flex-col gap-1 rounded-xl border bg-card p-3 text-left text-sm shadow-xs">
-      <p className="font-display font-semibold">{opportunity.name}</p>
-      <p className="text-muted-foreground">{partyName(opportunity.organization, t)}</p>
-      {opportunity.interlocutor && <p>{personName(opportunity.interlocutor)}</p>}
-      <p className="flex justify-between gap-2 text-muted-foreground text-xs tabular-nums">
+    <button
+      type="button"
+      draggable
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      aria-keyshortcuts="ArrowLeft ArrowRight"
+      onKeyDown={(event) => {
+        const step = STEPS[event.key]
+        if (step === undefined) return
+        event.preventDefault()
+        onStep(step)
+      }}
+      className="flex w-full cursor-grab flex-col gap-1 rounded-xl border bg-card p-3 text-left text-sm shadow-xs active:cursor-grabbing"
+    >
+      <span className="font-display font-semibold">{opportunity.name}</span>
+      <span className="text-muted-foreground">{partyName(opportunity.organization, t)}</span>
+      {opportunity.interlocutor && <span>{personName(opportunity.interlocutor)}</span>}
+      <span className="flex w-full justify-between gap-2 text-muted-foreground text-xs tabular-nums">
         {typeof opportunity.dailyRate === 'number' && (
           <span>{t('pipeline.dailyRate', { amount: formatEuros(opportunity.dailyRate) })}</span>
         )}
         <span>{t('pipeline.daysInStage', { count: opportunity.daysInStage })}</span>
-      </p>
-    </div>
+      </span>
+    </button>
   )
 }

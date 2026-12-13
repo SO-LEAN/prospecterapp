@@ -16,6 +16,9 @@ export const partyName = (party: Party, t: TFunction) => party.name ?? t('pipeli
 export const personName = (person: Interlocutor) =>
   [person.name.firstName, person.name.lastName].filter(Boolean).join(' ')
 
+/** The prefix of the pipeline's queries: the first slice of each stage, and the slices after it. */
+export const PIPELINE = ['get', '/api/pipeline'] as const
+
 /**
  * My account's open opportunities, by stage. The API counts and sums each stage, and counts the days each opportunity
  * spent in its stage on my clock: the screen only shows them. `after` continues a stage after the opportunity it names.
