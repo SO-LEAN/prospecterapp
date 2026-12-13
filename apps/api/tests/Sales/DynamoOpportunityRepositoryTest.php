@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\App\Sales;
 
+use App\Sales\Persistence\DynamoOpportunityRepository;
+use App\Shared\Persistence\ConditionFailed;
+use App\Shared\Persistence\DynamoUnitOfWork;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
@@ -187,6 +190,55 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         array_map($this->repository()->save(...), [$naming, $this->anOpportunity('TMA 2027')]);
 
         return $naming;
+    }
+
+    public function testAnOpportunityChangedSinceItWasReadIsNotSavedOverTheChange(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $this->repository()->save($opportunity);
+        $unitOfWork = self::service(DynamoUnitOfWork::class);
+        $unitOfWork->begin();
+        $read = $this->repository()->get($this->account, $opportunity->id());
+        $this->anotherRequestMoves($opportunity->id(), OpportunityStage::Negotiation);
+        $read->moveTo(OpportunityStage::Proposal, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($read);
+
+        try {
+            $unitOfWork->commit();
+            $this->fail('The save was expected to be cancelled');
+        } catch (ConditionFailed) {
+            $unitOfWork->discard();
+        }
+
+        $this->assertSame('negotiation', $this->retriever()->get($this->account, $opportunity->id())->stage);
+    }
+
+    public function testAnOpportunityChangedSinceItWasReadIsNotRemovedOverTheChange(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $this->repository()->save($opportunity);
+        $unitOfWork = self::service(DynamoUnitOfWork::class);
+        $unitOfWork->begin();
+        $read = $this->repository()->get($this->account, $opportunity->id());
+        $this->anotherRequestMoves($opportunity->id(), OpportunityStage::Negotiation);
+        $this->repository()->remove($read);
+
+        try {
+            $unitOfWork->commit();
+            $this->fail('The removal was expected to be cancelled');
+        } catch (ConditionFailed) {
+            $unitOfWork->discard();
+        }
+
+        $this->assertSame('negotiation', $this->retriever()->get($this->account, $opportunity->id())->stage);
+    }
+
+    private function anotherRequestMoves(OpportunityId $id, OpportunityStage $stage): void
+    {
+        $opportunities = new DynamoOpportunityRepository($this->asAnotherRequest(self::tableOf('sales')));
+        $moving = $opportunities->get($this->account, $id);
+        $moving->moveTo($stage, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 08:00:00'));
+        $opportunities->save($moving);
     }
 
     private function anOpportunity(string $name, string $organization = self::SAFRAN, ?string $endClient = null, ?string $interlocutor = null, ?AccountId $account = null): Opportunity

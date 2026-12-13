@@ -63,7 +63,7 @@ class DynamoOpportunityFactsRetrieverTest extends ApiTestCase
 
         $this->opportunities()->remove($opportunity);
 
-        $this->assertEquals(OpportunityFactsResponse::absent($opportunity->id()->value), $this->retriever()->of($this->account, $opportunity->id()));
+        $this->assertEquals(new OpportunityFactsResponse($opportunity->id()->value, 0, false, [], [], null, null, null), $this->retriever()->of($this->account, $opportunity->id()));
     }
 
     public function testTheFactsOfAnAccountComeBySliceNewestFirst(): void

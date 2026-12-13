@@ -138,6 +138,30 @@ class DashboardApiTest extends ApiTestCase
         ], self::valueAt($this->requestJson('GET', '/api/dashboard'), 'stats', 'opportunities'));
     }
 
+    public function testARebuildCountsTheOpportunitiesAgainFromSales(): void
+    {
+        $safran = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Safran SA']]), 'id');
+        $won = self::stringAt($this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $safran]), 'id');
+        $this->theClockMoves('+2 days');
+        $this->requestJson('POST', '/api/opportunities/'.$won.'/won');
+
+        self::service(RebuildFiguresHandler::class)(new RebuildFigures());
+
+        $this->assertSame([
+            'won' => 1,
+            'lost' => 0,
+            'conversionRate' => 100,
+            'stages' => [
+                ['stage' => 'discovery', 'passages' => 1, 'averageDays' => 2],
+                ['stage' => 'qualification', 'passages' => 0, 'averageDays' => null],
+                ['stage' => 'proposal', 'passages' => 0, 'averageDays' => null],
+                ['stage' => 'clientInterviews', 'passages' => 0, 'averageDays' => null],
+                ['stage' => 'negotiation', 'passages' => 0, 'averageDays' => null],
+            ],
+            'lossReasons' => [],
+        ], self::recordAt($this->requestJson('GET', '/api/dashboard'), 'stats', 'opportunities'));
+    }
+
     private function theClockMoves(string $by): void
     {
         $clock = $this->client->getContainer()->get('clock');
