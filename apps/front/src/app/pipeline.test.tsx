@@ -1,0 +1,185 @@
+import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Account } from '@/features/account/mutations'
+import type { Pipeline, PipelineOpportunity, PipelineStage } from '@/features/opportunities/queries'
+import { renderTheSpaAt } from '@/test/render-the-spa'
+
+/** My pipeline, on the SPA's routes: my open opportunities in a column per stage, and the cards I drag to move or close them. */
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: {
+    accessToken: async () => 'an access token',
+    renewedAccessToken: async () => null,
+    signOut: async () => {},
+    signOutEverywhere: async () => {},
+  },
+}))
+
+const AUDIT = '0190a1c0-0000-7000-8000-0000000000a1'
+const SAFRAN = '0190a1c0-0000-7000-8000-0000000000b1'
+const NICOLAS = '0190a1c0-0000-7000-8000-0000000000c1'
+
+const me: Account = {
+  name: { firstName: 'Grace', lastName: 'Hopper' },
+  contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
+  organization: { legalIdentity: { corporateName: 'Babbage & Co' } },
+  _links: {
+    self: { href: '/api/me', method: 'GET' },
+    organizations: { href: '/api/organizations', method: 'GET' },
+    contacts: { href: '/api/contacts', method: 'GET' },
+    pipeline: { href: '/api/pipeline', method: 'GET' },
+  },
+}
+
+const audit: PipelineOpportunity = {
+  id: AUDIT,
+  name: 'Audit SI 2027',
+  organization: { id: SAFRAN, name: 'Safran SA' },
+  interlocutor: { id: NICOLAS, name: { firstName: 'Nicolas', lastName: 'Bonnet' } },
+  dailyRate: 65000,
+  estimatedAmount: 3900000,
+  daysInStage: 4,
+  _links: {
+    self: { href: `/api/opportunities/${AUDIT}`, method: 'GET' },
+    move: { href: `/api/opportunities/${AUDIT}/stage`, method: 'PATCH' },
+    win: { href: `/api/opportunities/${AUDIT}/won`, method: 'POST' },
+    lose: { href: `/api/opportunities/${AUDIT}/lost`, method: 'POST' },
+  },
+}
+
+const empty = (stage: PipelineStage['stage']): PipelineStage => ({
+  stage,
+  count: 0,
+  estimatedAmount: 0,
+  opportunities: [],
+  _links: {},
+})
+
+/** The pipeline with these stages, the others empty. */
+function pipelineWith(...stages: PipelineStage[]): Pipeline {
+  return {
+    stages: (['discovery', 'qualification', 'proposal', 'clientInterviews', 'negotiation'] as const).map(
+      (stage) => stages.find((shown) => shown.stage === stage) ?? empty(stage),
+    ),
+    _links: { self: { href: '/api/pipeline', method: 'GET' } },
+  }
+}
+
+const auditInQualification = pipelineWith({
+  stage: 'qualification',
+  count: 1,
+  estimatedAmount: 3900000,
+  opportunities: [audit],
+  _links: {},
+})
+
+type Call = { method: string; url: URL; body: unknown }
+
+/** The API answers the pipeline given, and records each request. */
+function theApiAnswers(pipeline: Pipeline = auditInQualification) {
+  const calls: Call[] = []
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const url = new URL(request.url)
+    const body = request.method === 'GET' ? null : await request.text()
+    calls.push({ method: request.method, url, body: body ? JSON.parse(body) : null })
+    const answers: Record<string, unknown> = {
+      '/api/me': me,
+      '/api/me/connections': {
+        connections: [],
+        _links: { self: { href: '/api/me/connections', method: 'GET' } },
+      },
+      '/api/me/reminders': {
+        enabled: false,
+        minutesBefore: 10,
+        _links: { self: { href: '/api/me/reminders', method: 'GET' } },
+      },
+      '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
+      '/api/pipeline': pipeline,
+    }
+    return Response.json(answers[url.pathname] ?? { items: [], _links: {} })
+  })
+  return calls
+}
+
+describe('my pipeline', () => {
+  afterEach(() => {
+    act(() => toast.dismiss())
+    theApi.mockReset()
+  })
+
+  it('opens from the sidebar, after the organizations, while my account links it', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/calendar')
+
+    const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' })
+    expect(
+      within(navigation)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Organisations', 'Pipeline', 'Contacts'])
+    await userEvent.click(within(navigation).getByRole('link', { name: 'Pipeline' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pipeline' })).toBeInTheDocument()
+  })
+
+  it('shows a column per stage with its count and its estimated amount, then the zones that win and lose', async () => {
+    theApiAnswers(
+      pipelineWith(
+        { stage: 'discovery', count: 2, estimatedAmount: 8900000, opportunities: [], _links: {} },
+        { stage: 'qualification', count: 1, estimatedAmount: 3900000, opportunities: [audit], _links: {} },
+      ),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    const columns = await screen.findAllByRole('region', { name: /^Étape/ })
+    expect(columns.map((column) => column.getAttribute('aria-label'))).toEqual([
+      'Étape Découverte',
+      'Étape Qualification',
+      'Étape Proposition',
+      'Étape Entretiens client',
+      'Étape Négociation',
+    ])
+    expect(within(columns[0] as HTMLElement).getByRole('heading')).toHaveTextContent('Découverte289 000 €')
+    expect(within(columns[2] as HTMLElement).getByRole('heading')).toHaveTextContent('Proposition00 €')
+    expect(screen.getByRole('region', { name: 'Gagnée' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Perdue' })).toBeInTheDocument()
+  })
+
+  it('shows on each card its name, its organization, its interlocutor, its daily rate and its days in the stage', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    const qualification = await screen.findByRole('region', { name: 'Étape Qualification' })
+    expect(within(qualification).getByRole('listitem')).toHaveTextContent(
+      'Audit SI 2027Safran SANicolas Bonnet650 €/jDepuis 4 jours',
+    )
+  })
+
+  it('says that an organization is no longer followed, and leaves out what an opportunity does not say', async () => {
+    const bare = {
+      ...audit,
+      organization: { id: SAFRAN, name: null },
+      interlocutor: null,
+      dailyRate: null,
+      daysInStage: 0,
+    }
+    theApiAnswers(
+      pipelineWith({ stage: 'discovery', count: 1, estimatedAmount: 0, opportunities: [bare], _links: {} }),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    const discovery = await screen.findByRole('region', { name: 'Étape Découverte' })
+    expect(within(discovery).getByRole('listitem')).toHaveTextContent(
+      /^Audit SI 2027Entreprise qui n’est plus suivieEntrée aujourd’hui$/,
+    )
+  })
+})

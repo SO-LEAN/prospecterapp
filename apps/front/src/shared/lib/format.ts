@@ -23,6 +23,19 @@ export function formatNumber(value: number): string {
   return numberFormat.format(value)
 }
 
+const CENTS_IN_A_EURO = 100
+
+const euroFormat = new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: 'EUR',
+  maximumFractionDigits: 0,
+})
+
+/** An amount the API gives in euro cents, in whole euros: "39 000 €". */
+export function formatEuros(cents: number): string {
+  return euroFormat.format(cents / CENTS_IN_A_EURO)
+}
+
 // Every date and hour the SPA shows is written by one of the functions below, in one way for each case
 // (docs/architecture/front.md, "Dates and hours"). They read the browser's clock unless a time zone is given.
 
