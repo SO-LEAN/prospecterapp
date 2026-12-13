@@ -10,9 +10,11 @@ namespace Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline;
 final readonly class OpportunityInPipeline
 {
     /**
-     * @param int|null $dailyRate       in euro cents
-     * @param int|null $estimatedAmount in euro cents
-     * @param int      $daysInStage     the days since it entered its stage, on the reader's clock
+     * @param int|null     $dailyRate       in euro cents
+     * @param int|null     $estimatedAmount in euro cents
+     * @param int          $daysInStage     the days since it entered its stage, on the reader's clock
+     * @param list<string> $possibleIntents the names of the intents its state allows (`MoveOpportunity`,
+     *                                      `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`)
      */
     public function __construct(
         public string $id,
@@ -22,6 +24,7 @@ final readonly class OpportunityInPipeline
         public ?int $dailyRate,
         public ?int $estimatedAmount,
         public int $daysInStage,
+        public array $possibleIntents,
     ) {
     }
 }

@@ -110,6 +110,15 @@ final class PipelineContext implements Context
         Expect::same($expected, array_map(static fn (array $row): array => array_intersect_key($row, $expected[0] ?? []), $shown));
     }
 
+    #[Then('dans mon pipeline, :opportunity permet :intents')]
+    public function inMyPipelineItAllows(string $opportunity, string $intents): void
+    {
+        $opportunities = array_merge(...array_map(static fn (PipelineStage $stage): array => $stage->opportunities, $this->consultedPipeline()->stages));
+        $shown = Expect::present(array_find($opportunities, static fn (OpportunityInPipeline $shown): bool => $shown->name === $opportunity), sprintf('No opportunity "%s"', $opportunity));
+
+        Expect::same(explode(', ', $intents), $shown->possibleIntents);
+    }
+
     #[Then('l\'étape :stage en montre :shown, en compte :count et donne un lien vers la suite')]
     public function theStageShowsCountsAndLinksTheRest(string $stage, int $shown, int $count): void
     {
