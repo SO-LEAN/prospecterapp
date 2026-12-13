@@ -57,8 +57,8 @@ final readonly class ConsultOpportunityHistoryHandler implements QueryHandler
     {
         $closedAt = $opportunity->closedAt ?? throw new \LogicException('A closed opportunity has its closing moment');
 
-        return (null === $query->closedFrom || $closedAt >= $query->closedFrom->setTime(0, 0))
-            && (null === $query->closedTo || $closedAt < $query->closedTo->setTime(0, 0)->modify('+1 day'));
+        return (null === $query->closedFrom || $closedAt >= $query->closedFrom)
+            && (null === $query->closedTo || $closedAt < $query->closedTo->modify('+1 day'));
     }
 
     /**
