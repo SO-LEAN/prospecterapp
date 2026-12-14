@@ -6,6 +6,7 @@ namespace Tests\App\Accounts;
 
 use App\Accounts\Persistence\AccountsKeys;
 use App\Accounts\Persistence\DynamoSignUpRepository;
+use App\Shared\Typed;
 use Prospecter\Core\Accounts\Application\Port\ListedSignUpRetriever;
 use Prospecter\Core\Accounts\Application\Port\MySignUpRetriever;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
@@ -101,6 +102,17 @@ class DynamoSignUpRetrieversTest extends ApiTestCase
             new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS),
             new \DateTimeImmutable(self::CONFIRMED_AT),
         ), $this->listed()->of($signUp->id()));
+    }
+
+    public function testASignUpWrittenBeforeItsAttemptsWereKeptIsListedWithOne(): void
+    {
+        $signUp = $this->aConfirmedSignUpOf('Atelier Martin');
+        $table = self::tableOf('accounts');
+        $item = self::storedItem($table, AccountsKeys::signUp($signUp->id()->value), AccountsKeys::SIGN_UP);
+        $item['signUp'] = array_diff_key(Typed::document($item['signUp']), ['attempts' => true]);
+        $table->batch([$item]);
+
+        $this->assertSame(1, $this->listed()->of($signUp->id())->attempts);
     }
 
     public function testASignUpNeverSavedIsUnknownToTheSuperAdministrator(): void
