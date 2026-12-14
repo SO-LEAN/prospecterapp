@@ -213,6 +213,43 @@ describe('the super administrator’s mode', () => {
     expect(await screen.findByText('Aucune inscription n’attend de décision.')).toBeInTheDocument()
   })
 
+  it('says when no sign-up was refused', async () => {
+    theApiAnswers(aSuperAdministrator, { '/api/sign-ups?list=refused': listOf('refused') })
+    await renderTheSpaAt('/super-admin/sign-ups/refused')
+
+    expect(await screen.findByText('Aucune inscription refusée.')).toBeInTheDocument()
+  })
+
+  it('names a sign-up without a corporate name as such', async () => {
+    const unnamed = { ...atelierMartin, organization: { corporateName: null, form: null } }
+    theApiAnswers(aSuperAdministrator, { '/api/sign-ups?list=toValidate': listOf('toValidate', unnamed) })
+    await renderTheSpaAt('/super-admin/sign-ups')
+
+    expect(await screen.findByRole('listitem', { name: 'Sans raison sociale' })).toHaveTextContent(
+      'julie@example.com',
+    )
+  })
+
+  it('keeps every decision on a sign-up disabled while one is sent', async () => {
+    theApiAnswers(aSuperAdministrator, {
+      '/api/sign-ups?list=toValidate': listOf('toValidate', atelierMartin),
+    })
+    const answer = theApi.getMockImplementation()
+    theApi.mockImplementation(async (input) =>
+      (input as Request).method === 'POST'
+        ? new Promise<Response>(() => {})
+        : (answer as typeof fetch)(input),
+    )
+    await renderTheSpaAt('/super-admin/sign-ups')
+    const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
+
+    await userEvent.click(within(martin).getByRole('button', { name: 'Accepter' }))
+
+    for (const decision of ['Accepter', 'Refuser', 'Geler']) {
+      expect(within(martin).getByRole('button', { name: decision })).toBeDisabled()
+    }
+  })
+
   it('lists the refused sign-ups apart', async () => {
     const refused = {
       ...atelierMartin,
