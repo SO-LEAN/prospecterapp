@@ -37,7 +37,7 @@ final readonly class FreezeASignUpController
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a super administrator', content: new ProblemContent())]
     #[OA\Response(response: 404, description: 'Unknown sign-up', content: new ProblemContent())]
-    #[OA\Response(response: 409, description: 'Not to validate: awaiting its confirmation, frozen, refused or accepted already', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The sign-up awaits no decision: its email is unconfirmed, or it is frozen, refused or accepted already', content: new ProblemContent())]
     public function __invoke(string $id): JsonResponse
     {
         $this->commandBus->dispatch(new FreezeASignUp(id: $id, executedAt: $this->clock->now()));

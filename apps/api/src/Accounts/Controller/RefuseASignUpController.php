@@ -39,7 +39,7 @@ final readonly class RefuseASignUpController
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a super administrator', content: new ProblemContent())]
     #[OA\Response(response: 404, description: 'Unknown sign-up', content: new ProblemContent())]
-    #[OA\Response(response: 409, description: 'Not to validate: awaiting its confirmation, refused or accepted already', content: new ProblemContent())]
+    #[OA\Response(response: 409, description: 'The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already', content: new ProblemContent())]
     public function __invoke(string $id): JsonResponse
     {
         $this->commandBus->dispatch(new RefuseASignUp(id: $id, executedAt: $this->clock->now()));

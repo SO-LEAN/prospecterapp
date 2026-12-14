@@ -9628,7 +9628,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Not to validate: awaiting its confirmation, refused or accepted already */
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9684,7 +9684,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Not to validate: awaiting its confirmation, frozen, refused or accepted already */
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is frozen, refused or accepted already */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9740,7 +9740,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description Not to validate: awaiting its confirmation, refused or accepted already */
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
             409: {
                 headers: {
                     [name: string]: unknown;
