@@ -1,20 +1,18 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ExchangeDetail } from '@/features/exchanges/queries'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { useLinkExchange, useUnlinkExchange } from '../mutations'
-
-type ExchangeOpportunity = ExchangeDetail['opportunities'][number]
+import type { ExchangeOpportunity } from '../queries'
 
 /**
  * The opportunities of the exchange's organizations, each ticked while its timeline shows the exchange. Ticking one
  * links the exchange to it, unticking unlinks it, by the link the opportunity offers: an exchange may join several.
  */
-export function ExchangeOpportunities({ exchange }: { exchange: ExchangeDetail }) {
+export function ExchangeOpportunities({ opportunities }: { opportunities: ExchangeOpportunity[] }) {
   const { t } = useTranslation()
   const title = useId()
 
-  if (exchange.opportunities.length === 0) return null
+  if (opportunities.length === 0) return null
 
   return (
     <section className="space-y-2">
@@ -22,7 +20,7 @@ export function ExchangeOpportunities({ exchange }: { exchange: ExchangeDetail }
         {t('exchanges.detail.opportunities')}
       </h3>
       <ul aria-labelledby={title} className="space-y-1">
-        {exchange.opportunities.map((opportunity) => (
+        {opportunities.map((opportunity) => (
           <OpportunityChoice key={opportunity.id} opportunity={opportunity} />
         ))}
       </ul>

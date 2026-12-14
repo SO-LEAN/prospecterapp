@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { ExchangeDetailSheet, type StartWith } from './exchange-detail'
+import { ExchangeDetailSheet, type OpportunitiesOf, type StartWith } from './exchange-detail'
 import type { ContactSummaryOf } from './exchange-interlocutor'
 
 /**
@@ -24,7 +24,13 @@ export function useOpenTheExchange() {
  * The panel of the exchange that the address names (`?exchange=`), over any page. Closing it leaves the page as it
  * was, its address without the exchange.
  */
-export function OpenedExchange({ contactSummary }: { contactSummary: ContactSummaryOf }) {
+export function OpenedExchange({
+  contactSummary,
+  opportunitiesOf,
+}: {
+  contactSummary: ContactSummaryOf
+  opportunitiesOf?: OpportunitiesOf
+}) {
   const { exchange, on } = useSearch({ strict: false })
   const navigate = useNavigate()
 
@@ -33,6 +39,7 @@ export function OpenedExchange({ contactSummary }: { contactSummary: ContactSumm
       exchangeId={exchange ?? null}
       startWith={on}
       contactSummary={contactSummary}
+      opportunitiesOf={opportunitiesOf}
       onClose={() =>
         void navigate({
           to: '.',

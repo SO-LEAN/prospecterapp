@@ -1,9 +1,8 @@
 import { type QueryClient, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ExchangeOpportunities } from '@/features/opportunities/components/exchange-opportunities'
 import type { Link } from '@/shared/api/commands'
 import { formatMoment, telUrl } from '@/shared/lib/format'
 import { memberName } from '@/shared/lib/member-name'
@@ -62,14 +61,24 @@ type Props = {
   /** A line's gesture opens it on its report, to mark it done, or on its move. */
   startWith?: StartWith
   contactSummary?: ContactSummaryOf
+  opportunitiesOf?: OpportunitiesOf
 }
+
+/** What the layout shows of the opportunities the exchange may join, which Sales gives with it. */
+export type OpportunitiesOf = (opportunities: ExchangeDetail['opportunities']) => ReactNode
 
 /**
  * The whole exchange, in the panel that slides from the right on every screen, over the page it was opened from. That
  * page stays where it was. Échap or a click outside closes it. The panel has no trigger: once it closes, the focus goes
  * back to what held it when the panel opened, such as the line opened, without scrolling the page.
  */
-export function ExchangeDetailSheet({ exchangeId, onClose, startWith, contactSummary }: Props) {
+export function ExchangeDetailSheet({
+  exchangeId,
+  onClose,
+  startWith,
+  contactSummary,
+  opportunitiesOf,
+}: Props) {
   const { t } = useTranslation()
   const focusBack = useTheFocusBackOnClose()
 
@@ -87,6 +96,7 @@ export function ExchangeDetailSheet({ exchangeId, onClose, startWith, contactSum
             onErased={onClose}
             startWith={startWith}
             contactSummary={contactSummary}
+            opportunitiesOf={opportunitiesOf}
           />
         )}
       </SheetContent>
@@ -115,6 +125,7 @@ type PanelProps = {
   /** The dashboard opens it on its report, to mark it done at once, or on its move. */
   startWith?: StartWith
   contactSummary?: ContactSummaryOf
+  opportunitiesOf?: OpportunitiesOf
 }
 
 export type StartWith = (typeof OPENED_ON)[number]
@@ -127,7 +138,7 @@ function offered(startWith: StartWith | undefined, { _links }: ExchangeDetail): 
 }
 
 /** The whole exchange and what it offers, read from the API, then who it is with. */
-function ExchangePanel({ exchangeId, onErased, startWith, contactSummary }: PanelProps) {
+function ExchangePanel({ exchangeId, onErased, startWith, contactSummary, opportunitiesOf }: PanelProps) {
   const exchange = useQuery(exchangeQuery(exchangeId))
 
   if (!exchange.data) {
@@ -141,7 +152,12 @@ function ExchangePanel({ exchangeId, onErased, startWith, contactSummary }: Pane
 
   return (
     <>
-      <Exchange exchange={exchange.data} onErased={onErased} startWith={startWith} />
+      <Exchange
+        exchange={exchange.data}
+        onErased={onErased}
+        startWith={startWith}
+        opportunitiesOf={opportunitiesOf}
+      />
       <ExchangeInterlocutor exchange={exchange.data} contactSummary={contactSummary} />
     </>
   )
@@ -172,6 +188,7 @@ function Exchange({
   exchange,
   onErased,
   startWith,
+  opportunitiesOf,
 }: { exchange: ExchangeDetail } & Omit<PanelProps, 'exchangeId' | 'contactSummary'>) {
   const { t } = useTranslation()
   const [correcting, setCorrecting] = useState<Correcting>(offered(startWith, exchange))
@@ -326,7 +343,7 @@ function Exchange({
         )}
       </div>
       <ExchangeAttachments exchange={exchange} />
-      <ExchangeOpportunities exchange={exchange} />
+      {opportunitiesOf?.(exchange.opportunities)}
       <div className="flex flex-wrap gap-2">
         <PlannedExchangeActions
           exchange={exchange}
