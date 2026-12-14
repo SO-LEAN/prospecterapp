@@ -88,7 +88,7 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
             [$this->account->value, 'Audit SI 2027', self::SAFRAN, self::ALTEN, self::NICOLAS, self::EXCHANGE, 'discovery', 65000, '2027-01-04', 60, 3900000, null],
             [$sheet->accountId, $sheet->name, $sheet->organizationId, $sheet->endClientId, $sheet->interlocutorId, $sheet->openedFromExchangeId, $sheet->stage, $sheet->dailyRate, $sheet->startsOn?->format('Y-m-d'), $sheet->days, $sheet->estimatedAmount, $sheet->outcome],
         );
-        $this->assertSame(['MoveOpportunity', 'WinOpportunity', 'LoseOpportunity', 'ReviseOpportunity', 'EraseOpportunity'], $sheet->possibleIntents);
+        $this->assertSame(['MoveOpportunity', 'WinOpportunity', 'LoseOpportunity', 'ReviseOpportunity', 'EraseOpportunity', 'LinkExchange', 'UnlinkExchange'], $sheet->possibleIntents);
     }
 
     public function testTheSheetOfALostOneSaysWhyAndWhen(): void

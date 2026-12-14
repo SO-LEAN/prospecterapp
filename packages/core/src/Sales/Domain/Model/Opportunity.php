@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Sales\Domain\Model;
 
+use Prospecter\Core\Sales\Domain\Event\ExchangeLinked;
+use Prospecter\Core\Sales\Domain\Event\ExchangeUnlinked;
 use Prospecter\Core\Sales\Domain\Event\InterlocutorForgotten;
 use Prospecter\Core\Sales\Domain\Event\OpportunityErased;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
@@ -12,6 +14,7 @@ use Prospecter\Core\Sales\Domain\Event\OpportunityOpened;
 use Prospecter\Core\Sales\Domain\Event\OpportunityRevised;
 use Prospecter\Core\Sales\Domain\Event\OpportunityWon;
 use Prospecter\Core\Sales\Domain\Exception\ClosedOpportunity;
+use Prospecter\Core\Sales\Domain\Exception\ExchangeOfAnotherOrganization;
 use Prospecter\Core\Sales\Domain\Exception\NotAContactOfTheOrganization;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
@@ -30,6 +33,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 final class Opportunity implements ReleasesEvents
 {
     use RecordsEvents;
+
+    /** @var list<ExchangeId> the exchanges that made it progress, in the order they were linked */
+    private array $exchanges = [];
 
     /**
      * @param list<StageEntry> $stages
@@ -154,6 +160,53 @@ final class Opportunity implements ReleasesEvents
         $this->deal = $this->deal->withoutInterlocutor();
         $this->modifiedAt = $at;
         $this->recordThat(new InterlocutorForgotten($this->accountId, $this->id, $at));
+    }
+
+    /**
+     * Open or closed, it takes an exchange kept for an organization it involves: the one it deals with, or its end
+     * client. An exchange already linked changes nothing. Nobody links it when it is the only open opportunity of the
+     * exchange's organizations.
+     *
+     * @throws ExchangeOfAnotherOrganization
+     */
+    public function linkExchange(LinkableExchange $exchange, ?MemberId $by, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(OpportunityIntent::LinkExchange);
+        if (!array_any($exchange->organizations, $this->involves(...))) {
+            throw ExchangeOfAnotherOrganization::refused($exchange->id);
+        }
+        if ($this->links($exchange->id)) {
+            return;
+        }
+        $this->exchanges[] = $exchange->id;
+        $this->modifiedAt = $at;
+        $this->recordThat(new ExchangeLinked($this->accountId, $by, $this->id, $exchange->id, $at));
+    }
+
+    /**
+     * Open or closed. An exchange it does not link changes nothing. Nobody unlinks it when Prospecting erases it.
+     */
+    public function unlinkExchange(ExchangeId $exchange, ?MemberId $by, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(OpportunityIntent::UnlinkExchange);
+        if (!$this->links($exchange)) {
+            return;
+        }
+        $this->exchanges = array_values(array_filter($this->exchanges, static fn (ExchangeId $linked): bool => !$linked->equals($exchange)));
+        $this->modifiedAt = $at;
+        $this->recordThat(new ExchangeUnlinked($this->accountId, $by, $this->id, $exchange, $at));
+    }
+
+    #[\NoDiscard]
+    public function involves(OrganizationId $organization): bool
+    {
+        return $this->deal->organization->equals($organization) || true === $this->deal->endClient?->equals($organization);
+    }
+
+    #[\NoDiscard]
+    public function links(ExchangeId $exchange): bool
+    {
+        return array_any($this->exchanges, static fn (ExchangeId $linked): bool => $linked->equals($exchange));
     }
 
     #[\NoDiscard]

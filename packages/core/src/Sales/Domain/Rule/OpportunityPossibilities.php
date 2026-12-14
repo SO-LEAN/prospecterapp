@@ -21,6 +21,8 @@ final class OpportunityPossibilities
             ...($closed ? [] : [OpportunityIntent::MoveOpportunity, OpportunityIntent::WinOpportunity, OpportunityIntent::LoseOpportunity]),
             OpportunityIntent::ReviseOpportunity,
             OpportunityIntent::EraseOpportunity,
+            OpportunityIntent::LinkExchange,
+            OpportunityIntent::UnlinkExchange,
         ];
     }
 }

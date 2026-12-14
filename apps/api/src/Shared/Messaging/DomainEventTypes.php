@@ -165,6 +165,8 @@ final readonly class DomainEventTypes extends EventTypes
             'VideoCallLinkReceived.v1' => Prospecting\VideoCallLinkReceived::class,
         ],
         'prospecter.sales.internal' => [
+            'ExchangeLinked.v1' => Sales\ExchangeLinked::class,
+            'ExchangeUnlinked.v1' => Sales\ExchangeUnlinked::class,
             'InterlocutorForgotten.v1' => Sales\InterlocutorForgotten::class,
             'OpportunityErased.v2' => Sales\OpportunityErased::class,
             'OpportunityLost.v1' => Sales\OpportunityLost::class,

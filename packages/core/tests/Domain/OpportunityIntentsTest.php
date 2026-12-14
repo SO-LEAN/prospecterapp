@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Core\Domain;
 
 use PHPUnit\Framework\TestCase;
+use Prospecter\Core\Sales\Domain\Event\ExchangeLinked;
+use Prospecter\Core\Sales\Domain\Event\ExchangeUnlinked;
 use Prospecter\Core\Sales\Domain\Event\OpportunityErased;
 use Prospecter\Core\Sales\Domain\Event\OpportunityLost;
 use Prospecter\Core\Sales\Domain\Event\OpportunityMoved;
@@ -15,6 +17,8 @@ use Prospecter\Core\Sales\Domain\Exception\ClosedOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
+use Prospecter\Core\Sales\Domain\Model\ExchangeId;
+use Prospecter\Core\Sales\Domain\Model\LinkableExchange;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
@@ -41,6 +45,7 @@ final class OpportunityIntentsTest extends TestCase
     private const string MEMBER = '0190a1c0-0000-7000-8000-000000000002';
     private const string OPPORTUNITY = '0190a1c0-0000-7000-8000-000000000003';
     private const string ORGANIZATION = '0190a1c0-0000-7000-8000-000000000004';
+    private const string EXCHANGE = '0190a1c0-0000-7000-8000-000000000006';
     private const string NOW = '2026-12-10 10:00';
 
     public function testAnOpenOpportunityOffersEveryIntent(): void
@@ -48,9 +53,9 @@ final class OpportunityIntentsTest extends TestCase
         $this->assertSame(OpportunityIntent::cases(), OpportunityPossibilities::given(closed: false));
     }
 
-    public function testAClosedOpportunityIsOnlyRevisedOrErased(): void
+    public function testAClosedOpportunityIsOnlyRevisedErasedOrLinkedToItsExchanges(): void
     {
-        $this->assertSame([OpportunityIntent::ReviseOpportunity, OpportunityIntent::EraseOpportunity], OpportunityPossibilities::given(closed: true));
+        $this->assertSame([OpportunityIntent::ReviseOpportunity, OpportunityIntent::EraseOpportunity, OpportunityIntent::LinkExchange, OpportunityIntent::UnlinkExchange], OpportunityPossibilities::given(closed: true));
     }
 
     public function testOpeningRecordsItsEvent(): void
@@ -96,6 +101,29 @@ final class OpportunityIntentsTest extends TestCase
         $opportunity->erase($this->member(), $this->now());
 
         $this->assertRecorded(OpportunityErased::class, $opportunity);
+    }
+
+    public function testLinkingAnExchangeToAClosedOpportunityRecordsItsEvent(): void
+    {
+        $opportunity = $this->aWonOpportunity();
+        $opportunity->linkExchange($this->anExchangeOfItsOrganization(), $this->member(), $this->now());
+
+        $this->assertRecorded(ExchangeLinked::class, $opportunity);
+    }
+
+    public function testUnlinkingAnExchangeFromAClosedOpportunityRecordsItsEvent(): void
+    {
+        $opportunity = $this->anOpenOpportunity();
+        $opportunity->linkExchange($this->anExchangeOfItsOrganization(), $this->member(), $this->now());
+        $opportunity->win($this->member(), $this->now());
+        $opportunity->unlinkExchange(new ExchangeId(self::EXCHANGE), $this->member(), $this->now());
+
+        $this->assertRecorded(ExchangeUnlinked::class, $opportunity);
+    }
+
+    private function anExchangeOfItsOrganization(): LinkableExchange
+    {
+        return new LinkableExchange(new ExchangeId(self::EXCHANGE), [new OrganizationId(self::ORGANIZATION)]);
     }
 
     public function testAClosedOpportunityDoesNotMove(): void

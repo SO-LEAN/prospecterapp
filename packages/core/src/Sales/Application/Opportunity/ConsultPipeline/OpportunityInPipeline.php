@@ -14,7 +14,8 @@ final readonly class OpportunityInPipeline
      * @param int|null     $estimatedAmount in euro cents
      * @param int          $daysInStage     the days since it entered its stage, on the reader's clock
      * @param list<string> $possibleIntents the names of the intents its state allows (`MoveOpportunity`,
-     *                                      `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`)
+     *                                      `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`,
+     *                                      `LinkExchange`, `UnlinkExchange`)
      */
     public function __construct(
         public string $id,
