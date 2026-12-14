@@ -1773,7 +1773,6 @@ export const fr = {
     noteTheExchange: 'Noter l’échange ?',
     noteTheExchangeAction: 'Noter l’échange',
   },
-  /** The API's refusals, keyed by their reason (ADR 0073). A reason unknown here shows as the API words it. */
   superAdministrator: {
     enter: 'Super administrateur',
     banner: 'Mode super administrateur',
@@ -1807,6 +1806,7 @@ export const fr = {
       frozen: 'L’inscription est gelée.',
     },
   },
+  /** The API's refusals, keyed by their reason (ADR 0073). A reason unknown here shows as the API words it. */
   refusals: {
     windowTooShort: 'Une plage dure au moins {{minutes}} minutes.',
     windowOffTheQuarterHour:
