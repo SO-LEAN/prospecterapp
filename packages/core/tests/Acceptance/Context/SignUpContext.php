@@ -11,9 +11,12 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
+use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganization;
+use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Accounts\Domain\Event\SignUpEvent;
+use Prospecter\Core\Accounts\Domain\Model\SignUpList;
 use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
@@ -27,6 +30,10 @@ final class SignUpContext implements Context
     use SharesTheScenario;
 
     private const int EVERY_ACCOUNT = 100;
+    private const int EVERY_SIGN_UP = 100;
+
+    private ?SignUpPage $page = null;
+    private int $max = self::EVERY_SIGN_UP;
 
     private ?string $mySignUp = null;
     private ?string $accountToOpen = null;
@@ -75,6 +82,67 @@ final class SignUpContext implements Context
         $this->application->dispatch(new AcceptASignUp($id, $this->application->newIdentity(), $this->application->now()));
     }
 
+    #[When('le super administrateur liste les inscriptions à valider')]
+    public function theSuperAdministratorListsTheSignUpsToValidate(): void
+    {
+        $this->page = $this->application->listTheSignUps(SignUpList::ToValidate->value, null, self::EVERY_SIGN_UP);
+    }
+
+    #[When('le super administrateur liste les inscriptions à valider, :max à la fois')]
+    public function theSuperAdministratorListsTheSignUpsToValidateBySlices(int $max): void
+    {
+        $this->max = $max;
+        $this->page = $this->application->listTheSignUps(SignUpList::ToValidate->value, null, $max);
+    }
+
+    #[When('le super administrateur voit l\'inscription de :name')]
+    public function theSuperAdministratorViewsTheSignUpOf(string $name): void
+    {
+        $this->theSuperAdministratorViewsTheSignUp($this->signUpOf($name));
+    }
+
+    #[When('le super administrateur voit l\'inscription :id')]
+    public function theSuperAdministratorViewsTheSignUp(string $id): void
+    {
+        $signUp = $this->application->viewASignUp($id);
+        $this->page = null === $signUp ? null : new SignUpPage([$signUp], null);
+    }
+
+    #[When('il liste les suivantes')]
+    public function heListsTheNextOnes(): void
+    {
+        $next = Expect::present($this->page?->next, 'A next slice was expected');
+        $this->page = $this->application->listTheSignUps(SignUpList::ToValidate->value, $next, $this->max);
+    }
+
+    #[Then('il voit les inscriptions :names, puis d\'autres')]
+    public function heSeesTheSignUpsThenOthers(string $names): void
+    {
+        $this->expectTheSignUpsNamed($names);
+        Expect::that(null !== $this->page?->next, 'Other sign-ups were expected after these');
+    }
+
+    #[Then('il voit les inscriptions :names, et aucune autre')]
+    public function heSeesTheSignUpsAndNoOther(string $names): void
+    {
+        $this->expectTheSignUpsNamed($names);
+        Expect::that(null === $this->page?->next, 'No other sign-up was expected');
+    }
+
+    #[Then('il voit les inscriptions :')]
+    public function heSeesTheSignUps(TableNode $table): void
+    {
+        $page = Expect::present($this->page, sprintf('The sign-ups were expected, got: %s', $this->application->refusal()?->getMessage()));
+
+        Expect::same($table->getHash(), array_map(static fn (ListedSignUp $signUp): array => [
+            'raison sociale' => (string) $signUp->organizationCorporateName,
+            'forme juridique' => (string) $signUp->organizationForm,
+            'statut' => $signUp->status,
+            'tentatives' => (string) $signUp->attempts,
+            'il peut' => implode(', ', Vocabulary::describeIntents($signUp->possibleIntents)),
+        ], $page->signUps));
+    }
+
     #[When('je me connecte en personne qui a inscrit :name')]
     public function iSignInAsThePersonWhoSignedUp(string $name): void
     {
@@ -117,6 +185,12 @@ final class SignUpContext implements Context
         $published = array_values(array_filter($this->application->events->published(SignUpEvent::class), static fn (SignUpEvent $published): bool => new \ReflectionClass($published)->getShortName() === $event));
 
         Expect::same([[$this->mySignUp, $this->accountToOpen, null]], array_map(static fn (SignUpEvent $published): array => [$published->signUpId->value, $published->accountId->value, $published->by], $published));
+    }
+
+    private function expectTheSignUpsNamed(string $names): void
+    {
+        $page = Expect::present($this->page, sprintf('The sign-ups were expected, got: %s', $this->application->refusal()?->getMessage()));
+        Expect::same(explode(', ', $names), array_map(static fn (ListedSignUp $signUp): ?string => $signUp->organizationCorporateName, $page->signUps));
     }
 
     private function signUpOf(string $name): string

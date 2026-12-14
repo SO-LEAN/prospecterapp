@@ -77,6 +77,10 @@ final class Vocabulary
         'EraseToDo' => 'supprimer l\'action',
         'Complete' => 'compléter',
         'RegisterAMember' => 'inscrire un membre',
+        'Accept' => 'accepter',
+        'Refuse' => 'refuser',
+        'Freeze' => 'geler',
+        'SignUpAgain' => 's\'inscrire de nouveau',
     ];
 
     private const string MOMENT = 'Y-m-d H:i';

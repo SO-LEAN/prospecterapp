@@ -175,6 +175,14 @@ final class InMemoryDatabase
         return null === $signUp ? null : clone $signUp;
     }
 
+    /**
+     * @return list<SignUp> in the order they were stored first
+     */
+    public function signUps(): array
+    {
+        return array_values(array_map(static fn (SignUp $signUp): SignUp => clone $signUp, $this->signUps));
+    }
+
     public function storeBookingPage(BookingPage $page): void
     {
         $this->bookingPages[$page->host()->value] = self::withoutItsEvents($page);
