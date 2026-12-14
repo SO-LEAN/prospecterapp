@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
@@ -151,7 +152,7 @@ final class FollowUpTest extends TestCase
 
     private function exchange(ExchangeStatus $status, string $at, Channel $channel): TrackedExchange
     {
-        return new TrackedExchange(new ExchangeId('0193a000-0000-7000-8000-'.substr(md5($at.$status->value), 0, 12)), $status, new \DateTimeImmutable($at), $channel);
+        return new TrackedExchange(new ExchangeId('0193a000-0000-7000-8000-'.substr(md5($at.$status->value), 0, 12)), $status, new \DateTimeImmutable($at), $channel, Direction::Outbound);
     }
 
     /**

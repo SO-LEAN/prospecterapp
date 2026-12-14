@@ -11,11 +11,15 @@ use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Milestone;
+use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * An organization's follow-up as its item keeps it: moments, channels and counts only.
+ * An organization's follow-up as its item keeps it: moments, channels, counts, the prospecting status its exchanges
+ * give and the ids of the opportunities won with it. A follow-up kept before its status reads as never contacted until
+ * `app:follow-ups:rebuild` recomputes it.
  */
 final class FollowUpDocument
 {
@@ -34,6 +38,8 @@ final class FollowUpDocument
             'planned' => array_map(self::milestoneDocument(...), Typed::objects($state['planned'], Milestone::class)),
             'openToDos' => Typed::int($state['openToDos']),
             'nextDue' => null === $due ? null : ['day' => $due->day, 'time' => $due->time],
+            'statusByExchanges' => Typed::object($state['byExchanges'], ProspectingStatus::class)->value,
+            'wonOpportunities' => array_map(strval(...), Typed::objects($state['wonOpportunities'], OpportunityId::class)),
         ];
     }
 
@@ -49,6 +55,8 @@ final class FollowUpDocument
             'planned' => array_map(self::milestone(...), Typed::documents($document['planned'])),
             'openToDos' => Typed::int($document['openToDos']),
             'nextDue' => null === $due ? null : Hydrator::restore(Due::class, ['day' => Typed::string($due['day']), 'time' => Typed::stringOrNull($due['time'])]),
+            'byExchanges' => ProspectingStatus::from(Typed::string($document['statusByExchanges'] ?? ProspectingStatus::NeverContacted->value)),
+            'wonOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['wonOpportunities'] ?? [])),
         ]);
     }
 

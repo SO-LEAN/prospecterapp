@@ -67,6 +67,7 @@ final readonly class DynamoHeldExchangeRetriever implements HeldExchangeRetrieve
             Typed::string($document['createdBy']),
             ExchangeDocument::statusOf($document)->value,
             Typed::string($facts['channel']),
+            Typed::string($facts['direction']),
             Documents::momentOf(Typed::string($facts['occurredAt'])),
             ExchangeDocument::durationInMinutesOf($facts),
             Typed::stringOrNull($facts['place'] ?? null),
