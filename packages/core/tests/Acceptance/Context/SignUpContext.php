@@ -12,6 +12,7 @@ use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
+use Prospecter\Core\Accounts\Application\SignUp\RefuseASignUp\RefuseASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganization;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
@@ -80,6 +81,26 @@ final class SignUpContext implements Context
     public function theSuperAdministratorAcceptsTheSignUp(string $id): void
     {
         $this->application->dispatch(new AcceptASignUp($id, $this->application->newIdentity(), $this->application->now()));
+    }
+
+    #[When('le super administrateur refuse l\'inscription de :name')]
+    public function theSuperAdministratorRefuses(string $name): void
+    {
+        $this->application->dispatch(new RefuseASignUp($this->signUpOf($name), $this->application->now()));
+    }
+
+    #[Then('le super administrateur ne voit aucune inscription à valider')]
+    public function theSuperAdministratorSeesNoSignUpToValidate(): void
+    {
+        $this->theSuperAdministratorListsTheSignUpsToValidate();
+        Expect::same([], Expect::present($this->page, 'The sign-ups were expected')->signUps);
+    }
+
+    #[Then('parmi les inscriptions refusées, il voit :')]
+    public function amongTheRefusedSignUpsHeSees(TableNode $table): void
+    {
+        $this->page = $this->application->listTheSignUps(SignUpList::Refused->value, null, self::EVERY_SIGN_UP);
+        $this->heSeesTheSignUps($table);
     }
 
     #[When('le super administrateur liste les inscriptions à valider')]
