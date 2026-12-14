@@ -30,6 +30,7 @@ const REMOVE_LOGO = { href: `/api/organizations/${ACME}/logo`, method: 'DELETE' 
 
 const anOrganization = (organization: Partial<Organization> = {}): Organization => ({
   id: ACME,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'Acme Corp',
   legalIdentity: { corporateName: 'Acme Corp' },

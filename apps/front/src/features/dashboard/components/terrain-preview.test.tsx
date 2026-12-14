@@ -10,6 +10,7 @@ const STRASBOURG = { latitude: 48.58, longitude: 7.75 }
 function markersIn(postalCode: string, count: number): DashboardMarker[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `${postalCode}-${index}`,
+    prospectingStatus: 'neverContacted',
     name: `Organisation ${postalCode} ${index}`,
     postalCode,
     city: null,

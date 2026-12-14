@@ -56,6 +56,7 @@ const NOWHERE = '0190a1c0-0000-7000-8000-00000000a002'
 
 const safran: OrganizationSummary = {
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   name: 'Safran SA',
   city: 'Paris',
   location: { latitude: 48.8566, longitude: 2.3522 },
@@ -67,6 +68,7 @@ const SNCF = '0190a1c0-0000-7000-8000-00000000a003'
 
 const acme: OrganizationSummary = {
   id: ACME,
+  prospectingStatus: 'neverContacted',
   name: 'ACME',
   city: 'Lyon',
   possibleDuplicates: [],
@@ -126,6 +128,7 @@ describe('the organizations’ map', () => {
   it('lists the unlocated organizations beside the map, each leading to its address section', async () => {
     const nowhere: OrganizationSummary = {
       id: NOWHERE,
+      prospectingStatus: 'neverContacted',
       name: 'Nowhere',
       possibleDuplicates: [],
       contacts: 0,
@@ -157,6 +160,7 @@ describe('the organizations’ map', () => {
   it('announces, without a search, every organization to locate as Reporting counts them, not the loaded ones', async () => {
     const nowhere: OrganizationSummary = {
       id: NOWHERE,
+      prospectingStatus: 'neverContacted',
       name: 'Nowhere',
       possibleDuplicates: [],
       contacts: 0,
@@ -183,6 +187,7 @@ describe('the organizations’ map', () => {
   it('reaches, without a search, the organizations to locate beyond the first slice', async () => {
     const sncf: OrganizationSummary = {
       id: SNCF,
+      prospectingStatus: 'neverContacted',
       name: 'SNCF SA',
       city: 'Saint-Denis',
       possibleDuplicates: [],

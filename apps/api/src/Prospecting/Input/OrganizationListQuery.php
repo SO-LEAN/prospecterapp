@@ -10,6 +10,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class OrganizationListQuery
 {
     public const array ORDERS = ['newest', 'lastExchangeAscending', 'lastExchangeDescending'];
+    public const string STATUSES_DESCRIPTION = 'Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client';
+    private const string SEPARATOR = ',';
 
     public function __construct(
         #[Assert\Length(max: 100)]
@@ -21,6 +23,17 @@ final readonly class OrganizationListQuery
         public string $order = 'newest',
         #[OA\Property(description: 'Only the organizations with neither an exchange to come nor an open to-do')]
         public bool $withoutNextStep = false,
+        #[Assert\Regex(pattern: '/^((neverContacted|contacted|inConversation|client)(,|$))*$/', message: 'Give prospecting statuses among neverContacted, contacted, inConversation and client, separated by commas.')]
+        #[OA\Property(description: self::STATUSES_DESCRIPTION, example: 'neverContacted,contacted')]
+        public string $status = '',
     ) {
+    }
+
+    /**
+     * @return list<string> none keeps every status
+     */
+    public function statuses(): array
+    {
+        return '' === $this->status ? [] : explode(self::SEPARATOR, $this->status);
     }
 }

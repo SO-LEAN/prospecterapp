@@ -19,6 +19,9 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
  */
 final readonly class OrganizationResource
 {
+    public const array PROSPECTING_STATUSES = ['neverContacted', 'contacted', 'inConversation', 'client'];
+    public const string PROSPECTING_STATUS_DESCRIPTION = 'Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it';
+
     /**
      * @param list<string>                    $contactIds         the persons prospected in it. GET /api/organizations/{id}/contacts reads them
      * @param list<PossibleDuplicateResource> $possibleDuplicates the account's organizations that it resembles
@@ -44,6 +47,8 @@ final readonly class OrganizationResource
         public bool $createdByAnAI,
         #[OA\Property(description: RevisionDescription::OF_A_RECORD)]
         public int $revision,
+        #[OA\Property(enum: self::PROSPECTING_STATUSES, description: self::PROSPECTING_STATUS_DESCRIPTION)]
+        public string $prospectingStatus,
     ) {
     }
 }

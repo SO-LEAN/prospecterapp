@@ -95,6 +95,7 @@ const theVideoCallWithAcme: DayExchange = {
 
 const acme: Organization = {
   id: ACME,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'ACME',
   legalIdentity: { corporateName: 'ACME' },

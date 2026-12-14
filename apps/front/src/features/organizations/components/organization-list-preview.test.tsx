@@ -10,6 +10,7 @@ const SAFRAN = '0190a1c0-0000-7000-8000-000000000101'
 
 const safran: OrganizationInList = {
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   name: 'Safran SA',
   postalCode: '75015',
   city: 'Paris',
@@ -27,6 +28,7 @@ const safran: OrganizationInList = {
 
 const itsRecord = (contactDetails: Organization['contactDetails']): Organization => ({
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },

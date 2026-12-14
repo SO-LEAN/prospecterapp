@@ -49,6 +49,7 @@ final readonly class OrganizationSearchComposition
             after: $query->after,
             order: $query->order,
             withoutNextStep: $query->withoutNextStep,
+            statuses: $query->statuses(),
         ), $presenter);
 
         return new OrganizationListResource($this->organizationsInList->of($memberId, $presenter->resource->items, $this->named($memberId, $presenter->contactsFound)), $presenter->resource->links);

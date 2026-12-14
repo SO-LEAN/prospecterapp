@@ -29,6 +29,7 @@ const ITS_SITE = 'https://www.acme.fr'
 
 const anOrganization = (organization: Partial<Organization> = {}): Organization => ({
   id: ACME,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'ACME',
   legalIdentity: { corporateName: 'ACME', siret: null },

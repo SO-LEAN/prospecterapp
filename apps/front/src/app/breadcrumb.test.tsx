@@ -45,6 +45,7 @@ const MOSAIK = '0190a1c0-0000-7000-8000-00000000b001'
 
 const atelierMosaik: Organization = {
   id: MOSAIK,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'Atelier Mosaïk',
   legalIdentity: { corporateName: 'Atelier Mosaïk' },

@@ -109,6 +109,7 @@ const AN_ORGANIZATION = '0190a1c0-0000-7000-8000-00000000a001'
 /** An organization's card, as the API serves it. */
 const anOrganization: Organization = {
   id: AN_ORGANIZATION,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },
