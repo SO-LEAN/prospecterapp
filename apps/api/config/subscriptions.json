@@ -160,6 +160,13 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackFollowUpPolicy",
     "inbox": false
   },
+  "prospecting-track-won-opportunity": {
+    "context": "prospecting",
+    "sources": ["prospecter.sales"],
+    "events": ["OpportunityFactsChanged.v2"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackWonOpportunityPolicy",
+    "inbox": false
+  },
   "prospecting-erase-to-do": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
