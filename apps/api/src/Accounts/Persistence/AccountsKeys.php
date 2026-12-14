@@ -38,4 +38,12 @@ final class AccountsKeys
     {
         return self::SIGN_UP.'#'.$id;
     }
+
+    /**
+     * The sign-ups of one list (a `SignUpList` value), listed in `GSI1` by their ids.
+     */
+    public static function signUpsIn(string $list): string
+    {
+        return 'SIGN_UPS#'.$list;
+    }
 }

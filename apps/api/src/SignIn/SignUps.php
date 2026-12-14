@@ -47,7 +47,7 @@ final readonly class SignUps
      */
     public function confirm(string $id, string $code): void
     {
-        $email = $this->emailOf($id);
+        $email = $this->emailToConfirmOf($id);
         try {
             $this->cognito->confirmSignUp([
                 'ClientId' => $this->pool->signUpClientId(),
@@ -77,17 +77,25 @@ final readonly class SignUps
     }
 
     /**
-     * @throws SignUpCodeRefused for a sign-up Cognito does not know, told as a wrong code
+     * The email the person signed up with, or null when Cognito no longer knows them.
      */
-    private function emailOf(string $id): string
+    public function emailOf(string $id): ?string
     {
         try {
             $attributes = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $id])['UserAttributes'] ?? [];
         } catch (CognitoIdentityProviderException $failure) {
-            throw self::codeRefusal($failure);
+            return self::USER_NOT_FOUND === $failure->getAwsErrorCode() ? null : throw $failure;
         }
 
         return Typed::string(array_column(Typed::documents($attributes), 'Value', 'Name')['email']);
+    }
+
+    /**
+     * @throws SignUpCodeRefused for a sign-up Cognito does not know, told as a wrong code
+     */
+    private function emailToConfirmOf(string $id): string
+    {
+        return $this->emailOf($id) ?? throw SignUpCodeRefused::mismatch();
     }
 
     private static function codeRefusal(CognitoIdentityProviderException $refusal): \Throwable

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\App\Accounts;
 
+use App\Accounts\Persistence\AccountsKeys;
+use App\Accounts\Persistence\DynamoSignUpRepository;
+use Prospecter\Core\Accounts\Application\Port\ListedSignUpRetriever;
 use Prospecter\Core\Accounts\Application\Port\MySignUpRetriever;
+use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownSignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUpId;
+use Prospecter\Core\Accounts\Domain\Model\SignUpList;
 use Prospecter\Core\Accounts\Domain\Repository\SignUpRepository;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -19,6 +24,8 @@ use Tests\App\Base\ApiTestCase;
  */
 class DynamoSignUpRetrieversTest extends ApiTestCase
 {
+    private const string CONFIRMED_AT = '2026-12-09T10:00:00+00:00';
+
     public function testMySignUpGivesMyOrganizationSIdentityAndWhereItStands(): void
     {
         $signUp = $this->aSignUpOf('Atelier Martin', 'SARL');
@@ -36,6 +43,98 @@ class DynamoSignUpRetrieversTest extends ApiTestCase
         $this->expectExceptionMessageIs(sprintf('Sign-up %s not found', $id));
 
         self::service(MySignUpRetriever::class)->of($id);
+    }
+
+    public function testTheSignUpsToValidateComeBySliceTheOldestFirst(): void
+    {
+        $beforeThem = self::newIdentity();
+        $martin = $this->aConfirmedSignUpOf('Atelier Martin');
+        $this->aSignUpOf('Garage Dupont');
+        $durand = $this->aConfirmedSignUpOf('Boulangerie Durand');
+        $leroy = $this->aConfirmedSignUpOf('Menuiserie Leroy');
+
+        $first = $this->listed()->sliceIn(SignUpList::ToValidate, $beforeThem, 2);
+        $next = $this->listed()->sliceIn(SignUpList::ToValidate, $first->next, 2);
+
+        $this->assertSame([$martin->id()->value, $durand->id()->value], self::idsOf($first->signUps));
+        $this->assertSame([$leroy->id()->value], self::idsOf($next->signUps));
+        $this->assertNull($next->next);
+    }
+
+    public function testARefusedSignUpLeavesTheSignUpsToValidateForTheRefusedOnes(): void
+    {
+        $beforeIt = self::newIdentity();
+        $signUp = $this->aConfirmedSignUpOf('Atelier Martin');
+        $signUp->refuse(new \DateTimeImmutable(self::CONFIRMED_AT));
+        self::service(SignUpRepository::class)->save($signUp);
+
+        $this->assertSame([], self::idsOf($this->listed()->sliceIn(SignUpList::ToValidate, $beforeIt, 10)->signUps));
+        $this->assertSame([$signUp->id()->value], self::idsOf($this->listed()->sliceIn(SignUpList::Refused, $beforeIt, 10)->signUps));
+    }
+
+    public function testASignUpWrittenBeforeTheListsIsListedOnceItsKeysAreWrittenAgain(): void
+    {
+        $beforeIt = self::newIdentity();
+        $signUp = $this->aConfirmedSignUpOf('Atelier Martin');
+        $table = self::tableOf('accounts');
+        $item = self::storedItem($table, AccountsKeys::signUp($signUp->id()->value), AccountsKeys::SIGN_UP);
+        unset($item['GSI1PK'], $item['GSI1SK']);
+        $table->batch([$item]);
+        $this->assertSame([], self::idsOf($this->listed()->sliceIn(SignUpList::ToValidate, $beforeIt, 10)->signUps));
+
+        self::service(DynamoSignUpRepository::class)->writeTheKeysAgain();
+
+        $this->assertSame([$signUp->id()->value], self::idsOf($this->listed()->sliceIn(SignUpList::ToValidate, $beforeIt, 10)->signUps));
+    }
+
+    public function testAListedSignUpTellsWhereItStandsAndWhatTheSuperAdministratorMayDecide(): void
+    {
+        $signUp = $this->aConfirmedSignUpOf('Atelier Martin', 'SARL');
+
+        $this->assertEquals(new ListedSignUp(
+            $signUp->id()->value,
+            'Atelier Martin',
+            'SARL',
+            'awaitingValidation',
+            1,
+            ['Accept', 'Refuse', 'Freeze'],
+            new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS),
+            new \DateTimeImmutable(self::CONFIRMED_AT),
+        ), $this->listed()->of($signUp->id()));
+    }
+
+    public function testASignUpNeverSavedIsUnknownToTheSuperAdministrator(): void
+    {
+        $id = new SignUpId(self::newIdentity());
+
+        $this->expectException(UnknownSignUp::class);
+        $this->expectExceptionMessageIs(sprintf('Sign-up %s not found', $id));
+
+        $this->listed()->of($id);
+    }
+
+    private function aConfirmedSignUpOf(string $corporateName, ?string $form = null): SignUp
+    {
+        $signUp = $this->aSignUpOf($corporateName, $form);
+        $signUp->confirm(new \DateTimeImmutable(self::CONFIRMED_AT));
+        self::service(SignUpRepository::class)->save($signUp);
+
+        return $signUp;
+    }
+
+    /**
+     * @param list<ListedSignUp> $signUps
+     *
+     * @return list<string>
+     */
+    private static function idsOf(array $signUps): array
+    {
+        return array_map(static fn (ListedSignUp $signUp): string => $signUp->id, $signUps);
+    }
+
+    private function listed(): ListedSignUpRetriever
+    {
+        return self::service(ListedSignUpRetriever::class);
     }
 
     private function aSignUpOf(string $corporateName, ?string $form = null): SignUp

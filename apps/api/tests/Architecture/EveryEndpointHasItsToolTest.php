@@ -25,8 +25,9 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
      * Kept on the screen: the forgetting of a contact (GDPR), the credentials of the sign-in, the connection of a
      * connector, its consent given to Google in a browser, and its disconnection, which an AI could not take back
      * without that consent; the client of Google of the account and its notifications of Gmail, its credentials; the
-     * identity, the address and the logo of the organization of the account (ADR 0183); and the form of an upload, the tool
-     * joining a file preparing its own (ADR 0172).
+     * identity, the address and the logo of the organization of the account (ADR 0183); the form of an upload, the tool
+     * joining a file preparing its own (ADR 0172); and the super administrator's review of the sign-ups, which belongs to no
+     * account an AI acts for (ADR 0262).
      */
     private const array NEVER = [
         'api_contacts_forget',
@@ -46,6 +47,8 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_me_change_organization_logo',
         'api_me_remove_organization_logo',
         'api_uploads_prepare',
+        'api_sign_ups_list',
+        'api_sign_ups_show',
     ];
 
     /**
