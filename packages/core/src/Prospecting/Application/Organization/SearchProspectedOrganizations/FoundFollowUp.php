@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations;
 
 /**
- * Where the account stands with an organization of a list: its last exchange held, its next exchange, its open to-dos.
+ * Where the account stands with an organization of a list: its last exchange held, its next exchange, its open to-dos,
+ * and its prospecting status, a value of `ProspectingStatus`.
  */
 final readonly class FoundFollowUp
 {
@@ -21,6 +22,7 @@ final readonly class FoundFollowUp
         public ?string $nextExchangeChannel,
         public int $openToDos,
         public ?string $nextToDoDueOn,
+        public string $prospectingStatus,
     ) {
     }
 }

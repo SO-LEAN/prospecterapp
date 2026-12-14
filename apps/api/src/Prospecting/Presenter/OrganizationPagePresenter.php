@@ -93,7 +93,6 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
             possibleDuplicates: array_map($this->possibleDuplicateOf(...), $organization->possibleDuplicates),
             contacts: $organization->contacts,
             followUp: null === $organization->followUp ? null : self::followUpOf($organization->followUp),
-            prospectingStatus: $organization->prospectingStatus,
             links: null === $this->intentLinks ? null : $this->linksOf($organization, $this->intentLinks),
         );
     }
@@ -105,6 +104,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
             FollowUpExchangeResource::orNone($followUp->nextExchangeAt, $followUp->nextExchangeChannel),
             $followUp->openToDos,
             $followUp->nextToDoDueOn,
+            $followUp->prospectingStatus,
         );
     }
 

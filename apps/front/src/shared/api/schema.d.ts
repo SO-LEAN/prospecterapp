@@ -3469,6 +3469,11 @@ export interface components {
              * @description The day the earliest open to-do is due, overdue included, `Y-m-d`
              */
             nextToDoDueOn?: string | null;
+            /**
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
         };
         OrganizationSummaryLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -3486,12 +3491,6 @@ export interface components {
             /** @description How many contacts the organization has */
             contacts: number;
             followUp?: components["schemas"]["FollowUpResource"];
-            /**
-             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it. Given by the organizations list and the dashboard's map, with the follow-up
-             * @default null
-             * @enum {string}
-             */
-            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         OrganizationsToLocateLinksResource: {
@@ -3616,12 +3615,6 @@ export interface components {
              */
             contactsFound: components["schemas"]["FoundContactResource"][];
             followUp?: components["schemas"]["FollowUpResource"];
-            /**
-             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it. Given by the organizations list and the dashboard's map, with the follow-up
-             * @default null
-             * @enum {string}
-             */
-            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         TaggedOrganizationListLinksResource: {

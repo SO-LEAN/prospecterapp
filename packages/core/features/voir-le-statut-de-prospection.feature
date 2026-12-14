@@ -13,6 +13,7 @@ Fonctionnalité: Le statut de prospection d'une organisation se déduit de ses �
     Et nous sommes le 16/11/2026 à 10h00
 
   Scénario: Sans échange, elle n'a jamais été contactée
+    Soit le suivi des organisations est recalculé
     Quand je liste mes organisations
     Alors la liste affiche :
       | nom    | statut           |

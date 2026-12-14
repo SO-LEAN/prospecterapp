@@ -168,7 +168,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     {
         $byOrganization = array_column(array_map(static fn (FollowUp $followUp): array => [$followUp->organization()->value, $followUp], $followUps), 1, 0);
 
-        return array_map(static fn (FoundOrganization $organization): FoundOrganization => isset($byOrganization[$organization->id]) ? self::following($organization, $byOrganization[$organization->id], $asOf) : $organization->neverContacted(), $organizations);
+        return array_map(static fn (FoundOrganization $organization): FoundOrganization => isset($byOrganization[$organization->id]) ? self::following($organization, $byOrganization[$organization->id], $asOf) : $organization, $organizations);
     }
 
     private static function following(FoundOrganization $organization, FollowUp $followUp, \DateTimeImmutable $asOf): FoundOrganization
@@ -182,6 +182,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
             nextExchangeChannel: $next?->channel->value,
             openToDos: $followUp->openToDos(),
             nextToDoDueOn: $followUp->nextDue()?->day,
-        ), $followUp->prospectingStatus()->value);
+            prospectingStatus: $followUp->prospectingStatus()->value,
+        ));
     }
 }
