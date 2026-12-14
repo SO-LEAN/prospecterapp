@@ -3266,6 +3266,7 @@ export interface components {
             campaigns?: components["schemas"]["LinkResource"];
             toDos?: components["schemas"]["LinkResource"];
             pipeline?: components["schemas"]["LinkResource"];
+            signUps?: components["schemas"]["LinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
             prepare?: components["schemas"]["LinkResource"];

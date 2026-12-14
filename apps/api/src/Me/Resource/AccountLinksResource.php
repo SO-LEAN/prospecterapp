@@ -52,6 +52,8 @@ final readonly class AccountLinksResource
         public ?LinkResource $toDos = null,
         #[OA\Property(description: 'My account\'s open opportunities by stage. Offered only to a prospector', nullable: false)]
         public ?LinkResource $pipeline = null,
+        #[OA\Property(description: 'The sign-ups to validate. Offered only to a super administrator', nullable: false)]
+        public ?LinkResource $signUps = null,
         #[OA\Property(description: 'Start prospecting an organization. Offered only to a prospector', nullable: false)]
         #[Offers('api_organizations_start_prospecting')]
         public ?LinkResource $startProspecting = null,
