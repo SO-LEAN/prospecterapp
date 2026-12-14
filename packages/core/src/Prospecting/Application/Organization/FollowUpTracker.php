@@ -55,6 +55,16 @@ final readonly class FollowUpTracker
     }
 
     /**
+     * Recomputes it with the opportunities Sales says were won with the organization.
+     *
+     * @param list<OpportunityId> $wonOpportunities
+     */
+    public function rebuild(AccountId $accountId, OrganizationId $organization, array $wonOpportunities, \DateTimeImmutable $asOf): void
+    {
+        $this->recompute($accountId, $organization, $asOf, null, static fn (): array => $wonOpportunities);
+    }
+
+    /**
      * @param \Closure(list<OpportunityId>): list<OpportunityId> $wonOpportunities from those the follow-up kept
      */
     private function recompute(AccountId $accountId, OrganizationId $organization, \DateTimeImmutable $asOf, ?ExchangeId $trigger, \Closure $wonOpportunities): void
