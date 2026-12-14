@@ -94,10 +94,11 @@ final class OpportunityExchangesContext implements Context
     }
 
     /**
-     * As when the member unlinks the exchange while the reaction to its erasure is on its way.
+     * As when the reaction to the exchange's erasure reaches the opportunity after the member unlinked the exchange,
+     * or erased the opportunity.
      */
     #[When('/^l\'effacement de cet échange atteint "([^"]+)" après (?:le retrait|son effacement)$/')]
-    public function theErasureReachesAfterTheUnlinking(string $name): void
+    public function theErasureReachesTheOpportunityLate(string $name): void
     {
         $this->rememberTheRevisions();
         $this->application->dispatch(new UnlinkErasedExchange($this->scenario->me()->accountId()->value, $this->idOf($name), $this->scenario->theExchange(), $this->application->now()));
