@@ -1211,6 +1211,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups/{id}/refusal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse a sign-up whose email is confirmed: no account opens, and the sign-up is kept among the refused ones */
+        post: operations["post_api_sign_ups_refuse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}": {
         parameters: {
             query?: never;
@@ -4203,6 +4220,11 @@ export interface components {
              * @default null
              */
             accept: components["schemas"]["LinkResource"] | null;
+            /**
+             * @description Refuse the sign-up, kept among the refused ones. Offered only while it is to validate or frozen
+             * @default null
+             */
+            refuse: components["schemas"]["LinkResource"] | null;
         };
         SignUpReviewResource: {
             /** Format: uuid */
@@ -9498,6 +9520,62 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The accepted sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not to validate: awaiting its confirmation, refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_refuse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The refused sign-up */
             200: {
                 headers: {
                     [name: string]: unknown;
