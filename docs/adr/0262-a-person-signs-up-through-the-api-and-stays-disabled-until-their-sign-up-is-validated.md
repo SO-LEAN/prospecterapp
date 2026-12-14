@@ -3,7 +3,7 @@
 - Date: 2026-12-08
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Accounts/Domain/Model/SignUp.php`, `packages/core/src/Accounts/Application/SignUp`, `packages/core/features/s-inscrire-en-autonomie.feature`, `apps/api/src/Accounts/Persistence/DynamoSignUpRepository.php`, `apps/api/src/SignIn/{SignUps,UserPool,SignUpCodeRefused}.php`, `apps/api/src/SignIn/Controller/{SignUpMyOrganization,ConfirmMySignUp}Controller.php`, `apps/api/config/packages/security.yaml`, `apps/api/infra/cognito.tf`, `apps/api/infra/lambda.tf`, `apps/front/src/routes/auth/sign-up.tsx`, `apps/front/src/features/sign-up`
+- Implemented by: `packages/core/src/Accounts/Domain/Model/SignUp.php`, `packages/core/src/Accounts/Application/SignUp`, `packages/core/features/s-inscrire-en-autonomie.feature`, `apps/api/src/Accounts/Persistence/DynamoSignUpRepository.php`, `apps/api/src/SignIn/{SignUps,UserPool,SignUpCodeRefused}.php`, `apps/api/src/SignIn/Controller/{SignUpMyOrganization,ConfirmMySignUp}Controller.php`, `apps/api/config/packages/security.yaml`, `apps/api/infra/cognito.tf`, `apps/api/infra/lambda.tf`, `apps/front/src/routes/auth/sign-up.tsx`, `apps/front/src/features/sign-up`, `packages/core/src/Accounts/Application/Policy/OpenTheAcceptedAccountPolicy.php`, `apps/api/src/Accounts`, `apps/api/src/SignIn/{SuperAdministrators,RefusedSignUps}.php`, `apps/api/src/SignIn/Command/AppointSuperAdministratorCommand.php`, `apps/api/src/Security/{AccessTokenHandler,MemberProvider,SignUpRefused}.php`, `apps/front/src/routes/super-admin`, `apps/front/src/features/sign-ups`, `apps/front/src/app/layout/super-administrator-shell.tsx`
 
 ## Context
 
@@ -19,17 +19,33 @@ Until now, an account opened only from the console (`OpenAccount`, ADR 0064). A 
 - **Both routes answer without a resource** (202 with the id, 204), and the SPA sends them without a link: an exception to the rule that an intent answers its resource and is offered by a link (ADR 0224), for anonymous gestures that must reveal nothing.
 - **The API has no rate limit on these routes.** The protection against mass sign-ups belongs to each installation's edge.
 
+Amended on 2026-12-14: the super administrator validates the sign-ups. This amendment is a deliberate exception to ADR 0090, which keeps the records immutable: it was chosen over a new record.
+
+- **The super administrator is a member in the user pool's group `super_administrators`.** Terraform creates the group, and `app:super-administrator:appoint <email>` adds a member to it. No account names them: the group stands above the accounts and doubles none of a member's roles. Their access token names the group, and the firewall then gives them `ROLE_SUPER_ADMIN`. Locally, the demonstration's super administrator is a dedicated member of the demonstration account.
+- **The API checks the role on each controller** of `/api/sign-ups` (list, view, accept, refuse, freeze), and reuses the core's use cases. My account links `signUps` for the super administrator alone. No route deletes a sign-up.
+- **Accepting a sign-up opens its account**, which reads the sign-up itself (corporate name, form). The person becomes its administrator, under the member id that names their Cognito user, and the API enables that user.
+- **A refused person signs in, and reads the refusal.** The API enables their user too. Their account then answers a 403 `signUpRefused`, and the sign-in screen signs them out and tells them.
+- **A refused person signs up again with the same email.** The API deletes their Cognito user and signs it up again under the same id. The core restarts the same sign-up, with one more attempt, and Cognito sends a new code.
+- **The email shown is read in Cognito**, where the login emails stay.
+- **The super administrator's mode sits apart from Prospecter's shell**: its pink banner, its own menu, and a way back. A button beside « Nouveau » opens it, shown only while my account links `signUps`.
+
 ## Consequences
 
 - The core records every sign-up with authority, before Cognito sends any email.
-- The API needs `AdminDisableUser`, and the pool allows sign-ups and verifies emails by a code (`cognito.tf`).
+- The API needs `AdminDisableUser`, `AdminEnableUser`, `AdminDeleteUser` and `AdminAddUserToGroup`, and the pool allows sign-ups and verifies emails by a code (`cognito.tf`).
 - MiniStack checks no code and does not verify the email on `ConfirmSignUp`: the API marks it verified, as Cognito does by itself.
 - Until a PreSignUp trigger exists, anyone can create unconfirmed Cognito users through the public client. Those users have no sign-up, no member and no access.
+
+- Who the super administrator of an installation is stays out of the repository: an operator appoints them with the console.
 
 ## Alternatives considered
 
 - The SPA calls Cognito's `SignUp` and `ConfirmSignUp` itself, through Amplify, as it does for the forgotten password. Weighed while planning the ticket. Rejected: the core would learn the sign-up from the browser alone, and the API could not check the email before Cognito sends its code.
 - A PreSignUp trigger, a Lambda refusing every client but the API's. Weighed while planning the ticket. Deferred: it adds a Lambda to the pool, for a gap that gives access to nothing.
+
+- For the super administrator, weighed with the maintainer while planning the validation: a list of member ids in an instance parameter, or a role on `Member` in the core. Rejected: a parameter needs a deployment to appoint someone, and a member's role belongs to one account, while the super administrator stands above them.
+- For the refused person's sign-in, a PreAuthentication trigger telling the refusal. Rejected for the same reason as the PreSignUp trigger: a Lambda on the pool.
+- For the accepted account's name and form, the decision's handler opening the account itself, or the event carrying them. Rejected: one command would save two aggregates, or an event would carry what its aggregate holds.
 
 ## Revisit when
 
