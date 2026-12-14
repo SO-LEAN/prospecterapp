@@ -10,17 +10,15 @@ use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExch
 use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the organization's timeline in `GSI1` (`ORGANIZATION_TIMELINE#<organization>`). After the moment, it reads
- * every exchange: the timeline lists a cancelled one at the moment of its cancellation, so only planned ones are left.
- * Before the moment, it reads slice after slice until it finds a held exchange, and keeps it with the exchanges still
- * planned since. The index is not read consistently, so it may lag behind a recent change. The exchanges' items are
- * then read by their keys.
+ * every exchange. Before the moment, it reads slice after slice until it finds a conversation, and keeps the
+ * exchanges since, that conversation included, or all of them without one. The index is not read consistently, so it
+ * may lag behind a recent change. The exchanges' items are then read by their keys.
  */
 final readonly class DynamoFollowUpSourceRetriever implements FollowUpSourceRetriever
 {
@@ -35,14 +33,13 @@ final readonly class DynamoFollowUpSourceRetriever implements FollowUpSourceRetr
         $timeline = ExchangeKeys::organizationTimeline($organization->value);
         $toCome = $this->heldIn($accountId, $this->prospectingTable->queryAfter($timeline, Table::BY_GSI1, ExchangeKeys::positionAfter($asOf)));
 
-        return [...$this->sinceLastHeldIn($accountId, $timeline, $asOf), ...$toCome];
+        return [...$this->sinceLatestConversationIn($accountId, $timeline, $asOf), ...$toCome];
     }
 
     /**
-     * @return list<HeldExchange> the last exchange held before the moment, or none, and the exchanges still planned
-     *                            since
+     * @return list<HeldExchange> the exchanges before the moment, back to the latest conversation
      */
-    private function sinceLastHeldIn(AccountId $accountId, string $timeline, \DateTimeImmutable $asOf): array
+    private function sinceLatestConversationIn(AccountId $accountId, string $timeline, \DateTimeImmutable $asOf): array
     {
         $before = ExchangeKeys::positionAfter($asOf);
         $read = [];
@@ -50,15 +47,18 @@ final readonly class DynamoFollowUpSourceRetriever implements FollowUpSourceRetr
         do {
             $links = $this->prospectingTable->query($timeline, Table::BY_GSI1, $before, self::SLICE);
             $read = [...$read, ...$this->heldIn($accountId, $links)];
-            $held = array_filter($read, static fn (HeldExchange $exchange): bool => ExchangeStatus::from($exchange->status)->wasHeld());
             $before = Typed::stringOrNull(array_last($links)['GSI1SK'] ?? null);
-        } while ([] === $held && self::SLICE === count($links));
+        } while (!array_any($read, self::isAConversation(...)) && self::SLICE === count($links));
 
-        usort($held, static fn (HeldExchange $one, HeldExchange $other): int => $other->startsAt <=> $one->startsAt);
-        $lastHeld = $held[0] ?? null;
-        $stillPlanned = array_filter($read, static fn (HeldExchange $exchange): bool => ExchangeStatus::Planned === ExchangeStatus::from($exchange->status) && $exchange->startsAt > $lastHeld?->startsAt);
+        usort($read, static fn (HeldExchange $one, HeldExchange $other): int => $other->startsAt <=> $one->startsAt);
+        $latestConversation = array_find_key($read, self::isAConversation(...));
 
-        return [...array_slice($held, 0, 1), ...array_values($stillPlanned)];
+        return array_slice($read, 0, null === $latestConversation ? null : $latestConversation + 1);
+    }
+
+    private static function isAConversation(HeldExchange $exchange): bool
+    {
+        return $exchange->tracked()->isAConversation();
     }
 
     /**
