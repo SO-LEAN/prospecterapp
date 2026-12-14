@@ -28,6 +28,7 @@ class SubscriptionsTest extends TestCase
     private const string PROCESS = 'campaigns-process-recipient';
     private const string REOPEN = 'campaigns-reopen-recipient';
     private const string FORGET_APPOINTMENT = 'booking-forget-appointment-of-erased-exchange';
+    private const string LINK = 'sales-link-exchange-to-its-only-open-opportunity';
 
     /**
      * @param array<string, mixed> $payload
@@ -49,6 +50,8 @@ class SubscriptionsTest extends TestCase
         yield 'erased' => [self::fact(present: false, status: null), [self::FIGURES, self::PUSH, self::REOPEN, self::FORGET_APPOINTMENT]];
         yield 'done, or noted once it happened' => [self::fact(present: true, status: 'done'), [self::FIGURES, self::PROCESS]];
         yield 'missed' => [self::fact(present: true, status: 'missed'), [self::FIGURES, self::PROCESS]];
+        yield 'logged, at its first revision' => [self::fact(present: true, status: 'done', revision: 1), [self::FIGURES, self::PROCESS, self::LINK]];
+        yield 'planned, at its first revision' => [self::fact(present: true, status: 'planned', revision: 1), [self::FIGURES, self::PUSH, self::LINK]];
     }
 
     public function testAContactForgottenReachesTheEventsNamingThem(): void
@@ -140,8 +143,8 @@ class SubscriptionsTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private static function fact(bool $present, ?string $status): array
+    private static function fact(bool $present, ?string $status, int $revision = 2): array
     {
-        return ['accountId' => 'an-account', 'exchangeId' => 'an-exchange', 'revision' => 2, 'present' => $present, 'status' => $status, 'notedAt' => null, 'occurredAt' => '2026-11-16T09:00:00.000000Z'];
+        return ['accountId' => 'an-account', 'exchangeId' => 'an-exchange', 'revision' => $revision, 'present' => $present, 'status' => $status, 'notedAt' => null, 'occurredAt' => '2026-11-16T09:00:00.000000Z'];
     }
 }
