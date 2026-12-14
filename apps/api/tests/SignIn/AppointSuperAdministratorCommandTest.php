@@ -23,19 +23,46 @@ final class AppointSuperAdministratorCommandTest extends ApiTestCase
     {
         $memberId = $this->memberIdOf($this->aMemberOfTheFixtures('appointed', Role::User));
 
-        $this->assertSame(Command::SUCCESS, $this->appoint($memberId.'@solean-it.io'));
+        $command = $this->appoint($memberId.'@solean-it.io');
 
+        $this->assertSame(Command::SUCCESS, $command->getStatusCode());
+        $this->assertStringContainsString('"'.$memberId.'@solean-it.io" is a super administrator.', self::sentenceOf($command));
         $this->assertSame([UserPool::SUPER_ADMINISTRATORS], $this->groupsOf($memberId));
     }
 
     public function testNobodyIsAppointedUnderAnEmailNobodySignsInWith(): void
     {
-        $this->assertSame(Command::FAILURE, $this->appoint('nobody@solean-it.io'));
+        $before = $this->superAdministrators();
+
+        $command = $this->appoint('nobody@solean-it.io');
+
+        $this->assertSame(Command::FAILURE, $command->getStatusCode());
+        $this->assertStringContainsString('Nobody signs in with "nobody@solean-it.io".', self::sentenceOf($command));
+        $this->assertSame($before, $this->superAdministrators());
     }
 
-    private function appoint(string $email): int
+    private function appoint(string $email): CommandTester
     {
-        return new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:super-administrator:appoint'))->execute(['email' => $email]);
+        $command = new CommandTester(new Application(self::$kernel ?? self::bootKernel())->find('app:super-administrator:appoint'));
+        $command->execute(['email' => $email]);
+
+        return $command;
+    }
+
+    /** What the command said, on one line, as the console wraps it. */
+    private static function sentenceOf(CommandTester $command): string
+    {
+        return preg_replace('/\s+/', ' ', $command->getDisplay()) ?? '';
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function superAdministrators(): array
+    {
+        $users = self::service(CognitoIdentityProviderClient::class)->listUsersInGroup(['UserPoolId' => self::service(UserPool::class)->id(), 'GroupName' => UserPool::SUPER_ADMINISTRATORS])['Users'] ?? [];
+
+        return Typed::strings(array_column(Typed::documents($users), 'Username'));
     }
 
     /**
