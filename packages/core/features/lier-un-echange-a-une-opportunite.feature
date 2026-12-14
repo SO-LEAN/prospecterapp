@@ -1,5 +1,5 @@
 # language: fr
-@LinkExchangeToOpportunity
+@LinkExchangeToOpportunity @UnlinkExchangeFromOpportunity
 Fonctionnalité: Lier un échange à une opportunité
   En tant que prospecteur
   Je veux retrouver dans la frise d'une opportunité les échanges qui l'ont fait avancer
@@ -59,3 +59,14 @@ Fonctionnalité: Lier un échange à une opportunité
     Quand je lie l'échange avec "Nicolas Bonnet" à "TMA 2027"
     Alors la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
     Et le lien de l'échange avec "Nicolas Bonnet" à "TMA 2027" est publié, par moi
+
+  Scénario: Je délie un échange
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "Audit SI 2027"
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "TMA 2027"
+    Quand je délie l'échange avec "Nicolas Bonnet" de "Audit SI 2027"
+    Alors la frise de "Audit SI 2027" ne montre aucun échange
+    Et la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
+    Et le retrait de l'échange avec "Nicolas Bonnet" de "Audit SI 2027" est publié, par moi

@@ -10,7 +10,9 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunity;
 use Prospecter\Core\Sales\Domain\Event\ExchangeLinked;
+use Prospecter\Core\Sales\Domain\Event\ExchangeUnlinked;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
@@ -45,6 +47,26 @@ final class OpportunityExchangesContext implements Context
             opportunityId: $this->idOf($name),
             exchangeId: $exchange,
             executedAt: $this->application->now(),
+        ));
+    }
+
+    #[When('je délie l\'échange avec :contact de :name')]
+    public function iUnlinkTheExchange(string $contact, string $name): void
+    {
+        $this->application->dispatch(new UnlinkExchangeFromOpportunity(
+            memberId: $this->scenario->me()->id()->value,
+            opportunityId: $this->idOf($name),
+            exchangeId: $this->exchangeWith($contact),
+            executedAt: $this->application->now(),
+        ));
+    }
+
+    #[Then('le retrait de l\'échange avec :contact de :name est publié, par moi')]
+    public function theUnlinkIsPublishedByMe(string $contact, string $name): void
+    {
+        Expect::same([[$this->idOf($name), $this->exchangeWith($contact), $this->scenario->me()->id()->value]], array_map(
+            static fn (ExchangeUnlinked $event): array => [$event->opportunity->value, $event->exchange->value, $event->by?->value],
+            $this->application->events->published(ExchangeUnlinked::class),
         ));
     }
 
