@@ -73,6 +73,7 @@ const theDetailOf = (exchange: Exchange): ExchangeDetail => ({
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   _links: { ...exchange._links, interlocutor: timelineLink },
 })
 

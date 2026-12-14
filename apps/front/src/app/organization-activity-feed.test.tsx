@@ -159,6 +159,7 @@ const theMeetingInDetail: ExchangeDetail = {
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   bookedByLink: false,
   createdByAnAI: false,
   campaign: null,

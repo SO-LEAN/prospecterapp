@@ -8,7 +8,8 @@ use Tests\App\Base\ActsAsItsEndpoint;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * An AI opens an opportunity, moves it, corrects it, closes it and erases it as its member does (ADR 0163, 0263).
+ * An AI opens an opportunity, moves it, corrects it, closes it, links its exchanges and erases it as its member does
+ * (ADR 0163, 0263).
  */
 class OpportunityToolsApiTest extends ApiTestCase
 {
@@ -57,6 +58,33 @@ class OpportunityToolsApiTest extends ApiTestCase
 
         $this->requestJson('GET', '/api/opportunities/'.$id);
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    public function testTheAiLinksAnExchangeToAnOpportunity(): void
+    {
+        $exchange = $this->aCallWithBabbage();
+
+        $opportunity = $this->assertTheToolActsAsItsEndpoint('attach-exchange-to-opportunity', ['id' => $this->anOpportunity(), 'exchangeId' => $exchange]);
+
+        $this->assertSame([$exchange], array_column(self::recordsAt($opportunity, 'exchanges'), 'id'));
+    }
+
+    public function testTheAiUnlinksAnExchangeFromAnOpportunity(): void
+    {
+        $exchange = $this->aCallWithBabbage();
+        $id = $this->anOpportunity();
+        $this->requestJson('PUT', sprintf('/api/opportunities/%s/exchanges/%s', $id, $exchange));
+
+        $opportunity = $this->assertTheToolActsAsItsEndpoint('detach-exchange-from-opportunity', ['id' => $id, 'exchangeId' => $exchange]);
+
+        $this->assertSame([], $opportunity['exchanges']);
+    }
+
+    private function aCallWithBabbage(): string
+    {
+        $timeline = $this->requestJson('POST', '/api/organizations/'.$this->babbage().'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-14T16:00:00+00:00']]);
+
+        return self::stringAt($timeline, 'items', 0, 'exchange', 'id');
     }
 
     private function anOpportunity(): string

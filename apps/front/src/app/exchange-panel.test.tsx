@@ -104,6 +104,7 @@ const itsDetail: ExchangeDetail = {
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   _links: {
     self,
     interlocutor: { href: `/api/contacts/${ADA}`, method: 'GET' },

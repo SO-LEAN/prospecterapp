@@ -17,7 +17,8 @@ final readonly class OpportunityResource
     public const array LOSS_REASONS = ['price', 'timing', 'anotherCandidateChosen', 'projectAbandoned', 'other'];
 
     /**
-     * @param list<StageEntryResource> $timeline
+     * @param list<StageEntryResource>     $timeline
+     * @param list<LinkedExchangeResource> $exchanges
      */
     public function __construct(
         public string $id,
@@ -50,6 +51,8 @@ final readonly class OpportunityResource
         public ?string $closedAt,
         #[OA\Property(description: 'The exchange it was opened from, which is linked to it')]
         public ?string $openedFrom,
+        #[OA\Property(description: 'The exchanges its timeline shows, in the order they were linked', type: 'array', items: new OA\Items(ref: new Model(type: LinkedExchangeResource::class)))]
+        public array $exchanges,
         #[OA\Property(format: 'date-time')]
         public string $createdAt,
         #[OA\Property(format: 'date-time')]

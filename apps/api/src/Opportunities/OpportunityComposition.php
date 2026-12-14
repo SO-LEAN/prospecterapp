@@ -174,6 +174,7 @@ final readonly class OpportunityComposition
             lossComment: $opportunity->lossComment,
             closedAt: $opportunity->closedAt?->format(\DateTimeInterface::ATOM),
             openedFrom: $opportunity->openedFromExchangeId,
+            exchanges: $presenter->exchangesOf($opportunity),
             createdAt: $opportunity->createdAt->format(\DateTimeInterface::ATOM),
             modifiedAt: $opportunity->modifiedAt->format(\DateTimeInterface::ATOM),
             links: $presenter->linksOf($opportunity),

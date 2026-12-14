@@ -99,6 +99,7 @@ const theDetail = (item: ExchangeToProcess): ExchangeDetail => ({
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   _links: { ...item.exchange._links, interlocutor: { href: `/api/contacts/${ADA}`, method: 'GET' } },
 })
 

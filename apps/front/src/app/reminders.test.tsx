@@ -86,6 +86,7 @@ const itsDetail: ExchangeDetail = {
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
 }
 
 const theVideoCallWithAcme: DayExchange = {

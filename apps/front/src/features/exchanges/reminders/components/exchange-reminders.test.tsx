@@ -102,6 +102,7 @@ const theDetailOf = (item: DayExchange, detail: Partial<ExchangeDetail>): Exchan
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   ...detail,
 })
 

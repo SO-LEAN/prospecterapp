@@ -73,6 +73,7 @@ const aPlannedExchange = (exchange: Partial<ExchangeDetail>): ExchangeDetail => 
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   bookedByLink: false,
   createdByAnAI: false,
   _links: { self, ...handling, interlocutor },
