@@ -12863,7 +12863,8 @@
             },
             "FollowUpResource": {
                 "required": [
-                    "openToDos"
+                    "openToDos",
+                    "prospectingStatus"
                 ],
                 "properties": {
                     "lastExchange": {
@@ -12893,6 +12894,16 @@
                         "type": "string",
                         "format": "date",
                         "nullable": true
+                    },
+                    "prospectingStatus": {
+                        "description": "Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it",
+                        "type": "string",
+                        "enum": [
+                            "neverContacted",
+                            "contacted",
+                            "inConversation",
+                            "client"
+                        ]
                     }
                 },
                 "type": "object"
@@ -12965,17 +12976,6 @@
                     },
                     "followUp": {
                         "$ref": "#/components/schemas/FollowUpResource"
-                    },
-                    "prospectingStatus": {
-                        "description": "Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it. Given by the organizations list and the dashboard's map, with the follow-up",
-                        "type": "string",
-                        "default": null,
-                        "enum": [
-                            "neverContacted",
-                            "contacted",
-                            "inConversation",
-                            "client"
-                        ]
                     },
                     "_links": {
                         "$ref": "#/components/schemas/OrganizationSummaryLinksResource"
@@ -13369,17 +13369,6 @@
                     },
                     "followUp": {
                         "$ref": "#/components/schemas/FollowUpResource"
-                    },
-                    "prospectingStatus": {
-                        "description": "Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it. Given by the organizations list and the dashboard's map, with the follow-up",
-                        "type": "string",
-                        "default": null,
-                        "enum": [
-                            "neverContacted",
-                            "contacted",
-                            "inConversation",
-                            "client"
-                        ]
                     },
                     "_links": {
                         "$ref": "#/components/schemas/OrganizationSummaryLinksResource"

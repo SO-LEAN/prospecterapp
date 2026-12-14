@@ -42,6 +42,7 @@ class OrganizationFollowUpApiTest extends ApiTestCase
             'nextExchange' => ['at' => '2026-10-20T14:00:00+00:00', 'channel' => 'videoCall'],
             'openToDos' => 1,
             'nextToDoDueOn' => '2026-10-18',
+            'prospectingStatus' => 'inConversation',
         ], $found['followUp']);
     }
 
@@ -49,14 +50,14 @@ class OrganizationFollowUpApiTest extends ApiTestCase
     {
         $this->anOrganization('ACME');
 
-        $this->assertSame(['lastExchange' => null, 'nextExchange' => null, 'openToDos' => 0, 'nextToDoDueOn' => null], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'followUp'));
+        $this->assertSame(['lastExchange' => null, 'nextExchange' => null, 'openToDos' => 0, 'nextToDoDueOn' => null, 'prospectingStatus' => 'neverContacted'], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'followUp'));
     }
 
     public function testACallHeldPutsTheOrganizationInConversation(): void
     {
         $this->noteACall($this->anOrganization('ACME'), '2026-10-10T09:00:00+00:00');
 
-        $this->assertSame('inConversation', self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'prospectingStatus'));
+        $this->assertSame('inConversation', self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'followUp', 'prospectingStatus'));
     }
 
     public function testTheSheetGivesTheProspectingStatus(): void
@@ -90,14 +91,13 @@ class OrganizationFollowUpApiTest extends ApiTestCase
         $this->assertSame('Give prospecting statuses among neverContacted, contacted, inConversation and client, separated by commas.', self::stringAt($problem, 'violations', 0, 'title'));
     }
 
-    public function testTheOrganizationsToLocateGiveNoFollowUpAndNoStatus(): void
+    public function testTheOrganizationsToLocateGiveNoFollowUp(): void
     {
         $this->noteACall($this->anOrganization('ACME'), '2026-10-10T09:00:00+00:00');
 
         $toLocate = self::recordAt($this->requestJson('GET', '/api/organizations-to-locate'), 'items', 0);
 
         $this->assertArrayNotHasKey('followUp', $toLocate);
-        $this->assertArrayNotHasKey('prospectingStatus', $toLocate, 'only a list that reads the follow-ups knows the status');
     }
 
     /**

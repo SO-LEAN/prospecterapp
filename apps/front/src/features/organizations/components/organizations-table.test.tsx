@@ -14,7 +14,6 @@ const UNLOCATED = 'Non géolocalisée'
 
 const aSummary = (organization: Partial<OrganizationInList>): OrganizationInList => ({
   id: SAFRAN,
-  prospectingStatus: 'neverContacted',
   name: 'Safran SA',
   possibleDuplicates: [],
   contacts: 0,
@@ -105,7 +104,7 @@ const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
 const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
 
 /** An organization's follow-up before any exchange: nothing planned and nothing to do. */
-const NO_FOLLOW_UP = { openToDos: 0 }
+const NO_FOLLOW_UP = { openToDos: 0, prospectingStatus: 'neverContacted' } as const
 
 describe('OrganizationsTable', () => {
   it('shows the organization’s name, linked to its card, with its locality below it', async () => {
@@ -196,7 +195,9 @@ describe('OrganizationsTable', () => {
     })
 
     it('shows as the next step the next to-do’s day when no exchange is planned', async () => {
-      await renderTheTable(aSummary({ followUp: { openToDos: 2, nextToDoDueOn: '2026-11-20' } }))
+      await renderTheTable(
+        aSummary({ followUp: { ...NO_FOLLOW_UP, openToDos: 2, nextToDoDueOn: '2026-11-20' } }),
+      )
 
       const cell = cellOf('Safran SA', 'Prochaine étape')
       expect(within(cell).getByText('Action')).toBeInTheDocument()
@@ -212,7 +213,9 @@ describe('OrganizationsTable', () => {
     })
 
     it('counts the open to-dos', async () => {
-      await renderTheTable(aSummary({ followUp: { openToDos: 2, nextToDoDueOn: '2026-11-20' } }))
+      await renderTheTable(
+        aSummary({ followUp: { ...NO_FOLLOW_UP, openToDos: 2, nextToDoDueOn: '2026-11-20' } }),
+      )
 
       expect(cellOf('Safran SA', 'Actions ouvertes')).toHaveTextContent(/^2$/)
     })
@@ -268,6 +271,7 @@ describe('OrganizationsTable', () => {
       await renderTheTable(
         aSummary({
           followUp: {
+            ...NO_FOLLOW_UP,
             openToDos: 1,
             nextToDoDueOn: '2026-11-20',
             nextExchange: { at: '2026-11-29T17:45:00+00:00', channel: 'videoCall' },

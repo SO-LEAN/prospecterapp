@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Organizations\Resource;
 
 use App\Prospecting\Resource\FollowUpResource;
-use App\Prospecting\Resource\OrganizationResource;
 use App\Prospecting\Resource\OrganizationSummaryLinksResource;
 use App\Prospecting\Resource\OrganizationSummaryResource;
 use App\Prospecting\Resource\PossibleDuplicateResource;
@@ -40,9 +39,6 @@ final readonly class OrganizationInListResource
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         #[OA\Property(nullable: false, description: 'Where my account stands with the organization. Given by the organizations list and the dashboard\'s map, once the organization\'s follow-up is kept')]
         public ?FollowUpResource $followUp = null,
-        #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
-        #[OA\Property(nullable: false, enum: OrganizationResource::PROSPECTING_STATUSES, description: OrganizationResource::PROSPECTING_STATUS_DESCRIPTION.'. Given by the organizations list and the dashboard\'s map, with the follow-up')]
-        public ?string $prospectingStatus = null,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         #[OA\Property(nullable: false, description: 'What I may do with the organization')]
@@ -68,7 +64,6 @@ final readonly class OrganizationInListResource
             contacts: $summary->contacts,
             contactsFound: $contactsFound,
             followUp: $summary->followUp,
-            prospectingStatus: $summary->prospectingStatus,
             links: $summary->links,
         );
     }

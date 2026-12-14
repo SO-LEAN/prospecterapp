@@ -8,7 +8,6 @@ const UNLOCATED = 'Non géolocalisée'
 
 const aSummary = (organization: Partial<OrganizationSummary>): OrganizationSummary => ({
   id: '0190a1c0-0000-7000-8000-000000000001',
-  prospectingStatus: 'neverContacted',
   name: 'Babbage & Co',
   possibleDuplicates: [],
   contacts: 0,

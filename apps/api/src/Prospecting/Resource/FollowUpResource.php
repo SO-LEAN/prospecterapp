@@ -28,6 +28,8 @@ final readonly class FollowUpResource
         #[Context(self::KEEPS_ITS_NULL)]
         #[OA\Property(description: 'The day the earliest open to-do is due, overdue included, `Y-m-d`', format: 'date')]
         public ?string $nextToDoDueOn,
+        #[OA\Property(enum: OrganizationResource::PROSPECTING_STATUSES, description: OrganizationResource::PROSPECTING_STATUS_DESCRIPTION)]
+        public string $prospectingStatus,
     ) {
     }
 }
