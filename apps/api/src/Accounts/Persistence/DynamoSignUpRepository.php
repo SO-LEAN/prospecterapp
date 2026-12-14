@@ -39,6 +39,7 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
             'status' => SignUpStatus::from(Typed::string($document['status'])),
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
             'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
+            'attempts' => Typed::intOrNull($document['attempts'] ?? null) ?? 1,
         ]);
     }
 
@@ -57,6 +58,7 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
                 'status' => Typed::object($state['status'], SignUpStatus::class)->value,
                 'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
                 'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
+                'attempts' => Typed::int($state['attempts']),
             ],
         ])]);
     }
