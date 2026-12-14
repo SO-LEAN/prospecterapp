@@ -31,6 +31,8 @@ const VIDEO_CALL = '0190a1c0-0000-7000-8000-000000000020'
 const ACME = '0190a1c0-0000-7000-8000-00000000ac00'
 const BETA = '0190a1c0-0000-7000-8000-00000000be00'
 const GRACE = '0190a1c0-0000-7000-8000-000000000002'
+const AUDIT = '0190a1c0-0000-7000-8000-0000000000a1'
+const TMA = '0190a1c0-0000-7000-8000-0000000000a2'
 const self = { href: `/api/exchanges/${VIDEO_CALL}`, method: 'GET' }
 
 const me: Account = {
@@ -464,6 +466,29 @@ describe('the exchange’s panel', () => {
     const panel = await screen.findByRole('dialog', { name: 'Échange' })
     expect(await within(panel).findByLabelText(/Ce qui s’est dit/)).toHaveValue('Présenter la démonstration')
     await waitFor(() => expect(router.state.location.search).toEqual({ exchange: VIDEO_CALL, on: 'report' }))
+  })
+
+  it("ticks the opportunities whose timeline shows the exchange, among its organizations' ones", async () => {
+    const opportunity = (id: string, name: string, linked: boolean) => ({
+      id,
+      name,
+      outcome: null,
+      linked,
+      _links: { self: { href: `/api/opportunities/${id}`, method: 'GET' } },
+    })
+    theApiAnswers({
+      [`/api/exchanges/${VIDEO_CALL}`]: {
+        ...itsDetail,
+        organizationIds: [ACME],
+        opportunities: [opportunity(AUDIT, 'Audit SI 2027', true), opportunity(TMA, 'TMA 2027', false)],
+      },
+    })
+    await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    const theOpportunities = await within(panel).findByRole('list', { name: 'Lier à une opportunité' })
+    expect(within(theOpportunities).getByRole('checkbox', { name: 'Audit SI 2027' })).toBeChecked()
+    expect(within(theOpportunities).getByRole('checkbox', { name: 'TMA 2027' })).not.toBeChecked()
   })
 
   it('opens an exchange of my calendar, its address naming it beside the view and the day', async () => {
