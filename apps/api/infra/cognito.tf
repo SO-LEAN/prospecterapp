@@ -86,6 +86,14 @@ resource "aws_cognito_user_pool_client" "sign_up" {
   prevent_user_existence_errors = "ENABLED"
 }
 
+# The super administrators validate the sign-ups. Their access token names the group; app:super-administrator:appoint
+# puts a member in it (ADR 0262)
+resource "aws_cognito_user_group" "super_administrators" {
+  name         = "super_administrators"
+  user_pool_id = aws_cognito_user_pool.members.id
+  description  = "The members who validate the sign-ups"
+}
+
 # The domain of the sign-in page, a prefix of Cognito: the classic hosted UI, the tier Lite having no editor of the
 # managed login
 resource "aws_cognito_user_pool_domain" "sign_in" {

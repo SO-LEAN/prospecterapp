@@ -58,8 +58,11 @@ locals {
         "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:ListUserPoolClients", "cognito-idp:ListUsers",
         # the secret of the client of the AIs, for the facade signing them in (ADR 0157), and of the sign-up client
         "cognito-idp:DescribeUserPoolClient",
-        # a person's user stays disabled while their sign-up awaits its validation
-        "cognito-idp:AdminDisableUser",
+        # a person's user stays disabled while their sign-up awaits its validation, and signs in once it is accepted
+        # or refused; a person refused signs up again under a new user of the same name (ADR 0262)
+        "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser",
+        # app:super-administrator:appoint puts a member in the group super_administrators (ADR 0262)
+        "cognito-idp:AdminAddUserToGroup",
       ]
       Resource = aws_cognito_user_pool.members.arn
     },
