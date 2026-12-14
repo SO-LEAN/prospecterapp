@@ -21,6 +21,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
     - `prospector@solean-it.io` / `password`;
     - `assistant@solean-it.io` / `password`, a prospector without the right to manage personal data;
     - `newcomer@solean-it.io` / `password`, a prospector with an empty profile, completed at sign-in.
+    - `super-administrator@solean-it.io` / `password`, a prospector who is also the demonstration's super administrator: the button beside « Nouveau » opens the sign-ups to validate (ADR 0262).
   - https://api.prospecter.localhost/api/doc serves the API doc.
 - `make db`: recreates the dev tables, the API's user pool and the storage's bucket in MiniStack. **This destroys local data.** It also:
   - empties the relay's and the worker's failure queues, whose messages refer to the destroyed data;
@@ -78,6 +79,7 @@ Run these from the repository root. `make` alone lists the commands. A new targe
 Each of the following commands runs one use case. A member completes their profile at their first sign-in (ADR 0100).
 
 - `app:account:open <corporate name> <login email>`: opens an account and its founder (ADR 0064).
+- `app:super-administrator:appoint <login email>`: puts the member who signs in with that email in the user pool's group `super_administrators`, so they validate the sign-ups (ADR 0262). It fails when nobody signs in with it.
 - `app:member:register <login email of an administrator> <login email>`: registers a member in the administrator's account, as a prospector unless `--personal-data` or `--admin` is given (ADR 0075).
 - `app:campaign:erase <account> <id>`: erases an account's campaign whatever its status, to clean up after a test or to answer a person's request. The exchanges logged for it forget it (ADR 0235).
 - `app:demo:restore`: gives the local tables and user pool the demonstration back without recreating them. It empties the tables, loads the demonstration again and gives its members back. It deletes the users and the clients added since. It then counts the demonstration's figures without waiting for the worker, which only a retry after a conflict does (ADR 0209). `make check-e2e` runs it through `make -C apps/api restore`. **This destroys local data.**
