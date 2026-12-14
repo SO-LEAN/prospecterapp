@@ -5747,6 +5747,74 @@
             }
         },
         "/api/sign-ups": {
+            "get": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "List the sign-ups to validate, frozen ones included, or the refused ones, the oldest first",
+                "operationId": "get_api_sign_ups_list",
+                "parameters": [
+                    {
+                        "name": "list",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "toValidate",
+                            "enum": [
+                                "toValidate",
+                                "refused"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null,
+                            "maxLength": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A slice of the list, the next one at the link next",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpReviewListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown list or query parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
             "post": {
                 "tags": [
                     "Sign-in"
@@ -5786,6 +5854,61 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/api/sign-ups/{id}": {
+            "get": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "View a sign-up, with what the super administrator may decide",
+                "operationId": "get_api_sign_ups_show",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The sign-up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpReviewResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown sign-up",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/to-dos/{id}": {
@@ -11185,6 +11308,25 @@
                 },
                 "type": "object"
             },
+            "SignUpListQuery": {
+                "properties": {
+                    "list": {
+                        "type": "string",
+                        "default": "toValidate",
+                        "enum": [
+                            "toValidate",
+                            "refused"
+                        ]
+                    },
+                    "after": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 200
+                    }
+                },
+                "type": "object"
+            },
             "ToDoInput": {
                 "properties": {
                     "text": {
@@ -15350,6 +15492,121 @@
                 },
                 "type": "object"
             },
+            "SignedUpOrganizationResource": {
+                "properties": {
+                    "corporateName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "form": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpReviewLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpReviewResource": {
+                "required": [
+                    "id",
+                    "organization",
+                    "status",
+                    "attempts",
+                    "signedUpAt",
+                    "modifiedAt",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/SignedUpOrganizationResource"
+                    },
+                    "email": {
+                        "description": "The email the person signed up with, null when the user pool no longer knows them",
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "awaitingConfirmation",
+                            "awaitingValidation",
+                            "frozen",
+                            "refused",
+                            "accepted"
+                        ]
+                    },
+                    "attempts": {
+                        "description": "How many times the person signed up, the first one included",
+                        "type": "integer"
+                    },
+                    "signedUpAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "modifiedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/SignUpReviewLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpReviewListLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "next": {
+                        "description": "The next slice. Offered only while more sign-ups follow",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/LinkResource"
+                            }
+                        ],
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpReviewListResource": {
+                "required": [
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SignUpReviewResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/SignUpReviewListLinksResource"
+                    }
+                },
+                "type": "object"
+            },
             "SignUpResource": {
                 "required": [
                     "id"
@@ -17061,6 +17318,9 @@
         },
         {
             "name": "Sign-in"
+        },
+        {
+            "name": "Sign-ups"
         },
         {
             "name": "To-dos"

@@ -1183,10 +1183,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List the sign-ups to validate, frozen ones included, or the refused ones, the oldest first */
+        get: operations["get_api_sign_ups_list"];
         put?: never;
         /** Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. An email already known gets the same answer, and nothing is created */
         post: operations["post_api_sign_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sign-ups/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** View a sign-up, with what the super administrator may decide */
+        get: operations["get_api_sign_ups_show"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2688,6 +2706,15 @@ export interface components {
             email: string;
             /** @default  */
             password: string;
+        };
+        SignUpListQuery: {
+            /**
+             * @default toValidate
+             * @enum {string}
+             */
+            list: "toValidate" | "refused";
+            /** @default null */
+            after: string | null;
         };
         ToDoInput: {
             /** @default null */
@@ -4200,6 +4227,44 @@ export interface components {
             userPoolId: string;
             clientId: string;
             endpoint?: string | null;
+        };
+        SignedUpOrganizationResource: {
+            corporateName?: string | null;
+            form?: string | null;
+        };
+        SignUpReviewLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SignUpReviewResource: {
+            /** Format: uuid */
+            id: string;
+            organization: components["schemas"]["SignedUpOrganizationResource"];
+            /**
+             * Format: email
+             * @description The email the person signed up with, null when the user pool no longer knows them
+             */
+            email?: string | null;
+            /** @enum {string} */
+            status: "awaitingConfirmation" | "awaitingValidation" | "frozen" | "refused" | "accepted";
+            /** @description How many times the person signed up, the first one included */
+            attempts: number;
+            /** Format: date-time */
+            signedUpAt: string;
+            /** Format: date-time */
+            modifiedAt: string;
+            _links: components["schemas"]["SignUpReviewLinksResource"];
+        };
+        SignUpReviewListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            /**
+             * @description The next slice. Offered only while more sign-ups follow
+             * @default null
+             */
+            next: components["schemas"]["LinkResource"] | null;
+        };
+        SignUpReviewListResource: {
+            items: components["schemas"]["SignUpReviewResource"][];
+            _links: components["schemas"]["SignUpReviewListLinksResource"];
         };
         SignUpResource: {
             /** Format: uuid */
@@ -9386,6 +9451,54 @@ export interface operations {
             };
         };
     };
+    get_api_sign_ups_list: {
+        parameters: {
+            query?: {
+                list?: "toValidate" | "refused";
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the list, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown list or query parameter */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
     post_api_sign_up: {
         parameters: {
             query?: never;
@@ -9410,6 +9523,53 @@ export interface operations {
             };
             /** @description An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_sign_ups_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

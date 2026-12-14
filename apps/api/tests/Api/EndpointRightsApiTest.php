@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Security\AccessProblems;
+use App\Security\User;
 use App\Shared\Typed;
+use App\SignIn\SuperAdministrators;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -63,17 +65,19 @@ class EndpointRightsApiTest extends ApiTestCase
     private const array VARIABLES = ['tag' => 'ESN', 'phoneNumber' => '0612345678'];
 
     /**
-     * The members' profiles: the roles a member is registered with, and the roles they hold. An administrator
-     * holds every role.
+     * The members' profiles: the roles a member is registered with, the roles they hold, and whether they belong to the
+     * user pool's super administrators. An administrator holds every role of an account. A super administrator holds
+     * their own role besides those of their account (ADR 0262).
      *
-     * @return iterable<string, array{list<Role>, list<Role>}>
+     * @return iterable<string, array{list<Role>, list<Role>, bool}>
      */
     public static function profiles(): iterable
     {
-        yield 'assistant' => [[Role::User], [Role::User]];
-        yield 'prospector' => [[Role::User, Role::Prospector], [Role::User, Role::Prospector]];
-        yield 'prospector with the personal data' => [[Role::User, Role::Prospector, Role::PersonalData], [Role::User, Role::Prospector, Role::PersonalData]];
-        yield 'administrator' => [[Role::User, Role::Admin], Role::cases()];
+        yield 'assistant' => [[Role::User], [Role::User], false];
+        yield 'prospector' => [[Role::User, Role::Prospector], [Role::User, Role::Prospector], false];
+        yield 'prospector with the personal data' => [[Role::User, Role::Prospector, Role::PersonalData], [Role::User, Role::Prospector, Role::PersonalData], false];
+        yield 'administrator' => [[Role::User, Role::Admin], Role::cases(), false];
+        yield 'super administrator' => [[Role::User], [Role::User], true];
     }
 
     /**
@@ -81,12 +85,16 @@ class EndpointRightsApiTest extends ApiTestCase
      * @param list<Role> $held
      */
     #[DataProvider('profiles')]
-    public function testEachEndpointLetsThroughTheProfilesItsAttributesGrantAndRefusesTheOthers(array $registered, array $held): void
+    public function testEachEndpointLetsThroughTheProfilesItsAttributesGrantAndRefusesTheOthers(array $registered, array $held, bool $superAdministrator): void
     {
         $paths = $this->accountResourcePaths();
-        $this->login($this->aMemberOfTheFixtures('profile', ...$registered));
+        $this->aMemberOfTheFixtures('profile', ...$registered);
+        if ($superAdministrator) {
+            self::service(SuperAdministrators::class)->appoint($this->memberIdOf('profile'));
+        }
+        $this->login('profile');
         $this->stopEachGrantedRequestBeforeItsController();
-        $roles = array_map(static fn (Role $role): string => $role->value, $held);
+        $roles = [...array_map(static fn (Role $role): string => $role->value, $held), ...($superAdministrator ? [User::SUPER_ADMIN] : [])];
 
         $endpoints = self::memberEndpoints();
         $this->assertNotEmpty($endpoints);

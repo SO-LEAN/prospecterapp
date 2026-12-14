@@ -47,6 +47,13 @@ sign_in:
     host: '%app_api_host%'
     defaults: { _format: json }
 
+# Accounts: the sign-ups as the super administrator reviews them (ADR 0262)
+accounts:
+    resource: ../src/Accounts/Controller/
+    type: attribute
+    host: '%app_api_host%'
+    defaults: { _format: json }
+
 # the to-dos for a contact or an organization read in Prospecting, their holders and contacts named by PersonalData
 to_dos:
     resource: ../src/ToDos/Controller/

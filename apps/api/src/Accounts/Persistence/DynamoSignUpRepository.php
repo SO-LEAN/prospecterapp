@@ -19,7 +19,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * The sign-ups in the Accounts table. Each sign-up is a document under `SIGN_UP#<id>` / `SIGN_UP`. It keeps no email:
- * Cognito keeps the one its person signs in with.
+ * Cognito keeps the one its person signs in with. `GSI1` lists each sign-up by its id under the list it stands in,
+ * `SIGN_UPS#<list>`.
  */
 final readonly class DynamoSignUpRepository implements SignUpRepository
 {
@@ -30,10 +31,34 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
     public function get(SignUpId $id): SignUp
     {
         $item = $this->accountsTable->item(AccountsKeys::signUp($id->value), AccountsKeys::SIGN_UP) ?? throw UnknownSignUp::identifiedBy($id);
-        $document = Typed::document($item['signUp']);
 
+        return self::restore(Typed::document($item['signUp']));
+    }
+
+    public function save(SignUp $signUp): void
+    {
+        $this->accountsTable->transact([$this->accountsTable->putting(self::itemOf($signUp))]);
+    }
+
+    /**
+     * Rewrites every sign-up's item with its key in the list it stands in. A table written before the sign-ups were
+     * listed needs this once.
+     */
+    public function writeTheKeysAgain(): int
+    {
+        $items = $this->accountsTable->scan(AccountsKeys::SIGN_UP.'#');
+        $this->accountsTable->batch(array_map(static fn (array $item): array => self::itemOf(self::restore(Typed::document($item['signUp']))), $items));
+
+        return count($items);
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function restore(array $document): SignUp
+    {
         return Hydrator::restore(SignUp::class, [
-            'id' => $id,
+            'id' => new SignUpId(Typed::string($document['id'])),
             'accountId' => new AccountId(Typed::string($document['accountId'])),
             'legalIdentity' => Documents::legalIdentityOf($document['legalIdentity']),
             'status' => SignUpStatus::from(Typed::string($document['status'])),
@@ -43,14 +68,19 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
         ]);
     }
 
-    public function save(SignUp $signUp): void
+    /**
+     * @return array{PK: string, SK: string, ...}
+     */
+    private static function itemOf(SignUp $signUp): array
     {
         $state = Hydrator::stateOf($signUp);
         $id = Typed::object($state['id'], SignUpId::class)->value;
 
-        $this->accountsTable->transact([$this->accountsTable->putting([
+        return [
             'PK' => AccountsKeys::signUp($id),
             'SK' => AccountsKeys::SIGN_UP,
+            'GSI1PK' => AccountsKeys::signUpsIn($signUp->listedIn()->value),
+            'GSI1SK' => $id,
             'signUp' => [
                 'id' => $id,
                 'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
@@ -60,6 +90,6 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
                 'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
                 'attempts' => Typed::int($state['attempts']),
             ],
-        ])]);
+        ];
     }
 }
