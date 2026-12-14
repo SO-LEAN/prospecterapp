@@ -102,32 +102,29 @@ class DynamoFollowUpTest extends ApiTestCase
         $this->assertSame([], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
     }
 
-    /**
-     * A call left planned before the last exchange held is no longer missed, so it is no source.
-     */
-    public function testTheSourcesAreTheLastExchangeHeldAndThoseStillPlannedSince(): void
+    public function testTheSourcesAreThoseToComeAndThoseBackToTheLatestConversation(): void
     {
         $accountId = new AccountId(self::newIdentity());
         $organization = new OrganizationId(self::newIdentity());
-        $older = $this->noted($accountId, $organization, '2026-11-10 09:00 UTC');
-        $leftBefore = $this->planned($accountId, $organization, '2026-11-12 09:00 UTC', '2026-11-11 09:00 UTC');
-        $last = $this->noted($accountId, $organization, '2026-11-17 09:00 UTC');
+        $olderConversation = $this->noted($accountId, $organization, '2026-11-10 09:00 UTC');
+        $sentBefore = $this->noted($accountId, $organization, '2026-11-12 09:00 UTC', Channel::Email);
+        $latestConversation = $this->noted($accountId, $organization, '2026-11-17 09:00 UTC');
+        $sentSince = $this->noted($accountId, $organization, '2026-11-18 09:00 UTC', Channel::Email);
         $leftSince = $this->planned($accountId, $organization, '2026-11-19 09:00 UTC', '2026-11-18 09:00 UTC');
         $toCome = $this->planned($accountId, $organization, '2026-11-29 18:45 UTC', self::NOW);
-        $this->planned($accountId, $organization, '2026-11-25 09:00 UTC', self::NOW, cancelled: true);
 
         $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
 
-        $this->assertSame([$last->id()->value, $leftSince->id()->value, $toCome->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
-        $this->assertNotContains($older->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
-        $this->assertNotContains($leftBefore->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertEqualsCanonicalizing([$latestConversation->id()->value, $sentSince->id()->value, $leftSince->id()->value, $toCome->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertNotContains($olderConversation->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertNotContains($sentBefore->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
     }
 
-    public function testTheLastExchangeHeldIsFoundBeyondASliceOfExchangesLeftPlanned(): void
+    public function testWithoutAConversationEveryExchangeIsASourceBeyondASlice(): void
     {
         $accountId = new AccountId(self::newIdentity());
         $organization = new OrganizationId(self::newIdentity());
-        $last = $this->noted($accountId, $organization, '2026-11-01 09:00 UTC');
+        $sent = $this->noted($accountId, $organization, '2026-11-01 09:00 UTC', Channel::Email);
 
         foreach (range(2, 19) as $day) {
             $this->planned($accountId, $organization, sprintf('2026-11-%02d 14:00 UTC', $day), '2026-11-01 10:00 UTC');
@@ -136,13 +133,13 @@ class DynamoFollowUpTest extends ApiTestCase
 
         $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
 
-        $this->assertSame($last->id()->value, $sources[0]->id);
-        $this->assertCount(1 + 36, $sources, 'The last exchange held, and the 36 left planned since');
+        $this->assertContains($sent->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertCount(1 + 36, $sources, 'The message sent, and the 36 left planned since');
     }
 
-    private function noted(AccountId $accountId, OrganizationId $organization, string $at): Exchange
+    private function noted(AccountId $accountId, OrganizationId $organization, string $at, Channel $channel = Channel::Call): Exchange
     {
-        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [$organization]), Noting::of(new ExchangeFacts(Channel::Call, Direction::Outbound, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
+        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [$organization]), Noting::of(new ExchangeFacts($channel, Direction::Outbound, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
         self::service(ExchangeRepository::class)->save($exchange);
 
         return $exchange;
