@@ -13,6 +13,7 @@ type HttpMethod = 'post' | 'patch' | 'put' | 'delete'
  * body, query and answer.
  */
 type Commands = Table<{
+  acceptSignUp: ['post', '/api/sign-ups/{id}/acceptance']
   addContact: ['post', '/api/organizations/{id}/contacts']
   addInactivePeriod: ['post', '/api/me/booking-page/inactive-periods']
   addRecipient: ['post', '/api/campaigns/{id}/recipients']
@@ -53,6 +54,7 @@ type Commands = Table<{
   eraseToDo: ['delete', '/api/to-dos/{id}']
   forgetContact: ['delete', '/api/contacts/{id}']
   freezeCampaign: ['post', '/api/campaigns/{id}/freeze']
+  freezeSignUp: ['post', '/api/sign-ups/{id}/freeze']
   importGmail: ['post', '/api/me/connections/google/gmail-import/authorizations']
   markDone: ['post', '/api/exchanges/{id}/done']
   markMissed: ['post', '/api/exchanges/{id}/missed']
@@ -69,6 +71,7 @@ type Commands = Table<{
   planExchange: ['post', '/api/contacts/{id}/upcoming-exchanges']
   planOrganizationExchange: ['post', '/api/organizations/{id}/upcoming-exchanges']
   prepare: ['post', '/api/campaigns']
+  refuseSignUp: ['post', '/api/sign-ups/{id}/refusal']
   reimportContactGmail: ['post', '/api/contacts/{id}/gmail-reimports']
   reimportOrganizationGmail: ['post', '/api/organizations/{id}/gmail-reimports']
   relocate: ['patch', '/api/organizations/{id}/address']

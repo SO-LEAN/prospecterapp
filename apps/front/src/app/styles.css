@@ -49,6 +49,10 @@
   --gold-soft: oklch(0.966 0.04 88);
   --gold-foreground: oklch(0.235 0.049 80);
 
+  /* The super administrator's mode, in pink from its banner on, so that nobody takes it for an account's screens. */
+  --super-administrator: oklch(0.574 0.216 4.4);
+  --super-administrator-foreground: oklch(1 0 0);
+
   /* Each family of exchange, by its channel, and the to-dos: a strong tint and its soft background. */
   --event-call: oklch(0.592 0.125 163);
   --event-call-soft: oklch(0.949 0.03 167);
@@ -292,6 +296,8 @@
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-gold-foreground: var(--gold-foreground);
+  --color-super-administrator: var(--super-administrator);
+  --color-super-administrator-foreground: var(--super-administrator-foreground);
   --color-event-call: var(--event-call);
   --color-event-call-soft: var(--event-call-soft);
   --color-event-meeting: var(--event-meeting);
