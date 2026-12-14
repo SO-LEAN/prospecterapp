@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
@@ -73,6 +74,6 @@ final class ToFollowUpTest extends TestCase
      */
     private function followUpOf(string $organization, array $exchanges, array $openToDos = []): FollowUp
     {
-        return FollowUp::of(new AccountId(self::ACCOUNT), new OrganizationId($organization), array_map(static fn (array $exchange): TrackedExchange => new TrackedExchange(new ExchangeId('0193a000-0000-7000-8000-'.substr(md5($organization.$exchange[1]), 0, 12)), $exchange[0], new \DateTimeImmutable($exchange[1]), $exchange[2]), $exchanges), $openToDos);
+        return FollowUp::of(new AccountId(self::ACCOUNT), new OrganizationId($organization), array_map(static fn (array $exchange): TrackedExchange => new TrackedExchange(new ExchangeId('0193a000-0000-7000-8000-'.substr(md5($organization.$exchange[1]), 0, 12)), $exchange[0], new \DateTimeImmutable($exchange[1]), $exchange[2], Direction::Outbound), $exchanges), $openToDos);
     }
 }

@@ -60,6 +60,7 @@ final readonly class InMemoryHeldExchangeRetriever implements HeldExchangeRetrie
             (string) $state->object('createdBy', MemberId::class),
             $state->object('status', ExchangeStatus::class)->value,
             $facts->channel->value,
+            $facts->direction->value,
             $facts->occurredAt,
             $facts->duration?->minutes,
             $facts->place,

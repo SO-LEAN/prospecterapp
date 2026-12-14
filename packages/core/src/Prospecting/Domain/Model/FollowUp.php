@@ -7,13 +7,15 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Where an account stands with one of its organizations: the last exchange held, the exchanges planned, and the
- * to-dos still open. It is a projection, recomputed from the exchanges and to-dos the organization keeps.
+ * Where an account stands with one of its organizations: the last exchange held, the exchanges planned, the to-dos
+ * still open, and its prospecting status. It is a projection, recomputed from the exchanges and to-dos the
+ * organization keeps, and from the opportunities won with it that Sales told of.
  */
 final readonly class FollowUp
 {
     /**
-     * @param list<Milestone> $planned the exchanges still planned, soonest first
+     * @param list<Milestone>     $planned          the exchanges still planned, soonest first
+     * @param list<OpportunityId> $wonOpportunities
      */
     private function __construct(
         private AccountId $accountId,
@@ -22,6 +24,8 @@ final readonly class FollowUp
         private array $planned,
         private int $openToDos,
         private ?Due $nextDue,
+        private ProspectingStatus $byExchanges,
+        private array $wonOpportunities = [],
     ) {
     }
 
@@ -31,7 +35,25 @@ final readonly class FollowUp
      */
     public static function of(AccountId $accountId, OrganizationId $organization, array $exchanges, array $openToDos): self
     {
-        return new self($accountId, $organization, self::lastHeldOf($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos));
+        return new self($accountId, $organization, self::lastHeldOf($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges));
+    }
+
+    /**
+     * The same follow-up, with the opportunities won with the organization.
+     *
+     * @param list<OpportunityId> $opportunities
+     */
+    public function wonThrough(array $opportunities): self
+    {
+        return clone ($this, ['wonOpportunities' => $opportunities]);
+    }
+
+    /**
+     * @return list<OpportunityId>
+     */
+    public function wonOpportunities(): array
+    {
+        return $this->wonOpportunities;
     }
 
     /**
@@ -113,6 +135,14 @@ final readonly class FollowUp
     private static function dayOf(\DateTimeImmutable $moment): \DateTimeImmutable
     {
         return new \DateTimeImmutable($moment->format('Y-m-d'), new \DateTimeZone('UTC'));
+    }
+
+    /**
+     * An opportunity won with the organization makes it a client, whatever its exchanges.
+     */
+    public function prospectingStatus(): ProspectingStatus
+    {
+        return [] === $this->wonOpportunities ? $this->byExchanges : ProspectingStatus::Client;
     }
 
     public function openToDos(): int

@@ -26,6 +26,14 @@ enum Channel: string
         return in_array($this, [self::Call, self::Meeting, self::VideoCall], true);
     }
 
+    /**
+     * A call, a meeting or a video call: the contact answers there and then, unlike a message.
+     */
+    public function isSpoken(): bool
+    {
+        return in_array($this, [self::Call, self::Meeting, self::VideoCall], true);
+    }
+
     public function isHeldSomewhere(): bool
     {
         return self::Meeting === $this;

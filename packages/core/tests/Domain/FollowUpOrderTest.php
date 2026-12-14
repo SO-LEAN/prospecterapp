@@ -7,6 +7,7 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
@@ -57,7 +58,7 @@ final class FollowUpOrderTest extends TestCase
         $followUps = [
             $this->followUp(self::OLDEST, '2026-11-17 09:00'),
             FollowUp::of(new AccountId(self::ACCOUNT), new OrganizationId(self::OLDER), [], [new Due('2026-11-21')]),
-            FollowUp::of(new AccountId(self::ACCOUNT), new OrganizationId(self::NEWER), [new TrackedExchange(new ExchangeId(self::NEWER), ExchangeStatus::Planned, new \DateTimeImmutable('2026-11-25 09:00'), Channel::Call)], []),
+            FollowUp::of(new AccountId(self::ACCOUNT), new OrganizationId(self::NEWER), [new TrackedExchange(new ExchangeId(self::NEWER), ExchangeStatus::Planned, new \DateTimeImmutable('2026-11-25 09:00'), Channel::Call, Direction::Outbound)], []),
             $this->followUp(self::NEWEST, null),
         ];
 
@@ -66,7 +67,7 @@ final class FollowUpOrderTest extends TestCase
 
     private function followUp(string $organization, ?string $lastExchange): FollowUp
     {
-        $exchanges = null === $lastExchange ? [] : [new TrackedExchange(new ExchangeId($organization), ExchangeStatus::Done, new \DateTimeImmutable($lastExchange), Channel::Call)];
+        $exchanges = null === $lastExchange ? [] : [new TrackedExchange(new ExchangeId($organization), ExchangeStatus::Done, new \DateTimeImmutable($lastExchange), Channel::Call, Direction::Outbound)];
 
         return FollowUp::of(new AccountId(self::ACCOUNT), new OrganizationId($organization), $exchanges, []);
     }

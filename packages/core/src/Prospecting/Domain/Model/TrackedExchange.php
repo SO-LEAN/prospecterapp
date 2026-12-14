@@ -14,6 +14,15 @@ final readonly class TrackedExchange
         public ExchangeStatus $status,
         public \DateTimeImmutable $at,
         public Channel $channel,
+        public Direction $direction,
     ) {
+    }
+
+    /**
+     * The contact answered: a message received, or a call, a meeting or a video call that took place.
+     */
+    public function isAConversation(): bool
+    {
+        return ExchangeStatus::Done === $this->status && (Direction::Inbound === $this->direction || $this->channel->isSpoken());
     }
 }

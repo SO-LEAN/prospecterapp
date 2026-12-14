@@ -19,6 +19,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
+use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
@@ -41,14 +42,29 @@ class DynamoFollowUpTest extends ApiTestCase
         $accountId = new AccountId(self::newIdentity());
         $organization = new OrganizationId(self::newIdentity());
         $exchanges = [
-            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call),
-            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Planned, new \DateTimeImmutable('2026-11-29 18:45 UTC'), Channel::VideoCall),
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound),
+            new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Planned, new \DateTimeImmutable('2026-11-29 18:45 UTC'), Channel::VideoCall, Direction::Outbound),
         ];
         $followUp = FollowUp::of($accountId, $organization, $exchanges, [new Due('2026-11-25'), new Due('2026-11-21', '09:00')]);
 
         self::service(FollowUpRepository::class)->save($followUp);
 
         $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization, new OrganizationId(self::newIdentity())]));
+    }
+
+    public function testAFollowUpIsReadWithItsProspectingStatusAndTheOpportunitiesWonWithItsOrganization(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $received = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Email, Direction::Inbound);
+        $won = [new OpportunityId(self::newIdentity()), new OpportunityId(self::newIdentity())];
+        $inConversation = FollowUp::of($accountId, $organization, [$received], []);
+        $client = FollowUp::of($accountId, new OrganizationId(self::newIdentity()), [], [])->wonThrough($won);
+
+        self::service(FollowUpRepository::class)->save($inConversation);
+        self::service(FollowUpRepository::class)->save($client);
+
+        $this->assertEqualsCanonicalizing([$inConversation, $client], self::service(FollowUpRepository::class)->ofAccount($accountId));
     }
 
     public function testAFollowUpSavedUnchangedIsNotWrittenAgain(): void
