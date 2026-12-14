@@ -142,6 +142,15 @@ Fonctionnalité: Lier un échange à une opportunité
     Quand l'effacement de cet échange atteint "Audit SI 2027" après le retrait
     Alors la révision de "Audit SI 2027" n'a pas changé
 
+  Scénario: L'effacement d'un échange ne change pas une opportunité effacée entre-temps
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "Audit SI 2027"
+    Et j'efface l'opportunité "Audit SI 2027"
+    Quand l'effacement de cet échange atteint "Audit SI 2027" après son effacement
+    Alors ce n'est pas refusé
+    Et aucun événement « ExchangeUnlinked » n'est publié
+
   Scénario: Un échange délié ne se relie pas tout seul quand il change
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
