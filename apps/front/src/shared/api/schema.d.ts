@@ -3487,8 +3487,8 @@ export interface components {
             contacts: number;
             followUp?: components["schemas"]["FollowUpResource"];
             /**
-             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
-             * @default neverContacted
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it. Given by the organizations list and the dashboard's map, with the follow-up
+             * @default null
              * @enum {string}
              */
             prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
@@ -3617,8 +3617,8 @@ export interface components {
             contactsFound: components["schemas"]["FoundContactResource"][];
             followUp?: components["schemas"]["FollowUpResource"];
             /**
-             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
-             * @default neverContacted
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it. Given by the organizations list and the dashboard's map, with the follow-up
+             * @default null
              * @enum {string}
              */
             prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";

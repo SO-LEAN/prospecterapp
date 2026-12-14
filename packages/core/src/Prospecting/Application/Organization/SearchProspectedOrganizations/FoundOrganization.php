@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedOrganizations;
 
 use Prospecter\Core\Prospecting\Application\PossibleDuplicate;
+use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 
 /**
  * An organization in a list. It holds enough to recognize the organization and to place it on a map. It also names
  * the organizations it may be a duplicate of, and how many contacts it has. The organizations list also gives where
- * the account stands with it, once its follow-up is kept, and the contacts its search found it by. Its prospecting
- * status is a value of `ProspectingStatus`: without a follow-up yet, it was never contacted.
+ * the account stands with it, once its follow-up is kept, and the contacts its search found it by. Only that list
+ * gives its prospecting status, a value of `ProspectingStatus`: without a follow-up yet, it was never contacted.
  */
 final readonly class FoundOrganization
 {
@@ -32,8 +33,16 @@ final readonly class FoundOrganization
         public int $contacts,
         public ?FoundFollowUp $followUp = null,
         public array $contactsFound = [],
-        public string $prospectingStatus = 'neverContacted',
+        public ?string $prospectingStatus = null,
     ) {
+    }
+
+    /**
+     * The same organization, without a follow-up yet: nothing was exchanged with it.
+     */
+    public function neverContacted(): self
+    {
+        return clone ($this, ['prospectingStatus' => ProspectingStatus::NeverContacted->value]);
     }
 
     /**
