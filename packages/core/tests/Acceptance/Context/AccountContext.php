@@ -84,7 +84,7 @@ final class AccountContext implements Context
     public function iConsultMyAccount(): void
     {
         $this->account = $this->application->consultMyAccount();
-        $this->myPerson = $this->application->consultPerson(new ConsultPerson($this->application->signedIn(), $this->scenario->profileOf($this->scenario->me())->value));
+        $this->myPerson = null === $this->account ? null : $this->application->consultPerson(new ConsultPerson($this->application->signedIn(), $this->scenario->profileOf($this->scenario->me())->value));
     }
 
     #[When('je change mon nom :')]
