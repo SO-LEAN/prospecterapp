@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\App\Accounts;
 
+use App\Accounts\Persistence\AccountsKeys;
 use App\Shared\Persistence\Hydrator;
+use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownSignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUpId;
@@ -37,7 +39,42 @@ class DynamoSignUpRepositoryTest extends ApiTestCase
             'status' => SignUpStatus::AwaitingValidation,
             'createdAt' => new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS),
             'modifiedAt' => new \DateTimeImmutable(self::CONFIRMED_AT),
+            'attempts' => 1,
         ], array_diff_key(Hydrator::stateOf($this->repository()->get($id)), ['recordedEvents' => true]));
+    }
+
+    public function testASignUpSignedUpAgainKeepsItsAttempts(): void
+    {
+        $id = new SignUpId(self::newIdentity());
+        $signUp = SignUp::start($id, new AccountId(self::newIdentity()), new LegalIdentity('Atelier Martin'), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $signUp->confirm(new \DateTimeImmutable(self::CONFIRMED_AT));
+        $signUp->refuse(new \DateTimeImmutable(self::CONFIRMED_AT));
+        $signUp->signUpAgain(new LegalIdentity('Atelier Martin & fils', 'SARL'), new \DateTimeImmutable(self::CONFIRMED_AT));
+        $this->repository()->save($signUp);
+
+        $this->assertEquals([2, SignUpStatus::AwaitingConfirmation, new LegalIdentity('Atelier Martin & fils', 'SARL')], self::attemptsStatusAndIdentityOf($this->repository()->get($id)));
+    }
+
+    public function testASignUpWrittenBeforeItsAttemptsWereKeptHasOne(): void
+    {
+        $id = new SignUpId(self::newIdentity());
+        $this->repository()->save(SignUp::start($id, new AccountId(self::newIdentity()), new LegalIdentity('Atelier Martin'), new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS)));
+        $table = self::tableOf('accounts');
+        $item = self::storedItem($table, AccountsKeys::signUp($id->value), AccountsKeys::SIGN_UP);
+        $item['signUp'] = array_diff_key(Typed::document($item['signUp']), ['attempts' => true]);
+        $table->batch([$item]);
+
+        $this->assertSame(1, Hydrator::stateOf($this->repository()->get($id))['attempts']);
+    }
+
+    /**
+     * @return array{mixed, mixed, mixed}
+     */
+    private static function attemptsStatusAndIdentityOf(SignUp $signUp): array
+    {
+        $state = Hydrator::stateOf($signUp);
+
+        return [$state['attempts'], $state['status'], $state['legalIdentity']];
     }
 
     public function testASignUpNeverSavedIsUnknown(): void
