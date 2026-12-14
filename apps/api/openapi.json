@@ -688,7 +688,7 @@
                         "description": "Missing or invalid access token"
                     },
                     "403": {
-                        "description": "The signed-in user is not a user",
+                        "description": "The signed-in user is not a user, or a person whose sign-up is refused (reason signUpRefused)",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -5977,7 +5977,7 @@
                 "tags": [
                     "Sign-ups"
                 ],
-                "summary": "Refuse a sign-up whose email is confirmed: no account opens, and the sign-up is kept among the refused ones",
+                "summary": "Refuse a sign-up whose email is confirmed: no account opens, the sign-up is kept among the refused ones, and the person reads the refusal when they sign in",
                 "operationId": "post_api_sign_ups_refuse",
                 "parameters": [
                     {

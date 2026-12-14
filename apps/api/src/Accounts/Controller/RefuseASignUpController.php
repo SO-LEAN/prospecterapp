@@ -10,6 +10,7 @@ use App\Security\User;
 use App\Shared\CommandBus;
 use App\Shared\JsonResponses;
 use App\Shared\Resource\ProblemContent;
+use App\SignIn\SignUps;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Prospecter\Core\Accounts\Application\SignUp\RefuseASignUp\RefuseASignUp;
@@ -26,13 +27,14 @@ final readonly class RefuseASignUpController
     public function __construct(
         private CommandBus $commandBus,
         private ClockInterface $clock,
+        private SignUps $signUps,
         private SignUpReviewReader $reviews,
         private JsonResponses $jsonResponses,
     ) {
     }
 
     #[Route('/api/sign-ups/{id}/refusal', name: 'api_sign_ups_refuse', requirements: ['id' => Requirement::UUID], methods: ['POST'])]
-    #[OA\Post(summary: 'Refuse a sign-up whose email is confirmed: no account opens, and the sign-up is kept among the refused ones')]
+    #[OA\Post(summary: 'Refuse a sign-up whose email is confirmed: no account opens, the sign-up is kept among the refused ones, and the person reads the refusal when they sign in')]
     #[OA\Response(response: 200, description: 'The refused sign-up', content: new Model(type: SignUpReviewResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a super administrator', content: new ProblemContent())]
@@ -41,6 +43,7 @@ final readonly class RefuseASignUpController
     public function __invoke(string $id): JsonResponse
     {
         $this->commandBus->dispatch(new RefuseASignUp(id: $id, executedAt: $this->clock->now()));
+        $this->signUps->letSignIn($id);
 
         return $this->jsonResponses->of($this->reviews->read($id));
     }

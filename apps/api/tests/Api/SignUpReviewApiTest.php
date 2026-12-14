@@ -67,6 +67,19 @@ class SignUpReviewApiTest extends ApiTestCase
         ], array_diff_key(Typed::document($signUp['_links']), ['self' => true]));
     }
 
+    public function testThePersonWhoseSignUpIsRefusedSignsInToReadTheRefusal(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->requestJson('POST', '/api/sign-ups/'.$martin.'/refusal');
+
+        $this->signInAsThePersonOf($martin);
+        $problem = $this->requestJson('GET', '/api/me');
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('signUpRefused', $problem['reason']);
+    }
+
     public function testTheSuperAdministratorFreezesASignUpWhichStaysToValidateWithoutItsFreeze(): void
     {
         $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');

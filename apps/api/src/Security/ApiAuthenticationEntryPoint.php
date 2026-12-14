@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
  * API calls without a valid access token get a problem+json 401, like every other API error. A refused token's
- * challenge says it is invalid (RFC 6750).
+ * challenge says it is invalid (RFC 6750). A person whose sign-up is refused gets a 403 that says so (ADR 0262).
  */
 final readonly class ApiAuthenticationEntryPoint implements AuthenticationEntryPointInterface, AuthenticationFailureHandlerInterface
 {
@@ -30,7 +30,14 @@ final readonly class ApiAuthenticationEntryPoint implements AuthenticationEntryP
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): JsonResponse
     {
-        return $this->unauthorized('Bearer error="invalid_token"');
+        return $exception instanceof SignUpRefused ? $this->signUpRefused() : $this->unauthorized('Bearer error="invalid_token"');
+    }
+
+    private function signUpRefused(): JsonResponse
+    {
+        $problem = new ProblemResource('Forbidden', Response::HTTP_FORBIDDEN, 'The sign-up is refused.', reason: SignUpRefused::REASON);
+
+        return new JsonResponse($this->normalizer->normalize($problem), $problem->status, ['Content-Type' => 'application/problem+json']);
     }
 
     private function unauthorized(string $challenge): JsonResponse

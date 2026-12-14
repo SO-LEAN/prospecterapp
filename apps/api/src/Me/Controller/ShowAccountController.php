@@ -30,7 +30,7 @@ final readonly class ShowAccountController
     #[OA\Get(summary: 'Get my account and my organization')]
     #[OA\Response(response: 200, description: 'My account', content: new Model(type: AccountResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
-    #[OA\Response(response: 403, description: 'The signed-in user is not a user', content: new ProblemContent())]
+    #[OA\Response(response: 403, description: 'The signed-in user is not a user, or a person whose sign-up is refused (reason signUpRefused)', content: new ProblemContent())]
     public function __invoke(#[CurrentUser] User $user): JsonResponse
     {
         return $this->jsonResponses->of($this->myAccountComposition->read($user->memberId()));
