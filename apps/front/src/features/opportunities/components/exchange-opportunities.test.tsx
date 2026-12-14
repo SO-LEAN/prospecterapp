@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { ExchangeOpportunity } from '../queries'
+import { queryKeys } from '@/shared/api/keys'
+import { type ExchangeOpportunity, OPPORTUNITY } from '../queries'
 import { ExchangeOpportunities } from './exchange-opportunities'
 
 const theApi = vi.hoisted(() => {
@@ -42,9 +43,9 @@ const twoOpportunities: ExchangeOpportunity[] = [
   },
 ]
 
-function renderTheChoice(opportunities: ExchangeOpportunity[]) {
+function renderTheChoice(opportunities: ExchangeOpportunity[], queryClient = new QueryClient()) {
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <ExchangeOpportunities opportunities={opportunities} />
     </QueryClientProvider>,
   )
@@ -88,6 +89,27 @@ describe('ExchangeOpportunities', () => {
 
     await vi.waitFor(() =>
       expect(sent).toContainEqual({ method: 'DELETE', path: linkOf(AUDIT, 'DELETE').href }),
+    )
+  })
+
+  it.each([
+    ['linking', 'TMA 2027'],
+    ['unlinking', 'Audit SI 2027'],
+  ])('reads the exchange and the opportunities again after %s', async (_gesture, name) => {
+    requestsSent()
+    const queryClient = new QueryClient()
+    const exchangeKey = [...queryKeys.exchange, { params: { path: { id: EXCHANGE } } }]
+    const opportunityKey = [...OPPORTUNITY, { params: { path: { id: TMA } } }]
+    queryClient.setQueryData(exchangeKey, {})
+    queryClient.setQueryData(opportunityKey, {})
+    const user = renderTheChoice(twoOpportunities, queryClient)
+
+    await user.click(screen.getByRole('checkbox', { name }))
+
+    await vi.waitFor(() =>
+      expect(
+        [exchangeKey, opportunityKey].map((key) => queryClient.getQueryState(key)?.isInvalidated),
+      ).toEqual([true, true]),
     )
   })
 
