@@ -151,6 +151,14 @@ Fonctionnalité: Lier un échange à une opportunité
     Alors ce n'est pas refusé
     Et aucun événement « ExchangeUnlinked » n'est publié
 
+  Scénario: La création d'un échange effacé entre-temps ne le lie à rien
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
+    Et je supprime cet échange
+    Quand la création de cet échange est publiée de nouveau
+    Alors aucune réaction aux faits de cet échange n'a échoué
+    Et la frise de "Audit SI 2027" ne montre aucun échange
+
   Scénario: Un échange délié ne se relie pas tout seul quand il change
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00

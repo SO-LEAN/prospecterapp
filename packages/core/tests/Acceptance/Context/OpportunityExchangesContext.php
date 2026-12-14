@@ -88,9 +88,25 @@ final class OpportunityExchangesContext implements Context
     #[When('la création de l\'échange avec :contact est publiée de nouveau')]
     public function theCreationIsPublishedAgain(string $contact): void
     {
-        $exchange = $this->exchangeWith($contact);
-        $creation = array_find($this->application->events->published(ExchangeFactsChanged::class), static fn (ExchangeFactsChanged $facts): bool => $facts->exchangeId === $exchange);
-        $this->publishAgain(Expect::present($creation, sprintf('The exchange with "%s" was not published', $contact)));
+        $this->publishTheCreationAgain($this->exchangeWith($contact));
+    }
+
+    #[When('la création de cet échange est publiée de nouveau')]
+    public function theCreationOfThisExchangeIsPublishedAgain(): void
+    {
+        $this->publishTheCreationAgain($this->scenario->theExchange());
+    }
+
+    #[Then('aucune réaction aux faits de cet échange n\'a échoué')]
+    public function noReactionToItsFactsFailed(): void
+    {
+        Expect::same([], array_map(static fn (\Throwable $failure): string => $failure->getMessage(), $this->application->events->failuresOf(ExchangeFactsChanged::class)));
+    }
+
+    private function publishTheCreationAgain(string $exchange): void
+    {
+        $creation = array_find($this->application->events->published(ExchangeFactsChanged::class), static fn (ExchangeFactsChanged $facts): bool => $facts->exchangeId === $exchange && $facts->present);
+        $this->publishAgain(Expect::present($creation, sprintf('The exchange %s was not published', $exchange)));
     }
 
     /**
