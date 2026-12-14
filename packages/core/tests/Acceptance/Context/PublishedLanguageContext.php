@@ -750,6 +750,14 @@ final class PublishedLanguageContext implements Context
         Expect::same([true], array_map(static fn (HeldExchangeResponse $exchange): bool => $exchange->linkRequested, $this->heldExchanges));
     }
 
+    #[Then('/^Prospecting répond que cet échange est gardé pour (?<organizations>".+")$/')]
+    public function prospectingAnswersTheOrganizationsKeepingTheExchange(string $organizations): void
+    {
+        preg_match_all('/"([^"]+)"/', $organizations, $names);
+
+        Expect::same([array_map($this->scenario->idOf(...), $names[1])], array_map(static fn (HeldExchangeResponse $exchange): array => $exchange->organizationIds, $this->heldExchanges));
+    }
+
     #[Then('Prospecting répond que cet échange a été réservé par le lien public')]
     public function prospectingAnswersTheExchangeWasBooked(): void
     {

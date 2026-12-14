@@ -12,10 +12,10 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 
 /**
- * The held exchanges in Prospecting's published language (ADR 0127). Each one is named by the first organization it
- * is still kept for, read once per exchange. An exchange kept for no organization any more is about to be erased, so
- * it is left out. An exchange with a contact to attach is kept for no organization until the contact is attached
- * (ADR 0146), so it comes without an organization.
+ * The held exchanges in Prospecting's published language (ADR 0127). Each one gives the organizations it is still
+ * kept for, read once per exchange, and is named by the first one. An exchange kept for no organization any more is
+ * about to be erased, so it is left out. An exchange with a contact to attach is kept for no organization until the
+ * contact is attached (ADR 0146), so it comes without an organization.
  */
 final readonly class PublishedHeldExchanges
 {
@@ -35,7 +35,8 @@ final readonly class PublishedHeldExchanges
 
     private function responseOf(HeldExchange $exchange): ?HeldExchangeResponse
     {
-        $organization = $this->firstOrganizationOf($exchange);
+        $organizations = $this->knownOrganizationsOf($exchange);
+        $organization = $organizations[0] ?? null;
         if (null === $organization && !self::isWithAContactToAttach($exchange)) {
             return null;
         }
@@ -54,6 +55,7 @@ final readonly class PublishedHeldExchanges
             $organization?->id,
             null === $organization ? null : $organization->corporateName ?? $organization->fullName,
             $exchange->bookedByLink,
+            array_map(static fn (OrganizationSheet $known): string => $known->id, $organizations),
         );
     }
 
@@ -64,17 +66,20 @@ final readonly class PublishedHeldExchanges
 
     /**
      * An organization that the account stopped prospecting is gone before its exchanges stop being kept for it.
+     *
+     * @return list<OrganizationSheet>
      */
-    private function firstOrganizationOf(HeldExchange $exchange): ?OrganizationSheet
+    private function knownOrganizationsOf(HeldExchange $exchange): array
     {
+        $known = [];
         foreach ($exchange->organizationIds as $id) {
             try {
-                return $this->organizationSheetRetriever->get(new OrganizationId($id));
+                $known[] = $this->organizationSheetRetriever->get(new OrganizationId($id));
             } catch (UnknownOrganization) {
                 continue;
             }
         }
 
-        return null;
+        return $known;
     }
 }

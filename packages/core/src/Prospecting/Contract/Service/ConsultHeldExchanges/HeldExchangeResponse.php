@@ -13,10 +13,14 @@ namespace Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges;
  * - its contact, or none when the exchange is with the organization itself;
  * - the first organization it is still kept for, with its name. An exchange with a contact to attach has none
  *   (ADR 0146);
- * - whether someone booked it through its holder's public link (ADR 0164).
+ * - whether someone booked it through its holder's public link (ADR 0164);
+ * - every organization it is still kept for, the first one first.
  */
 final readonly class HeldExchangeResponse
 {
+    /**
+     * @param list<string> $organizationIds
+     */
     public function __construct(
         public string $exchangeId,
         public string $holderId,
@@ -31,6 +35,7 @@ final readonly class HeldExchangeResponse
         public ?string $organizationId,
         public ?string $organizationName,
         public bool $bookedByLink = false,
+        public array $organizationIds = [],
     ) {
     }
 }
