@@ -471,6 +471,11 @@ final class Vocabulary
         return self::EXCHANGES[$exchange] ?? throw new \LogicException(sprintf('No channel for "%s"', $exchange));
     }
 
+    public static function prospectingStatus(string $label): string
+    {
+        return self::PROSPECTING_STATUSES[$label] ?? throw new \LogicException(sprintf('No prospecting status "%s"', $label));
+    }
+
     public static function describeProspectingStatus(string $status): string
     {
         return (string) array_search($status, self::PROSPECTING_STATUSES, true);

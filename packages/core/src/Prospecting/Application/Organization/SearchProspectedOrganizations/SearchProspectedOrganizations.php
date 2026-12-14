@@ -8,10 +8,14 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationOrder;
 
 /**
  * `asOf` is the moment of reading: an exchange planned before it is no longer to come. Without next step keeps the
- * organizations with neither an exchange to come nor an open to-do.
+ * organizations with neither an exchange to come nor an open to-do. `statuses` keeps those with one of these
+ * prospecting statuses, values of `ProspectingStatus`, and keeps them all when empty.
  */
 final readonly class SearchProspectedOrganizations
 {
+    /**
+     * @param list<string> $statuses
+     */
     public function __construct(
         public string $prospectorId,
         public \DateTimeImmutable $asOf,
@@ -20,6 +24,7 @@ final readonly class SearchProspectedOrganizations
         public int $max = 20,
         public string $order = OrganizationOrder::Newest->value,
         public bool $withoutNextStep = false,
+        public array $statuses = [],
     ) {
     }
 }
