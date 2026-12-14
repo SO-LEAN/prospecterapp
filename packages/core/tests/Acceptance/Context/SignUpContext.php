@@ -11,6 +11,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
+use Prospecter\Core\Accounts\Application\SignUp\FreezeASignUp\FreezeASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\RefuseASignUp\RefuseASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganization;
@@ -87,6 +88,12 @@ final class SignUpContext implements Context
     public function theSuperAdministratorRefuses(string $name): void
     {
         $this->application->dispatch(new RefuseASignUp($this->signUpOf($name), $this->application->now()));
+    }
+
+    #[When('le super administrateur gèle l\'inscription de :name')]
+    public function theSuperAdministratorFreezes(string $name): void
+    {
+        $this->application->dispatch(new FreezeASignUp($this->signUpOf($name), $this->application->now()));
     }
 
     #[Then('le super administrateur ne voit aucune inscription à valider')]
