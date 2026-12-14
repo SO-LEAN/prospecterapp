@@ -602,6 +602,7 @@ use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunit
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
 use Prospecter\Core\Sales\Application\Policy\ForgetInterlocutorOfForgottenContactPolicy;
 use Prospecter\Core\Sales\Application\Policy\LoseOpportunityOfUnprospectedOrganizationPolicy;
@@ -1967,6 +1968,7 @@ final class Application
             new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
             new MoveOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LinkExchangeToOpportunityHandler($this->opportunities, $this->sellers, new ProspectingLinkableExchanges($this->consultHeldExchangesService), $this->events),
+            new UnlinkExchangeFromOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new WinOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LoseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new ReviseOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), $this->events),
