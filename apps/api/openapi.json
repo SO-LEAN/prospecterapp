@@ -5842,6 +5842,71 @@
                 "security": []
             }
         },
+        "/api/sign-ups/{id}/acceptance": {
+            "post": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "Accept a sign-up whose email is confirmed: its account opens, and the person who signed up administers it and signs in",
+                "operationId": "post_api_sign_ups_accept",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The accepted sign-up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpReviewResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown sign-up",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not to validate: awaiting its confirmation, refused or accepted already",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}": {
             "get": {
                 "tags": [
@@ -15275,6 +15340,16 @@
                 "properties": {
                     "self": {
                         "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "accept": {
+                        "description": "Accept the sign-up, which opens its account. Offered only while it is to validate or frozen",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/LinkResource"
+                            }
+                        ],
+                        "default": null
                     }
                 },
                 "type": "object"

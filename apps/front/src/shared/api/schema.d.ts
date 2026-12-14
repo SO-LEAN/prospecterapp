@@ -1194,6 +1194,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups/{id}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept a sign-up whose email is confirmed: its account opens, and the person who signed up administers it and signs in */
+        post: operations["post_api_sign_ups_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}": {
         parameters: {
             query?: never;
@@ -4181,6 +4198,11 @@ export interface components {
         };
         SignUpReviewLinksResource: {
             self: components["schemas"]["LinkResource"];
+            /**
+             * @description Accept the sign-up, which opens its account. Offered only while it is to validate or frozen
+             * @default null
+             */
+            accept: components["schemas"]["LinkResource"] | null;
         };
         SignUpReviewResource: {
             /** Format: uuid */
@@ -9455,6 +9477,62 @@ export interface operations {
             };
             /** @description An organization without its corporate name (`signUpWithoutCorporateName`), an invalid email, or a password too short */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The accepted sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not to validate: awaiting its confirmation, refused or accepted already */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

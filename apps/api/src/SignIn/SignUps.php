@@ -66,6 +66,15 @@ final readonly class SignUps
     }
 
     /**
+     * The person whose sign-up is accepted signs in from now on, as the founder of the account it opens. Their member id
+     * is their sign-up's id.
+     */
+    public function letSignIn(string $id): void
+    {
+        $this->cognito->adminEnableUser(['UserPoolId' => $this->pool->id(), 'Username' => $id]);
+    }
+
+    /**
      * Whether a confirmed user, other than the one given, signs in with this email: a member, or a person whose sign-up
      * is confirmed.
      */

@@ -6,6 +6,13 @@
     "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheFounderPolicy",
     "inbox": true
   },
+  "accounts-open-the-accepted-account": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["SignUpAccepted.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\OpenTheAcceptedAccountPolicy",
+    "inbox": true
+  },
   "accounts-discard-removed-logo": {
     "context": "accounts",
     "sources": ["prospecter.accounts.internal"],

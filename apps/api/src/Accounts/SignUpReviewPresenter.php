@@ -8,6 +8,7 @@ use App\Accounts\Resource\SignedUpOrganizationResource;
 use App\Accounts\Resource\SignUpReviewLinksResource;
 use App\Accounts\Resource\SignUpReviewResource;
 use App\Shared\Links;
+use App\Shared\Resource\LinkResource;
 use App\SignIn\SignUps;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\ViewASignUpOutput;
@@ -39,7 +40,18 @@ final class SignUpReviewPresenter implements ViewASignUpOutput
             $signUp->attempts,
             $signUp->createdAt->format(\DateTimeInterface::ATOM),
             $signUp->modifiedAt->format(\DateTimeInterface::ATOM),
-            new SignUpReviewLinksResource($this->routes->to('api_sign_ups_show', ['id' => $signUp->id])),
+            new SignUpReviewLinksResource(
+                $this->routes->to('api_sign_ups_show', ['id' => $signUp->id]),
+                accept: $this->linkOf('Accept', 'api_sign_ups_accept', $signUp),
+            ),
         );
+    }
+
+    /**
+     * The link to an intent's route, when the core offers the intent.
+     */
+    private function linkOf(string $intent, string $route, ListedSignUp $signUp): ?LinkResource
+    {
+        return in_array($intent, $signUp->possibleIntents, true) ? $this->routes->to($route, ['id' => $signUp->id]) : null;
     }
 }
