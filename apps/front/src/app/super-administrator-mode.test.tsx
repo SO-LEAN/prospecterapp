@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '@/features/account/mutations'
 import type { SignUpReview } from '@/features/sign-ups/queries'
 import { renderTheSpaAt } from '@/test/render-the-spa'
+import { scrollingTheListsByHand, theEndIsInView } from '@/test/the-end-of-a-list'
 
 /** The super administrator's mode (ADR 0262): the sign-ups they validate, refuse or freeze, apart from Prospecter. */
 
@@ -13,14 +14,14 @@ const theApi = vi.hoisted(() => {
   return fetch
 })
 
-vi.mock('@/shared/auth/session', () => ({
-  session: {
-    accessToken: async () => 'an access token',
-    renewedAccessToken: async () => null,
-    signOut: async () => {},
-    signOutEverywhere: async () => {},
-  },
+const theSession = vi.hoisted(() => ({
+  accessToken: vi.fn<() => Promise<string | null>>(async () => 'an access token'),
+  renewedAccessToken: async () => null,
+  signOut: async () => {},
+  signOutEverywhere: async () => {},
 }))
+
+vi.mock('@/shared/auth/session', () => ({ session: theSession }))
 
 const aMember: Account = {
   name: { firstName: 'Claire', lastName: 'Rousseau' },
@@ -90,7 +91,7 @@ function theApiAnswers(me: Account, answers: Record<string, unknown> = {}) {
       return Response.json(answers[`${request.method} ${url.pathname}`] ?? {})
     }
     read.push(`${url.pathname}${url.search}`)
-    const answered: Record<string, unknown> = {
+    const answered: Record<string, unknown | (() => Response)> = {
       '/api/me': me,
       '/api/me/connections': {
         connections: [],
@@ -103,10 +104,9 @@ function theApiAnswers(me: Account, answers: Record<string, unknown> = {}) {
       },
       ...answers,
     }
-    return Response.json(
-      answered[`${url.pathname}${url.search}`] ??
-        answered[url.pathname] ?? { items: [], toDos: [], contactsToAttach: [], _links: {} },
-    )
+    const answer = answered[`${url.pathname}${url.search}`] ?? answered[url.pathname]
+    if (typeof answer === 'function') return answer()
+    return Response.json(answer ?? { items: [], toDos: [], contactsToAttach: [], _links: {} })
   })
   return { sent, read }
 }
@@ -130,6 +130,77 @@ describe('the super administrator’s mode', () => {
         .map((entry) => entry.textContent),
     ).toEqual(['Inscriptions à valider', 'Inscriptions refusées'])
     expect(screen.queryByRole('button', { name: 'Nouveau' })).not.toBeInTheDocument()
+  })
+
+  it('sends an anonymous visitor to sign in, then back to the mode', async () => {
+    theApiAnswers(aSuperAdministrator)
+    theSession.accessToken.mockResolvedValueOnce(null)
+    const router = await renderTheSpaAt('/super-admin/sign-ups')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/auth/sign-in'))
+    expect(router.state.location.search).toEqual({ returnTo: '/super-admin/sign-ups' })
+  })
+
+  it('opens on the sign-ups to validate', async () => {
+    theApiAnswers(aSuperAdministrator, { '/api/sign-ups': listOf('toValidate') })
+    const router = await renderTheSpaAt('/super-admin')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/super-admin/sign-ups'))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Inscriptions à valider' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Les inscriptions dont l’e-mail est confirmé, les plus anciennes d’abord.'),
+    ).toBeInTheDocument()
+  })
+
+  it('offers to sign out when my account cannot be read', async () => {
+    theApiAnswers(aSuperAdministrator, {
+      '/api/me': () => Response.json({ title: 'Internal Server Error', status: 500 }, { status: 500 }),
+    })
+    await renderTheSpaAt('/super-admin/sign-ups')
+
+    expect(await screen.findByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument()
+  })
+
+  it('marks the menu’s entry of the page shown, and moves from one list to the other', async () => {
+    const refused = {
+      ...atelierMartin,
+      status: 'refused' as const,
+      _links: { self: atelierMartin._links.self },
+    }
+    theApiAnswers(aSuperAdministrator, {
+      '/api/sign-ups?list=toValidate': listOf('toValidate', duPontFrozen),
+      '/api/sign-ups?list=refused': listOf('refused', refused),
+    })
+    await renderTheSpaAt('/super-admin/sign-ups')
+    await screen.findByRole('listitem', { name: 'Dupont & Fils' })
+
+    await userEvent.click(screen.getByRole('link', { name: 'Inscriptions refusées' }))
+
+    await screen.findByRole('heading', { level: 1, name: 'Inscriptions refusées' })
+    expect(screen.queryByRole('listitem', { name: 'Dupont & Fils' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('listitem', { name: 'Atelier Martin' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Inscriptions refusées' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(screen.getByRole('link', { name: 'Inscriptions à valider' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('tells a failure to read the sign-ups, and reads them again on request', async () => {
+    let readings = 0
+    theApiAnswers(aSuperAdministrator, {
+      '/api/sign-ups?list=toValidate': () =>
+        ++readings === 1
+          ? Response.json({ title: 'Internal Server Error', status: 500 }, { status: 500 })
+          : Response.json(listOf('toValidate', atelierMartin)),
+    })
+    await renderTheSpaAt('/super-admin/sign-ups')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
+
+    expect(await screen.findByRole('listitem', { name: 'Atelier Martin' })).toBeInTheDocument()
   })
 
   it('leads back to Prospecter', async () => {
@@ -166,7 +237,7 @@ describe('the super administrator’s mode', () => {
     const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
     expect(martin).toHaveTextContent('SARL')
     expect(martin).toHaveTextContent('julie@example.com')
-    expect(martin).toHaveTextContent('2 tentatives')
+    expect(martin).toHaveTextContent('julie@example.com · Inscrite le jeu. 10 déc. · 2 tentatives')
     const dupont = screen.getByRole('listitem', { name: 'Dupont & Fils' })
     expect(dupont).toHaveTextContent('Gelée')
     expect(dupont).toHaveTextContent('E-mail inconnu')
@@ -204,6 +275,7 @@ describe('the super administrator’s mode', () => {
     await waitFor(() =>
       expect(read.filter((reading) => reading === '/api/sign-ups?list=toValidate')).toHaveLength(2),
     )
+    expect(read.filter((reading) => reading === '/api/me')).toHaveLength(1)
   })
 
   it('says when no sign-up awaits a decision', async () => {
@@ -259,8 +331,59 @@ describe('the super administrator’s mode', () => {
     theApiAnswers(aSuperAdministrator, { '/api/sign-ups?list=refused': listOf('refused', refused) })
     await renderTheSpaAt('/super-admin/sign-ups/refused')
 
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Inscriptions refusées' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Une personne refusée peut se réinscrire avec le même e-mail : son inscription revient alors à valider.',
+      ),
+    ).toBeInTheDocument()
     const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
     expect(martin).toHaveTextContent('Refusée')
     expect(within(martin).queryAllByRole('button')).toEqual([])
+  })
+
+  describe('slice by slice', () => {
+    scrollingTheListsByHand()
+
+    it('reads the next slice once the end of the list is in view', async () => {
+      const after = MARTIN
+      theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups?list=toValidate': {
+          items: [atelierMartin],
+          _links: {
+            self: { href: '/api/sign-ups?list=toValidate', method: 'GET' },
+            next: { href: `/api/sign-ups?list=toValidate&after=${after}`, method: 'GET' },
+          },
+        },
+        [`/api/sign-ups?list=toValidate&after=${after}`]: listOf('toValidate', duPontFrozen),
+      })
+      await renderTheSpaAt('/super-admin/sign-ups')
+      await screen.findByRole('listitem', { name: 'Atelier Martin' })
+
+      theEndIsInView(true)
+
+      expect(await screen.findByRole('listitem', { name: 'Dupont & Fils' })).toBeInTheDocument()
+    })
+
+    it('reads the next slice once the keyboard reaches the last sign-up', async () => {
+      theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups?list=toValidate': {
+          items: [atelierMartin],
+          _links: {
+            self: { href: '/api/sign-ups?list=toValidate', method: 'GET' },
+            next: { href: `/api/sign-ups?list=toValidate&after=${MARTIN}`, method: 'GET' },
+          },
+        },
+        [`/api/sign-ups?list=toValidate&after=${MARTIN}`]: listOf('toValidate', duPontFrozen),
+      })
+      await renderTheSpaAt('/super-admin/sign-ups')
+      const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
+
+      within(martin).getByRole('button', { name: 'Accepter' }).focus()
+
+      expect(await screen.findByRole('listitem', { name: 'Dupont & Fils' })).toBeInTheDocument()
+    })
   })
 })
