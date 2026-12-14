@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\App\Sales;
 
 use App\Sales\Persistence\DynamoOpportunityRepository;
+use App\Sales\Persistence\OpportunityDocument;
 use App\Shared\Persistence\ConditionFailed;
 use App\Shared\Persistence\DynamoUnitOfWork;
+use Prospecter\Core\Sales\Application\Port\OpportunitiesOfExchangeRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
@@ -15,6 +17,7 @@ use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\ExchangeId;
+use Prospecter\Core\Sales\Domain\Model\LinkableExchange;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
@@ -30,7 +33,7 @@ use Tests\App\Double\EveryContactIsAnInterlocutor;
 
 /**
  * An account's opportunities in its partition of Sales' table (ADR 0263): restored as saved, read without being
- * restored, every one of the account at once and filtered, none of another account.
+ * restored, every one of the account at once and filtered, none of another account. Each keeps the exchanges it links.
  */
 class DynamoOpportunityRepositoryTest extends ApiTestCase
 {
@@ -38,6 +41,7 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
     private const string ALTEN = '0190a1c0-0000-7000-8000-0000000005a1';
     private const string NICOLAS = '0190a1c0-0000-7000-8000-00000000c0c0';
     private const string EXCHANGE = '0190a1c0-0000-7000-8000-000000000e0e';
+    private const string CALL = '0190a1c0-0000-7000-8000-000000000ca1';
 
     private AccountId $account;
 
@@ -181,6 +185,46 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $this->assertSame([$naming->id()->value], $this->interlocutorsOnes()->naming($this->account, new ContactId(self::NICOLAS)));
     }
 
+    public function testItsLinkedExchangesAreRestoredAsSaved(): void
+    {
+        $opportunity = $this->anOpportunityLinkingTheCall('Audit SI 2027');
+
+        $this->assertEquals($opportunity, $this->repository()->get($this->account, $opportunity->id()));
+    }
+
+    public function testItsSheetListsItsLinkedExchanges(): void
+    {
+        $opportunity = $this->anOpportunityLinkingTheCall('Audit SI 2027');
+
+        $this->assertSame([self::CALL], $this->retriever()->get($this->account, $opportunity->id())->exchangeIds);
+    }
+
+    public function testTheIdsOfTheOnesLinkingAnExchangeAreTheirsOnly(): void
+    {
+        $linking = $this->anOpportunityLinkingTheCall('Audit SI 2027');
+        $this->repository()->save($this->anOpportunity('TMA 2027'));
+
+        $this->assertSame([$linking->id()->value], $this->exchangesOnes()->linking($this->account, new ExchangeId(self::CALL)));
+    }
+
+    public function testAnOpportunitySavedBeforeItLinkedExchangesLinksNone(): void
+    {
+        $document = OpportunityDocument::of($this->anOpportunity('Audit SI 2027'));
+        unset($document['exchanges']);
+
+        $this->assertSame([], OpportunityDocument::sheet($document)->exchangeIds);
+    }
+
+    private function anOpportunityLinkingTheCall(string $name): Opportunity
+    {
+        $opportunity = $this->anOpportunity($name);
+        $opportunity->linkExchange(new LinkableExchange(new ExchangeId(self::CALL), [new OrganizationId(self::SAFRAN)]), new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($opportunity);
+        $opportunity->releaseEvents();
+
+        return $opportunity;
+    }
+
     /**
      * Safran's own opportunity, one that Alten brings to Safran, and one of Alten only.
      *
@@ -290,6 +334,11 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
     private function organizationsOnes(): OpportunitiesOfOrganizationRetriever
     {
         return self::service(OpportunitiesOfOrganizationRetriever::class);
+    }
+
+    private function exchangesOnes(): OpportunitiesOfExchangeRetriever
+    {
+        return self::service(OpportunitiesOfExchangeRetriever::class);
     }
 
     private function interlocutorsOnes(): OpportunitiesOfInterlocutorRetriever

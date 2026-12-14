@@ -11,6 +11,7 @@ use Behat\Step\When;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\UnlinkErasedExchange\UnlinkErasedExchange;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunity;
 use Prospecter\Core\Sales\Domain\Event\ExchangeLinked;
 use Prospecter\Core\Sales\Domain\Event\ExchangeUnlinked;
@@ -84,10 +85,30 @@ final class OpportunityExchangesContext implements Context
     {
         $exchange = $this->exchangeWith($contact);
         $creation = array_find($this->application->events->published(ExchangeFactsChanged::class), static fn (ExchangeFactsChanged $facts): bool => $facts->exchangeId === $exchange);
+        $this->publishAgain(Expect::present($creation, sprintf('The exchange with "%s" was not published', $contact)));
+    }
+
+    /**
+     * As when the member unlinks the exchange while the reaction to its erasure is on its way.
+     */
+    #[When('l\'effacement de cet échange atteint :name après le retrait')]
+    public function theErasureReachesAfterTheUnlinking(string $name): void
+    {
+        $this->rememberTheRevisions();
+        $this->application->dispatch(new UnlinkErasedExchange($this->scenario->me()->accountId()->value, $this->idOf($name), $this->scenario->theExchange(), $this->application->now()));
+    }
+
+    private function publishAgain(ExchangeFactsChanged $facts): void
+    {
+        $this->rememberTheRevisions();
+        $this->application->publishAgain($facts);
+    }
+
+    private function rememberTheRevisions(): void
+    {
         foreach ($this->application->opportunities->of($this->scenario->me()->accountId()) as $opportunity) {
             $this->revisions[$opportunity->id()->value] = $this->application->database->revisionOf($opportunity->id()->value);
         }
-        $this->application->publishAgain(Expect::present($creation, sprintf('The exchange with "%s" was not published', $contact)));
     }
 
     #[Then('la révision de :name n\'a pas changé')]
@@ -96,6 +117,17 @@ final class OpportunityExchangesContext implements Context
         $id = $this->idOf($name);
 
         Expect::same($this->revisions[$id] ?? null, $this->application->database->revisionOf($id));
+    }
+
+    #[Then('le retrait de cet échange de :name et :other est publié, par personne')]
+    public function theUnlinksOfTheExchangeArePublishedByNobody(string $name, string $other): void
+    {
+        $exchange = $this->scenario->theExchange();
+
+        Expect::same([[$this->idOf($name), $exchange, null], [$this->idOf($other), $exchange, null]], array_map(
+            static fn (ExchangeUnlinked $event): array => [$event->opportunity->value, $event->exchange->value, $event->by?->value],
+            $this->application->events->published(ExchangeUnlinked::class),
+        ));
     }
 
     #[Then('la frise de :name montre l\'échange avec :contact')]

@@ -305,6 +305,7 @@ services:
     Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever: '@App\Sales\Persistence\DynamoOpportunityFactsRetriever'
     Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
     Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
+    Prospecter\Core\Sales\Application\Port\OpportunitiesOfExchangeRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
     Prospecter\Core\Sales\Domain\Port\Sellers: '@App\Sales\AntiCorruption\AccountsSellers'
     Prospecter\Core\Sales\Domain\Port\DealOrganizations: '@App\Sales\AntiCorruption\ProspectingDealOrganizations'
     Prospecter\Core\Sales\Domain\Port\Interlocutors: '@App\Sales\AntiCorruption\ProspectingInterlocutors'
