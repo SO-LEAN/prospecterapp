@@ -112,6 +112,26 @@ describe('the sign-in screen', () => {
     )
     expect(theUserPool.signOut).toHaveBeenCalled()
     expect(router.state.location.pathname).toBe('/auth/sign-in')
+    expect(theApi.mock.calls.map(([request]) => new URL((request as Request).url).pathname)).toEqual([
+      '/api/me',
+    ])
+  })
+
+  it.each([
+    [
+      'answers another problem',
+      async () => Response.json({ title: 'Internal Server Error', status: 500 }, { status: 500 }),
+    ],
+    ['is out of reach', async () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('signs a member in when their account %s, leaving it to the pages to tell', async (_, answer) => {
+    theUserPool.signIn.mockResolvedValue()
+    theApi.mockImplementation(answer)
+    const router = await renderTheSpaAt('/auth/sign-in?returnTo=%2Fbooking%2Fa-code')
+
+    await signInWithMyPassword()
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
+    expect(theUserPool.signOut).not.toHaveBeenCalled()
   })
 
   it('signs a member without an authenticator app in with their password alone', async () => {
