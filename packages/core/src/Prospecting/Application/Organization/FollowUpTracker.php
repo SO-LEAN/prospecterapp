@@ -10,11 +10,8 @@ use Prospecter\Core\Prospecting\Application\Port\HeldExchangeRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
-use Prospecter\Core\Prospecting\Domain\Model\Channel;
-use Prospecter\Core\Prospecting\Domain\Model\Direction;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
@@ -74,7 +71,7 @@ final readonly class FollowUpTracker
             }
         }
 
-        return array_values(array_map(static fn (HeldExchange $exchange): TrackedExchange => new TrackedExchange(new ExchangeId($exchange->id), ExchangeStatus::from($exchange->status), $exchange->startsAt, Channel::from($exchange->channel), Direction::from($exchange->direction)), $exchanges));
+        return array_values(array_map(static fn (HeldExchange $exchange): TrackedExchange => $exchange->tracked(), $exchanges));
     }
 
     /**
