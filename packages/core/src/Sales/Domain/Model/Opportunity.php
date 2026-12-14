@@ -164,8 +164,8 @@ final class Opportunity implements ReleasesEvents
 
     /**
      * Open or closed, it takes an exchange kept for an organization it involves: the one it deals with, or its end
-     * client. An exchange already linked changes nothing. Nobody links it when it is the only open opportunity of the
-     * exchange's organizations.
+     * client. An exchange already linked changes nothing. No member links it when it is the only open opportunity of
+     * the exchange's organizations.
      *
      * @throws ExchangeOfAnotherOrganization
      */

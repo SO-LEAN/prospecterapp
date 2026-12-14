@@ -48,7 +48,7 @@ class BoundedContextsTest extends TestCase
         'Dashboard' => 'composes Accounts, Prospecting and Reporting',
         'Demo' => 'writes the demonstration data of every context',
         'Doc' => 'serves the API\'s documentation',
-        'Exchanges' => 'composes Prospecting\'s exchanges with the persons Accounts and PersonalData name',
+        'Exchanges' => 'composes Prospecting\'s exchanges with the persons Accounts and PersonalData name, and the opportunities Sales keeps',
         'Identification' => 'composes Prospecting and PersonalData',
         'Keys' => 'rebuilds the keys of every context\'s tables',
         'Me' => 'composes the member\'s Accounts and PersonalData',

@@ -84,6 +84,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
     - `GET /api/pipeline` gives the five stages in order, each with its `count`, its `estimatedAmount` and twenty of its open opportunities, and a `next` link to the following ones (`after`). It takes the reader's `timeZone` (UTC otherwise) to count each opportunity's days in its stage (`PipelineComposition`).
     - `POST /api/opportunities` opens one with an organization, possibly from an exchange (`exchangeId`), and answers it with 201. `GET`, `PATCH` and `DELETE /api/opportunities/{id}` read, revise and erase it. `PATCH /api/opportunities/{id}/stage` moves it, `POST /api/opportunities/{id}/won` and `/lost` close it, the loss with its `reason` and an optional `comment`. Each opportunity links its `organization`, `endClient`, `interlocutor` and the exchange it was `openedFrom`, and the `move`, `win`, `lose`, `revise` and `erase` that its state offers.
     - `GET /api/organizations/{id}/opportunities` (through the organization's voter) and `GET /api/contacts/{id}/opportunities` list them, closed ones included. When the organization is the end client, the opportunity names the organization it came through (`via`). Another account's contact is refused with `unknownContact`, 404 (`OpportunityComposition`). An organization, a contact and an exchange an organization keeps link `openOpportunity`; the organization and the contact link their `opportunities`.
+    - `POST` and `DELETE /api/opportunities/{id}/exchanges/{exchangeId}` link an exchange to the opportunity's timeline and unlink it, and answer the opportunity. An exchange that no organization of the opportunity keeps is refused with `exchangeOfAnotherOrganization`, 422. The opportunity lists its linked `exchanges`, each with its `unlink`.
   - `src/Booking`: the member's booking page (ADR 0148, 0151):
     - The member manages the page through these endpoints. Each one returns the page:
       - `GET /api/me/booking-page?timeZone=`. It leaves out the page's inactive periods that ended before the reader's day.
@@ -110,6 +111,7 @@ This document states the rules in force. The decision records (`docs/adr`) expla
     - a planned exchange marked `done` with its report, or `missed`;
     - its `moment` moved, with a new duration if one is given (ADR 0119). The response links `moveBack` while the moment it was moved from is still to come (ADR 0135);
     - its `cancellation` by its holder (ADR 0112);
+    - in its detail, the `opportunities` of its organizations, which Sales gives (`Opportunities\OpportunitiesOfAnExchange`): each says whether it is `linked`, and links its `link` or `unlink`;
     - its erasure;
     - its `attachments`: attached, downloaded through a link signed for a short time, and removed. The browser first sends the file with the `POST /api/uploads` form (ADR 0077).
 
