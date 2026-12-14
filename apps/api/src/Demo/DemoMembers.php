@@ -13,7 +13,7 @@ use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
  * Gives a kept user pool the demonstration's members back (ADR 0052). It deletes the users and the clients added since,
  * and gives each demonstration member their login email and password back, with no authenticator app, so they sign in
  * with their password alone. A sign-out everywhere needs nothing: MiniStack revokes only the tokens issued before its
- * second.
+ * second. The super administrator of the demonstration is put back in their group.
  */
 final readonly class DemoMembers
 {
@@ -23,6 +23,7 @@ final readonly class DemoMembers
         private UserPool $pool,
         private Credentials $credentials,
         private CognitoIdentityProviderClient $cognito,
+        private DemoCredentials $demoCredentials,
     ) {
     }
 
@@ -34,6 +35,8 @@ final readonly class DemoMembers
         foreach (DemoCredentials::LOGIN_EMAILS as $memberId => $loginEmail) {
             $this->giveBack($memberId, $loginEmail, $loginEmails[$memberId] ?? null);
         }
+
+        $this->demoCredentials->appointTheSuperAdministrator();
     }
 
     private function giveBack(string $memberId, string $loginEmail, ?string $current): void
