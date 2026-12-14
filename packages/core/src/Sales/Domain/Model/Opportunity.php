@@ -198,12 +198,6 @@ final class Opportunity implements ReleasesEvents
     }
 
     #[\NoDiscard]
-    public function involves(OrganizationId $organization): bool
-    {
-        return $this->deal->organization->equals($organization) || true === $this->deal->endClient?->equals($organization);
-    }
-
-    #[\NoDiscard]
     public function links(ExchangeId $exchange): bool
     {
         return array_any($this->exchanges, static fn (ExchangeId $linked): bool => $linked->equals($exchange));
@@ -229,6 +223,12 @@ final class Opportunity implements ReleasesEvents
     public function accountId(): AccountId
     {
         return $this->accountId;
+    }
+
+    #[\NoDiscard]
+    private function involves(OrganizationId $organization): bool
+    {
+        return $this->deal->organization->equals($organization) || true === $this->deal->endClient?->equals($organization);
     }
 
     private function changesTheInterlocutor(Deal $deal): bool
