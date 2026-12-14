@@ -3,7 +3,7 @@
 - Date: 2026-12-10
 - Type: domain
 - Status: Accepted
-- Implemented by: `packages/core/src/Sales`, `apps/api/src/Sales`, `apps/api/src/Opportunities`, `packages/core/src/Prospecting/Application/Organization/NameOrganizations`, `packages/core/src/Prospecting/Contract/Service/NameOrganizations`, `packages/core/features/*-opportunite*.feature`, `docs/domain/sales.md`
+- Implemented by: `packages/core/src/Sales`, `packages/core/src/Prospecting/Application/Policy/TrackWonOpportunityPolicy.php`, `apps/api/src/Prospecting/AntiCorruption/SalesWonOpportunities.php`, `apps/api/src/Sales`, `apps/api/src/Opportunities`, `packages/core/src/Prospecting/Application/Organization/NameOrganizations`, `packages/core/src/Prospecting/Contract/Service/NameOrganizations`, `packages/core/features/*-opportunite*.feature`, `docs/domain/sales.md`
 
 ## Context
 
@@ -40,6 +40,13 @@ The maintainer amended this record again on review, in the same exception to ADR
 
 - **Organizations' names.** Sales keeps no copy of its organizations' names. An opportunity keeps only their ids, and Sales' core knows no name. The API names them when it answers, through Prospecting's `NameOrganizationsService`, as it names the interlocutors through PersonalData (ADR 0217).
 - **An organization Prospecting no longer knows** (its prospecting stopped, or it was erased) has no name. The screens show it as « Entreprise qui n'est plus suivie ». A closed opportunity then matters only for the figures and for reading it, and its own name says what it was about.
+
+## Amendment of 2026-12-14
+
+The maintainer amended this record again, in the same exception to ADR 0090, for Prospecting's prospecting status (ADR 0103).
+
+- **The facts name the organization.** `OpportunityFactsChanged` (`.v2`) and `ListOpportunityFactsService` carry the id of the organization the opportunity deals with. The terminal fact still names it, as the erasure (`OpportunityErased`, `.v2`) does. `.v1` of both is still read, without an organization.
+- **Prospecting reads them.** Its follow-up projection is the only one that reads Sales' facts, as the decision foresaw. It reacts to an opportunity won or erased (`TrackWonOpportunityPolicy`), and its rebuild reads them through its anticorruption layer (`App\Prospecting\AntiCorruption\SalesWonOpportunities`). No Prospecting aggregate depends on Sales, so no cycle enters the code.
 
 ## Alternatives considered
 
