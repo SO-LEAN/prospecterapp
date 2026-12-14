@@ -25,9 +25,10 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 /**
  * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, its links, and the organization
  * itself when the exchange has no contact. Accounts and PersonalData name its contact and the members who logged,
- * corrected and redacted it, joined by their ids. Sales gives the opportunities of its organizations. A command returns nothing, so a controller calls this composition
- * after it to answer with the fresh resource. After a move, the controller passes the moment the exchange was moved
- * from, so that the resource offers to move it back there.
+ * corrected and redacted it, joined by their ids. Sales gives the opportunities of the exchange's organizations. A
+ * command returns nothing, so a controller calls this composition after it to answer with the fresh resource. After a
+ * move, the controller passes the moment the exchange was moved from, so that the resource offers to move it back
+ * there.
  */
 final readonly class ExchangeComposition
 {

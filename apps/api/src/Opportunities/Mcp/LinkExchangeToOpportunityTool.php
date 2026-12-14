@@ -24,7 +24,7 @@ final readonly class LinkExchangeToOpportunityTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'attach-exchange-to-opportunity', description: 'Show a logged or planned exchange in an opportunity\'s timeline. A new exchange joins on its own the only open opportunity of its organizations: link it when they have several. Returns the opportunity.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
+    #[McpTool(name: 'attach-exchange-to-opportunity', description: 'Show a logged or planned exchange in an opportunity\'s timeline. A new exchange joins its organizations\' only open opportunity by itself: link it when they have several. Returns the opportunity.', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
     public function __invoke(string $id, string $exchangeId): array
     {
         return $this->writes->change(

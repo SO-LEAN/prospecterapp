@@ -16,8 +16,9 @@ use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Nobody links a new exchange when its organizations have exactly one open opportunity between them. With none or
- * several, the member chooses. An exchange erased meanwhile, or already linked, leaves nothing to do.
+ * When the exchange's organizations have exactly one open opportunity between them, the exchange is linked to it, with
+ * no member as author. With none or several, the member chooses. An exchange erased meanwhile, or already linked,
+ * leaves nothing to do.
  */
 final readonly class LinkExchangeToItsOnlyOpenOpportunityHandler implements CommandHandler
 {
@@ -35,9 +36,12 @@ final readonly class LinkExchangeToItsOnlyOpenOpportunityHandler implements Comm
     {
         $accountId = new AccountId($command->accountId);
         $exchange = $this->exchanges->exchange($accountId, new ExchangeId($command->exchangeId));
-        $open = null === $exchange ? [] : $this->openOpportunitiesOf($accountId, $exchange);
+        if (null === $exchange) {
+            return;
+        }
+        $open = $this->openOpportunitiesOf($accountId, $exchange);
         $opportunity = 1 === count($open) ? $this->opportunities->find($accountId, new OpportunityId($open[0])) : null;
-        if (null === $exchange || null === $opportunity || $opportunity->links($exchange->id)) {
+        if (null === $opportunity || $opportunity->links($exchange->id)) {
             return;
         }
         $opportunity->linkExchange($exchange, null, $command->executedAt);
