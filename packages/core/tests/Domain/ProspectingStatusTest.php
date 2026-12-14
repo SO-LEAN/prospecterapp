@@ -16,6 +16,7 @@ use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
+use Tests\Core\Double\StateOf;
 
 final class ProspectingStatusTest extends TestCase
 {
@@ -82,6 +83,53 @@ final class ProspectingStatusTest extends TestCase
         $followUp = $this->followUpOf([])->wonThrough([new OpportunityId(self::OPPORTUNITY)]);
 
         $this->assertSame(ProspectingStatus::Client, $followUp->prospectingStatus());
+    }
+
+    public function testAnOpportunityWonMakesItAClient(): void
+    {
+        $this->assertSame(ProspectingStatus::Client, $this->followUpOf([])->winning(self::opportunity('A'))->prospectingStatus());
+    }
+
+    public function testErasingOneWonOpportunityKeepsItAClientThroughTheOthers(): void
+    {
+        $followUp = $this->followUpOf([])->winning(self::opportunity('A'))->winning(self::opportunity('B'))->erasing(self::opportunity('B'));
+
+        $this->assertSame(ProspectingStatus::Client, $followUp->prospectingStatus());
+        $this->assertEquals([self::opportunity('A')], StateOf::the($followUp)->value('wonOpportunities'), 'a list, by position');
+    }
+
+    public function testErasingTheFirstWonOpportunityLeavesTheOthersAsAList(): void
+    {
+        $followUp = $this->followUpOf([])->winning(self::opportunity('A'))->winning(self::opportunity('B'))->erasing(self::opportunity('A'));
+
+        $this->assertEquals([self::opportunity('B')], StateOf::the($followUp)->value('wonOpportunities'));
+    }
+
+    public function testAWinDeliveredAfterItsErasureChangesNothing(): void
+    {
+        $followUp = $this->followUpOf([])->erasing(self::opportunity('A'))->winning(self::opportunity('A'));
+
+        $this->assertSame(ProspectingStatus::NeverContacted, $followUp->prospectingStatus());
+    }
+
+    public function testEveryErasedOpportunityStaysErased(): void
+    {
+        $followUp = $this->followUpOf([])->erasing(self::opportunity('A'))->erasing(self::opportunity('B'))->winning(self::opportunity('A'))->winning(self::opportunity('B'));
+
+        $this->assertSame(ProspectingStatus::NeverContacted, $followUp->prospectingStatus());
+        $this->assertEquals([self::opportunity('A'), self::opportunity('B')], StateOf::the($followUp)->value('erasedOpportunities'));
+    }
+
+    public function testTheOpportunitiesWonExceptTheErasedOnesAreAList(): void
+    {
+        $followUp = $this->followUpOf([])->erasing(self::opportunity('A'))->wonThrough([self::opportunity('A'), self::opportunity('B')]);
+
+        $this->assertEquals([self::opportunity('B')], StateOf::the($followUp)->value('wonOpportunities'));
+    }
+
+    private static function opportunity(string $name): OpportunityId
+    {
+        return new OpportunityId('0193a000-0000-7000-8000-00000000010'.('A' === $name ? '1' : '2'));
     }
 
     private static function exchange(ExchangeStatus $status, Channel $channel, Direction $direction, string $at = self::AT): TrackedExchange
