@@ -56,7 +56,7 @@ type Commands = Table<{
   importGmail: ['post', '/api/me/connections/google/gmail-import/authorizations']
   markDone: ['post', '/api/exchanges/{id}/done']
   markMissed: ['post', '/api/exchanges/{id}/missed']
-  linkExchange: ['put', '/api/opportunities/{id}/exchanges/{exchangeId}']
+  linkExchange: ['post', '/api/opportunities/{id}/exchanges/{exchangeId}']
   loseOpportunity: ['post', '/api/opportunities/{id}/lost']
   move: ['patch', '/api/exchanges/{id}/moment']
   moveOpportunity: ['patch', '/api/opportunities/{id}/stage']

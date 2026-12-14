@@ -632,7 +632,7 @@ describe('ExchangeDetailSheet', () => {
           name: 'TMA 2027',
           outcome: null,
           linked: false,
-          _links: { self: { href: `/api/opportunities/${TMA}`, method: 'GET' }, link: linkOf(TMA, 'PUT') },
+          _links: { self: { href: `/api/opportunities/${TMA}`, method: 'GET' }, link: linkOf(TMA, 'POST') },
         },
       ],
     })
@@ -650,7 +650,7 @@ describe('ExchangeDetailSheet', () => {
 
       await user.click(screen.getByRole('checkbox', { name: 'TMA 2027' }))
 
-      await vi.waitFor(() => expect(sent).toContainEqual({ method: 'PUT', path: linkOf(TMA, 'PUT').href }))
+      await vi.waitFor(() => expect(sent).toContainEqual({ method: 'POST', path: linkOf(TMA, 'POST').href }))
     })
 
     it('unlinks it from an opportunity by the link of that opportunity', async () => {
