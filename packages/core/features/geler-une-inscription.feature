@@ -10,6 +10,7 @@ Fonctionnalité: Geler une inscription
       | raison sociale | Atelier Martin |
     Quand le super administrateur gèle l'inscription de "Atelier Martin"
     Alors aucun compte n'est ouvert
+    Et l'inscription de "Atelier Martin" a publié « SignUpFrozen », sans membre
     Et le super administrateur liste les inscriptions à valider
     Et il voit les inscriptions :
       | raison sociale | forme juridique | statut | tentatives | il peut           |
@@ -42,3 +43,27 @@ Fonctionnalité: Geler une inscription
     Et le super administrateur gèle l'inscription de "Atelier Martin"
     Quand le super administrateur gèle l'inscription de "Atelier Martin"
     Alors c'est refusé : "The sign-up does not offer this in its status"
+
+  Scénario: Geler une inscription dont l'e-mail n'est pas confirmé est refusé
+    Soit l'inscription non confirmée de :
+      | raison sociale | Atelier Martin |
+    Quand le super administrateur gèle l'inscription de "Atelier Martin"
+    Alors c'est refusé : "The sign-up does not offer this in its status"
+
+  Scénario: Geler une inscription refusée est refusé
+    Soit l'inscription confirmée de :
+      | raison sociale | Atelier Martin |
+    Et le super administrateur refuse l'inscription de "Atelier Martin"
+    Quand le super administrateur gèle l'inscription de "Atelier Martin"
+    Alors c'est refusé : "The sign-up does not offer this in its status"
+
+  Scénario: Geler une inscription acceptée est refusé
+    Soit l'inscription confirmée de :
+      | raison sociale | Atelier Martin |
+    Et le super administrateur accepte l'inscription de "Atelier Martin"
+    Quand le super administrateur gèle l'inscription de "Atelier Martin"
+    Alors c'est refusé : "The sign-up does not offer this in its status"
+
+  Scénario: Geler une inscription inconnue est refusé
+    Quand le super administrateur gèle l'inscription "019b0000-0000-7000-8000-000000000567"
+    Alors c'est refusé : "Sign-up 019b0000-0000-7000-8000-000000000567 not found"
