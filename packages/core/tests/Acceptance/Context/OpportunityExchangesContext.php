@@ -34,6 +34,11 @@ final class OpportunityExchangesContext implements Context
      */
     private array $revisions = [];
 
+    /**
+     * @var array<string, string> each opportunity's id by its name, kept once the opportunity is erased
+     */
+    private array $ids = [];
+
     #[Given('j\'ai lié l\'échange avec :contact à :name')]
     #[When('je lie l\'échange avec :contact à :name')]
     public function iLinkTheExchange(string $contact, string $name): void
@@ -91,7 +96,7 @@ final class OpportunityExchangesContext implements Context
     /**
      * As when the member unlinks the exchange while the reaction to its erasure is on its way.
      */
-    #[When('l\'effacement de cet échange atteint :name après le retrait')]
+    #[When('/^l\'effacement de cet échange atteint "([^"]+)" après (?:le retrait|son effacement)$/')]
     public function theErasureReachesAfterTheUnlinking(string $name): void
     {
         $this->rememberTheRevisions();
@@ -183,6 +188,11 @@ final class OpportunityExchangesContext implements Context
     }
 
     private function idOf(string $name): string
+    {
+        return $this->ids[$name] ??= $this->idOfTheOpportunityNamed($name);
+    }
+
+    private function idOfTheOpportunityNamed(string $name): string
     {
         $named = array_find($this->application->opportunities->of($this->scenario->me()->accountId()), static fn (Opportunity $opportunity): bool => StateOf::the($opportunity)->object('deal', Deal::class)->name->value === $name);
 
