@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\App\Prospecting;
 
 use App\Prospecting\Persistence\FollowUpKeys;
+use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
 use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
@@ -21,6 +22,7 @@ use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
@@ -59,12 +61,29 @@ class DynamoFollowUpTest extends ApiTestCase
         $received = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Email, Direction::Inbound);
         $won = [new OpportunityId(self::newIdentity()), new OpportunityId(self::newIdentity())];
         $inConversation = FollowUp::of($accountId, $organization, [$received], []);
-        $client = FollowUp::of($accountId, new OrganizationId(self::newIdentity()), [], [])->wonThrough($won);
+        $client = FollowUp::of($accountId, new OrganizationId(self::newIdentity()), [], [])->wonThrough($won)->erasing(new OpportunityId(self::newIdentity()));
 
         self::service(FollowUpRepository::class)->save($inConversation);
         self::service(FollowUpRepository::class)->save($client);
 
         $this->assertEqualsCanonicalizing([$inConversation, $client], self::service(FollowUpRepository::class)->ofAccount($accountId));
+    }
+
+    public function testAFollowUpKeptBeforeTheStatusReadsNeverContactedAndWonWithNothing(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $received = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Email, Direction::Inbound);
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$received], [])->winning(new OpportunityId(self::newIdentity())));
+        $item = self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($accountId->value), FollowUpKeys::organization($organization->value)) ?? [];
+        $document = Typed::document($item['followUp'] ?? null);
+        unset($document['statusByExchanges'], $document['wonOpportunities'], $document['erasedOpportunities']);
+        self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
+
+        $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
+
+        $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus());
+        $this->assertEquals($kept, $kept->keepingTheOpportunitiesOf(FollowUp::of($accountId, $organization, [], [])), 'it keeps no opportunity');
     }
 
     public function testAFollowUpSavedUnchangedIsNotWrittenAgain(): void
@@ -120,6 +139,19 @@ class DynamoFollowUpTest extends ApiTestCase
         $this->assertNotContains($sentBefore->id()->value, array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
     }
 
+    public function testAnEmailReceivedIsAConversationThatTheSourcesStopAt(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $sentBefore = $this->noted($accountId, $organization, '2026-11-12 09:00 UTC', Channel::Email);
+        $received = $this->noted($accountId, $organization, '2026-11-17 09:00 UTC', Channel::Email, Direction::Inbound);
+
+        $sources = self::service(FollowUpSourceRetriever::class)->exchangesOf($accountId, $organization, new \DateTimeImmutable(self::NOW));
+
+        $this->assertSame([$received->id()->value], array_map(static fn (HeldExchange $exchange): string => $exchange->id, $sources));
+        $this->assertNotSame($sentBefore->id()->value, $sources[0]->id);
+    }
+
     public function testWithoutAConversationEveryExchangeIsASourceBeyondASlice(): void
     {
         $accountId = new AccountId(self::newIdentity());
@@ -137,9 +169,9 @@ class DynamoFollowUpTest extends ApiTestCase
         $this->assertCount(1 + 36, $sources, 'The message sent, and the 36 left planned since');
     }
 
-    private function noted(AccountId $accountId, OrganizationId $organization, string $at, Channel $channel = Channel::Call): Exchange
+    private function noted(AccountId $accountId, OrganizationId $organization, string $at, Channel $channel = Channel::Call, Direction $direction = Direction::Outbound): Exchange
     {
-        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [$organization]), Noting::of(new ExchangeFacts($channel, Direction::Outbound, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
+        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent(new ContactId(self::newIdentity()), [$organization]), Noting::of(new ExchangeFacts($channel, $direction, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
         self::service(ExchangeRepository::class)->save($exchange);
 
         return $exchange;
