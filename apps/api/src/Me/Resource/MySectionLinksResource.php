@@ -21,6 +21,8 @@ final readonly class MySectionLinksResource
         public ?LinkResource $toDos = null,
         #[OA\Property(description: 'The open opportunities by stage (ADR 0263)', nullable: false)]
         public ?LinkResource $pipeline = null,
+        #[OA\Property(description: 'The sign-ups the super administrator validates (ADR 0262)', nullable: false)]
+        public ?LinkResource $signUps = null,
     ) {
     }
 }

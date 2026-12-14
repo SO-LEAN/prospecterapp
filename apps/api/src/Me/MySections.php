@@ -25,6 +25,7 @@ final readonly class MySections
         'campaigns' => ['api_campaigns_list', ['ROLE_PROSPECTOR', User::PERSONAL_DATA]],
         'toDos' => ['api_me_to_dos', ['ROLE_PROSPECTOR', User::PERSONAL_DATA]],
         'pipeline' => ['api_pipeline', ['ROLE_PROSPECTOR']],
+        'signUps' => ['api_sign_ups_list', [User::SUPER_ADMIN]],
     ];
 
     public function __construct(private Links $routes, private IntentLinks $intentLinks)
@@ -41,6 +42,7 @@ final readonly class MySections
             campaigns: $this->linkTo('campaigns'),
             toDos: $this->linkTo('toDos'),
             pipeline: $this->linkTo('pipeline'),
+            signUps: $this->linkTo('signUps'),
         );
     }
 

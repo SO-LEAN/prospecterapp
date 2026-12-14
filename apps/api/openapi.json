@@ -12313,6 +12313,9 @@
                     "pipeline": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "signUps": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
                     "startProspecting": {
                         "$ref": "#/components/schemas/LinkResource"
                     },

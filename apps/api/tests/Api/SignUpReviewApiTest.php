@@ -8,6 +8,7 @@ use App\Shared\Typed;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use PHPUnit\Framework\Attributes\Group;
+use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
@@ -39,6 +40,27 @@ class SignUpReviewApiTest extends ApiTestCase
             [$durand, 'Boulangerie Durand', 'SARL', 'marc@exemple.fr', 'awaitingValidation', 1, '/api/sign-ups/'.$durand],
         ], array_map(self::summaryOf(...), self::recordsAt($list, 'items')));
         $this->assertSame(['self' => ['href' => '/api/sign-ups?list=toValidate', 'method' => 'GET']], $list['_links']);
+    }
+
+    public function testMyAccountLeadsASuperAdministratorToTheSignUpsAndNobodyElse(): void
+    {
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $superAdministrator = Typed::document($this->requestJson('GET', '/api/me')['_links']);
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $administrator = Typed::document($this->requestJson('GET', '/api/me')['_links']);
+
+        $this->assertSame(['href' => '/api/sign-ups', 'method' => 'GET'], $superAdministrator['signUps'] ?? null);
+        $this->assertArrayNotHasKey('signUps', $administrator);
+    }
+
+    public function testNoSignUpIsEverDeleted(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $this->requestJson('DELETE', '/api/sign-ups/'.$martin);
+
+        $this->assertResponseStatusCodeSame(405);
     }
 
     public function testTheSuperAdministratorViewsASignUp(): void
