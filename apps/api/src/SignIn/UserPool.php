@@ -14,7 +14,8 @@ use Symfony\Contracts\Cache\CacheInterface;
  * is for the AIs, which sign their member in through the API's facade (ADR 0157). The last one signs a person up, and
  * nobody signs in through it. Only the API knows these two clients' secrets. The API finds the pool and its clients by
  * name. Cognito makes their ids and secrets when it creates them, and the API caches them. A member is a user named
- * after their member id, who signs in with their alias's email.
+ * after their member id, who signs in with their alias's email. The group `super_administrators` holds the members who
+ * validate the sign-ups (ADR 0262).
  */
 final readonly class UserPool
 {
@@ -24,6 +25,7 @@ final readonly class UserPool
     public const array CLIENT_NAMES_OF_THE_MCP_SERVER = [self::CLIENT_NAME, self::MCP_CLIENT_NAME];
     public const array CLIENT_NAMES = [...self::CLIENT_NAMES_OF_THE_MCP_SERVER, self::SIGN_UP_CLIENT_NAME];
     public const int PASSWORD_MINIMUM_LENGTH = 8;
+    public const string SUPER_ADMINISTRATORS = 'super_administrators';
     private const string CODE_EMAIL_SUBJECT = 'Votre code Prospecter';
     private const string CODE_EMAIL_MESSAGE = 'Votre code Prospecter : {####}';
     private const int LIST_SIZE = 60;
@@ -171,6 +173,8 @@ final readonly class UserPool
             'ExplicitAuthFlows' => [],
             'PreventUserExistenceErrors' => 'ENABLED',
         ]);
+
+        $this->cognito->createGroup(['UserPoolId' => $id, 'GroupName' => self::SUPER_ADMINISTRATORS]);
     }
 
     private function foundId(): ?string
