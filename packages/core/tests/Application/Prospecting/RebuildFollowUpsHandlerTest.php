@@ -9,13 +9,16 @@ use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUps;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler;
 use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
+use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryFollowUpRepository;
 use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
+use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
 use Tests\Core\Double\InMemoryToDoListRetriever;
+use Tests\Core\Double\SalesWonOpportunities;
 
 /**
  * A unit of work writes at most 100 items, and a rebuild writes a follow-up for every organization of every account.
@@ -64,6 +67,6 @@ final class RebuildFollowUpsHandlerTest extends TestCase
         };
         $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new InMemoryHeldExchangeRetriever($database), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database));
 
-        return new RebuildFollowUpsHandler($organizations, $tracker, $units);
+        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesWonOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))));
     }
 }

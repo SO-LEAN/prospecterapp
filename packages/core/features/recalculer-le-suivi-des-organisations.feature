@@ -20,3 +20,21 @@ Fonctionnalité: Recalculer le suivi des organisations
     Alors la liste affiche :
       | nom    | dernier échange           |
       | Safran | Appel du 15/11/2026 09:00 |
+
+  Scénario: Le recalcul retrouve les opportunités gagnées
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et les réactions aux gestes n'ont pas encore suivi
+    Et j'ai gagné "Audit SI 2027"
+    Quand le suivi des organisations est recalculé
+    Et je liste mes organisations
+    Alors la liste affiche :
+      | nom    | statut  |
+      | Safran | Cliente |
+
+  Scénario: Le recalcul retrouve les opportunités gagnées, pas celles encore ouvertes
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Quand le suivi des organisations est recalculé
+    Et je liste mes organisations
+    Alors la liste affiche :
+      | nom    | statut           |
+      | Safran | Jamais contactée |
