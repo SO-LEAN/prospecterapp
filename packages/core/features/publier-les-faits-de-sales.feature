@@ -16,6 +16,10 @@ Fonctionnalité: Publier les faits de Sales
       | étape      | depuis             |
       | Découverte | 10/12/2026 à 10h00 |
 
+  Scénario: Le fait publié nomme l'organisation avec qui l'opportunité se traite
+    Quand j'ouvre l'opportunité "Audit SI 2027" avec "Safran SA"
+    Alors le fait publié de "Audit SI 2027" se traite avec "Safran SA"
+
   Scénario: Une opportunité qui change d'étape publie chaque étape et sa révision suivante
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Et nous sommes le 14/12/2026 à 16h30
@@ -41,3 +45,8 @@ Fonctionnalité: Publier les faits de Sales
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Quand j'efface l'opportunité "Audit SI 2027"
     Alors le fait publié de "Audit SI 2027" est absent, révision 0
+
+  Scénario: Le fait terminal nomme encore l'organisation avec qui l'opportunité se traite
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Quand j'efface l'opportunité "Audit SI 2027"
+    Alors le fait publié de "Audit SI 2027" se traite avec "Safran SA"

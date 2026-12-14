@@ -6,6 +6,8 @@ namespace Tests\Core\Double;
 
 use Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
+use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\Outcome;
@@ -28,7 +30,7 @@ final readonly class InMemoryOpportunityFactsRetriever implements OpportunityFac
     {
         $opportunity = $this->database->opportunity($accountId->value, $id->value);
 
-        return null === $opportunity ? OpportunityFactsResponse::absent($id->value) : $this->factsOf($opportunity);
+        return null === $opportunity ? throw UnknownOpportunity::identifiedBy($id) : $this->factsOf($opportunity);
     }
 
     public function sliceOf(AccountId $accountId, ?string $after, int $max): Slice
@@ -47,6 +49,7 @@ final readonly class InMemoryOpportunityFactsRetriever implements OpportunityFac
 
         return new OpportunityFactsResponse(
             $opportunity->id()->value,
+            $state->object('deal', Deal::class)->organization->value,
             $this->database->revisionOf($opportunity->id()->value),
             true,
             array_map(static fn (StageEntry $entry): string => $entry->stage->value, $stages),

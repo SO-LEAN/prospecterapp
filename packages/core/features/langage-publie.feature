@@ -436,6 +436,14 @@ Fonctionnalité: Le langage publié des contextes
       | 2        | oui      | discovery | won   |
     Et Sales ne donne pas de suite
 
+  Scénario: Chaque fait que Sales liste nomme l'organisation avec qui l'opportunité se traite
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "ACME"
+    Quand un autre contexte demande à Sales 10 faits des opportunités de "SOLEAN IT"
+    Alors Sales répond les faits des opportunités :
+      | révision | présente | étapes    | issue | organisation |
+      | 1        | oui      | discovery |       | ACME         |
+
   Scénario: Accounts liste les comptes, par tranche
     Quand un autre contexte demande à Accounts 1 compte
     Alors Accounts répond les comptes :

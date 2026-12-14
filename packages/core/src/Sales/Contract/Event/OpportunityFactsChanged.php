@@ -6,11 +6,12 @@ namespace Prospecter\Core\Sales\Contract\Event;
 
 /**
  * An integration event published to the other contexts (ADR 0046, 0047). It gives an opportunity's state after a
- * change, as its facts count it. It lists the stages the opportunity entered, in order, by their codes (`discovery`,
- * `qualification`, `proposal`, `clientInterviews`, `negotiation`), and the moment it entered each one, at the same
- * position. A closed opportunity gives its outcome (`won` or `lost`), its loss reason's code when lost (`price`,
- * `timing`, `anotherCandidateChosen`, `projectAbandoned`, `other`) and when it was closed. The highest revision is the
- * latest. An erased opportunity is absent, at revision 0, with no stage.
+ * change, as its facts count it. It names the organization the opportunity deals with. It lists the stages the
+ * opportunity entered, in order, by their codes (`discovery`, `qualification`, `proposal`, `clientInterviews`,
+ * `negotiation`), and the moment it entered each one, at the same position. A closed opportunity gives its outcome
+ * (`won` or `lost`), its loss reason's code when lost (`price`, `timing`, `anotherCandidateChosen`, `projectAbandoned`,
+ * `other`) and when it was closed. The highest revision is the latest. An erased opportunity is absent, at revision 0,
+ * with no stage, and still names its organization. Its first version names no organization.
  */
 final readonly class OpportunityFactsChanged
 {
@@ -29,6 +30,7 @@ final readonly class OpportunityFactsChanged
         public ?string $lossReason,
         public ?\DateTimeImmutable $closedAt,
         public \DateTimeImmutable $occurredAt,
+        public ?string $organizationId = null,
     ) {
     }
 }

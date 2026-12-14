@@ -138,6 +138,7 @@ final class OpportunityDocument
 
         return new OpportunityFactsResponse(
             Typed::string($document['id']),
+            Typed::string($document['organization']),
             $revision,
             true,
             array_map(static fn (StageEntry $entry): string => $entry->stage->value, $stages),

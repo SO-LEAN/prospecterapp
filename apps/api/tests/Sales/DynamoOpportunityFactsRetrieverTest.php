@@ -6,6 +6,7 @@ namespace Tests\App\Sales;
 
 use Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
@@ -23,7 +24,7 @@ use Tests\App\Double\EveryContactIsAnInterlocutor;
 
 /**
  * The facts of the opportunities, read from the items `DynamoOpportunityRepository` writes: the revision it increments
- * at each save, the stages and the outcome, the opportunities of an account by slice.
+ * at each save, the organization, the stages and the outcome, the opportunities of an account by slice.
  */
 class DynamoOpportunityFactsRetrieverTest extends ApiTestCase
 {
@@ -51,19 +52,20 @@ class DynamoOpportunityFactsRetrieverTest extends ApiTestCase
         $this->opportunities()->save($opportunity);
 
         $this->assertEquals(
-            new OpportunityFactsResponse($opportunity->id()->value, 2, true, ['discovery', 'proposal'], [new \DateTimeImmutable(self::OPENED), new \DateTimeImmutable(self::MOVED)], 'lost', 'price', new \DateTimeImmutable(self::CLOSED)),
+            new OpportunityFactsResponse($opportunity->id()->value, self::SAFRAN, 2, true, ['discovery', 'proposal'], [new \DateTimeImmutable(self::OPENED), new \DateTimeImmutable(self::MOVED)], 'lost', 'price', new \DateTimeImmutable(self::CLOSED)),
             $this->retriever()->of($this->account, $opportunity->id()),
         );
     }
 
-    public function testARemovedOpportunityIsAbsent(): void
+    public function testARemovedOpportunityIsUnknown(): void
     {
         $opportunity = $this->anOpportunity();
         $this->opportunities()->save($opportunity);
-
         $this->opportunities()->remove($opportunity);
 
-        $this->assertEquals(new OpportunityFactsResponse($opportunity->id()->value, 0, false, [], [], null, null, null), $this->retriever()->of($this->account, $opportunity->id()));
+        $this->expectException(UnknownOpportunity::class);
+
+        $this->retriever()->of($this->account, $opportunity->id());
     }
 
     public function testTheFactsOfAnAccountComeBySliceNewestFirst(): void

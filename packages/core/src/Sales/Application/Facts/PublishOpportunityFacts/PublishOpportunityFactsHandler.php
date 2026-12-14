@@ -43,6 +43,7 @@ final readonly class PublishOpportunityFactsHandler implements EventHandler
             $facts->lossReason,
             $facts->closedAt,
             $event->occurredAt,
+            $facts->organizationId,
         ));
     }
 
@@ -54,7 +55,7 @@ final readonly class PublishOpportunityFactsHandler implements EventHandler
     private function factsOf(OpportunityEvent $event): OpportunityFactsResponse
     {
         return $event instanceof OpportunityErased
-            ? OpportunityFactsResponse::absent($event->opportunity->value)
+            ? OpportunityFactsResponse::absent($event->opportunity->value, $event->organization?->value)
             : $this->opportunityFactsRetriever->of($event->accountId, $event->opportunity);
     }
 }

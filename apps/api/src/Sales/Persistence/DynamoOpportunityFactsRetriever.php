@@ -9,6 +9,7 @@ use App\Shared\Persistence\Revision;
 use App\Shared\Persistence\Table;
 use Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
@@ -30,7 +31,7 @@ final readonly class DynamoOpportunityFactsRetriever implements OpportunityFacts
     {
         $item = $this->salesTable->item(SalesKeys::account($accountId->value), SalesKeys::opportunity($id->value));
 
-        return null === $item ? OpportunityFactsResponse::absent($id->value) : OpportunityDocument::facts($item['opportunity'], Revision::of($item));
+        return null === $item ? throw UnknownOpportunity::identifiedBy($id) : OpportunityDocument::facts($item['opportunity'], Revision::of($item));
     }
 
     public function sliceOf(AccountId $accountId, ?string $after, int $max): Slice
