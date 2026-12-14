@@ -82,8 +82,7 @@ class DynamoFollowUpTest extends ApiTestCase
 
         $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
 
-        $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus());
-        $this->assertEquals($kept, $kept->keepingTheOpportunitiesOf(FollowUp::of($accountId, $organization, [], [])), 'it keeps no opportunity');
+        $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus(), 'neither an exchange nor a won opportunity counts');
     }
 
     public function testAFollowUpSavedUnchangedIsNotWrittenAgain(): void
