@@ -1211,6 +1211,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups/{id}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Freeze a sign-up to validate, to decide on it later: no account opens, and the sign-up can still be accepted or refused */
+        post: operations["post_api_sign_ups_freeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}/refusal": {
         parameters: {
             query?: never;
@@ -4215,16 +4232,9 @@ export interface components {
         };
         SignUpReviewLinksResource: {
             self: components["schemas"]["LinkResource"];
-            /**
-             * @description Accept the sign-up, which opens its account. Offered only while it is to validate or frozen
-             * @default null
-             */
-            accept: components["schemas"]["LinkResource"] | null;
-            /**
-             * @description Refuse the sign-up, kept among the refused ones. Offered only while it is to validate or frozen
-             * @default null
-             */
-            refuse: components["schemas"]["LinkResource"] | null;
+            accept?: components["schemas"]["LinkResource"];
+            refuse?: components["schemas"]["LinkResource"];
+            freeze?: components["schemas"]["LinkResource"];
         };
         SignUpReviewResource: {
             /** Format: uuid */
@@ -4247,11 +4257,7 @@ export interface components {
         };
         SignUpReviewListLinksResource: {
             self: components["schemas"]["LinkResource"];
-            /**
-             * @description The next slice. Offered only while more sign-ups follow
-             * @default null
-             */
-            next: components["schemas"]["LinkResource"] | null;
+            next?: components["schemas"]["LinkResource"];
         };
         SignUpReviewListResource: {
             items: components["schemas"]["SignUpReviewResource"][];
@@ -9554,6 +9560,62 @@ export interface operations {
                 };
             };
             /** @description Not to validate: awaiting its confirmation, refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_freeze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The frozen sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Not to validate: awaiting its confirmation, frozen, refused or accepted already */
             409: {
                 headers: {
                     [name: string]: unknown;
