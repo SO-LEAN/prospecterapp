@@ -143,9 +143,12 @@ describe('the super administrator’s mode', () => {
 
   it('opens on the sign-ups to validate', async () => {
     theApiAnswers(aSuperAdministrator, { '/api/sign-ups': listOf('toValidate') })
-    const router = await renderTheSpaAt('/super-admin')
+    const router = await renderTheSpaAt('/catalogue')
+
+    await router.navigate({ to: '/super-admin' })
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/super-admin/sign-ups'))
+    expect(router.history.location.state.__TSR_index, 'Back leaves the mode').toBe(1)
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Inscriptions à valider' }),
     ).toBeInTheDocument()
@@ -235,7 +238,7 @@ describe('the super administrator’s mode', () => {
     await renderTheSpaAt('/super-admin/sign-ups')
 
     const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
-    expect(martin).toHaveTextContent('SARL')
+    expect(within(martin).getByText('SARL')).toHaveClass('text-muted-foreground')
     expect(martin).toHaveTextContent('julie@example.com')
     expect(martin).toHaveTextContent('julie@example.com · Inscrite le jeu. 10 déc. · 2 tentatives')
     const dupont = screen.getByRole('listitem', { name: 'Dupont & Fils' })
