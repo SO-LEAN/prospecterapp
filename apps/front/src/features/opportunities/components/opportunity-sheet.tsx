@@ -15,7 +15,7 @@ import { Detail } from '@/shared/ui/detail'
 import { Input } from '@/shared/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
-import { useReviseOpportunity } from '../mutations'
+import { useReviseOpportunity, useUnlinkExchange } from '../mutations'
 import { type Opportunity, opportunityQuery, partyName, personName } from '../queries'
 import { type RevisionValues, revisionFields, revisionOf, revisionSchema, toRevisionInput } from '../schema'
 
@@ -94,7 +94,10 @@ function Deal({ opportunity, onCorrect }: { opportunity: Opportunity; onCorrect:
   )
 }
 
-/** Each stage the opportunity entered, in order, and when, then how it was closed and the exchange it came from. */
+/**
+ * Each stage the opportunity entered, in order, and when, then how it was closed, the exchange it came from and the
+ * exchanges linked to it.
+ */
 function Timeline({ opportunity }: { opportunity: Opportunity }) {
   const { t } = useTranslation()
   const title = useId()
@@ -128,7 +131,60 @@ function Timeline({ opportunity }: { opportunity: Opportunity }) {
         )}
       </ol>
       {opportunity.openedFrom && <OpeningExchange id={opportunity.openedFrom} />}
+      <LinkedExchanges exchanges={opportunity.exchanges} />
     </section>
+  )
+}
+
+/** The exchanges linked to the opportunity, in the order they were linked, each one unlinked by its own link. */
+function LinkedExchanges({ exchanges }: { exchanges: Opportunity['exchanges'] }) {
+  const { t } = useTranslation()
+  const title = useId()
+
+  if (exchanges.length === 0) return null
+
+  return (
+    <>
+      <h4 id={title} className="font-medium">
+        {t('pipeline.sheet.exchanges')}
+      </h4>
+      <ul aria-labelledby={title} className="space-y-1">
+        {exchanges.map((exchange) => (
+          <LinkedExchange key={exchange.id} exchange={exchange} />
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** A linked exchange, named by its channel and its moment once read, while an organization still keeps it. */
+function LinkedExchange({ exchange }: { exchange: Opportunity['exchanges'][number] }) {
+  const { t } = useTranslation()
+  const { data: read } = useQuery({ ...exchangeQuery(exchange.id), retry: false })
+  const unlink = useUnlinkExchange()
+
+  if (!read) return null
+
+  return (
+    <li className="flex items-center justify-between gap-2">
+      <span>
+        {t('pipeline.sheet.linkedExchange', {
+          channel: t(`exchanges.channels.${read.channel}`),
+          moment: formatMoment(read.occurredAt),
+        })}
+      </span>
+      {exchange._links.unlink && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={unlink.isPending}
+          onClick={() => unlink.mutate({ link: exchange._links.unlink })}
+        >
+          {t('pipeline.sheet.unlink')}
+        </Button>
+      )}
+    </li>
   )
 }
 

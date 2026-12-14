@@ -112,12 +112,14 @@ type Answers = {
   after?: Record<string, OpportunityHistory>
   /** Whether the call « Audit SI 2027 » was opened from is still kept. */
   callKept?: boolean
+  /** « Audit SI 2027 » as its sheet reads it. */
+  auditRead?: Opportunity
 }
 
 /** The API answers the history given, and records each URL it was asked. */
 function theApiAnswers(
   history: OpportunityHistory = historyOf(refonte, audit),
-  { after = {}, callKept = true }: Answers = {},
+  { after = {}, callKept = true, auditRead = audit }: Answers = {},
 ) {
   const asked: URL[] = []
   theApi.mockImplementation(async (input) => {
@@ -150,7 +152,7 @@ function theApiAnswers(
       },
       '/api/me/exchanges-to-process': { items: [], toDos: [], contactsToAttach: [], _links: {} },
       '/api/opportunities/closed': after[url.searchParams.get('after') ?? ''] ?? history,
-      [`/api/opportunities/${AUDIT}`]: audit,
+      [`/api/opportunities/${AUDIT}`]: auditRead,
       [`/api/opportunities/${REFONTE}`]: refonte,
     }
     return Response.json(answers[url.pathname] ?? { items: [], _links: {} })
@@ -548,5 +550,63 @@ describe('the history of my opportunities', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
 
     expect(within(sheet).queryByText(/^Ouverte depuis/)).not.toBeInTheDocument()
+  })
+
+  describe('the exchanges its timeline shows', () => {
+    const unlinkTheCall = { href: `/api/opportunities/${AUDIT}/exchanges/${CALL}`, method: 'DELETE' }
+    const auditShowingTheCall: Opportunity = {
+      ...audit,
+      exchanges: [
+        {
+          id: CALL,
+          _links: { self: { href: `/api/exchanges/${CALL}`, method: 'GET' }, unlink: unlinkTheCall },
+        },
+      ],
+    }
+
+    it('lists each exchange linked to it, by its channel and its moment', async () => {
+      theApiAnswers(historyOf(refonte, audit), { auditRead: auditShowingTheCall })
+      await renderTheSpaAt(`/pipeline/history?opportunity=${AUDIT}`)
+
+      const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+      const exchanges = await within(sheet).findByRole('list', { name: 'Échanges' })
+
+      expect((await within(exchanges).findAllByRole('listitem')).map(textOf)).toEqual([
+        'Appel · mer. 30 sept. · 14h00Délier',
+      ])
+    })
+
+    it('unlinks an exchange by its link', async () => {
+      theApiAnswers(historyOf(refonte, audit), { auditRead: auditShowingTheCall })
+      const sent = theMethodsSent()
+      await renderTheSpaAt(`/pipeline/history?opportunity=${AUDIT}`)
+
+      const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+      await userEvent.click(await within(sheet).findByRole('button', { name: 'Délier' }))
+
+      await vi.waitFor(() => expect(sent).toContainEqual(`DELETE ${unlinkTheCall.href}`))
+    })
+
+    it('lists no exchange while none is linked to it', async () => {
+      theApiAnswers()
+      await renderTheSpaAt(`/pipeline/history?opportunity=${AUDIT}`)
+
+      const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+      await within(sheet).findByRole('list', { name: 'Frise' })
+
+      expect(within(sheet).queryByRole('list', { name: 'Échanges' })).not.toBeInTheDocument()
+    })
+
+    /** Each request's method and path, as the API answers it already. */
+    function theMethodsSent() {
+      const sent: string[] = []
+      const answering = theApi.getMockImplementation()
+      theApi.mockImplementation(async (input, init) => {
+        const request = input as Request
+        sent.push(`${request.method} ${new URL(request.url).pathname}`)
+        return answering ? answering(input, init) : Response.json({})
+      })
+      return sent
+    }
   })
 })
