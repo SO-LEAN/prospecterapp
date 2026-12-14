@@ -476,9 +476,9 @@ final class Vocabulary
         return self::PROSPECTING_STATUSES[$label] ?? throw new \LogicException(sprintf('No prospecting status "%s"', $label));
     }
 
-    public static function describeProspectingStatus(string $status): string
+    public static function describeProspectingStatus(?string $status): string
     {
-        return (string) array_search($status, self::PROSPECTING_STATUSES, true);
+        return null === $status ? 'aucun' : (string) array_search($status, self::PROSPECTING_STATUSES, true);
     }
 
     public static function describeStatus(string $status): string

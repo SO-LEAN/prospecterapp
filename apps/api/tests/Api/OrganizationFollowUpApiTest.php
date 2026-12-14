@@ -89,11 +89,14 @@ class OrganizationFollowUpApiTest extends ApiTestCase
         $this->assertSame(['status'], $this->violatedFields($problem));
     }
 
-    public function testTheOrganizationsToLocateGiveNoFollowUp(): void
+    public function testTheOrganizationsToLocateGiveNoFollowUpAndNoStatus(): void
     {
-        $this->anOrganization('ACME');
+        $this->noteACall($this->anOrganization('ACME'), '2026-10-10T09:00:00+00:00');
 
-        $this->assertArrayNotHasKey('followUp', self::recordAt($this->requestJson('GET', '/api/organizations-to-locate'), 'items', 0));
+        $toLocate = self::recordAt($this->requestJson('GET', '/api/organizations-to-locate'), 'items', 0);
+
+        $this->assertArrayNotHasKey('followUp', $toLocate);
+        $this->assertArrayNotHasKey('prospectingStatus', $toLocate, 'only a list that reads the follow-ups knows the status');
     }
 
     /**
