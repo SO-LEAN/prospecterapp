@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { MapPin, Pencil, Phone, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExchangeOpportunities } from '@/features/opportunities/components/exchange-opportunities'
 import type { Link } from '@/shared/api/commands'
 import { formatMoment, telUrl } from '@/shared/lib/format'
 import { memberName } from '@/shared/lib/member-name'
@@ -325,6 +326,7 @@ function Exchange({
         )}
       </div>
       <ExchangeAttachments exchange={exchange} />
+      <ExchangeOpportunities exchange={exchange} />
       <div className="flex flex-wrap gap-2">
         <PlannedExchangeActions
           exchange={exchange}

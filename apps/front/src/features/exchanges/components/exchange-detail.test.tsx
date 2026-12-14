@@ -606,4 +606,99 @@ describe('ExchangeDetailSheet', () => {
     expect(screen.getByText('choisissez-les')).toBeInTheDocument()
     expect(screen.getByText('10 Mo au plus par fichier.')).toBeInTheDocument()
   })
+
+  describe('its opportunities', () => {
+    const AUDIT = '0190a1c0-0000-7000-8000-0000000000a1'
+    const TMA = '0190a1c0-0000-7000-8000-0000000000a2'
+    const linkOf = (opportunity: string, method: string) => ({
+      href: `/api/opportunities/${opportunity}/exchanges/${EXCHANGE}`,
+      method,
+    })
+    const withTwoOpportunities = anExchange({
+      organizationIds: [ACME],
+      opportunities: [
+        {
+          id: AUDIT,
+          name: 'Audit SI 2027',
+          outcome: null,
+          linked: true,
+          _links: {
+            self: { href: `/api/opportunities/${AUDIT}`, method: 'GET' },
+            unlink: linkOf(AUDIT, 'DELETE'),
+          },
+        },
+        {
+          id: TMA,
+          name: 'TMA 2027',
+          outcome: null,
+          linked: false,
+          _links: { self: { href: `/api/opportunities/${TMA}`, method: 'GET' }, link: linkOf(TMA, 'PUT') },
+        },
+      ],
+    })
+
+    it('ticks each opportunity whose timeline shows it', async () => {
+      await renderTheDetail(withTwoOpportunities)
+
+      expect(screen.getByRole('checkbox', { name: 'Audit SI 2027' })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'TMA 2027' })).not.toBeChecked()
+    })
+
+    it('links it to another opportunity by the link of that opportunity', async () => {
+      const sent = requestsSent()
+      const user = await renderTheDetail(withTwoOpportunities)
+
+      await user.click(screen.getByRole('checkbox', { name: 'TMA 2027' }))
+
+      await vi.waitFor(() => expect(sent).toContainEqual({ method: 'PUT', path: linkOf(TMA, 'PUT').href }))
+    })
+
+    it('unlinks it from an opportunity by the link of that opportunity', async () => {
+      const sent = requestsSent()
+      const user = await renderTheDetail(withTwoOpportunities)
+
+      await user.click(screen.getByRole('checkbox', { name: 'Audit SI 2027' }))
+
+      await vi.waitFor(() =>
+        expect(sent).toContainEqual({ method: 'DELETE', path: linkOf(AUDIT, 'DELETE').href }),
+      )
+    })
+
+    it('may not tick an opportunity that offers no link, and names how it was closed', async () => {
+      await renderTheDetail(
+        anExchange({
+          organizationIds: [ACME],
+          opportunities: [
+            {
+              id: AUDIT,
+              name: 'Audit SI 2027',
+              outcome: 'lost',
+              linked: false,
+              _links: { self: { href: `/api/opportunities/${AUDIT}`, method: 'GET' } },
+            },
+          ],
+        }),
+      )
+
+      expect(screen.getByRole('checkbox', { name: 'Audit SI 2027' })).toBeDisabled()
+      expect(screen.getByText('Perdue')).toBeInTheDocument()
+    })
+
+    it('offers no opportunity while its organizations have none', async () => {
+      await renderTheDetail(anExchange({ organizationIds: [ACME] }))
+
+      expect(screen.queryByText('Lier à une opportunité')).not.toBeInTheDocument()
+    })
+
+    /** The methods and paths of the requests sent. The API answers each one with the exchange. */
+    function requestsSent() {
+      const sent: Array<{ method: string; path: string }> = []
+      theApi.mockImplementation(async (input) => {
+        const request = input as Request
+        sent.push({ method: request.method, path: new URL(request.url).pathname })
+        return Response.json(withTwoOpportunities)
+      })
+      return sent
+    }
+  })
 })

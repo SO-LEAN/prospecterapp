@@ -1429,6 +1429,7 @@ export const fr = {
       importedFromGmail: 'Importé de Gmail le {{moment}}',
       openInGmail: 'Ouvrir dans Gmail',
       corrected: 'Modifié le {{moment}} par {{author}}',
+      opportunities: 'Lier à une opportunité',
       madeConform: 'Rendu conforme le {{moment}} par {{author}}',
       correct: 'Corriger',
       correctText: 'Corriger le texte',
