@@ -52,6 +52,43 @@ class OrganizationFollowUpApiTest extends ApiTestCase
         $this->assertSame(['lastExchange' => null, 'nextExchange' => null, 'openToDos' => 0, 'nextToDoDueOn' => null], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'followUp'));
     }
 
+    public function testACallHeldPutsTheOrganizationInConversation(): void
+    {
+        $this->noteACall($this->anOrganization('ACME'), '2026-10-10T09:00:00+00:00');
+
+        $this->assertSame('inConversation', self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'prospectingStatus'));
+    }
+
+    public function testTheSheetGivesTheProspectingStatus(): void
+    {
+        $acme = $this->anOrganization('ACME');
+        $this->noteACall($acme, '2026-10-10T09:00:00+00:00');
+
+        $this->assertSame('inConversation', self::valueAt($this->requestJson('GET', '/api/organizations/'.$acme), 'prospectingStatus'));
+    }
+
+    public function testTheStatusKeepsTheOrganizationsWithOneOfTheStatusesAndItsLinksKeepIt(): void
+    {
+        $never = $this->anOrganization('Jamais');
+        $spoken = $this->anOrganization('En conversation');
+        $this->noteACall($spoken, '2026-10-10T09:00:00+00:00');
+
+        $listed = $this->requestJson('GET', '/api/organizations?status=neverContacted,client');
+        $ids = array_column(self::recordsAt($listed, 'items'), 'id');
+
+        $this->assertContains($never, $ids);
+        $this->assertNotContains($spoken, $ids);
+        $this->assertSame('/api/organizations?status=neverContacted,client', self::stringAt($listed, '_links', 'self', 'href'));
+    }
+
+    public function testAnUnknownStatusIsRefused(): void
+    {
+        $problem = $this->requestJson('GET', '/api/organizations?status=contacted,lost');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['status'], $this->violatedFields($problem));
+    }
+
     public function testTheOrganizationsToLocateGiveNoFollowUp(): void
     {
         $this->anOrganization('ACME');

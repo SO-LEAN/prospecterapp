@@ -38,6 +38,7 @@ const me: Account = {
 
 const acme: Organization = {
   id: ACME,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'QA campagnes',
   legalIdentity: { corporateName: 'QA campagnes' },

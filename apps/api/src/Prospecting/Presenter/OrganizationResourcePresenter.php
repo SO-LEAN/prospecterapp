@@ -95,6 +95,7 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
             possibleDuplicates: array_map(fn (PossibleDuplicate $duplicate): PossibleDuplicateResource => $this->possibleDuplicateOf($response, $duplicate), $response->possibleDuplicates),
             createdByAnAI: $response->createdByAnAI,
             revision: $this->revisions->lastRead($response->id),
+            prospectingStatus: $response->prospectingStatus,
         );
     }
 

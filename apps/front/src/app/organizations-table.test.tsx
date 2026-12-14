@@ -39,6 +39,7 @@ const NO_TAG = { own: [], automatic: [] }
 
 const anOrganization = (index: number): OrganizationInList => ({
   id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+  prospectingStatus: 'neverContacted',
   name: `Organisation ${index}`,
   possibleDuplicates: [],
   contacts: 0,
@@ -49,6 +50,7 @@ const anOrganization = (index: number): OrganizationInList => ({
 const SAFRAN = '0190a1c0-0000-7000-8000-00000000a000'
 const safran: OrganizationInList = {
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   name: 'Safran SA',
   city: 'Paris',
   possibleDuplicates: [],
@@ -61,6 +63,7 @@ const acme = anOrganization(1)
 /** Safran's record, which the preview reads for the means to reach it. */
 const SAFRANS_RECORD: Organization = {
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },

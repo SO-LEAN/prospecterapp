@@ -14,6 +14,7 @@ const UNLOCATED = 'Non géolocalisée'
 
 const aSummary = (organization: Partial<OrganizationInList>): OrganizationInList => ({
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   name: 'Safran SA',
   possibleDuplicates: [],
   contacts: 0,

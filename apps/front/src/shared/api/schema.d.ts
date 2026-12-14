@@ -2414,6 +2414,12 @@ export interface components {
              * @default false
              */
             withoutNextStep: boolean;
+            /**
+             * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+             * @default
+             * @example neverContacted,contacted
+             */
+            status: string;
         };
         WhoToFollowUpQuery: {
             /**
@@ -3378,6 +3384,11 @@ export interface components {
             createdByAnAI: boolean;
             /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
             revision: number;
+            /**
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
         };
         EstablishmentResource: {
             /** @example 55210055400013 */
@@ -3475,6 +3486,12 @@ export interface components {
             /** @description How many contacts the organization has */
             contacts: number;
             followUp?: components["schemas"]["FollowUpResource"];
+            /**
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
+             * @default neverContacted
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         OrganizationsToLocateLinksResource: {
@@ -3599,6 +3616,12 @@ export interface components {
              */
             contactsFound: components["schemas"]["FoundContactResource"][];
             followUp?: components["schemas"]["FollowUpResource"];
+            /**
+             * @description Where my account stands with the organization, deduced from its exchanges and its opportunities, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that it sent or that was spoken (a call, a meeting, a video call); client, once an opportunity is won with it
+             * @default neverContacted
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
             _links?: components["schemas"]["OrganizationSummaryLinksResource"];
         };
         TaggedOrganizationListLinksResource: {
@@ -6761,6 +6784,11 @@ export interface operations {
                 order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending";
                 /** @description Only the organizations with neither an exchange to come nor an open to-do */
                 withoutNextStep?: boolean;
+                /**
+                 * @description Only the organizations with one of these prospecting statuses, separated by commas: neverContacted, contacted, inConversation, client
+                 * @example neverContacted,contacted
+                 */
+                status?: string;
             };
             header?: never;
             path?: never;

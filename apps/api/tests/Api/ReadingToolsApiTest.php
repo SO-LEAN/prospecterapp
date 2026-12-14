@@ -39,6 +39,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-organizations', ['order' => 'lastExchangeDescending', 'withoutNextStep' => true], '/api/organizations?order=lastExchangeDescending&withoutNextStep=1');
     }
 
+    public function testTheAiListsTheOrganizationsWithTheStatusesAsTheScreen(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('search-organizations', ['status' => 'neverContacted,contacted'], '/api/organizations?status=neverContacted,contacted');
+    }
+
     public function testTheAiListsTheOrganizationsToLocateAsTheMapsPanel(): void
     {
         $this->assertTheToolAnswersAsItsEndpoint('list-organizations-to-locate', [], '/api/organizations-to-locate');

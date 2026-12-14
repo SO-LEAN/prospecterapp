@@ -40,6 +40,7 @@ vi.mock('@/shared/ui/map/geo-map', () => ({
 
 const located = (index: number, name: string): OrganizationInList => ({
   id: `0190a1c0-0000-7000-8000-${String(index).padStart(12, '0')}`,
+  prospectingStatus: 'neverContacted',
   name,
   location: { latitude: 48.58, longitude: 7.75 },
   possibleDuplicates: [],

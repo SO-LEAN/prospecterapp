@@ -35,6 +35,7 @@ const me: Account = {
 
 const safran: Organization = {
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },

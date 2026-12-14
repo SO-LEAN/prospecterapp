@@ -23,6 +23,7 @@ const ITS_SIRET = '56208213000013'
 
 const anOrganization = (organization: Partial<Organization> = {}): Organization => ({
   id: SAFRAN,
+  prospectingStatus: 'neverContacted',
   revision: 3,
   name: 'Safran',
   legalIdentity: { corporateName: 'Safran', siret: ITS_SIRET },

@@ -30,6 +30,7 @@ const GLOBEX = '0190a1c0-0000-7000-8000-000000000004'
 
 const acme: Organization = {
   id: ACME,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name: 'ACME',
   legalIdentity: { corporateName: 'ACME' },

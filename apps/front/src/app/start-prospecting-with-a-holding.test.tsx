@@ -38,6 +38,7 @@ const me: Account = {
 
 const anOrganization = (id: string, name: string, holdingId: string | null): Organization => ({
   id,
+  prospectingStatus: 'neverContacted',
   revision: 1,
   name,
   legalIdentity: { corporateName: name },

@@ -18,6 +18,7 @@ const anOrganization = (
   duplicates: OrganizationInList[] = [],
 ): OrganizationInList => ({
   id,
+  prospectingStatus: 'neverContacted',
   name,
   city: 'Paris',
   possibleDuplicates: duplicates.map((duplicate) => ({
