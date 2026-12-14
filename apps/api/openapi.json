@@ -5921,6 +5921,71 @@
                 }
             }
         },
+        "/api/sign-ups/{id}/freeze": {
+            "post": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "Freeze a sign-up to validate, to decide on it later: no account opens, and the sign-up can still be accepted or refused",
+                "operationId": "post_api_sign_ups_freeze",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The frozen sign-up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpReviewResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown sign-up",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not to validate: awaiting its confirmation, frozen, refused or accepted already",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}/refusal": {
             "post": {
                 "tags": [
@@ -15644,24 +15709,13 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "accept": {
-                        "description": "Accept the sign-up, which opens its account. Offered only while it is to validate or frozen",
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/LinkResource"
-                            }
-                        ],
-                        "default": null
+                        "$ref": "#/components/schemas/LinkResource"
                     },
                     "refuse": {
-                        "description": "Refuse the sign-up, kept among the refused ones. Offered only while it is to validate or frozen",
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/LinkResource"
-                            }
-                        ],
-                        "default": null
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "freeze": {
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"
@@ -15727,14 +15781,7 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "next": {
-                        "description": "The next slice. Offered only while more sign-ups follow",
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/LinkResource"
-                            }
-                        ],
-                        "default": null
+                        "$ref": "#/components/schemas/LinkResource"
                     }
                 },
                 "type": "object"

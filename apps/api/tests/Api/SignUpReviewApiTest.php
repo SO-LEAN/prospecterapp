@@ -63,7 +63,20 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertSame([
             'accept' => ['href' => '/api/sign-ups/'.$martin.'/acceptance', 'method' => 'POST'],
             'refuse' => ['href' => '/api/sign-ups/'.$martin.'/refusal', 'method' => 'POST'],
+            'freeze' => ['href' => '/api/sign-ups/'.$martin.'/freeze', 'method' => 'POST'],
         ], array_diff_key(Typed::document($signUp['_links']), ['self' => true]));
+    }
+
+    public function testTheSuperAdministratorFreezesASignUpWhichStaysToValidateWithoutItsFreeze(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $frozen = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/freeze');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['frozen', ['self', 'accept', 'refuse']], [$frozen['status'], array_keys(Typed::document($frozen['_links']))]);
+        $this->assertSame([$martin], array_column(self::recordsAt($this->requestJson('GET', '/api/sign-ups'), 'items'), 'id'));
     }
 
     public function testTheSuperAdministratorRefusesASignUpWhichLeavesTheListToValidateForTheRefusedOnes(): void
