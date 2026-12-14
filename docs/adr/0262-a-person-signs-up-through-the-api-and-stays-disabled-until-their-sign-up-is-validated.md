@@ -25,7 +25,7 @@ Amended on 2026-12-14: the super administrator validates the sign-ups. This amen
 - **The API checks the role on each controller** of `/api/sign-ups` (list, view, accept, refuse, freeze), and reuses the core's use cases. My account links `signUps` for the super administrator alone. No route deletes a sign-up.
 - **Accepting a sign-up opens its account**, which reads the sign-up itself (corporate name, form). The person becomes its administrator, under the member id that names their Cognito user, and the API enables that user.
 - **A refused person signs in, and reads the refusal.** The API enables their user too. Their account then answers a 403 `signUpRefused`, and the sign-in screen signs them out and tells them.
-- **A refused person signs up again with the same email.** The API deletes their Cognito user and signs it up again under the same id. The core restarts the same sign-up, with one more attempt, and Cognito sends a new code.
+- **A refused person signs up again with the same email.** The API deletes their Cognito user and signs it up again under the same id. The core restarts the same sign-up, with one more attempt, and Cognito sends a new code. So `POST /api/sign-ups` dispatches `SignUpMyOrganization` or `SignUpAgain` by what it finds for the email: an exception to [0025](0025-one-business-intent-per-use-case-and-endpoint.md), since the person means one thing, signing up, and cannot know their earlier sign-up was refused.
 - **The email shown is read in Cognito**, where the login emails stay.
 - **The super administrator's mode sits apart from Prospecter's shell**: its pink banner, its own menu, and a way back. A button beside « Nouveau » opens it, shown only while my account links `signUps`.
 
