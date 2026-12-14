@@ -363,6 +363,18 @@ Fonctionnalité: Le langage publié des contextes
     Et un autre contexte demande à Prospecting, de "SOLEAN IT", cet échange et un échange inconnu
     Alors Prospecting ne répond aucun échange
 
+  Scénario: Prospecting dit chaque organisation qui garde encore un échange
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et nous sommes le 13/11/2026 à 10h00
+    Et l'organisation "Globex" appartient à "SOLEAN IT"
+    Et le contact "Ada Lovelace" de "ACME" est aussi contact de "Globex"
+    Et j'ai planifié un appel avec "Ada Lovelace" le 17/11/2026 à 14h00
+    Quand un autre contexte demande à Prospecting, de "SOLEAN IT", cet échange et un échange inconnu
+    Alors Prospecting répond que cet échange est gardé pour "ACME" et "Globex"
+    Quand "ACME" n'est plus prospectée, l'échange encore gardé pour elle
+    Et un autre contexte demande à Prospecting, de "SOLEAN IT", cet échange et un échange inconnu
+    Alors Prospecting répond que cet échange est gardé pour "Globex"
+
   Scénario: Prospecting dit les échanges planifiés à venir de leur titulaire, du plus proche au plus lointain
     Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et nous sommes le 13/11/2026 à 10h00
