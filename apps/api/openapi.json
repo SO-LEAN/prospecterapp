@@ -8956,6 +8956,142 @@
                 }
             }
         },
+        "/api/opportunities/{id}/exchanges/{exchangeId}": {
+            "put": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Link an exchange of its organizations to an opportunity's timeline. Linking it again changes nothing",
+                "operationId": "put_api_opportunities_link_exchange",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    },
+                    {
+                        "name": "exchangeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity or exchange, or one of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An exchange kept for none of the organizations the opportunity involves (`exchangeOfAnotherOrganization`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Unlink an exchange from an opportunity's timeline. Unlinking one it does not show changes nothing",
+                "operationId": "delete_api_opportunities_unlink_exchange",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    },
+                    {
+                        "name": "exchangeId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The opportunity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OpportunityResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown opportunity, or an opportunity of another account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/opportunities/{id}/lost": {
             "post": {
                 "tags": [
@@ -14816,6 +14952,56 @@
                 },
                 "type": "object"
             },
+            "ExchangeOpportunityLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "link": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "unlink": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "ExchangeOpportunityResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "linked",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "outcome": {
+                        "description": "How it was closed; null while it is open",
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "won",
+                            "lost"
+                        ]
+                    },
+                    "linked": {
+                        "description": "Its timeline shows the exchange",
+                        "type": "boolean"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/ExchangeOpportunityLinksResource"
+                    }
+                },
+                "type": "object"
+            },
             "ExchangeDetailLinksResource": {
                 "required": [
                     "self"
@@ -14891,6 +15077,7 @@
                     "bookedByLink",
                     "createdByAnAI",
                     "revision",
+                    "opportunities",
                     "_links"
                 ],
                 "properties": {
@@ -15052,6 +15239,13 @@
                     "revision": {
                         "description": "The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile).",
                         "type": "integer"
+                    },
+                    "opportunities": {
+                        "description": "The opportunities of the organizations it is kept for, open or closed, and whether each one's timeline shows it",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExchangeOpportunityResource"
+                        }
                     },
                     "_links": {
                         "$ref": "#/components/schemas/ExchangeDetailLinksResource"
@@ -16048,6 +16242,35 @@
                 },
                 "type": "object"
             },
+            "LinkedExchangeLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "unlink": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "LinkedExchangeResource": {
+                "required": [
+                    "id",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/LinkedExchangeLinksResource"
+                    }
+                },
+                "type": "object"
+            },
             "OpportunityLinksResource": {
                 "required": [
                     "self",
@@ -16094,6 +16317,7 @@
                     "organization",
                     "stage",
                     "timeline",
+                    "exchanges",
                     "createdAt",
                     "modifiedAt",
                     "_links"
@@ -16201,6 +16425,13 @@
                         "description": "The exchange it was opened from, which is linked to it",
                         "type": "string",
                         "nullable": true
+                    },
+                    "exchanges": {
+                        "description": "The exchanges its timeline shows, in the order they were linked",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LinkedExchangeResource"
+                        }
                     },
                     "createdAt": {
                         "type": "string",

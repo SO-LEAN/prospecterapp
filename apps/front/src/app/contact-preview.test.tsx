@@ -109,6 +109,7 @@ const inDetail = (exchange: Exchange, text: string): ExchangeDetail => ({
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   campaign: null,
 })
 

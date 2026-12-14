@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Exchanges\Resource;
 
 use App\Contacts\Resource\InterlocutorResource;
+use App\Opportunities\Resource\ExchangeOpportunityResource;
 use App\Prospecting\Input\ExchangeInput;
 use App\Prospecting\Resource\CampaignOfExchangeResource;
 use App\Prospecting\Resource\ExchangeResource;
 use App\Shared\Resource\RevisionDescription;
+use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\Context;
 use Symfony\Component\Serializer\Attribute\SerializedName;
@@ -16,13 +18,15 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 /**
  * An exchange with a contact, or with the organization itself, in full. It says who logged it, who last corrected
- * it, and which files are attached to it. It also gives the campaign it was logged in (ADR 0152).
+ * it, and which files are attached to it. It also gives the campaign it was logged in (ADR 0152), and the
+ * opportunities it may join.
  */
 final readonly class ExchangeDetailResource
 {
     /**
-     * @param list<string>             $organizationIds
-     * @param list<AttachmentResource> $attachments
+     * @param list<string>                      $organizationIds
+     * @param list<AttachmentResource>          $attachments
+     * @param list<ExchangeOpportunityResource> $opportunities
      */
     public function __construct(
         public string $id,
@@ -75,6 +79,8 @@ final readonly class ExchangeDetailResource
         public bool $createdByAnAI,
         #[OA\Property(description: RevisionDescription::OF_A_RECORD)]
         public int $revision,
+        #[OA\Property(description: 'The opportunities of the organizations it is kept for, open or closed, and whether each one\'s timeline shows it', type: 'array', items: new OA\Items(ref: new Model(type: ExchangeOpportunityResource::class)))]
+        public array $opportunities,
         #[SerializedName('_links')]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         public ExchangeDetailLinksResource $links,

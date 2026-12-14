@@ -107,6 +107,7 @@ const auditItself: Opportunity = {
   lossComment: null,
   closedAt: null,
   openedFrom: null,
+  exchanges: [],
   createdAt: '2026-11-10T09:00:00+00:00',
   modifiedAt: '2026-11-14T15:30:00+00:00',
   _links: {

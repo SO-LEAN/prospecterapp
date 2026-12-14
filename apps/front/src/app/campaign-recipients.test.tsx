@@ -165,6 +165,7 @@ const theExchangeOfAda: ExchangeDetail = {
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   bookedByLink: false,
   createdByAnAI: false,
   campaign: { id: CAMPAIGN, name: 'Relance ESN' },

@@ -82,6 +82,7 @@ const theDetail = (item: DayExchange, detail: Partial<ExchangeDetail> = {}): Exc
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   ...detail,
   _links: { ...item.exchange._links, interlocutor: { href: `/api/contacts/${ADA}`, method: 'GET' } },
 })

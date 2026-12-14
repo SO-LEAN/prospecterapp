@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Opportunities;
 
+use App\Opportunities\Resource\LinkedExchangeLinksResource;
+use App\Opportunities\Resource\LinkedExchangeResource;
 use App\Opportunities\Resource\OpportunityLinksResource;
 use App\Security\IntentLinks;
 use App\Shared\Links;
@@ -43,6 +45,19 @@ final class OpportunityPresenter implements ConsultOpportunityOutput
             revise: $this->offered($opportunity, 'ReviseOpportunity', 'api_opportunities_revise'),
             erase: $this->offered($opportunity, 'EraseOpportunity', 'api_opportunities_erase'),
         );
+    }
+
+    /**
+     * @return list<LinkedExchangeResource>
+     */
+    public function exchangesOf(OpportunitySheet $opportunity): array
+    {
+        $unlinks = $this->intentLinks->shows('UnlinkExchange', $opportunity->possibleIntents);
+
+        return array_map(fn (string $exchange): LinkedExchangeResource => new LinkedExchangeResource($exchange, new LinkedExchangeLinksResource(
+            self: $this->routes->to('api_exchanges_show', ['id' => $exchange]),
+            unlink: $unlinks ? $this->routes->to('api_opportunities_unlink_exchange', ['id' => $opportunity->id, 'exchangeId' => $exchange]) : null,
+        )), $opportunity->exchangeIds);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Contacts\PersonsShown;
 use App\Contacts\Resource\InterlocutorResource;
 use App\Exchanges\Resource\ExchangeDetailResource;
 use App\Exchanges\Resource\StampResource;
+use App\Opportunities\OpportunitiesOfAnExchange;
 use App\Prospecting\Persistence\ExchangeRevisions;
 use App\Prospecting\Resource\CampaignOfExchangeResource;
 use App\Security\IntentLinks;
@@ -24,7 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 /**
  * Composes an exchange's detail (ADR 0217). Prospecting's query reads the exchange, its links, and the organization
  * itself when the exchange has no contact. Accounts and PersonalData name its contact and the members who logged,
- * corrected and redacted it, joined by their ids. A command returns nothing, so a controller calls this composition
+ * corrected and redacted it, joined by their ids. Sales gives the opportunities of its organizations. A command returns nothing, so a controller calls this composition
  * after it to answer with the fresh resource. After a move, the controller passes the moment the exchange was moved
  * from, so that the resource offers to move it back there.
  */
@@ -38,6 +39,7 @@ final readonly class ExchangeComposition
         private IntentLinks $intents,
         private ClockInterface $clock,
         private ExchangeRevisions $revisions,
+        private OpportunitiesOfAnExchange $opportunities,
     ) {
     }
 
@@ -94,6 +96,7 @@ final readonly class ExchangeComposition
             importedFrom: $exchange->importedFrom,
             createdByAnAI: $exchange->createdByAnAI,
             revision: $this->revisions->lastRead($exchange->id),
+            opportunities: $this->opportunities->of($reader, $exchange->id, $exchange->organizationIds),
             links: $presenter->links,
         );
     }

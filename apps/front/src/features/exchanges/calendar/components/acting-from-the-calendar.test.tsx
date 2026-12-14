@@ -96,6 +96,7 @@ const theDetail = (
   redacted: null,
   attachments: [],
   hiddenAttachments: 0,
+  opportunities: [],
   _links: { self, move, interlocutor: { href: `/api/contacts/${ADA}`, method: 'GET' }, ...links },
 })
 

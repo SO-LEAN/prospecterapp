@@ -1822,6 +1822,24 @@ export interface paths {
         patch: operations["patch_api_opportunities_revise"];
         trace?: never;
     };
+    "/api/opportunities/{id}/exchanges/{exchangeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link an exchange of its organizations to an opportunity's timeline. Linking it again changes nothing */
+        put: operations["put_api_opportunities_link_exchange"];
+        post?: never;
+        /** Unlink an exchange from an opportunity's timeline. Unlinking one it does not show changes nothing */
+        delete: operations["delete_api_opportunities_unlink_exchange"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/opportunities/{id}/lost": {
         parameters: {
             query?: never;
@@ -4049,6 +4067,23 @@ export interface components {
             toRedact: boolean;
             _links: components["schemas"]["AttachmentLinksResource"];
         };
+        ExchangeOpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            link?: components["schemas"]["LinkResource"];
+            unlink?: components["schemas"]["LinkResource"];
+        };
+        ExchangeOpportunityResource: {
+            id: string;
+            name: string;
+            /**
+             * @description How it was closed; null while it is open
+             * @enum {string|null}
+             */
+            outcome?: "won" | "lost" | null;
+            /** @description Its timeline shows the exchange */
+            linked: boolean;
+            _links: components["schemas"]["ExchangeOpportunityLinksResource"];
+        };
         ExchangeDetailLinksResource: {
             self: components["schemas"]["LinkResource"];
             interlocutor?: components["schemas"]["LinkResource"];
@@ -4133,6 +4168,8 @@ export interface components {
             createdByAnAI: boolean;
             /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
             revision: number;
+            /** @description The opportunities of the organizations it is kept for, open or closed, and whether each one's timeline shows it */
+            opportunities: components["schemas"]["ExchangeOpportunityResource"][];
             _links: components["schemas"]["ExchangeDetailLinksResource"];
         };
         AttachmentDownloadResource: {
@@ -4477,6 +4514,14 @@ export interface components {
             /** Format: date-time */
             enteredAt: string;
         };
+        LinkedExchangeLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            unlink?: components["schemas"]["LinkResource"];
+        };
+        LinkedExchangeResource: {
+            id: string;
+            _links: components["schemas"]["LinkedExchangeLinksResource"];
+        };
         OpportunityLinksResource: {
             self: components["schemas"]["LinkResource"];
             organization: components["schemas"]["LinkResource"];
@@ -4534,6 +4579,8 @@ export interface components {
             closedAt?: string | null;
             /** @description The exchange it was opened from, which is linked to it */
             openedFrom?: string | null;
+            /** @description The exchanges its timeline shows, in the order they were linked */
+            exchanges: components["schemas"]["LinkedExchangeResource"][];
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -12158,6 +12205,111 @@ export interface operations {
             };
             /** @description No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, or a day that is not a date */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    put_api_opportunities_link_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                exchangeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity or exchange, or one of another account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An exchange kept for none of the organizations the opportunity involves (`exchangeOfAnotherOrganization`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    delete_api_opportunities_unlink_exchange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                exchangeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The opportunity */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown opportunity, or an opportunity of another account */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

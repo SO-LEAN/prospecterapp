@@ -61,6 +61,7 @@ const refonte: Opportunity = {
   lossComment: null,
   closedAt: '2026-11-03T09:00:00+00:00',
   openedFrom: null,
+  exchanges: [],
   createdAt: '2026-10-01T07:00:00+00:00',
   modifiedAt: '2026-11-03T09:00:00+00:00',
   _links: {
@@ -91,6 +92,7 @@ const audit: Opportunity = {
   lossComment: null,
   closedAt: '2026-10-10T08:00:00+00:00',
   openedFrom: CALL,
+  exchanges: [],
   createdAt: '2026-10-01T07:00:00+00:00',
   modifiedAt: '2026-10-10T08:00:00+00:00',
   _links: {
