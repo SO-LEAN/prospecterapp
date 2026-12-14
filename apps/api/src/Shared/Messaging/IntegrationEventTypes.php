@@ -45,7 +45,7 @@ final readonly class IntegrationEventTypes extends EventTypes
             'ExchangeFactsChanged.v4' => Prospecting\ExchangeFactsChanged::class,
         ],
         'prospecter.sales' => [
-            'OpportunityFactsChanged.v1' => Sales\OpportunityFactsChanged::class,
+            'OpportunityFactsChanged.v2' => Sales\OpportunityFactsChanged::class,
         ],
     ];
 
@@ -67,6 +67,9 @@ final readonly class IntegrationEventTypes extends EventTypes
             'ExchangeFactsChanged.v2' => Prospecting\ExchangeFactsChanged::class,
             'ExchangeFactsChanged.v3' => Prospecting\ExchangeFactsChanged::class,
             'ContactLeftUnattached.v1' => Prospecting\UnattachedContactErased::class,
+        ],
+        'prospecter.sales' => [
+            'OpportunityFactsChanged.v1' => Sales\OpportunityFactsChanged::class,
         ],
     ];
 

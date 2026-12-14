@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts;
 
 /**
- * An opportunity's facts, the part another context counts. They say whether the account keeps the opportunity. They
- * list the stages it entered, in order, by their codes, and the moment it entered each one, at the same position. A
- * closed opportunity gives its outcome (`won` or `lost`), its loss reason's code when lost, and when it was closed.
- * They give its state's revision, which each change increments.
+ * An opportunity's facts, the part another context counts. They name the organization it deals with, and say whether
+ * the account keeps the opportunity. They list the stages it entered, in order, by their codes, and the moment it
+ * entered each one, at the same position. A closed opportunity gives its outcome (`won` or `lost`), its loss reason's
+ * code when lost, and when it was closed. They give its state's revision, which each change increments.
  */
 final readonly class OpportunityFactsResponse
 {
@@ -20,6 +20,7 @@ final readonly class OpportunityFactsResponse
      */
     public function __construct(
         public string $opportunityId,
+        public ?string $organizationId,
         public int $revision,
         public bool $present,
         public array $stages,
@@ -31,10 +32,11 @@ final readonly class OpportunityFactsResponse
     }
 
     /**
-     * An erased opportunity's last facts.
+     * An erased opportunity's last facts. They still name the organization it dealt with, unless its erasure was
+     * recorded before it named one.
      */
-    public static function absent(string $opportunityId): self
+    public static function absent(string $opportunityId, ?string $organizationId): self
     {
-        return new self($opportunityId, self::NO_REVISION, false, [], [], null, null, null);
+        return new self($opportunityId, $organizationId, self::NO_REVISION, false, [], [], null, null, null);
     }
 }

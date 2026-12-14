@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Application\Port;
 
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
+use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Search\Slice;
@@ -16,7 +17,9 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 interface OpportunityFactsRetriever
 {
     /**
-     * Returns the opportunity's facts as the command is about to write them. They are absent once it is erased.
+     * Returns the opportunity's facts as the command is about to write them.
+     *
+     * @throws UnknownOpportunity once it is removed: its erasure gives its terminal facts
      */
     public function of(AccountId $accountId, OpportunityId $id): OpportunityFactsResponse;
 

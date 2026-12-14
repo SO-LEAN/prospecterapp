@@ -133,7 +133,7 @@ final class Opportunity implements ReleasesEvents
     public function erase(MemberId $by, \DateTimeImmutable $at): void
     {
         $this->ensurePossible(OpportunityIntent::EraseOpportunity);
-        $this->recordThat(new OpportunityErased($this->accountId, $by, $this->id, $at));
+        $this->recordThat(new OpportunityErased($this->accountId, $by, $this->id, $at, $this->deal->organization));
     }
 
     /**

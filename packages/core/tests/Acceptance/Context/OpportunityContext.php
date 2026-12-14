@@ -443,6 +443,12 @@ final class OpportunityContext implements Context
         Expect::same(['lost', self::LOSS_REASONS[$reason]->value, Vocabulary::describeFrenchMoment(Vocabulary::frenchMoment($moment))], [$facts->outcome, $facts->lossReason, null === $facts->closedAt ? null : Vocabulary::describeFrenchMoment($facts->closedAt)]);
     }
 
+    #[Then('le fait publié de :name se traite avec :organization')]
+    public function itsPublishedFactsNameTheOrganization(string $name, string $organization): void
+    {
+        Expect::same($this->scenario->organizationNamed($organization)->id()->value, $this->lastFactsOf($name)->organizationId);
+    }
+
     #[Then('le fait publié de :name est absent, révision :revision')]
     public function itsPublishedFactsAreAbsent(string $name, int $revision): void
     {

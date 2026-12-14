@@ -444,11 +444,15 @@ final class PublishedLanguageContext implements Context
     {
         $facts = $this->facts instanceof KeptOpportunityFacts ? $this->facts->facts : [];
 
-        Expect::same($table->getColumnsHash(), array_map(static fn (OpportunityFactsResponse $facts): array => [
+        $expected = $table->getColumnsHash();
+        $withOrganization = array_key_exists('organisation', $expected[0] ?? []);
+
+        Expect::same($expected, array_map(fn (OpportunityFactsResponse $facts): array => [
             'révision' => (string) $facts->revision,
             'présente' => Vocabulary::describeYesOrNo($facts->present),
             'étapes' => implode(', ', $facts->stages),
             'issue' => (string) $facts->outcome,
+            ...($withOrganization ? ['organisation' => null === $facts->organizationId ? '' : $this->scenario->nameOf(new OrganizationId($facts->organizationId))] : []),
         ], $facts));
     }
 

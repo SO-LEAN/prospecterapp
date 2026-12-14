@@ -166,7 +166,7 @@ final readonly class DomainEventTypes extends EventTypes
         ],
         'prospecter.sales.internal' => [
             'InterlocutorForgotten.v1' => Sales\InterlocutorForgotten::class,
-            'OpportunityErased.v1' => Sales\OpportunityErased::class,
+            'OpportunityErased.v2' => Sales\OpportunityErased::class,
             'OpportunityLost.v1' => Sales\OpportunityLost::class,
             'OpportunityMoved.v1' => Sales\OpportunityMoved::class,
             'OpportunityOpened.v1' => Sales\OpportunityOpened::class,
@@ -189,6 +189,9 @@ final readonly class DomainEventTypes extends EventTypes
             'ProspectingStarted.v1' => Prospecting\ProspectingStarted::class,
             'ContactLeftUnattached.v1' => Prospecting\UnattachedContactErased::class,
             'ToDoErased.v1' => Prospecting\ToDoErased::class,
+        ],
+        'prospecter.sales.internal' => [
+            'OpportunityErased.v1' => Sales\OpportunityErased::class,
         ],
     ];
 }
