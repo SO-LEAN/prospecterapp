@@ -171,6 +171,6 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
             nextExchangeChannel: $next?->channel->value,
             openToDos: $followUp->openToDos(),
             nextToDoDueOn: $followUp->nextDue()?->day,
-        ));
+        ), $followUp->prospectingStatus()->value);
     }
 }

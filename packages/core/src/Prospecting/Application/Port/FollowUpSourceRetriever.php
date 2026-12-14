@@ -14,8 +14,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 interface FollowUpSourceRetriever
 {
     /**
-     * Returns the organization's last exchange held (done or missed) before the moment, and its exchanges still
-     * planned after that last exchange held, whether they are to come or have passed. The timeline may lag behind the
+     * Returns the organization's exchanges after the moment, and those before it back to its latest conversation
+     * (`TrackedExchange::isAConversation()`), or all of them without one. They hold its last exchange held, the
+     * exchanges still planned since, and enough to tell its prospecting status. The timeline may lag behind the
      * latest changes.
      *
      * @return list<HeldExchange>

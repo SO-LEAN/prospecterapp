@@ -119,6 +119,14 @@ final class Vocabulary
         'Annulé' => 'cancelled',
     ];
 
+    /** An organization's prospecting status, as the list words it. */
+    private const array PROSPECTING_STATUSES = [
+        'Jamais contactée' => 'neverContacted',
+        'Contactée' => 'contacted',
+        'En conversation' => 'inConversation',
+        'Cliente' => 'client',
+    ];
+
     private const array CANCELLERS = [
         'moi' => 'prospector',
         'le contact' => 'contact',
@@ -461,6 +469,11 @@ final class Vocabulary
     public static function channelOfAnExchange(string $exchange): string
     {
         return self::EXCHANGES[$exchange] ?? throw new \LogicException(sprintf('No channel for "%s"', $exchange));
+    }
+
+    public static function describeProspectingStatus(string $status): string
+    {
+        return (string) array_search($status, self::PROSPECTING_STATUSES, true);
     }
 
     public static function describeStatus(string $status): string

@@ -8,7 +8,6 @@ use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExch
 use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
-use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -34,11 +33,11 @@ final class InMemoryFollowUpSourceRetriever implements FollowUpSourceRetriever
         $database = $this->asIndexed ?? $this->database;
         $kept = new InMemoryExchangeRepository($database)->keptFor($organization);
         $held = new InMemoryHeldExchangeRetriever($database)->ofIds($accountId, array_map(static fn (Exchange $exchange): ExchangeId => $exchange->id(), $kept));
-        $past = array_filter($held, static fn (HeldExchange $exchange): bool => $exchange->startsAt <= $asOf && ExchangeStatus::from($exchange->status)->wasHeld());
+        $toCome = array_filter($held, static fn (HeldExchange $exchange): bool => $exchange->startsAt > $asOf);
+        $past = array_filter($held, static fn (HeldExchange $exchange): bool => $exchange->startsAt <= $asOf);
         usort($past, static fn (HeldExchange $one, HeldExchange $other): int => $other->startsAt <=> $one->startsAt);
-        $lastHeld = $past[0] ?? null;
-        $planned = array_filter($held, static fn (HeldExchange $exchange): bool => ExchangeStatus::Planned->value === $exchange->status && ($exchange->startsAt > $asOf || $exchange->startsAt > $lastHeld?->startsAt));
+        $latestConversation = array_find_key($past, static fn (HeldExchange $exchange): bool => $exchange->tracked()->isAConversation());
 
-        return [...array_slice($past, 0, 1), ...array_values($planned)];
+        return [...array_values($toCome), ...array_slice($past, 0, null === $latestConversation ? null : $latestConversation + 1)];
     }
 }
