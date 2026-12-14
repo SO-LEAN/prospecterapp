@@ -20,6 +20,11 @@ final readonly class User implements UserInterface
     public const string PERSONAL_DATA = 'ROLE_PERSONAL_DATA';
 
     /**
+     * The role of a member of the user pool's group `super_administrators`, who validates the sign-ups (ADR 0262).
+     */
+    public const string SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
+
+    /**
      * @param list<string> $roles
      */
     public function __construct(
@@ -30,9 +35,9 @@ final readonly class User implements UserInterface
     ) {
     }
 
-    public static function from(MyAccount $myAccount): self
+    public static function from(MyAccount $myAccount, bool $superAdministrator = false): self
     {
-        return new self($myAccount->memberId, $myAccount->accountId, $myAccount->personId, $myAccount->roles);
+        return new self($myAccount->memberId, $myAccount->accountId, $myAccount->personId, [...$myAccount->roles, ...($superAdministrator ? [self::SUPER_ADMIN] : [])]);
     }
 
     public function getRoles(): array

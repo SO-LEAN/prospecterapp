@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Demo\DemoData;
+use App\Security\User;
 use App\Shared\Typed;
 use App\SignIn\Credentials;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Clock\MockClock;
 use Tests\App\Base\ApiTestCase;
 
@@ -81,6 +83,20 @@ class AccessTokenTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(401);
     }
 
+    public function testAMemberOfTheSuperAdministratorsGroupHoldsTheSuperAdministratorSRole(): void
+    {
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $this->assertContains(User::SUPER_ADMIN, $this->rolesHeld());
+    }
+
+    public function testAnOrdinaryMemberDoesNotHoldTheSuperAdministratorSRole(): void
+    {
+        $this->login();
+
+        $this->assertNotContains(User::SUPER_ADMIN, $this->rolesHeld());
+    }
+
     public function testARefusedTokenGetsAProblemTellingTheTokenIsInvalid(): void
     {
         $problem = $this->withToken('not-a-token');
@@ -91,6 +107,18 @@ class AccessTokenTest extends ApiTestCase
         $this->assertSame('Unauthorized', $problem['title']);
         $this->assertSame(401, $problem['status']);
         $this->assertSame('A valid access token of the user pool is required.', $problem['detail']);
+    }
+
+    /**
+     * @return array<string> the roles of the member that the access token names, as the firewall signed them in
+     */
+    private function rolesHeld(): array
+    {
+        $this->keepTheKernel();
+        $this->requestJson('GET', '/api/me');
+        $this->assertResponseIsSuccessful();
+
+        return Typed::object(self::service(Security::class, 'security.helper')->getUser(), User::class)->getRoles();
     }
 
     /**
