@@ -62,10 +62,10 @@ use Symfony\Component\Clock\ClockInterface;
 /**
  * The data of the demonstration and of the API tests, made as the use cases make them (ADR 0048). It goes through the
  * domain and the repositories. Each aggregate then publishes what happened to it, so the other contexts react and the
- * search finds it. The data hold the account SOLEAN IT, its prospector Camille Martin, its assistant Louis Petit and a
- * newcomer whose profile is empty. They sign in with DemoCredentials. The data also hold Babbage & Co, its contact Ada
- * Lovelace and two exchanges with her. SOLEAN IT connects to Google through its double's client. The ids are fixed,
- * because the tests name them.
+ * search finds it. The data hold the account SOLEAN IT, its prospector Camille Martin, its assistant Louis Petit, a
+ * newcomer whose profile is empty, and the super administrator Claire Rousseau (ADR 0262). They sign in with
+ * DemoCredentials. The data also hold Babbage & Co, its contact Ada Lovelace and two exchanges with her. SOLEAN IT
+ * connects to Google through its double's client. The ids are fixed, because the tests name them.
  */
 final readonly class DemoData
 {
@@ -75,6 +75,8 @@ final readonly class DemoData
     public const string ASSISTANT = '01900000-0000-7000-8000-000000000002';
     /** A prospector who signs in for the first time. Their profile is empty, and they complete it. */
     public const string NEWCOMER = '01900000-0000-7000-8000-000000000003';
+    /** The demonstration's super administrator, who validates the sign-ups (ADR 0262). */
+    public const string SUPER_ADMINISTRATOR = '01900000-0000-7000-8000-000000000004';
     private const string OPENED_AT = '2026-10-13 09:00';
     /** The INSEE code of Colmar, the municipality where Babbage & Co is (ADR 0142). */
     private const string COLMAR = '68066';
@@ -104,6 +106,7 @@ final readonly class DemoData
         $prospector = $this->aMember(self::PROSPECTOR, $this->aProfileIn($soleanIt, new PersonName('Camille', 'Martin'), 'prospector@solean-it.io'), Role::User, Role::Prospector, Role::PersonalData);
         $this->aMember(self::ASSISTANT, $this->aProfileIn($soleanIt, new PersonName('Louis', 'Petit'), 'assistant@solean-it.io'), Role::User, Role::Prospector);
         $this->aMember(self::NEWCOMER, $this->anEmptyProfileIn($soleanIt), Role::User, Role::Prospector);
+        $this->aMember(self::SUPER_ADMINISTRATOR, $this->aProfileIn($soleanIt, new PersonName('Claire', 'Rousseau'), 'super-administrator@solean-it.io'), Role::User, Role::Prospector);
         $soleanIt->relocateTo(new Address('1 place Kléber', '67000', 'Strasbourg', 'FR'), new GeoPoint(7.7456, 48.5834), $prospector, new \DateTimeImmutable(self::OPENED_AT));
         $this->accounts->save($soleanIt);
         $this->publish($soleanIt);

@@ -29,6 +29,7 @@ class MyTeamApiTest extends ApiTestCase
             ['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']],
             ['name' => ['firstName' => 'Louis', 'lastName' => 'Petit'], 'email' => 'assistant@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']],
+            ['name' => ['firstName' => 'Claire', 'lastName' => 'Rousseau'], 'email' => 'super-administrator@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['administrator']],
         ], $team['members']);
         $this->assertSame(['href' => '/api/me/team', 'method' => 'GET'], self::valueAt($team, '_links', 'self'));
@@ -45,6 +46,7 @@ class MyTeamApiTest extends ApiTestCase
             ['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']],
             ['name' => ['firstName' => 'Louis', 'lastName' => 'Petit'], 'email' => 'assistant@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']],
+            ['name' => ['firstName' => 'Claire', 'lastName' => 'Rousseau'], 'email' => 'super-administrator@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
         ], $team['members']);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Demo\DemoData;
 use App\Shared\Typed;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
@@ -51,6 +52,15 @@ class SignUpReviewApiTest extends ApiTestCase
 
         $this->assertSame(['href' => '/api/sign-ups', 'method' => 'GET'], $superAdministrator['signUps'] ?? null);
         $this->assertArrayNotHasKey('signUps', $administrator);
+    }
+
+    public function testTheDemonstrationHasASuperAdministratorOfItsOwn(): void
+    {
+        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$this->tokensOf(DemoData::SUPER_ADMINISTRATOR)['AccessToken']);
+
+        $this->requestJson('GET', '/api/sign-ups');
+
+        $this->assertResponseIsSuccessful();
     }
 
     public function testNoSignUpIsEverDeleted(): void
