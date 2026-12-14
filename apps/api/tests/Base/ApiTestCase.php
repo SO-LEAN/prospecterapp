@@ -13,6 +13,7 @@ use App\Shared\Persistence\RevisionsRead;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use App\SignIn\Credentials;
+use App\SignIn\SuperAdministrators;
 use App\SignIn\UserPool;
 use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use Aws\DynamoDb\DynamoDbClient;
@@ -98,6 +99,17 @@ abstract class ApiTestCase extends WebTestCase
         self::service(MemberRepository::class)->save($member);
         $this->members[$reference] = $member->id()->value;
         self::service(Credentials::class)->register($member->id()->value, $member->id()->value.'@solean-it.io', DemoCredentials::PASSWORD);
+
+        return $reference;
+    }
+
+    /**
+     * A member of the account of the fixtures appointed super administrator, under this reference (ADR 0262).
+     */
+    protected function aSuperAdministrator(string $reference): string
+    {
+        $this->aMemberOfTheFixtures($reference, Role::User);
+        self::service(SuperAdministrators::class)->appoint($this->memberIdOf($reference));
 
         return $reference;
     }

@@ -56,7 +56,15 @@ final readonly class AccessTokenHandler implements AccessTokenHandlerInterface
             throw new BadCredentialsException('Invalid access token.');
         }
 
-        return new UserBadge(self::usernameOf($token));
+        return new UserBadge(self::usernameOf($token), attributes: [MemberProvider::GROUPS => self::groupsOf($token)]);
+    }
+
+    /**
+     * @return list<string> the user pool's groups that the token's user belongs to
+     */
+    private static function groupsOf(UnencryptedToken $token): array
+    {
+        return Typed::strings($token->claims()->get('cognito:groups', []));
     }
 
     private static function usernameOf(UnencryptedToken $token): string
