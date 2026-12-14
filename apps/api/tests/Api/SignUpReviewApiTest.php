@@ -43,24 +43,32 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertSame(['self' => ['href' => '/api/sign-ups?list=toValidate', 'method' => 'GET']], $list['_links']);
     }
 
-    public function testMyAccountLeadsASuperAdministratorToTheSignUpsAndNobodyElse(): void
+    public function testMyAccountLeadsASuperAdministratorToTheSignUps(): void
     {
         $this->login($this->aSuperAdministrator('super-administrator'));
-        $superAdministrator = Typed::document($this->requestJson('GET', '/api/me')['_links']);
-        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
-        $administrator = Typed::document($this->requestJson('GET', '/api/me')['_links']);
 
-        $this->assertSame(['href' => '/api/sign-ups', 'method' => 'GET'], $superAdministrator['signUps'] ?? null);
-        $this->assertArrayNotHasKey('signUps', $administrator);
+        $links = Typed::document($this->requestJson('GET', '/api/me')['_links']);
+
+        $this->assertSame(['href' => '/api/sign-ups', 'method' => 'GET'], $links['signUps'] ?? null);
+    }
+
+    public function testMyAccountLeadsNoAdministratorOfAnAccountToTheSignUps(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+
+        $links = Typed::document($this->requestJson('GET', '/api/me')['_links']);
+
+        $this->assertArrayNotHasKey('signUps', $links);
     }
 
     public function testTheDemonstrationHasASuperAdministratorOfItsOwn(): void
     {
         $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$this->tokensOf(DemoData::SUPER_ADMINISTRATOR)['AccessToken']);
 
-        $this->requestJson('GET', '/api/sign-ups');
+        $list = $this->requestJson('GET', '/api/sign-ups');
 
         $this->assertResponseIsSuccessful();
+        $this->assertSame(['href' => '/api/sign-ups?list=toValidate', 'method' => 'GET'], self::valueAt($list, '_links', 'self'));
     }
 
     public function testNoSignUpIsEverDeleted(): void
@@ -109,7 +117,7 @@ class SignUpReviewApiTest extends ApiTestCase
         $problem = $this->requestJson('GET', '/api/me');
 
         $this->assertResponseStatusCodeSame(403);
-        $this->assertSame('signUpRefused', $problem['reason']);
+        $this->assertSame(['Forbidden', 'The sign-up is refused.', 'signUpRefused'], [$problem['title'], $problem['detail'], $problem['reason']]);
     }
 
     public function testThePersonWhoseSignUpIsRefusedSignsUpAgainWithTheSameEmail(): void
@@ -191,9 +199,10 @@ class SignUpReviewApiTest extends ApiTestCase
     {
         $this->login($this->aSuperAdministrator('super-administrator'));
 
-        $this->requestJson('GET', '/api/sign-ups?list=accepted');
+        $problem = $this->requestJson('GET', '/api/sign-ups?list=accepted');
 
         $this->assertResponseStatusCodeSame(422);
+        $this->assertSame('list', self::valueAt($problem, 'violations', 0, 'propertyPath'));
     }
 
     /**
