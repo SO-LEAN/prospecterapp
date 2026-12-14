@@ -312,6 +312,14 @@
     "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\ForgetInterlocutorOfForgottenContactPolicy",
     "inbox": true
   },
+  "sales-link-exchange-to-its-only-open-opportunity": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "payload": {"present": [true], "revision": [1]},
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\LinkExchangeToItsOnlyOpenOpportunityPolicy",
+    "inbox": true
+  },
   "booking-forget-appointment-of-erased-exchange": {
     "context": "booking",
     "sources": ["prospecter.prospecting"],

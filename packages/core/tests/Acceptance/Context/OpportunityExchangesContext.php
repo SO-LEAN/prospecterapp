@@ -8,6 +8,7 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunity;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunity;
@@ -26,6 +27,11 @@ use Tests\Core\Double\StateOf;
 final class OpportunityExchangesContext implements Context
 {
     use SharesTheScenario;
+
+    /**
+     * @var array<string, int> each opportunity's revision before an event is delivered again, by its id
+     */
+    private array $revisions = [];
 
     #[Given('j\'ai lié l\'échange avec :contact à :name')]
     #[When('je lie l\'échange avec :contact à :name')]
@@ -70,6 +76,28 @@ final class OpportunityExchangesContext implements Context
         ));
     }
 
+    /**
+     * As when the bus delivers the exchange's first facts twice.
+     */
+    #[When('la création de l\'échange avec :contact est publiée de nouveau')]
+    public function theCreationIsPublishedAgain(string $contact): void
+    {
+        $exchange = $this->exchangeWith($contact);
+        $creation = array_find($this->application->events->published(ExchangeFactsChanged::class), static fn (ExchangeFactsChanged $facts): bool => $facts->exchangeId === $exchange);
+        foreach ($this->application->opportunities->of($this->scenario->me()->accountId()) as $opportunity) {
+            $this->revisions[$opportunity->id()->value] = $this->application->database->revisionOf($opportunity->id()->value);
+        }
+        $this->application->publishAgain(Expect::present($creation, sprintf('The exchange with "%s" was not published', $contact)));
+    }
+
+    #[Then('la révision de :name n\'a pas changé')]
+    public function itsRevisionDidNotChange(string $name): void
+    {
+        $id = $this->idOf($name);
+
+        Expect::same($this->revisions[$id] ?? null, $this->application->database->revisionOf($id));
+    }
+
     #[Then('la frise de :name montre l\'échange avec :contact')]
     public function theTimelineShowsTheExchange(string $name, string $contact): void
     {
@@ -82,10 +110,10 @@ final class OpportunityExchangesContext implements Context
         Expect::same([], $this->exchangesInTheTimelineOf($name));
     }
 
-    #[Then('le lien de l\'échange avec :contact à :name est publié, par moi')]
-    public function theLinkIsPublishedByMe(string $contact, string $name): void
+    #[Then('/^le lien de l\'échange avec "(?<contact>[^"]+)" à "(?<name>[^"]+)" est publié, par (?<by>moi|personne)$/')]
+    public function theLinkIsPublished(string $contact, string $name, string $by): void
     {
-        Expect::same([[$this->idOf($name), $this->exchangeWith($contact), $this->scenario->me()->id()->value]], array_map(
+        Expect::same([[$this->idOf($name), $this->exchangeWith($contact), 'moi' === $by ? $this->scenario->me()->id()->value : null]], array_map(
             static fn (ExchangeLinked $event): array => [$event->opportunity->value, $event->exchange->value, $event->by?->value],
             $this->application->events->published(ExchangeLinked::class),
         ));

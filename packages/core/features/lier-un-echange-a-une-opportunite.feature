@@ -1,5 +1,5 @@
 # language: fr
-@LinkExchangeToOpportunity @UnlinkExchangeFromOpportunity
+@LinkExchangeToOpportunity @UnlinkExchangeFromOpportunity @LinkExchangeToItsOnlyOpenOpportunity
 Fonctionnalité: Lier un échange à une opportunité
   En tant que prospecteur
   Je veux retrouver dans la frise d'une opportunité les échanges qui l'ont fait avancer
@@ -70,3 +70,62 @@ Fonctionnalité: Lier un échange à une opportunité
     Alors la frise de "Audit SI 2027" ne montre aucun échange
     Et la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
     Et le retrait de l'échange avec "Nicolas Bonnet" de "Audit SI 2027" est publié, par moi
+
+  Scénario: Avec une seule opportunité ouverte, l'échange noté s'y lie tout seul
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Quand je note un appel envoyé à "Nicolas Bonnet"
+    Alors la frise de "Audit SI 2027" montre l'échange avec "Nicolas Bonnet"
+    Et le lien de l'échange avec "Nicolas Bonnet" à "Audit SI 2027" est publié, par personne
+
+  Scénario: La création d'un échange déjà lié tout seul, publiée de nouveau, ne le lie pas une seconde fois
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Quand la création de l'échange avec "Nicolas Bonnet" est publiée de nouveau
+    Alors la frise de "Audit SI 2027" montre l'échange avec "Nicolas Bonnet"
+    Et le lien de l'échange avec "Nicolas Bonnet" à "Audit SI 2027" est publié, par personne
+    Et la révision de "Audit SI 2027" n'a pas changé
+
+  Scénario: Avec une seule opportunité ouverte, l'échange planifié s'y lie tout seul
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Quand je planifie un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
+    Alors la frise de "Audit SI 2027" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: Avec plusieurs opportunités ouvertes, l'échange ne se lie à aucune tout seul
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Quand je note un appel envoyé à "Nicolas Bonnet"
+    Alors la frise de "Audit SI 2027" ne montre aucun échange
+    Et la frise de "TMA 2027" ne montre aucun échange
+
+  Scénario: Une opportunité close ne reçoit plus d'échange tout seul
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai perdu "Audit SI 2027" pour la raison "Prix"
+    Quand je note un appel envoyé à "Nicolas Bonnet"
+    Alors la frise de "Audit SI 2027" ne montre aucun échange
+
+  Scénario: Une opportunité close ne compte pas, l'échange se lie tout seul à la seule ouverte
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai perdu "Audit SI 2027" pour la raison "Prix"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Quand je note un appel envoyé à "Nicolas Bonnet"
+    Alors la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: L'échange avec un contact de plusieurs organisations se lie tout seul à leur seule opportunité ouverte
+    Soit l'organisation "Kiabi SAS" appartient à "SOLEAN IT"
+    Et le contact "Nicolas Bonnet" de "Safran SA" est aussi contact de "Kiabi SAS"
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Kiabi SAS"
+    Quand je note un appel envoyé à "Nicolas Bonnet"
+    Alors la frise de "Audit SI 2027" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: L'échange avec le client final se lie tout seul à sa seule opportunité ouverte
+    Soit l'organisation "Alten" appartient à "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Safran SA"
+    Quand je note un appel envoyé à "Nicolas Bonnet"
+    Alors la frise de "Mission PLM" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: Un échange délié ne se relie pas tout seul quand il change
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
+    Et je délie l'échange avec "Nicolas Bonnet" de "Audit SI 2027"
+    Quand je corrige le texte de cet échange en "Rappeler lundi"
+    Alors la frise de "Audit SI 2027" ne montre aucun échange
