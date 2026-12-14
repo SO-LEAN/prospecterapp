@@ -1,12 +1,34 @@
 import { useMutation } from '@tanstack/react-query'
+import { fetchClient } from '@/shared/api/client'
+import { isProblem } from '@/shared/api/problem'
 import { session } from '@/shared/auth/session'
 import { isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import type { CodeRequestValues, NewPasswordValues, SignInCodeValues, SignInValues } from './schema'
 
-/** Sends the credentials to the user pool. The form shows every failure: a refusal (wrong password, too many attempts), or the user pool out of reach. */
+const isASignUpRefused = (problem: unknown) => isProblem(problem) && problem.reason === 'signUpRefused'
+
+/**
+ * A person whose sign-up was refused signs in, and their account answers the refusal (ADR 0262). They are signed out
+ * and the form tells them. Any other failure to read the account is the signed-in pages' to tell.
+ */
+async function unlessMySignUpWasRefused() {
+  const refusal = await fetchClient.GET('/api/me').then(
+    ({ error }) => error,
+    (error: unknown) => error,
+  )
+  if (isASignUpRefused(refusal)) {
+    await session.signOut()
+    throw refusal
+  }
+}
+
+/** Sends the credentials to the user pool. The form shows every failure: a refusal (wrong password, too many attempts, a refused sign-up), or the user pool out of reach. */
 export function useSignIn() {
   return useMutation({
-    mutationFn: ({ email, password }: SignInValues) => session.signIn(email, password),
+    mutationFn: async ({ email, password }: SignInValues) => {
+      await session.signIn(email, password)
+      await unlessMySignUpWasRefused()
+    },
     meta: { silentErrors: true },
   })
 }
@@ -14,7 +36,10 @@ export function useSignIn() {
 /** Ends the sign-in with the authenticator app's code. The form shows every failure. */
 export function useSignInWithCode() {
   return useMutation({
-    mutationFn: ({ code }: SignInCodeValues) => session.signInWithCode(code),
+    mutationFn: async ({ code }: SignInCodeValues) => {
+      await session.signInWithCode(code)
+      await unlessMySignUpWasRefused()
+    },
     meta: { silentErrors: true },
   })
 }
