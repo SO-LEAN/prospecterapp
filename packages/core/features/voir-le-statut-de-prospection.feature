@@ -95,3 +95,30 @@ Fonctionnalité: Le statut de prospection d'une organisation se déduit de ses �
     Alors la liste affiche :
       | nom    | statut          |
       | Safran | En conversation |
+
+  Scénario: Une opportunité gagnée la rend cliente
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai gagné "Audit SI 2027"
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | statut  |
+      | Safran | Cliente |
+
+  Scénario: Elle reste cliente après un nouvel échange
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai gagné "Audit SI 2027"
+    Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | statut  |
+      | Safran | Cliente |
+
+  Scénario: Elle ne l'est plus quand son opportunité gagnée est effacée
+    Soit j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai gagné "Audit SI 2027"
+    Quand j'efface l'opportunité "Audit SI 2027"
+    Et je liste mes organisations
+    Alors la liste affiche :
+      | nom    | statut    |
+      | Safran | Contactée |
