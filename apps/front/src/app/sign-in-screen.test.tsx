@@ -7,7 +7,15 @@ import { theMomentOfTheTest } from '@/test/the-moment-of-the-tests'
 const theUserPool = vi.hoisted(() => ({
   signIn: vi.fn<(email: string, password: string) => Promise<void>>(),
   signInWithCode: vi.fn<(code: string) => Promise<void>>(),
+  signOut: vi.fn<() => Promise<void>>(),
+  accessToken: vi.fn<() => Promise<string | null>>(),
 }))
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
 
 vi.mock('@/shared/auth/session', async (importOriginal) => {
   const { session } = await importOriginal<typeof import('@/shared/auth/session')>()
@@ -19,6 +27,8 @@ afterEach(() => {
 })
 
 const CODE_REQUIRED = { code: 'CodeRequired', message: "An authenticator app's code is required" }
+/** What my account answers once I signed in, when my sign-up was refused (ADR 0262). */
+const SIGN_UP_REFUSED = { type: 'about:blank', title: 'Forbidden', status: 403, reason: 'signUpRefused' }
 const THE_CODE_FIELD = 'Code de l’application d’authentification'
 
 async function signInWithMyPassword() {
@@ -90,6 +100,20 @@ describe('the sign-in screen', () => {
     )
   })
 
+  it('tells a person whose sign-up was refused, then signs them out', async () => {
+    theUserPool.signIn.mockResolvedValue()
+    theApi.mockImplementation(async () => Response.json(SIGN_UP_REFUSED, { status: 403 }))
+    const router = await renderTheSpaAt('/auth/sign-in')
+
+    await signInWithMyPassword()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Votre inscription a été refusée : votre compte ne sera pas ouvert.',
+    )
+    expect(theUserPool.signOut).toHaveBeenCalled()
+    expect(router.state.location.pathname).toBe('/auth/sign-in')
+  })
+
   it('signs a member without an authenticator app in with their password alone', async () => {
     theUserPool.signIn.mockResolvedValue()
     const router = await renderTheSpaAt('/auth/sign-in?returnTo=%2Fbooking%2Fa-code')
@@ -122,6 +146,22 @@ describe('the sign-in screen', () => {
 
     expect(theUserPool.signInWithCode).toHaveBeenCalledWith('123456')
     await waitFor(() => expect(router.state.location.pathname).toBe('/booking/a-code'))
+  })
+
+  it('tells a person whose sign-up was refused after their code, then signs them out', async () => {
+    theUserPool.signIn.mockRejectedValue(CODE_REQUIRED)
+    theUserPool.signInWithCode.mockResolvedValue()
+    theApi.mockImplementation(async () => Response.json(SIGN_UP_REFUSED, { status: 403 }))
+    await renderTheSpaAt('/auth/sign-in')
+    await signInWithMyPassword()
+
+    await userEvent.type(await screen.findByLabelText(THE_CODE_FIELD), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Valider le code' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Votre inscription a été refusée : votre compte ne sera pas ouvert.',
+    )
+    expect(theUserPool.signOut).toHaveBeenCalled()
   })
 
   it.each(['12345a', 'a123456', '1234567'])(

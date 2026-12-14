@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { isProblem, messageOf } from '@/shared/api/problem'
 import { isAccountNotOpen, isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
 import { Button } from '@/shared/ui/button'
@@ -27,6 +28,9 @@ export function SignInForm({ onSubmit, refused }: Props) {
   })
 
   const refusalOf = (error: unknown) => {
+    if (isProblem(error)) {
+      return messageOf(error)
+    }
     if (!isUserPoolRefusal(error)) {
       return t('signIn.failed')
     }

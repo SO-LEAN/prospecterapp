@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { isProblem, messageOf } from '@/shared/api/problem'
 import { isTooManyAttempts, isUserPoolRefusal } from '@/shared/auth/user-pool-refusal'
 import { FormField } from '@/shared/forms/form-field'
 import { Button } from '@/shared/ui/button'
@@ -29,6 +30,10 @@ export function SignInCodeForm({ onSubmit }: Props) {
     try {
       await onSubmit(values)
     } catch (error) {
+      if (isProblem(error)) {
+        setRefusal(messageOf(error))
+        return
+      }
       if (!isWrongCode(error)) {
         setRefusal(isTooManyAttempts(error) ? t('signIn.tooManyAttempts') : t('signIn.failed'))
         return
