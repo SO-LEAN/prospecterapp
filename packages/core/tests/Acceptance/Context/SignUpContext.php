@@ -91,6 +91,18 @@ final class SignUpContext implements Context
         $this->application->dispatch(new RefuseASignUp($this->signUpOf($name), $this->application->now()));
     }
 
+    #[When('le super administrateur refuse l\'inscription :id')]
+    public function theSuperAdministratorRefusesTheSignUp(string $id): void
+    {
+        $this->application->dispatch(new RefuseASignUp($id, $this->application->now()));
+    }
+
+    #[When('le super administrateur gèle l\'inscription :id')]
+    public function theSuperAdministratorFreezesTheSignUp(string $id): void
+    {
+        $this->application->dispatch(new FreezeASignUp($id, $this->application->now()));
+    }
+
     #[When('le super administrateur gèle l\'inscription de :name')]
     public function theSuperAdministratorFreezes(string $name): void
     {
@@ -228,6 +240,14 @@ final class SignUpContext implements Context
         $published = array_values(array_filter($this->application->events->published(SignUpEvent::class), static fn (SignUpEvent $published): bool => new \ReflectionClass($published)->getShortName() === $event));
 
         Expect::same([[$this->mySignUp, $this->accountToOpen, null]], array_map(static fn (SignUpEvent $published): array => [$published->signUpId->value, $published->accountId->value, $published->by], $published));
+    }
+
+    #[Then('l\'inscription de :name a publié « :event », sans membre')]
+    public function theSignUpPublished(string $name, string $event): void
+    {
+        $published = array_values(array_filter($this->application->events->published(SignUpEvent::class), static fn (SignUpEvent $published): bool => new \ReflectionClass($published)->getShortName() === $event));
+
+        Expect::same([[$this->signUpOf($name), null]], array_map(static fn (SignUpEvent $published): array => [$published->signUpId->value, $published->by], $published));
     }
 
     private function expectTheSignUpsNamed(string $names): void
