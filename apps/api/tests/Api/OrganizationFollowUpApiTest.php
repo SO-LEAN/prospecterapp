@@ -87,6 +87,7 @@ class OrganizationFollowUpApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame(['status'], $this->violatedFields($problem));
+        $this->assertSame('Give prospecting statuses among neverContacted, contacted, inConversation and client, separated by commas.', self::stringAt($problem, 'violations', 0, 'title'));
     }
 
     public function testTheOrganizationsToLocateGiveNoFollowUpAndNoStatus(): void

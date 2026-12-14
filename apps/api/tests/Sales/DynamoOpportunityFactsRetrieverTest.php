@@ -64,6 +64,7 @@ class DynamoOpportunityFactsRetrieverTest extends ApiTestCase
         $this->opportunities()->remove($opportunity);
 
         $this->expectException(UnknownOpportunity::class);
+        $this->expectExceptionMessageIsOrContains(sprintf('Opportunity %s not found', $opportunity->id()->value));
 
         $this->retriever()->of($this->account, $opportunity->id());
     }
