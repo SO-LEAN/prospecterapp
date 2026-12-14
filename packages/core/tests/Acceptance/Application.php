@@ -595,6 +595,7 @@ use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\Pipeline;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
+use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunity\LoseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LoseOpportunityOfUnprospectedOrganization\LoseOpportunityOfUnprospectedOrganizationHandler;
 use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunityHandler;
@@ -732,6 +733,7 @@ use Tests\Core\Double\ProspectingFactsFromProspecting;
 use Tests\Core\Double\ProspectingHeldExchanges;
 use Tests\Core\Double\ProspectingHostAgendas;
 use Tests\Core\Double\ProspectingInterlocutors;
+use Tests\Core\Double\ProspectingLinkableExchanges;
 use Tests\Core\Double\ProspectingOpeningExchanges;
 use Tests\Core\Double\ProspectingOrganizationAddresses;
 use Tests\Core\Double\ProspectingOrganizationCorrespondents;
@@ -1964,6 +1966,7 @@ final class Application
             new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->events),
             new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
             new MoveOpportunityHandler($this->opportunities, $this->sellers, $this->events),
+            new LinkExchangeToOpportunityHandler($this->opportunities, $this->sellers, new ProspectingLinkableExchanges($this->consultHeldExchangesService), $this->events),
             new WinOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LoseOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new ReviseOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), $this->events),

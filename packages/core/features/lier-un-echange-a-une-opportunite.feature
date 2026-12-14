@@ -1,0 +1,61 @@
+# language: fr
+@LinkExchangeToOpportunity
+Fonctionnalité: Lier un échange à une opportunité
+  En tant que prospecteur
+  Je veux retrouver dans la frise d'une opportunité les échanges qui l'ont fait avancer
+
+  Contexte:
+    Soit l'organisation "SOLEAN IT" qui utilise Prospecter
+    Et je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et l'organisation "Safran SA" appartient à "SOLEAN IT"
+    Et le contact "Nicolas Bonnet" de "Safran SA"
+    Et nous sommes le 10/12/2026 à 10h00
+
+  Scénario: Je lie un échange à l'une des opportunités ouvertes
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Quand je lie l'échange avec "Nicolas Bonnet" à "TMA 2027"
+    Alors la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
+    Et la frise de "Audit SI 2027" ne montre aucun échange
+    Et le lien de l'échange avec "Nicolas Bonnet" à "TMA 2027" est publié, par moi
+
+  Scénario: Je lie un échange d'une autre organisation, c'est refusé
+    Soit l'organisation "Kiabi SAS" appartient à "SOLEAN IT"
+    Et le contact "Julie Martin" de "Kiabi SAS"
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Julie Martin"
+    Quand je lie l'échange avec "Julie Martin" à "Audit SI 2027"
+    Alors c'est refusé : "The exchange is not kept for an organization the opportunity involves"
+    Et le refus nomme l'échange avec "Julie Martin", d'une autre organisation
+    Et la frise de "Audit SI 2027" ne montre aucun échange
+
+  Scénario: Je lie un échange inconnu, il est introuvable
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Quand je lie un échange inconnu à "Audit SI 2027"
+    Alors c'est introuvable, pour la raison "unknownExchange"
+
+  Scénario: Je lie un échange avec le client final
+    Soit l'organisation "Alten" appartient à "SOLEAN IT"
+    Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Quand je lie l'échange avec "Nicolas Bonnet" à "Mission PLM"
+    Alors la frise de "Mission PLM" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: Je lie un échange à plusieurs opportunités
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Quand je lie l'échange avec "Nicolas Bonnet" à "Audit SI 2027"
+    Et je lie l'échange avec "Nicolas Bonnet" à "TMA 2027"
+    Alors la frise de "Audit SI 2027" montre l'échange avec "Nicolas Bonnet"
+    Et la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: Je lie un échange déjà lié, rien n'est publié
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "TMA 2027"
+    Quand je lie l'échange avec "Nicolas Bonnet" à "TMA 2027"
+    Alors la frise de "TMA 2027" montre l'échange avec "Nicolas Bonnet"
+    Et le lien de l'échange avec "Nicolas Bonnet" à "TMA 2027" est publié, par moi

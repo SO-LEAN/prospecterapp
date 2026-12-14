@@ -10,6 +10,7 @@ use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\Opportunity;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityIntent;
@@ -98,6 +99,7 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
             authorId: $state->object('author', MemberId::class)->value,
             createdAt: $state->object('createdAt', \DateTimeImmutable::class),
             modifiedAt: $state->object('modifiedAt', \DateTimeImmutable::class),
+            exchangeIds: array_map(static fn (ExchangeId $exchange): string => $exchange->value, $state->listOf('exchanges', ExchangeId::class)),
         );
     }
 }
