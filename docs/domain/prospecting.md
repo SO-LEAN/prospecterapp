@@ -196,6 +196,7 @@ Each lane alone: [Agenda](../event-storming/prospecting/agenda.svg), [Attachment
   - its holder, status, channel, moment, duration, and place or link;
   - whether a video call requests its link (ADR 0137);
   - its contact, and the first organization it is still kept for, with its name. A contact to attach has no organization;
+  - every organization it is still kept for, the first one first. Sales links the exchange to their opportunities;
   - whether the contact booked it through its holder's public link (ADR 0175).
 
   An erased exchange is absent. An exchange no longer kept for any organization is absent too, except the exchange of a contact to attach.
