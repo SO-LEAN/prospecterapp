@@ -29,6 +29,7 @@ class SubscriptionsTest extends TestCase
     private const string REOPEN = 'campaigns-reopen-recipient';
     private const string FORGET_APPOINTMENT = 'booking-forget-appointment-of-erased-exchange';
     private const string LINK = 'sales-link-exchange-to-its-only-open-opportunity';
+    private const string UNLINK = 'sales-unlink-erased-exchange';
 
     /**
      * @param array<string, mixed> $payload
@@ -47,7 +48,7 @@ class SubscriptionsTest extends TestCase
     {
         yield 'planned, or moved' => [self::fact(present: true, status: 'planned'), [self::FIGURES, self::PUSH]];
         yield 'cancelled' => [self::fact(present: true, status: 'cancelled'), [self::FIGURES, self::PUSH]];
-        yield 'erased' => [self::fact(present: false, status: null), [self::FIGURES, self::PUSH, self::REOPEN, self::FORGET_APPOINTMENT]];
+        yield 'erased' => [self::fact(present: false, status: null), [self::FIGURES, self::PUSH, self::REOPEN, self::UNLINK, self::FORGET_APPOINTMENT]];
         yield 'done, or noted once it happened' => [self::fact(present: true, status: 'done'), [self::FIGURES, self::PROCESS]];
         yield 'missed' => [self::fact(present: true, status: 'missed'), [self::FIGURES, self::PROCESS]];
         yield 'logged, at its first revision' => [self::fact(present: true, status: 'done', revision: 1), [self::FIGURES, self::PROCESS, self::LINK]];

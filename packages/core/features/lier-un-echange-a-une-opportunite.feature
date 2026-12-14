@@ -1,5 +1,5 @@
 # language: fr
-@LinkExchangeToOpportunity @UnlinkExchangeFromOpportunity @LinkExchangeToItsOnlyOpenOpportunity
+@LinkExchangeToOpportunity @UnlinkExchangeFromOpportunity @LinkExchangeToItsOnlyOpenOpportunity @UnlinkErasedExchange
 Fonctionnalité: Lier un échange à une opportunité
   En tant que prospecteur
   Je veux retrouver dans la frise d'une opportunité les échanges qui l'ont fait avancer
@@ -122,6 +122,25 @@ Fonctionnalité: Lier un échange à une opportunité
     Et j'ai ouvert l'opportunité "Mission PLM" avec "Alten", pour le client final "Safran SA"
     Quand je note un appel envoyé à "Nicolas Bonnet"
     Alors la frise de "Mission PLM" montre l'échange avec "Nicolas Bonnet"
+
+  Scénario: Un échange effacé quitte la frise de ses opportunités
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "Audit SI 2027"
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "TMA 2027"
+    Quand je supprime cet échange
+    Alors la frise de "Audit SI 2027" ne montre aucun échange
+    Et la frise de "TMA 2027" ne montre aucun échange
+    Et le retrait de cet échange de "Audit SI 2027" et "TMA 2027" est publié, par personne
+
+  Scénario: L'effacement d'un échange qu'une opportunité ne montre plus ne la change pas
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié un appel avec "Nicolas Bonnet" le 15/12/2026 à 14h00
+    Et j'ai lié l'échange avec "Nicolas Bonnet" à "Audit SI 2027"
+    Et je délie l'échange avec "Nicolas Bonnet" de "Audit SI 2027"
+    Quand l'effacement de cet échange atteint "Audit SI 2027" après le retrait
+    Alors la révision de "Audit SI 2027" n'a pas changé
 
   Scénario: Un échange délié ne se relie pas tout seul quand il change
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"

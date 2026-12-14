@@ -6,11 +6,13 @@ namespace App\Sales\Persistence;
 
 use App\Shared\Persistence\Table;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Port\OpportunitiesOfExchangeRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfInterlocutorRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitiesOfOrganizationRetriever;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
 use Prospecter\Core\Sales\Domain\Model\ContactId;
+use Prospecter\Core\Sales\Domain\Model\ExchangeId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\OrganizationId;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -20,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  * Reads an account's opportunities whole from its partition, and filters them (ADR 0263): an account keeps a few
  * hundred of them at most, as it keeps its campaigns (ADR 0144).
  */
-final readonly class DynamoOpportunitySheetRetriever implements OpportunitySheetRetriever, OpportunitiesOfOrganizationRetriever, OpportunitiesOfInterlocutorRetriever
+final readonly class DynamoOpportunitySheetRetriever implements OpportunitySheetRetriever, OpportunitiesOfOrganizationRetriever, OpportunitiesOfInterlocutorRetriever, OpportunitiesOfExchangeRetriever
 {
     public function __construct(#[Target] private Table $salesTable)
     {
@@ -63,6 +65,13 @@ final readonly class DynamoOpportunitySheetRetriever implements OpportunitySheet
     public function naming(AccountId $accountId, ContactId $interlocutor): array
     {
         return array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->id, $this->namingInterlocutor($accountId, $interlocutor));
+    }
+
+    public function linking(AccountId $accountId, ExchangeId $exchange): array
+    {
+        $linking = array_filter($this->ofAccount($accountId), static fn (OpportunitySheet $opportunity): bool => in_array($exchange->value, $opportunity->exchangeIds, true));
+
+        return array_values(array_map(static fn (OpportunitySheet $opportunity): string => $opportunity->id, $linking));
     }
 
     /**

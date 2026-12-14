@@ -320,6 +320,14 @@
     "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\LinkExchangeToItsOnlyOpenOpportunityPolicy",
     "inbox": true
   },
+  "sales-unlink-erased-exchange": {
+    "context": "sales",
+    "sources": ["prospecter.prospecting"],
+    "events": ["ExchangeFactsChanged.v4"],
+    "payload": {"present": [false]},
+    "policy": "Prospecter\\Core\\Sales\\Application\\Policy\\UnlinkErasedExchangePolicy",
+    "inbox": true
+  },
   "booking-forget-appointment-of-erased-exchange": {
     "context": "booking",
     "sources": ["prospecter.prospecting"],

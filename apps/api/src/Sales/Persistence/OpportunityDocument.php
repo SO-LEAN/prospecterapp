@@ -68,6 +68,7 @@ final class OpportunityDocument
                 'comment' => $outcome->comment,
                 'closedAt' => Documents::moment($outcome->closedAt),
             ],
+            'exchanges' => array_map(static fn (ExchangeId $exchange): string => $exchange->value, Typed::objects($state['exchanges'], ExchangeId::class)),
             'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
             'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
         ];
@@ -90,6 +91,7 @@ final class OpportunityDocument
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
             'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
             'outcome' => self::outcomeOf($document),
+            'exchanges' => array_map(static fn (string $exchange): ExchangeId => new ExchangeId($exchange), self::exchangesOf($document)),
         ]);
     }
 
@@ -124,6 +126,7 @@ final class OpportunityDocument
             authorId: Typed::string($document['author']),
             createdAt: Documents::momentOf(Typed::string($document['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($document['modifiedAt'])),
+            exchangeIds: self::exchangesOf($document),
         );
     }
 
@@ -183,6 +186,18 @@ final class OpportunityDocument
             static fn (array $entry): StageEntry => new StageEntry(OpportunityStage::from(Typed::string($entry['stage'])), Documents::momentOf(Typed::string($entry['enteredAt']))),
             Typed::documents($document['stages']),
         );
+    }
+
+    /**
+     * An opportunity saved before it linked exchanges keeps none.
+     *
+     * @param array<string, mixed> $document
+     *
+     * @return list<string>
+     */
+    private static function exchangesOf(array $document): array
+    {
+        return Typed::strings($document['exchanges'] ?? []);
     }
 
     /**
