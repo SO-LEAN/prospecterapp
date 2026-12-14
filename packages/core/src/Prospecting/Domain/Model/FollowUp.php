@@ -9,13 +9,15 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 /**
  * Where an account stands with one of its organizations: the last exchange held, the exchanges planned, the to-dos
  * still open, and its prospecting status. It is a projection, recomputed from the exchanges and to-dos the
- * organization keeps, and from the opportunities won with it that Sales told of.
+ * organization keeps, and from the opportunities won with it that Sales reports. Sales reports them in no order, so
+ * the follow-up also keeps the opportunities erased: an erased opportunity is never won again.
  */
 final readonly class FollowUp
 {
     /**
-     * @param list<Milestone>     $planned          the exchanges still planned, soonest first
+     * @param list<Milestone>     $planned             the exchanges still planned, soonest first
      * @param list<OpportunityId> $wonOpportunities
+     * @param list<OpportunityId> $erasedOpportunities
      */
     private function __construct(
         private AccountId $accountId,
@@ -26,6 +28,7 @@ final readonly class FollowUp
         private ?Due $nextDue,
         private ProspectingStatus $byExchanges,
         private array $wonOpportunities = [],
+        private array $erasedOpportunities = [],
     ) {
     }
 
@@ -39,21 +42,52 @@ final readonly class FollowUp
     }
 
     /**
-     * The same follow-up, with the opportunities won with the organization.
+     * The same follow-up, recomputed, with the opportunities that the kept one knew.
+     */
+    public function keepingTheOpportunitiesOf(?self $kept): self
+    {
+        return null === $kept ? $this : clone ($this, ['wonOpportunities' => $kept->wonOpportunities, 'erasedOpportunities' => $kept->erasedOpportunities]);
+    }
+
+    /**
+     * The same follow-up, with the opportunities won with the organization, except those erased.
      *
      * @param list<OpportunityId> $opportunities
      */
     public function wonThrough(array $opportunities): self
     {
-        return clone ($this, ['wonOpportunities' => $opportunities]);
+        return clone ($this, ['wonOpportunities' => array_values(array_filter($opportunities, $this->isNotErased(...)))]);
     }
 
     /**
+     * An opportunity erased before its win arrived stays erased.
+     */
+    public function winning(OpportunityId $opportunity): self
+    {
+        return $this->wonThrough([...self::without($this->wonOpportunities, $opportunity), $opportunity]);
+    }
+
+    public function erasing(OpportunityId $opportunity): self
+    {
+        return clone ($this, [
+            'wonOpportunities' => self::without($this->wonOpportunities, $opportunity),
+            'erasedOpportunities' => [...self::without($this->erasedOpportunities, $opportunity), $opportunity],
+        ]);
+    }
+
+    private function isNotErased(OpportunityId $opportunity): bool
+    {
+        return !array_any($this->erasedOpportunities, $opportunity->equals(...));
+    }
+
+    /**
+     * @param list<OpportunityId> $opportunities
+     *
      * @return list<OpportunityId>
      */
-    public function wonOpportunities(): array
+    private static function without(array $opportunities, OpportunityId $opportunity): array
     {
-        return $this->wonOpportunities;
+        return array_values(array_filter($opportunities, static fn (OpportunityId $one): bool => !$one->equals($opportunity)));
     }
 
     /**

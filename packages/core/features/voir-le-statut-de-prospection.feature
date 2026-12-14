@@ -123,6 +123,16 @@ Fonctionnalité: Le statut de prospection d'une organisation se déduit de ses �
       | nom    | statut    |
       | Safran | Contactée |
 
+  Scénario: Le gain d'une opportunité effacée, livré après son effacement, ne la rend pas cliente
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai gagné "Audit SI 2027"
+    Et j'efface l'opportunité "Audit SI 2027"
+    Quand le gain de "Audit SI 2027" est publié de nouveau
+    Et je liste mes organisations
+    Alors la liste affiche :
+      | nom    | statut           |
+      | Safran | Jamais contactée |
+
   Scénario: Filtrer sur un statut
     Soit l'organisation "Kiabi" fait partie de mes organisations
     Et le suivi des organisations est recalculé

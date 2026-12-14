@@ -39,7 +39,7 @@ final readonly class FollowUpTracker
 
     public function track(AccountId $accountId, OrganizationId $organization, \DateTimeImmutable $asOf, ?ExchangeId $trigger = null): void
     {
-        $this->recompute($accountId, $organization, $asOf, $trigger, static fn (array $won): array => $won);
+        $this->recompute($accountId, $organization, $asOf, $trigger, static fn (FollowUp $followUp): FollowUp => $followUp);
     }
 
     /**
@@ -47,11 +47,7 @@ final readonly class FollowUpTracker
      */
     public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpportunityId $opportunity, bool $won, \DateTimeImmutable $asOf): void
     {
-        $this->recompute($accountId, $organization, $asOf, null, static function (array $kept) use ($opportunity, $won): array {
-            $others = array_values(array_filter($kept, static fn (OpportunityId $one): bool => !$one->equals($opportunity)));
-
-            return $won ? [...$others, $opportunity] : $others;
-        });
+        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $won ? $followUp->winning($opportunity) : $followUp->erasing($opportunity));
     }
 
     /**
@@ -61,13 +57,13 @@ final readonly class FollowUpTracker
      */
     public function rebuild(AccountId $accountId, OrganizationId $organization, array $wonOpportunities, \DateTimeImmutable $asOf): void
     {
-        $this->recompute($accountId, $organization, $asOf, null, static fn (): array => $wonOpportunities);
+        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $followUp->wonThrough($wonOpportunities));
     }
 
     /**
-     * @param \Closure(list<OpportunityId>): list<OpportunityId> $wonOpportunities from those the follow-up kept
+     * @param \Closure(FollowUp): FollowUp $withTheOpportunities from the recomputed follow-up, with the opportunities the kept one knew
      */
-    private function recompute(AccountId $accountId, OrganizationId $organization, \DateTimeImmutable $asOf, ?ExchangeId $trigger, \Closure $wonOpportunities): void
+    private function recompute(AccountId $accountId, OrganizationId $organization, \DateTimeImmutable $asOf, ?ExchangeId $trigger, \Closure $withTheOpportunities): void
     {
         if (!$this->isProspected($accountId, $organization)) {
             $this->followUps->remove($accountId, $organization);
@@ -78,7 +74,7 @@ final readonly class FollowUpTracker
         $kept = $this->followUps->ofOrganizations($accountId, [$organization])[0] ?? null;
         $followUp = FollowUp::of($accountId, $organization, $this->exchangesOf($accountId, $organization, $asOf, $trigger), $this->openToDosOf($organization));
 
-        $this->followUps->save($followUp->wonThrough($wonOpportunities($kept?->wonOpportunities() ?? [])));
+        $this->followUps->save($withTheOpportunities($followUp->keepingTheOpportunitiesOf($kept)));
     }
 
     private function isProspected(AccountId $accountId, OrganizationId $organization): bool

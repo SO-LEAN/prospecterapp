@@ -457,6 +457,17 @@ final class OpportunityContext implements Context
         Expect::same([false, $revision, [], []], [$facts->present, $facts->revision, $facts->stages, $facts->stagesEnteredAt]);
     }
 
+    /**
+     * The worker delivers in no order: the fact of a win may come again after the erasure's.
+     */
+    #[When('le gain de :name est publié de nouveau')]
+    public function itsWinIsPublishedAgain(string $name): void
+    {
+        $id = $this->idOf($name);
+        $won = array_filter($this->application->events->published(OpportunityFactsChanged::class), static fn (OpportunityFactsChanged $facts): bool => $facts->opportunityId === $id && 'won' === $facts->outcome);
+        $this->application->publishAgain(Expect::present(array_last($won), sprintf('No win of "%s" was published', $name)));
+    }
+
     private function lastFactsOf(string $name): OpportunityFactsChanged
     {
         $id = $this->idOf($name);

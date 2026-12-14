@@ -40,6 +40,7 @@ final class FollowUpDocument
             'nextDue' => null === $due ? null : ['day' => $due->day, 'time' => $due->time],
             'statusByExchanges' => Typed::object($state['byExchanges'], ProspectingStatus::class)->value,
             'wonOpportunities' => array_map(strval(...), Typed::objects($state['wonOpportunities'], OpportunityId::class)),
+            'erasedOpportunities' => array_map(strval(...), Typed::objects($state['erasedOpportunities'], OpportunityId::class)),
         ];
     }
 
@@ -57,6 +58,7 @@ final class FollowUpDocument
             'nextDue' => null === $due ? null : Hydrator::restore(Due::class, ['day' => Typed::string($due['day']), 'time' => Typed::stringOrNull($due['time'])]),
             'byExchanges' => ProspectingStatus::from(Typed::string($document['statusByExchanges'] ?? ProspectingStatus::NeverContacted->value)),
             'wonOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['wonOpportunities'] ?? [])),
+            'erasedOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['erasedOpportunities'] ?? [])),
         ]);
     }
 
