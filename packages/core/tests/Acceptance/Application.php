@@ -54,6 +54,7 @@ use Prospecter\Core\Accounts\Application\SignUp\ListTheSignUps\ListTheSignUps;
 use Prospecter\Core\Accounts\Application\SignUp\ListTheSignUps\ListTheSignUpsHandler;
 use Prospecter\Core\Accounts\Application\SignUp\MySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\RefuseASignUp\RefuseASignUpHandler;
+use Prospecter\Core\Accounts\Application\SignUp\SignUpAgain\SignUpAgainHandler;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganizationHandler;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\KeptListedSignUp;
@@ -1929,6 +1930,7 @@ final class Application
             new AcceptASignUpHandler($this->signUps, $this->events),
             new RefuseASignUpHandler($this->signUps, $this->events),
             new FreezeASignUpHandler($this->signUps, $this->events),
+            new SignUpAgainHandler($this->signUps, $this->events),
             new OpenTheSignedUpAccountHandler($this->accounts, $this->mySignUpRetriever, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),

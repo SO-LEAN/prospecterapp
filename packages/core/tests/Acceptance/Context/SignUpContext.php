@@ -14,6 +14,7 @@ use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\FreezeASignUp\FreezeASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\RefuseASignUp\RefuseASignUp;
+use Prospecter\Core\Accounts\Application\SignUp\SignUpAgain\SignUpAgain;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganization;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
@@ -94,6 +95,20 @@ final class SignUpContext implements Context
     public function theSuperAdministratorFreezes(string $name): void
     {
         $this->application->dispatch(new FreezeASignUp($this->signUpOf($name), $this->application->now()));
+    }
+
+    #[When('la personne qui a inscrit :name s\'inscrit de nouveau :')]
+    public function thePersonWhoSignedUpSignsUpAgain(string $name, TableNode $table): void
+    {
+        $values = Vocabulary::values(Vocabulary::rows($table));
+        $this->mySignUp = $this->signUpOf($name);
+        $this->application->dispatch(new SignUpAgain($this->mySignUp, $values['raison sociale'], $values['forme juridique'], $this->application->now()));
+    }
+
+    #[When('elle confirme de nouveau son inscription')]
+    public function sheConfirmsHerSignUpAgain(): void
+    {
+        $this->iConfirmMySignUp();
     }
 
     #[Then('le super administrateur ne voit aucune inscription à valider')]
