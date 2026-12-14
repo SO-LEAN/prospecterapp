@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Security;
 
 use App\Shared\Typed;
+use App\SignIn\RefusedSignUps;
 use App\SignIn\UserPool;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
-use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\KeptSignUp;
 use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Application\Exception\UseCaseRefused;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -33,14 +32,10 @@ final readonly class MemberProvider implements AttributesBasedUserProviderInterf
     /** The attribute of the token that lists its user's groups in the user pool. */
     public const string GROUPS = 'groups';
 
-    /** The status of a refused sign-up, as the core answers it. */
-    private const string REFUSED = 'refused';
-
     public function __construct(
         #[Target]
         private QueryHandler $consultMyAccount,
-        #[Target]
-        private QueryHandler $consultMySignUp,
+        private RefusedSignUps $refusedSignUps,
     ) {
     }
 
@@ -69,20 +64,7 @@ final readonly class MemberProvider implements AttributesBasedUserProviderInterf
      */
     private function noMember(string $identifier, UseCaseRefused $unknownMember): AuthenticationException
     {
-        return $this->isARefusedSignUp($identifier) ? new SignUpRefused() : new UserNotFoundException('Unknown member', previous: $unknownMember);
-    }
-
-    private function isARefusedSignUp(string $identifier): bool
-    {
-        $kept = new KeptSignUp();
-
-        try {
-            $this->consultMySignUp->__invoke(new ConsultMySignUp($identifier), $kept);
-        } catch (UseCaseRefused $refusal) {
-            return ErrorType::NotFound === $refusal->type ? false : throw $refusal;
-        }
-
-        return self::REFUSED === $kept->signUp->status;
+        return $this->refusedSignUps->isRefused($identifier) ? new SignUpRefused() : new UserNotFoundException('Unknown member', previous: $unknownMember);
     }
 
     public function refreshUser(UserInterface $user): User
