@@ -444,6 +444,16 @@ final class OrganizationContext implements Context
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), max: $max));
     }
 
+    /**
+     * The statuses as the list words them: « Contactée » ou « Cliente ».
+     */
+    #[When('/^je liste mes organisations (?<statuses>« .+ »)$/')]
+    public function iListMyOrganizationsWithTheStatuses(string $statuses): void
+    {
+        preg_match_all('/« ([^»]+) »/u', $statuses, $labels);
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1])));
+    }
+
     #[When('je liste mes organisations du dernier échange le plus ancien au plus récent')]
     public function iListMyOrganizationsFromTheOldestLastExchange(): void
     {

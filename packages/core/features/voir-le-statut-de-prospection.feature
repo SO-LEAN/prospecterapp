@@ -122,3 +122,25 @@ Fonctionnalité: Le statut de prospection d'une organisation se déduit de ses �
     Alors la liste affiche :
       | nom    | statut    |
       | Safran | Contactée |
+
+  Scénario: Filtrer sur un statut
+    Soit l'organisation "Kiabi" fait partie de mes organisations
+    Et le suivi des organisations est recalculé
+    Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Quand je liste mes organisations « Jamais contactée »
+    Alors la liste affiche :
+      | nom   | statut           |
+      | Kiabi | Jamais contactée |
+
+  Scénario: Filtrer sur plusieurs statuts
+    Soit l'organisation "Kiabi" fait partie de mes organisations
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le suivi des organisations est recalculé
+    Et j'ai noté un message LinkedIn envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Globex"
+    Et j'ai gagné "Audit SI 2027"
+    Quand je liste mes organisations « Contactée » ou « Cliente »
+    Alors la liste affiche :
+      | nom    | statut    |
+      | Globex | Cliente   |
+      | Safran | Contactée |
