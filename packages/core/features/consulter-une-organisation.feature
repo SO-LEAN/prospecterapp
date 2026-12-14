@@ -25,6 +25,16 @@ Fonctionnalité: Consulter une organisation
       | position        | 7.75, 48.58       |
       | logo            | acme.png          |
 
+  Scénario: Je vois le statut de prospection d'une organisation
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "ACME"
+    Et nous sommes le 16/11/2026 à 10h00
+    Et j'ai noté un e-mail reçu de "Ada Lovelace" le 15/11/2026 à 9h00
+    Quand je consulte l'organisation "ACME"
+    Alors je vois l'organisation :
+      | raison sociale | ACME            |
+      | statut         | En conversation |
+
   Scénario: Je vois le SIRET d'une organisation
     Soit l'organisation "ACME" fait partie de mes organisations avec :
       | SIRET | 55210055400013 |

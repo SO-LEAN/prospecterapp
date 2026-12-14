@@ -587,6 +587,7 @@ final class OrganizationContext implements Context
             'position' => Vocabulary::describePosition($organization->longitude, $organization->latitude),
             'logo' => null === $organization->logo ? 'aucun' : basename($organization->logo->url),
             'badge' => Vocabulary::describeBadge($organization->createdByAnAI),
+            'statut' => Vocabulary::describeProspectingStatus($organization->prospectingStatus),
         ]);
     }
 
