@@ -8957,12 +8957,12 @@
             }
         },
         "/api/opportunities/{id}/exchanges/{exchangeId}": {
-            "put": {
+            "post": {
                 "tags": [
                     "Opportunities"
                 ],
                 "summary": "Link an exchange of its organizations to an opportunity's timeline. Linking it again changes nothing",
-                "operationId": "put_api_opportunities_link_exchange",
+                "operationId": "post_api_opportunities_link_exchange",
                 "parameters": [
                     {
                         "name": "id",

@@ -34,9 +34,9 @@ final readonly class LinkExchangeToOpportunityController
     ) {
     }
 
-    #[Route('/api/opportunities/{id}/exchanges/{exchangeId}', name: 'api_opportunities_link_exchange', requirements: ['id' => Requirement::UUID, 'exchangeId' => Requirement::UUID], methods: ['PUT'])]
+    #[Route('/api/opportunities/{id}/exchanges/{exchangeId}', name: 'api_opportunities_link_exchange', requirements: ['id' => Requirement::UUID, 'exchangeId' => Requirement::UUID], methods: ['POST'])]
     #[IsGranted(OpportunityVoter::ACCESS, subject: 'opportunity')]
-    #[OA\Put(summary: 'Link an exchange of its organizations to an opportunity\'s timeline. Linking it again changes nothing')]
+    #[OA\Post(summary: 'Link an exchange of its organizations to an opportunity\'s timeline. Linking it again changes nothing')]
     #[OA\Response(response: 200, description: 'The opportunity', content: new Model(type: OpportunityResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]

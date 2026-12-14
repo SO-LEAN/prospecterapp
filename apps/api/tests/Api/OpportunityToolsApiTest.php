@@ -73,7 +73,7 @@ class OpportunityToolsApiTest extends ApiTestCase
     {
         $exchange = $this->aCallWithBabbage();
         $id = $this->anOpportunity();
-        $this->requestJson('PUT', sprintf('/api/opportunities/%s/exchanges/%s', $id, $exchange));
+        $this->requestJson('POST', sprintf('/api/opportunities/%s/exchanges/%s', $id, $exchange));
 
         $opportunity = $this->assertTheToolActsAsItsEndpoint('detach-exchange-from-opportunity', ['id' => $id, 'exchangeId' => $exchange]);
 

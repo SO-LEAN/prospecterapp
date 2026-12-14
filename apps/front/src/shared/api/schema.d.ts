@@ -1830,9 +1830,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        put?: never;
         /** Link an exchange of its organizations to an opportunity's timeline. Linking it again changes nothing */
-        put: operations["put_api_opportunities_link_exchange"];
-        post?: never;
+        post: operations["post_api_opportunities_link_exchange"];
         /** Unlink an exchange from an opportunity's timeline. Unlinking one it does not show changes nothing */
         delete: operations["delete_api_opportunities_unlink_exchange"];
         options?: never;
@@ -12214,7 +12214,7 @@ export interface operations {
             };
         };
     };
-    put_api_opportunities_link_exchange: {
+    post_api_opportunities_link_exchange: {
         parameters: {
             query?: never;
             header?: never;
