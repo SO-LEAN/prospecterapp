@@ -8,8 +8,8 @@ use Prospecter\Core\SharedKernel\Application\Response\ExternalLink;
 use Prospecter\Core\SharedKernel\Application\Response\FileResponse;
 
 /**
- * An account's organization as its sheet shows it. It says what the organization's state offers now, and whether an
- * AI created it.
+ * An account's organization as its sheet shows it. It says what the organization's state offers now, whether an AI
+ * created it, and its prospecting status: without a follow-up yet, it was never contacted.
  */
 final readonly class OrganizationSheet
 {
@@ -49,6 +49,15 @@ final readonly class OrganizationSheet
         public array $possibleIntents,
         public array $possibleDuplicates,
         public bool $createdByAnAI = false,
+        public string $prospectingStatus = 'neverContacted',
     ) {
+    }
+
+    /**
+     * The same sheet, with where the account stands with the organization: a value of `ProspectingStatus`.
+     */
+    public function withProspectingStatus(string $status): self
+    {
+        return clone ($this, ['prospectingStatus' => $status]);
     }
 }
