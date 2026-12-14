@@ -53,14 +53,30 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertSame(['2026-10-15T09:00:00+00:00', '2026-10-15T09:00:00+00:00'], [$signUp['signedUpAt'], $signUp['modifiedAt']]);
     }
 
-    public function testASignUpToValidateOffersItsAcceptance(): void
+    public function testASignUpToValidateOffersEachDecision(): void
     {
         $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
         $this->login($this->aSuperAdministrator('super-administrator'));
 
         $signUp = $this->requestJson('GET', '/api/sign-ups/'.$martin);
 
-        $this->assertSame(['href' => '/api/sign-ups/'.$martin.'/acceptance', 'method' => 'POST'], self::valueAt($signUp, '_links', 'accept'));
+        $this->assertSame([
+            'accept' => ['href' => '/api/sign-ups/'.$martin.'/acceptance', 'method' => 'POST'],
+            'refuse' => ['href' => '/api/sign-ups/'.$martin.'/refusal', 'method' => 'POST'],
+        ], array_diff_key(Typed::document($signUp['_links']), ['self' => true]));
+    }
+
+    public function testTheSuperAdministratorRefusesASignUpWhichLeavesTheListToValidateForTheRefusedOnes(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $refused = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/refusal');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('refused', $refused['status']);
+        $this->assertSame([], self::recordsAt($this->requestJson('GET', '/api/sign-ups'), 'items'));
+        $this->assertSame([$martin], array_column(self::recordsAt($this->requestJson('GET', '/api/sign-ups?list=refused'), 'items'), 'id'));
     }
 
     public function testTheSuperAdministratorAcceptsASignUpWhichOpensItsAccountWithItsPersonAsAdministrator(): void

@@ -50,6 +50,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_sign_ups_list',
         'api_sign_ups_show',
         'api_sign_ups_accept',
+        'api_sign_ups_refuse',
     ];
 
     /**
