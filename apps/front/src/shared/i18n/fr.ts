@@ -1774,6 +1774,39 @@ export const fr = {
     noteTheExchangeAction: 'Noter l’échange',
   },
   /** The API's refusals, keyed by their reason (ADR 0073). A reason unknown here shows as the API words it. */
+  superAdministrator: {
+    enter: 'Super administrateur',
+    banner: 'Mode super administrateur',
+    menu: 'Menu du super administrateur',
+    back: 'Revenir à Prospecter',
+    signUps: {
+      toValidate: 'Inscriptions à valider',
+      toValidateDescription: 'Les inscriptions dont l’e-mail est confirmé, les plus anciennes d’abord.',
+      none: 'Aucune inscription n’attend de décision.',
+      refused: 'Inscriptions refusées',
+      refusedDescription:
+        'Une personne refusée peut se réinscrire avec le même e-mail : son inscription revient alors à valider.',
+      noneRefused: 'Aucune inscription refusée.',
+      unknownEmail: 'E-mail inconnu',
+      unnamed: 'Sans raison sociale',
+      attempts_one: '{{count}} tentative',
+      attempts_other: '{{count}} tentatives',
+      signedUpOn: 'Inscrite le {{day}}',
+      status: {
+        awaitingConfirmation: 'E-mail à confirmer',
+        awaitingValidation: 'À valider',
+        frozen: 'Gelée',
+        refused: 'Refusée',
+        accepted: 'Acceptée',
+      },
+      accept: 'Accepter',
+      refuse: 'Refuser',
+      freeze: 'Geler',
+      accepted: 'L’inscription est acceptée : le compte est ouvert.',
+      wasRefused: 'L’inscription est refusée.',
+      frozen: 'L’inscription est gelée.',
+    },
+  },
   refusals: {
     windowTooShort: 'Une plage dure au moins {{minutes}} minutes.',
     windowOffTheQuarterHour:

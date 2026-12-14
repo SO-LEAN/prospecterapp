@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './../routes/__root'
 import { Route as AppRouteImport } from './../routes/_app'
+import { Route as SuperAdminRouteImport } from './../routes/super-admin'
 import { Route as AppIndexRouteImport } from './../routes/_app/index'
 import { Route as AppAccountRouteImport } from './../routes/_app/account'
 import { Route as AppCalendarRouteImport } from './../routes/_app/calendar'
@@ -20,6 +21,7 @@ import { Route as AuthForgottenPasswordRouteImport } from './../routes/auth/forg
 import { Route as AuthSignInRouteImport } from './../routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './../routes/auth/sign-up'
 import { Route as BookingCodeRouteImport } from './../routes/booking.$code'
+import { Route as SuperAdminIndexRouteImport } from './../routes/super-admin/index'
 import { Route as AppCampaignsIndexRouteImport } from './../routes/_app/campaigns/index'
 import { Route as AppCampaignsCampaignIdRouteImport } from './../routes/_app/campaigns/$campaignId'
 import { Route as AppCampaignsNewRouteImport } from './../routes/_app/campaigns/new'
@@ -39,12 +41,19 @@ import { Route as AppSettingsProfileRouteImport } from './../routes/_app/setting
 import { Route as AppSettingsRemindersRouteImport } from './../routes/_app/settings/reminders'
 import { Route as AppSettingsSignInRouteImport } from './../routes/_app/settings/sign-in'
 import { Route as AppSettingsTeamRouteImport } from './../routes/_app/settings/team'
+import { Route as SuperAdminSignUpsIndexRouteImport } from './../routes/super-admin/sign-ups.index'
+import { Route as SuperAdminSignUpsRefusedRouteImport } from './../routes/super-admin/sign-ups.refused'
 import { Route as AppContactsContactIdIndexRouteImport } from './../routes/_app/contacts/$contactId/index'
 import { Route as AppOrganizationsOrganizationIdIndexRouteImport } from './../routes/_app/organizations/$organizationId/index'
 import { Route as AppSettingsConnectorsGoogleRouteImport } from './../routes/_app/settings_.connectors.google'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminRoute = SuperAdminRouteImport.update({
+  id: '/super-admin',
+  path: '/super-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -96,6 +105,11 @@ const BookingCodeRoute = BookingCodeRouteImport.update({
   id: '/booking/$code',
   path: '/booking/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SuperAdminRoute,
 } as any)
 const AppCampaignsIndexRoute = AppCampaignsIndexRouteImport.update({
   id: '/campaigns/',
@@ -192,6 +206,17 @@ const AppSettingsTeamRoute = AppSettingsTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AppSettingsRoute,
 } as any)
+const SuperAdminSignUpsIndexRoute = SuperAdminSignUpsIndexRouteImport.update({
+  id: '/sign-ups/',
+  path: '/sign-ups/',
+  getParentRoute: () => SuperAdminRoute,
+} as any)
+const SuperAdminSignUpsRefusedRoute =
+  SuperAdminSignUpsRefusedRouteImport.update({
+    id: '/sign-ups/refused',
+    path: '/sign-ups/refused',
+    getParentRoute: () => SuperAdminRoute,
+  } as any)
 const AppContactsContactIdIndexRoute =
   AppContactsContactIdIndexRouteImport.update({
     id: '/contacts/$contactId/',
@@ -213,6 +238,7 @@ const AppSettingsConnectorsGoogleRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/super-admin': typeof SuperAdminRouteWithChildren
   '/account': typeof AppAccountRoute
   '/calendar': typeof AppCalendarRoute
   '/catalogue': typeof AppCatalogueRoute
@@ -222,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
   '/contacts/new': typeof AppContactsNewRoute
@@ -237,10 +264,12 @@ export interface FileRoutesByFullPath {
   '/settings/reminders': typeof AppSettingsRemindersRoute
   '/settings/sign-in': typeof AppSettingsSignInRoute
   '/settings/team': typeof AppSettingsTeamRoute
+  '/super-admin/sign-ups/refused': typeof SuperAdminSignUpsRefusedRoute
   '/campaigns/': typeof AppCampaignsIndexRoute
   '/contacts/': typeof AppContactsIndexRoute
   '/organizations/': typeof AppOrganizationsIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
+  '/super-admin/sign-ups/': typeof SuperAdminSignUpsIndexRoute
   '/settings/connectors/google': typeof AppSettingsConnectorsGoogleRoute
   '/contacts/$contactId/': typeof AppContactsContactIdIndexRoute
   '/organizations/$organizationId/': typeof AppOrganizationsOrganizationIdIndexRoute
@@ -255,6 +284,7 @@ export interface FileRoutesByTo {
   '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
   '/': typeof AppIndexRoute
+  '/super-admin': typeof SuperAdminIndexRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
   '/contacts/new': typeof AppContactsNewRoute
@@ -270,10 +300,12 @@ export interface FileRoutesByTo {
   '/settings/reminders': typeof AppSettingsRemindersRoute
   '/settings/sign-in': typeof AppSettingsSignInRoute
   '/settings/team': typeof AppSettingsTeamRoute
+  '/super-admin/sign-ups/refused': typeof SuperAdminSignUpsRefusedRoute
   '/campaigns': typeof AppCampaignsIndexRoute
   '/contacts': typeof AppContactsIndexRoute
   '/organizations': typeof AppOrganizationsIndexRoute
   '/settings': typeof AppSettingsIndexRoute
+  '/super-admin/sign-ups': typeof SuperAdminSignUpsIndexRoute
   '/settings/connectors/google': typeof AppSettingsConnectorsGoogleRoute
   '/contacts/$contactId': typeof AppContactsContactIdIndexRoute
   '/organizations/$organizationId': typeof AppOrganizationsOrganizationIdIndexRoute
@@ -281,6 +313,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/super-admin': typeof SuperAdminRouteWithChildren
   '/_app/account': typeof AppAccountRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/catalogue': typeof AppCatalogueRoute
@@ -291,6 +324,7 @@ export interface FileRoutesById {
   '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
   '/_app/': typeof AppIndexRoute
+  '/super-admin/': typeof SuperAdminIndexRoute
   '/_app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/_app/campaigns/new': typeof AppCampaignsNewRoute
   '/_app/contacts/new': typeof AppContactsNewRoute
@@ -306,10 +340,12 @@ export interface FileRoutesById {
   '/_app/settings/reminders': typeof AppSettingsRemindersRoute
   '/_app/settings/sign-in': typeof AppSettingsSignInRoute
   '/_app/settings/team': typeof AppSettingsTeamRoute
+  '/super-admin/sign-ups/refused': typeof SuperAdminSignUpsRefusedRoute
   '/_app/campaigns/': typeof AppCampaignsIndexRoute
   '/_app/contacts/': typeof AppContactsIndexRoute
   '/_app/organizations/': typeof AppOrganizationsIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
+  '/super-admin/sign-ups/': typeof SuperAdminSignUpsIndexRoute
   '/_app/settings_/connectors/google': typeof AppSettingsConnectorsGoogleRoute
   '/_app/contacts/$contactId/': typeof AppContactsContactIdIndexRoute
   '/_app/organizations/$organizationId/': typeof AppOrganizationsOrganizationIdIndexRoute
@@ -318,6 +354,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/super-admin'
     | '/account'
     | '/calendar'
     | '/catalogue'
@@ -327,6 +364,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/booking/$code'
+    | '/super-admin/'
     | '/campaigns/$campaignId'
     | '/campaigns/new'
     | '/contacts/new'
@@ -342,10 +380,12 @@ export interface FileRouteTypes {
     | '/settings/reminders'
     | '/settings/sign-in'
     | '/settings/team'
+    | '/super-admin/sign-ups/refused'
     | '/campaigns/'
     | '/contacts/'
     | '/organizations/'
     | '/settings/'
+    | '/super-admin/sign-ups/'
     | '/settings/connectors/google'
     | '/contacts/$contactId/'
     | '/organizations/$organizationId/'
@@ -360,6 +400,7 @@ export interface FileRouteTypes {
     | '/auth/sign-up'
     | '/booking/$code'
     | '/'
+    | '/super-admin'
     | '/campaigns/$campaignId'
     | '/campaigns/new'
     | '/contacts/new'
@@ -375,16 +416,19 @@ export interface FileRouteTypes {
     | '/settings/reminders'
     | '/settings/sign-in'
     | '/settings/team'
+    | '/super-admin/sign-ups/refused'
     | '/campaigns'
     | '/contacts'
     | '/organizations'
     | '/settings'
+    | '/super-admin/sign-ups'
     | '/settings/connectors/google'
     | '/contacts/$contactId'
     | '/organizations/$organizationId'
   id:
     | '__root__'
     | '/_app'
+    | '/super-admin'
     | '/_app/account'
     | '/_app/calendar'
     | '/_app/catalogue'
@@ -395,6 +439,7 @@ export interface FileRouteTypes {
     | '/auth/sign-up'
     | '/booking/$code'
     | '/_app/'
+    | '/super-admin/'
     | '/_app/campaigns/$campaignId'
     | '/_app/campaigns/new'
     | '/_app/contacts/new'
@@ -410,10 +455,12 @@ export interface FileRouteTypes {
     | '/_app/settings/reminders'
     | '/_app/settings/sign-in'
     | '/_app/settings/team'
+    | '/super-admin/sign-ups/refused'
     | '/_app/campaigns/'
     | '/_app/contacts/'
     | '/_app/organizations/'
     | '/_app/settings/'
+    | '/super-admin/sign-ups/'
     | '/_app/settings_/connectors/google'
     | '/_app/contacts/$contactId/'
     | '/_app/organizations/$organizationId/'
@@ -421,6 +468,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  SuperAdminRoute: typeof SuperAdminRouteWithChildren
   AuthForgottenPasswordRoute: typeof AuthForgottenPasswordRoute
   AuthSignInRoute: typeof AuthSignInRoute
   AuthSignUpRoute: typeof AuthSignUpRoute
@@ -434,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/super-admin': {
+      id: '/super-admin'
+      path: '/super-admin'
+      fullPath: '/super-admin'
+      preLoaderRoute: typeof SuperAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -505,6 +560,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/booking/$code'
       preLoaderRoute: typeof BookingCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/super-admin/': {
+      id: '/super-admin/'
+      path: '/'
+      fullPath: '/super-admin/'
+      preLoaderRoute: typeof SuperAdminIndexRouteImport
+      parentRoute: typeof SuperAdminRoute
     }
     '/_app/campaigns/': {
       id: '/_app/campaigns/'
@@ -639,6 +701,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsTeamRouteImport
       parentRoute: typeof AppSettingsRoute
     }
+    '/super-admin/sign-ups/': {
+      id: '/super-admin/sign-ups/'
+      path: '/sign-ups'
+      fullPath: '/super-admin/sign-ups/'
+      preLoaderRoute: typeof SuperAdminSignUpsIndexRouteImport
+      parentRoute: typeof SuperAdminRoute
+    }
+    '/super-admin/sign-ups/refused': {
+      id: '/super-admin/sign-ups/refused'
+      path: '/sign-ups/refused'
+      fullPath: '/super-admin/sign-ups/refused'
+      preLoaderRoute: typeof SuperAdminSignUpsRefusedRouteImport
+      parentRoute: typeof SuperAdminRoute
+    }
     '/_app/contacts/$contactId/': {
       id: '/_app/contacts/$contactId/'
       path: '/contacts/$contactId'
@@ -738,8 +814,25 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface SuperAdminRouteChildren {
+  SuperAdminIndexRoute: typeof SuperAdminIndexRoute
+  SuperAdminSignUpsRefusedRoute: typeof SuperAdminSignUpsRefusedRoute
+  SuperAdminSignUpsIndexRoute: typeof SuperAdminSignUpsIndexRoute
+}
+
+const SuperAdminRouteChildren: SuperAdminRouteChildren = {
+  SuperAdminIndexRoute: SuperAdminIndexRoute,
+  SuperAdminSignUpsRefusedRoute: SuperAdminSignUpsRefusedRoute,
+  SuperAdminSignUpsIndexRoute: SuperAdminSignUpsIndexRoute,
+}
+
+const SuperAdminRouteWithChildren = SuperAdminRoute._addFileChildren(
+  SuperAdminRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  SuperAdminRoute: SuperAdminRouteWithChildren,
   AuthForgottenPasswordRoute: AuthForgottenPasswordRoute,
   AuthSignInRoute: AuthSignInRoute,
   AuthSignUpRoute: AuthSignUpRoute,

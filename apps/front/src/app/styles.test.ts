@@ -128,6 +128,7 @@ describe('the « Le Filon » light theme', () => {
     ['--destructive-foreground', '--destructive'],
     ['--gold-foreground', '--gold'],
     ['--gold-foreground', '--gold-soft'],
+    ['--super-administrator-foreground', '--super-administrator'],
   ])('keeps %s readable on %s', (text, surface) => {
     expectReadable(LIGHT_THEME, text, surface)
   })
@@ -144,6 +145,8 @@ describe('the « Le Filon » light theme', () => {
     '--day-vacation',
     '--day-vacation-soft',
     '--sidebar-muted-foreground',
+    '--super-administrator',
+    '--super-administrator-foreground',
   ])('gives Tailwind %s as a color', (token) => {
     expect(TAILWIND_THEME.get(`--color-${token.slice(2)}`)).toBe(`var(${token})`)
   })
@@ -205,6 +208,7 @@ describe('the « Le Filon » dark theme', () => {
     ['--destructive-foreground', '--destructive'],
     ['--gold-foreground', '--gold'],
     ['--gold', '--gold-soft'],
+    ['--super-administrator-foreground', '--super-administrator'],
     ...EVENT_FAMILIES.flatMap((family) => [
       [`--event-${family}`, `--event-${family}-soft`],
       [`--event-${family}`, '--card'],

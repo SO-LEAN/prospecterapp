@@ -15,6 +15,7 @@ import { MyAccountLogo } from './my-account-logo'
 import { Navigation } from './navigation'
 import { NewMenu } from './new-menu'
 import { ShortcutsHelp } from './shortcuts-help'
+import { SuperAdministratorModeButton } from './super-administrator-shell'
 import { TabBar } from './tab-bar'
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -64,6 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="ml-auto hidden items-center gap-3 md:flex">
+            <SuperAdministratorModeButton />
             <NewMenu open={newOpen} onOpenChange={setNewOpen} />
           </div>
         </header>
