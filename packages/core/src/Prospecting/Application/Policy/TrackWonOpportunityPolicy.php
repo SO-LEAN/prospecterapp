@@ -9,9 +9,10 @@ use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
- * When Sales tells of an opportunity won, or erased, the follow-up of the organization it deals with is recomputed.
- * A won opportunity stays won, so an opportunity still open or lost asks for nothing. Nor does a fact that names no
- * organization, from before the facts named it: `app:follow-ups:rebuild` reads those opportunities again.
+ * When Sales reports that an opportunity was won or erased, the follow-up of the organization it deals with is
+ * recomputed. A won opportunity stays won, so an opportunity still open or lost asks for nothing. A fact recorded
+ * before the facts named an organization asks for nothing either: `app:follow-ups:rebuild` reads those opportunities
+ * again.
  */
 final readonly class TrackWonOpportunityPolicy implements Policy
 {
