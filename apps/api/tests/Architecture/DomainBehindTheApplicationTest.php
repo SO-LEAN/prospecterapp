@@ -61,6 +61,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'Sales/AntiCorruption/PersonalDataContacts.php',
         'Sales/AntiCorruption/ProspectingDealOrganizations.php',
         'Sales/AntiCorruption/ProspectingInterlocutors.php',
+        'Sales/AntiCorruption/ProspectingLinkableExchanges.php',
         'Sales/AntiCorruption/ProspectingOpeningExchanges.php',
         'Connectors/Google/GoogleProviderAccess.php',
         'Connectors/Google/GoogleCalendar.php',

@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Core\Acceptance\Context;
+
+use Behat\Behat\Context\Context;
+use Behat\Step\Given;
+use Behat\Step\Then;
+use Behat\Step\When;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultOpportunity\ConsultOpportunity;
+use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToOpportunity\LinkExchangeToOpportunity;
+use Prospecter\Core\Sales\Domain\Event\ExchangeLinked;
+use Prospecter\Core\Sales\Domain\Model\Deal;
+use Prospecter\Core\Sales\Domain\Model\Opportunity;
+use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
+use Tests\Core\Acceptance\Expect;
+use Tests\Core\Double\StateOf;
+
+/**
+ * The exchanges an opportunity's timeline shows: linked by a member, or by nobody when the opportunity is the only open
+ * one of the exchange's organizations, and unlinked.
+ */
+final class OpportunityExchangesContext implements Context
+{
+    use SharesTheScenario;
+
+    #[Given('j\'ai lié l\'échange avec :contact à :name')]
+    #[When('je lie l\'échange avec :contact à :name')]
+    public function iLinkTheExchange(string $contact, string $name): void
+    {
+        $this->link($this->exchangeWith($contact), $name);
+    }
+
+    #[When('je lie un échange inconnu à :name')]
+    public function iLinkAnUnknownExchange(string $name): void
+    {
+        $this->link($this->application->newIdentity(), $name);
+    }
+
+    private function link(string $exchange, string $name): void
+    {
+        $this->application->dispatch(new LinkExchangeToOpportunity(
+            memberId: $this->scenario->me()->id()->value,
+            opportunityId: $this->idOf($name),
+            exchangeId: $exchange,
+            executedAt: $this->application->now(),
+        ));
+    }
+
+    #[Then('la frise de :name montre l\'échange avec :contact')]
+    public function theTimelineShowsTheExchange(string $name, string $contact): void
+    {
+        Expect::same([$this->exchangeWith($contact)], $this->exchangesInTheTimelineOf($name));
+    }
+
+    #[Then('la frise de :name ne montre aucun échange')]
+    public function theTimelineShowsNoExchange(string $name): void
+    {
+        Expect::same([], $this->exchangesInTheTimelineOf($name));
+    }
+
+    #[Then('le lien de l\'échange avec :contact à :name est publié, par moi')]
+    public function theLinkIsPublishedByMe(string $contact, string $name): void
+    {
+        Expect::same([[$this->idOf($name), $this->exchangeWith($contact), $this->scenario->me()->id()->value]], array_map(
+            static fn (ExchangeLinked $event): array => [$event->opportunity->value, $event->exchange->value, $event->by?->value],
+            $this->application->events->published(ExchangeLinked::class),
+        ));
+    }
+
+    #[Then('le refus nomme l\'échange avec :contact, d\'une autre organisation')]
+    public function theRefusalNamesTheExchangeOfAnotherOrganization(string $contact): void
+    {
+        $refusal = $this->application->refusal();
+
+        Expect::same(
+            [ErrorType::BusinessRuleViolated, 'exchangeOfAnotherOrganization', 'exchangeId', ['exchange' => $this->exchangeWith($contact)]],
+            [$refusal?->type, $refusal?->reason, $refusal?->field, $refusal?->context],
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function exchangesInTheTimelineOf(string $name): array
+    {
+        $sheet = $this->application->consultOpportunity(new ConsultOpportunity($this->scenario->me()->id()->value, $this->idOf($name)));
+
+        return Expect::present($sheet, sprintf('"%s" was not read', $name))->exchangeIds;
+    }
+
+    /**
+     * The only exchange logged or planned with the contact.
+     */
+    private function exchangeWith(string $contact): string
+    {
+        $exchanges = $this->application->exchanges->withContact($this->scenario->contactIdOf($contact), $this->scenario->me()->accountId());
+
+        return 1 === count($exchanges) ? $exchanges[0]->id()->value : throw new \LogicException(sprintf('One exchange with "%s" was expected, %d found', $contact, count($exchanges)));
+    }
+
+    private function idOf(string $name): string
+    {
+        $named = array_find($this->application->opportunities->of($this->scenario->me()->accountId()), static fn (Opportunity $opportunity): bool => StateOf::the($opportunity)->object('deal', Deal::class)->name->value === $name);
+
+        return Expect::present($named, sprintf('No opportunity "%s" in the scenario', $name))->id()->value;
+    }
+}
