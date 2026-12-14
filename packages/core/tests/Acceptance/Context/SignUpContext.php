@@ -9,11 +9,13 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\SignUpMyOrganization\SignUpMyOrganization;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Accounts\Domain\Event\SignUpEvent;
 use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
+use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -29,6 +31,9 @@ final class SignUpContext implements Context
     private ?string $mySignUp = null;
     private ?string $accountToOpen = null;
 
+    /** @var array<string, string> the sign-ups' ids, by their organization's corporate name */
+    private array $signUps = [];
+
     #[Given('j\'ai inscrit mon organisation :')]
     #[When('j\'inscris mon organisation :')]
     public function iSignUpMyOrganization(TableNode $table): void
@@ -37,6 +42,43 @@ final class SignUpContext implements Context
         $this->mySignUp = $this->application->newIdentity();
         $this->accountToOpen = $this->application->newIdentity();
         $this->application->dispatch(new SignUpMyOrganization($this->mySignUp, $this->accountToOpen, $values['raison sociale'], $values['forme juridique'], $this->application->now()));
+    }
+
+    #[Given('l\'inscription confirmée de :')]
+    public function theConfirmedSignUpOf(TableNode $table): void
+    {
+        $id = $this->theUnconfirmedSignUpOf($table);
+        $this->application->dispatch(new ConfirmMySignUp($id, $this->application->now()));
+    }
+
+    #[Given('l\'inscription non confirmée de :')]
+    public function theUnconfirmedSignUpOf(TableNode $table): string
+    {
+        $values = Vocabulary::values(Vocabulary::rows($table));
+        $name = Expect::present($values['raison sociale'], 'A sign-up has its corporate name');
+        $id = $this->application->newIdentity();
+        $this->application->dispatch(new SignUpMyOrganization($id, $this->application->newIdentity(), $name, $values['forme juridique'], $this->application->now()));
+        $this->signUps[$name] = $id;
+
+        return $id;
+    }
+
+    #[When('le super administrateur accepte l\'inscription de :name')]
+    public function theSuperAdministratorAccepts(string $name): void
+    {
+        $this->application->dispatch(new AcceptASignUp($this->signUpOf($name), $this->application->newIdentity(), $this->application->now()));
+    }
+
+    #[When('le super administrateur accepte l\'inscription :id')]
+    public function theSuperAdministratorAcceptsTheSignUp(string $id): void
+    {
+        $this->application->dispatch(new AcceptASignUp($id, $this->application->newIdentity(), $this->application->now()));
+    }
+
+    #[When('je me connecte en personne qui a inscrit :name')]
+    public function iSignInAsThePersonWhoSignedUp(string $name): void
+    {
+        $this->application->signIn(new MemberId($this->signUpOf($name)));
     }
 
     #[When('je confirme mon inscription')]
@@ -75,6 +117,11 @@ final class SignUpContext implements Context
         $published = array_values(array_filter($this->application->events->published(SignUpEvent::class), static fn (SignUpEvent $published): bool => new \ReflectionClass($published)->getShortName() === $event));
 
         Expect::same([[$this->mySignUp, $this->accountToOpen, null]], array_map(static fn (SignUpEvent $published): array => [$published->signUpId->value, $published->accountId->value, $published->by], $published));
+    }
+
+    private function signUpOf(string $name): string
+    {
+        return $this->signUps[$name] ?? throw new \LogicException(sprintf('No sign-up of "%s"', $name));
     }
 
     private function expectMySignUp(SignUpStatus $status, TableNode $table): void
