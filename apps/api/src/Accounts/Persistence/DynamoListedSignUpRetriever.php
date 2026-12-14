@@ -60,7 +60,7 @@ final readonly class DynamoListedSignUpRetriever implements ListedSignUpRetrieve
             $legalIdentity->corporateName,
             $legalIdentity->form,
             $status->value,
-            Typed::intOrNull($signUp['attempts'] ?? null) ?? 1,
+            AttemptsDocument::restore($signUp),
             array_map(static fn (SignUpIntent $intent): string => $intent->name, SignUpPossibilities::given($status)),
             Documents::momentOf(Typed::string($signUp['createdAt'])),
             Documents::momentOf(Typed::string($signUp['modifiedAt'])),

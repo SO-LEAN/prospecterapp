@@ -64,7 +64,7 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
             'status' => SignUpStatus::from(Typed::string($document['status'])),
             'createdAt' => Documents::momentOf(Typed::string($document['createdAt'])),
             'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
-            'attempts' => Typed::intOrNull($document['attempts'] ?? null) ?? 1,
+            'attempts' => AttemptsDocument::restore($document),
         ]);
     }
 
