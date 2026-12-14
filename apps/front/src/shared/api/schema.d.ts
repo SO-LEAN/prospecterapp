@@ -1186,7 +1186,7 @@ export interface paths {
         /** List the sign-ups to validate, frozen ones included, or the refused ones, the oldest first */
         get: operations["get_api_sign_ups_list"];
         put?: never;
-        /** Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. An email already known gets the same answer, and nothing is created */
+        /** Sign an organization up, without signing in. Cognito emails a code to the person, who confirms their sign-up with it. A person whose sign-up was refused signs up again under the same sign-up. Any other email already known gets the same answer, and nothing is created */
         post: operations["post_api_sign_up"];
         delete?: never;
         options?: never;

@@ -80,6 +80,21 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertSame('signUpRefused', $problem['reason']);
     }
 
+    public function testThePersonWhoseSignUpIsRefusedSignsUpAgainWithTheSameEmail(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->requestJson('POST', '/api/sign-ups/'.$martin.'/refusal');
+
+        $this->client->setServerParameter('HTTP_AUTHORIZATION', '');
+        $again = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin & fils');
+
+        $this->assertSame($martin, $again, 'the same sign-up, signed up again');
+        $this->login('super-administrator');
+        $this->assertSame([[$martin, 'Atelier Martin & fils', 'SARL', 'julie@exemple.fr', 'awaitingValidation', 2, '/api/sign-ups/'.$martin]], array_map(self::summaryOf(...), self::recordsAt($this->requestJson('GET', '/api/sign-ups'), 'items')));
+        $this->assertSame([], self::recordsAt($this->requestJson('GET', '/api/sign-ups?list=refused'), 'items'));
+    }
+
     public function testTheSuperAdministratorFreezesASignUpWhichStaysToValidateWithoutItsFreeze(): void
     {
         $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');

@@ -75,14 +75,41 @@ final readonly class SignUps
     }
 
     /**
+     * The person signs up again under their sign-up's id (ADR 0262). Cognito forgets their former user, and emails them
+     * a new code, as for a first sign-up.
+     */
+    public function signUpAgain(string $id, string $email, string $password): void
+    {
+        $this->cognito->adminDeleteUser(['UserPoolId' => $this->pool->id(), 'Username' => $id]);
+        $this->signUp($id, $email, $password);
+    }
+
+    /**
      * Whether a confirmed user, other than the one given, signs in with this email: a member, or a person whose sign-up
      * is confirmed.
      */
     public function isTaken(string $email, ?string $except = null): bool
     {
-        $users = $this->cognito->listUsers(['UserPoolId' => $this->pool->id(), 'Filter' => sprintf('email = "%s"', addcslashes($email, '"\\'))])['Users'] ?? [];
+        return array_any($this->confirmedUsersWith($email), static fn (string $username): bool => $except !== $username);
+    }
 
-        return array_any(Typed::documents($users), static fn (array $user): bool => self::CONFIRMED === $user['UserStatus'] && $except !== $user['Username']);
+    /**
+     * The confirmed user who signs in with this email, if any: a member, or a person whose sign-up is confirmed.
+     */
+    public function confirmedUserWith(string $email): ?string
+    {
+        return $this->confirmedUsersWith($email)[0] ?? null;
+    }
+
+    /**
+     * @return list<string> the names of the confirmed users with this email
+     */
+    private function confirmedUsersWith(string $email): array
+    {
+        $users = $this->cognito->listUsers(['UserPoolId' => $this->pool->id(), 'Filter' => sprintf('email = "%s"', addcslashes($email, '"\\'))])['Users'] ?? [];
+        $confirmed = array_filter(Typed::documents($users), static fn (array $user): bool => self::CONFIRMED === $user['UserStatus']);
+
+        return Typed::strings(array_column($confirmed, 'Username'));
     }
 
     /**
