@@ -26,9 +26,13 @@ final readonly class DomainEventTypes extends EventTypes
             'AccountRelocated.v1' => Accounts\AccountRelocated::class,
             'MemberRegistered.v1' => Accounts\MemberRegistered::class,
             'OrganizationSignedUp.v1' => Accounts\OrganizationSignedUp::class,
+            'OrganizationSignedUpAgain.v1' => Accounts\OrganizationSignedUpAgain::class,
             'PlatformsChanged.v1' => Accounts\PlatformsChanged::class,
             'RemindersChanged.v1' => Accounts\RemindersChanged::class,
+            'SignUpAccepted.v1' => Accounts\SignUpAccepted::class,
             'SignUpConfirmed.v1' => Accounts\SignUpConfirmed::class,
+            'SignUpFrozen.v1' => Accounts\SignUpFrozen::class,
+            'SignUpRefused.v1' => Accounts\SignUpRefused::class,
         ],
         'prospecter.booking.internal' => [
             'AppointmentForgotten.v1' => Booking\AppointmentForgotten::class,

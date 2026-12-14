@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\App\Api;
 
 use App\Shared\Typed;
+use App\SignIn\UserPool;
+use Aws\CognitoIdentityProvider\CognitoIdentityProviderClient;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
@@ -20,6 +22,7 @@ class SignUpReviewApiTest extends ApiTestCase
 
     /** MiniStack's user pool checks no code */
     private const string THE_CODE_EMAILED = '123456';
+    private const string A_VALID_PASSWORD = 'a long password';
 
     public function testTheSuperAdministratorListsTheSignUpsToValidateTheOldestFirst(): void
     {
@@ -48,6 +51,41 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSame([$martin, 'Atelier Martin', 'SARL', 'julie@exemple.fr', 'awaitingValidation', 1, '/api/sign-ups/'.$martin], self::summaryOf($signUp));
         $this->assertSame(['2026-10-15T09:00:00+00:00', '2026-10-15T09:00:00+00:00'], [$signUp['signedUpAt'], $signUp['modifiedAt']]);
+    }
+
+    public function testASignUpToValidateOffersItsAcceptance(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $signUp = $this->requestJson('GET', '/api/sign-ups/'.$martin);
+
+        $this->assertSame(['href' => '/api/sign-ups/'.$martin.'/acceptance', 'method' => 'POST'], self::valueAt($signUp, '_links', 'accept'));
+    }
+
+    public function testTheSuperAdministratorAcceptsASignUpWhichOpensItsAccountWithItsPersonAsAdministrator(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $accepted = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/acceptance');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['accepted', ['self']], [$accepted['status'], array_keys(Typed::document($accepted['_links']))]);
+        $this->signInAsThePersonOf($martin);
+        $account = $this->requestJson('GET', '/api/me');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('Atelier Martin', self::valueAt($account, 'organization', 'legalIdentity', 'corporateName'));
+        $this->assertArrayHasKey('reviseMyOrganizationIdentity', Typed::document($account['_links']), 'the person administers the account');
+    }
+
+    public function testASignUpAcceptedIsNoLongerToValidate(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+        $this->requestJson('POST', '/api/sign-ups/'.$martin.'/acceptance');
+
+        $this->assertSame([], self::recordsAt($this->requestJson('GET', '/api/sign-ups'), 'items'));
     }
 
     public function testAnUnknownSignUpIsNotFound(): void
@@ -87,6 +125,19 @@ class SignUpReviewApiTest extends ApiTestCase
         ];
     }
 
+    private function signInAsThePersonOf(string $signUp): void
+    {
+        $pool = self::service(UserPool::class);
+        $tokens = Typed::document(self::service(CognitoIdentityProviderClient::class)->adminInitiateAuth([
+            'UserPoolId' => $pool->id(),
+            'ClientId' => $pool->clientId(),
+            'AuthFlow' => 'ADMIN_USER_PASSWORD_AUTH',
+            'AuthParameters' => ['USERNAME' => $signUp, 'PASSWORD' => self::A_VALID_PASSWORD],
+        ])['AuthenticationResult']);
+
+        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.Typed::string($tokens['AccessToken']));
+    }
+
     private function aConfirmedSignUp(string $email, string $corporateName): string
     {
         $id = $this->signUp($email, $corporateName);
@@ -97,6 +148,6 @@ class SignUpReviewApiTest extends ApiTestCase
 
     private function signUp(string $email, string $corporateName): string
     {
-        return Typed::string($this->requestJson('POST', '/api/sign-ups', ['corporateName' => $corporateName, 'form' => 'SARL', 'email' => $email, 'password' => 'a long password'])['id'] ?? null);
+        return Typed::string($this->requestJson('POST', '/api/sign-ups', ['corporateName' => $corporateName, 'form' => 'SARL', 'email' => $email, 'password' => self::A_VALID_PASSWORD])['id'] ?? null);
     }
 }
