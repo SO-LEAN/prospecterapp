@@ -38,7 +38,7 @@ Fonctionnalité: Consulter mon pipeline
   Scénario: Ce que permet une opportunité du pipeline
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Quand je consulte mon pipeline
-    Alors dans mon pipeline, "Audit SI 2027" permet "MoveOpportunity, WinOpportunity, LoseOpportunity, ReviseOpportunity, EraseOpportunity"
+    Alors dans mon pipeline, "Audit SI 2027" permet "MoveOpportunity, WinOpportunity, LoseOpportunity, ReviseOpportunity, EraseOpportunity, LinkExchange, UnlinkExchange"
 
   Scénario: Les jours dans l'étape se comptent sur l'horloge du lecteur
     Soit je lis l'heure de "UTC"

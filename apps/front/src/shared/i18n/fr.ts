@@ -1886,6 +1886,8 @@ export const fr = {
     opportunityWithoutName: 'Une opportunité a un nom.',
     notAContactOfTheOrganization: 'L’interlocuteur n’est pas un contact de l’organisation de l’opportunité.',
     exchangeWithoutOrganization: 'Aucune organisation ne garde cet échange : il n’ouvre pas d’opportunité.',
+    exchangeOfAnotherOrganization:
+      'Cet échange n’est pas gardé pour l’organisation de l’opportunité, ni pour son client final.',
     opportunityWithoutOrganization:
       'Une opportunité se traite avec une organisation, ou s’ouvre depuis un échange.',
     invalidDailyRate: 'Un TJM est d’au moins 1 centime.',

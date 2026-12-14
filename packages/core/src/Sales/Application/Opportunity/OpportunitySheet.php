@@ -20,7 +20,7 @@ final readonly class OpportunitySheet
      * @param string|null        $lossReason      `price`, `timing`, `anotherCandidateChosen`, `projectAbandoned` or `other`
      * @param list<string>       $possibleIntents the names of the intents its state allows (`MoveOpportunity`,
      *                                            `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`,
-     *                                            `EraseOpportunity`)
+     *                                            `EraseOpportunity`, `LinkExchange`, `UnlinkExchange`)
      */
     public function __construct(
         public string $id,

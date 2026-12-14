@@ -29,7 +29,7 @@ Fonctionnalité: Consulter une opportunité
       | étape         | depuis             |
       | Découverte    | 10/12/2026 à 10h00 |
       | Qualification | 14/12/2026 à 16h30 |
-    Et elle permet "MoveOpportunity, WinOpportunity, LoseOpportunity, ReviseOpportunity, EraseOpportunity"
+    Et elle permet "MoveOpportunity, WinOpportunity, LoseOpportunity, ReviseOpportunity, EraseOpportunity, LinkExchange, UnlinkExchange"
 
   Scénario: Consulter une opportunité perdue
     Soit nous sommes le 18/12/2026 à 11h00
@@ -41,7 +41,7 @@ Fonctionnalité: Consulter une opportunité
       | raison      | Prix               |
       | commentaire | 100 € de trop      |
       | close le    | 18/12/2026 à 11h00 |
-    Et elle permet "ReviseOpportunity, EraseOpportunity"
+    Et elle permet "ReviseOpportunity, EraseOpportunity, LinkExchange, UnlinkExchange"
 
   Scénario: Elle montre le client final et l'échange d'où elle vient
     Soit l'organisation "Alten" appartient à "SOLEAN IT"

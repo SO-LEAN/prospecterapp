@@ -19,4 +19,8 @@ enum OpportunityIntent
     case ReviseOpportunity;
     /** Erase it, after a typing error. */
     case EraseOpportunity;
+    /** Add an exchange to its timeline. */
+    case LinkExchange;
+    /** Take an exchange out of its timeline. */
+    case UnlinkExchange;
 }
