@@ -1237,7 +1237,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Refuse a sign-up whose email is confirmed: no account opens, and the sign-up is kept among the refused ones */
+        /** Refuse a sign-up whose email is confirmed: no account opens, the sign-up is kept among the refused ones, and the person reads the refusal when they sign in */
         post: operations["post_api_sign_ups_refuse"];
         delete?: never;
         options?: never;
@@ -5519,7 +5519,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The signed-in user is not a user */
+            /** @description The signed-in user is not a user, or a person whose sign-up is refused (reason signUpRefused) */
             403: {
                 headers: {
                     [name: string]: unknown;

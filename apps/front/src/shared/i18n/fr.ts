@@ -1861,6 +1861,7 @@ export const fr = {
     unknownAccount: 'Compte introuvable.',
     unknownMember: 'Membre introuvable.',
     unknownSignUp: 'Inscription introuvable.',
+    signUpRefused: 'Votre inscription a été refusée : votre compte ne sera pas ouvert.',
     signUpIntentNotOffered: 'Cette inscription n’attend plus cette décision : rechargez la liste.',
     unknownOrganization: 'Organisation introuvable.',
     unknownEstablishment: 'L’annuaire des entreprises ne connaît pas ce SIRET.',
