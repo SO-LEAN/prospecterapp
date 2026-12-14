@@ -4,6 +4,7 @@ import type { components } from '@/shared/api/schema'
 import { readerTimeZone } from '@/shared/lib/time-zone'
 
 export type Pipeline = components['schemas']['PipelineResource']
+export type ExchangeOpportunity = components['schemas']['ExchangeOpportunityResource']
 export type PipelineStage = Pipeline['stages'][number]
 export type PipelineOpportunity = PipelineStage['opportunities'][number]
 export type Stage = PipelineStage['stage']

@@ -20,6 +20,7 @@ import { OpenedExchange } from '@/features/exchanges/components/opened-exchange'
 import { ExchangeReminders } from '@/features/exchanges/reminders/components/exchange-reminders'
 import { ToDoReminders } from '@/features/exchanges/reminders/components/to-do-reminders'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
+import { ExchangeOpportunities } from '@/features/opportunities/components/exchange-opportunities'
 import { myPlatformsQuery } from '@/features/platforms/queries'
 import { remindersQuery } from '@/features/settings/queries'
 import { ensureSharedQueryData } from '@/shared/api/ensure-shared-query-data'
@@ -91,7 +92,10 @@ function SignedIn() {
       <ReconnectBanner />
       <BookingSuspendedBanner />
       <Outlet />
-      <OpenedExchange contactSummary={(contactId) => <ContactSummary contactId={contactId} />} />
+      <OpenedExchange
+        contactSummary={(contactId) => <ContactSummary contactId={contactId} />}
+        opportunitiesOf={(opportunities) => <ExchangeOpportunities opportunities={opportunities} />}
+      />
       <MyReminders />
       <NewBookings />
     </AppShell>
