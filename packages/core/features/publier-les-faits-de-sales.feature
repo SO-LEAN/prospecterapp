@@ -20,6 +20,11 @@ Fonctionnalité: Publier les faits de Sales
     Quand j'ouvre l'opportunité "Audit SI 2027" avec "Safran SA"
     Alors le fait publié de "Audit SI 2027" se traite avec "Safran SA"
 
+  Scénario: Le fait publié nomme l'interlocuteur de l'opportunité
+    Soit le contact "Nicolas Bonnet" de "Safran SA"
+    Quand j'ouvre l'opportunité "Audit SI 2027" avec "Safran SA" et le contact "Nicolas Bonnet"
+    Alors le fait publié de "Audit SI 2027" a pour interlocuteur "Nicolas Bonnet"
+
   Scénario: Une opportunité qui change d'étape publie chaque étape et sa révision suivante
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Et nous sommes le 14/12/2026 à 16h30

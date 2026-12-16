@@ -44,6 +44,7 @@ final readonly class PublishOpportunityFactsHandler implements EventHandler
             $facts->closedAt,
             $event->occurredAt,
             $facts->organizationId,
+            $facts->interlocutorId,
         ));
     }
 

@@ -10,8 +10,9 @@ namespace Prospecter\Core\Sales\Contract\Event;
  * opportunity entered, in order, by their codes (`discovery`, `qualification`, `proposal`, `clientInterviews`,
  * `negotiation`), and the moment it entered each one, at the same position. A closed opportunity gives its outcome
  * (`won` or `lost`), its loss reason's code when lost (`price`, `timing`, `anotherCandidateChosen`, `projectAbandoned`,
- * `other`) and when it was closed. The highest revision is the latest. An erased opportunity is absent, at revision 0,
- * with no stage, and still names its organization. Its first version names no organization.
+ * `other`) and when it was closed. It names its interlocutor, the contact the account deals with, when it has one.
+ * The highest revision is the latest. An erased opportunity is absent, at revision 0, with no stage, and still names
+ * its organization. Its first version names no organization, and its second no interlocutor.
  */
 final readonly class OpportunityFactsChanged
 {
@@ -31,6 +32,7 @@ final readonly class OpportunityFactsChanged
         public ?\DateTimeImmutable $closedAt,
         public \DateTimeImmutable $occurredAt,
         public ?string $organizationId = null,
+        public ?string $interlocutorId = null,
     ) {
     }
 }

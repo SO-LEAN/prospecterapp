@@ -449,6 +449,12 @@ final class OpportunityContext implements Context
         Expect::same($this->scenario->organizationNamed($organization)->id()->value, $this->lastFactsOf($name)->organizationId);
     }
 
+    #[Then('le fait publié de :name a pour interlocuteur :contact')]
+    public function itsPublishedFactsNameTheInterlocutor(string $name, string $contact): void
+    {
+        Expect::same($this->scenario->personIdOf($contact), $this->lastFactsOf($name)->interlocutorId);
+    }
+
     #[Then('le fait publié de :name est absent, révision :revision')]
     public function itsPublishedFactsAreAbsent(string $name, int $revision): void
     {
