@@ -19,6 +19,7 @@ import {
   useContactTimelineLinks,
   useProspectPlaces,
 } from '../queries'
+import { toHandleApart } from '../still-to-handle'
 import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
@@ -92,8 +93,9 @@ export function useContactFeedStillReading(contactId: string): boolean {
 }
 
 /**
- * The contact's activity, told in one feed: the exchanges to come, the soonest first, then their to-dos, then the past
- * exchanges, the most recent first. An exchange planned on a day off says so. Each part loads its next slice by itself
+ * The contact's activity, told in one feed: the exchanges to come, the soonest first, then those passed that nobody
+ * handled yet, then their to-dos, then the past exchanges, the most recent first. An exchange planned on a day off
+ * says so. Each part loads its next slice by itself
  * once the member reaches its end (ADR 0249). Until all of it has loaded, a skeleton holds its place.
  */
 export function ContactActivityFeed({
@@ -110,7 +112,10 @@ export function ContactActivityFeed({
   if (stillReading || !timeline.data || !upcoming.data) {
     return <FeedSkeleton />
   }
-  const past = timeline.data.pages.flatMap((slice) => slice.items)
+  const { toHandle, handled: past } = toHandleApart(
+    timeline.data.pages.flatMap((slice) => slice.items),
+    (exchange) => exchange,
+  )
   const toCome = upcoming.data.pages.flatMap((slice) => slice.items)
 
   return (
@@ -129,6 +134,11 @@ export function ContactActivityFeed({
               )}
             />
           </ContinuedPart>
+        </FeedSection>
+      )}
+      {toHandle.length > 0 && (
+        <FeedSection title={t('exchanges.toHandle')}>
+          <Lines contactId={contactId} label={t('exchanges.toHandle')} exchanges={toHandle} />
         </FeedSection>
       )}
       {toDos}
