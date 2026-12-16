@@ -314,8 +314,8 @@ class GridUnderConstruction {
    * The least left edge of a reaction whose corridors run right of the rows of the lanes above that they cross: those
    * rows hold all their steps already.
    */
-  private clearOfTheLanesAbove(causes: Edge[], lane: Row[]): number {
-    const above = lane[0]?.rank ?? this.rows.length
+  private clearOfTheLanesAbove(causes: Edge[], laneRows: Row[]): number {
+    const above = laneRows[0]?.rank ?? this.rows.length
     return Math.max(
       SIZE.margin,
       ...causes.flatMap((cause) =>
