@@ -160,6 +160,26 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['Audit SI 2028', 70000, 10, 700000], [$revised['name'], $revised['dailyRate'], $revised['days'], $revised['estimatedAmount']]);
     }
 
+    public function testNotesOfMoreThanFiveThousandCharactersAreRefused(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $refused = $this->requestJson('PATCH', '/api/opportunities/'.$id, ['name' => 'Audit SI 2027', 'notes' => str_repeat('a', 5001)]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['notes'], $this->violatedFields($refused));
+    }
+
+    public function testAnOpportunitysNotesAreRevisedThenRead(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $revised = $this->requestJson('PATCH', '/api/opportunities/'.$id, ['name' => 'Audit SI 2027', 'notes' => 'Chez ACME, appel d\'offres en mars']);
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(['Chez ACME, appel d\'offres en mars', 'Chez ACME, appel d\'offres en mars'], [$revised['notes'], $this->requestJson('GET', '/api/opportunities/'.$id)['notes']]);
+    }
+
     public function testAnErasedOpportunityIsGone(): void
     {
         $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');

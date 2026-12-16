@@ -9,10 +9,12 @@ use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpport
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * An opportunity's corrected name, end client, interlocutor and engagement. What is left out is taken off.
+ * An opportunity's corrected name, end client, interlocutor and engagement, and its notes. What is left out is taken off.
  */
 final readonly class OpportunityRevisionInput
 {
+    public const int MAX_NOTES = 5000;
+
     public function __construct(
         public string $name = '',
         #[Assert\Uuid]
@@ -28,6 +30,9 @@ final readonly class OpportunityRevisionInput
         public ?string $startsOn = null,
         #[OA\Property(description: 'How many days it would last')]
         public ?int $days = null,
+        #[Assert\Length(max: self::MAX_NOTES)]
+        #[OA\Property(description: 'What the member writes to keep its context; blank notes are none')]
+        public ?string $notes = null,
     ) {
     }
 
@@ -42,7 +47,7 @@ final readonly class OpportunityRevisionInput
             dailyRate: $this->dailyRate,
             startsOn: OpportunityInput::dayOf($this->startsOn),
             days: $this->days,
-            notes: null,
+            notes: $this->notes,
             executedAt: $at,
         );
     }
