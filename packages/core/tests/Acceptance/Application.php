@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Core\Acceptance;
 
+use Prospecter\Core\Accounts\Application\Account\AccountPage;
 use Prospecter\Core\Accounts\Application\Account\ChangeMyOrganizationLogo\ChangeMyOrganizationLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccount;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\ConsultMyAccountHandler;
 use Prospecter\Core\Accounts\Application\Account\ConsultMyAccount\KeptAccount;
 use Prospecter\Core\Accounts\Application\Account\DiscardRemovedAccountLogo\DiscardRemovedAccountLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ListAccounts\ListAccountsHandler;
+use Prospecter\Core\Accounts\Application\Account\ListTheAccounts\KeptAccountPage;
+use Prospecter\Core\Accounts\Application\Account\ListTheAccounts\ListTheAccounts;
+use Prospecter\Core\Accounts\Application\Account\ListTheAccounts\ListTheAccountsHandler;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\OpenAccount\OpenAccountHandler;
 use Prospecter\Core\Accounts\Application\Account\OpenTheSignedUpAccount\OpenTheSignedUpAccountHandler;
@@ -706,6 +710,7 @@ use Tests\Core\Double\InMemoryFollowUpRepository;
 use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
 use Tests\Core\Double\InMemoryFoundOrganizationRetriever;
 use Tests\Core\Double\InMemoryHeldExchangeRetriever;
+use Tests\Core\Double\InMemoryListedAccountRetriever;
 use Tests\Core\Double\InMemoryListedSignUpRetriever;
 use Tests\Core\Double\InMemoryMailImportsRetriever;
 use Tests\Core\Double\InMemoryMemberPresentationRetriever;
@@ -811,6 +816,7 @@ final class Application
     private readonly InMemoryMyRemindersRetriever $myRemindersRetriever;
     private readonly InMemoryMySignUpRetriever $mySignUpRetriever;
     private readonly InMemoryListedSignUpRetriever $listedSignUpRetriever;
+    private readonly InMemoryListedAccountRetriever $listedAccountRetriever;
     private readonly InMemorySignUpRepository $signUps;
     private readonly InMemoryMyPlatformsRetriever $myPlatformsRetriever;
     private readonly InMemoryMyTeamRetriever $myTeamRetriever;
@@ -971,6 +977,7 @@ final class Application
         $this->myRemindersRetriever = new InMemoryMyRemindersRetriever($database);
         $this->mySignUpRetriever = new InMemoryMySignUpRetriever($database);
         $this->listedSignUpRetriever = new InMemoryListedSignUpRetriever($database);
+        $this->listedAccountRetriever = new InMemoryListedAccountRetriever($database);
         $this->signUps = new InMemorySignUpRepository($database);
         $this->myPlatformsRetriever = new InMemoryMyPlatformsRetriever($database);
         $this->myTeamRetriever = new InMemoryMyTeamRetriever($database);
@@ -1333,6 +1340,13 @@ final class Application
         $kept = new KeptSignUp();
 
         return $this->ask(new ConsultMySignUpHandler($this->mySignUpRetriever), new ConsultMySignUp($id), $kept) ? $kept->signUp : null;
+    }
+
+    public function listTheAccounts(?string $after, int $max): ?AccountPage
+    {
+        $kept = new KeptAccountPage();
+
+        return $this->ask(new ListTheAccountsHandler($this->listedAccountRetriever), new ListTheAccounts($after, $max), $kept) ? $kept->page : null;
     }
 
     public function listTheSignUps(string $list, ?string $after, int $max): ?SignUpPage
