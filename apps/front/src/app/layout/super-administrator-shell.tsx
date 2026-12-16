@@ -9,10 +9,15 @@ import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 
-const ENTRIES = [
+const SIGN_UPS = [
   { to: '/super-admin/sign-ups', label: 'superAdministrator.signUps.toValidate' },
   { to: '/super-admin/sign-ups/refused', label: 'superAdministrator.signUps.refused' },
 ] as const
+
+const SCHOOL_HOLIDAYS = {
+  to: '/super-admin/school-holidays',
+  label: 'superAdministrator.schoolHolidays.title',
+} as const
 
 /** An entry of the mode's menu. The pink mark under it says the page is the one shown. */
 const ENTRY = cn(
@@ -25,8 +30,15 @@ const ENTRY = cn(
  * The super administrator's mode (ADR 0262), apart from Prospecter's shell: a pink banner, so that nobody takes it for
  * an account's screens, its own menu, and the way back to Prospecter.
  */
-export function SuperAdministratorShell({ children }: { children: ReactNode }) {
+export function SuperAdministratorShell({
+  offersSchoolHolidays,
+  children,
+}: {
+  offersSchoolHolidays: boolean
+  children: ReactNode
+}) {
   const { t } = useTranslation()
+  const entries = offersSchoolHolidays ? [...SIGN_UPS, SCHOOL_HOLIDAYS] : SIGN_UPS
 
   return (
     <div className="flex min-h-dvh flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
@@ -49,7 +61,7 @@ export function SuperAdministratorShell({ children }: { children: ReactNode }) {
       </header>
       <nav aria-label={t('superAdministrator.menu')} className="border-b bg-background">
         <ul className="mx-auto flex w-full max-w-400 gap-6 px-4 md:px-8">
-          {ENTRIES.map(({ to, label }) => (
+          {entries.map(({ to, label }) => (
             <li key={to}>
               <Link to={to} activeOptions={{ exact: true }} className={ENTRY}>
                 {t(label)}

@@ -1822,6 +1822,13 @@ export const fr = {
     banner: 'Mode super administrateur',
     menu: 'Menu du super administrateur',
     back: 'Revenir à Prospecter',
+    schoolHolidays: {
+      title: 'Vacances scolaires',
+      description:
+        'Le calendrier de vente de chaque compte montre les vacances scolaires publiées par l’Éducation nationale. Elles sont reprises tous les six mois ; synchronisez-les dès qu’une nouvelle année scolaire est publiée.',
+      synchronize: 'Synchroniser les vacances scolaires',
+      synchronized: 'Les vacances scolaires sont synchronisées.',
+    },
     signUps: {
       toValidate: 'Inscriptions à valider',
       toValidateDescription: 'Les inscriptions dont l’e-mail est confirmé, les plus anciennes d’abord.',

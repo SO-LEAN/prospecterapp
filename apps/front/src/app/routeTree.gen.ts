@@ -22,6 +22,7 @@ import { Route as AuthSignInRouteImport } from './../routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './../routes/auth/sign-up'
 import { Route as BookingCodeRouteImport } from './../routes/booking.$code'
 import { Route as SuperAdminIndexRouteImport } from './../routes/super-admin/index'
+import { Route as SuperAdminSchoolHolidaysRouteImport } from './../routes/super-admin/school-holidays'
 import { Route as AppCampaignsIndexRouteImport } from './../routes/_app/campaigns/index'
 import { Route as AppCampaignsCampaignIdRouteImport } from './../routes/_app/campaigns/$campaignId'
 import { Route as AppCampaignsNewRouteImport } from './../routes/_app/campaigns/new'
@@ -111,6 +112,12 @@ const SuperAdminIndexRoute = SuperAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SuperAdminRoute,
 } as any)
+const SuperAdminSchoolHolidaysRoute =
+  SuperAdminSchoolHolidaysRouteImport.update({
+    id: '/school-holidays',
+    path: '/school-holidays',
+    getParentRoute: () => SuperAdminRoute,
+  } as any)
 const AppCampaignsIndexRoute = AppCampaignsIndexRouteImport.update({
   id: '/campaigns/',
   path: '/campaigns/',
@@ -248,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
+  '/super-admin/school-holidays': typeof SuperAdminSchoolHolidaysRoute
   '/super-admin/': typeof SuperAdminIndexRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
   '/campaigns/new': typeof AppCampaignsNewRoute
@@ -283,6 +291,7 @@ export interface FileRoutesByTo {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
+  '/super-admin/school-holidays': typeof SuperAdminSchoolHolidaysRoute
   '/': typeof AppIndexRoute
   '/super-admin': typeof SuperAdminIndexRoute
   '/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -323,6 +332,7 @@ export interface FileRoutesById {
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/booking/$code': typeof BookingCodeRoute
+  '/super-admin/school-holidays': typeof SuperAdminSchoolHolidaysRoute
   '/_app/': typeof AppIndexRoute
   '/super-admin/': typeof SuperAdminIndexRoute
   '/_app/campaigns/$campaignId': typeof AppCampaignsCampaignIdRoute
@@ -364,6 +374,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/booking/$code'
+    | '/super-admin/school-holidays'
     | '/super-admin/'
     | '/campaigns/$campaignId'
     | '/campaigns/new'
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/booking/$code'
+    | '/super-admin/school-holidays'
     | '/'
     | '/super-admin'
     | '/campaigns/$campaignId'
@@ -438,6 +450,7 @@ export interface FileRouteTypes {
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/booking/$code'
+    | '/super-admin/school-holidays'
     | '/_app/'
     | '/super-admin/'
     | '/_app/campaigns/$campaignId'
@@ -566,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/super-admin/'
       preLoaderRoute: typeof SuperAdminIndexRouteImport
+      parentRoute: typeof SuperAdminRoute
+    }
+    '/super-admin/school-holidays': {
+      id: '/super-admin/school-holidays'
+      path: '/school-holidays'
+      fullPath: '/super-admin/school-holidays'
+      preLoaderRoute: typeof SuperAdminSchoolHolidaysRouteImport
       parentRoute: typeof SuperAdminRoute
     }
     '/_app/campaigns/': {
@@ -815,12 +835,14 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface SuperAdminRouteChildren {
+  SuperAdminSchoolHolidaysRoute: typeof SuperAdminSchoolHolidaysRoute
   SuperAdminIndexRoute: typeof SuperAdminIndexRoute
   SuperAdminSignUpsRefusedRoute: typeof SuperAdminSignUpsRefusedRoute
   SuperAdminSignUpsIndexRoute: typeof SuperAdminSignUpsIndexRoute
 }
 
 const SuperAdminRouteChildren: SuperAdminRouteChildren = {
+  SuperAdminSchoolHolidaysRoute: SuperAdminSchoolHolidaysRoute,
   SuperAdminIndexRoute: SuperAdminIndexRoute,
   SuperAdminSignUpsRefusedRoute: SuperAdminSignUpsRefusedRoute,
   SuperAdminSignUpsIndexRoute: SuperAdminSignUpsIndexRoute,
