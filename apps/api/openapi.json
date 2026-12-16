@@ -14629,6 +14629,15 @@
                             }
                         ]
                     },
+                    "lastExchange": {
+                        "description": "The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count",
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/FollowUpExchangeResource"
+                            }
+                        ]
+                    },
                     "_links": {
                         "$ref": "#/components/schemas/ContactInListLinksResource"
                     }

@@ -6,12 +6,14 @@ namespace App\Contacts\Resource;
 
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
+use App\Prospecting\Resource\FollowUpExchangeResource;
 use App\Shared\Resource\ImageResource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
- * A contact in the list, with the organizations they work for and the tags they carry.
+ * A contact in the list, with the organizations they work for, the tags they carry and the last exchange held with
+ * them.
  */
 final readonly class ContactInListResource
 {
@@ -32,6 +34,8 @@ final readonly class ContactInListResource
         public TagsOfContactResource $tags,
         #[OA\Property(description: 'The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds')]
         public ?HolderResource $heldBy,
+        #[OA\Property(description: 'The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count')]
+        public ?FollowUpExchangeResource $lastExchange,
         #[SerializedName('_links')]
         public ContactInListLinksResource $links,
     ) {

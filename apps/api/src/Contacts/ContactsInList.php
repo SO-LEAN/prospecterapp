@@ -14,7 +14,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * A part of the compositions that show contacts in a list (ADR 0217). PersonalData reads each contact's card, as the
- * reader may read it. Prospecting gives their organizations, and the holder of those another member must attach.
+ * reader may read it. Prospecting gives their organizations, the last exchange held with them, and the holder of
+ * those another member must attach.
  * Campaigns gives the tags they carry. Each context answers its own query, in one batch, and the parts are joined by
  * the contacts' ids.
  */
@@ -26,6 +27,7 @@ final readonly class ContactsInList
         private OrganizationsOfContacts $organizationsOfContacts,
         private TagsOfContacts $tagsOfContacts,
         private HoldersOfContacts $holdersOfContacts,
+        private LastExchangesOfContacts $lastExchangesOfContacts,
         private ContactInListResourceFactory $contactInListResourceFactory,
     ) {
     }
@@ -54,10 +56,11 @@ final readonly class ContactsInList
         $organizations = $this->organizationsOfContacts->read($reader, $contactIds);
         $tags = $this->tagsOfContacts->read($reader, $contactIds);
         $holders = $this->holdersOfContacts->read($reader, $contactIds);
+        $lastExchanges = $this->lastExchangesOfContacts->read($reader, $contactIds);
         $contacts = [];
 
         foreach ($cards as $card) {
-            $contacts[$card->id] = $this->contactInListResourceFactory->create($card, $organizations[$card->id] ?? [], $tags[$card->id] ?? TagsOfContactResource::none(), $holders[$card->id] ?? null);
+            $contacts[$card->id] = $this->contactInListResourceFactory->create($card, $organizations[$card->id] ?? [], $tags[$card->id] ?? TagsOfContactResource::none(), $holders[$card->id] ?? null, $lastExchanges[$card->id] ?? null);
         }
 
         return $contacts;
