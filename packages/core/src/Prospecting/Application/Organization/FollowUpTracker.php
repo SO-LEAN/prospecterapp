@@ -49,13 +49,13 @@ final readonly class FollowUpTracker
     /**
      * Counts an opportunity open, won or lost with the organization, or no longer counts it once it is erased.
      */
-    public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpportunityId $opportunity, OpportunityState $state, \DateTimeImmutable $asOf): void
+    public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpenOpportunity $opportunity, OpportunityState $state, \DateTimeImmutable $asOf): void
     {
         $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => match ($state) {
-            OpportunityState::Open => $followUp->opening(new OpenOpportunity($opportunity)),
-            OpportunityState::Won => $followUp->winning($opportunity),
-            OpportunityState::Lost => $followUp->losing($opportunity),
-            OpportunityState::Erased => $followUp->erasing($opportunity),
+            OpportunityState::Open => $followUp->opening($opportunity),
+            OpportunityState::Won => $followUp->winning($opportunity->id),
+            OpportunityState::Lost => $followUp->losing($opportunity->id),
+            OpportunityState::Erased => $followUp->erasing($opportunity->id),
         });
     }
 

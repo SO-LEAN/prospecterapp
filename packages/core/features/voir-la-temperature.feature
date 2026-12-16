@@ -167,3 +167,15 @@ Fonctionnalité: La température d'une organisation et d'un contact
     Alors je vois la température de mes contacts :
       | contact        | température |
       | Nicolas Bonnet | jaune       |
+
+  Scénario: Une opportunité ouverte rend son interlocuteur rouge
+    Soit le contact "Julie Martin" de "Safran"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 02/06/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran" et le contact "Nicolas Bonnet"
+    Quand je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+      | Julie Martin   |
+    Alors je vois la température de mes contacts :
+      | contact        | température |
+      | Nicolas Bonnet | rouge       |
+      | Julie Martin   | gris        |

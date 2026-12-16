@@ -18,6 +18,7 @@ final class TrackOpportunityPolicyTest extends TestCase
     private const string ACCOUNT = '01960000-0000-7000-8000-000000000001';
     private const string OPPORTUNITY = '01960000-0000-7000-8000-000000000002';
     private const string ORGANIZATION = '01960000-0000-7000-8000-000000000003';
+    private const string INTERLOCUTOR = '01960000-0000-7000-8000-000000000004';
     private const string AT = '2026-12-14 16:30 UTC';
 
     public function testAWonOpportunityCountsForItsOrganization(): void
@@ -46,6 +47,11 @@ final class TrackOpportunityPolicyTest extends TestCase
         $this->assertEquals(self::tracking('lost', 3), new TrackOpportunityPolicy()(self::facts(present: true, outcome: 'lost')));
     }
 
+    public function testTheTrackingNamesTheInterlocutor(): void
+    {
+        $this->assertSame(self::INTERLOCUTOR, new TrackOpportunityPolicy()(self::facts(present: true, outcome: null, interlocutor: self::INTERLOCUTOR))?->interlocutorId);
+    }
+
     public function testAFactWithoutItsOrganizationAsksForNothing(): void
     {
         $this->assertNull(new TrackOpportunityPolicy()(self::facts(present: false, outcome: null, organization: null)));
@@ -63,10 +69,10 @@ final class TrackOpportunityPolicyTest extends TestCase
         );
     }
 
-    private static function facts(bool $present, ?string $outcome, ?string $organization = self::ORGANIZATION): OpportunityFactsChanged
+    private static function facts(bool $present, ?string $outcome, ?string $organization = self::ORGANIZATION, ?string $interlocutor = null): OpportunityFactsChanged
     {
         $at = new \DateTimeImmutable(self::AT);
 
-        return new OpportunityFactsChanged(self::ACCOUNT, self::OPPORTUNITY, $present ? 3 : 0, $present, [], [], $outcome, null, null === $outcome ? null : $at, $at, $organization);
+        return new OpportunityFactsChanged(self::ACCOUNT, self::OPPORTUNITY, $present ? 3 : 0, $present, [], [], $outcome, null, null === $outcome ? null : $at, $at, $organization, $interlocutor);
     }
 }

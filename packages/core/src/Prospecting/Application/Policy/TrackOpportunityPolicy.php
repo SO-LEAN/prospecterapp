@@ -11,7 +11,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
  * When Sales reports an opportunity's facts, the follow-up of the organization it deals with is recomputed: the
- * opportunity is open, won, lost or erased. A fact recorded before the facts named an organization asks for nothing:
+ * opportunity is open, won, lost or erased, and names its interlocutor. A fact recorded before the facts named an organization asks for nothing:
  * `app:follow-ups:rebuild` reads those opportunities again.
  */
 final readonly class TrackOpportunityPolicy implements Policy
@@ -29,6 +29,7 @@ final readonly class TrackOpportunityPolicy implements Policy
             state: self::stateOf($facts)->value,
             revision: $facts->revision,
             executedAt: $facts->occurredAt,
+            interlocutorId: $facts->interlocutorId,
         );
     }
 

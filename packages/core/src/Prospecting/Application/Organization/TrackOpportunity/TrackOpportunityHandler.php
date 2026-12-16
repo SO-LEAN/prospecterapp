@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity;
 
 use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityState;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -25,7 +27,7 @@ final readonly class TrackOpportunityHandler implements CommandHandler
         $this->tracker->trackOpportunity(
             new AccountId($command->accountId),
             new OrganizationId($command->organizationId),
-            new OpportunityId($command->opportunityId),
+            new OpenOpportunity(new OpportunityId($command->opportunityId), null === $command->interlocutorId ? null : new ContactId($command->interlocutorId), $command->revision),
             OpportunityState::from($command->state),
             $command->executedAt,
         );
