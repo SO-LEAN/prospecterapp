@@ -140,6 +140,7 @@ const suggested: SuggestedTags = {
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
   geographic: [],
+  ofOrganizations: [],
 }
 
 const theExchangeOfAda: ExchangeDetail = {

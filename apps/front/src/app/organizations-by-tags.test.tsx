@@ -57,6 +57,7 @@ const suggested: SuggestedTags = {
   own: ['#SALON_2026'],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#67', '#GRAND_EST'],
   geographic: ['#67', '#GRAND_EST'],
+  ofOrganizations: ['#NEVER_CONTACTED', '#CONTACTED', '#IN_CONVERSATION', '#CUSTOMER', '#67', '#GRAND_EST'],
 }
 
 /** Who carries which tags. The API returns the organizations that carry every requested tag, newest first, with their count. */
@@ -207,7 +208,7 @@ describe('my organizations by their tags', () => {
     )
   })
 
-  it('narrows the list to the organizations carrying every tag added, the geographic ones proposed after the others', async () => {
+  it('narrows the list to the organizations carrying every tag added, the automatic ones proposed after the others', async () => {
     const tagsAsked = theApiAnswers()
     const router = await renderTheSpaAt('/organizations?tags=ESN')
     await screen.findByText('2 organisations trouvées')
@@ -217,7 +218,7 @@ describe('my organizations by their tags', () => {
     expect(groups.map((group) => group.querySelector('legend')?.textContent)).toEqual([
       'Type d’organisation',
       'Mes tags',
-      'Géographiques',
+      'Automatiques',
     ])
     await userEvent.click(screen.getByRole('option', { name: '#67' }))
 

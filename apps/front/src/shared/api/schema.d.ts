@@ -4622,12 +4622,15 @@ export interface components {
              */
             own: string[];
             /**
-             * @description The tags that Prospecter sets, to search the contacts by and never put by hand: the tags for how a contact is reached, then the geographic tags its organizations carry, sorted by name
+             * @description The tags that Prospecter sets, to search the contacts by and never put by hand: the tags for how a contact is reached, those of a contact's prospecting status, then the geographic tags its organizations carry, sorted by name
              * @example [
              *       "#EMAIL",
              *       "#PHONE",
              *       "#SMS",
              *       "#LINKEDIN",
+             *       "#NEVER_CONTACTED",
+             *       "#CONTACTED",
+             *       "#IN_CONVERSATION",
              *       "#67",
              *       "#GRAND_EST",
              *       "#STRASBOURG"
@@ -4643,6 +4646,19 @@ export interface components {
              *     ]
              */
             geographic: string[];
+            /**
+             * @description The tags that Prospecter sets, to search the organizations by and never put by hand: those of their prospecting status, then the geographic tags they carry, sorted by name
+             * @example [
+             *       "#NEVER_CONTACTED",
+             *       "#CONTACTED",
+             *       "#IN_CONVERSATION",
+             *       "#CUSTOMER",
+             *       "#67",
+             *       "#GRAND_EST",
+             *       "#STRASBOURG"
+             *     ]
+             */
+            ofOrganizations: string[];
         };
         RecipientLinksResource: {
             remove?: components["schemas"]["LinkResource"];
