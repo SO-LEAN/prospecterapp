@@ -1,4 +1,5 @@
 # language: fr
+@ConsultTimeline @ConsultExchange @ConsultOrganization @ConsultPerson @CorrectExchangeText
 Fonctionnalité: Reconnaître ce qu'une IA a créé
   En tant que prospecteur qui a branché une IA sur Prospecter
   Je veux voir d'un coup d'œil les organisations, les contacts et les échanges qu'elle a créés pour moi

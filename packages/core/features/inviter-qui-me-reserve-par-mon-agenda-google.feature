@@ -1,4 +1,5 @@
 # language: fr
+@PushExchange
 Fonctionnalité: Inviter qui me réserve par mon agenda Google
   En tant que personne qui a réservé un créneau d'un prospecteur par son lien public
   Je veux recevoir l'invitation de son agenda Google, avec le lien Meet ou le numéro où il m'appellera, et ses mises à jour
