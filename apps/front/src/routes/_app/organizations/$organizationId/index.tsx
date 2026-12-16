@@ -18,6 +18,7 @@ import {
 } from '@/features/exchanges/components/organization-activity-feed'
 import type { Chosen } from '@/features/exchanges/components/with-the-chosen'
 import { organizationTimelineQuery } from '@/features/exchanges/queries'
+import { OrganizationOpportunities } from '@/features/opportunities/components/card-opportunities'
 import { AddressSection } from '@/features/organizations/components/address-section'
 import { ContactDetailsSection } from '@/features/organizations/components/contact-details-section'
 import { ContactsSection } from '@/features/organizations/components/contacts-section'
@@ -93,6 +94,12 @@ function OrganizationPage() {
   useRememberTheCard({ kind: 'organization', id: organization.id })
   const rail = (
     <Rail label={t('organizations.rail')}>
+      {organization._links.opportunities && (
+        <OrganizationOpportunities
+          organization={{ id: organization.id, name }}
+          openOpportunity={organization._links.openOpportunity}
+        />
+      )}
       <ContactsSection organization={organization} reach={(contact) => <ContactReach contact={contact} />} />
       <ContactDetailsSection organization={organization} />
       <LegalIdentitySection organization={organization} />
