@@ -14,6 +14,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Milestone;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
@@ -148,6 +149,16 @@ final class FollowUpTest extends TestCase
         yield 'a call planned at the moment' => [[ExchangeStatus::Planned, '2026-11-20 10:00', Channel::Call]];
         yield 'a call logged missed' => [[ExchangeStatus::Missed, '2026-11-19 09:00', Channel::Call]];
         yield 'a video call planned that has passed' => [[ExchangeStatus::Planned, '2026-11-19 09:00', Channel::VideoCall]];
+    }
+
+    public function testItsTemperatureFollowsItsLastConversationNotAMessageSentSince(): void
+    {
+        $followUp = $this->followUpOf([
+            $this->exchange(ExchangeStatus::Done, '2026-10-01 09:00', Channel::Call),
+            $this->exchange(ExchangeStatus::Done, '2026-11-19 09:00', Channel::Email),
+        ]);
+
+        $this->assertSame(Temperature::Cool, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
     }
 
     private function exchange(ExchangeStatus $status, string $at, Channel $channel): TrackedExchange

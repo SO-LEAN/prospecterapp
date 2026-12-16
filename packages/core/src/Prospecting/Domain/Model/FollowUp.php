@@ -7,10 +7,10 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Where an account stands with one of its organizations: the last exchange held, the exchanges planned, the to-dos
- * still open, and its prospecting status. It is a projection, recomputed from the exchanges and to-dos the
- * organization keeps, and from the opportunities won with it that Sales reports. Sales reports them in no order, so
- * the follow-up also keeps the opportunities erased: an erased opportunity is never won again.
+ * Where an account stands with one of its organizations: the last exchange held, the last conversation, the exchanges
+ * planned, the to-dos still open, and its prospecting status. It is a projection, recomputed from the exchanges and
+ * to-dos the organization keeps, and from the opportunities won with it that Sales reports. Sales reports them in no
+ * order, so the follow-up also keeps the opportunities erased: an erased opportunity is never won again.
  */
 final readonly class FollowUp
 {
@@ -27,6 +27,7 @@ final readonly class FollowUp
         private int $openToDos,
         private ?Due $nextDue,
         private ProspectingStatus $byExchanges,
+        private ?Milestone $lastConversation,
         private array $wonOpportunities = [],
         private array $erasedOpportunities = [],
     ) {
@@ -38,7 +39,7 @@ final readonly class FollowUp
      */
     public static function of(AccountId $accountId, OrganizationId $organization, array $exchanges, array $openToDos): self
     {
-        return new self($accountId, $organization, Milestone::lastHeldAmong($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges));
+        return new self($accountId, $organization, Milestone::lastHeldAmong($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges));
     }
 
     /**
@@ -175,6 +176,14 @@ final readonly class FollowUp
     public function changesTheStatusOf(?self $kept): bool
     {
         return $this->prospectingStatus() !== ($kept?->prospectingStatus() ?? ProspectingStatus::NeverContacted);
+    }
+
+    /**
+     * How warm the relation is: its last conversation tells.
+     */
+    public function temperatureAsOf(\DateTimeImmutable $asOf): Temperature
+    {
+        return Temperature::since($this->lastConversation?->at, $asOf);
     }
 
     public function openToDos(): int

@@ -20,9 +20,26 @@ final readonly class Milestone
      */
     public static function lastHeldAmong(array $exchanges): ?self
     {
-        $held = array_filter($exchanges, static fn (TrackedExchange $exchange): bool => $exchange->status->wasHeld());
-        usort($held, static fn (TrackedExchange $one, TrackedExchange $other): int => $other->at <=> $one->at);
+        return self::latestOf(array_filter($exchanges, static fn (TrackedExchange $exchange): bool => $exchange->status->wasHeld()));
+    }
 
-        return null === ($last = $held[0] ?? null) ? null : new self($last->at, $last->channel);
+    /**
+     * The latest of the conversations: the exchanges the other side answered. None without one.
+     *
+     * @param list<TrackedExchange> $exchanges
+     */
+    public static function lastConversationAmong(array $exchanges): ?self
+    {
+        return self::latestOf(array_filter($exchanges, static fn (TrackedExchange $exchange): bool => $exchange->isAConversation()));
+    }
+
+    /**
+     * @param array<TrackedExchange> $exchanges
+     */
+    private static function latestOf(array $exchanges): ?self
+    {
+        usort($exchanges, static fn (TrackedExchange $one, TrackedExchange $other): int => $other->at <=> $one->at);
+
+        return null === ($last = $exchanges[0] ?? null) ? null : new self($last->at, $last->channel);
     }
 }
