@@ -32,6 +32,8 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHeldExchanges;
 use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchanges;
 use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\HeldExchangeResponse;
+use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\ConsultProspectingStatuses;
+use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\KeptProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\CandidateResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
@@ -133,6 +135,8 @@ final class PublishedLanguageContext implements Context
      * @var list<string>
      */
     private array $contactsFound = [];
+
+    private KeptProspectingStatuses $statuses;
 
     #[Given(':name est membre de :account avec le droit aux données personnelles')]
     public function aMemberManagingPersonalData(string $name, string $account): void
@@ -334,6 +338,25 @@ final class PublishedLanguageContext implements Context
     {
         $this->asked = array_combine(array_map($this->scenario->idOf(...), $organizations->getColumn(0)), $organizations->getColumn(0));
         $this->answered = $this->application->whichAreProspected(new WhichAreProspected(array_keys($this->asked), $this->scenario->accountIdOf($account)->value));
+    }
+
+    #[When('/^un autre contexte demande à Prospecting où en est "(?<account>[^"]+)" avec "(?<organization>[^"]+)", "(?<contact>[^"]+)" et "(?<other>[^"]+)"$/')]
+    public function anotherContextAsksTheStatuses(string $account, string $organization, string $contact, string $other): void
+    {
+        $this->statuses = $this->application->consultProspectingStatuses(new ConsultProspectingStatuses(
+            $this->scenario->accountIdOf($account)->value,
+            [$this->scenario->idOf($organization)],
+            [$this->scenario->personIdOf($contact), $this->scenario->personIdOf($other)],
+        ));
+    }
+
+    #[Then('/^Prospecting répond les statuts « (?<organization>[^»]+) », « (?<contact>[^»]+) » et « (?<other>[^»]+) »$/')]
+    public function prospectingAnswersTheStatuses(string $organization, string $contact, string $other): void
+    {
+        Expect::same(
+            [[Vocabulary::prospectingStatus($organization)], [Vocabulary::contactProspectingStatus($contact), Vocabulary::contactProspectingStatus($other)]],
+            [array_values($this->statuses->organizations), array_values($this->statuses->contacts)],
+        );
     }
 
     #[When('un autre contexte demande à Prospecting les noms, pour :account, de :')]

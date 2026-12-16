@@ -353,7 +353,6 @@ use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\Downlo
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\KeptDownload;
 use Prospecter\Core\Prospecting\Application\Attachment\KeepImportedAttachment\KeepImportedAttachmentHandler;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachmentHandler;
-use Prospecter\Core\Prospecting\Application\ConsultProspectingStatuses\ConsultProspectingStatusesHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\AttachContactToAttachHandler;
@@ -432,6 +431,7 @@ use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNoted;
 use Prospecter\Core\Prospecting\Application\Exchange\SendingNoted\SendingNotedHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\StopKeepingExchange\StopKeepingExchangeHandler;
 use Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler;
+use Prospecter\Core\Prospecting\Application\Facts\ConsultProspectingStatuses\ConsultProspectingStatusesHandler;
 use Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler;
 use Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler;
 use Prospecter\Core\Prospecting\Application\Facts\PublishExchangeFacts\PublishExchangeFactsHandler;
@@ -573,6 +573,8 @@ use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultHel
 use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\ConsultPlannedExchanges;
 use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\HeldExchangeResponse;
 use Prospecter\Core\Prospecting\Contract\Service\ConsultHeldExchanges\KeptHeldExchanges;
+use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\ConsultProspectingStatuses;
+use Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\KeptProspectingStatuses;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentificationResponse;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\IdentifyOrganizations;
 use Prospecter\Core\Prospecting\Contract\Service\IdentifyOrganizations\KeptOrganizationIdentifications;
@@ -922,6 +924,7 @@ final class Application
     private readonly CampaignsFactRecorder $campaignsFactRecorder;
     private readonly ProspectingStatusRecorder $campaignsStatusRecorder;
     private readonly ProspectingProspectingStatuses $prospectingStatuses;
+    private readonly ConsultProspectingStatusesHandler $consultProspectingStatusesService;
     private readonly InMemoryContactTagsRetriever $contactTagsRetriever;
     private readonly InMemoryTaggedContactsRetriever $taggedContactsRetriever;
     private readonly InMemoryTaggedOrganizationsRetriever $taggedOrganizationsRetriever;
@@ -1075,7 +1078,8 @@ final class Application
         $this->campaignsFacts = new InMemoryCampaignsFactRepository($database);
         $this->campaignsFactRecorder = new CampaignsFactRecorder($this->campaignsFacts);
         $this->campaignsStatusRecorder = new ProspectingStatusRecorder(new InMemoryProspectingStatusRepository($database));
-        $this->prospectingStatuses = new ProspectingProspectingStatuses(new ConsultProspectingStatusesHandler($this->followUps, $this->contactFollowUps));
+        $this->consultProspectingStatusesService = new ConsultProspectingStatusesHandler($this->followUps, $this->contactFollowUps);
+        $this->prospectingStatuses = new ProspectingProspectingStatuses($this->consultProspectingStatusesService);
         $this->contactTagsRetriever = new InMemoryContactTagsRetriever($database);
         $this->taggedContactsRetriever = new InMemoryTaggedContactsRetriever($database, $this->contactTagsRetriever);
         $this->taggedOrganizationsRetriever = new InMemoryTaggedOrganizationsRetriever($database, $this->tagsRetriever);
@@ -2323,6 +2327,14 @@ final class Application
         ($this->whichAreProspectedService)($query, $kept);
 
         return $kept->organizationIds;
+    }
+
+    public function consultProspectingStatuses(ConsultProspectingStatuses $query): KeptProspectingStatuses
+    {
+        $kept = new KeptProspectingStatuses();
+        ($this->consultProspectingStatusesService)($query, $kept);
+
+        return $kept;
     }
 
     /**

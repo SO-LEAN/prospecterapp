@@ -5,6 +5,7 @@
 @ListExchangeFacts @ListOrganizationFacts @NameOrganizationsOfContacts @WhichAreProspected
 @WhichContactsHaveExchangesOfCampaign @WhichEmailsHaveTheseOrganizations @WhichOrganizationsHaveTheseEmails
 @WhichOrganizationsNameTheseContacts @IdentifyOrganizations @NameOrganizations @ListOpportunityFacts
+@ConsultProspectingStatuses
 Fonctionnalité: Le langage publié des contextes
   En tant que contexte de Prospecter
   Je veux poser à un autre contexte les seules questions qu'il publie, sur plusieurs éléments à la fois
@@ -216,6 +217,22 @@ Fonctionnalité: Le langage publié des contextes
     Quand un autre contexte demande à Prospecting lesquelles sont prospectées par "Concurrent" :
       | ACME |
     Alors Prospecting ne répond aucune
+
+  Scénario: Prospecting dit où en est un compte avec ses organisations et ses contacts
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et le contact "Grace Hopper" de "ACME"
+    Et nous sommes le 16/11/2026 à 10h00
+    Et je note un e-mail envoyé à "Ada Lovelace" le 15/11/2026 à 9h00
+    Quand un autre contexte demande à Prospecting où en est "SOLEAN IT" avec "ACME", "Ada Lovelace" et "Grace Hopper"
+    Alors Prospecting répond les statuts « Contactée », « Contacté » et « Jamais contacté »
+
+  Scénario: Prospecting dit qu'un autre compte n'a jamais contacté ses organisations ni ses contacts
+    Soit je suis connecté en tant que prospecteur de "SOLEAN IT"
+    Et le contact "Grace Hopper" de "ACME"
+    Et nous sommes le 16/11/2026 à 10h00
+    Et je note un e-mail envoyé à "Ada Lovelace" le 15/11/2026 à 9h00
+    Quand un autre contexte demande à Prospecting où en est "Concurrent" avec "ACME", "Ada Lovelace" et "Grace Hopper"
+    Alors Prospecting répond les statuts « Jamais contactée », « Jamais contacté » et « Jamais contacté »
 
   Scénario: Prospecting nomme les organisations que prospecte un compte
     Soit l'organisation "Globex" appartient à "SOLEAN IT"
