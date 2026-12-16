@@ -12,7 +12,7 @@ use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\LastExchangeWithContact;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\ConsultTemperaturesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperatures;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -90,7 +90,7 @@ final class LastExchangesOfContactsContext implements Context
     public function iConsultTheTemperatureOfMyContacts(TableNode $contacts): void
     {
         $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
-        $this->temperatures = $this->application->consultTemperaturesOfContacts(new ConsultTemperaturesOfContacts($this->application->signedIn(), $this->application->now(), array_keys($this->asked)));
+        $this->temperatures = $this->application->getContactsTemperatures(new GetContactsTemperatures($this->application->signedIn(), $this->application->now(), array_keys($this->asked)));
     }
 
     #[Then('je vois la température de mes contacts :')]

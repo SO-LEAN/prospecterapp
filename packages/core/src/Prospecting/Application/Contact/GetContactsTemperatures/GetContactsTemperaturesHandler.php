@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts;
+namespace Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures;
 
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
@@ -18,13 +18,13 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
  * Reads the follow-ups of the reader's account. A contact is hot while an opportunity still open names them as its
  * interlocutor. A contact without a follow-up, or another account's contact, has no temperature.
  */
-final readonly class ConsultTemperaturesOfContactsHandler implements QueryHandler
+final readonly class GetContactsTemperaturesHandler implements QueryHandler
 {
     public function __construct(private ContactFollowUpRepository $followUps, private FollowUpRepository $organizations, private Prospectors $prospectors)
     {
     }
 
-    public function __invoke(ConsultTemperaturesOfContacts $query, ConsultTemperaturesOfContactsOutput $output): void
+    public function __invoke(GetContactsTemperatures $query, GetContactsTemperaturesOutput $output): void
     {
         $prospector = $this->prospectors->prospectorFrom(new MemberId($query->prospectorId));
         $temperatures = array_fill_keys($query->personIds, Temperature::None->value);

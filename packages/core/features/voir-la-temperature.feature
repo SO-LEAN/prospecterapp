@@ -1,5 +1,5 @@
 # language: fr
-@SearchProspectedOrganizations @ConsultOrganization @ConsultTemperaturesOfContacts @TrackFollowUp @TrackContactFollowUp
+@SearchProspectedOrganizations @ConsultOrganization @GetContactsTemperatures @TrackFollowUp @TrackContactFollowUp
 Fonctionnalité: La température d'une organisation et d'un contact
   En tant que prospecteur
   Je veux voir où la relation est chaude et où elle refroidit
@@ -189,3 +189,4 @@ Fonctionnalité: La température d'une organisation et d'un contact
     Alors je vois la température de mes contacts :
       | contact        | température |
       | Nicolas Bonnet | rouge       |
+

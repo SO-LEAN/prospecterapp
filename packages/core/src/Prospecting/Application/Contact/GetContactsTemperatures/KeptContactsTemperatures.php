@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts;
+namespace Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures;
 
 /**
  * Keeps the answer unchanged, for a client that reads it instead of showing it (ADR 0085).
  */
-final class KeptTemperaturesOfContacts implements ConsultTemperaturesOfContactsOutput
+final class KeptContactsTemperatures implements GetContactsTemperaturesOutput
 {
     /**
      * @var array<string, string>

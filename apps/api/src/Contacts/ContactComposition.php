@@ -45,7 +45,7 @@ final readonly class ContactComposition
         private ImageResourceFactory $images,
         private ContactOpportunities $opportunities,
         private ProspectingStatusesOfContacts $prospectingStatuses,
-        private TemperaturesOfContacts $temperatures,
+        private ContactsTemperatures $temperatures,
     ) {
     }
 
