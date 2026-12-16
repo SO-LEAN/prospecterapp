@@ -544,6 +544,68 @@ describe('the organizations’ table', () => {
       expect(router.state.location.href).not.toContain('withoutNextStep')
     })
 
+    it('keeps only the organizations of the status chosen, which the address names', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&status=inConversation': aSlice([safran]),
+      })
+      const router = await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      await userEvent.click(
+        within(screen.getByRole('group', { name: 'Statut' })).getByRole('button', {
+          name: 'En conversation',
+        }),
+      )
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Safran SA']))
+      expect(screen.getByRole('button', { name: 'En conversation' })).toHaveAttribute('aria-pressed', 'true')
+      expect(router.state.location.search).toMatchObject({ status: 'inConversation' })
+    })
+
+    it('keeps the organizations of each status chosen, in the order the statuses follow', async () => {
+      theApiAnswers({
+        '/api/organizations?q=&status=inConversation': aSlice([safran]),
+        [`/api/organizations?${new URLSearchParams({ q: '', status: 'contacted,inConversation' })}`]: aSlice([
+          acme,
+          safran,
+        ]),
+      })
+      const router = await renderTheSpaAt('/organizations?status=inConversation')
+      await screen.findByRole('link', { name: 'Safran SA' })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Contactée' }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Organisation 1', 'Safran SA']))
+      expect(router.state.location.search).toMatchObject({ status: 'contacted,inConversation' })
+    })
+
+    it('leaves out of the search a status the address names that is none', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&status=inConversation': aSlice([safran]),
+      })
+      await renderTheSpaAt('/organizations?status=inConversation,warm')
+
+      await screen.findByRole('link', { name: 'Safran SA' })
+      expect(theNamesInTheTable()).toEqual(['Safran SA'])
+      expect(screen.getByRole('button', { name: 'En conversation' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('lists them all again once no status is chosen, which the address no longer names', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&status=inConversation': aSlice([safran]),
+      })
+      const router = await renderTheSpaAt('/organizations?status=inConversation')
+      await screen.findByRole('link', { name: 'Safran SA' })
+
+      await userEvent.click(screen.getByRole('button', { name: 'En conversation' }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Organisation 1', 'Safran SA']))
+      expect(router.state.location.href).not.toContain('status')
+    })
+
     it('flags « À relancer » the organizations the core lists to follow up', async () => {
       const inConversation = { openToDos: 0, prospectingStatus: 'inConversation' } as const
       theApiAnswers({
