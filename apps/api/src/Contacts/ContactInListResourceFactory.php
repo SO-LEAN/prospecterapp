@@ -29,7 +29,7 @@ final readonly class ContactInListResourceFactory
     /**
      * @param list<OrganizationOfContactResource> $organizations
      */
-    public function create(PersonCard $contact, array $organizations, TagsOfContactResource $tags, ?HolderResource $heldBy, ?FollowUpExchangeResource $lastExchange, string $prospectingStatus): ContactInListResource
+    public function create(PersonCard $contact, array $organizations, TagsOfContactResource $tags, ?HolderResource $heldBy, ?FollowUpExchangeResource $lastExchange, string $prospectingStatus, string $temperature): ContactInListResource
     {
         return new ContactInListResource(
             id: $contact->id,
@@ -44,6 +44,7 @@ final readonly class ContactInListResourceFactory
             heldBy: $heldBy,
             lastExchange: $lastExchange,
             prospectingStatus: $prospectingStatus,
+            temperature: $temperature,
             links: new ContactInListLinksResource($this->links->to('api_contacts_show', ['id' => $contact->id])),
         );
     }
