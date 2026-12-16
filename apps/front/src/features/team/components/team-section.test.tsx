@@ -1,7 +1,21 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import type { Team } from '../queries'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { myTeamQuery, type Team } from '../queries'
 import { TeamSection } from './team-section'
+
+const theApi = vi.hoisted(() => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+  globalThis.fetch = fetch
+  return fetch
+})
+
+vi.mock('@/shared/auth/session', () => ({
+  session: { accessToken: async () => null, renewedAccessToken: async () => null },
+}))
+
+afterEach(() => theApi.mockReset())
 
 const team = (...members: Team['members']): Team => ({
   members,
@@ -27,6 +41,44 @@ const NEWCOMER: Team['members'][number] = {
   roles: ['prospector'],
 }
 
+/** My team as an administrator reads it: it offers to invite a member. */
+const myTeamToInviteInto = (...members: Team['members']): Team => ({
+  members,
+  _links: {
+    self: { href: '/api/me/team', method: 'GET' },
+    registerMember: { href: '/api/me/team/members', method: 'POST' },
+  },
+})
+
+let theCache: QueryClient
+
+/** My team as the cache keeps it once an invitation answered. */
+const myTeamKept = () => theCache.getQueryData(myTeamQuery().queryKey)
+
+/** The command sent, as the API reads it. */
+async function sent() {
+  const request = theApi.mock.calls[0]?.[0] as Request
+
+  return { path: new URL(request.url).pathname, method: request.method, body: await request.clone().json() }
+}
+
+function renderTheTeam(myTeam: Team) {
+  theCache = new QueryClient()
+  render(
+    <QueryClientProvider client={theCache}>
+      <TeamSection team={myTeam} />
+    </QueryClientProvider>,
+  )
+  return userEvent.setup()
+}
+
+/** Opens the invitation from the team's button. */
+async function openTheInvitation(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Inviter un membre' }))
+
+  return screen.getByRole('dialog', { name: 'Inviter un membre' })
+}
+
 const theList = () => screen.getByRole('list', { name: 'Membres de l’équipe' })
 
 /** The member shown at this place in the list, the first one first. */
@@ -39,7 +91,7 @@ function theMemberAt(place: number) {
 
 describe('TeamSection', () => {
   it('shows each member, in the order they joined, with their name, e-mail and roles', () => {
-    render(<TeamSection team={team(CAMILLE, LOUIS)} />)
+    renderTheTeam(team(CAMILLE, LOUIS))
 
     const camille = theMemberAt(0)
     const louis = theMemberAt(1)
@@ -60,8 +112,97 @@ describe('TeamSection', () => {
   })
 
   it('names a member who has not completed their profile yet', () => {
-    render(<TeamSection team={team(NEWCOMER)} />)
+    renderTheTeam(team(NEWCOMER))
 
     expect(within(theMemberAt(0)).getByText('Profil à compléter')).toBeInTheDocument()
+  })
+
+  it('offers an administrator to invite a member', () => {
+    renderTheTeam(myTeamToInviteInto(CAMILLE))
+
+    expect(screen.getByRole('button', { name: 'Inviter un membre' })).toBeInTheDocument()
+  })
+
+  it('offers no invitation to a member whose team does not link it', () => {
+    renderTheTeam(team(CAMILLE))
+
+    expect(screen.queryByRole('button', { name: 'Inviter un membre' })).not.toBeInTheDocument()
+  })
+
+  it('invites a member with the email they sign in with and the roles chosen, then keeps the team the API answers', async () => {
+    const myTeamWithCamille = myTeamToInviteInto(LOUIS, NEWCOMER)
+    theApi.mockResolvedValue(Response.json(myTeamWithCamille, { status: 201 }))
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    const invitation = await openTheInvitation(user)
+    await user.type(within(invitation).getByLabelText('E-mail de connexion'), 'camille@exemple.fr')
+    await user.click(within(invitation).getByRole('checkbox', { name: 'Données personnelles' }))
+    await user.click(within(invitation).getByRole('button', { name: 'Inviter' }))
+
+    expect(await sent()).toEqual({
+      path: '/api/me/team/members',
+      method: 'POST',
+      body: { email: 'camille@exemple.fr', roles: ['prospector', 'personalData'] },
+    })
+    expect(myTeamKept()).toEqual(myTeamWithCamille)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('tells on its field an email that a member already signs in with, and keeps the invitation open', async () => {
+    theApi.mockResolvedValue(
+      Response.json(
+        {
+          title: 'Validation Failed',
+          status: 422,
+          detail: 'This e-mail address is already in use',
+          reason: 'loginEmailTaken',
+          violations: [
+            {
+              propertyPath: 'email',
+              title: 'This e-mail address is already in use',
+              reason: 'loginEmailTaken',
+            },
+          ],
+        },
+        { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    const invitation = await openTheInvitation(user)
+    await user.type(within(invitation).getByLabelText('E-mail de connexion'), 'assistant@solean-it.io')
+    await user.click(within(invitation).getByRole('button', { name: 'Inviter' }))
+
+    expect(
+      await within(invitation).findByText('Cette adresse e-mail de connexion est déjà utilisée.'),
+    ).toBeInTheDocument()
+    expect(within(invitation).getByLabelText('E-mail de connexion')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('refuses an invitation without a role before sending it', async () => {
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    const invitation = await openTheInvitation(user)
+    await user.type(within(invitation).getByLabelText('E-mail de connexion'), 'camille@exemple.fr')
+    await user.click(within(invitation).getByRole('checkbox', { name: 'Prospecteur' }))
+    await user.click(within(invitation).getByRole('button', { name: 'Inviter' }))
+
+    expect(
+      await within(invitation).findByText(
+        'Un membre a au moins un rôle : prospecteur, données personnelles ou administrateur.',
+      ),
+    ).toBeInTheDocument()
+    expect(theApi).not.toHaveBeenCalled()
+  })
+
+  it('refuses an invalid email before sending the invitation', async () => {
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    const invitation = await openTheInvitation(user)
+    await user.type(within(invitation).getByLabelText('E-mail de connexion'), 'camille')
+    await user.click(within(invitation).getByRole('button', { name: 'Inviter' }))
+
+    expect(within(invitation).getByLabelText('E-mail de connexion')).toHaveAttribute('aria-invalid', 'true')
+    expect(theApi).not.toHaveBeenCalled()
   })
 })
