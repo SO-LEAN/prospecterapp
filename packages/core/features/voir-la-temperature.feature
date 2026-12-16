@@ -81,3 +81,12 @@ Fonctionnalité: La température d'une organisation et d'un contact
     Alors la liste affiche :
       | nom    | température |
       | Safran | gris        |
+
+  Scénario: Recalculé, le suivi d'une organisation garde ses opportunités ouvertes
+    Soit les réactions aux gestes n'ont pas encore suivi
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Quand le suivi des organisations est recalculé
+    Et je liste mes organisations
+    Alors la liste affiche :
+      | nom    | température |
+      | Safran | rouge       |

@@ -16,6 +16,7 @@ use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityState;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationOpportunities;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\SharedKernel\Application\Port\Events;
@@ -58,13 +59,11 @@ final readonly class FollowUpTracker
     }
 
     /**
-     * Recomputes it with the opportunities Sales says were won with the organization.
-     *
-     * @param list<OpportunityId> $wonOpportunities
+     * Recomputes it with the opportunities Sales says were won with the organization, and those still open.
      */
-    public function rebuild(AccountId $accountId, OrganizationId $organization, array $wonOpportunities, \DateTimeImmutable $asOf): void
+    public function rebuild(AccountId $accountId, OrganizationId $organization, OrganizationOpportunities $opportunities, \DateTimeImmutable $asOf): void
     {
-        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $followUp->wonThrough($wonOpportunities));
+        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $followUp->wonThrough($opportunities->won)->openThrough($opportunities->open));
     }
 
     /**
