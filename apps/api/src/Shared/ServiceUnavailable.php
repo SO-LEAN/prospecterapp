@@ -14,6 +14,7 @@ final class ServiceUnavailable extends \RuntimeException
     private const string GOOGLE = 'googleUnreachable';
     private const string DIRECTORY = 'directoryUnreachable';
     private const string PRIVATE_FILES = 'privateFilesUnavailable';
+    private const string SCHOOL_CALENDAR = 'schoolCalendarUnreachable';
 
     private function __construct(string $message, public readonly string $reason, \Throwable $cause)
     {
@@ -38,5 +39,10 @@ final class ServiceUnavailable extends \RuntimeException
     public static function privateFiles(\Throwable $cause): self
     {
         return new self('The private files cannot be kept for now', self::PRIVATE_FILES, $cause);
+    }
+
+    public static function schoolCalendar(\Throwable $cause): self
+    {
+        return new self('The National Education\'s school calendar does not answer for now', self::SCHOOL_CALENDAR, $cause);
     }
 }

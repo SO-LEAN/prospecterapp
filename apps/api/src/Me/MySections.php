@@ -26,6 +26,7 @@ final readonly class MySections
         'toDos' => ['api_me_to_dos', ['ROLE_PROSPECTOR', User::PERSONAL_DATA]],
         'pipeline' => ['api_pipeline', ['ROLE_PROSPECTOR']],
         'signUps' => ['api_sign_ups_list', [User::SUPER_ADMIN]],
+        'synchronizeSchoolHolidays' => ['api_school_holidays_synchronize', [User::SUPER_ADMIN]],
     ];
 
     public function __construct(private Links $routes, private IntentLinks $intentLinks)
@@ -43,6 +44,7 @@ final readonly class MySections
             toDos: $this->linkTo('toDos'),
             pipeline: $this->linkTo('pipeline'),
             signUps: $this->linkTo('signUps'),
+            synchronizeSchoolHolidays: $this->linkTo('synchronizeSchoolHolidays'),
         );
     }
 

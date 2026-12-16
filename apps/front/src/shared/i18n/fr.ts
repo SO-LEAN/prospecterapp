@@ -2024,6 +2024,8 @@ export const fr = {
     directoryUnreachable:
       'L’annuaire des entreprises ne répond pas pour le moment : réessayez plus tard, ou tapez le SIRET.',
     privateFilesUnavailable: 'Le fichier ne peut pas être gardé pour le moment : réessayez plus tard.',
+    schoolCalendarUnreachable:
+      'L’Éducation nationale ne répond pas pour le moment : les dernières vacances scolaires restent, réessayez plus tard.',
   },
   validation: {
     required: 'Ce champ est obligatoire.',
