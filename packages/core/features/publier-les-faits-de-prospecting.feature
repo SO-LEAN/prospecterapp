@@ -103,3 +103,14 @@ Fonctionnalité: Publier les faits de Prospecting
     Et je note un e-mail envoyé à "Ada Lovelace" le 15/11/2026 à 9h00
     Et je note un appel envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
     Alors les statuts publiés de "Ada Lovelace" sont « Contacté, En conversation »
+
+  Scénario: Une organisation publie son statut de prospection quand il change
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "ACME"
+    Et nous sommes le 16/11/2026 à 10h00
+    Quand je note un message LinkedIn envoyé à "Ada Lovelace" le 14/11/2026 à 9h00
+    Et je note un e-mail envoyé à "Ada Lovelace" le 15/11/2026 à 9h00
+    Et je note un appel envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "ACME"
+    Et j'ai gagné "Audit SI 2027"
+    Alors les statuts publiés de l'organisation "ACME" sont « Contactée, En conversation, Cliente »

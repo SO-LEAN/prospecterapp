@@ -168,6 +168,15 @@ final readonly class FollowUp
         return [] === $this->wonOpportunities ? $this->byExchanges : ProspectingStatus::Client;
     }
 
+    /**
+     * Whether its status differs from the kept follow-up's. An organization without a kept follow-up was never
+     * contacted.
+     */
+    public function changesTheStatusOf(?self $kept): bool
+    {
+        return $this->prospectingStatus() !== ($kept?->prospectingStatus() ?? ProspectingStatus::NeverContacted);
+    }
+
     public function openToDos(): int
     {
         return $this->openToDos;

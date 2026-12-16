@@ -10,6 +10,7 @@ use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\Prospecting\Contract\Event\ContactStatusChanged;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
+use Prospecter\Core\Prospecting\Contract\Event\OrganizationStatusChanged;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
@@ -80,6 +81,18 @@ final class ProspectingFactsContext implements Context
         Expect::same(
             array_map(fn (string $status): array => [$this->scenario->meAsProspector()->accountId->value, Vocabulary::contactProspectingStatus($status)], explode(', ', $statuses)),
             array_values(array_map(static fn (ContactStatusChanged $changed): array => [$changed->accountId, $changed->status], $published)),
+        );
+    }
+
+    #[Then('/^les statuts publiés de l\'organisation "(?<name>[^"]+)" sont « (?<statuses>[^»]+) »$/')]
+    public function theStatusesPublishedOfTheOrganization(string $name, string $statuses): void
+    {
+        $organizationId = $this->scenario->idOf($name);
+        $published = array_filter($this->application->events->published(OrganizationStatusChanged::class), static fn (OrganizationStatusChanged $changed): bool => $changed->organizationId === $organizationId);
+
+        Expect::same(
+            array_map(fn (string $status): array => [$this->scenario->meAsProspector()->accountId->value, Vocabulary::prospectingStatus($status)], explode(', ', $statuses)),
+            array_values(array_map(static fn (OrganizationStatusChanged $changed): array => [$changed->accountId, $changed->status], $published)),
         );
     }
 
