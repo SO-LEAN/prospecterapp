@@ -32,3 +32,15 @@ export const signUpsAwaitingValidationQuery = () =>
     queryFn: async ({ signal }) =>
       dataOf(await fetchClient.GET('/api/sign-ups/awaiting-validation', { signal })),
   })
+
+export type ListedAccount = components['schemas']['ListedAccountResource']
+
+/** The accounts a sign-up may be attached to, slice by slice, the newest first. */
+export const accountSlicesQuery = () =>
+  infiniteQueryOptions({
+    queryKey: ['get', '/api/accounts', 'slices'],
+    queryFn: async ({ pageParam, signal }) =>
+      dataOf(await fetchClient.GET('/api/accounts', { params: { query: { after: pageParam } }, signal })),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (slice) => nextSliceOf(slice._links),
+  })

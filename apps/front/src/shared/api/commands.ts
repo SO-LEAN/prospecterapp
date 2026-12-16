@@ -19,6 +19,7 @@ type Commands = Table<{
   addRecipient: ['post', '/api/campaigns/{id}/recipients']
   addRecipientsByTags: ['post', '/api/campaigns/{id}/recipients/by-tags']
   attachFile: ['post', '/api/exchanges/{id}/attachments']
+  attachSignUp: ['post', '/api/sign-ups/{id}/attachment']
   attachToHolding: ['patch', '/api/organizations/{id}/holding']
   cancelExchange: ['post', '/api/exchanges/{id}/cancellation']
   changeBookingLink: ['post', '/api/me/booking-page/link']

@@ -10,6 +10,7 @@ import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { useSignUpDecision } from '../mutations'
 import { type SignUpList, type SignUpReview, signUpSlicesQuery } from '../queries'
+import { AttachmentToAnAccount } from './attachment-to-an-account'
 
 const ROWS = 'ul > li'
 
@@ -67,19 +68,19 @@ function SignUpLine({ signUp }: { signUp: SignUpReview }) {
           {t('superAdministrator.signUps.attempts', { count: signUp.attempts })}
         </p>
       </div>
-      <Decisions signUp={signUp} />
+      <Decisions signUp={signUp} name={name} />
     </li>
   )
 }
 
-/** Accepting comes first, the only decision that opens an account. */
-function Decisions({ signUp }: { signUp: SignUpReview }) {
+/** Accepting comes first, the only decision that opens an account. Attaching to an account follows it. */
+function Decisions({ signUp, name }: { signUp: SignUpReview; name: string }) {
   const { t } = useTranslation()
   const accept = useSignUpDecision('acceptSignUp')
   const refuse = useSignUpDecision('refuseSignUp')
   const freeze = useSignUpDecision('freezeSignUp')
   const deciding = accept.isPending || refuse.isPending || freeze.isPending
-  const { accept: toAccept, refuse: toRefuse, freeze: toFreeze } = signUp._links
+  const { accept: toAccept, attach: toAttach, refuse: toRefuse, freeze: toFreeze } = signUp._links
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -88,6 +89,7 @@ function Decisions({ signUp }: { signUp: SignUpReview }) {
           {t('superAdministrator.signUps.accept')}
         </Button>
       )}
+      {toAttach && <AttachmentToAnAccount name={name} link={toAttach} disabled={deciding} />}
       {toRefuse && (
         <Button variant="outline" disabled={deciding} onClick={() => refuse.mutate({ link: toRefuse })}>
           {t('superAdministrator.signUps.refuse')}
