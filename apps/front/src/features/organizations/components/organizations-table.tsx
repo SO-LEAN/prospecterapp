@@ -17,6 +17,7 @@ import { Badge } from '@/shared/ui/badge'
 import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
+import { TemperatureBadge } from '@/shared/ui/temperature-badge'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
@@ -74,6 +75,9 @@ export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, 
             </th>
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.status')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              {t('temperatures.title')}
             </th>
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.lastExchange')}
@@ -171,6 +175,9 @@ function OrganizationRow({
       </td>
       <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <ProspectingStatus followUp={organization.followUp} flag={toFollowUp && <ToFollowUpFlag />} />
+      </td>
+      <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
+        {organization.followUp && <TemperatureBadge temperature={organization.followUp.temperature} />}
       </td>
       <td className={cn('pl-10 md:px-4 md:py-1', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <LastExchange exchange={organization.followUp?.lastExchange} />

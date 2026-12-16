@@ -640,6 +640,8 @@ export const fr = {
       newest: 'Les plus récentes',
       lastExchangeAscending: 'Dernier échange, le plus ancien d’abord',
       lastExchangeDescending: 'Dernier échange, le plus récent d’abord',
+      warmest: 'Les plus chaudes d’abord',
+      coldest: 'Les plus froides d’abord',
     },
     tagsOf: 'Tags {{name, de}}',
     automaticTags: {
@@ -881,6 +883,15 @@ export const fr = {
   members: { unnamed: 'Membre sans nom' },
   /** A contact's title, keyed by its API value. */
   civilities: { ms: 'Madame', mr: 'Monsieur', x: 'Non renseignée' },
+  temperatures: {
+    title: 'Température',
+    hot: 'Opportunité ouverte',
+    warm: 'Chaud',
+    mild: 'Tiède',
+    cool: 'Frais',
+    cold: 'Froid',
+    none: 'Aucun échange',
+  },
   lossReasons: {
     price: 'Prix',
     timing: 'Timing',

@@ -35,6 +35,7 @@ const me: Account = {
 
 const nicolas: ContactInList = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: NICOLAS,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },
   title: 'x',

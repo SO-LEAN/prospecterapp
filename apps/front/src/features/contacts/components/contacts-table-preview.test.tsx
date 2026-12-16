@@ -13,6 +13,7 @@ const JULIE = '0190a1c0-0000-7000-8000-000000000008'
 
 const aContact = (id: string, firstName: string, lastName: string): ContactInList => ({
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id,
   name: { firstName, lastName },
   title: 'x',

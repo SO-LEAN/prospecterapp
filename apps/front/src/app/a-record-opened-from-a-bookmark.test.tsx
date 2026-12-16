@@ -40,6 +40,7 @@ const myAccount = (links: Partial<Account['_links']>): Account => ({
 const safran: Organization = {
   id: SAFRAN,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },
@@ -57,6 +58,7 @@ const ADA = '0190a1c0-0000-7000-8000-000000000001'
 
 const ada: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

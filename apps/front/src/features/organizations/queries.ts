@@ -23,6 +23,8 @@ export const ORGANIZATIONS_ORDERS = [
   'newest',
   'lastExchangeAscending',
   'lastExchangeDescending',
+  'warmest',
+  'coldest',
 ] as const satisfies OrganizationsOrder[]
 
 /** Where my account stands with an organization, as the search deduces it from its exchanges and opportunities. */
@@ -38,9 +40,14 @@ export const PROSPECTING_STATUSES = [
 
 /**
  * How the search lists what it finds: in which order, whether it keeps only the organizations without a next step,
- * and which statuses it keeps, separated by commas. The address keeps them, except their defaults.
+ * and which statuses and temperatures it keeps, separated by commas. The address keeps them, except their defaults.
  */
-export type OrganizationsView = { order?: OrganizationsOrder; withoutNextStep?: true; status?: string }
+export type OrganizationsView = {
+  order?: OrganizationsOrder
+  withoutNextStep?: true
+  status?: string
+  temperature?: string
+}
 
 /** The organizations that the search finds, one slice at a time. "Load more" asks for the next slice. */
 export const organizationSlicesQuery = (q: string, view: OrganizationsView = {}) =>

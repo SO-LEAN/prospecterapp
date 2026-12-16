@@ -64,6 +64,7 @@ const ACME = '0190a1c0-0000-7000-8000-00000000a000'
 const acme: Organization = {
   id: ACME,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'QA nouveau',
   legalIdentity: { corporateName: 'QA nouveau' },

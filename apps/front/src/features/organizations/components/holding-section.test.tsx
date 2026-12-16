@@ -22,6 +22,7 @@ const GROUPE_ACME = '0190a1c0-0000-7000-8000-000000000002'
 const anOrganization = (id: string, name: string, holdingId: string | null): Organization => ({
   id,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name,
   legalIdentity: { corporateName: name },

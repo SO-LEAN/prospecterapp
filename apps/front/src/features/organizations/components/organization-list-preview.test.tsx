@@ -28,6 +28,7 @@ const safran: OrganizationInList = {
 const itsRecord = (contactDetails: Organization['contactDetails']): Organization => ({
   id: SAFRAN,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },

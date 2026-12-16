@@ -36,6 +36,7 @@ const me: Account = {
 const safran: Organization = {
   id: SAFRAN,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },
@@ -53,6 +54,7 @@ const safran: Organization = {
 
 const ada: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

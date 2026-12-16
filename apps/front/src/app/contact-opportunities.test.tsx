@@ -47,6 +47,7 @@ const nicolas = (links: Partial<Contact['_links']>): Contact => ({
   contactDetails: { email: null, phoneNumber: null, language: null, links: [] },
   masked: false,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   _links: { self: link(`/api/contacts/${NICOLAS}`), ...links },
 })
 

@@ -65,6 +65,14 @@
   --event-todo: oklch(0.672 0.143 74);
   --event-todo-soft: oklch(0.96 0.05 90);
 
+  /* How warm a relation is, as a dot beside its label: red while an opportunity is open, then orange, yellow, light blue and dark blue as the last exchange held ages, grey without one. */
+  --temperature-hot: oklch(0.577 0.2 29);
+  --temperature-warm: oklch(0.646 0.17 50);
+  --temperature-mild: oklch(0.66 0.14 85);
+  --temperature-cool: oklch(0.63 0.11 230);
+  --temperature-cold: oklch(0.42 0.1 240);
+  --temperature-none: oklch(0.6 0.02 240);
+
   /* The calendar's context: what kind of day it is. It never carries an event on its own. */
   --day-weekend: oklch(0.946 0.01 87);
   --day-holiday: oklch(0.553 0.175 38);
@@ -150,6 +158,14 @@
   --event-written-soft: oklch(0.28 0.033 242);
   --event-todo: oklch(0.806 0.147 79);
   --event-todo-soft: oklch(0.294 0.05 84);
+
+  /* Each temperature lightens to stay visible on the night blue, the cold blue still darker than the cool one. */
+  --temperature-hot: oklch(0.68 0.19 29);
+  --temperature-warm: oklch(0.76 0.16 55);
+  --temperature-mild: oklch(0.86 0.15 95);
+  --temperature-cool: oklch(0.82 0.1 225);
+  --temperature-cold: oklch(0.62 0.13 240);
+  --temperature-none: oklch(0.66 0.02 240);
 
   --day-weekend: oklch(0.208 0.025 230);
   --day-holiday: oklch(0.752 0.159 46);
@@ -308,6 +324,12 @@
   --color-event-written-soft: var(--event-written-soft);
   --color-event-todo: var(--event-todo);
   --color-event-todo-soft: var(--event-todo-soft);
+  --color-temperature-hot: var(--temperature-hot);
+  --color-temperature-warm: var(--temperature-warm);
+  --color-temperature-mild: var(--temperature-mild);
+  --color-temperature-cool: var(--temperature-cool);
+  --color-temperature-cold: var(--temperature-cold);
+  --color-temperature-none: var(--temperature-none);
   --color-day-weekend: var(--day-weekend);
   --color-day-holiday: var(--day-holiday);
   --color-day-holiday-soft: var(--day-holiday-soft);

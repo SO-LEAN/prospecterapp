@@ -110,6 +110,7 @@ const AN_ORGANIZATION = '0190a1c0-0000-7000-8000-00000000a001'
 const anOrganization: Organization = {
   id: AN_ORGANIZATION,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },
@@ -128,6 +129,7 @@ const A_CONTACT = '0190a1c0-0000-7000-8000-00000000b001'
 /** A contact's card, as the API serves it. */
 const aContact: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: A_CONTACT,
   revision: 1,
   name: { firstName: 'Sophie', lastName: 'Safra' },

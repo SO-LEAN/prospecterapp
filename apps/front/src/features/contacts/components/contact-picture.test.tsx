@@ -32,6 +32,7 @@ const CHANGE_PICTURE = { href: `/api/contacts/${NICOLAS}/picture`, method: 'POST
 
 const aContact = (contact: Partial<Contact> = {}): Contact => ({
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: NICOLAS,
   revision: 1,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },
