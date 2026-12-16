@@ -233,7 +233,7 @@ describe('ContactActivityFeed', () => {
     expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel reçu')
   })
 
-  it('shows a call planned and passed, that nobody handled, apart from the past, before what is to do', async () => {
+  it('shows a past planned call that nobody handled apart from the past ones, before the to-dos', async () => {
     const nobodyHandledIt = anExchange({
       id: '0190a1c0-0000-7000-8000-000000000041',
       channel: 'call',

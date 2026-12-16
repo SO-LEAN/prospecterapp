@@ -29,7 +29,7 @@ type Read = { upcoming: Seen[] | undefined; past: Seen[] | undefined; mayNote: b
 type OfAContact = { contactId: string; name: string }
 
 /**
- * A contact's exchanges at a glance: the next one planned with them, then those passed that nobody handled yet, then
+ * A contact's exchanges at a glance: the next one planned with them, then the past ones that nobody handled yet, then
  * their last three handled. For a contact without any exchange, it says that none is noted yet. It offers to note one
  * when the timeline carries the link. A click on an exchange opens it in its panel, over the page.
  */

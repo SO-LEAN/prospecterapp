@@ -266,7 +266,7 @@ describe("an organization's exchanges at a glance", () => {
     ).toEqual(['lun. 16 nov. 14h00', 'mar. 10 nov. 14h21', 'ven. 2 oct. 9h00'])
   })
 
-  it('shows a call planned and passed, that nobody handled, apart from its last exchanges', async () => {
+  it('shows a past planned call that nobody handled apart from its last exchanges', async () => {
     const aCallDone = anExchange('0190a1c0-0000-7000-8000-000000000042', {
       occurredAt: '2026-11-16T14:00:00+00:00',
     })
