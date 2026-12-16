@@ -43,6 +43,19 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertSame(['self' => ['href' => '/api/sign-ups?list=toValidate', 'method' => 'GET']], $list['_links']);
     }
 
+    public function testTheSuperAdministratorCountsTheSignUpsAwaitingValidation(): void
+    {
+        $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->aConfirmedSignUp('marc@exemple.fr', 'Boulangerie Durand');
+        $this->signUp('paul@exemple.fr', 'Garage Dupont');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $count = $this->requestJson('GET', '/api/sign-ups/awaiting-validation');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['count' => 2, '_links' => ['self' => ['href' => '/api/sign-ups/awaiting-validation', 'method' => 'GET']]], $count);
+    }
+
     public function testMyAccountLeadsASuperAdministratorToTheSignUps(): void
     {
         $this->login($this->aSuperAdministrator('super-administrator'));

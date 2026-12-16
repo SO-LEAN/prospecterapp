@@ -5921,6 +5921,40 @@
                 }
             }
         },
+        "/api/sign-ups/awaiting-validation": {
+            "get": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "Count the sign-ups that await the super administrator's decision: confirmed, and neither frozen nor decided",
+                "operationId": "get_api_sign_ups_awaiting_validation",
+                "responses": {
+                    "200": {
+                        "description": "The count",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpCountResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}/freeze": {
             "post": {
                 "tags": [
@@ -15815,6 +15849,32 @@
                     "id": {
                         "type": "string",
                         "format": "uuid"
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpCountLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SignUpCountResource": {
+                "required": [
+                    "count",
+                    "_links"
+                ],
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/SignUpCountLinksResource"
                     }
                 },
                 "type": "object"
