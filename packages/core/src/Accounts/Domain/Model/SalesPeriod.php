@@ -22,4 +22,22 @@ final readonly class SalesPeriod
     {
         return str_starts_with($day, null === $this->month ? (string) $this->year : sprintf('%d-%02d', $this->year, $this->month));
     }
+
+    /**
+     * Whether holidays share one of the period's days, from their first day until the day school starts again.
+     */
+    public function overlaps(string $from, string $until): bool
+    {
+        return $from < $this->firstDayAfter() && $until > $this->firstDay();
+    }
+
+    private function firstDay(): string
+    {
+        return sprintf('%d-%02d-01', $this->year, $this->month ?? 1);
+    }
+
+    private function firstDayAfter(): string
+    {
+        return new \DateTimeImmutable($this->firstDay())->modify(null === $this->month ? '+1 year' : '+1 month')->format('Y-m-d');
+    }
 }
