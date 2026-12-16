@@ -14,12 +14,13 @@ import {
 } from '@/shared/hooks/use-previewed-rows'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
+import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
-import { LastExchange, NextStep } from './follow-up'
+import { NextStep } from './follow-up'
 import { OrganizationTags } from './organization-tags'
 
 /**
