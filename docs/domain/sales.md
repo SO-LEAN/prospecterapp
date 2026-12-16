@@ -53,7 +53,7 @@ Each lane alone: [Facts](../event-storming/sales/facts.svg), [Opportunity](../ev
 
 ## What it publishes
 
-- `OpportunityFactsChanged` (ADR 0099), after each of an opportunity's domain events: its revision, its stages and the moment it entered each, its outcome (`won` or `lost`), its loss reason's code, its closing and the organization it deals with. Its erasure publishes the terminal fact: absent, at revision 0, still naming the organization. Each save of an opportunity increments its revision.
+- `OpportunityFactsChanged` (ADR 0099), after each of an opportunity's domain events: its revision, its stages and the moment it entered each, its outcome (`won` or `lost`), its loss reason's code, its closing, the organization it deals with and its interlocutor. Its erasure publishes the terminal fact: absent, at revision 0, still naming the organization. Each save of an opportunity increments its revision.
 - The service `ListOpportunityFactsService`: an account's opportunity facts by slice, the newest first, for a rebuild of Reporting's figures and of Prospecting's follow-ups. An unknown account has none.
 
 Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (from a stage to another, as their codes), `OpportunityWon` (at its stage's code), `OpportunityLost` (for its reason's code, by a member or nobody), `OpportunityRevised`, `OpportunityErased`, `InterlocutorForgotten`, `ExchangeLinked` and `ExchangeUnlinked` (by a member or nobody). Prospecting's follow-up projection will read the opportunities opened and won (ADR 0263).
@@ -81,7 +81,7 @@ Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (
   - the ports `OpportunitySheetRetriever`, `OpportunitiesOfOrganizationRetriever`, `OpportunitiesOfInterlocutorRetriever`, `OpportunitiesOfExchangeRetriever` and `OpportunityFactsRetriever`, and `ExchangeMomentsRetriever`, the moments of the account's linked exchanges, which an anticorruption layer reads from Prospecting's `ConsultHeldExchangesService`.
 - `src/Sales/Contract`: the event `OpportunityFactsChanged` and the service `ListOpportunityFacts`.
 - In the API:
-  - its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`, and `OpportunityFactsChanged.v2` in `IntegrationEventTypes`, under `prospecter.sales`, with `.v1` among the former types;
+  - its events in `App\Shared\Messaging\DomainEventTypes`, under `prospecter.sales.internal`, and `OpportunityFactsChanged.v3` in `IntegrationEventTypes`, under `prospecter.sales`, with `.v1` and `.v2` among the former types;
   - its table `sales` and its adapters in `App\Sales\Persistence` (`DynamoOpportunityRepository`, `DynamoOpportunitySheetRetriever`, `DynamoOpportunityFactsRetriever`), each account's opportunities read whole from its partition (ADR 0263);
   - its anticorruption layers in `App\Sales\AntiCorruption`;
   - its subscriptions `sales-lose-opportunity-of-unprospected-organization`, `sales-forget-interlocutor-of-forgotten-contact`, `sales-link-exchange-to-its-only-open-opportunity` (an exchange's facts at revision 1) and `sales-unlink-erased-exchange`;
