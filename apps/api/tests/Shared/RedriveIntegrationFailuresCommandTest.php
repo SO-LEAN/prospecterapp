@@ -109,10 +109,13 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
     {
         $this->queue()->send(self::FAILURES, '{"source": "prospecter.prospecting"}');
 
-        $this->assertSame(Command::FAILURE, $this->redrive());
+        $tester = $this->tester();
+        $this->assertSame(Command::FAILURE, $tester->execute([]));
 
         $this->assertSame([], $this->lambda()->invocations);
         $this->assertCount(1, $this->queue()->messagesOf(self::FAILURES));
+        $this->assertStringContainsString('The message message-of-receipt-1 keeps no invocation of the worker (unknown): left in the queue', $this->flattened($tester->getDisplay()));
+        $this->assertStringContainsString('Gave the worker again 0 events of the failures.', $this->flattened($tester->getDisplay()));
     }
 
     private function redrive(): int
