@@ -3,7 +3,7 @@
 - Date: 2026-11-17
 - Type: domain
 - Status: Accepted
-- Implemented by: `packages/core/src/Campaigns`, `packages/core/features/taguer-mes-organisations-et-mes-contacts.feature`, `apps/api/src/Campaigns`, `apps/api/src/Tags`, `apps/front/src/features/tags`
+- Implemented by: `packages/core/src/Campaigns`, `packages/core/features/taguer-mes-organisations-et-mes-contacts.feature`, `packages/core/features/porter-les-tags-de-statut-de-prospection.feature`, `apps/api/src/Campaigns`, `apps/api/src/Tags`, `apps/front/src/features/tags`
 
 ## Context
 
@@ -25,6 +25,14 @@ A prospector wants to tag their organizations (#ESN, #PHP) and their contacts (#
 - Reading the tags proposed reads every tagging of the account: one query of its partition, enough for the organizations and contacts an account prospects.
 - A manual tag named like an attraction area before its table reserves the name stays carried, the area then setting the same tag automatically.
 - Tagging asks Prospecting or PersonalData whether the account knows what it tags, at each gesture.
+
+## Amendment of 2026-12-16
+
+The maintainer decided to amend this accepted record rather than add a new one, in the exception to ADR 0090 that ADR 0263 made first. It adds the tags of the prospecting statuses to the automatic tags.
+
+- **The tags of the statuses.** #NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION and #CUSTOMER join the automatic tags. They are reserved like the others. An organization carries the tag of its prospecting status, and a contact the tag of theirs, never #CUSTOMER. A contact never inherits its organizations' status tags. #CLIENT stays a predefined tag put by hand.
+- **A tag only serves to find.** The searches by tags and a campaign's targets count a status tag. No screen lists it among a holder's tags, and no business rule reads it. A rule that needs the status reads it in Prospecting, its only source (ADR 0103).
+- **Campaigns keeps the last status told.** Prospecting publishes a holder's new status (`OrganizationStatusChanged`, `ContactStatusChanged`). Campaigns takes the event as a sign, reads the current status from `ConsultProspectingStatusesService` and keeps it, as Connectors reads an exchange again (ADR 0127). A holder never contacted keeps nothing. The status goes with the holder's tagging, and the tags' rebuild (ADR 0141) records it again.
 
 ## Alternatives considered
 
