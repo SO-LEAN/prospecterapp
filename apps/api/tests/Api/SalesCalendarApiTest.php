@@ -22,7 +22,7 @@ class SalesCalendarApiTest extends ApiTestCase
 {
     use ReadsResources;
 
-    public function testAMonthGivesItsPublicHolidaysInTheAccountsRegion(): void
+    public function testAMonthGivesItsPublicHolidaysInTheAccountsRegionAndTheDemonstrationsSchoolHolidays(): void
     {
         $this->login();
 
@@ -36,7 +36,11 @@ class SalesCalendarApiTest extends ApiTestCase
                 ['day' => '2026-04-06', 'holiday' => 'easterMonday', 'regional' => false],
             ],
             'likelyBridges' => [],
-            'schoolHolidays' => [],
+            'schoolHolidays' => [
+                ['holidays' => 'spring', 'zone' => 'A', 'from' => '2026-04-04', 'until' => '2026-04-20'],
+                ['holidays' => 'spring', 'zone' => 'B', 'from' => '2026-04-11', 'until' => '2026-04-27'],
+                ['holidays' => 'spring', 'zone' => 'C', 'from' => '2026-04-18', 'until' => '2026-05-04'],
+            ],
             '_links' => ['self' => ['href' => '/api/me/sales-calendar?year=2026&month=4', 'method' => 'GET']],
         ], $calendar);
     }

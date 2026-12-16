@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Demo;
 
 use App\Shared\Identities;
+use Prospecter\Core\Accounts\Application\Port\SynchronizedSchoolHolidays;
 use Prospecter\Core\Accounts\Domain\Model\Account;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -97,6 +98,7 @@ final readonly class DemoData
         private Identities $identities,
         private Events $events,
         private ClockInterface $clock,
+        private SynchronizedSchoolHolidays $schoolHolidays,
     ) {
     }
 
@@ -112,6 +114,7 @@ final readonly class DemoData
         $this->publish($soleanIt);
         $this->aContact($soleanIt);
         $this->theClientOfTheDoubleOfGoogle($soleanIt, $prospector);
+        $this->schoolHolidays->replaceWith(DemoSchoolHolidays::all(), new \DateTimeImmutable(self::OPENED_AT));
     }
 
     private function theClientOfTheDoubleOfGoogle(Account $account, Member $configuredBy): void

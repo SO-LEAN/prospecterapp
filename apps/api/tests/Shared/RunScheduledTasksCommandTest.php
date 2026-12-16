@@ -26,6 +26,7 @@ class RunScheduledTasksCommandTest extends ApiTestCase
         $this->assertSame(Command::SUCCESS, $tester->execute([]));
         $this->assertStringContainsString('erase-unattached: erased 0', $tester->getDisplay());
         $this->assertStringContainsString('renew-gmail-watches: renewed 0, failed 0', $tester->getDisplay());
+        $this->assertStringContainsString('renew-school-holidays: renewed 0', $tester->getDisplay());
     }
 
     public function testATaskFailingIsNamedAndTheConsoleFails(): void
