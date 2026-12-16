@@ -15,6 +15,7 @@ use Prospecter\Core\Accounts\Domain\Model\ProfileId;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Tests\Core\Double\StateOf;
 
 /**
  * Only an administrator registers a member. The registration records what happened.
@@ -30,6 +31,20 @@ class MemberRegistrationTest extends TestCase
         $founder = Member::registerTheFounder(new MemberId(self::NEW_MEMBER), new AccountId(self::ACCOUNT), new ProfileId(self::NEW_PROFILE), new \DateTimeImmutable('2026-10-20 14:00'));
 
         $this->assertEquals([new MemberRegistered(new AccountId(self::ACCOUNT), new MemberId(self::NEW_MEMBER), new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), new \DateTimeImmutable('2026-10-20 14:00'))], $founder->releaseEvents());
+    }
+
+    public function testThePersonWhoseSignUpIsAttachedRegistersThemselves(): void
+    {
+        $member = Member::registerFromSignUp(new AccountId(self::ACCOUNT), new Newcomer(new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), [Role::Prospector]), new \DateTimeImmutable('2026-10-20 14:00'));
+
+        $this->assertEquals([new MemberRegistered(new AccountId(self::ACCOUNT), new MemberId(self::NEW_MEMBER), new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), new \DateTimeImmutable('2026-10-20 14:00'))], $member->releaseEvents());
+    }
+
+    public function testThePersonWhoseSignUpIsAttachedSignsInAndWorksWithTheirRoles(): void
+    {
+        $member = Member::registerFromSignUp(new AccountId(self::ACCOUNT), new Newcomer(new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), [Role::Admin, Role::PersonalData]), new \DateTimeImmutable('2026-10-20 14:00'));
+
+        $this->assertSame([Role::User, Role::PersonalData, Role::Admin], StateOf::the($member)->listOf('roles', Role::class));
     }
 
     public function testARegistrationByAnAdministratorRecordsIt(): void
