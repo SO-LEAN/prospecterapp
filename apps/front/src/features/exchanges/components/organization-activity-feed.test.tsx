@@ -161,6 +161,63 @@ describe('OrganizationActivityFeed', () => {
     }
   })
 
+  it('shows a call planned and passed, that nobody handled, apart from the past, after what is to come', () => {
+    renderTheSection(
+      {
+        items: [
+          {
+            exchange: anExchange({
+              id: '0190a1c0-0000-7000-8000-000000000041',
+              occurredAt: '2026-11-17T10:00:00+00:00',
+              status: 'planned',
+              durationInMinutes: 30,
+            }),
+            interlocutor: itself,
+          },
+          { exchange: anExchange({}), interlocutor: itself },
+        ],
+        toRedact: 0,
+        _links: { self: timelineLink },
+      },
+      undefined,
+      {
+        upcoming: [
+          {
+            exchange: anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' }),
+            interlocutor: itself,
+          },
+        ],
+        toDos: <p>Envoyer le CV</p>,
+      },
+    )
+
+    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+    const parts = [
+      within(feed).getByRole('region', { name: 'À venir' }),
+      within(feed).getByRole('region', { name: 'À traiter' }),
+      within(feed).getByText('Envoyer le CV'),
+      within(feed).getByRole('region', { name: 'Passés' }),
+    ]
+    const toHandle = within(parts[1] as HTMLElement).getByRole('list', { name: 'À traiter' })
+    expect(within(toHandle).getByRole('listitem')).toHaveTextContent(/mar\. 17 nov\..*Appel avec ACME/)
+    const past = within(parts[3] as HTMLElement).getByRole('list', { name: 'Passés' })
+    expect(within(past).getByRole('listitem')).toHaveTextContent('Appel reçu d’ACME')
+    for (const [index, part] of parts.slice(1).entries()) {
+      expect(parts[index]?.compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    }
+  })
+
+  it('shows nothing to handle while every past exchange is handled', () => {
+    renderTheSection({
+      items: [{ exchange: anExchange({}), interlocutor: itself }],
+      toRedact: 0,
+      _links: { self: timelineLink },
+    })
+
+    expect(screen.getByRole('region', { name: 'Passés' })).toHaveTextContent('Appel reçu d’ACME')
+    expect(screen.queryByRole('region', { name: 'À traiter' })).not.toBeInTheDocument()
+  })
+
   it('reads as a timeline: one rule links the tiles, the parts’ titles set on it, no rule between the lines', () => {
     renderTheSection(
       {
@@ -575,6 +632,6 @@ describe('OrganizationActivityFeed', () => {
     const header = within(screen.getByRole('region', { name: 'Fil d’activité' }))
       .getByText('Fil d’activité')
       .closest('[data-slot="card-header"]')
-    expect(header).toHaveTextContent(/^Fil d’activitéÀ venir, à faire, passésRattraper Gmail$/)
+    expect(header).toHaveTextContent(/^Fil d’activitéÀ venir, à traiter, à faire, passésRattraper Gmail$/)
   })
 })
