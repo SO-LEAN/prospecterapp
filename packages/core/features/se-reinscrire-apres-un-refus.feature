@@ -16,8 +16,8 @@ Fonctionnalité: Se réinscrire après un refus
     Alors l'inscription de "Atelier Martin" a publié « OrganizationSignedUpAgain », sans membre
     Et le super administrateur liste les inscriptions à valider
     Et il voit les inscriptions :
-      | raison sociale        | forme juridique | statut             | tentatives | il peut                  |
-      | Atelier Martin & fils | SARL            | awaitingValidation | 2          | accepter, refuser, geler |
+      | raison sociale        | forme juridique | statut             | tentatives | il peut                                         |
+      | Atelier Martin & fils | SARL            | awaitingValidation | 2          | accepter, rattacher à un compte, refuser, geler |
 
   Scénario: Se réinscrire après un refus attend de nouveau la confirmation de l'e-mail
     Soit l'inscription confirmée de :

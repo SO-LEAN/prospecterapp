@@ -13,8 +13,8 @@ Fonctionnalité: Geler une inscription
     Et l'inscription de "Atelier Martin" a publié « SignUpFrozen », sans membre
     Et le super administrateur liste les inscriptions à valider
     Et il voit les inscriptions :
-      | raison sociale | forme juridique | statut | tentatives | il peut           |
-      | Atelier Martin |                 | frozen | 1          | accepter, refuser |
+      | raison sociale | forme juridique | statut | tentatives | il peut                                  |
+      | Atelier Martin |                 | frozen | 1          | accepter, rattacher à un compte, refuser |
 
   Scénario: Geler une inscription, puis l'accepter, ouvre son compte
     Soit l'inscription confirmée de :
@@ -34,7 +34,7 @@ Fonctionnalité: Geler une inscription
     Quand le super administrateur refuse l'inscription de "Atelier Martin"
     Alors le super administrateur ne voit aucune inscription à valider
     Et parmi les inscriptions refusées, il voit :
-      | raison sociale | forme juridique | statut  | tentatives | il peut                |
+      | raison sociale | forme juridique | statut  | tentatives | il peut               |
       | Atelier Martin |                 | refused | 1          | s'inscrire de nouveau |
 
   Scénario: Geler une inscription déjà gelée est refusé

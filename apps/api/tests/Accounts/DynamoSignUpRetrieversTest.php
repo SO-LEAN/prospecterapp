@@ -125,7 +125,7 @@ class DynamoSignUpRetrieversTest extends ApiTestCase
             'SARL',
             'awaitingValidation',
             1,
-            ['Accept', 'Refuse', 'Freeze'],
+            ['Accept', 'Attach', 'Refuse', 'Freeze'],
             new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS),
             new \DateTimeImmutable(self::CONFIRMED_AT),
         ), $this->listed()->of($signUp->id()));

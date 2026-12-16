@@ -6,7 +6,7 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 
 /**
  * Where a sign-up stands: it waits for its email's confirmation, then for its validation. A super administrator then
- * accepts, refuses or freezes it.
+ * accepts it, attaches it to an existing account, refuses it or freezes it.
  */
 enum SignUpStatus: string
 {

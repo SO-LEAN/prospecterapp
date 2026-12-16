@@ -19,8 +19,8 @@ final class SignUpPossibilities
     public static function given(SignUpStatus $status): array
     {
         return match ($status) {
-            SignUpStatus::AwaitingValidation => [SignUpIntent::Accept, SignUpIntent::Refuse, SignUpIntent::Freeze],
-            SignUpStatus::Frozen => [SignUpIntent::Accept, SignUpIntent::Refuse],
+            SignUpStatus::AwaitingValidation => [SignUpIntent::Accept, SignUpIntent::Attach, SignUpIntent::Refuse, SignUpIntent::Freeze],
+            SignUpStatus::Frozen => [SignUpIntent::Accept, SignUpIntent::Attach, SignUpIntent::Refuse],
             SignUpStatus::Refused => [SignUpIntent::SignUpAgain],
             SignUpStatus::AwaitingConfirmation, SignUpStatus::Accepted => [],
         };
