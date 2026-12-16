@@ -156,13 +156,19 @@ describe('a contact’s opportunities on their card', () => {
     expect(within(section).queryByRole('button', { name: 'Ouvrir une opportunité' })).not.toBeInTheDocument()
   })
 
-  it('offers to open none while the contact belongs to no organization', async () => {
+  it('says the contact belongs to no organization to open one with', async () => {
     theApiAnswers(OFFERING_EVERYTHING, [])
     await renderTheSpaAt(`/contacts/${NICOLAS}`)
 
     const section = await screen.findByRole('region', { name: 'Opportunités' })
-    await within(section).findByRole('button', { name: 'Audit SI 2027' })
-    expect(within(section).queryByRole('button', { name: 'Ouvrir une opportunité' })).not.toBeInTheDocument()
+    await userEvent.click(await within(section).findByRole('button', { name: 'Ouvrir une opportunité' }))
+    const opening = await screen.findByRole('dialog', { name: 'Ouvrir une opportunité' })
+    expect(
+      within(opening).getByText(
+        'Ce contact n’appartient à aucune organisation : rattachez-le d’abord à l’une d’elles.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(opening).queryByRole('button', { name: 'Ouvrir l’opportunité' })).not.toBeInTheDocument()
   })
 
   it('shows no section while the contact does not link their opportunities', async () => {

@@ -49,9 +49,29 @@ export function OpenOpportunityDialog({ link, proposed, open, onClose }: Props) 
           <DialogTitle>{t('opportunities.open')}</DialogTitle>
           <DialogDescription>{t('opportunities.openDescription')}</DialogDescription>
         </DialogHeader>
-        <OpeningForm link={link} proposed={proposed} onDone={onClose} />
+        {proposed.organizations.length > 0 ? (
+          <OpeningForm link={link} proposed={proposed} onDone={onClose} />
+        ) : (
+          <NoOrganization onDone={onClose} />
+        )}
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** An opportunity deals with an organization: a contact who belongs to none has none to propose. */
+function NoOrganization({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <p className="text-sm">{t('opportunities.noOrganization')}</p>
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onDone}>
+          {t('common.close')}
+        </Button>
+      </DialogFooter>
+    </>
   )
 }
 
