@@ -686,6 +686,7 @@ final class OrganizationContext implements Context
             'contacts trouvés' => implode(', ', array_map(fn (string $id): string => $this->scenario->nameOfPerson(new ContactId($id)), $organization->contactsFound)),
             'prochaine action' => null === $organization->followUp?->nextToDoDueOn ? '' : Vocabulary::describeFrenchDay($organization->followUp->nextToDoDueOn),
             'statut' => Vocabulary::describeProspectingStatus($organization->followUp?->prospectingStatus),
+            'température' => Vocabulary::describeTemperature($organization->followUp?->temperature),
         ], $columns), $found->organizations);
 
         Expect::same($table->getColumnsHash(), $shown);

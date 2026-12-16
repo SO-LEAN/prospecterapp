@@ -6,7 +6,7 @@ namespace Prospecter\Core\Prospecting\Application\Organization\SearchProspectedO
 
 /**
  * Where the account stands with an organization of a list: its last exchange held, its next exchange, its open to-dos,
- * and its prospecting status, a value of `ProspectingStatus`.
+ * its prospecting status, a value of `ProspectingStatus`, and its temperature, a value of `Temperature`.
  */
 final readonly class FoundFollowUp
 {
@@ -23,6 +23,7 @@ final readonly class FoundFollowUp
         public int $openToDos,
         public ?string $nextToDoDueOn,
         public string $prospectingStatus,
+        public string $temperature,
     ) {
     }
 }

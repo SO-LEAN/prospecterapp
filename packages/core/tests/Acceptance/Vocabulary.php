@@ -132,6 +132,16 @@ final class Vocabulary
         'Cliente' => 'client',
     ];
 
+    /** A temperature, by the colour that shows it. */
+    private const array TEMPERATURES = [
+        'rouge' => 'hot',
+        'orange' => 'warm',
+        'jaune' => 'mild',
+        'bleu clair' => 'cool',
+        'bleu foncé' => 'cold',
+        'gris' => 'none',
+    ];
+
     /** A contact's prospecting status, as a list of contacts words it. */
     private const array CONTACT_PROSPECTING_STATUSES = [
         'Jamais contacté' => 'neverContacted',
@@ -491,6 +501,16 @@ final class Vocabulary
     public static function describeProspectingStatus(?string $status): string
     {
         return null === $status ? 'aucun' : (string) array_search($status, self::PROSPECTING_STATUSES, true);
+    }
+
+    public static function temperature(string $label): string
+    {
+        return self::TEMPERATURES[$label] ?? throw new \LogicException(sprintf('No temperature "%s"', $label));
+    }
+
+    public static function describeTemperature(?string $temperature): string
+    {
+        return null === $temperature ? 'aucune' : (string) array_search($temperature, self::TEMPERATURES, true);
     }
 
     public static function contactProspectingStatus(string $label): string

@@ -183,6 +183,7 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
             openToDos: $followUp->openToDos(),
             nextToDoDueOn: $followUp->nextDue()?->day,
             prospectingStatus: $followUp->prospectingStatus()->value,
+            temperature: $followUp->temperatureAsOf($asOf)->value,
         ));
     }
 }
