@@ -69,6 +69,7 @@ final class OpportunityDocument
                 'closedAt' => Documents::moment($outcome->closedAt),
             ],
             'exchanges' => array_map(static fn (ExchangeId $exchange): string => $exchange->value, Typed::objects($state['exchanges'], ExchangeId::class)),
+            'notes' => Typed::stringOrNull($state['notes']),
             'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
             'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
         ];
@@ -92,6 +93,7 @@ final class OpportunityDocument
             'modifiedAt' => Documents::momentOf(Typed::string($document['modifiedAt'])),
             'outcome' => self::outcomeOf($document),
             'exchanges' => array_map(static fn (string $exchange): ExchangeId => new ExchangeId($exchange), self::exchangesOf($document)),
+            'notes' => self::notesOf($document),
         ]);
     }
 
@@ -117,7 +119,7 @@ final class OpportunityDocument
             startsOn: $deal->engagement->startsOn,
             days: $deal->engagement->days,
             estimatedAmount: $deal->engagement->estimatedAmount(),
-            notes: null,
+            notes: self::notesOf($document),
             stages: array_map(static fn (StageEntry $entry): StageInSheet => new StageInSheet($entry->stage->value, $entry->enteredAt), self::stagesOf($document)),
             outcome: null === $outcome ? null : ($outcome->isWon() ? self::WON : self::LOST),
             lossReason: $outcome?->lossReason?->value,
@@ -199,6 +201,16 @@ final class OpportunityDocument
     private static function exchangesOf(array $document): array
     {
         return Typed::strings($document['exchanges'] ?? []);
+    }
+
+    /**
+     * An opportunity saved before it had notes has none.
+     *
+     * @param array<string, mixed> $document
+     */
+    private static function notesOf(array $document): ?string
+    {
+        return Typed::stringOrNull($document['notes'] ?? null);
     }
 
     /**
