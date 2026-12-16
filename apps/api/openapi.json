@@ -13158,6 +13158,47 @@
                 },
                 "type": "object"
             },
+            "SchoolHolidaysResource": {
+                "required": [
+                    "holidays",
+                    "zone",
+                    "from",
+                    "until"
+                ],
+                "properties": {
+                    "holidays": {
+                        "type": "string",
+                        "enum": [
+                            "allSaints",
+                            "christmas",
+                            "winter",
+                            "spring",
+                            "ascensionBridge",
+                            "summer"
+                        ]
+                    },
+                    "zone": {
+                        "type": "string",
+                        "enum": [
+                            "A",
+                            "B",
+                            "C"
+                        ]
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2027-02-20"
+                    },
+                    "until": {
+                        "description": "The day school starts again",
+                        "type": "string",
+                        "format": "date",
+                        "example": "2027-03-08"
+                    }
+                },
+                "type": "object"
+            },
             "SalesCalendarLinksResource": {
                 "required": [
                     "self"
@@ -13174,6 +13215,7 @@
                     "holidayCalendar",
                     "publicHolidays",
                     "likelyBridges",
+                    "schoolHolidays",
                     "_links"
                 ],
                 "properties": {
@@ -13195,6 +13237,13 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/LikelyBridgeResource"
+                        }
+                    },
+                    "schoolHolidays": {
+                        "description": "Every zone's school holidays that overlap the period, from the last synchronization with the National Education",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SchoolHolidaysResource"
                         }
                     },
                     "_links": {

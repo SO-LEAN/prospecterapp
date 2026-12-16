@@ -3500,6 +3500,23 @@ export interface components {
             /** @enum {string} */
             holiday: "newYearsDay" | "goodFriday" | "easterMonday" | "labourDay" | "victoryInEurope" | "ascension" | "whitMonday" | "bastilleDay" | "assumption" | "allSaints" | "armistice" | "christmas" | "saintStephensDay";
         };
+        SchoolHolidaysResource: {
+            /** @enum {string} */
+            holidays: "allSaints" | "christmas" | "winter" | "spring" | "ascensionBridge" | "summer";
+            /** @enum {string} */
+            zone: "A" | "B" | "C";
+            /**
+             * Format: date
+             * @example 2027-02-20
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The day school starts again
+             * @example 2027-03-08
+             */
+            until: string;
+        };
         SalesCalendarLinksResource: {
             self: components["schemas"]["LinkResource"];
         };
@@ -3511,6 +3528,8 @@ export interface components {
             holidayCalendar: "national" | "alsaceMoselle";
             publicHolidays: components["schemas"]["PublicHolidayResource"][];
             likelyBridges: components["schemas"]["LikelyBridgeResource"][];
+            /** @description Every zone's school holidays that overlap the period, from the last synchronization with the National Education */
+            schoolHolidays: components["schemas"]["SchoolHolidaysResource"][];
             _links: components["schemas"]["SalesCalendarLinksResource"];
         };
         TeammateResource: {
