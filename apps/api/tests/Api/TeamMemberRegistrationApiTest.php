@@ -40,6 +40,15 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $this->assertSame(['self'], array_keys(Typed::array($team['_links'])));
     }
 
+    public function testTheTeamOfAMemberWithoutTheRightToManagePersonalDataOffersNoInvitation(): void
+    {
+        $this->login('assistant-user');
+
+        $team = $this->requestJson('GET', '/api/me/team');
+
+        $this->assertSame(['self'], array_keys(Typed::array($team['_links'])));
+    }
+
     public function testAnAdministratorInvitesAMemberWhoJoinsTheirTeamWithTheRolesGiven(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
@@ -48,7 +57,8 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
 
         $this->assertResponseStatusCodeSame(201);
         $this->assertSame(['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']], self::valueAt($team, 'members', 5));
-        $this->assertNotNull(self::service(Credentials::class)->memberSigningInWith('camille@exemple.fr'));
+        $credentials = self::service(Credentials::class);
+        $this->assertSame('camille@exemple.fr', $credentials->loginEmailOf((string) $credentials->memberSigningInWith('camille@exemple.fr')));
     }
 
     public function testAnAdministratorGivesTheRightToManagePersonalDataAndToAdministerTheAccount(): void
@@ -93,6 +103,18 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $this->assertNull(self::service(Credentials::class)->memberSigningInWith('camille@exemple.fr'));
     }
 
+    public function testAMemberWithoutTheRightToManagePersonalDataCannotInviteAndNobodyJoins(): void
+    {
+        $this->login('assistant-user');
+
+        $problem = $this->requestJson('POST', '/api/me/team/members', ['email' => 'camille@exemple.fr', 'roles' => ['prospector']]);
+
+        $this->assertResponseStatusCodeSame(403);
+        $this->assertSame('administratorsOnly', $problem['reason']);
+        $this->assertSame('Only the account\'s administrators can register a member', $problem['detail']);
+        $this->assertNull(self::service(Credentials::class)->memberSigningInWith('camille@exemple.fr'));
+    }
+
     public function testAnInvalidEmailIsRefusedOnItsField(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
@@ -100,7 +122,32 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $problem = $this->requestJson('POST', '/api/me/team/members', ['email' => 'camille', 'roles' => ['prospector']]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['email'], $this->violatedFields($problem));
+        $this->assertSame([['propertyPath' => 'email', 'title' => 'This value is not a valid email address.']], $this->violationsOf($problem));
+        $this->assertNull(self::service(Credentials::class)->memberSigningInWith('camille'));
+    }
+
+    public function testAnEmptyEmailIsRefusedOnItsFieldAndNobodyJoins(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+
+        $problem = $this->requestJson('POST', '/api/me/team/members', ['email' => '', 'roles' => ['prospector']]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame([['propertyPath' => 'email', 'title' => 'This value should not be blank.']], $this->violationsOf($problem));
+        $this->assertCount(5, Typed::array(self::valueAt($this->requestJson('GET', '/api/me/team'), 'members')));
+    }
+
+    public function testAnEmailLongerThan255CharactersIsRefusedOnItsFieldAndNobodyJoins(): void
+    {
+        $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
+        $email = str_repeat('a', 64).'@'.str_repeat('b', 63).'.'.str_repeat('c', 63).'.'.str_repeat('d', 60).'.fr';
+
+        $problem = $this->requestJson('POST', '/api/me/team/members', ['email' => $email, 'roles' => ['prospector']]);
+
+        $this->assertSame(256, strlen($email));
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame([['propertyPath' => 'email', 'title' => 'This value is too long. It should have 255 characters or less.']], $this->violationsOf($problem));
+        $this->assertCount(5, Typed::array(self::valueAt($this->requestJson('GET', '/api/me/team'), 'members')));
     }
 
     public function testARoleTheApiDoesNotNameIsRefusedOnItsField(): void
@@ -110,7 +157,8 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $problem = $this->requestJson('POST', '/api/me/team/members', ['email' => 'camille@exemple.fr', 'roles' => ['prospector', 'ROLE_ADMIN']]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['roles[1]'], $this->violatedFields($problem));
+        $this->assertSame([['propertyPath' => 'roles[1]', 'title' => 'The value you selected is not a valid choice.']], $this->violationsOf($problem));
+        $this->assertNull(self::service(Credentials::class)->memberSigningInWith('camille@exemple.fr'));
     }
 
     public function testAMemberWithoutARoleIsRefusedAndNobodyJoins(): void
@@ -123,6 +171,16 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $this->assertSame('memberWithoutRole', $problem['reason']);
         $this->assertSame('A member needs at least one role: prospector, personal data or administrator', $problem['detail']);
         $this->assertNull(self::service(Credentials::class)->memberSigningInWith('camille@exemple.fr'));
+    }
+
+    /**
+     * @param array<string, mixed> $problem
+     *
+     * @return list<array{propertyPath: string, title: string}>
+     */
+    private function violationsOf(array $problem): array
+    {
+        return array_map(static fn (array $violation): array => ['propertyPath' => Typed::string($violation['propertyPath']), 'title' => Typed::string($violation['title'])], Typed::documents($problem['violations'] ?? []));
     }
 
     private function statusOfTheUserSigningInWith(string $loginEmail): string
