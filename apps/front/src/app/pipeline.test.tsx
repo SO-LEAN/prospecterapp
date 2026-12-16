@@ -269,6 +269,22 @@ describe('my pipeline', () => {
     )
   })
 
+  it('says on a card how long its opportunity sleeps', async () => {
+    theApiAnswers(
+      pipelineWith({
+        stage: 'proposal',
+        count: 1,
+        estimatedAmount: 0,
+        opportunities: [{ ...audit, daysInStage: 21, daysAsleep: 21 }],
+        _links: {},
+      }),
+    )
+    await renderTheSpaAt('/pipeline')
+
+    const proposal = await screen.findByRole('region', { name: 'Étape Proposition' })
+    expect(within(proposal).getByRole('listitem')).toHaveTextContent(/Depuis 21 joursDort depuis 21 jours$/)
+  })
+
   it('moves a card dragged to another stage by one command, and keeps it there once the pipeline is read again', async () => {
     const calls = theApiAnswers(auditInQualification, {
       afterACommand: pipelineWith({
