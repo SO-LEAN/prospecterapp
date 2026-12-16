@@ -76,6 +76,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'Shared/GeoplateformeGeoLocation.php',
         'Prospecting/Storage/PrivateStorageClient.php',
         'Demo/DemoData.php',
+        'Demo/DemoSchoolHolidays.php',
     ];
 
     public function testOnlyTheAdaptersOfThePortsUseTheDomain(): void

@@ -90,7 +90,8 @@ Each of the following commands runs one use case. A member completes their profi
 - `app:tags:rebuild [--account=<id>]`: records again the facts that the contacts' tags derive from, without waiting (ADR 0141). Run it on an instance once Campaigns derives them.
 - `app:scheduled-tasks:run`: runs every scheduled task, one after the other. This is what an instance's daily schedule does; run it by hand locally (ADR 0161). Each task can also run alone:
   - `app:contacts:erase-unattached`: erases the contacts to attach that nobody attached within 30 days of their last meeting (ADR 0146, 0147);
-  - `app:gmail:renew-watches`: renews the mailbox watch of each active Gmail import (ADR 0154).
+  - `app:gmail:renew-watches`: renews the mailbox watch of each active Gmail import (ADR 0154);
+  - the task `renew-school-holidays` takes the school holidays from the National Education again once the last ones are six months old (ADR 0248). It has no command of its own: `app:school-holidays:synchronize` takes them at once, whatever their age. Run it once the National Education publishes a new school year. It fails when the National Education does not answer, and the last holidays stay.
 - `app:consistency:check [--account=<id>]`: a read-only check. It checks the figures, the tags' facts, the reactions between contexts, and the keys that list the accounts and the exchanges against the tables. It also checks contacts that record the same link, and the failure queues. It lists each discrepancy with the command that corrects it, and fails when there is one (ADR 0105).
 
 ### Rebuilding the keys
