@@ -63,7 +63,7 @@ AI (Claude)                         API (api.<domain>)                          
     - the account's Google client and its Gmail notifications, which are credentials (`api_me_configure_google_client`, `api_me_remove_google_client`, `api_me_configure_gmail_notifications`, `api_me_remove_gmail_notifications`);
     - the identity, address and logo of the account's organization (`api_me_revise_organization_identity`, `api_me_relocate_organization`, `api_me_change_organization_logo`, `api_me_remove_organization_logo`) (those three kinds, ADR 0183);
     - the upload form (`api_uploads_prepare`): the tool that attaches a file prepares its own form (ADR 0172);
-    - the members and their roles, once they have endpoints.
+    - the members and their roles: inviting a member (`api_me_team_register_member`).
   - `NEVER_TAKEN_BACK`, the writes that nothing undoes (below).
 
   The same test checks that:
