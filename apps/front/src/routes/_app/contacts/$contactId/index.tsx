@@ -32,6 +32,7 @@ import {
 } from '@/features/exchanges/components/contact-activity-feed'
 import { NextExchange } from '@/features/exchanges/components/next-exchange'
 import { timelineQuery, upcomingQuery } from '@/features/exchanges/queries'
+import { ContactOpportunities } from '@/features/opportunities/components/card-opportunities'
 import { ContactTags } from '@/features/tags/components/holder-tags'
 import { useToDoAfterAnExchangeWithTheContact } from '@/features/to-dos/components/to-do-after-an-exchange'
 import { ToDoForTheContact } from '@/features/to-dos/components/to-do-for-the-contact'
@@ -150,6 +151,13 @@ function ContactRail({ contact }: { contact: Contact }) {
 
   return (
     <Rail label={t('contacts.rail')}>
+      {contact._links.opportunities && (
+        <ContactOpportunities
+          contact={{ id: contact.id, name: fullNameOf(contact) || t('contacts.unnamed') }}
+          organizations={(organizations.data?.items ?? []).map(({ id, name }) => ({ id, name }))}
+          openOpportunity={contact._links.openOpportunity}
+        />
+      )}
       <ContactDetailsSection contact={contact} />
       <OrganizationsSection contact={contact} />
       <NameSection contact={contact} />
