@@ -13,6 +13,9 @@ Fonctionnalité: Écrire des notes sur une opportunité
     Et j'ai ouvert l'opportunité "Refonte du SI" avec "Safran SA"
     Et nous sommes le 14/12/2026 à 16h30
 
+  Scénario: Une opportunité n'a pas de notes à son ouverture
+    Alors l'opportunité "Refonte du SI" n'a pas de notes
+
   Scénario: J'écris des notes sur une opportunité ouverte
     Quand je révise les notes de l'opportunité "Refonte du SI" en "Chez ACME, appel d'offres en mars"
     Alors l'opportunité "Refonte du SI" a pour notes "Chez ACME, appel d'offres en mars"
