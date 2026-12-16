@@ -454,6 +454,16 @@ final class OrganizationContext implements Context
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), statuses: array_map(Vocabulary::prospectingStatus(...), $labels[1])));
     }
 
+    /**
+     * The temperatures by their colours: « bleu foncé » ou « gris ».
+     */
+    #[When('/^je liste mes organisations de température (?<temperatures>« .+ »)$/')]
+    public function iListMyOrganizationsWithTheTemperatures(string $temperatures): void
+    {
+        preg_match_all('/« ([^»]+) »/u', $temperatures, $labels);
+        $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), temperatures: array_map(Vocabulary::temperature(...), $labels[1])));
+    }
+
     #[When('je liste mes organisations du dernier échange le plus ancien au plus récent')]
     public function iListMyOrganizationsFromTheOldestLastExchange(): void
     {

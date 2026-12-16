@@ -23,7 +23,8 @@ use Prospecter\Core\SharedKernel\Domain\Search\Slice;
 /**
  * Lists the newest organizations first from their own index. A search finds them by their own keys and by their
  * contacts' names, which PersonalData finds for the member. Another order, the organizations without a next step, or
- * those with given prospecting statuses, come from the account's follow-ups, filtered, ordered and sliced in memory. Then the organizations are read by their keys.
+ * those with given prospecting statuses or temperatures, come from the account's follow-ups, filtered, ordered and
+ * sliced in memory. Then the organizations are read by their keys.
  */
 final readonly class SearchProspectedOrganizationsHandler implements QueryHandler
 {
@@ -46,11 +47,11 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
         $contactsFound = null === $search ? [] : $this->contactsFoundByOrganization($prospectorId, $accountId, $query->query);
         $found = null === $search ? null : $this->idsFoundBy($accountId, $search, array_keys($contactsFound));
 
-        if (OrganizationOrder::Newest === $order && !$query->withoutNextStep && [] === $query->statuses) {
+        if (OrganizationOrder::Newest === $order && !$query->withoutNextStep && [] === $query->statuses && [] === $query->temperatures) {
             $page = null === $found ? $this->foundOrganizationRetriever->sliceProspectedBy($accountId, null, $query->after, $query->max) : $this->sliceOf($accountId, self::newestFirst($found), $query->after, $query->max);
             $followUps = $this->followUps->ofOrganizations($accountId, array_map(static fn (FoundOrganization $organization): OrganizationId => new OrganizationId($organization->id), $page->organizations));
         } else {
-            $followUps = FollowUpOrder::of(self::withTheStatuses($this->followUpsFoundBy($accountId, $found), $query->statuses), $order, $query->withoutNextStep, $query->asOf);
+            $followUps = FollowUpOrder::of(self::withTheTemperatures(self::withTheStatuses($this->followUpsFoundBy($accountId, $found), $query->statuses), $query->temperatures, $query->asOf), $order, $query->withoutNextStep, $query->asOf);
             $page = $this->sliceOf($accountId, array_map(static fn (FollowUp $followUp): OrganizationId => $followUp->organization(), $followUps), $query->after, $query->max);
         }
 
@@ -131,6 +132,17 @@ final readonly class SearchProspectedOrganizationsHandler implements QueryHandle
     private static function withTheStatuses(array $followUps, array $statuses): array
     {
         return [] === $statuses ? $followUps : array_values(array_filter($followUps, static fn (FollowUp $followUp): bool => in_array($followUp->prospectingStatus()->value, $statuses, true)));
+    }
+
+    /**
+     * @param list<FollowUp> $followUps
+     * @param list<string>   $temperatures none keeps them all
+     *
+     * @return list<FollowUp>
+     */
+    private static function withTheTemperatures(array $followUps, array $temperatures, \DateTimeImmutable $asOf): array
+    {
+        return [] === $temperatures ? $followUps : array_values(array_filter($followUps, static fn (FollowUp $followUp): bool => in_array($followUp->temperatureAsOf($asOf)->value, $temperatures, true)));
     }
 
     /**
