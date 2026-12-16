@@ -167,4 +167,4 @@ The worker is the function `prospecter-<instance>-api-worker` (`App\Shared\Messa
   - Any other failure is thrown: Lambda retries twice, then puts it in the same queue.
 
   A reaction with nothing left to do (its object is gone) ends without throwing. A reaction missing an earlier fact throws, so that it is retried.
-- `bin/console app:integration:redrive` invokes the worker again, asynchronously, with each queue message's `requestPayload`, then deletes the message. A message without one is left in the queue, and the command fails. A refused event is redriven once whatever refused it is fixed and deployed.
+- `bin/console app:integration:redrive` invokes the worker again, asynchronously, with each queue message's `requestPayload`, then deletes the message. A message without one, or with an event the worker cannot read, is left in the queue, and the command fails. A refused event is redriven once whatever refused it is fixed and deployed.

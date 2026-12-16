@@ -14,8 +14,8 @@ use Tests\App\Double\InMemorySqs;
 
 /**
  * The redrive gives the worker again, asynchronously, the invocation each waiting failure keeps, whether Lambda gave it
- * up or the worker refused it, or the invocation a rule of the bus could not deliver, then forgets it; a message keeping
- * none is left in the queue. What the worker keeps again during the redrive waits for the next one.
+ * up or the worker refused it, or the invocation a rule of the bus could not deliver, then forgets it. A message keeping
+ * none, or keeping an event the worker cannot read, is left in the queue. What the worker keeps again during the redrive waits for the next one.
  */
 class RedriveIntegrationFailuresCommandTest extends KernelTestCase
 {
@@ -56,7 +56,7 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
             'subscription' => 'prospecting-track-follow-up',
             'source' => 'prospecter.prospecting',
             'detailType' => 'ProspectingStopped.v1',
-            'detail' => ['eventId' => 'event-1', 'payload' => ['organizationId' => 'organization-1']],
+            'detail' => $this->detailOf('event-1'),
         ]]], $this->lambda()->invocations);
         $this->assertSame([], $this->queue()->messagesOf(self::FAILURES));
         $this->assertStringContainsString('The message message-of-receipt-1 (NO_PERMISSIONS: The rule may not invoke the worker): given to the worker again', $this->flattened($tester->getDisplay()));
@@ -118,6 +118,20 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
         $this->assertStringContainsString('Gave the worker again 0 events of the failures.', $this->flattened($tester->getDisplay()));
     }
 
+    public function testAnEventThatTheWorkerCannotReadIsLeftInTheQueue(): void
+    {
+        $withoutItsType = ['detailType' => null] + $this->invocation('prospecting-track-follow-up');
+        $this->queue()->send(self::FAILURES, $this->failureOf($withoutItsType, 'Refused'));
+
+        $tester = $this->tester();
+        $this->assertSame(Command::FAILURE, $tester->execute([]));
+
+        $this->assertSame([], $this->lambda()->invocations);
+        $this->assertSame([$withoutItsType], array_column($this->queue()->messagesOf(self::FAILURES), 'requestPayload'));
+        $this->assertStringContainsString('The message message-of-receipt-1 keeps an event the worker cannot read (The event cannot be read: Expected a string, got null.): left in the queue', $this->flattened($tester->getDisplay()));
+        $this->assertStringContainsString('Gave the worker again 0 events of the failures.', $this->flattened($tester->getDisplay()));
+    }
+
     private function redrive(): int
     {
         return $this->tester()->execute([]);
@@ -142,7 +156,7 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
             'subscription' => 'prospecting-track-follow-up',
             'source' => 'prospecter.prospecting',
             'detailType' => 'ProspectingStopped.v1',
-            'detail' => ['eventId' => 'event-1', 'payload' => ['organizationId' => 'organization-1']],
+            'detail' => $this->detailOf('event-1'),
         ], \JSON_THROW_ON_ERROR);
     }
 
@@ -161,7 +175,15 @@ class RedriveIntegrationFailuresCommandTest extends KernelTestCase
      */
     private function invocation(string $subscription): array
     {
-        return ['subscription' => $subscription, 'source' => 'prospecter.prospecting.internal', 'detailType' => 'ProspectingStopped.v1', 'detail' => ['eventId' => $subscription]];
+        return ['subscription' => $subscription, 'source' => 'prospecter.prospecting.internal', 'detailType' => 'ProspectingStopped.v1', 'detail' => $this->detailOf($subscription)];
+    }
+
+    /**
+     * @return array<string, mixed> an event's detail, as the worker reads it
+     */
+    private function detailOf(string $eventId): array
+    {
+        return ['eventId' => $eventId, 'occurredAt' => '2026-12-11T09:00:00+00:00', 'correlationId' => 'correlation-1', 'causationId' => null, 'depth' => 0, 'payload' => ['organizationId' => 'organization-1']];
     }
 
     /**
