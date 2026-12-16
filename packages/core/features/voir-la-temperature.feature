@@ -1,5 +1,5 @@
 # language: fr
-@SearchProspectedOrganizations @ConsultOrganization @TrackFollowUp
+@SearchProspectedOrganizations @ConsultOrganization @ConsultTemperaturesOfContacts @TrackFollowUp @TrackContactFollowUp
 Fonctionnalité: La température d'une organisation et d'un contact
   En tant que prospecteur
   Je veux voir où la relation est chaude et où elle refroidit
@@ -129,3 +129,41 @@ Fonctionnalité: La température d'une organisation et d'un contact
     Alors je vois l'organisation :
       | raison sociale | Safran |
       | température    | jaune  |
+
+  Plan du scénario: La température d'un contact suit son dernier échange tenu
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le <date> à 9h00
+    Quand je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+    Alors je vois la température de mes contacts :
+      | contact        | température   |
+      | Nicolas Bonnet | <température> |
+
+    Exemples:
+      | date       | température |
+      | 25/11/2026 | orange      |
+      | 02/06/2026 | bleu foncé  |
+
+  Scénario: Sans échange tenu, un contact est gris
+    Soit j'ai noté un e-mail envoyé à "Nicolas Bonnet" le 30/11/2026 à 9h00
+    Quand je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+    Alors je vois la température de mes contacts :
+      | contact        | température |
+      | Nicolas Bonnet | gris        |
+
+  Scénario: Un échange tenu avec l'organisation seule ne réchauffe pas ses contacts
+    Soit j'ai noté un appel envoyé à "Safran" elle-même le 25/11/2026 à 9h00
+    Quand je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+    Alors je vois la température de mes contacts :
+      | contact        | température |
+      | Nicolas Bonnet | gris        |
+
+  Scénario: La température d'un contact refroidit avec le temps, sans nouveau fait
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 25/11/2026 à 9h00
+    Et nous sommes le 20/12/2026 à 10h00
+    Quand je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+    Alors je vois la température de mes contacts :
+      | contact        | température |
+      | Nicolas Bonnet | jaune       |

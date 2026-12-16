@@ -370,6 +370,9 @@ use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContac
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\ConsultTemperaturesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\ConsultTemperaturesOfContactsHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\KeptTemperaturesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
@@ -1820,6 +1823,16 @@ final class Application
         $kept = new KeptProspectingStatusesOfContacts();
 
         return $this->ask(new ConsultProspectingStatusesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->statuses : null;
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    public function consultTemperaturesOfContacts(ConsultTemperaturesOfContacts $query): ?array
+    {
+        $kept = new KeptTemperaturesOfContacts();
+
+        return $this->ask(new ConsultTemperaturesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->temperatures : null;
     }
 
     /**

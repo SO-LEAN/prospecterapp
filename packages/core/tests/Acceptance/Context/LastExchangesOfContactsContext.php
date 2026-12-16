@@ -12,11 +12,13 @@ use Behat\Step\When;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\LastExchangeWithContact;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\ConsultTemperaturesOfContacts;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
 
 /**
- * The last exchange held with several contacts at once, and their prospecting status, as a list of contacts shows them.
+ * The last exchange held with several contacts at once, their prospecting status and their temperature, as a list of
+ * contacts shows them.
  */
 final class LastExchangesOfContactsContext implements Context
 {
@@ -30,6 +32,9 @@ final class LastExchangesOfContactsContext implements Context
 
     /** @var array<string, string>|null */
     private ?array $statuses = null;
+
+    /** @var array<string, string>|null */
+    private ?array $temperatures = null;
 
     #[Given('l\'historique des contacts est en retard sur leurs échanges')]
     public function theTimelinesLagBehind(): void
@@ -77,6 +82,25 @@ final class LastExchangesOfContactsContext implements Context
             'contact' => $this->asked[$id] ?? $id,
             'statut' => Vocabulary::describeContactProspectingStatus($status),
         ], array_keys($statuses), $statuses);
+
+        Expect::same($expected->getColumnsHash(), $seen);
+    }
+
+    #[When('je consulte la température de mes contacts :')]
+    public function iConsultTheTemperatureOfMyContacts(TableNode $contacts): void
+    {
+        $this->asked = array_combine(array_map($this->scenario->personIdOf(...), $contacts->getColumn(0)), $contacts->getColumn(0));
+        $this->temperatures = $this->application->consultTemperaturesOfContacts(new ConsultTemperaturesOfContacts($this->application->signedIn(), $this->application->now(), array_keys($this->asked)));
+    }
+
+    #[Then('je vois la température de mes contacts :')]
+    public function iSeeTheTemperatureOfMyContacts(TableNode $expected): void
+    {
+        $temperatures = Expect::present($this->temperatures, sprintf('The temperatures were expected, got: %s', $this->application->refusal()?->getMessage()));
+        $seen = array_map(fn (string $id, string $temperature): array => [
+            'contact' => $this->asked[$id] ?? $id,
+            'température' => Vocabulary::describeTemperature($temperature),
+        ], array_keys($temperatures), $temperatures);
 
         Expect::same($expected->getColumnsHash(), $seen);
     }
