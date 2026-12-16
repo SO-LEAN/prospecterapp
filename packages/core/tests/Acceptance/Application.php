@@ -171,6 +171,7 @@ use Prospecter\Core\Campaigns\Application\Tagging\ContactTagsResponse;
 use Prospecter\Core\Campaigns\Application\Tagging\FactRecorder as CampaignsFactRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfForgottenContact\ForgetTagsOfForgottenContactHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\ForgetTagsOfUnprospectedOrganization\ForgetTagsOfUnprospectedOrganizationHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\ProspectingStatusRecorder;
 use Prospecter\Core\Campaigns\Application\Tagging\PutTags\PutTagsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTagsHandler;
@@ -919,6 +920,8 @@ final class Application
     private readonly IdentifyOrganizationsHandler $identifyOrganizationsService;
     public readonly InMemoryCampaignsFactRepository $campaignsFacts;
     private readonly CampaignsFactRecorder $campaignsFactRecorder;
+    private readonly ProspectingStatusRecorder $campaignsStatusRecorder;
+    private readonly ProspectingProspectingStatuses $prospectingStatuses;
     private readonly InMemoryContactTagsRetriever $contactTagsRetriever;
     private readonly InMemoryTaggedContactsRetriever $taggedContactsRetriever;
     private readonly InMemoryTaggedOrganizationsRetriever $taggedOrganizationsRetriever;
@@ -1071,6 +1074,8 @@ final class Application
         $this->taggableHolders = new TaggableHolders(new ProspectingTaggableOrganizations($this->whichAreProspectedService), $this->taggableContacts);
         $this->campaignsFacts = new InMemoryCampaignsFactRepository($database);
         $this->campaignsFactRecorder = new CampaignsFactRecorder($this->campaignsFacts);
+        $this->campaignsStatusRecorder = new ProspectingStatusRecorder(new InMemoryProspectingStatusRepository($database));
+        $this->prospectingStatuses = new ProspectingProspectingStatuses(new ConsultProspectingStatusesHandler($this->followUps, $this->contactFollowUps));
         $this->contactTagsRetriever = new InMemoryContactTagsRetriever($database);
         $this->taggedContactsRetriever = new InMemoryTaggedContactsRetriever($database, $this->contactTagsRetriever);
         $this->taggedOrganizationsRetriever = new InMemoryTaggedOrganizationsRetriever($database, $this->tagsRetriever);
@@ -1128,6 +1133,8 @@ final class Application
             new PersonalDataContactsReach($this->listContactFactsService),
             $this->campaignsFactRecorder,
             $this->unitOfWork,
+            $this->prospectingStatuses,
+            $this->campaignsStatusRecorder,
         ));
     }
 
@@ -1968,7 +1975,7 @@ final class Application
             new UnnameForgottenContactHandler($this->heldExchanges, $this->calendarEntries, $this->calendarPusher),
             new RecordOrganizationFactsInCampaignsHandler($this->campaignsFactRecorder),
             new RecordContactFactsInCampaignsHandler($this->campaignsFactRecorder),
-            new RecordProspectingStatusHandler(new ProspectingProspectingStatuses(new ConsultProspectingStatusesHandler($this->followUps, $this->contactFollowUps)), new InMemoryProspectingStatusRepository($this->database)),
+            new RecordProspectingStatusHandler($this->prospectingStatuses, $this->campaignsStatusRecorder),
             new ReopenRecipientOfErasedExchangeHandler($this->campaigns, $this->events),
             new ProcessRecipientOfCampaignExchangeHandler($this->campaigns, $this->events),
             new ForgetTagsOfUnprospectedOrganizationHandler($this->taggings, $this->events, new InMemoryProspectingStatusRepository($this->database)),
