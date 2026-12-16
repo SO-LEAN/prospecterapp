@@ -37,7 +37,7 @@ final class SlotsTest extends TestCase
 
     public function testAWindowIsCutIntoSlotsOfTheChosenDuration(): void
     {
-        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::ThirtyMinutes);
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::ThirtyMinutes, []);
 
         $days = Slots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
 
@@ -46,7 +46,7 @@ final class SlotsTest extends TestCase
 
     public function testEachWindowOfADayIsCutIntoSlotsNothingBetweenThem(): void
     {
-        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '12:00', '13:00'), self::window(Weekday::Tuesday, '18:00', '19:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::ThirtyMinutes);
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '12:00', '13:00'), self::window(Weekday::Tuesday, '18:00', '19:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::ThirtyMinutes, []);
 
         $days = Slots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
 
@@ -62,7 +62,7 @@ final class SlotsTest extends TestCase
 
     public function testWhatRemainsOfAWindowShorterThanASlotIsNotOffered(): void
     {
-        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:30')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour);
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '10:30')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour, []);
 
         $days = Slots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
 
@@ -71,7 +71,7 @@ final class SlotsTest extends TestCase
 
     public function testASlotBusyForPartOfItsDurationIsTaken(): void
     {
-        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '11:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour);
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '11:00')), new HostTimeZone('Europe/Paris'), [], SlotDuration::OneHour, []);
         $busy = new BusyPeriod(new \DateTimeImmutable('2026-11-24 09:30 Europe/Paris'), 15);
 
         $days = Slots::given($availability, [$busy], new \DateTimeImmutable(self::MONDAY_MORNING));
@@ -95,7 +95,7 @@ final class SlotsTest extends TestCase
 
     public function testNoSlotOnADayOfAnInactivePeriod(): void
     {
-        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '09:30')), new HostTimeZone('Europe/Paris'), [new InactivePeriod(new InactivePeriodId(self::PERIOD), '2026-11-24', '2026-11-24')], SlotDuration::FifteenMinutes);
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Tuesday, '09:00', '09:30')), new HostTimeZone('Europe/Paris'), [new InactivePeriod(new InactivePeriodId(self::PERIOD), '2026-11-24', '2026-11-24')], SlotDuration::FifteenMinutes, []);
 
         $days = Slots::given($availability, [], new \DateTimeImmutable(self::MONDAY_MORNING));
 
@@ -156,7 +156,7 @@ final class SlotsTest extends TestCase
 
     private function availability(Window ...$windows): Availability
     {
-        return new Availability(new WeeklyWindows(...$windows), new HostTimeZone('Europe/Paris'), [], SlotDuration::FifteenMinutes);
+        return new Availability(new WeeklyWindows(...$windows), new HostTimeZone('Europe/Paris'), [], SlotDuration::FifteenMinutes, []);
     }
 
     private static function window(Weekday $weekday, string $from, string $to): Window
