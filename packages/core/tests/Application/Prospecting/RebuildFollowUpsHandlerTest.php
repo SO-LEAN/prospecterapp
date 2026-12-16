@@ -22,7 +22,7 @@ use Tests\Core\Double\InMemoryHeldExchangeRetriever;
 use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
 use Tests\Core\Double\InMemoryToDoListRetriever;
-use Tests\Core\Double\SalesWonOpportunities;
+use Tests\Core\Double\SalesReportedOpportunities;
 use Tests\Core\Double\SynchronousEvents;
 
 /**
@@ -83,6 +83,6 @@ final class RebuildFollowUpsHandlerTest extends TestCase
         };
         $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database), new SynchronousEvents());
 
-        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesWonOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $contactTracker);
+        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesReportedOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $contactTracker);
     }
 }

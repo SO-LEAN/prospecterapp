@@ -314,7 +314,7 @@ services:
     Prospecter\Core\PersonalData\Application\Port\OrganizationIdentificationRetriever: '@App\PersonalData\AntiCorruption\ProspectingOrganizationIdentifications'
     Prospecter\Core\PersonalData\Domain\Port\Bookers: '@App\PersonalData\AntiCorruption\BookingBookers'
     Prospecter\Core\Prospecting\Domain\Port\BookedAppointments: '@App\Prospecting\AntiCorruption\BookingBookedAppointments'
-    Prospecter\Core\Prospecting\Domain\Port\WonOpportunities: '@App\Prospecting\AntiCorruption\SalesWonOpportunities'
+    Prospecter\Core\Prospecting\Domain\Port\ReportedOpportunities: '@App\Prospecting\AntiCorruption\SalesReportedOpportunities'
     Prospecter\Core\Sales\Domain\Repository\OpportunityRepository: '@App\Sales\Persistence\DynamoOpportunityRepository'
     Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever: '@App\Sales\Persistence\DynamoOpportunitySheetRetriever'
     Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever: '@App\Sales\Persistence\DynamoOpportunityFactsRetriever'

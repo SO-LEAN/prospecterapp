@@ -10,7 +10,8 @@ use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
-use Prospecter\Core\Prospecting\Domain\Port\WonOpportunities;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationOpportunities;
+use Prospecter\Core\Prospecting\Domain\Port\ReportedOpportunities;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -27,7 +28,7 @@ final readonly class RebuildFollowUpsHandler implements CommandHandler
         private ProspectedOrganizationsRetriever $organizations,
         private FollowUpTracker $tracker,
         private UnitOfWork $unitOfWork,
-        private WonOpportunities $wonOpportunities,
+        private ReportedOpportunities $reportedOpportunities,
         private ContactsWithExchangesRetriever $contacts,
         private ContactFollowUpTracker $contactTracker,
     ) {
@@ -35,11 +36,11 @@ final readonly class RebuildFollowUpsHandler implements CommandHandler
 
     public function __invoke(RebuildFollowUps $command): void
     {
-        $won = [];
+        $reported = [];
 
         foreach ($this->organizations->all() as $organization => $account) {
-            $won[$account] ??= $this->wonOpportunities->byOrganizationOf(new AccountId($account));
-            $this->inItsOwnUnit(fn () => $this->tracker->rebuild(new AccountId($account), new OrganizationId($organization), $won[$account][$organization] ?? [], $command->executedAt));
+            $reported[$account] ??= $this->reportedOpportunities->byOrganizationOf(new AccountId($account));
+            $this->inItsOwnUnit(fn () => $this->tracker->rebuild(new AccountId($account), new OrganizationId($organization), ($reported[$account][$organization] ?? new OrganizationOpportunities())->won, $command->executedAt));
         }
 
         $this->rebuildTheContacts($command->executedAt);
