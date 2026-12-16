@@ -1326,6 +1326,7 @@ export const fr = {
     onlyToMakeConform: 'Afficher seulement les échanges à rendre conformes',
     madeConform: 'Rendu conforme',
     upcoming: 'À venir',
+    toHandle: 'À traiter',
     past: 'Passés',
     feed: { title: 'Fil d’activité', legend: 'À venir, à faire, passés' },
     statuses: { planned: 'À venir', done: 'Fait', missed: 'Manqué', cancelled: 'Annulé' },

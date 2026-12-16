@@ -184,6 +184,12 @@ describe("a contact's exchanges at a glance", () => {
 })
 
 const SAFRAN = '0190a1c0-0000-7000-8000-00000000a000'
+
+const aCallNobodyHandled = anExchange('0190a1c0-0000-7000-8000-000000000041', {
+  occurredAt: '2026-11-17T10:00:00+00:00',
+  status: 'planned',
+  durationInMinutes: 30,
+})
 const organizationTimelineLink = { href: `/api/organizations/${SAFRAN}/exchanges`, method: 'GET' }
 
 /** An organization's exchanges, each with Nicolas Bonnet, in a timeline that offers to note one. */
@@ -258,6 +264,57 @@ describe("an organization's exchanges at a glance", () => {
         .getAllByRole('time')
         .map((moment) => moment.textContent),
     ).toEqual(['lun. 16 nov. 14h00', 'mar. 10 nov. 14h21', 'ven. 2 oct. 9h00'])
+  })
+
+  it('shows a call planned and passed, that nobody handled, apart from its last exchanges', async () => {
+    const aCallDone = anExchange('0190a1c0-0000-7000-8000-000000000042', {
+      occurredAt: '2026-11-16T14:00:00+00:00',
+    })
+
+    await renderItsExchangesAtAGlance(itsPast(aCallNobodyHandled, aCallDone), itsFuture())
+
+    const toHandle = await screen.findByRole('region', { name: 'À traiter' })
+    expect(
+      within(toHandle)
+        .getAllByRole('time')
+        .map((moment) => moment.textContent),
+    ).toEqual(['mar. 17 nov. 10h00 à 10h30'])
+    const last = screen.getByRole('region', { name: 'Derniers échanges' })
+    expect(
+      within(last)
+        .getAllByRole('time')
+        .map((moment) => moment.textContent),
+    ).toEqual(['lun. 16 nov. 14h00'])
+  })
+
+  it('still shows its last three exchanges beside a call nobody handled', async () => {
+    const exchangeOn = (id: string, occurredAt: string) =>
+      anExchange(`0190a1c0-0000-7000-8000-00000000003${id}`, { occurredAt })
+
+    await renderItsExchangesAtAGlance(
+      itsPast(
+        aCallNobodyHandled,
+        exchangeOn('1', '2026-11-16T14:00:00+00:00'),
+        exchangeOn('2', '2026-11-10T14:21:00+00:00'),
+        exchangeOn('3', '2026-10-02T09:00:00+00:00'),
+      ),
+      itsFuture(),
+    )
+
+    const last = await screen.findByRole('region', { name: 'Derniers échanges' })
+    expect(
+      within(last)
+        .getAllByRole('time')
+        .map((moment) => moment.textContent),
+    ).toEqual(['lun. 16 nov. 14h00', 'mar. 10 nov. 14h21', 'ven. 2 oct. 9h00'])
+  })
+
+  it('shows a call nobody handled, even without any other exchange', async () => {
+    await renderItsExchangesAtAGlance(itsPast(aCallNobodyHandled), itsFuture())
+
+    expect(await screen.findByRole('region', { name: 'À traiter' })).toHaveTextContent('Nicolas Bonnet')
+    expect(screen.queryByText('Aucun échange n’est encore noté.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Derniers échanges' })).not.toBeInTheDocument()
   })
 
   it('says that no exchange is noted yet, and offers to note one with it', async () => {
