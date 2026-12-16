@@ -52,6 +52,7 @@ const audit: PipelineOpportunity = {
   dailyRate: 65000,
   estimatedAmount: 3900000,
   daysInStage: 4,
+  daysAsleep: null,
   _links: {
     self: { href: `/api/opportunities/${AUDIT}`, method: 'GET' },
     move: { href: `/api/opportunities/${AUDIT}/stage`, method: 'PATCH' },

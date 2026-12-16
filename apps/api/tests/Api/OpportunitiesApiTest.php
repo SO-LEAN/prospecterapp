@@ -311,6 +311,15 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['id' => $safran, 'name' => 'Safran SA'], self::valueAt($discovery, 'opportunities', 0, 'organization'));
     }
 
+    public function testAnOpportunityOfThePipelineSaysHowLongItSleeps(): void
+    {
+        $this->keepTheKernel();
+        $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+        $this->theClockMoves('+21 days');
+
+        $this->assertSame(21, self::valueAt($this->stageOfThePipeline('discovery'), 'opportunities', 0, 'daysAsleep'));
+    }
+
     public function testAnOpportunityOfThePipelineLinksItsMoveAndItsClosing(): void
     {
         $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');

@@ -21,6 +21,8 @@ final readonly class PipelineOpportunityResource
         public ?int $estimatedAmount,
         #[OA\Property(description: 'The days since it entered its stage, on the reader\'s calendar')]
         public int $daysInStage,
+        #[OA\Property(description: 'The days since its last activity, on the reader\'s calendar, once it sleeps: more than 14 days without a move, a revision or a linked exchange, and no linked exchange to come. Null while it is awake')]
+        public ?int $daysAsleep,
         #[SerializedName('_links')]
         public PipelineOpportunityLinksResource $links,
     ) {
