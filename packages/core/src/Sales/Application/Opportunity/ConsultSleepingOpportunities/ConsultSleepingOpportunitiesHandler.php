@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities;
 
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
-use Prospecter\Core\Sales\Application\Port\ExchangeMomentsRetriever;
+use Prospecter\Core\Sales\Application\Opportunity\SleepingDays;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Port\Sellers;
-use Prospecter\Core\Sales\Domain\Rule\Asleep;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -17,7 +16,7 @@ final readonly class ConsultSleepingOpportunitiesHandler implements QueryHandler
     public function __construct(
         private OpportunitySheetRetriever $opportunities,
         private Sellers $sellers,
-        private ExchangeMomentsRetriever $exchangeMoments,
+        private SleepingDays $sleepingDays,
     ) {
     }
 
@@ -25,38 +24,13 @@ final readonly class ConsultSleepingOpportunitiesHandler implements QueryHandler
     {
         $accountId = $this->sellers->accountOf(new MemberId($query->memberId));
         $open = $this->opportunities->openOf($accountId);
-        $exchangeMoments = $this->exchangeMoments->momentsOf($accountId, self::linkedExchangesOf($open));
-        $sleeping = [];
-        foreach ($open as $opportunity) {
-            $daysAsleep = Asleep::forDays(self::lastActivityOf($opportunity, $exchangeMoments), $query->at, $query->asleepAfterDays);
-            if (null !== $daysAsleep) {
-                $sleeping[] = self::sleeping($opportunity, $daysAsleep);
-            }
-        }
+        $daysAsleep = $this->sleepingDays->of($accountId, $open, $query->at, $query->asleepAfterDays);
+        $sleeping = array_values(array_filter($open, static fn (OpportunitySheet $opportunity): bool => isset($daysAsleep[$opportunity->id])));
 
-        $output->present(new SleepingOpportunities(self::longestAsleepFirst($sleeping), $query->asleepAfterDays));
-    }
-
-    /**
-     * @param list<OpportunitySheet> $opportunities
-     *
-     * @return list<string>
-     */
-    private static function linkedExchangesOf(array $opportunities): array
-    {
-        return array_values(array_unique(array_merge(...array_map(static fn (OpportunitySheet $opportunity): array => $opportunity->exchangeIds, $opportunities))));
-    }
-
-    /**
-     * Its own last activity, or the moment of an exchange linked to it when that comes later, even one still to come.
-     *
-     * @param array<string, \DateTimeImmutable> $exchangeMoments by exchange id
-     */
-    private static function lastActivityOf(OpportunitySheet $opportunity, array $exchangeMoments): \DateTimeImmutable
-    {
-        $linked = array_values(array_intersect_key($exchangeMoments, array_flip($opportunity->exchangeIds)));
-
-        return max([$opportunity->lastActivityAt, ...$linked]);
+        $output->present(new SleepingOpportunities(
+            self::longestAsleepFirst(array_map(static fn (OpportunitySheet $opportunity): SleepingOpportunity => self::sleeping($opportunity, $daysAsleep[$opportunity->id]), $sleeping)),
+            $query->asleepAfterDays,
+        ));
     }
 
     private static function sleeping(OpportunitySheet $opportunity, int $daysAsleep): SleepingOpportunity

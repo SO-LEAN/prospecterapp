@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline;
 
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
+use Prospecter\Core\Sales\Application\Opportunity\SleepingDays;
 use Prospecter\Core\Sales\Application\Port\OpportunitySheetRetriever;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
 use Prospecter\Core\Sales\Domain\Port\Sellers;
+use Prospecter\Core\Sales\Domain\Rule\Asleep;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
@@ -18,6 +20,7 @@ final readonly class ConsultPipelineHandler implements QueryHandler
     public function __construct(
         private OpportunitySheetRetriever $opportunities,
         private Sellers $sellers,
+        private SleepingDays $sleepingDays,
     ) {
     }
 
@@ -25,8 +28,9 @@ final readonly class ConsultPipelineHandler implements QueryHandler
     {
         $accountId = $this->sellers->accountOf(new MemberId($query->memberId));
         $open = $this->opportunities->openOf($accountId);
+        $daysAsleep = $this->sleepingDays->of($accountId, $open, $query->at, Asleep::AFTER_DAYS);
 
-        $output->present(new Pipeline(array_map(static fn (OpportunityStage $stage): PipelineStage => self::stageOf($stage, $open, $query), OpportunityStage::cases())));
+        $output->present(new Pipeline(array_map(static fn (OpportunityStage $stage): PipelineStage => self::stageOf($stage, $open, $daysAsleep, $query), OpportunityStage::cases())));
     }
 
     /**
@@ -34,8 +38,9 @@ final readonly class ConsultPipelineHandler implements QueryHandler
      * names when the stage holds it, and names the last one shown when more follow it.
      *
      * @param list<OpportunitySheet> $open
+     * @param array<string, int>     $daysAsleep by opportunity id, those that sleep
      */
-    private static function stageOf(OpportunityStage $stage, array $open, ConsultPipeline $query): PipelineStage
+    private static function stageOf(OpportunityStage $stage, array $open, array $daysAsleep, ConsultPipeline $query): PipelineStage
     {
         $inStage = array_filter($open, static fn (OpportunitySheet $opportunity): bool => $opportunity->stage === $stage->value);
         usort($inStage, static fn (OpportunitySheet $one, OpportunitySheet $other): int => [self::enteredItsStageAt($other), $other->id] <=> [self::enteredItsStageAt($one), $one->id]);
@@ -46,7 +51,7 @@ final readonly class ConsultPipelineHandler implements QueryHandler
             $stage->value,
             count($inStage),
             array_sum(array_map(static fn (OpportunitySheet $opportunity): int => $opportunity->estimatedAmount ?? 0, $inStage)),
-            array_map(static fn (OpportunitySheet $opportunity): OpportunityInPipeline => self::shown($opportunity, $query->at), $slice),
+            array_map(static fn (OpportunitySheet $opportunity): OpportunityInPipeline => self::shown($opportunity, $query->at, $daysAsleep[$opportunity->id] ?? null), $slice),
             count($inStage) > $first + count($slice) ? array_last($slice)?->id : null,
         );
     }
@@ -63,7 +68,7 @@ final readonly class ConsultPipelineHandler implements QueryHandler
         return null === $rank ? 0 : $rank + 1;
     }
 
-    private static function shown(OpportunitySheet $opportunity, \DateTimeImmutable $at): OpportunityInPipeline
+    private static function shown(OpportunitySheet $opportunity, \DateTimeImmutable $at, ?int $daysAsleep): OpportunityInPipeline
     {
         return new OpportunityInPipeline(
             id: $opportunity->id,
@@ -74,6 +79,7 @@ final readonly class ConsultPipelineHandler implements QueryHandler
             estimatedAmount: $opportunity->estimatedAmount,
             daysInStage: self::daysInStage($opportunity, $at),
             possibleIntents: $opportunity->possibleIntents,
+            daysAsleep: $daysAsleep,
         );
     }
 
