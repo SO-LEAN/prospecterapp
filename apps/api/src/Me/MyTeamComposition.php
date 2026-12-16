@@ -12,6 +12,7 @@ use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
 use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
+use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
@@ -25,13 +26,6 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
  */
 final readonly class MyTeamComposition
 {
-    /** The roles a member works with, by their names in the API. Every member signs in, so `ROLE_USER` says nothing. */
-    private const array ROLES = [
-        'ROLE_PROSPECTOR' => 'prospector',
-        'ROLE_PERSONAL_DATA' => 'personalData',
-        'ROLE_ADMIN' => 'administrator',
-    ];
-
     public function __construct(
         #[Target]
         private QueryHandler $consultMyTeam,
@@ -50,7 +44,15 @@ final readonly class MyTeamComposition
 
         return new TeamResource(
             array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $profiles[$member->personId] ?? null), $team->team->members),
-            new TeamLinksResource($this->links->to('api_me_team')),
+            $this->linksOf($team->team),
+        );
+    }
+
+    private function linksOf(MyTeam $team): TeamLinksResource
+    {
+        return new TeamLinksResource(
+            $this->links->to('api_me_team'),
+            in_array('RegisterAMember', $team->teamIntents, true) ? $this->links->to('api_me_team_register_member') : null,
         );
     }
 
@@ -73,7 +75,7 @@ final readonly class MyTeamComposition
             new PersonNameResource($profile?->firstName, $profile?->lastName),
             $profile?->email,
             $this->images->create($profile?->picture?->url),
-            array_values(array_map(static fn (string $role): string => self::ROLES[$role], array_filter($member->roles, static fn (string $role): bool => isset(self::ROLES[$role])))),
+            TeamRoles::namesOf($member->roles),
         );
     }
 }

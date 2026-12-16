@@ -31,6 +31,17 @@ final readonly class Credentials
         $this->changePassword($memberId, $password);
     }
 
+    /**
+     * The invited member signs in with this email, once they have chosen their password with the code Cognito emails
+     * them, as for a forgotten one. Cognito resets only a confirmed user's password, so the user first gets a password
+     * that nobody knows.
+     */
+    public function invite(string $memberId, string $loginEmail): void
+    {
+        $this->register($memberId, $loginEmail, self::passwordNobodyKnows());
+        $this->cognito->adminResetUserPassword(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
+    }
+
     public function loginEmailOf(string $memberId): string
     {
         $attributes = $this->cognito->adminGetUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId])['UserAttributes'] ?? [];
@@ -67,7 +78,7 @@ final readonly class Credentials
      *
      * @throws LoginEmailTaken
      */
-    private function ensureFree(string $loginEmail, string $memberId): void
+    public function ensureFree(string $loginEmail, string $memberId): void
     {
         if ([] !== array_diff($this->usersSigningInWith($loginEmail), [$memberId])) {
             throw new LoginEmailTaken();
@@ -82,6 +93,11 @@ final readonly class Credentials
         $users = $this->cognito->listUsers(['UserPoolId' => $this->pool->id(), 'Filter' => sprintf('email = "%s"', addcslashes($loginEmail, '"\\'))])['Users'] ?? [];
 
         return Typed::strings(array_column(Typed::array($users), 'Username'));
+    }
+
+    private static function passwordNobodyKnows(): string
+    {
+        return bin2hex(random_bytes(32));
     }
 
     /**

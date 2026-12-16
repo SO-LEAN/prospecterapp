@@ -26,8 +26,8 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
      * connector, its consent given to Google in a browser, and its disconnection, which an AI could not take back
      * without that consent; the client of Google of the account and its notifications of Gmail, its credentials; the
      * identity, address and logo of the account's organization (ADR 0183); the form of an upload, the tool
-     * joining a file preparing its own (ADR 0172); and the super administrator's review of the sign-ups, which belongs to no
-     * account an AI acts for (ADR 0262).
+     * joining a file preparing its own (ADR 0172); the super administrator's review of the sign-ups, which belongs to no
+     * account an AI acts for (ADR 0262); and the members of the account, whom an administrator invites.
      */
     private const array NEVER = [
         'api_contacts_forget',
@@ -53,6 +53,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_sign_ups_refuse',
         'api_sign_ups_freeze',
         'api_sign_ups_awaiting_validation',
+        'api_me_team_register_member',
     ];
 
     /**

@@ -63,6 +63,8 @@ locals {
         "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser",
         # app:super-administrator:appoint puts a member in the group super_administrators (ADR 0262)
         "cognito-idp:AdminAddUserToGroup",
+        # an invited member is emailed a recovery code, to choose their first password
+        "cognito-idp:AdminResetUserPassword",
       ]
       Resource = aws_cognito_user_pool.members.arn
     },
