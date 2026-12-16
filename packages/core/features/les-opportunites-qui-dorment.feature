@@ -75,6 +75,14 @@ Fonctionnalité: Les opportunités qui dorment
       | nom           | jours sans activité |
       | Audit SI 2027 | 16                  |
 
+  Scénario: Le dernier de ses échanges liés compte
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 20/11/2026 à 10h00
+    Et j'ai planifié une visio avec "Nicolas Bonnet" le 25/11/2026 à 10h00
+    Et nous sommes le 06/12/2026 à 10h00
+    Quand je consulte les opportunités qui dorment
+    Alors aucune opportunité ne dort
+
   Scénario: Un échange lié annulé ne la garde pas éveillée
     Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
     Et j'ai planifié une visio avec "Nicolas Bonnet" le 08/12/2026 à 10h00
@@ -105,12 +113,15 @@ Fonctionnalité: Les opportunités qui dorment
     Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
     Et nous sommes le 10/11/2026 à 10h00
     Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
-    Et nous sommes le 01/12/2026 à 10h00
+    Et nous sommes le 20/11/2026 à 10h00
+    Et j'ai ouvert l'opportunité "Recette 2027" avec "Safran SA"
+    Et nous sommes le 10/12/2026 à 10h00
     Quand je consulte les opportunités qui dorment
     Alors les opportunités qui dorment sont :
       | nom           | jours sans activité |
-      | Audit SI 2027 | 21                  |
-      | TMA 2027      | 16                  |
+      | Audit SI 2027 | 30                  |
+      | TMA 2027      | 25                  |
+      | Recette 2027  | 20                  |
 
   Scénario: À égalité, par ordre alphabétique
     Soit j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
