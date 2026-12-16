@@ -10158,6 +10158,92 @@
                 }
             }
         },
+        "/api/me/sleeping-opportunities": {
+            "get": {
+                "tags": [
+                    "Opportunities"
+                ],
+                "summary": "Get my account's open opportunities that sleep. An opportunity sleeps when nothing happened to it for more than the given days, 14 by default, and no exchange linked to it is to come. Its activity is its opening, a move, a revision, or an exchange linked to it. The days are counted on the member's clock, which is UTC unless the request gives their time zone",
+                "operationId": "get_api_me_sleeping_opportunities",
+                "parameters": [
+                    {
+                        "name": "timeZone",
+                        "in": "query",
+                        "description": "The reader's time zone, by its name in the time zone database. Without it, UTC applies",
+                        "required": false,
+                        "schema": {
+                            "description": "The reader's time zone, by its name in the time zone database. Without it, UTC applies",
+                            "type": "string",
+                            "example": "Europe/Paris",
+                            "nullable": true,
+                            "default": null
+                        },
+                        "example": "Europe/Paris"
+                    },
+                    {
+                        "name": "at",
+                        "in": "query",
+                        "description": "The moment of the reading. Now by default",
+                        "required": false,
+                        "schema": {
+                            "description": "The moment of the reading. Now by default",
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true,
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "asleepAfterDays",
+                        "in": "query",
+                        "description": "The days without activity after which an open opportunity sleeps",
+                        "required": false,
+                        "schema": {
+                            "description": "The days without activity after which an open opportunity sleeps",
+                            "type": "integer",
+                            "default": 14,
+                            "minimum": 0,
+                            "exclusiveMinimum": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The sleeping opportunities, the longest asleep first",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SleepingOpportunitiesResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a prospector",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown time zone, a moment that is not one, or fewer than one day",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/opportunities/{id}/won": {
             "post": {
                 "tags": [
@@ -12237,6 +12323,32 @@
                         "type": "string",
                         "nullable": true,
                         "default": null
+                    }
+                },
+                "type": "object"
+            },
+            "SleepingOpportunitiesQuery": {
+                "properties": {
+                    "timeZone": {
+                        "description": "The reader's time zone, by its name in the time zone database. Without it, UTC applies",
+                        "type": "string",
+                        "example": "Europe/Paris",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "at": {
+                        "description": "The moment of the reading. Now by default",
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "asleepAfterDays": {
+                        "description": "The days without activity after which an open opportunity sleeps",
+                        "type": "integer",
+                        "default": 14,
+                        "minimum": 0,
+                        "exclusiveMinimum": true
                     }
                 },
                 "type": "object"
@@ -17564,6 +17676,84 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/PipelineLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SleepingOpportunityLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SleepingOpportunityResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "organization",
+                    "stage",
+                    "daysAsleep",
+                    "_links"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "organization": {
+                        "$ref": "#/components/schemas/DealPartyResource"
+                    },
+                    "stage": {
+                        "description": "The stage it reached: `discovery`, `qualification`, `proposal`, `clientInterviews` or `negotiation`",
+                        "type": "string"
+                    },
+                    "daysAsleep": {
+                        "description": "The days since its last activity, on the reader's calendar: its opening, a move, a revision, or a linked exchange",
+                        "type": "integer"
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/SleepingOpportunityLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SleepingOpportunitiesLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "SleepingOpportunitiesResource": {
+                "required": [
+                    "asleepAfterDays",
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "asleepAfterDays": {
+                        "description": "The days without activity after which an open opportunity sleeps",
+                        "type": "integer"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SleepingOpportunityResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/SleepingOpportunitiesLinksResource"
                     }
                 },
                 "type": "object"

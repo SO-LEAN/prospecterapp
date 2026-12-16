@@ -12,6 +12,8 @@ use Prospecter\Core\Sales\Domain\Rule\Asleep;
  */
 final readonly class ConsultSleepingOpportunities
 {
+    public const int ASLEEP_AFTER_DAYS = Asleep::AFTER_DAYS;
+
     /**
      * @param \DateTimeImmutable $at              the reading's moment, on the reader's clock: it counts the days
      * @param int                $asleepAfterDays the days without activity after which an opportunity sleeps
@@ -19,7 +21,7 @@ final readonly class ConsultSleepingOpportunities
     public function __construct(
         public string $memberId,
         public \DateTimeImmutable $at,
-        public int $asleepAfterDays = Asleep::AFTER_DAYS,
+        public int $asleepAfterDays = self::ASLEEP_AFTER_DAYS,
     ) {
     }
 }

@@ -119,6 +119,8 @@ class OpportunitiesApiTest extends ApiTestCase
     {
         yield 'an unknown time zone' => ['GET', '/api/pipeline?timeZone=Mars/Olympus', [], 'timeZone'];
         yield 'a stage that goes on after no id' => ['GET', '/api/pipeline?after=not-an-id', [], 'after'];
+        yield 'sleeping opportunities on an unknown time zone' => ['GET', '/api/me/sleeping-opportunities?timeZone=Mars/Olympus', [], 'timeZone'];
+        yield 'opportunities asleep after no day' => ['GET', '/api/me/sleeping-opportunities?asleepAfterDays=0', [], 'asleepAfterDays'];
         yield 'a history of an unknown outcome' => ['GET', '/api/opportunities/closed?outcome=open', [], 'outcome'];
         yield 'a history from no day' => ['GET', '/api/opportunities/closed?from=2026-02-30', [], 'from'];
         yield 'a history to no day' => ['GET', '/api/opportunities/closed?to=yesterday', [], 'to'];
@@ -320,6 +322,39 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(21, self::valueAt($this->stageOfThePipeline('discovery'), 'opportunities', 0, 'daysAsleep'));
     }
 
+    public function testTheSleepingOpportunitiesAreListedWithTheirOrganizationAndLink(): void
+    {
+        $this->keepTheKernel();
+        $safran = $this->anOrganization('Safran SA');
+        $id = $this->anOpportunityWith($safran, 'Audit SI 2027');
+        $this->theClockMoves('+21 days');
+
+        $sleeping = $this->requestJson('GET', '/api/me/sleeping-opportunities?timeZone=Europe/Paris');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(14, $sleeping['asleepAfterDays']);
+        $this->assertSame([
+            'id' => $id,
+            'name' => 'Audit SI 2027',
+            'organization' => ['id' => $safran, 'name' => 'Safran SA'],
+            'stage' => 'discovery',
+            'daysAsleep' => 21,
+            '_links' => ['self' => ['href' => '/api/opportunities/'.$id, 'method' => 'GET']],
+        ], self::sleepingOne($sleeping, $id));
+        $this->assertSame(['href' => '/api/me/sleeping-opportunities?timeZone=Europe/Paris', 'method' => 'GET'], self::valueAt($sleeping, '_links', 'self'));
+    }
+
+    public function testTheSleepingOpportunitiesAreReadAtTheMomentAndAfterTheDaysAsked(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $sleeping = $this->requestJson('GET', '/api/me/sleeping-opportunities?'.http_build_query(['at' => '2026-11-15T09:00:00+00:00', 'asleepAfterDays' => 30]));
+        $awake = $this->requestJson('GET', '/api/me/sleeping-opportunities?'.http_build_query(['at' => '2026-11-10T09:00:00+00:00', 'asleepAfterDays' => 30]));
+
+        $this->assertSame([30, 31, null], [$sleeping['asleepAfterDays'], self::valueAt(self::sleepingOne($sleeping, $id) ?? [], 'daysAsleep'), self::sleepingOne($awake, $id)]);
+        $this->assertSame(['href' => '/api/me/sleeping-opportunities?at=2026-11-15T09:00:00%2B00:00&asleepAfterDays=30', 'method' => 'GET'], self::valueAt($sleeping, '_links', 'self'));
+    }
+
     public function testAnOpportunityOfThePipelineLinksItsMoveAndItsClosing(): void
     {
         $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
@@ -451,6 +486,16 @@ class OpportunitiesApiTest extends ApiTestCase
         $clock = $this->client->getContainer()->get('clock');
         self::assertInstanceOf(MockClock::class, $clock);
         $clock->modify($by);
+    }
+
+    /**
+     * @param array<string, mixed> $sleeping
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function sleepingOne(array $sleeping, string $id): ?array
+    {
+        return array_find(self::recordsAt($sleeping, 'items'), static fn (array $opportunity): bool => $opportunity['id'] === $id);
     }
 
     private function anOrganization(string $name): string

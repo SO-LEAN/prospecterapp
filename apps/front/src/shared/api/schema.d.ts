@@ -2096,6 +2096,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/sleeping-opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get my account's open opportunities that sleep. An opportunity sleeps when nothing happened to it for more than the given days, 14 by default, and no exchange linked to it is to come. Its activity is its opening, a move, a revision, or an exchange linked to it. The days are counted on the member's clock, which is UTC unless the request gives their time zone */
+        get: operations["get_api_me_sleeping_opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/opportunities/{id}/won": {
         parameters: {
             query?: never;
@@ -3132,6 +3149,25 @@ export interface components {
              * @default null
              */
             after: string | null;
+        };
+        SleepingOpportunitiesQuery: {
+            /**
+             * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+             * @default null
+             * @example Europe/Paris
+             */
+            timeZone: string | null;
+            /**
+             * Format: date-time
+             * @description The moment of the reading. Now by default
+             * @default null
+             */
+            at: string | null;
+            /**
+             * @description The days without activity after which an open opportunity sleeps
+             * @default 14
+             */
+            asleepAfterDays: number;
         };
         InactivePeriodInput: {
             /**
@@ -4918,6 +4954,28 @@ export interface components {
             /** @description The five stages, in order */
             stages: components["schemas"]["PipelineStageResource"][];
             _links: components["schemas"]["PipelineLinksResource"];
+        };
+        SleepingOpportunityLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SleepingOpportunityResource: {
+            id: string;
+            name: string;
+            organization: components["schemas"]["DealPartyResource"];
+            /** @description The stage it reached: `discovery`, `qualification`, `proposal`, `clientInterviews` or `negotiation` */
+            stage: string;
+            /** @description The days since its last activity, on the reader's calendar: its opening, a move, a revision, or a linked exchange */
+            daysAsleep: number;
+            _links: components["schemas"]["SleepingOpportunityLinksResource"];
+        };
+        SleepingOpportunitiesLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SleepingOpportunitiesResource: {
+            /** @description The days without activity after which an open opportunity sleeps */
+            asleepAfterDays: number;
+            items: components["schemas"]["SleepingOpportunityResource"][];
+            _links: components["schemas"]["SleepingOpportunitiesLinksResource"];
         };
         InactivePeriodLinksResource: {
             remove: components["schemas"]["LinkResource"];
@@ -13430,6 +13488,61 @@ export interface operations {
                 };
             };
             /** @description An unknown time zone, or an `after` that is not an id */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_me_sleeping_opportunities: {
+        parameters: {
+            query?: {
+                /**
+                 * @description The reader's time zone, by its name in the time zone database. Without it, UTC applies
+                 * @example Europe/Paris
+                 */
+                timeZone?: string | null;
+                /** @description The moment of the reading. Now by default */
+                at?: string | null;
+                /** @description The days without activity after which an open opportunity sleeps */
+                asleepAfterDays?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sleeping opportunities, the longest asleep first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SleepingOpportunitiesResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a prospector */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown time zone, a moment that is not one, or fewer than one day */
             422: {
                 headers: {
                     [name: string]: unknown;
