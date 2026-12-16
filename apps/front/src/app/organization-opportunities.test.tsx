@@ -109,6 +109,11 @@ function theApiAnswers(links: Partial<Organization['_links']> = safran._links) {
   return sent
 }
 
+const theAskedPaths = () =>
+  theApi.mock.calls.map(
+    ([input]) => new URL(input instanceof Request ? input.url : String(input), 'https://api.test').pathname,
+  )
+
 const theNamesInTheSection = (section: HTMLElement) =>
   within(within(section).getByRole('list', { name: 'Opportunités' }))
     .getAllByRole('button', { expanded: false })
@@ -155,6 +160,16 @@ describe('an organization’s opportunities on its card', () => {
     ])
   })
 
+  it('shows no section while the organization does not link its opportunities', async () => {
+    theApiAnswers({})
+    await renderTheSpaAt(`/organizations/${SAFRAN}`)
+
+    await screen.findByRole('heading', { name: 'Safran SA', level: 1 })
+    await waitFor(() => expect(theAskedPaths()).toContain(`/api/organizations/${SAFRAN}/contacts`))
+    expect(theAskedPaths()).not.toContain(OPPORTUNITIES)
+    expect(screen.queryByRole('region', { name: 'Opportunités' })).not.toBeInTheDocument()
+  })
+
   it('offers to open none while the organization does not link it', async () => {
     theApiAnswers({ opportunities: link(OPPORTUNITIES) })
     await renderTheSpaAt(`/organizations/${SAFRAN}`)
@@ -162,13 +177,5 @@ describe('an organization’s opportunities on its card', () => {
     const section = await screen.findByRole('region', { name: 'Opportunités' })
     await within(section).findByRole('button', { name: 'TMA 2027' })
     expect(within(section).queryByRole('button', { name: 'Ouvrir une opportunité' })).not.toBeInTheDocument()
-  })
-
-  it('shows no section while the organization does not link its opportunities', async () => {
-    theApiAnswers({})
-    await renderTheSpaAt(`/organizations/${SAFRAN}`)
-
-    await screen.findByRole('heading', { name: 'Safran SA', level: 1 })
-    expect(screen.queryByRole('region', { name: 'Opportunités' })).not.toBeInTheDocument()
   })
 })
