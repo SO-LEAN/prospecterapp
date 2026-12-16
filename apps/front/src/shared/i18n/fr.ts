@@ -1663,6 +1663,7 @@ export const fr = {
     name: 'Nom',
     organization: 'Organisation',
     interlocutor: 'Interlocuteur',
+    noOrganization: 'Ce contact n’appartient à aucune organisation : rattachez-le d’abord à l’une d’elles.',
     opened: '{{name}} est ouverte.',
     timelineAtAGlance: 'Frise : {{steps}}',
   },

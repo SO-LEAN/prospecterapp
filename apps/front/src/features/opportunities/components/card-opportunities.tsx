@@ -47,7 +47,7 @@ export function ContactOpportunities({ contact, organizations, openOpportunity }
   return (
     <Listed
       opportunities={data?.items}
-      openOpportunity={organizations.length > 0 ? openOpportunity : undefined}
+      openOpportunity={openOpportunity}
       proposed={{ organizations, interlocutor: contact }}
     />
   )
