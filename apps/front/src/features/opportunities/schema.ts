@@ -63,9 +63,11 @@ export type OpeningValues = z.input<typeof openingSchema>
 
 export const openingFields = ['name', 'organizationId'] as const
 
+const MAX_NOTES = 5000
+
 /**
- * Mirrors the API's `OpportunityRevisionInput` for what the form corrects: a name, a daily rate in euros, a start day
- * and a duration in days. Each of them but the name is left blank to take it off.
+ * Mirrors the API's `OpportunityRevisionInput` for what the form corrects: a name, a daily rate in euros, a start day,
+ * a duration in days and notes of 5,000 characters at most. Each of them but the name is left blank to take it off.
  */
 export const revisionSchema = z.object({
   name: z
@@ -75,11 +77,12 @@ export const revisionSchema = z.object({
   dailyRate: euros,
   startsOn: z.string(),
   days,
+  notes: text(MAX_NOTES),
 })
 
 export type RevisionValues = z.input<typeof revisionSchema>
 
-export const revisionFields = ['name', 'dailyRate', 'startsOn', 'days'] as const
+export const revisionFields = ['name', 'dailyRate', 'startsOn', 'days', 'notes'] as const
 
 /** The opportunity as it is, in the form's words: its daily rate in euros. */
 export const revisionOf = (opportunity: Revised): RevisionValues => ({
@@ -87,13 +90,14 @@ export const revisionOf = (opportunity: Revised): RevisionValues => ({
   dailyRate: typeof opportunity.dailyRate === 'number' ? String(opportunity.dailyRate / CENTS_IN_A_EURO) : '',
   startsOn: opportunity.startsOn ?? '',
   days: typeof opportunity.days === 'number' ? String(opportunity.days) : '',
+  notes: opportunity.notes ?? '',
 })
 
 const numberOrNull = (value: string) => (value === '' ? null : Number(value))
 
 /**
  * The revision to send. The API takes off what a revision leaves out, so it sends back the end client and the
- * interlocutor the opportunity names, and its notes.
+ * interlocutor the opportunity names.
  */
 export const toRevisionInput = (values: RevisionValues, opportunity: Revised): RevisionInput => ({
   name: values.name,
@@ -102,5 +106,5 @@ export const toRevisionInput = (values: RevisionValues, opportunity: Revised): R
   dailyRate: values.dailyRate === '' ? null : Math.round(Number(values.dailyRate) * CENTS_IN_A_EURO),
   startsOn: orNull(values.startsOn),
   days: numberOrNull(values.days),
-  notes: opportunity.notes ?? null,
+  notes: orNull(values.notes),
 })

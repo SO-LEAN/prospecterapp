@@ -15,6 +15,7 @@ import { Detail } from '@/shared/ui/detail'
 import { Input } from '@/shared/ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/sheet'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { Textarea } from '@/shared/ui/textarea'
 import { useReviseOpportunity, useUnlinkExchange } from '../mutations'
 import { type Opportunity, opportunityQuery, partyName, personName } from '../queries'
 import { type RevisionValues, revisionFields, revisionOf, revisionSchema, toRevisionInput } from '../schema'
@@ -218,7 +219,7 @@ function OpeningExchange({ id }: { id: string }) {
   )
 }
 
-/** Corrects the opportunity's name and engagement. Its end client and its interlocutor stay as they are. */
+/** Corrects the opportunity's name, engagement and notes. Its end client and its interlocutor stay as they are. */
 function CorrectionForm({ opportunity, onDone }: { opportunity: Opportunity; onDone: () => void }) {
   const { t } = useTranslation()
   const revise = useReviseOpportunity()
@@ -280,6 +281,14 @@ function CorrectionForm({ opportunity, onDone }: { opportunity: Opportunity; onD
         optional={t('common.optional')}
       >
         <Input inputMode="numeric" {...form.register('days')} />
+      </FormField>
+      <FormField
+        form={form}
+        name="notes"
+        label={t('pipeline.sheet.form.notes')}
+        optional={t('common.optional')}
+      >
+        <Textarea rows={4} {...form.register('notes')} />
       </FormField>
       <div className="flex gap-2">
         <Button type="submit" disabled={form.formState.isSubmitting}>
