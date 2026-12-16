@@ -24,6 +24,8 @@ use Prospecter\Core\Sales\Domain\Model\OpportunityId;
 use Prospecter\Core\Sales\Domain\Model\OpportunityName;
 use Prospecter\Core\Sales\Domain\Model\OpportunityStage;
 use Prospecter\Core\Sales\Domain\Model\OrganizationId;
+use Prospecter\Core\Sales\Domain\Model\Revision;
+use Prospecter\Core\Sales\Domain\Port\DealOrganizations;
 use Prospecter\Core\Sales\Domain\Repository\OpportunityRepository;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -104,6 +106,23 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $sheet = $this->retriever()->get($this->account, $opportunity->id());
 
         $this->assertSame(['lost', 'timing', 'Budget reporté', true], [$sheet->outcome, $sheet->lossReason, $sheet->lossComment, new \DateTimeImmutable('2026-12-11 09:00:00') == $sheet->closedAt]);
+    }
+
+    public function testItsNotesAreRestoredAsSaved(): void
+    {
+        $opportunity = $this->anOpportunityWithNotes('Chez ACME, appel d\'offres en mars');
+        $this->repository()->save($opportunity);
+        $opportunity->releaseEvents();
+
+        $this->assertEquals($opportunity, $this->repository()->get($this->account, $opportunity->id()));
+    }
+
+    public function testItsSheetGivesItsNotes(): void
+    {
+        $opportunity = $this->anOpportunityWithNotes('Chez ACME, appel d\'offres en mars');
+        $this->repository()->save($opportunity);
+
+        $this->assertSame('Chez ACME, appel d\'offres en mars', $this->retriever()->get($this->account, $opportunity->id())->notes);
     }
 
     public function testAnotherAccountsOpportunityIsUnknown(): void
@@ -213,6 +232,25 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         unset($document['exchanges']);
 
         $this->assertSame([], OpportunityDocument::sheet($document)->exchangeIds);
+    }
+
+    private function anOpportunityWithNotes(string $notes): Opportunity
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $revision = new Revision(OpportunityName::of('Audit SI 2027'), null, null, Engagement::of(65000, new \DateTimeImmutable('2027-01-04'), 60), $notes);
+        $opportunity->revise(new Gesture($this->account, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00')), $revision, self::service(DealOrganizations::class), new EveryContactIsAnInterlocutor());
+
+        return $opportunity;
+    }
+
+    public function testAnOpportunitySavedBeforeItHadNotesHasNone(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $opportunity->releaseEvents();
+        $document = OpportunityDocument::of($opportunity);
+        unset($document['notes']);
+
+        $this->assertEquals($opportunity, OpportunityDocument::opportunity($document));
     }
 
     private function anOpportunityLinkingTheCall(string $name): Opportunity
