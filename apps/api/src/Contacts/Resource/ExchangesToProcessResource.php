@@ -27,6 +27,8 @@ final readonly class ExchangesToProcessResource
         public array $contactsToAttach,
         #[OA\Property(description: 'How many of the account\'s organizations are to follow up after 14 quiet days, as `GET /api/me/organizations-to-follow-up` lists them')]
         public int $toFollowUp,
+        #[OA\Property(description: 'How many of the account\'s open opportunities sleep after 14 days without activity, as `GET /api/me/sleeping-opportunities` lists them')]
+        public int $sleepingOpportunities,
         #[SerializedName('_links')]
         public ExchangesToProcessLinksResource $links,
     ) {

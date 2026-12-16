@@ -14,6 +14,7 @@ const nothingToProcess: ExchangesToProcess = {
   toDos: [],
   contactsToAttach: [],
   toFollowUp: 0,
+  sleepingOpportunities: 0,
   _links: { self: { href: '/api/me/exchanges-to-process', method: 'GET' } },
 }
 

@@ -138,6 +138,7 @@ function theApiKeeps(toDo: ReturnType<typeof theToDo>) {
         toDos: toProcess,
         contactsToAttach: [],
         toFollowUp: 0,
+        sleepingOpportunities: 0,
         _links: self(pathname),
       },
       '/api/me/organizations-to-follow-up': { quietForDays: 14, items: [], _links: self(pathname) },

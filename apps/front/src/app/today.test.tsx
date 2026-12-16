@@ -105,6 +105,7 @@ const myAnswers: Record<string, unknown> = {
     toDos: [],
     contactsToAttach: [],
     toFollowUp: 0,
+    sleepingOpportunities: 0,
     _links: self('/api/me/exchanges-to-process'),
   },
   '/api/me/organizations-to-follow-up': {
@@ -161,6 +162,7 @@ const AN_ENDED_MEETING_TO_PROCESS = {
   toDos: [],
   contactsToAttach: [],
   toFollowUp: 0,
+  sleepingOpportunities: 0,
   _links: self('/api/me/exchanges-to-process'),
 }
 
