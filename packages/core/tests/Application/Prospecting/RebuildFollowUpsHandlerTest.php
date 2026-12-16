@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Core\Application\Prospecting;
 
 use PHPUnit\Framework\TestCase;
+use Prospecter\Core\Prospecting\Application\LatestExchanges;
 use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUps;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler;
@@ -65,7 +66,7 @@ final class RebuildFollowUpsHandlerTest extends TestCase
                 yield '01960000-0000-7000-8000-000000000005' => RebuildFollowUpsHandlerTest::ACCOUNT;
             }
         };
-        $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new InMemoryHeldExchangeRetriever($database), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database));
+        $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database));
 
         return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesWonOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))));
     }

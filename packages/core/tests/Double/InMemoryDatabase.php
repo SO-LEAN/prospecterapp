@@ -19,6 +19,7 @@ use Prospecter\Core\Connectors\Domain\Model\PendingAuthorization;
 use Prospecter\Core\Connectors\Domain\Model\ProviderClient;
 use Prospecter\Core\PersonalData\Domain\Model\Person;
 use Prospecter\Core\Prospecting\Domain\Exception\ExchangeNotedMeanwhile;
+use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\ContactToAttach;
 use Prospecter\Core\Prospecting\Domain\Model\Erasure;
@@ -91,6 +92,8 @@ final class InMemoryDatabase
     private array $opportunities = [];
     /** @var array<string, FollowUp> by account and organization */
     private array $followUps = [];
+    /** @var array<string, ContactFollowUp> by account and contact */
+    private array $contactFollowUps = [];
 
     public function isEmpty(): bool
     {
@@ -133,6 +136,7 @@ final class InMemoryDatabase
         $this->signUps = $snapshot->signUps;
         $this->opportunities = $snapshot->opportunities;
         $this->followUps = $snapshot->followUps;
+        $this->contactFollowUps = $snapshot->contactFollowUps;
     }
 
     public function storeFollowUp(FollowUp $followUp): void
@@ -156,6 +160,16 @@ final class InMemoryDatabase
     public function followUp(AccountId $accountId, OrganizationId $organization): ?FollowUp
     {
         return $this->followUps[self::followUpKey($accountId, $organization)] ?? null;
+    }
+
+    public function storeContactFollowUp(ContactFollowUp $followUp): void
+    {
+        $this->contactFollowUps[sprintf('%s#%s', $followUp->accountId(), $followUp->contact())] = $followUp;
+    }
+
+    public function contactFollowUp(AccountId $accountId, ContactId $contact): ?ContactFollowUp
+    {
+        return $this->contactFollowUps[sprintf('%s#%s', $accountId, $contact)] ?? null;
     }
 
     private static function followUpKey(AccountId $accountId, OrganizationId $organization): string

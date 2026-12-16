@@ -65,12 +65,12 @@ final class FollowUpDocument
     /**
      * @return array{at: string, channel: string}|null
      */
-    private static function milestoneDocument(?Milestone $milestone): ?array
+    public static function milestoneDocument(?Milestone $milestone): ?array
     {
         return null === $milestone ? null : ['at' => Documents::moment($milestone->at), 'channel' => $milestone->channel->value];
     }
 
-    private static function milestone(mixed $document): Milestone
+    public static function milestone(mixed $document): Milestone
     {
         $document = Typed::document($document);
 

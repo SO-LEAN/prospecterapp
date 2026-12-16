@@ -342,10 +342,15 @@ use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\Attach
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttach;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\ConsultContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultContactToAttach\KeptContactToAttach;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\ConsultLastExchangesOfContactsHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\KeptLastExchangesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultLastExchangesOfContacts\LastExchangeWithContact;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\KeptOrganizationsOfContacts as KeptOrganizationsOfEachContact;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattachedHandler;
@@ -362,6 +367,7 @@ use Prospecter\Core\Prospecting\Application\Contact\PublishContactsLeftWithoutOr
 use Prospecter\Core\Prospecting\Application\Contact\PublishUnattachedContactErased\PublishUnattachedContactErasedHandler;
 use Prospecter\Core\Prospecting\Application\Contact\PushBackErasureOfContactToAttach\PushBackErasureOfContactToAttachHandler;
 use Prospecter\Core\Prospecting\Application\Contact\RemoveContact\RemoveContactHandler;
+use Prospecter\Core\Prospecting\Application\Contact\TrackContactFollowUp\TrackContactFollowUpHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichContactsOthersHold\WhichContactsOthersHoldHandler;
 use Prospecter\Core\Prospecting\Application\Contact\WhichOrganizationsNameTheseContacts\WhichOrganizationsNameTheseContactsHandler;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
@@ -413,6 +419,7 @@ use Prospecter\Core\Prospecting\Application\Identification\IdentifyOrganizations
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\KeptCallingOrganizations;
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\RecognizeCallingOrganization;
 use Prospecter\Core\Prospecting\Application\Identification\RecognizeCallingOrganization\RecognizeCallingOrganizationHandler;
+use Prospecter\Core\Prospecting\Application\LatestExchanges;
 use Prospecter\Core\Prospecting\Application\Organization\AttachToHolding\AttachToHoldingHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeContactDetails\ChangeContactDetailsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\ChangeLogo\ChangeLogoHandler;
@@ -497,6 +504,7 @@ use Prospecter\Core\Prospecting\Application\Policy\PushBackErasureOfContactToAtt
 use Prospecter\Core\Prospecting\Application\Policy\StopKeepingExchangePolicy;
 use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackWonOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
@@ -667,6 +675,7 @@ use Tests\Core\Double\InMemoryCampaignsFactRepository;
 use Tests\Core\Double\InMemoryCampaignSheetRetriever;
 use Tests\Core\Double\InMemoryConnectionRepository;
 use Tests\Core\Double\InMemoryContactFactsRetriever;
+use Tests\Core\Double\InMemoryContactFollowUpRepository;
 use Tests\Core\Double\InMemoryContactPageRetriever;
 use Tests\Core\Double\InMemoryContactsToAttachRetriever;
 use Tests\Core\Double\InMemoryContactTagsRetriever;
@@ -823,6 +832,7 @@ final class Application
     private readonly InMemoryToDoListRetriever $toDoListRetriever;
     private readonly InMemoryHeldExchangeRetriever $heldExchangeRetriever;
     private readonly InMemoryFollowUpRepository $followUps;
+    private readonly InMemoryContactFollowUpRepository $contactFollowUps;
     public readonly InMemoryFollowUpSourceRetriever $followUpSources;
     public readonly InMemoryAccountRepository $accounts;
     public readonly InMemoryMemberRepository $members;
@@ -1011,6 +1021,7 @@ final class Application
         $this->mailboxes = new InMemoryProviderMailbox($this->providerAccess, $this->privateStorage, fn (): \DateTimeImmutable => $this->now);
         $this->heldExchangeRetriever = $heldExchangeRetriever = new InMemoryHeldExchangeRetriever($database);
         $this->followUps = new InMemoryFollowUpRepository($database);
+        $this->contactFollowUps = new InMemoryContactFollowUpRepository($database);
         $this->followUpSources = new InMemoryFollowUpSourceRetriever($database);
         $publishedHeldExchanges = new PublishedHeldExchanges($this->organizationSheetRetriever);
         $this->consultHeldExchangesService = new ConsultHeldExchangesHandler($heldExchangeRetriever, $publishedHeldExchanges);
@@ -1730,6 +1741,16 @@ final class Application
     }
 
     /**
+     * @return array<string, LastExchangeWithContact|null>|null
+     */
+    public function consultLastExchangesOfContacts(ConsultLastExchangesOfContacts $query): ?array
+    {
+        $kept = new KeptLastExchangesOfContacts();
+
+        return $this->ask(new ConsultLastExchangesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->lastExchanges : null;
+    }
+
+    /**
      * @return array<string, string>|null
      */
     public function whichContactsOthersHold(WhichContactsOthersHold $query): ?array
@@ -1840,7 +1861,7 @@ final class Application
 
     private function followUpTracker(): FollowUpTracker
     {
-        return new FollowUpTracker($this->followUpSources, $this->heldExchangeRetriever, $this->toDoListRetriever, $this->followUps, $this->organizations);
+        return new FollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->toDoListRetriever, $this->followUps, $this->organizations);
     }
 
     /**
@@ -1908,6 +1929,7 @@ final class Application
             new ReviseFromDirectoryHandler($this->organizations, $this->events, $this->organizationSirets, $this->geoLocalizer, $this->duplicateSuspicion),
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
             new TrackFollowUpHandler($this->followUpTracker()),
+            new TrackContactFollowUpHandler(new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps)),
             new TrackWonOpportunityHandler($this->followUpTracker()),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
@@ -2387,6 +2409,7 @@ final class Application
             new EraseToDoLeftWithoutOrganizationPolicy(),
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new TrackFollowUpPolicy($this->heldExchangeRetriever, $this->toDoListRetriever),
+            new TrackContactFollowUpPolicy($this->heldExchangeRetriever),
             new TrackWonOpportunityPolicy(),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAccountLogoPolicy(),
