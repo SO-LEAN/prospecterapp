@@ -7,6 +7,7 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 enum SignUpIntent
 {
     case Accept;
+    case Attach;
     case Refuse;
     case Freeze;
     case SignUpAgain;

@@ -78,6 +78,7 @@ final class Vocabulary
         'Complete' => 'compléter',
         'RegisterAMember' => 'inscrire un membre',
         'Accept' => 'accepter',
+        'Attach' => 'rattacher à un compte',
         'Refuse' => 'refuser',
         'Freeze' => 'geler',
         'SignUpAgain' => 's\'inscrire de nouveau',

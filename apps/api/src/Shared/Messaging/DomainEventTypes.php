@@ -30,6 +30,7 @@ final readonly class DomainEventTypes extends EventTypes
             'PlatformsChanged.v1' => Accounts\PlatformsChanged::class,
             'RemindersChanged.v1' => Accounts\RemindersChanged::class,
             'SignUpAccepted.v1' => Accounts\SignUpAccepted::class,
+            'SignUpAttached.v1' => Accounts\SignUpAttached::class,
             'SignUpConfirmed.v1' => Accounts\SignUpConfirmed::class,
             'SignUpFrozen.v1' => Accounts\SignUpFrozen::class,
             'SignUpRefused.v1' => Accounts\SignUpRefused::class,

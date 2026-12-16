@@ -7,12 +7,15 @@ namespace Prospecter\Core\Accounts\Domain\Model;
 use Prospecter\Core\Accounts\Domain\Event\OrganizationSignedUp;
 use Prospecter\Core\Accounts\Domain\Event\OrganizationSignedUpAgain;
 use Prospecter\Core\Accounts\Domain\Event\SignUpAccepted;
+use Prospecter\Core\Accounts\Domain\Event\SignUpAttached;
 use Prospecter\Core\Accounts\Domain\Event\SignUpConfirmed;
 use Prospecter\Core\Accounts\Domain\Event\SignUpFrozen;
 use Prospecter\Core\Accounts\Domain\Event\SignUpRefused;
+use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
 use Prospecter\Core\Accounts\Domain\Exception\SignUpIntentNotOffered;
 use Prospecter\Core\Accounts\Domain\Exception\SignUpWithoutCorporateName;
 use Prospecter\Core\Accounts\Domain\Rule\SignUpPossibilities;
+use Prospecter\Core\Accounts\Domain\Rule\WorkingRole;
 use Prospecter\Core\SharedKernel\Domain\Company\LegalIdentity;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
@@ -102,6 +105,21 @@ final class SignUp implements ReleasesEvents
     }
 
     /**
+     * A super administrator attaches the sign-up to an account that already uses Prospecter: the person who signed up
+     * joins it with the given empty profile and the roles they work with, instead of opening an account.
+     *
+     * @param list<Role> $roles
+     */
+    public function attachTo(AccountId $account, ProfileId $memberProfile, array $roles, \DateTimeImmutable $at): void
+    {
+        $this->ensurePossible(SignUpIntent::Attach);
+        self::ensureAWorkingRoleAmong($roles);
+        $this->status = SignUpStatus::Accepted;
+        $this->modifiedAt = $at;
+        $this->recordThat(new SignUpAttached($account, $this->id, $memberProfile, array_map(static fn (Role $role): string => $role->value, $roles), $at));
+    }
+
+    /**
      * A super administrator refuses the sign-up: no account opens, and the person may sign up again.
      */
     public function refuse(\DateTimeImmutable $at): void
@@ -145,6 +163,18 @@ final class SignUp implements ReleasesEvents
     {
         if (!$legalIdentity->hasCorporateName()) {
             throw SignUpWithoutCorporateName::because('A sign-up needs its organization\'s corporate name', 'corporateName');
+        }
+    }
+
+    /**
+     * @param list<Role> $roles
+     *
+     * @throws MemberWithoutRole
+     */
+    private static function ensureAWorkingRoleAmong(array $roles): void
+    {
+        if (!WorkingRole::isAmong(...$roles)) {
+            throw MemberWithoutRole::noWorkingRole();
         }
     }
 

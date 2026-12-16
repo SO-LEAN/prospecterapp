@@ -15,9 +15,9 @@ Fonctionnalité: Lister les inscriptions
       | forme juridique | SARL               |
     Quand le super administrateur liste les inscriptions à valider
     Alors il voit les inscriptions :
-      | raison sociale     | forme juridique | statut             | tentatives | il peut                  |
-      | Atelier Martin     |                 | awaitingValidation | 1          | accepter, refuser, geler |
-      | Boulangerie Dupont | SARL            | awaitingValidation | 1          | accepter, refuser, geler |
+      | raison sociale     | forme juridique | statut             | tentatives | il peut                                         |
+      | Atelier Martin     |                 | awaitingValidation | 1          | accepter, rattacher à un compte, refuser, geler |
+      | Boulangerie Dupont | SARL            | awaitingValidation | 1          | accepter, rattacher à un compte, refuser, geler |
 
   Scénario: Lister les inscriptions à valider par tranches
     Soit l'inscription confirmée de :

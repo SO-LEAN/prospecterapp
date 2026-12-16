@@ -7,11 +7,14 @@ namespace Tests\Core\Domain;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Accounts\Domain\Event\OrganizationSignedUpAgain;
 use Prospecter\Core\Accounts\Domain\Event\SignUpAccepted;
+use Prospecter\Core\Accounts\Domain\Event\SignUpAttached;
 use Prospecter\Core\Accounts\Domain\Event\SignUpFrozen;
 use Prospecter\Core\Accounts\Domain\Event\SignUpRefused;
+use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
 use Prospecter\Core\Accounts\Domain\Exception\SignUpIntentNotOffered;
 use Prospecter\Core\Accounts\Domain\Exception\SignUpWithoutCorporateName;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
+use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\Accounts\Domain\Model\SignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUpId;
 use Prospecter\Core\Accounts\Domain\Model\SignUpIntent;
@@ -31,16 +34,19 @@ final class SignUpIntentsTest extends TestCase
     private const string SIGN_UP = '019b0000-0000-7000-8000-000000000567';
     private const string ACCOUNT = '019b0000-0000-7000-8000-000000000568';
     private const string FOUNDER_PROFILE = '019b0000-0000-7000-8000-000000000569';
+    private const string JOINED_ACCOUNT = '019b0000-0000-7000-8000-000000000570';
+    private const string MEMBER_PROFILE = '019b0000-0000-7000-8000-000000000571';
     private const string NOW = '2026-12-14 10:00';
+    private const string LATER = '2026-12-15 09:00';
 
-    public function testASignUpAwaitingItsValidationIsAcceptedRefusedOrFrozen(): void
+    public function testASignUpAwaitingItsValidationIsAcceptedAttachedRefusedOrFrozen(): void
     {
-        $this->assertSame([SignUpIntent::Accept, SignUpIntent::Refuse, SignUpIntent::Freeze], SignUpPossibilities::given(SignUpStatus::AwaitingValidation));
+        $this->assertSame([SignUpIntent::Accept, SignUpIntent::Attach, SignUpIntent::Refuse, SignUpIntent::Freeze], SignUpPossibilities::given(SignUpStatus::AwaitingValidation));
     }
 
-    public function testAFrozenSignUpIsAcceptedOrRefusedLater(): void
+    public function testAFrozenSignUpIsAcceptedAttachedOrRefusedLater(): void
     {
-        $this->assertSame([SignUpIntent::Accept, SignUpIntent::Refuse], SignUpPossibilities::given(SignUpStatus::Frozen));
+        $this->assertSame([SignUpIntent::Accept, SignUpIntent::Attach, SignUpIntent::Refuse], SignUpPossibilities::given(SignUpStatus::Frozen));
     }
 
     public function testARefusedSignUpIsOnlySignedUpAgain(): void
@@ -64,6 +70,14 @@ final class SignUpIntentsTest extends TestCase
         $signUp->accept(new ProfileId(self::FOUNDER_PROFILE), $this->now());
 
         $this->assertEquals([new SignUpAccepted(new AccountId(self::ACCOUNT), new SignUpId(self::SIGN_UP), new ProfileId(self::FOUNDER_PROFILE), $this->now())], $signUp->releaseEvents());
+    }
+
+    public function testAttachingRecordsItsEventWithTheJoinedAccountTheProfileAndTheRoles(): void
+    {
+        $signUp = $this->aSignUpAwaitingItsValidation();
+        $signUp->attachTo(new AccountId(self::JOINED_ACCOUNT), new ProfileId(self::MEMBER_PROFILE), [Role::Prospector, Role::PersonalData], $this->now());
+
+        $this->assertEquals([new SignUpAttached(new AccountId(self::JOINED_ACCOUNT), new SignUpId(self::SIGN_UP), new ProfileId(self::MEMBER_PROFILE), ['ROLE_PROSPECTOR', 'ROLE_PERSONAL_DATA'], $this->now())], $signUp->releaseEvents());
     }
 
     public function testRefusingRecordsItsEvent(): void
@@ -97,6 +111,25 @@ final class SignUpIntentsTest extends TestCase
         $signUp = $this->anUnconfirmedSignUp();
 
         $this->assertNotOffered('awaitingConfirmation', 'Accept', fn () => $signUp->accept(new ProfileId(self::FOUNDER_PROFILE), $this->now()));
+    }
+
+    public function testAnUnconfirmedSignUpIsNotAttached(): void
+    {
+        $signUp = $this->anUnconfirmedSignUp();
+
+        $this->assertNotOffered('awaitingConfirmation', 'Attach', fn () => $signUp->attachTo(new AccountId(self::JOINED_ACCOUNT), new ProfileId(self::MEMBER_PROFILE), [Role::Prospector], $this->now()));
+    }
+
+    public function testAttachingNeedsAWorkingRole(): void
+    {
+        $signUp = $this->aSignUpAwaitingItsValidation();
+
+        try {
+            $signUp->attachTo(new AccountId(self::JOINED_ACCOUNT), new ProfileId(self::MEMBER_PROFILE), [Role::User], $this->now());
+            $this->fail('The sign-up should have refused');
+        } catch (MemberWithoutRole $refusal) {
+            $this->assertSame(['A member needs at least one role: prospector, personal data or administrator', 'roles', SignUpList::ToValidate], [$refusal->getMessage(), $refusal->field, $signUp->listedIn()]);
+        }
     }
 
     public function testAnAcceptedSignUpIsNotRefused(): void
@@ -187,6 +220,22 @@ final class SignUpIntentsTest extends TestCase
         $signUp->accept(new ProfileId(self::FOUNDER_PROFILE), $this->now());
 
         $this->assertSame(SignUpList::Accepted, $signUp->listedIn());
+    }
+
+    public function testAnAttachedSignUpIsListedAccepted(): void
+    {
+        $signUp = $this->aSignUpAwaitingItsValidation();
+        $signUp->attachTo(new AccountId(self::JOINED_ACCOUNT), new ProfileId(self::MEMBER_PROFILE), [Role::Prospector], $this->now());
+
+        $this->assertSame(SignUpList::Accepted, $signUp->listedIn());
+    }
+
+    public function testAttachingIsTheSignUpSLastChange(): void
+    {
+        $signUp = $this->aSignUpAwaitingItsValidation();
+        $signUp->attachTo(new AccountId(self::JOINED_ACCOUNT), new ProfileId(self::MEMBER_PROFILE), [Role::Prospector], new \DateTimeImmutable(self::LATER));
+
+        $this->assertEquals(new \DateTimeImmutable(self::LATER), StateOf::the($signUp)->object('modifiedAt', \DateTimeImmutable::class));
     }
 
     private function assertNotOffered(string $status, string $offered, \Closure $intent): void
