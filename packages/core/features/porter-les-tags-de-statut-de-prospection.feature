@@ -1,5 +1,5 @@
 # language: fr
-@PutTags @SearchContactsByTags
+@PutTags @SearchContactsByTags @SearchOrganizationsByTags @RecordProspectingStatus
 Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut de prospection
   En tant que prospecteur
   Je veux retrouver mes organisations et mes contacts selon où j'en suis avec eux
@@ -11,6 +11,7 @@ Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut
     Et le contact "Nicolas Bonnet" de "Safran"
     Et je suis connecté en tant que prospecteur de "SOLEAN IT"
     Et les tags calculés ont été reconstruits
+    Et nous sommes le 16/11/2026 à 10h00
 
   Plan du scénario: Un tag de statut ne se pose pas à la main
     Quand je tague "Safran" avec "<tag>"
@@ -28,3 +29,22 @@ Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut
     Alors la liste des contacts affiche :
       | prénom  | nom    |
       | Nicolas | Bonnet |
+
+  Scénario: Un échange tenu met le contact sous le tag des contacts en conversation
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Quand je cherche mes contacts tagués "#IN_CONVERSATION"
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+    Quand je cherche mes contacts tagués "#NEVER_CONTACTED"
+    Alors la liste des contacts est vide
+
+  Scénario: Une organisation cliente porte le tag des clients
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai gagné "Audit SI 2027"
+    Quand je cherche mes organisations taguées "#CUSTOMER"
+    Alors la liste affiche :
+      | nom    |
+      | Safran |
+    Quand je cherche mes organisations taguées "#NEVER_CONTACTED"
+    Alors 0 organisation est trouvée

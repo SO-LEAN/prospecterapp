@@ -137,6 +137,7 @@ use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfForgottenContactPol
 use Prospecter\Core\Campaigns\Application\Policy\ForgetTagsOfUnprospectedOrganizationPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ProcessRecipientOfCampaignExchangePolicy;
 use Prospecter\Core\Campaigns\Application\Policy\RecordFactsPolicy as RecordFactsInCampaignsPolicy;
+use Prospecter\Core\Campaigns\Application\Policy\RecordProspectingStatusPolicy;
 use Prospecter\Core\Campaigns\Application\Policy\ReopenRecipientOfErasedExchangePolicy;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipient\AddRecipientHandler;
 use Prospecter\Core\Campaigns\Application\Recipient\AddRecipientsByTags\AddRecipientsByTagsHandler;
@@ -175,6 +176,7 @@ use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTags;
 use Prospecter\Core\Campaigns\Application\Tagging\RebuildTags\RebuildTagsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\RecordContactFacts\RecordContactFactsHandler as RecordContactFactsInCampaignsHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\RecordOrganizationFacts\RecordOrganizationFactsHandler as RecordOrganizationFactsInCampaignsHandler;
+use Prospecter\Core\Campaigns\Application\Tagging\RecordProspectingStatus\RecordProspectingStatusHandler;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\KeptTaggedContactPage;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTags;
 use Prospecter\Core\Campaigns\Application\Tagging\SearchContactsByTags\SearchContactsByTagsHandler;
@@ -350,6 +352,7 @@ use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\Downlo
 use Prospecter\Core\Prospecting\Application\Attachment\DownloadAttachment\KeptDownload;
 use Prospecter\Core\Prospecting\Application\Attachment\KeepImportedAttachment\KeepImportedAttachmentHandler;
 use Prospecter\Core\Prospecting\Application\Attachment\RemoveAttachment\RemoveAttachmentHandler;
+use Prospecter\Core\Prospecting\Application\ConsultProspectingStatuses\ConsultProspectingStatusesHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AddContact\AddContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachCollectedContact\AttachCollectedContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\AttachContactToAttach\AttachContactToAttachHandler;
@@ -741,6 +744,7 @@ use Tests\Core\Double\InMemoryPrivateStorage;
 use Tests\Core\Double\InMemoryProjectionVersions;
 use Tests\Core\Double\InMemoryProposedOrganizationRetriever;
 use Tests\Core\Double\InMemoryProspectedOrganizationsRetriever;
+use Tests\Core\Double\InMemoryProspectingStatusRepository;
 use Tests\Core\Double\InMemoryProviderAccess;
 use Tests\Core\Double\InMemoryProviderCalendar;
 use Tests\Core\Double\InMemoryProviderClientRepository;
@@ -790,6 +794,7 @@ use Tests\Core\Double\ProspectingOrganizationIdentifications;
 use Tests\Core\Double\ProspectingOrganizations;
 use Tests\Core\Double\ProspectingOrganizationsAndTheirContacts;
 use Tests\Core\Double\ProspectingOrganizationsOfContacts;
+use Tests\Core\Double\ProspectingProspectingStatuses;
 use Tests\Core\Double\ProspectingTaggableOrganizations;
 use Tests\Core\Double\SalesFactsFromSales;
 use Tests\Core\Double\SalesWonOpportunities;
@@ -1963,6 +1968,7 @@ final class Application
             new UnnameForgottenContactHandler($this->heldExchanges, $this->calendarEntries, $this->calendarPusher),
             new RecordOrganizationFactsInCampaignsHandler($this->campaignsFactRecorder),
             new RecordContactFactsInCampaignsHandler($this->campaignsFactRecorder),
+            new RecordProspectingStatusHandler(new ProspectingProspectingStatuses(new ConsultProspectingStatusesHandler($this->followUps, $this->contactFollowUps)), new InMemoryProspectingStatusRepository($this->database)),
             new ReopenRecipientOfErasedExchangeHandler($this->campaigns, $this->events),
             new ProcessRecipientOfCampaignExchangeHandler($this->campaigns, $this->events),
             new ForgetTagsOfUnprospectedOrganizationHandler($this->taggings, $this->events),
@@ -2501,6 +2507,7 @@ final class Application
             new ReopenRecipientOfErasedExchangePolicy(),
             new ForgetAppointmentOfErasedExchangePolicy(),
             new RecordFactsInCampaignsPolicy(),
+            new RecordProspectingStatusPolicy(),
         ];
     }
 

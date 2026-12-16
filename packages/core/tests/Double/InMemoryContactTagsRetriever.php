@@ -15,7 +15,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * The DynamoDB retriever in the scenarios. It reads each contact's tagging, the taggings of the organizations whose
- * fact names it, and the reach in its fact, without their getters.
+ * fact names it, the reach in its fact, and its status, without their getters.
  */
 final readonly class InMemoryContactTagsRetriever implements ContactTagsRetriever
 {
@@ -52,6 +52,7 @@ final readonly class InMemoryContactTagsRetriever implements ContactTagsRetrieve
             $byOrganization,
             null === $reach ? null : ['email' => $reach->email, 'phone' => $reach->phone, 'mobile' => $reach->mobile, 'linkedIn' => $reach->linkedIn],
             $localities,
+            $this->database->campaignsStatus($accountId->value, Holder::contact($contact))?->value,
         );
     }
 
