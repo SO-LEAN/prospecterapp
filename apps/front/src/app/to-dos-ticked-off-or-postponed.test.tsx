@@ -142,6 +142,7 @@ function theApiKeeps(toDo: ReturnType<typeof theToDo>) {
         _links: self(pathname),
       },
       '/api/me/organizations-to-follow-up': { quietForDays: 14, items: [], _links: self(pathname) },
+      '/api/me/sleeping-opportunities': { asleepAfterDays: 14, items: [], _links: self(pathname) },
       '/api/me/connections': { connections: [], _links: self(pathname) },
       '/api/me/calendar': { items: [], toDos: [toDo.current], late: [], _links: self(pathname) },
     }

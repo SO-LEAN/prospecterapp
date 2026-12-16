@@ -132,6 +132,12 @@ function theApiAnswers(...myAccount: Answer[]) {
     if (pathname === '/api/me/organizations-to-follow-up') {
       return json({ quietForDays: 14, items: [], _links: { self: { href: pathname, method: 'GET' } } }, 200)
     }
+    if (pathname === '/api/me/sleeping-opportunities') {
+      return json(
+        { asleepAfterDays: 14, items: [], _links: { self: { href: pathname, method: 'GET' } } },
+        200,
+      )
+    }
     return refused(404, 'notFound')
   })
 }

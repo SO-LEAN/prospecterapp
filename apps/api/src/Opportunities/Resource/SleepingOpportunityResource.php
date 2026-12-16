@@ -14,7 +14,7 @@ final readonly class SleepingOpportunityResource
         public string $id,
         public string $name,
         public DealPartyResource $organization,
-        #[OA\Property(description: 'The stage it reached: `discovery`, `qualification`, `proposal`, `clientInterviews` or `negotiation`')]
+        #[OA\Property(description: 'The stage it reached', enum: OpportunityResource::STAGES)]
         public string $stage,
         #[OA\Property(description: 'The days since its last activity, on the reader\'s calendar: its opening, a move, a revision, or a linked exchange')]
         public int $daysAsleep,

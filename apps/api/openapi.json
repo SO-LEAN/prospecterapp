@@ -17716,8 +17716,15 @@
                         "$ref": "#/components/schemas/DealPartyResource"
                     },
                     "stage": {
-                        "description": "The stage it reached: `discovery`, `qualification`, `proposal`, `clientInterviews` or `negotiation`",
-                        "type": "string"
+                        "description": "The stage it reached",
+                        "type": "string",
+                        "enum": [
+                            "discovery",
+                            "qualification",
+                            "proposal",
+                            "clientInterviews",
+                            "negotiation"
+                        ]
                     },
                     "daysAsleep": {
                         "description": "The days since its last activity, on the reader's calendar: its opening, a move, a revision, or a linked exchange",

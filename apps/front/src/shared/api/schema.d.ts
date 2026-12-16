@@ -4964,8 +4964,11 @@ export interface components {
             id: string;
             name: string;
             organization: components["schemas"]["DealPartyResource"];
-            /** @description The stage it reached: `discovery`, `qualification`, `proposal`, `clientInterviews` or `negotiation` */
-            stage: string;
+            /**
+             * @description The stage it reached
+             * @enum {string}
+             */
+            stage: "discovery" | "qualification" | "proposal" | "clientInterviews" | "negotiation";
             /** @description The days since its last activity, on the reader's calendar: its opening, a move, a revision, or a linked exchange */
             daysAsleep: number;
             _links: components["schemas"]["SleepingOpportunityLinksResource"];

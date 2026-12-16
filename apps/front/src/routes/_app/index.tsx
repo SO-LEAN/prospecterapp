@@ -19,6 +19,8 @@ import { myDayQuery } from '@/features/exchanges/my-day/queries'
 import { DaySummary } from '@/features/exchanges/to-process/components/day-summary'
 import { ExchangesToProcessCard } from '@/features/exchanges/to-process/components/exchanges-to-process-card'
 import { exchangesToProcessQuery } from '@/features/exchanges/to-process/queries'
+import { SleepingOpportunitiesCard } from '@/features/opportunities/sleeping/components/sleeping-opportunities-card'
+import { sleepingOpportunitiesQuery } from '@/features/opportunities/sleeping/queries'
 import { ToFollowUpCard } from '@/features/organizations/to-follow-up/components/to-follow-up-card'
 import { whoToFollowUpQuery } from '@/features/organizations/to-follow-up/queries'
 import { ToDoLine } from '@/features/to-dos/components/to-do-line'
@@ -34,6 +36,7 @@ export const Route = createFileRoute('/_app/')({
     void queryClient.prefetchQuery(myDayQuery(startOfDay(new Date())))
     void queryClient.prefetchQuery(exchangesToProcessQuery())
     void queryClient.prefetchQuery(whoToFollowUpQuery())
+    void queryClient.prefetchQuery(sleepingOpportunitiesQuery())
     return Promise.all([
       queryClient.ensureQueryData(dashboardQuery()),
       ensureSharedQueryData(queryClient, accountQuery()),
@@ -47,8 +50,8 @@ export const Route = createFileRoute('/_app/')({
 /**
  * « Aujourd’hui », the home page: the greeting and my day in a sentence, then a grid whose blocks keep their place,
  * full or empty. What I have to process takes two thirds beside my day's agenda. The organizations to follow up take
- * the whole row below. The sales climate of the next weeks takes two thirds below them, beside where my organizations
- * stand. My figures close the page on one discreet line.
+ * two thirds below, beside the opportunities that sleep. The sales climate of the next weeks takes two thirds below
+ * them, beside where my organizations stand. My figures close the page on one discreet line.
  */
 function Today() {
   const { t } = useTranslation()
@@ -84,9 +87,14 @@ function Today() {
             <DayAgenda plan={<PlanAnExchange />} />
           </Suspense>
         </div>
-        <div className="xl:col-span-3">
+        <div className="xl:col-span-2 [&>[data-slot=card]]:h-full">
           <Suspense>
             <ToFollowUpCard />
+          </Suspense>
+        </div>
+        <div className="[&>[data-slot=card]]:h-full">
+          <Suspense>
+            <SleepingOpportunitiesCard />
           </Suspense>
         </div>
         <div className="xl:col-span-2">
