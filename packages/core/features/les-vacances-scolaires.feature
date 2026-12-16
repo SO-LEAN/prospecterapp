@@ -28,3 +28,27 @@ Fonctionnalité: Les vacances scolaires viennent de l'Éducation nationale
     Quand le super administrateur synchronise les vacances scolaires
     Alors la synchronisation échoue : l'Éducation nationale ne répond pas
     Et mon calendrier de vente montre toujours les vacances d'hiver 2027, zone B
+
+  @RenewSchoolHolidays
+  Scénario: Le planning prend les premières vacances
+    Soit l'Éducation nationale publie les vacances d'hiver 2028 de la zone B
+    Quand le planning renouvelle les vacances scolaires
+    Alors mon calendrier de vente montre les vacances d'hiver 2028, zone B
+
+  @RenewSchoolHolidays
+  Scénario: Le planning garde des vacances synchronisées depuis moins de six mois
+    Soit nous sommes le 01/01/2027 à 3h00
+    Et les vacances d'hiver 2027 de la zone B déjà synchronisées
+    Et l'Éducation nationale publie les vacances d'hiver 2028 de la zone B
+    Et nous sommes le 30/06/2027 à 3h00
+    Quand le planning renouvelle les vacances scolaires
+    Alors mon calendrier de vente ne montre pas encore les vacances d'hiver 2028, zone B
+
+  @RenewSchoolHolidays
+  Scénario: Le planning renouvelle des vacances synchronisées il y a six mois
+    Soit nous sommes le 01/01/2027 à 3h00
+    Et les vacances d'hiver 2027 de la zone B déjà synchronisées
+    Et l'Éducation nationale publie les vacances d'hiver 2028 de la zone B
+    Et nous sommes le 01/07/2027 à 3h00
+    Quand le planning renouvelle les vacances scolaires
+    Alors mon calendrier de vente montre les vacances d'hiver 2028, zone B

@@ -49,6 +49,7 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\Co
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\KeptSalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler;
+use Prospecter\Core\Accounts\Application\SalesCalendar\RenewSchoolHolidays\RenewSchoolHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\SynchronizeSchoolHolidays\SynchronizeSchoolHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AttachASignUp\AttachASignUpHandler;
@@ -2047,6 +2048,7 @@ final class Application
             new ConfirmMySignUpHandler($this->signUps, $this->events),
             new AcceptASignUpHandler($this->signUps, $this->events),
             new SynchronizeSchoolHolidaysHandler($this->schoolCalendar, $this->synchronizedSchoolHolidays),
+            new RenewSchoolHolidaysHandler($this->schoolCalendar, $this->synchronizedSchoolHolidays),
             new AttachASignUpHandler($this->signUps, $this->accounts, $this->events),
             new RefuseASignUpHandler($this->signUps, $this->events),
             new FreezeASignUpHandler($this->signUps, $this->events),
