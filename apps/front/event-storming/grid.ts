@@ -286,7 +286,8 @@ class GridUnderConstruction {
 
   /**
    * A reaction stands right of what it hears, with room for its arrow: in the row of its lowest cause, or in a lower
-   * row. It takes the place nearest the left.
+   * row, far enough right that the corridor of each arrow down to it clears the rows of the lanes above that it crosses.
+   * It takes the place nearest the left.
    */
   private putAfterItsCauses(step: Step, rows: Row[]): void {
     const causes = this.causesOf(step)
@@ -296,9 +297,10 @@ class GridUnderConstruction {
     )
     const lowest = Math.max(...causes.map((cause) => this.rankOf(cause.from.step)))
     const candidates = rows.filter((row) => row.rank >= lowest)
+    const clear = this.clearOfTheLanesAbove(causes, rows)
     const placed = [...candidates, null].map((row) => ({
       row,
-      x: Math.max(least, row === null ? SIZE.margin : row.right + SIZE.gap),
+      x: Math.max(least, clear, row === null ? SIZE.margin : row.right + SIZE.gap),
     }))
     const best = placed.reduce((one, other) => (other.x < one.x ? other : one))
     const row = best.row ?? this.newRow(rows)
@@ -306,6 +308,22 @@ class GridUnderConstruction {
     for (const cause of causes.filter((cause) => this.rankOf(cause.from.step) < row.rank)) {
       this.corridorOf.set(cause, best.x + cause.to.x - CORRIDOR.before)
     }
+  }
+
+  /**
+   * The least left edge of a reaction whose corridors run right of the rows of the lanes above that they cross: those
+   * rows hold all their steps already.
+   */
+  private clearOfTheLanesAbove(causes: Edge[], lane: Row[]): number {
+    const above = lane[0]?.rank ?? this.rows.length
+    return Math.max(
+      SIZE.margin,
+      ...causes.flatMap((cause) =>
+        this.rows
+          .filter((crossed) => this.rankOf(cause.from.step) < crossed.rank && crossed.rank < above)
+          .map((crossed) => crossed.right + CORRIDOR.drop + CORRIDOR.before - cause.to.x),
+      ),
+    )
   }
 
   private rightOfNote(note: Note): number {
