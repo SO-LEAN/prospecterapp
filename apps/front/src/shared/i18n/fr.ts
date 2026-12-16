@@ -1767,6 +1767,7 @@ export const fr = {
       daysCount_one: '{{count}} jour',
       daysCount_other: '{{count}} jours',
       estimatedAmount: 'Montant estimé',
+      notes: 'Notes',
       none: 'Aucun',
       correct: 'Corriger',
       corrected: 'Opportunité corrigée.',

@@ -85,11 +85,27 @@ function Deal({ opportunity, onCorrect }: { opportunity: Opportunity; onCorrect:
       <Detail label={t('pipeline.sheet.estimatedAmount')}>
         {typeof opportunity.estimatedAmount === 'number' && formatEuros(opportunity.estimatedAmount)}
       </Detail>
+      {opportunity.notes && <Notes notes={opportunity.notes} />}
       {opportunity._links.revise && (
         <Button type="button" variant="outline" size="sm" onClick={onCorrect}>
           {t('pipeline.sheet.correct')}
         </Button>
       )}
+    </section>
+  )
+}
+
+/** The free text that keeps the opportunity's context, its lines as the member wrote them. */
+function Notes({ notes }: { notes: string }) {
+  const { t } = useTranslation()
+  const title = useId()
+
+  return (
+    <section aria-labelledby={title} className="space-y-1 py-1">
+      <h4 id={title} className="text-muted-foreground">
+        {t('pipeline.sheet.notes')}
+      </h4>
+      <p className="whitespace-pre-line break-words">{notes}</p>
     </section>
   )
 }
