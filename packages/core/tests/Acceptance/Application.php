@@ -24,6 +24,7 @@ use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\PublishMemberRegistered\PublishMemberRegisteredHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMemberHandler;
+use Prospecter\Core\Accounts\Application\Member\RegisterTheAttachedMember\RegisterTheAttachedMemberHandler;
 use Prospecter\Core\Accounts\Application\Member\RegisterTheFounder\RegisterTheFounderHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ChangeMyPlatforms\ChangeMyPlatformsHandler;
 use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\ConsultMyPlatforms;
@@ -32,6 +33,7 @@ use Prospecter\Core\Accounts\Application\Platforms\ConsultMyPlatforms\KeptPlatfo
 use Prospecter\Core\Accounts\Application\Platforms\MyPlatforms;
 use Prospecter\Core\Accounts\Application\Policy\DiscardRemovedAccountLogoPolicy;
 use Prospecter\Core\Accounts\Application\Policy\OpenTheAcceptedAccountPolicy;
+use Prospecter\Core\Accounts\Application\Policy\RegisterTheAttachedMemberPolicy;
 use Prospecter\Core\Accounts\Application\Policy\RegisterTheFounderPolicy;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyRemindersHandler;
 use Prospecter\Core\Accounts\Application\Reminders\ConsultMyReminders\ConsultMyReminders;
@@ -44,6 +46,7 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\Ke
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUpHandler;
+use Prospecter\Core\Accounts\Application\SignUp\AttachASignUp\AttachASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUpHandler;
@@ -1939,6 +1942,7 @@ final class Application
             new ForgetRecipientOfForgottenContactHandler($this->campaigns, $this->events),
             new ForgetTagsOfForgottenContactHandler($this->taggings, $this->events),
             new RegisterTheFounderHandler($this->members, $this->events),
+            new RegisterTheAttachedMemberHandler($this->members, $this->events),
             new ForgetAppointmentOfErasedExchangeHandler($this->appointments, $this->events),
             new RecordOrganizationFactsHandler($this->factRecorder),
             new RecordExchangeFactsHandler($this->factRecorder),
@@ -1973,6 +1977,7 @@ final class Application
             new SignUpMyOrganizationHandler($this->signUps, $this->events),
             new ConfirmMySignUpHandler($this->signUps, $this->events),
             new AcceptASignUpHandler($this->signUps, $this->events),
+            new AttachASignUpHandler($this->signUps, $this->accounts, $this->events),
             new RefuseASignUpHandler($this->signUps, $this->events),
             new FreezeASignUpHandler($this->signUps, $this->events),
             new SignUpAgainHandler($this->signUps, $this->events),
@@ -2434,6 +2439,7 @@ final class Application
             new IdentifyBookerPolicy(),
             new PlanBookedAppointmentPolicy(),
             new OpenTheAcceptedAccountPolicy(),
+            new RegisterTheAttachedMemberPolicy(),
             new RegisterTheFounderPolicy(),
             new CollectTheMemberProfilePolicy(),
             new DetachFromHoldingNoLongerProspectedPolicy(new InMemorySubsidiaryIdsRetriever($this->database)),

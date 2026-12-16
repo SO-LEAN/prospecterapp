@@ -10,6 +10,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUp;
+use Prospecter\Core\Accounts\Application\SignUp\AttachASignUp\AttachASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\FreezeASignUp\FreezeASignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
@@ -85,6 +86,25 @@ final class SignUpContext implements Context
     public function theSuperAdministratorAcceptsTheSignUp(string $id): void
     {
         $this->application->dispatch(new AcceptASignUp($id, $this->application->newIdentity(), $this->application->now()));
+    }
+
+    #[When('le super administrateur rattache l\'inscription de :name au compte de :account :')]
+    public function theSuperAdministratorAttaches(string $name, string $account, TableNode $table): void
+    {
+        $this->theSuperAdministratorAttachesToTheAccount($name, $this->scenario->idOf($account), $table);
+    }
+
+    #[When('le super administrateur rattache l\'inscription de :name au compte :id :')]
+    public function theSuperAdministratorAttachesToTheAccount(string $name, string $id, TableNode $table): void
+    {
+        $values = Vocabulary::values(Vocabulary::rows($table));
+        $this->application->dispatch(new AttachASignUp(
+            id: $this->signUpOf($name),
+            accountId: $id,
+            profileId: $this->application->newIdentity(),
+            roles: Vocabulary::roles($values['rôles']),
+            executedAt: $this->application->now(),
+        ));
     }
 
     #[When('le super administrateur refuse l\'inscription de :name')]
