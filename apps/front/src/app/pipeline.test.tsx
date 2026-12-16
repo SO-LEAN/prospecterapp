@@ -716,7 +716,7 @@ describe('my pipeline', () => {
     ).toEqual(['DécouverteEntrée le mar. 10 nov. · 9h00', 'QualificationEntrée le sam. 14 nov. · 15h30'])
   })
 
-  it('shows the notes of the opportunity of a card', async () => {
+  it("shows the notes of a card's opportunity", async () => {
     theApiAnswers(auditInQualification, {
       opportunity: { ...auditItself, notes: "Chez ACME, appel d'offres en mars" },
     })
@@ -742,7 +742,7 @@ describe('my pipeline', () => {
     expect(within(sheet).getByText(/^Appel d’offres en mars/)).toHaveClass('whitespace-pre-line')
   })
 
-  it('shows no notes while the opportunity of a card has none', async () => {
+  it("shows no notes while a card's opportunity has none", async () => {
     theApiAnswers()
     await renderTheSpaAt('/pipeline')
 
@@ -839,7 +839,7 @@ describe('my pipeline', () => {
     ])
   })
 
-  it('writes the notes of the opportunity of a card', async () => {
+  it("writes the notes of a card's opportunity", async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/pipeline')
 
