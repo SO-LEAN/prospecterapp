@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Tests\Core\Application\Prospecting;
 
 use PHPUnit\Framework\TestCase;
+use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\LatestExchanges;
 use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUps;
 use Prospecter\Core\Prospecting\Application\Organization\RebuildFollowUps\RebuildFollowUpsHandler;
+use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ProspectedOrganizationsRetriever;
 use Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler;
 use Prospecter\Core\SharedKernel\Application\Port\UnitOfWork;
+use Tests\Core\Double\InMemoryContactFollowUpRepository;
 use Tests\Core\Double\InMemoryDatabase;
 use Tests\Core\Double\InMemoryFollowUpRepository;
 use Tests\Core\Double\InMemoryFollowUpSourceRetriever;
@@ -22,13 +25,14 @@ use Tests\Core\Double\InMemoryToDoListRetriever;
 use Tests\Core\Double\SalesWonOpportunities;
 
 /**
- * A unit of work writes at most 100 items, and a rebuild writes a follow-up for every organization of every account.
+ * A unit of work writes at most 100 items, and a rebuild writes a follow-up for every organization and every contact
+ * of every account.
  */
 final class RebuildFollowUpsHandlerTest extends TestCase
 {
     public const string ACCOUNT = '01960000-0000-7000-8000-000000000001';
 
-    public function testEachOrganizationsFollowUpIsRebuiltInItsOwnUnitOfWork(): void
+    public function testEachOrganizationsAndEachContactsFollowUpIsRebuiltInItsOwnUnitOfWork(): void
     {
         $units = new class implements UnitOfWork {
             public int $committed = 0;
@@ -52,7 +56,7 @@ final class RebuildFollowUpsHandlerTest extends TestCase
 
         $this->handler($units)(new RebuildFollowUps(new \DateTimeImmutable('2026-11-25 09:00 UTC')));
 
-        $this->assertSame([3, 0], [$units->committed, $units->open]);
+        $this->assertSame([3 + 2, 0], [$units->committed, $units->open], 'Three organizations, then two contacts, one of them named by two exchanges');
     }
 
     private function handler(UnitOfWork $units): RebuildFollowUpsHandler
@@ -68,6 +72,16 @@ final class RebuildFollowUpsHandlerTest extends TestCase
         };
         $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database));
 
-        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesWonOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))));
+        $contacts = new class implements ContactsWithExchangesRetriever {
+            public function all(): iterable
+            {
+                yield '01960000-0000-7000-8000-000000000006' => RebuildFollowUpsHandlerTest::ACCOUNT;
+                yield '01960000-0000-7000-8000-000000000007' => RebuildFollowUpsHandlerTest::ACCOUNT;
+                yield '01960000-0000-7000-8000-000000000006' => RebuildFollowUpsHandlerTest::ACCOUNT;
+            }
+        };
+        $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database));
+
+        return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesWonOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $contactTracker);
     }
 }

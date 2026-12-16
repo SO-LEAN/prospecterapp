@@ -6,6 +6,7 @@ namespace Tests\App\Prospecting;
 
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
 use Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever;
+use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
 use Prospecter\Core\Prospecting\Domain\Model\ContactCorrespondent;
 use Prospecter\Core\Prospecting\Domain\Model\ContactFollowUp;
@@ -27,8 +28,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\App\Base\ApiTestCase;
 
 /**
- * A contact's follow-up, kept in its account's partition, and the exchanges it is computed from, read from the
- * contact's timeline.
+ * A contact's follow-up, kept in its account's partition, the exchanges it is computed from, read from the contact's
+ * timeline, and the contacts whose follow-ups a rebuild recomputes.
  */
 class DynamoContactFollowUpTest extends ApiTestCase
 {
@@ -97,6 +98,21 @@ class DynamoContactFollowUpTest extends ApiTestCase
         }
 
         $this->assertCount(22, self::service(ContactFollowUpSourceRetriever::class)->exchangesWith($accountId, $contact));
+    }
+
+    public function testEachContactExchangedWithIsNamedWithTheAccountThatExchangedWithThem(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        $this->noted($accountId, $contact, '2026-11-17 09:00 UTC');
+
+        $named = [];
+
+        foreach (self::service(ContactsWithExchangesRetriever::class)->all() as $id => $account) {
+            $named[$id] = $account;
+        }
+
+        $this->assertSame($accountId->value, $named[$contact->value] ?? null);
     }
 
     /**

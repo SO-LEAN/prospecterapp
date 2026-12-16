@@ -678,6 +678,7 @@ use Tests\Core\Double\InMemoryContactFactsRetriever;
 use Tests\Core\Double\InMemoryContactFollowUpRepository;
 use Tests\Core\Double\InMemoryContactPageRetriever;
 use Tests\Core\Double\InMemoryContactsToAttachRetriever;
+use Tests\Core\Double\InMemoryContactsWithExchangesRetriever;
 use Tests\Core\Double\InMemoryContactTagsRetriever;
 use Tests\Core\Double\InMemoryContactToAttachRepository;
 use Tests\Core\Double\InMemoryDatabase;
@@ -1092,7 +1093,7 @@ final class Application
         }
 
         $this->handlers[RebuildFigures::class] = new RefusalTranslatingCommandHandler($this->rebuildFigures());
-        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesWonOpportunities($this->listOpportunityFactsService)));
+        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesWonOpportunities($this->listOpportunityFactsService), new InMemoryContactsWithExchangesRetriever($this->database), $this->contactFollowUpTracker()));
         $this->handlers[RebuildTags::class] = new RefusalTranslatingCommandHandler(new RebuildTagsHandler(
             new AccountsTaggedAccounts($this->listAccountsService),
             new ProspectingOrganizationsAndTheirContacts($this->listOrganizationFactsService),
@@ -1859,6 +1860,11 @@ final class Application
         return $this->refusal;
     }
 
+    private function contactFollowUpTracker(): ContactFollowUpTracker
+    {
+        return new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps);
+    }
+
     private function followUpTracker(): FollowUpTracker
     {
         return new FollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->toDoListRetriever, $this->followUps, $this->organizations);
@@ -1929,7 +1935,7 @@ final class Application
             new ReviseFromDirectoryHandler($this->organizations, $this->events, $this->organizationSirets, $this->geoLocalizer, $this->duplicateSuspicion),
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
             new TrackFollowUpHandler($this->followUpTracker()),
-            new TrackContactFollowUpHandler(new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps)),
+            new TrackContactFollowUpHandler($this->contactFollowUpTracker()),
             new TrackWonOpportunityHandler($this->followUpTracker()),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
