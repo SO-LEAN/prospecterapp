@@ -469,6 +469,8 @@ export const fr = {
     exchanges_zero: 'aucun échange prévu aujourd’hui',
     exchanges_one: 'un échange prévu aujourd’hui',
     exchanges_other: '{{count}} échanges prévus aujourd’hui',
+    sleeping_one: 'Une opportunité dort.',
+    sleeping_other: '{{count}} opportunités dorment.',
   },
   toFollowUp: {
     title: 'À relancer',

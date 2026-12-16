@@ -7,7 +7,7 @@ import { countOf, exchangesToProcessQuery } from '../queries'
 
 /**
  * The sentence that sums up my day under the greeting of « Aujourd’hui »: the day and its week, how many things I have
- * to process, and how many exchanges I planned today.
+ * to process, and how many exchanges I planned today. A second sentence says how many opportunities sleep, when some do.
  */
 export function DaySummary() {
   const { t } = useTranslation()
@@ -15,9 +15,13 @@ export function DaySummary() {
   const { data: toProcess } = useSuspenseQuery(exchangesToProcessQuery())
   const { data: myDay } = useSuspenseQuery(myDayQuery(startOfDay(now)))
 
-  return t('today.summary', {
+  const summary = t('today.summary', {
     day: formatDayTitleAndWeek(now),
     toProcess: t('today.toProcess', { count: countOf(toProcess) }),
     exchanges: t('today.exchanges', { count: myDay.today.length }),
   })
+
+  return toProcess.sleepingOpportunities > 0
+    ? `${summary} ${t('today.sleeping', { count: toProcess.sleepingOpportunities })}`
+    : summary
 }
