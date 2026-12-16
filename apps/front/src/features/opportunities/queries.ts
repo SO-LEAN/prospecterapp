@@ -9,6 +9,8 @@ export type PipelineStage = Pipeline['stages'][number]
 export type PipelineOpportunity = PipelineStage['opportunities'][number]
 export type Stage = PipelineStage['stage']
 export type Opportunity = components['schemas']['OpportunityResource']
+/** An opportunity of an organization's or a contact's list, with the IT services company that brings it, if any. */
+export type ListedOpportunity = components['schemas']['ListedOpportunityResource']
 type Party = components['schemas']['DealPartyResource']
 type Interlocutor = components['schemas']['OpportunityInterlocutorResource']
 

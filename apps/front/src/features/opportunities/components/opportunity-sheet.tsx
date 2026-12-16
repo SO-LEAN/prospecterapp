@@ -55,7 +55,7 @@ function OpportunityOpened({ id }: { id: string }) {
         ) : (
           <Deal opportunity={opportunity} onCorrect={() => setCorrecting(true)} />
         )}
-        <Timeline opportunity={opportunity} />
+        <OpportunityTimeline opportunity={opportunity} />
       </div>
     </>
   )
@@ -98,7 +98,7 @@ function Deal({ opportunity, onCorrect }: { opportunity: Opportunity; onCorrect:
  * Each stage the opportunity entered, in order, and when, then how it was closed, the exchange it came from and the
  * exchanges linked to it.
  */
-function Timeline({ opportunity }: { opportunity: Opportunity }) {
+export function OpportunityTimeline({ opportunity }: { opportunity: Opportunity }) {
   const { t } = useTranslation()
   const title = useId()
 
