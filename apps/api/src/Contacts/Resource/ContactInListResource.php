@@ -12,8 +12,8 @@ use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
- * A contact in the list, with the organizations they work for, the tags they carry and the last exchange held with
- * them.
+ * A contact in the list, with the organizations they work for, the tags they carry, the last exchange held with them
+ * and where the account stands with them.
  */
 final readonly class ContactInListResource
 {
@@ -36,6 +36,8 @@ final readonly class ContactInListResource
         public ?HolderResource $heldBy,
         #[OA\Property(description: 'The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count')]
         public ?FollowUpExchangeResource $lastExchange,
+        #[OA\Property(enum: ContactResource::PROSPECTING_STATUSES, description: ContactResource::PROSPECTING_STATUS_DESCRIPTION)]
+        public string $prospectingStatus,
         #[SerializedName('_links')]
         public ContactInListLinksResource $links,
     ) {

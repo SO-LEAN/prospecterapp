@@ -67,6 +67,7 @@ const started: Campaign = {
 }
 
 const aContact = (id: string, firstName: string, lastName: string, phoneNumber: string): TargetedContact => ({
+  prospectingStatus: 'neverContacted',
   id,
   title: 'ms',
   name: { firstName, lastName },

@@ -62,6 +62,7 @@ const atelierMosaik: Organization = {
 const PAULINE = '0190a1c0-0000-7000-8000-000000000001'
 
 const paulineWendling: Contact = {
+  prospectingStatus: 'neverContacted',
   id: PAULINE,
   revision: 1,
   name: { firstName: 'Pauline', lastName: 'Wendling' },

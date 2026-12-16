@@ -37,6 +37,7 @@ const me: Account = {
 }
 
 const theContact = (contact: Partial<Contact>): Contact => ({
+  prospectingStatus: 'neverContacted',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

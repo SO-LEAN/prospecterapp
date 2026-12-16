@@ -107,6 +107,7 @@ const list: CampaignList = {
 const withoutPreparing = { ...list, _links: { self: list._links.self } } as CampaignList
 
 const aContact = (id: string, firstName: string): TargetedContact => ({
+  prospectingStatus: 'neverContacted',
   id,
   name: { firstName, lastName: 'de ACME' },
   title: 'x',

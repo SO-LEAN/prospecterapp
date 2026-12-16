@@ -82,6 +82,7 @@ const safran: OrganizationInList = {
 }
 
 const ada: ContactInList = {
+  prospectingStatus: 'neverContacted',
   id: '0190a1c0-0000-7000-8000-00000000b000',
   name: { firstName: 'Ada', lastName: 'Lovelace' },
   title: 'x',
@@ -114,6 +115,7 @@ const safransCard: Organization = {
 const ADA = '0190a1c0-0000-7000-8000-00000000b001'
 
 const adasCard: Contact = {
+  prospectingStatus: 'neverContacted',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

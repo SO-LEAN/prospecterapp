@@ -27,6 +27,7 @@ const HER_PROFILE = {
 }
 
 const ada: Contact = {
+  prospectingStatus: 'neverContacted',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

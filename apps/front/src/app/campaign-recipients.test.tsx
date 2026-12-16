@@ -100,6 +100,7 @@ const ACME = '0190a1c0-0000-7000-8000-00000000ac01'
 const MARGARET = '0190a1c0-0000-7000-8000-000000000004'
 
 const aContact = (id: string, firstName: string, lastName: string): TargetedContact => ({
+  prospectingStatus: 'neverContacted',
   id,
   name: { firstName, lastName },
   title: 'x',

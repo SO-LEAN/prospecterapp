@@ -14,6 +14,7 @@ const ACME = '0190a1c0-0000-7000-8000-00000000b000'
 
 /** Ada Lovelace as the API reads her, with what the test gives. */
 const ada = (contact: Partial<Contact>): Contact => ({
+  prospectingStatus: 'neverContacted',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

@@ -39,6 +39,7 @@ describe('contactsToNoteAToDoFor', () => {
 describe('asOrganizationContact', () => {
   it('shows a contact just collected with its own link only, before the API attaches it', () => {
     const collected: CollectedContact = {
+      prospectingStatus: 'neverContacted',
       id: 'a',
       revision: 1,
       name: { firstName: 'Nicolas', lastName: 'Bonnet' },

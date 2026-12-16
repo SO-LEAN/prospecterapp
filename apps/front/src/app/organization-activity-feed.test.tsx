@@ -65,6 +65,7 @@ const safran: Organization = {
 const nicolas = { kind: 'person', id: NICOLAS, name: 'Nicolas Bonnet', presence: 'present' } as const
 
 const nicolasCard: Contact = {
+  prospectingStatus: 'neverContacted',
   id: NICOLAS,
   revision: 1,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },

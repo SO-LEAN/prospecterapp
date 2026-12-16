@@ -10,6 +10,7 @@ const NICOLAS = '0190a1c0-0000-7000-8000-000000000007'
 const SAFRAN = '0190a1c0-0000-7000-8000-000000000101'
 
 const nicolas: ContactInList = {
+  prospectingStatus: 'neverContacted',
   id: NICOLAS,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },
   title: 'mr',
