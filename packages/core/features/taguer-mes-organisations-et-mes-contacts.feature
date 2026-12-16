@@ -71,7 +71,7 @@ Fonctionnalité: Taguer mes organisations et mes contacts
       | mes tags               |                                                                                                                                                   |
 
   Scénario: Les tags automatiques de comment joindre un contact sont proposés à part, pour chercher mes contacts
-    Alors les tags automatiques proposés de mon compte sont "#EMAIL #PHONE #SMS #LINKEDIN"
+    Alors les tags automatiques proposés de mon compte sont "#EMAIL #PHONE #SMS #LINKEDIN #NEVER_CONTACTED #CONTACTED #IN_CONVERSATION"
     Et "#EMAIL" ne fait pas partie des tags proposés de mon compte
 
   Scénario: Un tag prédéfini posé n'est pas proposé une seconde fois parmi les miens

@@ -7,6 +7,7 @@ namespace Prospecter\Core\Campaigns\Application\Tagging\ConsultSuggestedTags;
 use Prospecter\Core\Campaigns\Application\Port\TagsRetriever;
 use Prospecter\Core\Campaigns\Application\Tagging\SuggestedTags;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
+use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Port\Taggers;
 use Prospecter\Core\Campaigns\Domain\Rule\PredefinedTags;
@@ -16,9 +17,10 @@ use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
  * The tags proposed to the member's account: the predefined tags, then the tags its organizations and contacts carry. A
- * tag that nothing carries any more is no longer proposed (ADR 0138). It also proposes the automatic tags to search by:
- * the tags for how a contact is reached, then its organizations' geographic tags (ADR 0142). It gives the geographic
- * tags alone too, to search the organizations by.
+ * tag that nothing carries any more is no longer proposed (ADR 0138). It also proposes the automatic tags to search the
+ * contacts by: the tags for how a contact is reached, the tags of a contact's statuses, then its organizations'
+ * geographic tags (ADR 0142). To search the organizations by, it proposes the tags of an organization's statuses, then
+ * the geographic tags.
  */
 final readonly class ConsultSuggestedTagsHandler implements QueryHandler
 {
@@ -35,7 +37,13 @@ final readonly class ConsultSuggestedTagsHandler implements QueryHandler
         $own = array_values(array_filter(array_unique($carried), static fn (string $tag): bool => !PredefinedTags::include($tag)));
         sort($own);
         $geographic = $this->geographicTagsIn($accountId);
-        $output->present(new SuggestedTags(PredefinedTags::byFamily(), $own, [...array_map(strval(...), Reach::everyAutomaticTag()), ...$geographic], $geographic));
+        $output->present(new SuggestedTags(
+            PredefinedTags::byFamily(),
+            $own,
+            [...array_map(strval(...), [...Reach::everyAutomaticTag(), ...ProspectingStatus::everyTagOfAContact()]), ...$geographic],
+            $geographic,
+            [...array_map(strval(...), ProspectingStatus::everyTag()), ...$geographic],
+        ));
     }
 
     /**
