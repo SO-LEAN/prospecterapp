@@ -20,8 +20,9 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the sign-ups in the `SIGN_UP#<id>` / `SIGN_UP` items that `DynamoSignUpRepository` writes. `GSI1` lists them
- * under `SIGN_UPS#<list>`, the oldest first by their UUID v7 ids. What the super administrator may decide comes from
- * `SignUpPossibilities`. It does not restore the sign-ups (ADR 0088).
+ * under `SIGN_UPS#<list>`, the oldest first by their UUID v7 ids. `GSI2` counts them under `SIGN_UPS_WITH#<status>`.
+ * What the super administrator may decide comes from `SignUpPossibilities`. It does not restore the sign-ups (ADR
+ * 0088).
  */
 final readonly class DynamoListedSignUpRetriever implements ListedSignUpRetriever
 {
@@ -45,6 +46,11 @@ final readonly class DynamoListedSignUpRetriever implements ListedSignUpRetrieve
         $item = $this->accountsTable->item(AccountsKeys::signUp($id->value), AccountsKeys::SIGN_UP) ?? throw UnknownSignUp::identifiedBy($id);
 
         return self::listed(Typed::document($item['signUp']));
+    }
+
+    public function countWith(SignUpStatus $status): int
+    {
+        return $this->accountsTable->count(AccountsKeys::signUpsWith($status->value), Table::BY_GSI2);
     }
 
     /**

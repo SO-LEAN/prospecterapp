@@ -47,6 +47,9 @@ use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpH
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\KeptSignUp;
+use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\CountTheSignUpsAwaitingValidation;
+use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\CountTheSignUpsAwaitingValidationHandler;
+use Prospecter\Core\Accounts\Application\SignUp\CountTheSignUpsAwaitingValidation\KeptSignUpCount;
 use Prospecter\Core\Accounts\Application\SignUp\FreezeASignUp\FreezeASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ListedSignUp;
 use Prospecter\Core\Accounts\Application\SignUp\ListTheSignUps\KeptSignUpPage;
@@ -1315,6 +1318,13 @@ final class Application
         $kept = new KeptSignUpPage();
 
         return $this->ask(new ListTheSignUpsHandler($this->listedSignUpRetriever), new ListTheSignUps($list, $after, $max), $kept) ? $kept->page : null;
+    }
+
+    public function countTheSignUpsAwaitingValidation(): ?int
+    {
+        $kept = new KeptSignUpCount();
+
+        return $this->ask(new CountTheSignUpsAwaitingValidationHandler($this->listedSignUpRetriever), new CountTheSignUpsAwaitingValidation(), $kept) ? $kept->count : null;
     }
 
     public function viewASignUp(string $id): ?ListedSignUp

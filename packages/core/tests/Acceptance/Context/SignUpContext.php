@@ -38,6 +38,8 @@ final class SignUpContext implements Context
     private ?SignUpPage $page = null;
     private int $max = self::EVERY_SIGN_UP;
 
+    private ?int $count = null;
+
     private ?string $mySignUp = null;
     private ?string $accountToOpen = null;
 
@@ -148,6 +150,18 @@ final class SignUpContext implements Context
     {
         $this->max = $max;
         $this->page = $this->application->listTheSignUps(SignUpList::ToValidate->value, null, $max);
+    }
+
+    #[When('le super administrateur compte les inscriptions en attente')]
+    public function theSuperAdministratorCountsTheSignUpsAwaitingValidation(): void
+    {
+        $this->count = $this->application->countTheSignUpsAwaitingValidation();
+    }
+
+    #[Then('il en compte :count')]
+    public function heCounts(int $count): void
+    {
+        Expect::same($count, Expect::present($this->count, sprintf('A count was expected, got: %s', $this->application->refusal()?->getMessage())));
     }
 
     #[When('le super administrateur voit l\'inscription de :name')]
