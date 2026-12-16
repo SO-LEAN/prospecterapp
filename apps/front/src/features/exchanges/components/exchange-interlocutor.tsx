@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/button'
 import { type ExchangeDetail, timelineQuery } from '../queries'
+import { toHandleApart } from '../still-to-handle'
 import { ExchangeLine } from './exchange-line'
 
 /** How many of the last exchanges with the contact show beside the opened one. */
@@ -55,7 +56,8 @@ function useIsTheCardOf(interlocutor: TheInterlocutor): boolean {
 function LastExchanges({ contactId }: { contactId: string }) {
   const { t } = useTranslation()
   const timeline = useInfiniteQuery(timelineQuery(contactId))
-  const last = timeline.data?.pages[0]?.items.slice(0, LAST_EXCHANGES_SHOWN) ?? []
+  const past = timeline.data?.pages[0]?.items ?? []
+  const last = toHandleApart(past, (exchange) => exchange).handled.slice(0, LAST_EXCHANGES_SHOWN)
 
   if (last.length === 0) return null
 
