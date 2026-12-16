@@ -234,6 +234,25 @@ class DynamoOpportunityRepositoryTest extends ApiTestCase
         $this->assertSame([], OpportunityDocument::sheet($document)->exchangeIds);
     }
 
+    public function testItsSheetGivesItsLastActivity(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $opportunity->moveTo(OpportunityStage::Proposal, new MemberId(self::newIdentity()), new \DateTimeImmutable('2026-12-11 09:00:00'));
+        $this->repository()->save($opportunity);
+
+        $this->assertEquals(new \DateTimeImmutable('2026-12-11 09:00:00'), $this->retriever()->get($this->account, $opportunity->id())->lastActivityAt);
+    }
+
+    public function testAnOpportunitySavedBeforeItKeptItsLastActivityTakesItsLastChange(): void
+    {
+        $opportunity = $this->anOpportunity('Audit SI 2027');
+        $opportunity->forgetInterlocutor(new \DateTimeImmutable('2026-12-12 09:00:00'));
+        $document = OpportunityDocument::of($opportunity);
+        unset($document['lastActivityAt']);
+
+        $this->assertEquals(new \DateTimeImmutable('2026-12-12 09:00:00'), OpportunityDocument::sheet($document)->lastActivityAt);
+    }
+
     private function anOpportunityWithNotes(string $notes): Opportunity
     {
         $opportunity = $this->anOpportunity('Audit SI 2027');

@@ -40,6 +40,9 @@ final class Opportunity implements ReleasesEvents
     /** what the member wrote to keep its context */
     private ?string $notes = null;
 
+    /** when a member last opened, moved or revised it, or linked an exchange to it */
+    private \DateTimeImmutable $lastActivityAt;
+
     /**
      * @param list<StageEntry> $stages
      */
@@ -54,6 +57,7 @@ final class Opportunity implements ReleasesEvents
         private \DateTimeImmutable $modifiedAt,
         private ?Outcome $outcome = null,
     ) {
+        $this->lastActivityAt = $createdAt;
     }
 
     /**
@@ -83,6 +87,7 @@ final class Opportunity implements ReleasesEvents
         $this->stage = $stage;
         $this->stages[] = new StageEntry($stage, $at);
         $this->modifiedAt = $at;
+        $this->lastActivityAt = $at;
     }
 
     /**
@@ -134,6 +139,7 @@ final class Opportunity implements ReleasesEvents
         $this->deal = $deal;
         $this->notes = self::notesOf($revision->notes);
         $this->modifiedAt = $gesture->at;
+        $this->lastActivityAt = $gesture->at;
         $this->recordThat(new OpportunityRevised($this->accountId, $gesture->by, $this->id, $gesture->at));
     }
 
@@ -184,6 +190,7 @@ final class Opportunity implements ReleasesEvents
         }
         $this->exchanges[] = $exchange->id;
         $this->modifiedAt = $at;
+        $this->lastActivityAt = $at;
         $this->recordThat(new ExchangeLinked($this->accountId, $by, $this->id, $exchange->id, $at));
     }
 

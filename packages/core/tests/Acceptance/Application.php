@@ -638,6 +638,10 @@ use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipelin
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\ConsultPipelineHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\KeptPipeline;
 use Prospecter\Core\Sales\Application\Opportunity\ConsultPipeline\Pipeline;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunitiesHandler;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\KeptSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\SleepingOpportunities;
 use Prospecter\Core\Sales\Application\Opportunity\EraseOpportunity\EraseOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\ForgetInterlocutorOfForgottenContact\ForgetInterlocutorOfForgottenContactHandler;
 use Prospecter\Core\Sales\Application\Opportunity\LinkExchangeToItsOnlyOpenOpportunity\LinkExchangeToItsOnlyOpenOpportunityHandler;
@@ -785,6 +789,7 @@ use Tests\Core\Double\ProspectingAddresseeOrganizations;
 use Tests\Core\Double\ProspectingCampaignExchanges;
 use Tests\Core\Double\ProspectingContactsOthersHold;
 use Tests\Core\Double\ProspectingDealOrganizations;
+use Tests\Core\Double\ProspectingExchangeMoments;
 use Tests\Core\Double\ProspectingFactsFromProspecting;
 use Tests\Core\Double\ProspectingHeldExchanges;
 use Tests\Core\Double\ProspectingHostAgendas;
@@ -1293,6 +1298,16 @@ final class Application
         $kept = new KeptPipeline();
 
         return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->pipeline : null;
+    }
+
+    /**
+     * None when refused: `refusal()` tells why.
+     */
+    public function consultSleepingOpportunities(ConsultSleepingOpportunities $query): ?SleepingOpportunities
+    {
+        $kept = new KeptSleepingOpportunities();
+
+        return $this->ask(new ConsultSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, new ProspectingExchangeMoments($this->consultHeldExchangesService)), $query, $kept) ? $kept->sleeping : null;
     }
 
     public function consultOrganization(ConsultOrganization $query): ?OrganizationSheet

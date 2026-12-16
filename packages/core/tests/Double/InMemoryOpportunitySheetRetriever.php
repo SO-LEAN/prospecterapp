@@ -100,6 +100,7 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
             authorId: $state->object('author', MemberId::class)->value,
             createdAt: $state->object('createdAt', \DateTimeImmutable::class),
             modifiedAt: $state->object('modifiedAt', \DateTimeImmutable::class),
+            lastActivityAt: $state->object('lastActivityAt', \DateTimeImmutable::class),
             exchangeIds: array_map(static fn (ExchangeId $exchange): string => $exchange->value, $state->listOf('exchanges', ExchangeId::class)),
         );
     }
