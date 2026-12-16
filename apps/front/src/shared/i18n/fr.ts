@@ -555,7 +555,7 @@ export const fr = {
   },
   organizations: {
     title: 'Organisations',
-    subtitle: 'Les organisations que vous prospectez, les plus récentes d’abord.',
+    subtitle: 'Les organisations que vous prospectez.',
     new: 'Nouvelle organisation',
     importThem: 'Importer',
     searchPlaceholder: 'Rechercher par nom ou e-mail…',
