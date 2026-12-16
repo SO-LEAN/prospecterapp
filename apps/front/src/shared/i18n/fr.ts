@@ -1653,6 +1653,12 @@ export const fr = {
       subject: 'Objet : {{subject}}',
     },
   },
+  opportunities: {
+    title: 'Opportunités',
+    none: 'Aucune opportunité pour l’instant.',
+    via: 'via {{name}}',
+    timelineAtAGlance: 'Frise : {{steps}}',
+  },
   pipeline: {
     title: 'Pipeline',
     subtitle: 'Glissez une carte pour faire avancer l’opportunité, ou pour la clore.',
