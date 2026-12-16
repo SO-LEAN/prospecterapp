@@ -172,9 +172,21 @@ const anOrganizationToFollowUpWithALongName = {
   },
 }
 
+const A_LONG_OPPORTUNITY_NAME = 'Refonte complète du système d’information des usines européennes du groupe'
+
+/** An opportunity asleep for three weeks, in the shape the API lists it, its name and its organization's too long. */
+const aSleepingOpportunityWithALongName = {
+  id: '0190a1c0-0000-7000-8000-0000000e2e02',
+  name: A_LONG_OPPORTUNITY_NAME,
+  organization: { id: '0190a1c0-0000-7000-8000-0000000e2e01', name: A_LONG_NAME },
+  stage: 'clientInterviews',
+  daysAsleep: 21,
+  _links: { self: { href: '/api/opportunities/0190a1c0-0000-7000-8000-0000000e2e02', method: 'GET' } },
+}
+
 /**
  * The names « Aujourd’hui » lists are too long for a phone, whatever the local data say: what is to process, with one
- * more contact to attach, the exchanges of my day, and one organization to follow up.
+ * more contact to attach, the exchanges of my day, one organization to follow up and one sleeping opportunity.
  */
 async function myDayWithLongNames(page: Page) {
   await page.route(
@@ -214,6 +226,14 @@ async function myDayWithLongNames(page: Page) {
       })
     },
   )
+  await page.route(
+    (url) => url.pathname === '/api/me/sleeping-opportunities',
+    async (route) => {
+      const response = await route.fetch()
+      const sleeping = await response.json()
+      await route.fulfill({ response, json: { ...sleeping, items: [aSleepingOpportunityWithALongName] } })
+    },
+  )
 }
 
 /** « À traiter » shows its five most urgent lines: past them, « Voir tout » unfolds the rest, the contact at its end. */
@@ -232,6 +252,7 @@ test('on a phone, the dashboard fits the width of the screen, whatever the names
 
   await expect(page.getByText(A_LONG_EMAIL)).toBeVisible()
   await expect(page.getByRole('link', { name: A_LONG_NAME })).toBeVisible()
+  await expect(page.getByRole('link', { name: A_LONG_OPPORTUNITY_NAME })).toBeVisible()
   expect(await widthBeyondTheScreen(page)).toBeLessThanOrEqual(0)
 })
 
