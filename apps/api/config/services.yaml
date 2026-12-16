@@ -105,6 +105,7 @@ services:
     Prospecter\Core\Campaigns\Domain\Service\TaggableHolders: ~
     Prospecter\Core\Campaigns\Domain\Service\Addressees: ~
     Prospecter\Core\Campaigns\Application\Tagging\FactRecorder: ~
+    Prospecter\Core\Campaigns\Application\Tagging\ProspectingStatusRecorder: ~
     Prospecter\Core\Campaigns\Application\TagsOfEveryContact: ~
     Prospecter\Core\Campaigns\Application\Campaign\CampaignTargets: ~
     Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline: ~
@@ -173,6 +174,7 @@ services:
     Prospecter\Core\Prospecting\Contract\Service\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignService: '@Prospecter\Core\Prospecting\Application\Exchange\WhichContactsHaveExchangesOfCampaign\WhichContactsHaveExchangesOfCampaignHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler'
     Prospecter\Core\Prospecting\Contract\Service\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsService: '@Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler'
+    Prospecter\Core\Prospecting\Contract\Service\ConsultProspectingStatuses\ConsultProspectingStatusesService: '@Prospecter\Core\Prospecting\Application\ConsultProspectingStatuses\ConsultProspectingStatusesHandler'
     Prospecter\Core\Prospecting\Contract\Service\ListOrganizationFacts\ListOrganizationFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListOrganizationFacts\ListOrganizationFactsHandler'
     Prospecter\Core\Prospecting\Contract\Service\ListExchangeFacts\ListExchangeFactsService: '@Prospecter\Core\Prospecting\Application\Facts\ListExchangeFacts\ListExchangeFactsHandler'
     Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsService: '@Prospecter\Core\Sales\Application\Facts\ListOpportunityFacts\ListOpportunityFactsHandler'
@@ -294,6 +296,8 @@ services:
     Prospecter\Core\Campaigns\Domain\Port\AddresseeNames: '@App\Campaigns\AntiCorruption\PersonalDataAddresseeNames'
     Prospecter\Core\Campaigns\Domain\Port\AddresseeOrganizations: '@App\Campaigns\AntiCorruption\ProspectingAddresseeOrganizations'
     Prospecter\Core\Campaigns\Domain\Port\CampaignExchanges: '@App\Campaigns\AntiCorruption\ProspectingCampaignExchanges'
+    Prospecter\Core\Campaigns\Domain\Port\ProspectingStatuses: '@App\Campaigns\AntiCorruption\ProspectingProspectingStatuses'
+    Prospecter\Core\Campaigns\Domain\Repository\ProspectingStatusRepository: '@App\Campaigns\Persistence\DynamoProspectingStatusRepository'
     # the moment a terminal fact is forgotten at counted from now, the real one
     App\Campaigns\Persistence\DynamoFactRepository:
         arguments: { $clock: '@app.commit_clock' }

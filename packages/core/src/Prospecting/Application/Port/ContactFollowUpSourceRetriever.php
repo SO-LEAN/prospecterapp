@@ -14,8 +14,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 interface ContactFollowUpSourceRetriever
 {
     /**
-     * Returns the account's exchanges with the contact back to the latest one held, or all of them without one. They
-     * hold the contact's last exchange held. The timeline may lag behind the latest changes.
+     * Returns the account's exchanges with the contact back to the latest conversation, or all of them without one.
+     * They hold the contact's last exchange held and what their status needs. The timeline may lag behind the latest
+     * changes.
      *
      * @return list<HeldExchange>
      */
