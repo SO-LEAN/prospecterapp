@@ -66,6 +66,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
   - whether they administer their account (`AdministrationRight`);
   - how long before their planned exchanges they are reminded, none when they turned their reminders off;
   - their account's corporate name and logo.
+- The service `ConsultPublicHolidaysService`, which Booking asks (ADR 0248): a year's public holidays in a member's account's region, a weekend one included. A member Accounts does not know has none.
 - The service `ListAccountsService` (the accounts' identities, by slice), for a context that counts by account and needs to know which accounts exist (ADR 0099).
 - The integration events `AccountOpened` and `MemberRegistered` (ADR 0046). PersonalData collects every member's profile on `MemberRegistered`, the founder's included. The event names who registered the member: an administrator, or the founder themselves (ADR 0239).
 
@@ -84,12 +85,12 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075). `PublishMemberRegistered` publishes every `MemberRegistered`, the founder's included, with the member who registered them (`registeredBy`, ADR 0239).
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
-- `ConsultMySalesCalendar` reads the acting member's account's postal code through `MyAccountRetriever`, then asks the rules `PublicHolidays` and `LikelyBridges` over its `SalesPeriod`.
+- `ConsultMySalesCalendar` reads the acting member's account's postal code through `MyAccountRetriever`, then asks the rules `PublicHolidays` and `LikelyBridges` over its `SalesPeriod`. `ConsultPublicHolidays`, the published service, reads the same postal code for any member and asks `PublicHolidays` for a year.
 - `src/Accounts/Application` groups its use cases in six modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `OpenTheSignedUpAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
   - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMyTeam` (`MyTeam`, read through `MyTeamRetriever`), `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
-  - `SalesCalendar`, the public holidays and likely bridges of the account's region: `ConsultMySalesCalendar` (`MySalesCalendar`);
+  - `SalesCalendar`, the public holidays and likely bridges of the account's region: `ConsultMySalesCalendar` (`MySalesCalendar`) and `ConsultPublicHolidays` (a published service);
   - `SignUp`, a person's request to open an account: `SignUpMyOrganization`, `ConfirmMySignUp`, `ConsultMySignUp` (`MySignUp`), `SignUpAgain`, `ListTheSignUps`, `ViewASignUp`, `CountTheSignUpsAwaitingValidation`, `AcceptASignUp`, `RefuseASignUp` and `FreezeASignUp`;
   - at the application's root, the ports (`Port/`) and the policies (`Policy/RegisterTheFounderPolicy`, `Policy/OpenTheAcceptedAccountPolicy`, `Policy/DiscardRemovedAccountLogoPolicy`).
