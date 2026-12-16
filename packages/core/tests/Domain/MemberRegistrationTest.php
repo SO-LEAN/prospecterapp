@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
+use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
 use Prospecter\Core\Accounts\Domain\Model\Member;
 use Prospecter\Core\Accounts\Domain\Model\Newcomer;
 use Prospecter\Core\Accounts\Domain\Model\ProfileId;
@@ -59,6 +60,29 @@ class MemberRegistrationTest extends TestCase
     {
         yield 'a prospector' => [[Role::User, Role::Prospector]];
         yield 'a manager of personal data' => [[Role::User, Role::Prospector, Role::PersonalData]];
+    }
+
+    /**
+     * @param list<Role> $roles
+     */
+    #[DataProvider('rolesWithoutAWorkingOne')]
+    public function testAMemberNeedsAWorkingRole(array $roles): void
+    {
+        try {
+            Member::registerBy($this->memberWith(...Role::cases()), new Newcomer(new MemberId(self::NEW_MEMBER), new ProfileId(self::NEW_PROFILE), $roles), new \DateTimeImmutable('2026-10-20 14:00'));
+            $this->fail('The registration should have been refused');
+        } catch (MemberWithoutRole $refusal) {
+            $this->assertSame(['A member needs at least one role: prospector, personal data or administrator', 'roles'], [$refusal->getMessage(), $refusal->field]);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{list<Role>}>
+     */
+    public static function rolesWithoutAWorkingOne(): iterable
+    {
+        yield 'no role' => [[]];
+        yield 'only the right to sign in' => [[Role::User]];
     }
 
     private function memberWith(Role ...$roles): Member
