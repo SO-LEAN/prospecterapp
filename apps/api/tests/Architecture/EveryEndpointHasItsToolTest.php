@@ -55,6 +55,7 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
         'api_sign_ups_freeze',
         'api_sign_ups_awaiting_validation',
         'api_me_team_register_member',
+        'api_accounts_list',
     ];
 
     /**

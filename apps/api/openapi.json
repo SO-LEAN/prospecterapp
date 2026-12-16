@@ -6159,6 +6159,63 @@
                 }
             }
         },
+        "/api/accounts": {
+            "get": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "List the accounts of the organizations that use Prospecter, the newest first, to attach a sign-up to one",
+                "operationId": "get_api_accounts_list",
+                "parameters": [
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null,
+                            "maxLength": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A slice of the accounts, the next one at the link next",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AccountListResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An unknown query parameter",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}/refusal": {
             "post": {
                 "tags": [
@@ -11726,6 +11783,17 @@
                 },
                 "type": "object"
             },
+            "AccountListQuery": {
+                "properties": {
+                    "after": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 200
+                    }
+                },
+                "type": "object"
+            },
             "SignUpListQuery": {
                 "properties": {
                     "list": {
@@ -16086,6 +16154,53 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/SignUpCountLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "ListedAccountResource": {
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "corporateName": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "AccountListLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "next": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "AccountListResource": {
+                "required": [
+                    "items",
+                    "_links"
+                ],
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListedAccountResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/AccountListLinksResource"
                     }
                 },
                 "type": "object"

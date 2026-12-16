@@ -200,6 +200,7 @@ services:
     Prospecter\Core\Accounts\Application\Port\MyTeamRetriever: '@App\Accounts\Persistence\DynamoMyTeamRetriever'
     Prospecter\Core\Accounts\Application\Port\MemberRetriever: '@App\Accounts\Persistence\DynamoMemberRetriever'
     Prospecter\Core\Accounts\Application\Port\AccountListRetriever: '@App\Accounts\Persistence\DynamoAccountListRetriever'
+    Prospecter\Core\Accounts\Application\Port\ListedAccountRetriever: '@App\Accounts\Persistence\DynamoListedAccountRetriever'
     Prospecter\Core\Accounts\Domain\Repository\SignUpRepository: '@App\Accounts\Persistence\DynamoSignUpRepository'
     Prospecter\Core\Accounts\Application\Port\MySignUpRetriever: '@App\Accounts\Persistence\DynamoMySignUpRetriever'
     Prospecter\Core\Accounts\Application\Port\ListedSignUpRetriever: '@App\Accounts\Persistence\DynamoListedSignUpRetriever'
