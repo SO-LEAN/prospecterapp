@@ -54,6 +54,15 @@ describe('an editable section', () => {
     expect(await screen.findByRole('button', { name: 'Modifier : Coordonnées' })).toBeInTheDocument()
   })
 
+  it('says it is saving while the API has not answered', async () => {
+    const { user } = renderSection(vi.fn().mockReturnValue(new Promise(() => undefined)))
+
+    await user.click(screen.getByRole('button', { name: 'Modifier : Coordonnées' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await screen.findByRole('button', { name: 'Enregistrement…' })).toBeDisabled()
+  })
+
   it('stays open with the API violations on its fields', async () => {
     const { user } = renderSection(
       vi.fn().mockRejectedValue({
