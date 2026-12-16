@@ -31,8 +31,8 @@ A prospector wants to tag their organizations (#ESN, #PHP) and their contacts (#
 The maintainer decided to amend this accepted record rather than add a new one, in the exception to ADR 0090 that ADR 0263 made first. It adds the tags of the prospecting statuses to the automatic tags.
 
 - **The tags of the statuses.** #NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION and #CUSTOMER join the automatic tags. They are reserved like the others. An organization carries the tag of its prospecting status, and a contact the tag of theirs, never #CUSTOMER. A contact never inherits its organizations' status tags. #CLIENT stays a predefined tag put by hand.
-- **A tag only serves to find.** The searches by tags and a campaign's targets count a status tag. No screen lists it among a holder's tags, and no business rule reads it. A rule that needs the status reads it in Prospecting, its only source (ADR 0103).
-- **Campaigns keeps the last status told.** Prospecting publishes a holder's new status (`OrganizationStatusChanged`, `ContactStatusChanged`). Campaigns takes the event as a sign, reads the current status from `ConsultProspectingStatusesService` and keeps it, as Connectors reads an exchange again (ADR 0127). A holder never contacted keeps nothing. The status goes with the holder's tagging, and the tags' rebuild (ADR 0141) records it again.
+- **A tag is only for finding its holders.** The searches by tags and a campaign's targets count a status tag. No screen lists it among a holder's tags, and no business rule reads it. A rule that needs the status reads it in Prospecting, its only source (ADR 0103).
+- **Campaigns keeps the last status reported.** Prospecting publishes a holder's new status (`OrganizationStatusChanged`, `ContactStatusChanged`). Campaigns takes the event as a sign, reads the current status from `ConsultProspectingStatusesService` and keeps it, as Connectors reads an exchange again (ADR 0127). A holder never contacted keeps nothing. The status goes with the holder's tagging, and the tags' rebuild (ADR 0141) records it again.
 
 ## Alternatives considered
 

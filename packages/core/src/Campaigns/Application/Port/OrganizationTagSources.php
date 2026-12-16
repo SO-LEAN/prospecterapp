@@ -10,7 +10,7 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 
 /**
  * What an organization's tags are derived from, as the table keeps it: its tagging, where its fact says it is, and its
- * prospecting status that Prospecting told.
+ * prospecting status that Prospecting reported.
  */
 final readonly class OrganizationTagSources
 {

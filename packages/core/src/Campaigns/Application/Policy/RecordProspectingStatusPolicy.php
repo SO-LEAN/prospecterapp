@@ -11,8 +11,8 @@ use Prospecter\Core\Prospecting\Contract\Event\OrganizationStatusChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
- * When Prospecting says where the account stands with an organization or a contact changed, Campaigns keeps its new
- * status, which sets the tag of its status (ADR 0138).
+ * When Prospecting says that the account's standing with an organization or a contact changed, Campaigns keeps the new
+ * status, which sets the tag of that status (ADR 0138).
  */
 final readonly class RecordProspectingStatusPolicy implements Policy
 {

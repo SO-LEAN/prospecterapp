@@ -13,7 +13,7 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 /**
  * What a contact's tags are derived from, as the table keeps it (ADR 0141). It holds the contact's tagging, and the
  * taggings of the organizations whose fact names it. It holds where those organizations' facts say they are (ADR 0142),
- * and how the contact's fact says it is reached. It holds the contact's prospecting status that Prospecting told.
+ * and how the contact's fact says it is reached. It holds the contact's prospecting status that Prospecting reported.
  */
 final readonly class ContactTagSources
 {
