@@ -82,6 +82,7 @@ final readonly class PipelineComposition
                 $opportunity->dailyRate,
                 $opportunity->estimatedAmount,
                 $opportunity->daysInStage,
+                $opportunity->daysAsleep,
                 $this->linksOf($opportunity),
             ), $stage->opportunities),
             new PipelineStageLinksResource(null === $stage->next ? null : $this->links->to('api_pipeline', array_filter(['after' => $stage->next, 'timeZone' => $timeZone]))),

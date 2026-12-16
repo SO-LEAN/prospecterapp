@@ -4894,6 +4894,8 @@ export interface components {
             estimatedAmount?: number | null;
             /** @description The days since it entered its stage, on the reader's calendar */
             daysInStage: number;
+            /** @description The days since its last activity, on the reader's calendar, once it sleeps: more than 14 days without a move, a revision or a linked exchange, and no linked exchange to come. Null while it is awake */
+            daysAsleep?: number | null;
             _links: components["schemas"]["PipelineOpportunityLinksResource"];
         };
         PipelineStageLinksResource: {
