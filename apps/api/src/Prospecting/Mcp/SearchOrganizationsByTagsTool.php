@@ -33,7 +33,7 @@ final readonly class SearchOrganizationsByTagsTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'search-organizations-by-tags', description: 'List and count the organizations my account prospects that carry every chosen tag, put by hand, set by where they are or by their prospecting status, with their location and tags, the most recent first, by slices. Choose 1 to 5 tags, by their names without their mark, separated by commas. list-suggested-tags gives the proposed tags, and apart the automatic ones to search the organizations by (ofOrganizations).', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'search-organizations-by-tags', description: 'List and count the organizations my account prospects that carry every chosen tag, put by hand, set by where they are or by their prospecting status, with their location and tags, the most recent first, by slices. Choose 1 to 5 tags, by their names without their mark, separated by commas. list-suggested-tags gives the proposed tags, and lists separately the automatic ones to search the organizations by (ofOrganizations).', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(string $tags, ?string $after = null): array
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
