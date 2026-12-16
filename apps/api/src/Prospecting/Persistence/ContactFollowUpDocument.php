@@ -13,9 +13,10 @@ use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * A contact's follow-up as its item keeps it: the moment and the channel of the last exchange held, and the prospecting
- * status its exchanges give. A follow-up kept before its status reads as never contacted until `app:follow-ups:rebuild`
- * recomputes it.
+ * A contact's follow-up as its item keeps it: the moment and the channel of the last exchange held and of the last
+ * conversation, and the prospecting status its exchanges give. A follow-up kept before its status reads as never
+ * contacted, and one kept before its last conversation reads without one, until `app:follow-ups:rebuild` recomputes
+ * it.
  */
 final class ContactFollowUpDocument
 {
@@ -31,6 +32,7 @@ final class ContactFollowUpDocument
             'contact' => Typed::object($state['contact'], ContactId::class)->value,
             'lastExchange' => FollowUpDocument::milestoneDocument(Typed::objectOrNull($state['lastExchange'], Milestone::class)),
             'status' => Typed::object($state['prospectingStatus'], ProspectingStatus::class)->value,
+            'lastConversation' => FollowUpDocument::milestoneDocument(Typed::objectOrNull($state['lastConversation'], Milestone::class)),
         ];
     }
 
@@ -43,6 +45,7 @@ final class ContactFollowUpDocument
             'contact' => new ContactId(Typed::string($document['contact'])),
             'lastExchange' => null === $document['lastExchange'] ? null : FollowUpDocument::milestone($document['lastExchange']),
             'prospectingStatus' => ProspectingStatus::from(Typed::string($document['status'] ?? ProspectingStatus::NeverContacted->value)),
+            'lastConversation' => null === ($document['lastConversation'] ?? null) ? null : FollowUpDocument::milestone($document['lastConversation']),
         ]);
     }
 }
