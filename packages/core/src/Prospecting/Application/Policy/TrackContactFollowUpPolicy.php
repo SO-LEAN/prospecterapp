@@ -11,11 +11,12 @@ use Prospecter\Core\Prospecting\Domain\Event\ExchangeErased;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeMarkedDone;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeMarkedMissed;
 use Prospecter\Core\Prospecting\Domain\Event\ExchangeNoted;
+use Prospecter\Core\Prospecting\Domain\Event\ExchangePlanned;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
- * When an exchange with a contact is noted, marked done or missed, corrected or erased, the contact's follow-up is
- * recomputed. An exchange with an organization itself, or erased since, concerns no contact.
+ * When an exchange with a contact is noted, planned, marked done or missed, corrected or erased, the contact's
+ * follow-up is recomputed. An exchange with an organization itself, or erased since, concerns no contact.
  */
 final readonly class TrackContactFollowUpPolicy implements Policy
 {
@@ -26,7 +27,7 @@ final readonly class TrackContactFollowUpPolicy implements Policy
     /**
      * @return array<string, TrackContactFollowUp> by contact
      */
-    public function __invoke(ExchangeNoted|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased $event): array
+    public function __invoke(ExchangeNoted|ExchangePlanned|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased $event): array
     {
         $contact = $this->contactOf($event);
 
@@ -36,7 +37,7 @@ final readonly class TrackContactFollowUpPolicy implements Policy
     /**
      * An erased exchange is read no more, so its event names its contact.
      */
-    private function contactOf(ExchangeNoted|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased $event): ?string
+    private function contactOf(ExchangeNoted|ExchangePlanned|ExchangeMarkedDone|ExchangeMarkedMissed|ExchangeCorrected|ExchangeErased $event): ?string
     {
         if ($event instanceof ExchangeErased) {
             return $event->contact?->value;
