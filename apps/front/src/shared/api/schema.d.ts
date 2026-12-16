@@ -3973,6 +3973,11 @@ export interface components {
             createdByAnAI: boolean;
             /** @description The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile). */
             revision: number;
+            /**
+             * @description Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation";
             toAttach?: components["schemas"]["ToAttachResource"];
         };
         OrganizationOfContactLinksResource: {
@@ -4037,6 +4042,11 @@ export interface components {
             heldBy?: components["schemas"]["HolderResource"] | null;
             /** @description The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count */
             lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
+            /**
+             * @description Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client
+             * @enum {string}
+             */
+            prospectingStatus: "neverContacted" | "contacted" | "inConversation";
             _links: components["schemas"]["ContactInListLinksResource"];
         };
         TemplatedLinkResource: {

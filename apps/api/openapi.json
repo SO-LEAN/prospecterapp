@@ -14627,7 +14627,8 @@
                     "_links",
                     "possibleDuplicates",
                     "createdByAnAI",
-                    "revision"
+                    "revision",
+                    "prospectingStatus"
                 ],
                 "properties": {
                     "id": {
@@ -14681,6 +14682,15 @@
                     "revision": {
                         "description": "The record's revision as read. Send it back with a change to what was read: if the record changed since, the change is refused (409 changedMeanwhile).",
                         "type": "integer"
+                    },
+                    "prospectingStatus": {
+                        "description": "Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client",
+                        "type": "string",
+                        "enum": [
+                            "neverContacted",
+                            "contacted",
+                            "inConversation"
+                        ]
                     },
                     "toAttach": {
                         "$ref": "#/components/schemas/ToAttachResource"
@@ -14841,6 +14851,7 @@
                     "masked",
                     "organizations",
                     "tags",
+                    "prospectingStatus",
                     "_links"
                 ],
                 "properties": {
@@ -14903,6 +14914,15 @@
                             {
                                 "$ref": "#/components/schemas/FollowUpExchangeResource"
                             }
+                        ]
+                    },
+                    "prospectingStatus": {
+                        "description": "Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client",
+                        "type": "string",
+                        "enum": [
+                            "neverContacted",
+                            "contacted",
+                            "inConversation"
                         ]
                     },
                     "_links": {

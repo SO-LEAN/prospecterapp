@@ -35,6 +35,7 @@ const me: Account = {
 }
 
 const inList = (id: string, firstName: string, lastName: string): ContactInList => ({
+  prospectingStatus: 'neverContacted',
   id,
   name: { firstName, lastName },
   title: 'x',
@@ -61,6 +62,7 @@ const suggested: SuggestedTags = {
 const TAGGED: Record<string, ContactInList[]> = { ESN: [grace, ada], 'ESN,EMAIL': [ada], EMAIL: [ada] }
 
 const theCard: Contact = {
+  prospectingStatus: 'neverContacted',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

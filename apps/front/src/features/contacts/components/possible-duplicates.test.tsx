@@ -21,6 +21,7 @@ const ADA = '0190a1c0-0000-7000-8000-000000000002'
 const DISMISS = `/api/contacts/${DUPLICATE}/possible-duplicates/${ADA}`
 
 const aDuplicate = (possibleDuplicates: Contact['possibleDuplicates']): Contact => ({
+  prospectingStatus: 'neverContacted',
   id: DUPLICATE,
   revision: 1,
   name: { firstName: 'ada', lastName: 'LOVELACE' },

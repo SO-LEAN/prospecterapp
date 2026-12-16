@@ -20,6 +20,9 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
  */
 final readonly class ContactResource
 {
+    public const array PROSPECTING_STATUSES = ['neverContacted', 'contacted', 'inConversation'];
+    public const string PROSPECTING_STATUS_DESCRIPTION = 'Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client';
+
     /**
      * @param list<PossibleDuplicateOfContactResource> $possibleDuplicates the contacts they resemble in the same organization, named only to a reader with the right to manage personal data
      */
@@ -42,6 +45,8 @@ final readonly class ContactResource
         public bool $createdByAnAI,
         #[OA\Property(description: RevisionDescription::OF_A_RECORD)]
         public int $revision,
+        #[OA\Property(enum: self::PROSPECTING_STATUSES, description: self::PROSPECTING_STATUS_DESCRIPTION)]
+        public string $prospectingStatus,
         #[OA\Property(description: 'Until when the contact waits for the reader who met them to attach them to an organization (ADR 0146). Absent otherwise', nullable: false)]
         #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true])]
         public ?ToAttachResource $toAttach = null,

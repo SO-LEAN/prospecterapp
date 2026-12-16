@@ -127,6 +127,7 @@ const A_CONTACT = '0190a1c0-0000-7000-8000-00000000b001'
 
 /** A contact's card, as the API serves it. */
 const aContact: Contact = {
+  prospectingStatus: 'neverContacted',
   id: A_CONTACT,
   revision: 1,
   name: { firstName: 'Sophie', lastName: 'Safra' },

@@ -34,6 +34,7 @@ const me: Account = {
 }
 
 const grace: Contact = {
+  prospectingStatus: 'neverContacted',
   id: GRACE,
   revision: 1,
   name: { firstName: 'Grace', lastName: 'Hopper' },
