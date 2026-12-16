@@ -11,6 +11,7 @@ import {
   timelineQuery,
   upcomingQuery,
 } from '../queries'
+import { toHandleApart } from '../still-to-handle'
 import { ExchangeLine } from './exchange-line'
 import { ExchangeWith } from './exchange-with-someone'
 import { useOpenTheExchange } from './opened-exchange'
@@ -28,9 +29,9 @@ type Read = { upcoming: Seen[] | undefined; past: Seen[] | undefined; mayNote: b
 type OfAContact = { contactId: string; name: string }
 
 /**
- * A contact's exchanges at a glance: the next one planned with them, then their last three. For a contact without
- * any exchange, it says that none is noted yet. It offers to note one when the timeline carries the link. A click on
- * an exchange opens it in its panel, over the page.
+ * A contact's exchanges at a glance: the next one planned with them, then those passed that nobody handled yet, then
+ * their last three handled. For a contact without any exchange, it says that none is noted yet. It offers to note one
+ * when the timeline carries the link. A click on an exchange opens it in its panel, over the page.
  */
 export function ExchangesAtAGlance({ contactId, name }: OfAContact) {
   const upcoming = useInfiniteQuery(upcomingQuery(contactId))
@@ -76,12 +77,16 @@ function AtAGlance({ chosen, read: { upcoming, past, mayNote } }: { chosen: Chos
 
   if (!upcoming || !past) return null
   const next = upcoming.slice(0, 1)
-  const last = past.slice(0, LAST_EXCHANGES_SHOWN)
-  if (next.length === 0 && last.length === 0) return <NoExchangeYet chosen={chosen} mayNote={mayNote} />
+  const { toHandle, handled } = toHandleApart(past, ({ exchange }) => exchange)
+  const last = handled.slice(0, LAST_EXCHANGES_SHOWN)
+  if (next.length === 0 && toHandle.length === 0 && last.length === 0) {
+    return <NoExchangeYet chosen={chosen} mayNote={mayNote} />
+  }
 
   return (
     <div className="space-y-4">
       <Exchanges title={t('exchanges.atAGlance.next')} seen={next} />
+      <Exchanges title={t('exchanges.toHandle')} seen={toHandle} />
       <Exchanges title={t('exchanges.atAGlance.last')} seen={last} />
     </div>
   )
