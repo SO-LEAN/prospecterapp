@@ -6,6 +6,10 @@ namespace Tests\App\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Prospecter\Core\Accounts\Application\Port\SynchronizedSchoolHolidays;
+use Prospecter\Core\Accounts\Domain\Model\SchoolBreak;
+use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
+use Prospecter\Core\Accounts\Domain\Model\SchoolZone;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
@@ -32,6 +36,7 @@ class SalesCalendarApiTest extends ApiTestCase
                 ['day' => '2026-04-06', 'holiday' => 'easterMonday', 'regional' => false],
             ],
             'likelyBridges' => [],
+            'schoolHolidays' => [],
             '_links' => ['self' => ['href' => '/api/me/sales-calendar?year=2026&month=4', 'method' => 'GET']],
         ], $calendar);
     }
@@ -50,6 +55,24 @@ class SalesCalendarApiTest extends ApiTestCase
         ], $calendar['likelyBridges']);
         $this->assertCount(13, self::arrayAt($calendar, 'publicHolidays'));
         $this->assertSame(['href' => '/api/me/sales-calendar?year=2026', 'method' => 'GET'], self::valueAt($calendar, '_links', 'self'));
+    }
+
+    public function testAMonthGivesEveryZonesSchoolHolidaysItOverlaps(): void
+    {
+        self::service(SynchronizedSchoolHolidays::class)->replaceWith([
+            new SchoolHoliday(SchoolBreak::Christmas, SchoolZone::A, '2026-12-19', '2027-01-04'),
+            new SchoolHoliday(SchoolBreak::Winter, SchoolZone::B, '2027-02-20', '2027-03-08'),
+            new SchoolHoliday(SchoolBreak::Winter, SchoolZone::C, '2027-02-06', '2027-02-22'),
+        ], new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
+        $this->login();
+
+        $calendar = $this->requestJson('GET', '/api/me/sales-calendar?year=2027&month=2');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([
+            ['holidays' => 'winter', 'zone' => 'B', 'from' => '2027-02-20', 'until' => '2027-03-08'],
+            ['holidays' => 'winter', 'zone' => 'C', 'from' => '2027-02-06', 'until' => '2027-02-22'],
+        ], $calendar['schoolHolidays']);
     }
 
     #[DataProvider('invalidPeriods')]
