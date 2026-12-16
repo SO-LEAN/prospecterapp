@@ -716,6 +716,42 @@ describe('my pipeline', () => {
     ).toEqual(['DécouverteEntrée le mar. 10 nov. · 9h00', 'QualificationEntrée le sam. 14 nov. · 15h30'])
   })
 
+  it('shows the notes of the opportunity of a card', async () => {
+    theApiAnswers(auditInQualification, {
+      opportunity: { ...auditItself, notes: "Chez ACME, appel d'offres en mars" },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    expect(within(sheet).getByRole('region', { name: 'Notes' })).toHaveTextContent(
+      "Chez ACME, appel d'offres en mars",
+    )
+  })
+
+  it('keeps the lines of the notes as the member wrote them', async () => {
+    theApiAnswers(auditInQualification, {
+      opportunity: { ...auditItself, notes: 'Appel d’offres en mars\nDécision en avril' },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    expect(within(sheet).getByText(/^Appel d’offres en mars/)).toHaveClass('whitespace-pre-line')
+  })
+
+  it('shows no notes while the opportunity of a card has none', async () => {
+    theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    expect(within(sheet).queryByRole('region', { name: 'Notes' })).not.toBeInTheDocument()
+  })
+
   it('corrects the opportunity of a card, and keeps what the form does not change', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/pipeline')
