@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { useCommand } from '@/shared/api/commands'
 import { queryKeys } from '@/shared/api/keys'
-import { OPPORTUNITY, PIPELINE } from './queries'
+import { OPPORTUNITY, OPPORTUNITY_LISTS, PIPELINE } from './queries'
 
 /** The pipeline is read again, and the gesture stays pending until it is: the card never shows its former place. */
 const readThePipelineAgain = (queryClient: QueryClient) =>
@@ -63,3 +63,24 @@ function useChangeTheExchangesOf<C extends 'linkExchange' | 'unlinkExchange'>(co
 export const useLinkExchange = () => useChangeTheExchangesOf('linkExchange')
 
 export const useUnlinkExchange = () => useChangeTheExchangesOf('unlinkExchange')
+
+/**
+ * An opportunity opened shows in the pipeline, in its organization's and its interlocutor's lists, and in the list of
+ * the exchange it comes from.
+ */
+export function useOpenOpportunity() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useCommand('openOpportunity', {
+    meta: { silentValidation: true },
+    onSuccess: async (opportunity) => {
+      await Promise.all([
+        readThePipelineAgain(queryClient),
+        ...OPPORTUNITY_LISTS.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        queryClient.invalidateQueries({ queryKey: queryKeys.exchange }),
+      ])
+      toast.success(t('opportunities.opened', { name: opportunity.name }))
+    },
+  })
+}

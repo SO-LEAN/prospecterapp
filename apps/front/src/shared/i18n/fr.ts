@@ -1657,6 +1657,13 @@ export const fr = {
     title: 'Opportunités',
     none: 'Aucune opportunité pour l’instant.',
     via: 'via {{name}}',
+    open: 'Ouvrir une opportunité',
+    openDescription: 'Elle commence à l’étape Découverte.',
+    confirmOpen: 'Ouvrir l’opportunité',
+    name: 'Nom',
+    organization: 'Organisation',
+    interlocutor: 'Interlocuteur',
+    opened: '{{name}} est ouverte.',
     timelineAtAGlance: 'Frise : {{steps}}',
   },
   pipeline: {

@@ -36,6 +36,20 @@ export const opportunityQuery = (id: string) =>
 
 export const OPPORTUNITY = ['get', '/api/opportunities/{id}'] as const
 
+/** An organization's opportunities, open and closed: those it deals in, and those an IT services company brings it. */
+export const organizationOpportunitiesQuery = (id: string) =>
+  api.queryOptions('get', '/api/organizations/{id}/opportunities', { params: { path: { id } } })
+
+/** The opportunities that name the contact as their interlocutor, open and closed. */
+export const contactOpportunitiesQuery = (id: string) =>
+  api.queryOptions('get', '/api/contacts/{id}/opportunities', { params: { path: { id } } })
+
+/** The prefixes of the organizations' and the contacts' lists of opportunities. */
+export const OPPORTUNITY_LISTS = [
+  ['get', '/api/organizations/{id}/opportunities'],
+  ['get', '/api/contacts/{id}/opportunities'],
+] as const
+
 export type OpportunityHistory = components['schemas']['OpportunityHistoryResource']
 export type Outcome = NonNullable<Opportunity['outcome']>
 

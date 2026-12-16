@@ -47,6 +47,19 @@ const euros = z.string().refine((value) => value === '' || Number(value) * CENTS
   error: () => i18n.t('refusals.invalidDailyRate'),
 })
 
+/** The name the member gives an opportunity they open, and the organization they open it with. */
+export const openingSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: () => i18n.t('refusals.opportunityWithoutName') }),
+  organizationId: z.string(),
+})
+
+export type OpeningValues = z.input<typeof openingSchema>
+
+export const openingFields = ['name', 'organizationId'] as const
+
 /**
  * Mirrors the API's `OpportunityRevisionInput` for what the form corrects: a name, a daily rate in euros, a start day
  * and a duration in days. Each of them but the name is left blank to take it off.

@@ -69,6 +69,7 @@ type Commands = Table<{
   noteToDo: ['post', '/api/contacts/{id}/to-dos']
   offerChannels: ['patch', '/api/me/booking-page/channels']
   openBooking: ['post', '/api/me/booking-page/opening']
+  openOpportunity: ['post', '/api/opportunities']
   planExchange: ['post', '/api/contacts/{id}/upcoming-exchanges']
   planOrganizationExchange: ['post', '/api/organizations/{id}/upcoming-exchanges']
   prepare: ['post', '/api/campaigns']
