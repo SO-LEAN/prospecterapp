@@ -39,7 +39,7 @@ const LOUIS: Team['members'][number] = {
 }
 const NEWCOMER: Team['members'][number] = {
   name: { firstName: null, lastName: null },
-  email: null,
+  email: 'camille@exemple.fr',
   picture: null,
   roles: ['prospector'],
 }
@@ -116,10 +116,11 @@ describe('TeamSection', () => {
     ).toEqual(['Prospecteur'])
   })
 
-  it('names a member who has not completed their profile yet', () => {
+  it('names a member who has not completed their profile yet, with the email they sign in with', () => {
     renderTheTeam(team(NEWCOMER))
 
     expect(within(theMemberAt(0)).getByText('Profil à compléter')).toBeInTheDocument()
+    expect(within(theMemberAt(0)).getByText('camille@exemple.fr')).toBeInTheDocument()
   })
 
   it('offers an administrator to invite a member', () => {
