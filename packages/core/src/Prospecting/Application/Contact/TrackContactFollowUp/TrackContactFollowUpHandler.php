@@ -21,6 +21,6 @@ final readonly class TrackContactFollowUpHandler implements CommandHandler
 
     public function __invoke(TrackContactFollowUp $command): void
     {
-        $this->tracker->track(new AccountId($command->accountId), new ContactId($command->contactId), new ExchangeId($command->exchangeId));
+        $this->tracker->track(new AccountId($command->accountId), new ContactId($command->contactId), $command->executedAt, new ExchangeId($command->exchangeId));
     }
 }

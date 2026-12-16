@@ -87,6 +87,7 @@ final class TrackContactFollowUpPolicyTest extends TestCase
             accountId: self::ACCOUNT,
             contactId: $contact,
             exchangeId: $exchange,
+            executedAt: new \DateTimeImmutable(self::AT),
         );
     }
 }

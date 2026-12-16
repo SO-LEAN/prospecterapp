@@ -44,6 +44,14 @@ final readonly class ContactFollowUp
     }
 
     /**
+     * Whether its status differs from the kept follow-up's. A contact without a kept follow-up was never contacted.
+     */
+    public function changesTheStatusOf(?self $kept): bool
+    {
+        return $this->prospectingStatus !== ($kept->prospectingStatus ?? ProspectingStatus::NeverContacted);
+    }
+
+    /**
      * A contact is never a client: only an organization is.
      */
     public function prospectingStatus(): ProspectingStatus

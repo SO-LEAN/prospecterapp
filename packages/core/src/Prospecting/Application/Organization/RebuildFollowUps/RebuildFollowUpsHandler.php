@@ -42,20 +42,20 @@ final readonly class RebuildFollowUpsHandler implements CommandHandler
             $this->inItsOwnUnit(fn () => $this->tracker->rebuild(new AccountId($account), new OrganizationId($organization), $won[$account][$organization] ?? [], $command->executedAt));
         }
 
-        $this->rebuildTheContacts();
+        $this->rebuildTheContacts($command->executedAt);
     }
 
     /**
      * A contact is named once for each exchange with them, and their follow-up is recomputed once.
      */
-    private function rebuildTheContacts(): void
+    private function rebuildTheContacts(\DateTimeImmutable $asOf): void
     {
         $rebuilt = [];
 
         foreach ($this->contacts->all() as $contact => $account) {
             if (!isset($rebuilt[$account][$contact])) {
                 $rebuilt[$account][$contact] = true;
-                $this->inItsOwnUnit(fn () => $this->contactTracker->track(new AccountId($account), new ContactId($contact)));
+                $this->inItsOwnUnit(fn () => $this->contactTracker->track(new AccountId($account), new ContactId($contact), $asOf));
             }
         }
     }

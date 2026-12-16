@@ -31,7 +31,12 @@ final readonly class TrackContactFollowUpPolicy implements Policy
     {
         $contact = $this->contactOf($event);
 
-        return null === $contact ? [] : [$contact => new TrackContactFollowUp($event->accountId->value, $contact, $event->exchange->value)];
+        return null === $contact ? [] : [$contact => new TrackContactFollowUp(
+            accountId: $event->accountId->value,
+            contactId: $contact,
+            exchangeId: $event->exchange->value,
+            executedAt: $event->occurredAt,
+        )];
     }
 
     /**

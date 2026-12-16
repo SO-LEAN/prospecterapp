@@ -7,6 +7,7 @@ namespace Tests\Core\Acceptance\Context;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
+use Prospecter\Core\Prospecting\Contract\Event\ContactStatusChanged;
 use Prospecter\Core\Prospecting\Contract\Event\ExchangeFactsChanged;
 use Prospecter\Core\Prospecting\Contract\Event\OrganizationFactsChanged;
 use Tests\Core\Acceptance\Expect;
@@ -68,6 +69,18 @@ final class ProspectingFactsContext implements Context
 
         $last = Expect::present($last, sprintf('No facts of "%s" were published', $name));
         Expect::same($contacts, implode(', ', array_map(fn (string $id): string => $this->scenario->nameOfPerson(new PersonId($id)), $last->contacts ?? [])));
+    }
+
+    #[Then('/^les statuts publiés de "(?<name>[^"]+)" sont « (?<statuses>[^»]+) »$/')]
+    public function theStatusesPublishedOfTheContact(string $name, string $statuses): void
+    {
+        $contactId = $this->scenario->personIdOf($name);
+        $published = array_filter($this->application->events->published(ContactStatusChanged::class), static fn (ContactStatusChanged $changed): bool => $changed->contactId === $contactId);
+
+        Expect::same(
+            array_map(fn (string $status): array => [$this->scenario->meAsProspector()->accountId->value, Vocabulary::contactProspectingStatus($status)], explode(', ', $statuses)),
+            array_values(array_map(static fn (ContactStatusChanged $changed): array => [$changed->accountId, $changed->status], $published)),
+        );
     }
 
     #[Then('/^le fait publié de cet échange est présent, (?<status>planifié|fait|manqué|annulé), noté le "(?<moment>[^"]+)", révision (?<revision>\d+)$/')]

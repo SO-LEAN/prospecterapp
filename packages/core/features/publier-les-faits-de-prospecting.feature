@@ -94,3 +94,12 @@ Fonctionnalité: Publier les faits de Prospecting
     Et la campagne "Appels ESN" démarrée, canal "Appel", avec "Ada Lovelace" et "Alan Turing"
     Quand je note pour "Ada Lovelace" dans la campagne "Appels ESN" un échange
     Alors le fait publié de cet échange nomme la campagne "Appels ESN" et le contact "Ada Lovelace"
+
+  Scénario: Un contact publie son statut de prospection quand il change
+    Soit l'organisation "ACME" fait partie de mes organisations
+    Et le contact "Ada Lovelace" de "ACME"
+    Et nous sommes le 16/11/2026 à 10h00
+    Quand je note un message LinkedIn envoyé à "Ada Lovelace" le 14/11/2026 à 9h00
+    Et je note un e-mail envoyé à "Ada Lovelace" le 15/11/2026 à 9h00
+    Et je note un appel envoyé à "Ada Lovelace" le 16/11/2026 à 9h00
+    Alors les statuts publiés de "Ada Lovelace" sont « Contacté, En conversation »
