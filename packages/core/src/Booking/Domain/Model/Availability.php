@@ -19,7 +19,7 @@ final readonly class Availability
         public HostTimeZone $timeZone,
         public array $inactivePeriods,
         public SlotDuration $slotDuration,
-        public array $publicHolidays = [],
+        public array $publicHolidays,
     ) {
     }
 
