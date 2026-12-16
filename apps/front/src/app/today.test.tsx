@@ -114,6 +114,11 @@ const myAnswers: Record<string, unknown> = {
     items: [],
     _links: self('/api/me/organizations-to-follow-up'),
   },
+  '/api/me/sleeping-opportunities': {
+    asleepAfterDays: 14,
+    items: [],
+    _links: self('/api/me/sleeping-opportunities'),
+  },
 }
 
 /** Kiabi, whose call planned yesterday at 14:00 was never logged, then Safran, quiet for 17 days. */
@@ -219,7 +224,7 @@ describe('« Aujourd’hui »', () => {
     expect(within(agenda).getByLabelText('Maintenant')).toBeInTheDocument()
   })
 
-  it('lays « À traiter », my day’s agenda, « À relancer », the sales climate and « Terrain » out on one grid, in that order', async () => {
+  it('lays « À traiter », my day’s agenda, « À relancer », « Opportunités qui dorment », the sales climate and « Terrain » out on one grid, in that order', async () => {
     theApiAnswersMyDay()
     await renderTheSpaAt('/')
 
@@ -230,11 +235,12 @@ describe('« Aujourd’hui »', () => {
       screen.getByText('À traiter').closest('[data-slot="card"]') as HTMLElement,
       agenda,
       await screen.findByRole('region', { name: 'À relancer' }),
+      await screen.findByRole('region', { name: 'Opportunités qui dorment' }),
       screen.getByRole('region', { name: 'Climat de vente' }),
       screen.getByRole('region', { name: 'Terrain' }),
     ]
     const grid = screen.getByTestId('today-grid')
-    expect(blocks.map((block) => grid.contains(block))).toEqual([true, true, true, true, true])
+    expect(blocks.map((block) => grid.contains(block))).toEqual([true, true, true, true, true, true])
     expect(blocks.every((block, index) => index === 0 || comesBefore(blocks[index - 1] as Node, block))).toBe(
       true,
     )

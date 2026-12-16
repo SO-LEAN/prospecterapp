@@ -472,6 +472,14 @@ export const fr = {
     sleeping_one: 'Une opportunité dort.',
     sleeping_other: '{{count}} opportunités dorment.',
   },
+  sleepingOpportunities: {
+    title: 'Opportunités qui dorment',
+    asleep_one: 'Dort depuis {{count}} jour',
+    asleep_other: 'Dort depuis {{count}} jours',
+    where: '{{organization}} · {{stage}}',
+    none_one: 'Aucune opportunité ne dort après {{count}} jour sans activité.',
+    none_other: 'Aucune opportunité ne dort après {{count}} jours sans activité.',
+  },
   toFollowUp: {
     title: 'À relancer',
     description_one: 'Sans prochaine étape depuis {{count}} jour, ou un appel manqué',

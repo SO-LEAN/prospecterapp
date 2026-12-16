@@ -154,6 +154,11 @@ const myPages: Record<string, unknown> = {
   '/api/me/day': anEmptyDay,
   '/api/me/exchanges-to-process': nothingToProcess,
   '/api/me/organizations-to-follow-up': nobodyToFollowUp,
+  '/api/me/sleeping-opportunities': {
+    asleepAfterDays: 14,
+    items: [],
+    _links: { self: { href: '/api/me/sleeping-opportunities', method: 'GET' } },
+  },
   '/api/organizations': { items: [], _links: {} },
 }
 
