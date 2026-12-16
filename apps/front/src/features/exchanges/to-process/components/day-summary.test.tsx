@@ -106,4 +106,18 @@ describe('the summary of my day', () => {
 
     expect(screen.getByText(/\. Une chose à traiter, un échange prévu aujourd’hui\.$/)).toBeInTheDocument()
   })
+
+  it('says how many opportunities sleep', () => {
+    showTheSummary({ ...nothingToProcess, sleepingOpportunities: 2 })
+
+    expect(
+      screen.getByText(/\. Rien à traiter, aucun échange prévu aujourd’hui\. 2 opportunités dorment\.$/),
+    ).toBeInTheDocument()
+  })
+
+  it('says in words that one opportunity sleeps', () => {
+    showTheSummary({ ...nothingToProcess, sleepingOpportunities: 1 })
+
+    expect(screen.getByText(/aujourd’hui\. Une opportunité dort\.$/)).toBeInTheDocument()
+  })
 })
