@@ -14,6 +14,7 @@ import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { CivilityMark } from '@/shared/ui/civility-mark'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
+import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { HeldByMark } from '@/shared/ui/held-by-mark'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
@@ -39,14 +40,14 @@ const CELL = 'md:px-3 md:py-2 md:align-middle'
 /** On a phone, the organizations and the tags go under the contact, in line with its name, when there are any. */
 const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:hidden md:w-auto'
 
-const COLUMNS = ['contact', 'organization', 'tags', 'reach'] as const
+const COLUMNS = ['contact', 'organization', 'lastExchange', 'tags', 'reach'] as const
 
 /** The keys a row's preview button answers to, as the help lists them: the moves, opening the card, closing the preview. */
 export const CONTACTS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
 /**
- * The contacts in a table, one row each: who they are, the organizations they work for, their tags, and how to reach
- * them in one click.
+ * The contacts in a table, one row each: who they are, the organizations they work for, the last exchange with them,
+ * their tags, and how to reach them in one click.
  */
 export function ContactsTable({ contacts, preview, onGesture }: Props) {
   const { t } = useTranslation()
@@ -142,6 +143,9 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
           ))}
         </ul>
       </td>
+      <td className={CELL}>
+        <LastExchangeWith contact={contact} />
+      </td>
       <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <ContactTags name={name} tags={contact.tags} organizations={contact.organizations} />
       </td>
@@ -161,4 +165,13 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
       </td>
     </tr>
   )
+}
+
+/** The last exchange done or missed with the contact, or a muted « Aucun échange » when none was. */
+function LastExchangeWith({ contact }: { contact: ContactInList }) {
+  const { t } = useTranslation()
+
+  if (!contact.lastExchange) return <span className="text-muted-foreground">{t('contacts.noExchange')}</span>
+
+  return <LastExchange exchange={contact.lastExchange} />
 }
