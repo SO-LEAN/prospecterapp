@@ -18,9 +18,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * An organization's follow-up as its item keeps it: moments, channels, counts, the prospecting status its exchanges
- * give, its last conversation and the ids of the opportunities won with it. A follow-up kept before its status reads as
- * never contacted until `app:follow-ups:rebuild` recomputes it. A follow-up kept before its last conversation reads
- * as having none until then.
+ * give, and the ids of the opportunities open, won, lost and erased with it. A follow-up kept before its status reads
+ * as never contacted until `app:follow-ups:rebuild` recomputes it. A follow-up kept before its last conversation and
+ * its open opportunities reads as having none until then.
  */
 final class FollowUpDocument
 {
@@ -43,6 +43,8 @@ final class FollowUpDocument
             'wonOpportunities' => array_map(strval(...), Typed::objects($state['wonOpportunities'], OpportunityId::class)),
             'erasedOpportunities' => array_map(strval(...), Typed::objects($state['erasedOpportunities'], OpportunityId::class)),
             'lastConversation' => self::milestoneDocument(Typed::objectOrNull($state['lastConversation'], Milestone::class)),
+            'openOpportunities' => array_map(strval(...), Typed::objects($state['openOpportunities'], OpportunityId::class)),
+            'lostOpportunities' => array_map(strval(...), Typed::objects($state['lostOpportunities'], OpportunityId::class)),
         ];
     }
 
@@ -59,10 +61,20 @@ final class FollowUpDocument
             'openToDos' => Typed::int($document['openToDos']),
             'nextDue' => null === $due ? null : Hydrator::restore(Due::class, ['day' => Typed::string($due['day']), 'time' => Typed::stringOrNull($due['time'])]),
             'byExchanges' => ProspectingStatus::from(Typed::string($document['statusByExchanges'] ?? ProspectingStatus::NeverContacted->value)),
-            'wonOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['wonOpportunities'] ?? [])),
-            'erasedOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['erasedOpportunities'] ?? [])),
+            'wonOpportunities' => self::opportunities($document['wonOpportunities'] ?? []),
+            'erasedOpportunities' => self::opportunities($document['erasedOpportunities'] ?? []),
             'lastConversation' => null === ($document['lastConversation'] ?? null) ? null : self::milestone($document['lastConversation']),
+            'openOpportunities' => self::opportunities($document['openOpportunities'] ?? []),
+            'lostOpportunities' => self::opportunities($document['lostOpportunities'] ?? []),
         ]);
+    }
+
+    /**
+     * @return list<OpportunityId>
+     */
+    private static function opportunities(mixed $ids): array
+    {
+        return array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($ids));
     }
 
     /**

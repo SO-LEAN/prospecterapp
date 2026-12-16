@@ -9,8 +9,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 /**
  * Where an account stands with one of its organizations: the last exchange held, the last conversation, the exchanges
  * planned, the to-dos still open, and its prospecting status. It is a projection, recomputed from the exchanges and
- * to-dos the organization keeps, and from the opportunities won with it that Sales reports. Sales reports them in no
- * order, so the follow-up also keeps the opportunities erased: an erased opportunity is never won again.
+ * to-dos the organization keeps, and from the opportunities open, won or lost with it that Sales reports. Sales reports
+ * them in no order, so the follow-up also keeps the opportunities lost and erased: an opportunity closed or erased is
+ * never opened again, and an erased one is never won again.
  */
 final readonly class FollowUp
 {
@@ -18,6 +19,8 @@ final readonly class FollowUp
      * @param list<Milestone>     $planned             the exchanges still planned, soonest first
      * @param list<OpportunityId> $wonOpportunities
      * @param list<OpportunityId> $erasedOpportunities
+     * @param list<OpportunityId> $openOpportunities
+     * @param list<OpportunityId> $lostOpportunities
      */
     private function __construct(
         private AccountId $accountId,
@@ -30,6 +33,8 @@ final readonly class FollowUp
         private ?Milestone $lastConversation,
         private array $wonOpportunities = [],
         private array $erasedOpportunities = [],
+        private array $openOpportunities = [],
+        private array $lostOpportunities = [],
     ) {
     }
 
@@ -47,7 +52,12 @@ final readonly class FollowUp
      */
     public function keepingTheOpportunitiesOf(?self $kept): self
     {
-        return null === $kept ? $this : clone ($this, ['wonOpportunities' => $kept->wonOpportunities, 'erasedOpportunities' => $kept->erasedOpportunities]);
+        return null === $kept ? $this : clone ($this, [
+            'wonOpportunities' => $kept->wonOpportunities,
+            'erasedOpportunities' => $kept->erasedOpportunities,
+            'openOpportunities' => $kept->openOpportunities,
+            'lostOpportunities' => $kept->lostOpportunities,
+        ]);
     }
 
     /**
@@ -61,17 +71,48 @@ final readonly class FollowUp
     }
 
     /**
+     * The same follow-up, with the opportunities still open with the organization.
+     *
+     * @param list<OpportunityId> $opportunities
+     */
+    public function openThrough(array $opportunities): self
+    {
+        return clone ($this, ['openOpportunities' => array_values(array_filter($opportunities, $this->isNotErased(...)))]);
+    }
+
+    /**
      * An opportunity erased before its win arrived stays erased.
      */
     public function winning(OpportunityId $opportunity): self
     {
-        return $this->wonThrough([...self::without($this->wonOpportunities, $opportunity), $opportunity]);
+        return clone ($this->wonThrough([...self::without($this->wonOpportunities, $opportunity), $opportunity]), ['openOpportunities' => self::without($this->openOpportunities, $opportunity)]);
+    }
+
+    /**
+     * Sales reports the facts in no order: an opportunity already closed or erased is not opened again.
+     */
+    public function opening(OpportunityId $opportunity): self
+    {
+        if (array_any([...$this->wonOpportunities, ...$this->lostOpportunities, ...$this->erasedOpportunities], $opportunity->equals(...))) {
+            return $this;
+        }
+
+        return clone ($this, ['openOpportunities' => [...self::without($this->openOpportunities, $opportunity), $opportunity]]);
+    }
+
+    public function losing(OpportunityId $opportunity): self
+    {
+        return clone ($this, [
+            'openOpportunities' => self::without($this->openOpportunities, $opportunity),
+            'lostOpportunities' => [...self::without($this->lostOpportunities, $opportunity), $opportunity],
+        ]);
     }
 
     public function erasing(OpportunityId $opportunity): self
     {
         return clone ($this, [
             'wonOpportunities' => self::without($this->wonOpportunities, $opportunity),
+            'openOpportunities' => self::without($this->openOpportunities, $opportunity),
             'erasedOpportunities' => [...self::without($this->erasedOpportunities, $opportunity), $opportunity],
         ]);
     }
@@ -179,11 +220,12 @@ final readonly class FollowUp
     }
 
     /**
-     * How warm the relation is: its last conversation tells.
+     * How warm the relation is: hot while an opportunity is open with the organization, otherwise its last
+     * conversation tells.
      */
     public function temperatureAsOf(\DateTimeImmutable $asOf): Temperature
     {
-        return Temperature::since($this->lastConversation?->at, $asOf);
+        return [] === $this->openOpportunities ? Temperature::since($this->lastConversation?->at, $asOf) : Temperature::Hot;
     }
 
     public function openToDos(): int

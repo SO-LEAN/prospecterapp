@@ -70,6 +70,19 @@ class DynamoFollowUpTest extends ApiTestCase
         $this->assertEqualsCanonicalizing([$inConversation, $client], self::service(FollowUpRepository::class)->ofAccount($accountId));
     }
 
+    public function testAFollowUpIsReadWithItsLastConversationAndTheOpportunitiesOpenAndLostWithItsOrganization(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
+        $sent = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-18 09:00 UTC'), Channel::Email, Direction::Outbound);
+        $followUp = FollowUp::of($accountId, $organization, [$call, $sent], [])->opening(new OpportunityId(self::newIdentity()))->losing(new OpportunityId(self::newIdentity()));
+
+        self::service(FollowUpRepository::class)->save($followUp);
+
+        $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
+    }
+
     public function testAFollowUpKeptBeforeTheStatusReadsNeverContactedAndWonWithNothing(): void
     {
         $accountId = new AccountId(self::newIdentity());
@@ -86,28 +99,15 @@ class DynamoFollowUpTest extends ApiTestCase
         $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus(), 'neither an exchange nor a won opportunity counts');
     }
 
-    public function testAFollowUpIsReadWithItsLastConversation(): void
+    public function testAFollowUpKeptBeforeTheTemperatureReadsWithoutAConversationOrAnOpenOpportunity(): void
     {
         $accountId = new AccountId(self::newIdentity());
         $organization = new OrganizationId(self::newIdentity());
         $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
-        $sent = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-18 09:00 UTC'), Channel::Email, Direction::Outbound);
-        $followUp = FollowUp::of($accountId, $organization, [$call, $sent], []);
-
-        self::service(FollowUpRepository::class)->save($followUp);
-
-        $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
-    }
-
-    public function testAFollowUpKeptBeforeItsLastConversationReadsWithoutTemperature(): void
-    {
-        $accountId = new AccountId(self::newIdentity());
-        $organization = new OrganizationId(self::newIdentity());
-        $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
-        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$call], []));
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$call], [])->opening(new OpportunityId(self::newIdentity())));
         $item = self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($accountId->value), FollowUpKeys::organization($organization->value)) ?? [];
         $document = Typed::document($item['followUp'] ?? null);
-        unset($document['lastConversation']);
+        unset($document['lastConversation'], $document['openOpportunities'], $document['lostOpportunities']);
         self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
 
         $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
