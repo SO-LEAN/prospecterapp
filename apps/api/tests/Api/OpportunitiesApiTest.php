@@ -344,15 +344,25 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['href' => '/api/me/sleeping-opportunities?timeZone=Europe/Paris', 'method' => 'GET'], self::valueAt($sleeping, '_links', 'self'));
     }
 
-    public function testTheSleepingOpportunitiesAreReadAtTheMomentAndAfterTheDaysAsked(): void
+    public function testTheSleepingOpportunitiesAreReadAtTheMomentAsked(): void
     {
         $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
 
-        $sleeping = $this->requestJson('GET', '/api/me/sleeping-opportunities?'.http_build_query(['at' => '2026-11-15T09:00:00+00:00', 'asleepAfterDays' => 30]));
+        $sleeping = $this->requestJson('GET', '/api/me/sleeping-opportunities?'.http_build_query(['at' => '2026-11-15T09:00:00+00:00']));
+
+        $this->assertSame(31, self::valueAt(self::sleepingOne($sleeping, $id) ?? [], 'daysAsleep'));
+        $this->assertSame(['href' => '/api/me/sleeping-opportunities?at=2026-11-15T09:00:00%2B00:00', 'method' => 'GET'], self::valueAt($sleeping, '_links', 'self'));
+    }
+
+    public function testAnOpportunitySleepsOnlyAfterTheDaysAsked(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
         $awake = $this->requestJson('GET', '/api/me/sleeping-opportunities?'.http_build_query(['at' => '2026-11-10T09:00:00+00:00', 'asleepAfterDays' => 30]));
 
-        $this->assertSame([30, 31, null], [$sleeping['asleepAfterDays'], self::valueAt(self::sleepingOne($sleeping, $id) ?? [], 'daysAsleep'), self::sleepingOne($awake, $id)]);
-        $this->assertSame(['href' => '/api/me/sleeping-opportunities?at=2026-11-15T09:00:00%2B00:00&asleepAfterDays=30', 'method' => 'GET'], self::valueAt($sleeping, '_links', 'self'));
+        $this->assertNull(self::sleepingOne($awake, $id));
+        $this->assertSame(30, $awake['asleepAfterDays']);
+        $this->assertSame(['href' => '/api/me/sleeping-opportunities?at=2026-11-10T09:00:00%2B00:00&asleepAfterDays=30', 'method' => 'GET'], self::valueAt($awake, '_links', 'self'));
     }
 
     public function testAnOpportunityOfThePipelineLinksItsMoveAndItsClosing(): void
