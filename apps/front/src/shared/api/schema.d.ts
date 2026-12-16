@@ -1211,6 +1211,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups/awaiting-validation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count the sign-ups that await the super administrator's decision: confirmed, and neither frozen nor decided */
+        get: operations["get_api_sign_ups_awaiting_validation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}/freeze": {
         parameters: {
             query?: never;
@@ -4320,6 +4337,13 @@ export interface components {
         SignUpResource: {
             /** Format: uuid */
             id: string;
+        };
+        SignUpCountLinksResource: {
+            self: components["schemas"]["LinkResource"];
+        };
+        SignUpCountResource: {
+            count: number;
+            _links: components["schemas"]["SignUpCountLinksResource"];
         };
         ToDoListLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -9630,6 +9654,42 @@ export interface operations {
             };
             /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_sign_ups_awaiting_validation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpCountResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
