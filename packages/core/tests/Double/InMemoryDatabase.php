@@ -274,6 +274,11 @@ final class InMemoryDatabase
         $this->campaignsStatuses[$account][$holder->kind->value.'#'.$holder->id->value] = $status;
     }
 
+    public function forgetCampaignsStatus(string $account, Holder $holder): void
+    {
+        unset($this->campaignsStatuses[$account][$holder->kind->value.'#'.$holder->id->value]);
+    }
+
     public function campaignsStatus(string $account, Holder $holder): ?CampaignsProspectingStatus
     {
         return $this->campaignsStatuses[$account][$holder->kind->value.'#'.$holder->id->value] ?? null;

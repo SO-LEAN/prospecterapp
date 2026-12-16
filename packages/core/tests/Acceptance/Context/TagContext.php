@@ -164,6 +164,19 @@ final class TagContext implements Context
         $this->noTagIsKeptFor($other);
     }
 
+    #[Then('aucun statut n\'est gardé pour :holder')]
+    public function noStatusIsKeptFor(string $holder): void
+    {
+        Expect::same(null, $this->application->database->campaignsStatus($this->scenario->me()->accountId()->value, $this->holderOf($holder)));
+    }
+
+    #[Then('aucun statut n\'est gardé pour :holder ni pour :other')]
+    public function noStatusIsKeptForEither(string $holder, string $other): void
+    {
+        $this->noStatusIsKeptFor($holder);
+        $this->noStatusIsKeptFor($other);
+    }
+
     private function tag(AccountId $accountId, Holder $holder, string $tag): void
     {
         $tagging = $this->application->taggings->find($accountId, $holder) ?? Tagging::of($accountId, $holder, new MemberId($this->application->newIdentity()), $this->application->now());

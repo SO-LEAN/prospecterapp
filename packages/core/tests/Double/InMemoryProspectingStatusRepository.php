@@ -22,4 +22,9 @@ final readonly class InMemoryProspectingStatusRepository implements ProspectingS
     {
         $this->database->storeCampaignsStatus($accountId->value, $holder, $status);
     }
+
+    public function forget(AccountId $accountId, Holder $holder): void
+    {
+        $this->database->forgetCampaignsStatus($accountId->value, $holder);
+    }
 }
