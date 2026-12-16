@@ -36,6 +36,13 @@ class OpportunityToolsApiTest extends ApiTestCase
         $this->assertSame('Audit SI 2028', $opportunity['name']);
     }
 
+    public function testTheAiWritesAnOpportunitysNotes(): void
+    {
+        $opportunity = $this->assertTheToolActsAsItsEndpoint('update-opportunity', ['id' => $this->anOpportunity(), 'name' => 'Audit SI 2027', 'notes' => 'Chez ACME, appel d\'offres en mars']);
+
+        $this->assertSame('Chez ACME, appel d\'offres en mars', $opportunity['notes']);
+    }
+
     public function testTheAiWinsAnOpportunity(): void
     {
         $opportunity = $this->assertTheToolActsAsItsEndpoint('mark-opportunity-won', ['id' => $this->anOpportunity()]);
