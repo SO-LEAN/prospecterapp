@@ -190,3 +190,14 @@ Fonctionnalité: La température d'une organisation et d'un contact
       | contact        | température |
       | Nicolas Bonnet | rouge       |
 
+  Scénario: Un échange planifié à venir ne réchauffe ni l'organisation ni son contact
+    Soit j'ai planifié une visio avec "Nicolas Bonnet" le 05/12/2026 à 9h00
+    Quand je liste mes organisations
+    Et je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+    Alors la liste affiche :
+      | nom    | température |
+      | Safran | gris        |
+    Et je vois la température de mes contacts :
+      | contact        | température |
+      | Nicolas Bonnet | gris        |
