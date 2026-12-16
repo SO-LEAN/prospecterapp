@@ -90,3 +90,16 @@ Fonctionnalité: La température d'une organisation et d'un contact
     Alors la liste affiche :
       | nom    | température |
       | Safran | rouge       |
+
+  Scénario: Filtrer les organisations sur des températures
+    Soit l'organisation "Kiabi" fait partie de mes organisations
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Jean Dupont" de "Globex"
+    Et le suivi des organisations est recalculé
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 02/06/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Jean Dupont" le 25/11/2026 à 9h00
+    Quand je liste mes organisations de température « bleu foncé » ou « gris »
+    Alors la liste affiche :
+      | nom    | température |
+      | Kiabi  | gris        |
+      | Safran | bleu foncé  |
