@@ -38,7 +38,7 @@ final readonly class FollowUp
      */
     public static function of(AccountId $accountId, OrganizationId $organization, array $exchanges, array $openToDos): self
     {
-        return new self($accountId, $organization, self::lastHeldOf($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges));
+        return new self($accountId, $organization, Milestone::lastHeldAmong($exchanges), self::plannedOf($exchanges), count($openToDos), self::earliestOf($openToDos), ProspectingStatus::of($exchanges));
     }
 
     /**
@@ -88,17 +88,6 @@ final readonly class FollowUp
     private static function without(array $opportunities, OpportunityId $opportunity): array
     {
         return array_values(array_filter($opportunities, static fn (OpportunityId $one): bool => !$one->equals($opportunity)));
-    }
-
-    /**
-     * @param list<TrackedExchange> $exchanges
-     */
-    private static function lastHeldOf(array $exchanges): ?Milestone
-    {
-        $held = array_filter($exchanges, static fn (TrackedExchange $exchange): bool => $exchange->status->wasHeld());
-        usort($held, static fn (TrackedExchange $one, TrackedExchange $other): int => $other->at <=> $one->at);
-
-        return null === ($last = $held[0] ?? null) ? null : new Milestone($last->at, $last->channel);
     }
 
     /**

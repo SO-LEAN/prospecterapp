@@ -167,6 +167,13 @@
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackFollowUpPolicy",
     "inbox": false
   },
+  "prospecting-track-contact-follow-up": {
+    "context": "prospecting",
+    "sources": ["prospecter.prospecting.internal"],
+    "events": ["ExchangeNoted.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4"],
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactFollowUpPolicy",
+    "inbox": false
+  },
   "prospecting-track-won-opportunity": {
     "context": "prospecting",
     "sources": ["prospecter.sales"],
