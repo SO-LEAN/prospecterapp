@@ -13,7 +13,10 @@ use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\Tagging;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
-/** The DynamoDB retriever in the scenarios: the tags in what the repository saved, read without its getters. */
+/**
+ * The DynamoDB retriever in the scenarios: the tags in what the repository saved, read without its getters, and the
+ * statuses kept.
+ */
 final readonly class InMemoryTagsRetriever implements TagsRetriever
 {
     public function __construct(private InMemoryDatabase $database)
@@ -45,7 +48,12 @@ final readonly class InMemoryTagsRetriever implements TagsRetriever
         $tagging = $this->database->tagging($accountId->value, Holder::organization($organization));
         $fact = array_find($this->database->campaignsFactsOf($accountId->value), static fn (object $fact): bool => $fact instanceof OrganizationFact && $fact->id->equals($organization));
 
-        return new OrganizationTagSources($organization->value, null === $tagging ? [] : self::tagsOf($tagging), $fact instanceof OrganizationFact ? self::localityIn($fact) : null);
+        return new OrganizationTagSources(
+            $organization->value,
+            null === $tagging ? [] : self::tagsOf($tagging),
+            $fact instanceof OrganizationFact ? self::localityIn($fact) : null,
+            $this->database->campaignsStatus($accountId->value, Holder::organization($organization))?->value,
+        );
     }
 
     /**

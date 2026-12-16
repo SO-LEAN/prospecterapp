@@ -12,6 +12,7 @@ use Prospecter\Core\Booking\Domain\Model\BookingPage;
 use Prospecter\Core\Campaigns\Domain\Model\Campaign;
 use Prospecter\Core\Campaigns\Domain\Model\Fact as CampaignsFact;
 use Prospecter\Core\Campaigns\Domain\Model\Holder;
+use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus as CampaignsProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Tagging;
 use Prospecter\Core\Connectors\Domain\Model\CalendarEntry;
 use Prospecter\Core\Connectors\Domain\Model\Connection;
@@ -80,6 +81,8 @@ final class InMemoryDatabase
     private array $taggings = [];
     /** @var array<string, array<string, CampaignsFact>> the facts Campaigns keeps, by account, then by the aggregate they are about */
     private array $campaignsFacts = [];
+    /** @var array<string, array<string, CampaignsProspectingStatus>> the statuses Campaigns keeps, by account, then by holder */
+    private array $campaignsStatuses = [];
     /** @var array<string, Campaign> by the account and the campaign's id */
     private array $campaigns = [];
     /** @var array<string, BookingPage> by their host */
@@ -130,6 +133,7 @@ final class InMemoryDatabase
         $this->calendarEntries = $snapshot->calendarEntries;
         $this->taggings = $snapshot->taggings;
         $this->campaignsFacts = $snapshot->campaignsFacts;
+        $this->campaignsStatuses = $snapshot->campaignsStatuses;
         $this->campaigns = $snapshot->campaigns;
         $this->bookingPages = $snapshot->bookingPages;
         $this->appointments = $snapshot->appointments;
@@ -263,6 +267,16 @@ final class InMemoryDatabase
     public function loseCampaignsFactsOf(string $account): void
     {
         unset($this->campaignsFacts[$account]);
+    }
+
+    public function storeCampaignsStatus(string $account, Holder $holder, CampaignsProspectingStatus $status): void
+    {
+        $this->campaignsStatuses[$account][$holder->kind->value.'#'.$holder->id->value] = $status;
+    }
+
+    public function campaignsStatus(string $account, Holder $holder): ?CampaignsProspectingStatus
+    {
+        return $this->campaignsStatuses[$account][$holder->kind->value.'#'.$holder->id->value] ?? null;
     }
 
     public function storeTagging(Tagging $tagging): void
