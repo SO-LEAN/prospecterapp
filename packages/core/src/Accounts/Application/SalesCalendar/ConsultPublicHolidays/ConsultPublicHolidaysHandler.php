@@ -8,6 +8,7 @@ use Prospecter\Core\Accounts\Application\Port\MyAccountRetriever;
 use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidays;
 use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidaysOutput;
 use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidaysService;
+use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\HolidayCalendar;
 use Prospecter\Core\Accounts\Domain\Rule\PublicHolidays;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -21,7 +22,13 @@ final readonly class ConsultPublicHolidaysHandler implements QueryHandler, Consu
 
     public function __invoke(ConsultPublicHolidays $query, ConsultPublicHolidaysOutput $output): void
     {
-        $calendar = HolidayCalendar::ofPostalCode($this->myAccountRetriever->of(new MemberId($query->memberId))->organizationPostalCode);
+        try {
+            $calendar = HolidayCalendar::ofPostalCode($this->myAccountRetriever->of(new MemberId($query->memberId))->organizationPostalCode);
+        } catch (UnknownMember) {
+            $output->present([]);
+
+            return;
+        }
 
         $output->present(array_keys(PublicHolidays::in($query->year, $calendar)));
     }

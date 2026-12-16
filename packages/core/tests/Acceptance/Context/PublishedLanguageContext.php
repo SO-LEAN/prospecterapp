@@ -12,6 +12,7 @@ use Behat\Step\When;
 use Prospecter\Core\Accounts\Application\Reminders\ChangeMyReminders\ChangeMyReminders;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidays;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\KeptAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Accounts\Domain\Model\Role;
@@ -94,6 +95,10 @@ final class PublishedLanguageContext implements Context
      */
     private array $asked = [];
     /**
+     * @var list<string>
+     */
+    private array $publicHolidays = [];
+    /**
      * @var \Closure(?string): (KeptOrganizationFacts|KeptExchangeFacts|KeptContactFacts|KeptOpportunityFacts|KeptAccounts) the slice asked, given the cursor
      */
     private \Closure $askFacts;
@@ -152,6 +157,18 @@ final class PublishedLanguageContext implements Context
     {
         $this->asked = array_combine(array_map($this->memberIdOf(...), $names->getColumn(0)), $names->getColumn(0));
         $this->consulted = $this->application->consultMembers(new ConsultMembers(array_keys($this->asked)));
+    }
+
+    #[When('un autre contexte demande à Accounts les jours fériés de :name en :year')]
+    public function anotherContextConsultsThePublicHolidays(string $name, int $year): void
+    {
+        $this->publicHolidays = $this->application->consultPublicHolidays(new ConsultPublicHolidays($this->memberIdOf($name), $year));
+    }
+
+    #[Then('Accounts ne répond aucun jour férié')]
+    public function accountsAnswersNoPublicHoliday(): void
+    {
+        Expect::same([], $this->publicHolidays);
     }
 
     #[Then('Accounts répond que :name est membre de :account avec le droit aux données personnelles')]

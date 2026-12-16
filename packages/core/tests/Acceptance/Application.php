@@ -67,6 +67,8 @@ use Prospecter\Core\Accounts\Application\SignUp\ViewASignUp\ViewASignUpHandler;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembers;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\KeptMembers;
 use Prospecter\Core\Accounts\Contract\Service\ConsultMembers\MemberResponse;
+use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidays;
+use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\KeptPublicHolidays;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\KeptAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Booking\Application\Appointment\ConsultAppointments\ConsultAppointmentsHandler;
@@ -2075,6 +2077,17 @@ final class Application
         ($this->consultMembersService)($query, $kept);
 
         return $kept->members;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function consultPublicHolidays(ConsultPublicHolidays $query): array
+    {
+        $kept = new KeptPublicHolidays();
+        (new ConsultPublicHolidaysHandler($this->myAccountRetriever))($query, $kept);
+
+        return $kept->days;
     }
 
     /**
