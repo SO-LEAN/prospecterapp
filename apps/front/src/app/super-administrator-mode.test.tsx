@@ -611,6 +611,17 @@ describe('the super administrator’s mode', () => {
       ).toBeInTheDocument()
     })
 
+    it('are no page for a super administrator whose account does not offer them', async () => {
+      const { synchronizeSchoolHolidays: _, ...links } = aSuperAdministrator._links
+      theApiAnswers({ ...aSuperAdministrator, _links: links })
+      await renderTheSpaAt('/super-admin/school-holidays')
+
+      expect(await screen.findByText('Page introuvable')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Synchroniser les vacances scolaires' }),
+      ).not.toBeInTheDocument()
+    })
+
     it('are not in the menu of a super administrator whose account does not offer them', async () => {
       const { synchronizeSchoolHolidays: _, ...links } = aSuperAdministrator._links
       theApiAnswers({ ...aSuperAdministrator, _links: links }, { '/api/sign-ups': listOf('toValidate') })
