@@ -96,6 +96,7 @@ final class OrganizationResourcePresenter implements ConsultOrganizationOutput
             createdByAnAI: $response->createdByAnAI,
             revision: $this->revisions->lastRead($response->id),
             prospectingStatus: $response->prospectingStatus,
+            temperature: $response->temperature,
         );
     }
 

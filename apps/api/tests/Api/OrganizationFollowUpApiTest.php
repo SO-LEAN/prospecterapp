@@ -43,6 +43,7 @@ class OrganizationFollowUpApiTest extends ApiTestCase
             'openToDos' => 1,
             'nextToDoDueOn' => '2026-10-18',
             'prospectingStatus' => 'inConversation',
+            'temperature' => 'warm',
         ], $found['followUp']);
     }
 
@@ -50,7 +51,7 @@ class OrganizationFollowUpApiTest extends ApiTestCase
     {
         $this->anOrganization('ACME');
 
-        $this->assertSame(['lastExchange' => null, 'nextExchange' => null, 'openToDos' => 0, 'nextToDoDueOn' => null, 'prospectingStatus' => 'neverContacted'], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'followUp'));
+        $this->assertSame(['lastExchange' => null, 'nextExchange' => null, 'openToDos' => 0, 'nextToDoDueOn' => null, 'prospectingStatus' => 'neverContacted', 'temperature' => 'none'], self::valueAt($this->requestJson('GET', '/api/organizations?q=acme'), 'items', 0, 'followUp'));
     }
 
     public function testACallHeldPutsTheOrganizationInConversation(): void
@@ -89,6 +90,51 @@ class OrganizationFollowUpApiTest extends ApiTestCase
         $this->assertResponseStatusCodeSame(422);
         $this->assertSame(['status'], $this->violatedFields($problem));
         $this->assertSame('Give prospecting statuses among neverContacted, contacted, inConversation and client, separated by commas.', self::stringAt($problem, 'violations', 0, 'title'));
+    }
+
+    public function testTheSheetGivesTheTemperature(): void
+    {
+        $acme = $this->anOrganization('ACME');
+        $this->noteACall($acme, '2026-08-10T09:00:00+00:00');
+
+        $this->assertSame('cool', self::valueAt($this->requestJson('GET', '/api/organizations/'.$acme), 'temperature'));
+    }
+
+    public function testTheTemperatureKeepsTheOrganizationsWithOneOfTheTemperaturesAndItsLinksKeepIt(): void
+    {
+        $never = $this->anOrganization('Jamais');
+        $spoken = $this->anOrganization('Récente');
+        $this->noteACall($spoken, '2026-10-10T09:00:00+00:00');
+
+        $listed = $this->requestJson('GET', '/api/organizations?temperature=cold,none');
+        $ids = array_column(self::recordsAt($listed, 'items'), 'id');
+
+        $this->assertContains($never, $ids);
+        $this->assertNotContains($spoken, $ids);
+        $this->assertSame('/api/organizations?temperature=cold,none', self::stringAt($listed, '_links', 'self', 'href'));
+    }
+
+    public function testAnUnknownTemperatureIsRefused(): void
+    {
+        $problem = $this->requestJson('GET', '/api/organizations?temperature=hot,frozen');
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['temperature'], $this->violatedFields($problem));
+        $this->assertSame('Give temperatures among hot, warm, mild, cool, cold and none, separated by commas.', self::stringAt($problem, 'violations', 0, 'title'));
+    }
+
+    public function testTheOrganizationsComeFromTheWarmestOrFromTheColdest(): void
+    {
+        $never = $this->anOrganization('Jamais');
+        $old = $this->anOrganization('Ancienne');
+        $recent = $this->anOrganization('Récente');
+        $this->noteACall($old, '2026-06-01T09:00:00+00:00');
+        $this->noteACall($recent, '2026-10-14T09:00:00+00:00');
+
+        $this->assertSame(
+            [['Récente', 'Ancienne', 'Jamais'], ['Jamais', 'Ancienne', 'Récente']],
+            [$this->namesListed('/api/organizations?order=warmest', [$never, $old, $recent]), $this->namesListed('/api/organizations?order=coldest', [$never, $old, $recent])],
+        );
     }
 
     public function testTheOrganizationsToLocateGiveNoFollowUp(): void

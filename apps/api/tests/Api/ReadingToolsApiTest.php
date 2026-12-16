@@ -44,6 +44,11 @@ class ReadingToolsApiTest extends ApiTestCase
         $this->assertTheToolAnswersAsItsEndpoint('search-organizations', ['status' => 'neverContacted,contacted'], '/api/organizations?status=neverContacted,contacted');
     }
 
+    public function testTheAiListsTheOrganizationsOfSomeTemperaturesFromTheColdestAsTheScreen(): void
+    {
+        $this->assertTheToolAnswersAsItsEndpoint('search-organizations', ['order' => 'coldest', 'temperature' => 'cold,none'], '/api/organizations?order=coldest&temperature=cold,none');
+    }
+
     public function testTheAiListsTheOrganizationsToLocateAsTheMapsPanel(): void
     {
         $this->assertTheToolAnswersAsItsEndpoint('list-organizations-to-locate', [], '/api/organizations-to-locate');
