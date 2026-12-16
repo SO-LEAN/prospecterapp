@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fr } from '@/shared/i18n/fr'
 import { myTeamQuery, type Team } from '../queries'
 import { TeamSection } from './team-section'
 
@@ -148,7 +149,7 @@ describe('TeamSection', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('tells on its field an email that a member already signs in with, and keeps the invitation open', async () => {
+  it('shows on the email field that a member already signs in with the email, and keeps the invitation open', async () => {
     theApi.mockResolvedValue(
       Response.json(
         {
@@ -203,6 +204,7 @@ describe('TeamSection', () => {
     await user.click(within(invitation).getByRole('button', { name: 'Inviter' }))
 
     expect(within(invitation).getByLabelText('E-mail de connexion')).toHaveAttribute('aria-invalid', 'true')
+    expect(within(invitation).getByText(fr.validation.email)).toBeInTheDocument()
     expect(theApi).not.toHaveBeenCalled()
   })
 })
