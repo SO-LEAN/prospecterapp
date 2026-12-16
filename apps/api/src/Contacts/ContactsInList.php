@@ -29,7 +29,7 @@ final readonly class ContactsInList
         private HoldersOfContacts $holdersOfContacts,
         private LastExchangesOfContacts $lastExchangesOfContacts,
         private ProspectingStatusesOfContacts $prospectingStatusesOfContacts,
-        private TemperaturesOfContacts $temperaturesOfContacts,
+        private ContactsTemperatures $contactsTemperatures,
         private ContactInListResourceFactory $contactInListResourceFactory,
     ) {
     }
@@ -60,7 +60,7 @@ final readonly class ContactsInList
         $holders = $this->holdersOfContacts->read($reader, $contactIds);
         $lastExchanges = $this->lastExchangesOfContacts->read($reader, $contactIds);
         $statuses = $this->prospectingStatusesOfContacts->read($reader, $contactIds);
-        $temperatures = $this->temperaturesOfContacts->read($reader, $contactIds);
+        $temperatures = $this->contactsTemperatures->read($reader, $contactIds);
         $contacts = [];
 
         foreach ($cards as $card) {

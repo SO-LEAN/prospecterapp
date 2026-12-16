@@ -376,13 +376,13 @@ use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContac
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\ConsultTemperaturesOfContacts;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\ConsultTemperaturesOfContactsHandler;
-use Prospecter\Core\Prospecting\Application\Contact\ConsultTemperaturesOfContacts\KeptTemperaturesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattachedHandler;
+use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperatures;
+use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\GetContactsTemperaturesHandler;
+use Prospecter\Core\Prospecting\Application\Contact\GetContactsTemperatures\KeptContactsTemperatures;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\KeptOrganizationContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ListOrganizationContacts\ListOrganizationContactsHandler;
@@ -1843,11 +1843,11 @@ final class Application
     /**
      * @return array<string, string>|null
      */
-    public function consultTemperaturesOfContacts(ConsultTemperaturesOfContacts $query): ?array
+    public function getContactsTemperatures(GetContactsTemperatures $query): ?array
     {
-        $kept = new KeptTemperaturesOfContacts();
+        $kept = new KeptContactsTemperatures();
 
-        return $this->ask(new ConsultTemperaturesOfContactsHandler($this->contactFollowUps, $this->followUps, $this->prospectors), $query, $kept) ? $kept->temperatures : null;
+        return $this->ask(new GetContactsTemperaturesHandler($this->contactFollowUps, $this->followUps, $this->prospectors), $query, $kept) ? $kept->temperatures : null;
     }
 
     /**
