@@ -67,14 +67,43 @@ const suggested: SuggestedTags = {
 
 type Call = { method: string; pathname: string; body: unknown }
 
-/** The API creates the organization given, which offers to tag it unless the test says otherwise. */
-function theApiAnswers(created: Organization = acme) {
+const THE_TAGS = `/api/organizations/${ACME}/tags`
+
+const theTagRefused = () =>
+  Response.json(
+    {
+      type: 'about:blank',
+      title: 'The tag #EMAIL is set automatically',
+      status: 422,
+      reason: 'automaticTag',
+      violations: [
+        {
+          propertyPath: 'tags',
+          title: 'The tag #EMAIL is set automatically',
+          reason: 'automaticTag',
+          context: { tag: '#EMAIL' },
+        },
+      ],
+    },
+    { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+  )
+
+const theServerOutOfReach = () => Promise.reject(new TypeError('Failed to fetch'))
+
+/**
+ * The API creates the organization given, which offers to tag it unless the test says otherwise. It puts the tags
+ * unless the test gives another answer to putting them.
+ */
+function theApiAnswers(created: Organization = acme, puttingTheTags?: () => Response | Promise<Response>) {
   const calls: Call[] = []
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const { pathname } = new URL(request.url)
     const body = request.method === 'GET' ? null : await request.text()
     calls.push({ method: request.method, pathname, body: body ? JSON.parse(body) : null })
+    if (puttingTheTags && request.method === 'POST' && pathname === THE_TAGS) {
+      return puttingTheTags()
+    }
     const answers: Record<string, unknown> = {
       '/api/me': me,
       '/api/me/connections': {
@@ -97,7 +126,7 @@ function theApiAnswers(created: Organization = acme) {
       '/api/tags': suggested,
       '/api/organizations': created,
       [`/api/organizations/${ACME}`]: created,
-      [`/api/organizations/${ACME}/tags`]: { tags: [], _links: {} },
+      [THE_TAGS]: { tags: [], _links: {} },
     }
     return Response.json(answers[pathname] ?? { items: [], _links: {} })
   })
@@ -175,5 +204,37 @@ describe('starting to prospect an organization', () => {
 
     await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
     expect(calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/tags'))).toEqual([])
+  })
+
+  it('says the organization is created without its tags when a tag is refused, with the refusal', async () => {
+    theApiAnswers(acme, theTagRefused)
+    await renderTheSpaAt('/organizations/new')
+
+    await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
+    await userEvent.type(screen.getByRole('combobox', { name: 'Tag' }), '#EMAIL{Enter}')
+    await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
+    expect(await screen.findByText('QA campagnes est créée, sans ses tags')).toBeInTheDocument()
+    expect(
+      screen.getAllByText(
+        'Le tag #EMAIL est posé automatiquement par Prospecter : il ne se pose pas à la main.',
+      ),
+    ).toHaveLength(1)
+  })
+
+  it('says the organization is created without its tags when putting them does not reach the server', async () => {
+    theApiAnswers(acme, theServerOutOfReach)
+    await renderTheSpaAt('/organizations/new')
+
+    await userEvent.type(await screen.findByLabelText('Raison sociale'), 'QA campagnes')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un tag' }))
+    await userEvent.click(await screen.findByRole('option', { name: '#ESN' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Commencer à prospecter' }))
+
+    await screen.findByRole('heading', { name: 'QA campagnes' }, THE_PAGE_OF_THE_ORGANIZATION_LOADED)
+    expect(await screen.findByText('QA campagnes est créée, sans ses tags')).toBeInTheDocument()
+    expect(screen.getAllByText('Impossible de joindre le serveur. Vérifiez votre connexion.')).toHaveLength(1)
   })
 })
