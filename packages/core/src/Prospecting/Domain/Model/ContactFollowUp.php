@@ -7,8 +7,8 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Where an account stands with one of its contacts: the last exchange held with them, done or missed. It is a
- * projection, recomputed from the exchanges with the contact.
+ * Where an account stands with one of its contacts: the last exchange held with them, done or missed, and their
+ * prospecting status. It is a projection, recomputed from the exchanges with the contact.
  */
 final readonly class ContactFollowUp
 {
@@ -16,6 +16,7 @@ final readonly class ContactFollowUp
         private AccountId $accountId,
         private ContactId $contact,
         private ?Milestone $lastExchange,
+        private ProspectingStatus $prospectingStatus,
     ) {
     }
 
@@ -24,7 +25,7 @@ final readonly class ContactFollowUp
      */
     public static function of(AccountId $accountId, ContactId $contact, array $exchanges): self
     {
-        return new self($accountId, $contact, Milestone::lastHeldAmong($exchanges));
+        return new self($accountId, $contact, Milestone::lastHeldAmong($exchanges), ProspectingStatus::of($exchanges));
     }
 
     public function accountId(): AccountId
@@ -40,5 +41,13 @@ final readonly class ContactFollowUp
     public function lastExchange(): ?Milestone
     {
         return $this->lastExchange;
+    }
+
+    /**
+     * A contact is never a client: only an organization is.
+     */
+    public function prospectingStatus(): ProspectingStatus
+    {
+        return $this->prospectingStatus;
     }
 }

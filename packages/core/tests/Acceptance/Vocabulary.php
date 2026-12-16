@@ -132,6 +132,13 @@ final class Vocabulary
         'Cliente' => 'client',
     ];
 
+    /** A contact's prospecting status, as a list of contacts words it. */
+    private const array CONTACT_PROSPECTING_STATUSES = [
+        'Jamais contacté' => 'neverContacted',
+        'Contacté' => 'contacted',
+        'En conversation' => 'inConversation',
+    ];
+
     private const array CANCELLERS = [
         'moi' => 'prospector',
         'le contact' => 'contact',
@@ -484,6 +491,11 @@ final class Vocabulary
     public static function describeProspectingStatus(?string $status): string
     {
         return null === $status ? 'aucun' : (string) array_search($status, self::PROSPECTING_STATUSES, true);
+    }
+
+    public static function describeContactProspectingStatus(string $status): string
+    {
+        return array_search($status, self::CONTACT_PROSPECTING_STATUSES, true) ?: $status;
     }
 
     public static function describeStatus(string $status): string

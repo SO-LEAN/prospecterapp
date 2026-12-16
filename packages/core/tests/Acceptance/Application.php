@@ -364,6 +364,9 @@ use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContac
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\ConsultOrganizationsOfContactsHandler;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\KeptOrganizationsOfContacts as KeptOrganizationsOfEachContact;
 use Prospecter\Core\Prospecting\Application\Contact\ConsultOrganizationsOfContacts\OrganizationOfContact;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContacts;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\ConsultProspectingStatusesOfContactsHandler;
+use Prospecter\Core\Prospecting\Application\Contact\ConsultProspectingStatusesOfContacts\KeptProspectingStatusesOfContacts;
 use Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker;
 use Prospecter\Core\Prospecting\Application\Contact\DetachForgottenContact\DetachForgottenContactHandler;
 use Prospecter\Core\Prospecting\Application\Contact\EraseContactLeftUnattached\EraseContactLeftUnattached;
@@ -1773,6 +1776,16 @@ final class Application
         $kept = new KeptOrganizationsOfEachContact();
 
         return $this->ask(new ConsultOrganizationsOfContactsHandler(new InMemoryOrganizationOfContactRetriever($this->database), $this->prospectors), $query, $kept) ? $kept->organizations : null;
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    public function consultProspectingStatusesOfContacts(ConsultProspectingStatusesOfContacts $query): ?array
+    {
+        $kept = new KeptProspectingStatusesOfContacts();
+
+        return $this->ask(new ConsultProspectingStatusesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->statuses : null;
     }
 
     /**
