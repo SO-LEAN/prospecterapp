@@ -103,3 +103,22 @@ Fonctionnalité: La température d'une organisation et d'un contact
       | nom    | température |
       | Kiabi  | gris        |
       | Safran | bleu foncé  |
+
+  Plan du scénario: Trier les organisations par température
+    Soit l'organisation "Kiabi" fait partie de mes organisations
+    Et l'organisation "Globex" fait partie de mes organisations
+    Et le contact "Jean Dupont" de "Globex"
+    Et le suivi des organisations est recalculé
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 02/06/2026 à 9h00
+    Et j'ai noté un appel envoyé à "Jean Dupont" le 25/11/2026 à 9h00
+    Quand je liste mes organisations <ordre>
+    Alors la liste affiche :
+      | nom      | température   |
+      | <nom 1>  | <première>    |
+      | <nom 2>  | <deuxième>    |
+      | <nom 3>  | <troisième>   |
+
+    Exemples:
+      | ordre                                | nom 1  | première | nom 2  | deuxième   | nom 3  | troisième  |
+      | de la plus chaude à la plus froide   | Globex | orange   | Safran | bleu foncé | Kiabi  | gris       |
+      | de la plus froide à la plus chaude   | Kiabi  | gris     | Safran | bleu foncé | Globex | orange     |

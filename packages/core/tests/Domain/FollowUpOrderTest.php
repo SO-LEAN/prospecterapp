@@ -36,7 +36,7 @@ final class FollowUpOrderTest extends TestCase
         $followUps = [
             $this->followUp(self::OLDEST, '2026-11-17 09:00'),
             $this->followUp(self::OLDER, null),
-            $this->followUp(self::NEWER, '2026-11-10 09:00'),
+            $this->followUp(self::NEWER, '2026-10-01 09:00'),
             $this->followUp(self::NEWEST, null),
         ];
 
@@ -51,6 +51,8 @@ final class FollowUpOrderTest extends TestCase
         yield 'the newest organizations first' => [OrganizationOrder::Newest, [self::NEWEST, self::NEWER, self::OLDER, self::OLDEST]];
         yield 'the oldest last exchange first, none before' => [OrganizationOrder::LastExchangeAscending, [self::NEWEST, self::OLDER, self::NEWER, self::OLDEST]];
         yield 'the latest last exchange first, none after' => [OrganizationOrder::LastExchangeDescending, [self::OLDEST, self::NEWER, self::NEWEST, self::OLDER]];
+        yield 'the warmest first' => [OrganizationOrder::Warmest, [self::OLDEST, self::NEWER, self::NEWEST, self::OLDER]];
+        yield 'the coldest first, none before' => [OrganizationOrder::Coldest, [self::NEWEST, self::OLDER, self::NEWER, self::OLDEST]];
     }
 
     public function testWithoutNextStepKeepsOnlyTheFollowUpsWithNeitherAnExchangeToComeNorAnOpenToDo(): void

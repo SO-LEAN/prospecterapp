@@ -46,4 +46,12 @@ enum Temperature: string
     {
         return new \DateTimeImmutable($moment->format('Y-m-d'), new \DateTimeZone('UTC'));
     }
+
+    /**
+     * How far it is from the hottest: none is the coldest of all, since the relation never started.
+     */
+    public function coldness(): int
+    {
+        return (int) array_search($this, self::cases(), true);
+    }
 }

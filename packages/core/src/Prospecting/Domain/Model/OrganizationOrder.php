@@ -12,4 +12,6 @@ enum OrganizationOrder: string
     case Newest = 'newest';
     case LastExchangeAscending = 'lastExchangeAscending';
     case LastExchangeDescending = 'lastExchangeDescending';
+    case Warmest = 'warmest';
+    case Coldest = 'coldest';
 }
