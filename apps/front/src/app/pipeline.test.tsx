@@ -98,6 +98,7 @@ const auditItself: Opportunity = {
   startsOn: '2027-01-04',
   days: 60,
   estimatedAmount: 3900000,
+  notes: null,
   timeline: [
     { stage: 'discovery', enteredAt: '2026-11-10T09:00:00+00:00' },
     { stage: 'qualification', enteredAt: '2026-11-14T15:30:00+00:00' },
@@ -723,6 +724,7 @@ describe('my pipeline', () => {
           dailyRate: 70000,
           startsOn: '2027-01-04',
           days: 60,
+          notes: null,
         },
       },
     ])
@@ -749,6 +751,36 @@ describe('my pipeline', () => {
           dailyRate: 65000,
           startsOn: '2027-01-04',
           days: 60,
+          notes: null,
+        },
+      },
+    ])
+  })
+
+  it('sends the notes back as they are, which the form does not correct', async () => {
+    const calls = theApiAnswers(auditInQualification, {
+      opportunity: { ...auditItself, notes: "Chez ACME, appel d'offres en mars" },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: 65000,
+          startsOn: '2027-01-04',
+          days: 60,
+          notes: "Chez ACME, appel d'offres en mars",
         },
       },
     ])
@@ -776,6 +808,7 @@ describe('my pipeline', () => {
           dailyRate: null,
           startsOn: '2027-01-04',
           days: 60,
+          notes: null,
         },
       },
     ])
@@ -803,6 +836,7 @@ describe('my pipeline', () => {
           dailyRate: 65000,
           startsOn: '2027-01-04',
           days: null,
+          notes: null,
         },
       },
     ])

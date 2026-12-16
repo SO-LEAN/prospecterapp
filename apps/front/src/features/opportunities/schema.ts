@@ -33,7 +33,10 @@ export const toLossInput = (values: LossValues): LossInput => ({
 })
 
 type RevisionInput = components['schemas']['OpportunityRevisionInput']
-type Revised = Pick<Opportunity, 'name' | 'endClient' | 'interlocutor' | 'dailyRate' | 'startsOn' | 'days'>
+type Revised = Pick<
+  Opportunity,
+  'name' | 'endClient' | 'interlocutor' | 'dailyRate' | 'startsOn' | 'days' | 'notes'
+>
 
 /** Blank, or a whole number of days, one at least. */
 const days = z
@@ -90,7 +93,7 @@ const numberOrNull = (value: string) => (value === '' ? null : Number(value))
 
 /**
  * The revision to send. The API takes off what a revision leaves out, so it sends back the end client and the
- * interlocutor the opportunity names.
+ * interlocutor the opportunity names, and its notes.
  */
 export const toRevisionInput = (values: RevisionValues, opportunity: Revised): RevisionInput => ({
   name: values.name,
@@ -99,4 +102,5 @@ export const toRevisionInput = (values: RevisionValues, opportunity: Revised): R
   dailyRate: values.dailyRate === '' ? null : Math.round(Number(values.dailyRate) * CENTS_IN_A_EURO),
   startsOn: orNull(values.startsOn),
   days: numberOrNull(values.days),
+  notes: opportunity.notes ?? null,
 })

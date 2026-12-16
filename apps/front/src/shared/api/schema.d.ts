@@ -1921,7 +1921,7 @@ export interface paths {
         delete: operations["delete_api_opportunities_erase"];
         options?: never;
         head?: never;
-        /** Correct an opportunity's name, end client, interlocutor and engagement. What is left out is taken off */
+        /** Correct an opportunity's name, end client, interlocutor, engagement and notes. What is left out is taken off */
         patch: operations["patch_api_opportunities_revise"];
         trace?: never;
     };
@@ -3036,6 +3036,11 @@ export interface components {
              * @default null
              */
             days: number | null;
+            /**
+             * @description What the member writes to keep its context; blank notes are none
+             * @default null
+             */
+            notes: string | null;
         };
         OpportunityHistoryQuery: {
             /**
@@ -4734,6 +4739,8 @@ export interface components {
             days?: number | null;
             /** @description The daily rate times the days, in euro cents; null without either */
             estimatedAmount?: number | null;
+            /** @description What the member wrote to keep its context */
+            notes?: string | null;
             /** @description Each stage it entered, in order, and when */
             timeline: components["schemas"]["StageEntryResource"][];
             /**
@@ -12727,7 +12734,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, or a day that is not a date */
+            /** @description No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, a day that is not a date, or notes of more than 5,000 characters */
             422: {
                 headers: {
                     [name: string]: unknown;
