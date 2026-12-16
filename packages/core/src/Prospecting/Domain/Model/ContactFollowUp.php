@@ -7,8 +7,8 @@ namespace Prospecter\Core\Prospecting\Domain\Model;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Where an account stands with one of its contacts: the last exchange held with them, done or missed, and their
- * prospecting status. It is a projection, recomputed from the exchanges with the contact.
+ * Where an account stands with one of its contacts: the last exchange held with them, done or missed, the last
+ * conversation with them, and their prospecting status. It is a projection, recomputed from the exchanges with the contact.
  */
 final readonly class ContactFollowUp
 {
@@ -17,6 +17,7 @@ final readonly class ContactFollowUp
         private ContactId $contact,
         private ?Milestone $lastExchange,
         private ProspectingStatus $prospectingStatus,
+        private ?Milestone $lastConversation,
     ) {
     }
 
@@ -25,7 +26,15 @@ final readonly class ContactFollowUp
      */
     public static function of(AccountId $accountId, ContactId $contact, array $exchanges): self
     {
-        return new self($accountId, $contact, Milestone::lastHeldAmong($exchanges), ProspectingStatus::of($exchanges));
+        return new self($accountId, $contact, Milestone::lastHeldAmong($exchanges), ProspectingStatus::of($exchanges), Milestone::lastConversationAmong($exchanges));
+    }
+
+    /**
+     * How warm the relation is, from the last conversation with the contact.
+     */
+    public function temperatureAsOf(\DateTimeImmutable $asOf): Temperature
+    {
+        return Temperature::since($this->lastConversation?->at, $asOf);
     }
 
     public function accountId(): AccountId

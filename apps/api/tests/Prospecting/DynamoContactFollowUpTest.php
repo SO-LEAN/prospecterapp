@@ -23,6 +23,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Milestone;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
+use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
@@ -71,6 +72,21 @@ class DynamoContactFollowUpTest extends ApiTestCase
 
         $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus());
         $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call), $kept->lastExchange());
+    }
+
+    public function testAFollowUpKeptBeforeItsLastConversationReadsWithoutTemperature(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        self::service(ContactFollowUpRepository::class)->save(ContactFollowUp::of($accountId, $contact, [new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound)]));
+        $item = self::tableOf('prospecting')->item(FollowUpKeys::ofContactsOf($accountId->value), FollowUpKeys::contact($contact->value)) ?? [];
+        $document = Typed::document($item['followUp'] ?? null);
+        unset($document['lastConversation']);
+        self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
+
+        $kept = self::service(ContactFollowUpRepository::class)->ofContacts($accountId, [$contact])[0];
+
+        $this->assertSame(Temperature::None, $kept->temperatureAsOf(new \DateTimeImmutable('2026-11-20 10:00 UTC')));
     }
 
     public function testAFollowUpWithoutAnExchangeHeldIsReadWithoutALastExchange(): void
