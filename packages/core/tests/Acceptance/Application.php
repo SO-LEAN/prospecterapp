@@ -1832,7 +1832,7 @@ final class Application
     {
         $kept = new KeptTemperaturesOfContacts();
 
-        return $this->ask(new ConsultTemperaturesOfContactsHandler($this->contactFollowUps, $this->prospectors), $query, $kept) ? $kept->temperatures : null;
+        return $this->ask(new ConsultTemperaturesOfContactsHandler($this->contactFollowUps, $this->followUps, $this->prospectors), $query, $kept) ? $kept->temperatures : null;
     }
 
     /**
