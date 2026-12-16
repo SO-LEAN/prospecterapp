@@ -493,6 +493,11 @@ final class Vocabulary
         return null === $status ? 'aucun' : (string) array_search($status, self::PROSPECTING_STATUSES, true);
     }
 
+    public static function contactProspectingStatus(string $label): string
+    {
+        return self::CONTACT_PROSPECTING_STATUSES[$label] ?? throw new \LogicException(sprintf('No prospecting status "%s" for a contact', $label));
+    }
+
     public static function describeContactProspectingStatus(string $status): string
     {
         return array_search($status, self::CONTACT_PROSPECTING_STATUSES, true) ?: $status;

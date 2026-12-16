@@ -1909,7 +1909,7 @@ final class Application
 
     private function contactFollowUpTracker(): ContactFollowUpTracker
     {
-        return new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps);
+        return new ContactFollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->contactFollowUps, $this->events);
     }
 
     private function followUpTracker(): FollowUpTracker

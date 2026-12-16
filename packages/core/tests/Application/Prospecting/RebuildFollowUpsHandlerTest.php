@@ -23,6 +23,7 @@ use Tests\Core\Double\InMemoryOpportunityFactsRetriever;
 use Tests\Core\Double\InMemoryOrganizationRepository;
 use Tests\Core\Double\InMemoryToDoListRetriever;
 use Tests\Core\Double\SalesWonOpportunities;
+use Tests\Core\Double\SynchronousEvents;
 
 /**
  * A unit of work writes at most 100 items, and a rebuild writes a follow-up for every organization and every contact
@@ -80,7 +81,7 @@ final class RebuildFollowUpsHandlerTest extends TestCase
                 yield '01960000-0000-7000-8000-000000000006' => RebuildFollowUpsHandlerTest::ACCOUNT;
             }
         };
-        $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database));
+        $contactTracker = new ContactFollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryContactFollowUpRepository($database), new SynchronousEvents());
 
         return new RebuildFollowUpsHandler($organizations, $tracker, $units, new SalesWonOpportunities(new ListOpportunityFactsHandler(new InMemoryOpportunityFactsRetriever($database))), $contacts, $contactTracker);
     }

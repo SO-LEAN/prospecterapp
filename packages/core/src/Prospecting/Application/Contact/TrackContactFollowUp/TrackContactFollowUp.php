@@ -14,6 +14,7 @@ final readonly class TrackContactFollowUp
         public string $accountId,
         public string $contactId,
         public string $exchangeId,
+        public \DateTimeImmutable $executedAt,
     ) {
     }
 }
