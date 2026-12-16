@@ -11,8 +11,6 @@ use App\PersonalData\Resource\PersonNameResource;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
-use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\KeptTeam;
-use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\ConsultPersons;
 use Prospecter\Core\PersonalData\Application\Person\ConsultPersons\KeptPersons;
@@ -21,8 +19,9 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
- * Composes my team (ADR 0217). Accounts reads the members of my account and their roles. PersonalData reads their
- * profiles, as I may read them, in one call. The parts are joined by the persons' ids.
+ * Composes my team (ADR 0217). Accounts reads the members of my account, their roles and what I may do on my team
+ * (`MyTeamPresenter`). PersonalData reads their profiles, as I may read them, in one call. The parts are joined by the
+ * persons' ids.
  */
 final readonly class MyTeamComposition
 {
@@ -38,21 +37,13 @@ final readonly class MyTeamComposition
 
     public function read(string $me): TeamResource
     {
-        $team = new KeptTeam();
+        $team = new MyTeamPresenter($this->links);
         $this->consultMyTeam->__invoke(new ConsultMyTeam($me), $team);
         $profiles = $this->profilesOf($me, $team->team->members);
 
         return new TeamResource(
             array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $profiles[$member->personId] ?? null), $team->team->members),
-            $this->linksOf($team->team),
-        );
-    }
-
-    private function linksOf(MyTeam $team): TeamLinksResource
-    {
-        return new TeamLinksResource(
-            $this->links->to('api_me_team'),
-            in_array('RegisterAMember', $team->teamIntents, true) ? $this->links->to('api_me_team_register_member') : null,
+            new TeamLinksResource($this->links->to('api_me_team'), $team->links->registerMember),
         );
     }
 
