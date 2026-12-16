@@ -24,6 +24,8 @@ import {
   type OrganizationsOrder,
   type OrganizationsView,
   organizationSlicesQuery,
+  PROSPECTING_STATUSES,
+  type ProspectingStatus,
   taggedOrganizationSlicesQuery,
 } from '@/features/organizations/queries'
 import { useIdsToFollowUp } from '@/features/organizations/to-follow-up/queries'
@@ -56,6 +58,12 @@ const searchSchema = z
     view: z.enum(['list', 'map']).catch('list').default('list'),
     order: z.enum(ORGANIZATIONS_ORDERS).optional().catch(undefined),
     withoutNextStep: z.literal(true).optional().catch(undefined),
+    /** The statuses chosen, separated by commas, without a name that is no status. */
+    status: z
+      .string()
+      .optional()
+      .catch(undefined)
+      .transform((status) => searchOfStatuses(chosenStatusesIn(status))),
   })
   .extend(chosenRowSearch.shape)
 
@@ -69,7 +77,13 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search: { q, tags, order, withoutNextStep } }) => ({ q, tags, order, withoutNextStep }),
+  loaderDeps: ({ search: { q, tags, order, withoutNextStep, status } }) => ({
+    q,
+    tags,
+    order,
+    withoutNextStep,
+    status,
+  }),
   loader: ({ context, deps: { q, tags, ...view } }) =>
     tags
       ? context.queryClient.ensureInfiniteQueryData(taggedOrganizationSlicesQuery(tags))
@@ -87,6 +101,7 @@ function Organizations() {
   const list = useOrganizationList(search.q, search.tags, {
     order: search.order,
     withoutNextStep: search.withoutNextStep,
+    status: search.status,
   })
   const searched = search.q !== '' || chosen.length > 0
   const wantedOnTheMap = search.view === 'map' && searched ? PLACED_AT_MOST : 0
@@ -184,6 +199,15 @@ function Organizations() {
                   onChange={(on) =>
                     navigate({
                       search: (previous) => ({ ...previous, withoutNextStep: on || undefined }),
+                      replace: true,
+                    })
+                  }
+                />
+                <StatusFilter
+                  chosen={chosenStatusesIn(search.status)}
+                  onChange={(statuses) =>
+                    navigate({
+                      search: (previous) => ({ ...previous, status: searchOfStatuses(statuses) }),
                       replace: true,
                     })
                   }
@@ -422,6 +446,44 @@ function WithoutNextStepFilter({ on, onChange }: { on: boolean; onChange: (on: b
     <Button variant={on ? 'secondary' : 'outline'} aria-pressed={on} onClick={() => onChange(!on)}>
       <CalendarX2 aria-hidden /> {t('organizations.withoutNextStep')}
     </Button>
+  )
+}
+
+/** The statuses the address names, separated by commas. It ignores a name that is no status. */
+const chosenStatusesIn = (status: string | undefined): ProspectingStatus[] =>
+  PROSPECTING_STATUSES.filter((each) => status?.split(',').includes(each))
+
+/** The statuses as the address and the search name them, or nothing when none is chosen. */
+const searchOfStatuses = (statuses: ProspectingStatus[]) =>
+  statuses.length === 0 ? undefined : statuses.join(',')
+
+/** Keeps only the organizations of the statuses chosen, one or more, or lists them all when none is. */
+function StatusFilter({
+  chosen,
+  onChange,
+}: {
+  chosen: ProspectingStatus[]
+  onChange: (statuses: ProspectingStatus[]) => void
+}) {
+  const { t } = useTranslation()
+  const toggled = (status: ProspectingStatus) =>
+    PROSPECTING_STATUSES.filter((each) => (each === status) !== chosen.includes(each))
+
+  return (
+    <fieldset className="flex flex-wrap gap-1">
+      <legend className="sr-only">{t('organizations.table.status')}</legend>
+      {PROSPECTING_STATUSES.map((status) => (
+        <Button
+          key={status}
+          size="sm"
+          variant={chosen.includes(status) ? 'secondary' : 'outline'}
+          aria-pressed={chosen.includes(status)}
+          onClick={() => onChange(toggled(status))}
+        >
+          {t(`organizations.prospectingStatuses.${status}`)}
+        </Button>
+      ))}
+    </fieldset>
   )
 }
 
