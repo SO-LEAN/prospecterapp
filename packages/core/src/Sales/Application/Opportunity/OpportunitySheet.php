@@ -21,6 +21,8 @@ final readonly class OpportunitySheet
      * @param list<string>       $possibleIntents the names of the intents its state allows (`MoveOpportunity`,
      *                                            `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`,
      *                                            `EraseOpportunity`, `LinkExchange`, `UnlinkExchange`)
+     * @param \DateTimeImmutable $lastActivityAt  when a member last opened, moved or revised it, or linked an exchange
+     *                                            to it
      * @param list<string>       $exchangeIds     the exchanges its timeline shows, in the order they were linked
      */
     public function __construct(
@@ -46,6 +48,7 @@ final readonly class OpportunitySheet
         public string $authorId,
         public \DateTimeImmutable $createdAt,
         public \DateTimeImmutable $modifiedAt,
+        public \DateTimeImmutable $lastActivityAt,
         public array $exchangeIds = [],
     ) {
     }

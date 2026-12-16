@@ -72,6 +72,7 @@ final class OpportunityDocument
             'notes' => Typed::stringOrNull($state['notes']),
             'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
             'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
+            'lastActivityAt' => Documents::moment(Typed::object($state['lastActivityAt'], \DateTimeImmutable::class)),
         ];
     }
 
@@ -94,6 +95,7 @@ final class OpportunityDocument
             'outcome' => self::outcomeOf($document),
             'exchanges' => array_map(static fn (string $exchange): ExchangeId => new ExchangeId($exchange), self::exchangesOf($document)),
             'notes' => self::notesOf($document),
+            'lastActivityAt' => self::lastActivityOf($document),
         ]);
     }
 
@@ -129,6 +131,7 @@ final class OpportunityDocument
             authorId: Typed::string($document['author']),
             createdAt: Documents::momentOf(Typed::string($document['createdAt'])),
             modifiedAt: Documents::momentOf(Typed::string($document['modifiedAt'])),
+            lastActivityAt: self::lastActivityOf($document),
             exchangeIds: self::exchangesOf($document),
         );
     }
@@ -211,6 +214,16 @@ final class OpportunityDocument
     private static function notesOf(array $document): ?string
     {
         return Typed::stringOrNull($document['notes'] ?? null);
+    }
+
+    /**
+     * An opportunity saved before it kept its last activity takes its last change for it.
+     *
+     * @param array<string, mixed> $document
+     */
+    private static function lastActivityOf(array $document): \DateTimeImmutable
+    {
+        return Documents::momentOf(Typed::string($document['lastActivityAt'] ?? $document['modifiedAt']));
     }
 
     /**
