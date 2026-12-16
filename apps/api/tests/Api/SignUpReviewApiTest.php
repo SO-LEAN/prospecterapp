@@ -210,15 +210,26 @@ class SignUpReviewApiTest extends ApiTestCase
         );
     }
 
-    public function testAnAttachmentNamesAnAccountByItsIdAndRolesByTheirNames(): void
+    public function testAnAttachmentNamesTheAccountByItsId(): void
     {
         $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
         $this->login($this->aSuperAdministrator('super-administrator'));
 
-        $problem = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/attachment', ['account' => 'SOLEAN IT', 'roles' => ['prospector', 'ROLE_ADMIN']]);
+        $problem = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/attachment', ['account' => 'SOLEAN IT', 'roles' => ['prospector']]);
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertSame(['account', 'roles[1]'], array_column(self::recordsAt($problem, 'violations'), 'propertyPath'));
+        $this->assertSame(['account', 'This is not a valid UUID.', ['{{ value }}' => '"SOLEAN IT"']], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'violations', 0, 'title'), self::valueAt($problem, 'violations', 0, 'parameters')]);
+    }
+
+    public function testAnAttachmentNamesTheRolesByTheirNamesInTheApi(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $problem = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/attachment', ['account' => DemoData::SOLEAN_IT, 'roles' => ['prospector', 'ROLE_ADMIN']]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['roles[1]', 'The value you selected is not a valid choice.', ['{{ value }}' => '"ROLE_ADMIN"', '{{ choices }}' => '"prospector", "personalData", "administrator"']], [self::valueAt($problem, 'violations', 0, 'propertyPath'), self::valueAt($problem, 'violations', 0, 'title'), self::valueAt($problem, 'violations', 0, 'parameters')]);
     }
 
     public function testASignUpAcceptedIsNoLongerToValidate(): void
