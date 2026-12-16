@@ -901,7 +901,6 @@ export const fr = {
     inheritedFromAnOrganization: 'Hérité d’une organisation',
     automatic: 'Automatique',
     automaticOnes: 'Automatiques',
-    geographicOnes: 'Géographiques',
     filterPlaceholder: 'Rechercher un tag',
     filter: 'Filtrer par tag',
     chosen: 'Tags choisis',

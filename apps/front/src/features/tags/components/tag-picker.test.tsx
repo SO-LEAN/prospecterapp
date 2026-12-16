@@ -13,6 +13,15 @@ const suggested: SuggestedTags = {
   own: ['#SALON_2026'],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#67', '#GRAND_EST', '#STRASBOURG'],
   geographic: ['#67', '#GRAND_EST', '#STRASBOURG'],
+  ofOrganizations: [
+    '#NEVER_CONTACTED',
+    '#CONTACTED',
+    '#IN_CONVERSATION',
+    '#CUSTOMER',
+    '#67',
+    '#GRAND_EST',
+    '#STRASBOURG',
+  ],
 }
 
 function renderThePicker(carried: string[] = [], onPick = vi.fn()) {
@@ -57,11 +66,17 @@ describe('the picker of a tag', () => {
     expect(screen.queryByRole('option', { name: /Créer/ })).not.toBeInTheDocument()
   })
 
-  it('proposes only the geographic tags last to search the organizations, and creates none', async () => {
+  it('proposes the tags of the statuses then the geographic ones last to search the organizations, and creates none', async () => {
     render(<TagPicker searching="organizations" suggested={suggested} carried={['#67']} onPick={vi.fn()} />)
 
-    expect(optionsOf('Géographiques')).toEqual(['#GRAND_EST', '#STRASBOURG'])
-    expect(screen.queryByRole('group', { name: 'Automatiques' })).not.toBeInTheDocument()
+    expect(optionsOf('Automatiques')).toEqual([
+      '#NEVER_CONTACTED',
+      '#CONTACTED',
+      '#IN_CONVERSATION',
+      '#CUSTOMER',
+      '#GRAND_EST',
+      '#STRASBOURG',
+    ])
     await userEvent.type(screen.getByRole('combobox', { name: 'Tag' }), 'salon pro')
     expect(screen.queryByRole('option', { name: /Créer/ })).not.toBeInTheDocument()
   })

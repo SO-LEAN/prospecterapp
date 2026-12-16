@@ -113,7 +113,7 @@ function groupsOf(suggested: SuggestedTags, searching: Searched | undefined, t: 
   ]
 }
 
-const automaticGroupOf = (suggested: SuggestedTags, searching: Searched, t: TFunction): Group =>
-  searching === 'contacts'
-    ? { label: t('tags.automaticOnes'), tags: suggested.automatic }
-    : { label: t('tags.geographicOnes'), tags: suggested.geographic }
+const automaticGroupOf = (suggested: SuggestedTags, searching: Searched, t: TFunction): Group => ({
+  label: t('tags.automaticOnes'),
+  tags: searching === 'contacts' ? suggested.automatic : suggested.ofOrganizations,
+})

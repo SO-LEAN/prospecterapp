@@ -133,6 +133,11 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->assertSame(['#67', '#68', '#COLMAR', '#GRAND_EST', '#STRASBOURG'], $this->requestJson('GET', '/api/tags')['geographic'], 'those of where ACME and Babbage & Co are, sorted by name');
     }
 
+    public function testTheTagsProposedToSearchTheOrganizationsByAreThoseOfTheStatusesThenTheGeographicOnes(): void
+    {
+        $this->assertSame(['#NEVER_CONTACTED', '#CONTACTED', '#IN_CONVERSATION', '#CUSTOMER', '#67', '#68', '#COLMAR', '#GRAND_EST', '#STRASBOURG'], $this->requestJson('GET', '/api/tags')['ofOrganizations']);
+    }
+
     /**
      * Tags are no personal data: every prospector searches the organizations by them.
      *

@@ -29,6 +29,7 @@ const suggested: SuggestedTags = {
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
   geographic: [],
+  ofOrganizations: [],
 }
 
 const tagsOf = (base: string, names: string[], automatic: string[] = []): Tags => ({

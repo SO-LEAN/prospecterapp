@@ -56,6 +56,7 @@ const suggested: SuggestedTags = {
   own: [],
   automatic: ['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN'],
   geographic: [],
+  ofOrganizations: [],
 }
 
 /** Who carries which tags. The API returns the contacts that carry every requested tag, newest first, with their count. */

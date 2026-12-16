@@ -16683,7 +16683,8 @@
                     "families",
                     "own",
                     "automatic",
-                    "geographic"
+                    "geographic",
+                    "ofOrganizations"
                 ],
                 "properties": {
                     "families": {
@@ -16703,7 +16704,7 @@
                         ]
                     },
                     "automatic": {
-                        "description": "The tags that Prospecter sets, to search the contacts by and never put by hand: the tags for how a contact is reached, then the geographic tags its organizations carry, sorted by name",
+                        "description": "The tags that Prospecter sets, to search the contacts by and never put by hand: the tags for how a contact is reached, those of a contact's prospecting status, then the geographic tags its organizations carry, sorted by name",
                         "type": "array",
                         "items": {
                             "type": "string"
@@ -16713,6 +16714,9 @@
                             "#PHONE",
                             "#SMS",
                             "#LINKEDIN",
+                            "#NEVER_CONTACTED",
+                            "#CONTACTED",
+                            "#IN_CONVERSATION",
                             "#67",
                             "#GRAND_EST",
                             "#STRASBOURG"
@@ -16725,6 +16729,22 @@
                             "type": "string"
                         },
                         "example": [
+                            "#67",
+                            "#GRAND_EST",
+                            "#STRASBOURG"
+                        ]
+                    },
+                    "ofOrganizations": {
+                        "description": "The tags that Prospecter sets, to search the organizations by and never put by hand: those of their prospecting status, then the geographic tags they carry, sorted by name",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "#NEVER_CONTACTED",
+                            "#CONTACTED",
+                            "#IN_CONVERSATION",
+                            "#CUSTOMER",
                             "#67",
                             "#GRAND_EST",
                             "#STRASBOURG"
