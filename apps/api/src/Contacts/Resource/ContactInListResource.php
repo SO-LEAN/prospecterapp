@@ -7,6 +7,7 @@ namespace App\Contacts\Resource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Prospecting\Resource\FollowUpExchangeResource;
+use App\Prospecting\Resource\OrganizationResource;
 use App\Shared\Resource\ImageResource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Serializer\Attribute\SerializedName;
@@ -38,6 +39,8 @@ final readonly class ContactInListResource
         public ?FollowUpExchangeResource $lastExchange,
         #[OA\Property(enum: ContactResource::PROSPECTING_STATUSES, description: ContactResource::PROSPECTING_STATUS_DESCRIPTION)]
         public string $prospectingStatus,
+        #[OA\Property(enum: OrganizationResource::TEMPERATURES, description: ContactResource::TEMPERATURE_DESCRIPTION)]
+        public string $temperature,
         #[SerializedName('_links')]
         public ContactInListLinksResource $links,
     ) {

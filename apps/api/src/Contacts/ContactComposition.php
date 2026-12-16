@@ -45,6 +45,7 @@ final readonly class ContactComposition
         private ImageResourceFactory $images,
         private ContactOpportunities $opportunities,
         private ProspectingStatusesOfContacts $prospectingStatuses,
+        private TemperaturesOfContacts $temperatures,
     ) {
     }
 
@@ -92,6 +93,7 @@ final readonly class ContactComposition
             createdByAnAI: $contact->createdByAnAI,
             revision: $this->revisions->lastRead($contact->id),
             prospectingStatus: $this->prospectingStatuses->read($reader, [$id])[$id],
+            temperature: $this->temperatures->read($reader, [$id])[$id],
         );
     }
 }

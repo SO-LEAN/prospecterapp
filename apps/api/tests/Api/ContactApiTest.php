@@ -313,6 +313,26 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame('inConversation', $this->requestJson('GET', '/api/contacts/'.$grace)['prospectingStatus']);
     }
 
+    public function testTheListShowsTheTemperatureOfEachContact(): void
+    {
+        $organization = $this->anOrganization('Navy');
+        $grace = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'organizationIds' => [$organization]]), 'id');
+        $this->collect(['name' => ['firstName' => 'Margaret', 'lastName' => 'Hopkins']], $organization);
+        $this->requestJson('POST', '/api/contacts/'.$grace.'/exchanges', ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-10T09:00:00+00:00']);
+
+        $page = $this->requestJson('GET', '/api/contacts?q=hop');
+
+        $this->assertSame(['Margaret' => 'none', 'Grace' => 'warm'], array_column(array_map(static fn (array $contact): array => [self::stringAt($contact, 'name', 'firstName'), $contact['temperature']], self::recordsAt($page, 'items')), 1, 0));
+    }
+
+    public function testAContactShowsTheirTemperature(): void
+    {
+        $grace = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'organizationIds' => [$this->anOrganization('Navy')]]), 'id');
+        $this->requestJson('POST', '/api/contacts/'.$grace.'/exchanges', ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-08-10T09:00:00+00:00']);
+
+        $this->assertSame('cool', $this->requestJson('GET', '/api/contacts/'.$grace)['temperature']);
+    }
+
     public function testEachContactFoundLinksItselfBySelf(): void
     {
         $contact = $this->collectedId(self::ADA, $this->anOrganization('ACME'));
