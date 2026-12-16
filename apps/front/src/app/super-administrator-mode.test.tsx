@@ -51,6 +51,7 @@ const atelierMartin: SignUpReview = {
   _links: {
     self: { href: `/api/sign-ups/${MARTIN}`, method: 'GET' },
     accept: { href: `/api/sign-ups/${MARTIN}/acceptance`, method: 'POST' },
+    attach: { href: `/api/sign-ups/${MARTIN}/attachment`, method: 'POST' },
     refuse: { href: `/api/sign-ups/${MARTIN}/refusal`, method: 'POST' },
     freeze: { href: `/api/sign-ups/${MARTIN}/freeze`, method: 'POST' },
   },
@@ -79,15 +80,34 @@ const listOf = (list: string, ...items: SignUpReview[]) => ({
 
 type Sent = { method: string; path: string }
 
+const SOLEAN_IT = '01900000-0000-7000-8000-0000000000a1'
+const ACME = '01900000-0000-7000-8000-0000000000a2'
+
+/** The accounts a sign-up may be attached to, the newest first. */
+const theAccounts = {
+  items: [
+    { id: ACME, corporateName: 'ACME' },
+    { id: SOLEAN_IT, corporateName: 'SOLEAN IT' },
+  ],
+  _links: { self: { href: '/api/accounts', method: 'GET' } },
+}
+
 /** The API serves my account, the shell's reads and the given answers, by path and query or by `POST <path>`. */
 function theApiAnswers(me: Account, answers: Record<string, unknown> = {}) {
   const sent: Sent[] = []
+  const bodies: unknown[] = []
   const read: string[] = []
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const url = new URL(request.url)
     if (request.method !== 'GET') {
       sent.push({ method: request.method, path: url.pathname })
+      bodies.push(
+        await request
+          .clone()
+          .json()
+          .catch(() => null),
+      )
       return Response.json(answers[`${request.method} ${url.pathname}`] ?? {})
     }
     read.push(`${url.pathname}${url.search}`)
@@ -108,7 +128,7 @@ function theApiAnswers(me: Account, answers: Record<string, unknown> = {}) {
     if (typeof answer === 'function') return answer()
     return Response.json(answer ?? { items: [], toDos: [], contactsToAttach: [], _links: {} })
   })
-  return { sent, read }
+  return { sent, bodies, read }
 }
 
 describe('the super administrator’s mode', () => {
@@ -327,7 +347,7 @@ describe('the super administrator’s mode', () => {
       within(await screen.findByRole('listitem', { name }))
         .getAllByRole('button')
         .map((button) => button.textContent)
-    expect(await buttonsOf('Atelier Martin')).toEqual(['Accepter', 'Refuser', 'Geler'])
+    expect(await buttonsOf('Atelier Martin')).toEqual(['Accepter', 'Rattacher', 'Refuser', 'Geler'])
     expect(await buttonsOf('Dupont & Fils')).toEqual(['Accepter', 'Refuser'])
   })
 
@@ -350,6 +370,89 @@ describe('the super administrator’s mode', () => {
       expect(read.filter((reading) => reading === '/api/sign-ups?list=toValidate')).toHaveLength(2),
     )
     expect(read.filter((reading) => reading === '/api/me')).toHaveLength(1)
+  })
+
+  describe('attaching a sign-up to an account', () => {
+    it('sends the account and the roles chosen where its link points, then reads the list again', async () => {
+      const { sent, bodies, read } = theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups?list=toValidate': listOf('toValidate', atelierMartin),
+        '/api/accounts': theAccounts,
+      })
+      await renderTheSpaAt('/super-admin/sign-ups')
+      const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
+
+      await userEvent.click(within(martin).getByRole('button', { name: 'Rattacher' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Rattacher Atelier Martin à un compte' })
+      await userEvent.click(within(dialog).getByRole('combobox', { name: 'Compte' }))
+      await userEvent.click(await screen.findByRole('option', { name: 'SOLEAN IT' }))
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Prospecteur' }))
+      await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Administrateur' }))
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Rattacher' }))
+
+      expect(
+        await screen.findByText('L’inscription est rattachée : la personne est membre du compte.'),
+      ).toBeInTheDocument()
+      expect(sent).toEqual([{ method: 'POST', path: `/api/sign-ups/${MARTIN}/attachment` }])
+      expect(bodies).toEqual([{ account: SOLEAN_IT, roles: ['prospector', 'administrator'] }])
+      await waitFor(() =>
+        expect(read.filter((reading) => reading === '/api/sign-ups?list=toValidate')).toHaveLength(2),
+      )
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ['a role', ['Compte'], 'Choisissez au moins un rôle.'],
+      ['an account', ['Prospecteur'], 'Choisissez un compte.'],
+    ])('asks for %s before sending anything', async (_missing, chosen, asked) => {
+      const { sent } = theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups?list=toValidate': listOf('toValidate', atelierMartin),
+        '/api/accounts': theAccounts,
+      })
+      await renderTheSpaAt('/super-admin/sign-ups')
+      const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
+      await userEvent.click(within(martin).getByRole('button', { name: 'Rattacher' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Rattacher Atelier Martin à un compte' })
+
+      if (chosen.includes('Compte')) {
+        await userEvent.click(within(dialog).getByRole('combobox', { name: 'Compte' }))
+        await userEvent.click(await screen.findByRole('option', { name: 'ACME' }))
+      }
+      if (chosen.includes('Prospecteur')) {
+        await userEvent.click(within(dialog).getByRole('checkbox', { name: 'Prospecteur' }))
+      }
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Rattacher' }))
+
+      expect(await within(dialog).findByText(asked)).toBeInTheDocument()
+      expect(sent).toEqual([])
+    })
+
+    it('offers the accounts of the next slice on request', async () => {
+      theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups?list=toValidate': listOf('toValidate', atelierMartin),
+        '/api/accounts': {
+          items: [theAccounts.items[0]],
+          _links: {
+            self: { href: '/api/accounts', method: 'GET' },
+            next: { href: `/api/accounts?after=${ACME}`, method: 'GET' },
+          },
+        },
+        [`/api/accounts?after=${ACME}`]: { items: [theAccounts.items[1]], _links: theAccounts._links },
+      })
+      await renderTheSpaAt('/super-admin/sign-ups')
+      const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
+      await userEvent.click(within(martin).getByRole('button', { name: 'Rattacher' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Rattacher Atelier Martin à un compte' })
+
+      await userEvent.click(await within(dialog).findByRole('button', { name: 'Afficher plus de comptes' }))
+      await waitFor(() =>
+        expect(
+          within(dialog).queryByRole('button', { name: 'Afficher plus de comptes' }),
+        ).not.toBeInTheDocument(),
+      )
+      await userEvent.click(within(dialog).getByRole('combobox', { name: 'Compte' }))
+
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['ACME', 'SOLEAN IT'])
+    })
   })
 
   it('says when no sign-up awaits a decision', async () => {
@@ -391,7 +494,7 @@ describe('the super administrator’s mode', () => {
 
     await userEvent.click(within(martin).getByRole('button', { name: 'Accepter' }))
 
-    for (const decision of ['Accepter', 'Refuser', 'Geler']) {
+    for (const decision of ['Accepter', 'Rattacher', 'Refuser', 'Geler']) {
       expect(within(martin).getByRole('button', { name: decision })).toBeDisabled()
     }
   })

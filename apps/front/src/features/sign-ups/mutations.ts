@@ -4,10 +4,11 @@ import { toast } from 'sonner'
 import { type Command, useCommand } from '@/shared/api/commands'
 import { signUpKeys } from './queries'
 
-type Decision = Extract<Command, 'acceptSignUp' | 'refuseSignUp' | 'freezeSignUp'>
+type Decision = Extract<Command, 'acceptSignUp' | 'attachSignUp' | 'refuseSignUp' | 'freezeSignUp'>
 
 const TOLD = {
   acceptSignUp: 'superAdministrator.signUps.accepted',
+  attachSignUp: 'superAdministrator.signUps.attached',
   refuseSignUp: 'superAdministrator.signUps.wasRefused',
   freezeSignUp: 'superAdministrator.signUps.frozen',
 } as const
