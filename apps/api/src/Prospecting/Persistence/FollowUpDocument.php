@@ -8,9 +8,11 @@ use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Hydrator;
 use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Domain\Model\Channel;
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Milestone;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
@@ -43,7 +45,7 @@ final class FollowUpDocument
             'wonOpportunities' => array_map(strval(...), Typed::objects($state['wonOpportunities'], OpportunityId::class)),
             'erasedOpportunities' => array_map(strval(...), Typed::objects($state['erasedOpportunities'], OpportunityId::class)),
             'lastConversation' => self::milestoneDocument(Typed::objectOrNull($state['lastConversation'], Milestone::class)),
-            'openOpportunities' => array_map(strval(...), Typed::objects($state['openOpportunities'], OpportunityId::class)),
+            'openOpportunities' => array_map(self::openOpportunityDocument(...), Typed::objects($state['openOpportunities'], OpenOpportunity::class)),
             'lostOpportunities' => array_map(strval(...), Typed::objects($state['lostOpportunities'], OpportunityId::class)),
         ];
     }
@@ -64,9 +66,25 @@ final class FollowUpDocument
             'wonOpportunities' => self::opportunities($document['wonOpportunities'] ?? []),
             'erasedOpportunities' => self::opportunities($document['erasedOpportunities'] ?? []),
             'lastConversation' => null === ($document['lastConversation'] ?? null) ? null : self::milestone($document['lastConversation']),
-            'openOpportunities' => self::opportunities($document['openOpportunities'] ?? []),
+            'openOpportunities' => array_map(self::openOpportunity(...), Typed::documents($document['openOpportunities'] ?? [])),
             'lostOpportunities' => self::opportunities($document['lostOpportunities'] ?? []),
         ]);
+    }
+
+    /**
+     * @return array{id: string, interlocutor: string|null, revision: int}
+     */
+    private static function openOpportunityDocument(OpenOpportunity $opportunity): array
+    {
+        return ['id' => $opportunity->id->value, 'interlocutor' => $opportunity->interlocutor?->value, 'revision' => $opportunity->revision];
+    }
+
+    private static function openOpportunity(mixed $document): OpenOpportunity
+    {
+        $document = Typed::document($document);
+        $interlocutor = Typed::stringOrNull($document['interlocutor']);
+
+        return new OpenOpportunity(new OpportunityId(Typed::string($document['id'])), null === $interlocutor ? null : new ContactId($interlocutor), Typed::int($document['revision']));
     }
 
     /**

@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityState;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
@@ -51,7 +52,7 @@ final readonly class FollowUpTracker
     public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpportunityId $opportunity, OpportunityState $state, \DateTimeImmutable $asOf): void
     {
         $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => match ($state) {
-            OpportunityState::Open => $followUp->opening($opportunity),
+            OpportunityState::Open => $followUp->opening(new OpenOpportunity($opportunity)),
             OpportunityState::Won => $followUp->winning($opportunity),
             OpportunityState::Lost => $followUp->losing($opportunity),
             OpportunityState::Erased => $followUp->erasing($opportunity),
@@ -63,7 +64,7 @@ final readonly class FollowUpTracker
      */
     public function rebuild(AccountId $accountId, OrganizationId $organization, OrganizationOpportunities $opportunities, \DateTimeImmutable $asOf): void
     {
-        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $followUp->wonThrough($opportunities->won)->openThrough($opportunities->open));
+        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $followUp->wonThrough($opportunities->won)->openThrough(array_map(static fn (OpportunityId $open): OpenOpportunity => new OpenOpportunity($open), $opportunities->open)));
     }
 
     /**

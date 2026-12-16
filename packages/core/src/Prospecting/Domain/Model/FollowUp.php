@@ -16,11 +16,11 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 final readonly class FollowUp
 {
     /**
-     * @param list<Milestone>     $planned             the exchanges still planned, soonest first
-     * @param list<OpportunityId> $wonOpportunities
-     * @param list<OpportunityId> $erasedOpportunities
-     * @param list<OpportunityId> $openOpportunities
-     * @param list<OpportunityId> $lostOpportunities
+     * @param list<Milestone>       $planned             the exchanges still planned, soonest first
+     * @param list<OpportunityId>   $wonOpportunities
+     * @param list<OpportunityId>   $erasedOpportunities
+     * @param list<OpenOpportunity> $openOpportunities
+     * @param list<OpportunityId>   $lostOpportunities
      */
     private function __construct(
         private AccountId $accountId,
@@ -73,11 +73,11 @@ final readonly class FollowUp
     /**
      * The same follow-up, with the opportunities still open with the organization.
      *
-     * @param list<OpportunityId> $opportunities
+     * @param list<OpenOpportunity> $opportunities
      */
     public function openThrough(array $opportunities): self
     {
-        return clone ($this, ['openOpportunities' => array_values(array_filter($opportunities, $this->isNotErased(...)))]);
+        return clone ($this, ['openOpportunities' => array_values(array_filter($opportunities, fn (OpenOpportunity $open): bool => $this->isNotErased($open->id)))]);
     }
 
     /**
@@ -85,25 +85,40 @@ final readonly class FollowUp
      */
     public function winning(OpportunityId $opportunity): self
     {
-        return clone ($this->wonThrough([...self::without($this->wonOpportunities, $opportunity), $opportunity]), ['openOpportunities' => self::without($this->openOpportunities, $opportunity)]);
+        return clone ($this->wonThrough([...self::without($this->wonOpportunities, $opportunity), $opportunity]), ['openOpportunities' => self::stillOpenWithout($this->openOpportunities, $opportunity)]);
     }
 
     /**
-     * Sales reports the facts in no order: an opportunity already closed or erased is not opened again.
+     * Sales reports the facts in no order: an opportunity already closed or erased is not opened again, and facts older
+     * than those kept change nothing.
      */
-    public function opening(OpportunityId $opportunity): self
+    public function opening(OpenOpportunity $opportunity): self
     {
-        if (array_any([...$this->wonOpportunities, ...$this->lostOpportunities, ...$this->erasedOpportunities], $opportunity->equals(...))) {
+        if ($this->knowsLaterFactsThan($opportunity)) {
             return $this;
         }
 
-        return clone ($this, ['openOpportunities' => [...self::without($this->openOpportunities, $opportunity), $opportunity]]);
+        return clone ($this, ['openOpportunities' => [...self::stillOpenWithout($this->openOpportunities, $opportunity->id), $opportunity]]);
+    }
+
+    private function knowsLaterFactsThan(OpenOpportunity $opportunity): bool
+    {
+        return array_any([...$this->wonOpportunities, ...$this->lostOpportunities, ...$this->erasedOpportunities], $opportunity->id->equals(...))
+            || array_any($this->openOpportunities, static fn (OpenOpportunity $open): bool => $open->id->equals($opportunity->id) && $open->revision > $opportunity->revision);
+    }
+
+    /**
+     * Whether an opportunity still open names the contact as its interlocutor.
+     */
+    public function hasAnOpenOpportunityWith(ContactId $contact): bool
+    {
+        return array_any($this->openOpportunities, static fn (OpenOpportunity $open): bool => true === $open->interlocutor?->equals($contact));
     }
 
     public function losing(OpportunityId $opportunity): self
     {
         return clone ($this, [
-            'openOpportunities' => self::without($this->openOpportunities, $opportunity),
+            'openOpportunities' => self::stillOpenWithout($this->openOpportunities, $opportunity),
             'lostOpportunities' => [...self::without($this->lostOpportunities, $opportunity), $opportunity],
         ]);
     }
@@ -112,9 +127,19 @@ final readonly class FollowUp
     {
         return clone ($this, [
             'wonOpportunities' => self::without($this->wonOpportunities, $opportunity),
-            'openOpportunities' => self::without($this->openOpportunities, $opportunity),
+            'openOpportunities' => self::stillOpenWithout($this->openOpportunities, $opportunity),
             'erasedOpportunities' => [...self::without($this->erasedOpportunities, $opportunity), $opportunity],
         ]);
+    }
+
+    /**
+     * @param list<OpenOpportunity> $opportunities
+     *
+     * @return list<OpenOpportunity>
+     */
+    private static function stillOpenWithout(array $opportunities, OpportunityId $opportunity): array
+    {
+        return array_values(array_filter($opportunities, static fn (OpenOpportunity $open): bool => !$open->id->equals($opportunity)));
     }
 
     private function isNotErased(OpportunityId $opportunity): bool
