@@ -1313,6 +1313,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/school-holidays/synchronize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the school holidays from the National Education now, for every account */
+        post: operations["post_api_school_holidays_synchronize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}": {
         parameters: {
             query?: never;
@@ -3405,6 +3422,7 @@ export interface components {
             toDos?: components["schemas"]["LinkResource"];
             pipeline?: components["schemas"]["LinkResource"];
             signUps?: components["schemas"]["LinkResource"];
+            synchronizeSchoolHolidays?: components["schemas"]["LinkResource"];
             startProspecting?: components["schemas"]["LinkResource"];
             collect?: components["schemas"]["LinkResource"];
             prepare?: components["schemas"]["LinkResource"];
@@ -10180,6 +10198,49 @@ export interface operations {
             };
             /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_school_holidays_synchronize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The school holidays the National Education publishes replace the previous ones */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The National Education does not answer (`schoolCalendarUnreachable`). The last school holidays stay */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

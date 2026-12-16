@@ -488,7 +488,7 @@ when@test:
             tags: [{ name: serializer.normalizer, priority: 1000 }]
         # no network in tests: the services outside the API answer by this double (config/packages/framework.yaml)
         Tests\App\Double\OutsideServices:
-            arguments: ['%env(APP_GEOCODER_URL)%', '%env(APP_DIRECTORY_URL)%', '@Tests\App\Double\GoogleDouble', '@Tests\App\Double\ClientsOfTheAIs', '@Tests\App\Double\TheWeb']
+            arguments: ['%env(APP_GEOCODER_URL)%', '%env(APP_DIRECTORY_URL)%', '%env(APP_SCHOOL_CALENDAR_URL)%', '@Tests\App\Double\GoogleDouble', '@Tests\App\Double\ClientsOfTheAIs', '@Tests\App\Double\TheWeb']
             public: true
         # the metadata documents of the AIs, their hosts resolved by the double, the private networks still refused
         Tests\App\Double\ClientsOfTheAIs: ~

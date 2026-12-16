@@ -54,6 +54,9 @@ final readonly class AccountLinksResource
         public ?LinkResource $pipeline = null,
         #[OA\Property(description: 'The sign-ups to validate. Offered only to a super administrator', nullable: false)]
         public ?LinkResource $signUps = null,
+        #[OA\Property(description: 'Take the school holidays from the National Education now, for every account. Offered only to a super administrator', nullable: false)]
+        #[Offers('api_school_holidays_synchronize')]
+        public ?LinkResource $synchronizeSchoolHolidays = null,
         #[OA\Property(description: 'Start prospecting an organization. Offered only to a prospector', nullable: false)]
         #[Offers('api_organizations_start_prospecting')]
         public ?LinkResource $startProspecting = null,

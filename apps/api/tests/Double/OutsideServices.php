@@ -12,9 +12,9 @@ use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * The services outside the API, as the tests see them (`framework.http_client.mock_response_factory`): no network,
- * every request gets an empty answer (a geocoding finds nothing, the directory fails), unless a test makes the
- * geocoder place an address or the directory list companies, but Google, answered by its double, and the metadata
- * documents of the AIs.
+ * every request gets an empty answer (a geocoding finds nothing, the directory and the school calendar fail). A test
+ * may make the geocoder place an address, the directory list companies or the school calendar publish holidays.
+ * Google and the metadata documents of the AIs are answered by their doubles.
  */
 final class OutsideServices implements ResetInterface
 {
@@ -25,12 +25,15 @@ final class OutsideServices implements ResetInterface
     private ?array $placement = null;
     /** @var list<array<string, mixed>>|null */
     private ?array $companies = null;
+    /** @var list<array<string, mixed>>|null */
+    private ?array $schoolHolidays = null;
     /** @var list<string> the names the directory was searched for, in order */
     public private(set) array $directorySearches = [];
 
     public function __construct(
         private readonly string $geocoderUrl,
         private readonly string $directoryUrl,
+        private readonly string $schoolCalendarUrl,
         private readonly GoogleDouble $google,
         private readonly ClientsOfTheAIs $clientsOfTheAIs,
         private readonly TheWeb $theWeb,
@@ -45,6 +48,16 @@ final class OutsideServices implements ResetInterface
     public function directoryLists(array ...$companies): void
     {
         $this->companies = array_values($companies);
+    }
+
+    /**
+     * The records the National Education's school calendar answers with, as its export lists them.
+     *
+     * @param array<string, mixed> ...$records
+     */
+    public function schoolCalendarPublishes(array ...$records): void
+    {
+        $this->schoolHolidays = array_values($records);
     }
 
     public function geocoderPlaces(float $longitude, float $latitude, string $municipalityCode = self::STRASBOURG): void
@@ -71,6 +84,7 @@ final class OutsideServices implements ResetInterface
         return match (true) {
             null !== $this->placement && str_starts_with($url, $this->geocoderUrl) => new JsonMockResponse($this->placement),
             null !== $this->companies && str_starts_with($url, $this->directoryUrl) => new JsonMockResponse(['results' => $this->companies]),
+            null !== $this->schoolHolidays && str_starts_with($url, $this->schoolCalendarUrl) => new JsonMockResponse($this->schoolHolidays),
             $this->google->serves($url) => $this->google->answer($method, $url, $options),
             $this->clientsOfTheAIs->serves($url) => $this->clientsOfTheAIs->answer($url),
             $this->theWeb->serves($url) => $this->theWeb->answer($url),
@@ -82,6 +96,7 @@ final class OutsideServices implements ResetInterface
     {
         $this->placement = null;
         $this->companies = null;
+        $this->schoolHolidays = null;
         $this->directorySearches = [];
     }
 

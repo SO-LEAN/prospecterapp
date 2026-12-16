@@ -6281,6 +6281,43 @@
                 }
             }
         },
+        "/api/school-holidays/synchronize": {
+            "post": {
+                "tags": [
+                    "School holidays"
+                ],
+                "summary": "Take the school holidays from the National Education now, for every account",
+                "operationId": "post_api_school_holidays_synchronize",
+                "responses": {
+                    "204": {
+                        "description": "The school holidays the National Education publishes replace the previous ones"
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The National Education does not answer (`schoolCalendarUnreachable`). The last school holidays stay",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/{id}": {
             "get": {
                 "tags": [
@@ -12883,6 +12920,9 @@
                     "signUps": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
+                    "synchronizeSchoolHolidays": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
                     "startProspecting": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
@@ -18208,6 +18248,9 @@
         },
         {
             "name": "Sign-ups"
+        },
+        {
+            "name": "School holidays"
         },
         {
             "name": "To-dos"
