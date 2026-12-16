@@ -9204,7 +9204,7 @@
                 "tags": [
                     "Opportunities"
                 ],
-                "summary": "Correct an opportunity's name, end client, interlocutor and engagement. What is left out is taken off",
+                "summary": "Correct an opportunity's name, end client, interlocutor, engagement and notes. What is left out is taken off",
                 "operationId": "patch_api_opportunities_revise",
                 "parameters": [
                     {
@@ -9262,7 +9262,7 @@
                         }
                     },
                     "422": {
-                        "description": "No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, or a day that is not a date",
+                        "description": "No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, a day that is not a date, or notes of more than 5,000 characters",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
@@ -11879,6 +11879,13 @@
                         "type": "integer",
                         "nullable": true,
                         "default": null
+                    },
+                    "notes": {
+                        "description": "What the member writes to keep its context; blank notes are none",
+                        "type": "string",
+                        "nullable": true,
+                        "default": null,
+                        "maxLength": 5000
                     }
                 },
                 "type": "object"
@@ -16837,6 +16844,11 @@
                     "estimatedAmount": {
                         "description": "The daily rate times the days, in euro cents; null without either",
                         "type": "integer",
+                        "nullable": true
+                    },
+                    "notes": {
+                        "description": "What the member wrote to keep its context",
+                        "type": "string",
                         "nullable": true
                     },
                     "timeline": {

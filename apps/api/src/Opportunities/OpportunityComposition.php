@@ -168,6 +168,7 @@ final readonly class OpportunityComposition
             startsOn: $opportunity->startsOn?->format(self::DAY),
             days: $opportunity->days,
             estimatedAmount: $opportunity->estimatedAmount,
+            notes: $opportunity->notes,
             timeline: array_map(static fn (StageInSheet $entry): StageEntryResource => new StageEntryResource($entry->stage, $entry->enteredAt->format(\DateTimeInterface::ATOM)), $opportunity->stages),
             outcome: $opportunity->outcome,
             lossReason: $opportunity->lossReason,

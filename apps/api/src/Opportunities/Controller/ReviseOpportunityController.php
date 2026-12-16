@@ -37,12 +37,12 @@ final readonly class ReviseOpportunityController
 
     #[Route('/api/opportunities/{id}', name: 'api_opportunities_revise', requirements: ['id' => Requirement::UUID], methods: ['PATCH'])]
     #[IsGranted(OpportunityVoter::ACCESS, subject: 'opportunity')]
-    #[OA\Patch(summary: 'Correct an opportunity\'s name, end client, interlocutor and engagement. What is left out is taken off')]
+    #[OA\Patch(summary: 'Correct an opportunity\'s name, end client, interlocutor, engagement and notes. What is left out is taken off')]
     #[OA\Response(response: 200, description: 'The corrected opportunity', content: new Model(type: OpportunityResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a prospector', content: new ProblemContent())]
     #[OA\Response(response: 404, description: 'Unknown opportunity, or an opportunity of another account', content: new ProblemContent())]
-    #[OA\Response(response: 422, description: 'No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, or a day that is not a date', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'No name, an interlocutor who is not a contact of its organization, a daily rate or a duration below one, a day that is not a date, or notes of more than 5,000 characters', content: new ProblemContent())]
     public function __invoke(OpportunitySheet $opportunity, #[MapRequestPayload] OpportunityRevisionInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $this->commandBus->dispatch($input->revisionOf($user->memberId(), $opportunity->id, $this->clock->now()));

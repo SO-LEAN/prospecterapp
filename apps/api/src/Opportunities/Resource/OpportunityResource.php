@@ -39,6 +39,8 @@ final readonly class OpportunityResource
         public ?int $days,
         #[OA\Property(description: 'The daily rate times the days, in euro cents; null without either')]
         public ?int $estimatedAmount,
+        #[OA\Property(description: 'What the member wrote to keep its context')]
+        public ?string $notes,
         #[OA\Property(description: 'Each stage it entered, in order, and when', type: 'array', items: new OA\Items(ref: new Model(type: StageEntryResource::class)))]
         public array $timeline,
         #[OA\Property(description: 'How it was closed; null while it is open', enum: ['won', 'lost'])]
