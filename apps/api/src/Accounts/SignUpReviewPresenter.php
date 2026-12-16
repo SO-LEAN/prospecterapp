@@ -43,6 +43,7 @@ final class SignUpReviewPresenter implements ViewASignUpOutput
             new SignUpReviewLinksResource(
                 $this->routes->to('api_sign_ups_show', ['id' => $signUp->id]),
                 accept: $this->linkOf('Accept', 'api_sign_ups_accept', $signUp),
+                attach: $this->linkOf('Attach', 'api_sign_ups_attach', $signUp),
                 refuse: $this->linkOf('Refuse', 'api_sign_ups_refuse', $signUp),
                 freeze: $this->linkOf('Freeze', 'api_sign_ups_freeze', $signUp),
             ),

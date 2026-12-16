@@ -5975,6 +5975,91 @@
                 }
             }
         },
+        "/api/sign-ups/{id}/attachment": {
+            "post": {
+                "tags": [
+                    "Sign-ups"
+                ],
+                "summary": "Attach a sign-up whose email is confirmed to an account that already uses Prospecter: the person who signed up joins it with the chosen roles, and signs in",
+                "operationId": "post_api_sign_ups_attach",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SignUpAttachmentInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The accepted sign-up",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SignUpReviewResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "Not a super administrator",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown sign-up or account",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No role the person works with, or an invalid account or role",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/sign-ups/awaiting-validation": {
             "get": {
                 "tags": [
@@ -11619,6 +11704,28 @@
                 },
                 "type": "object"
             },
+            "SignUpAttachmentInput": {
+                "properties": {
+                    "account": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "roles": {
+                        "description": "What the person works with, besides signing in",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "prospector",
+                                "personalData",
+                                "administrator"
+                            ]
+                        },
+                        "default": []
+                    }
+                },
+                "type": "object"
+            },
             "SignUpListQuery": {
                 "properties": {
                     "list": {
@@ -15847,6 +15954,9 @@
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "accept": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "attach": {
                         "$ref": "#/components/schemas/LinkResource"
                     },
                     "refuse": {

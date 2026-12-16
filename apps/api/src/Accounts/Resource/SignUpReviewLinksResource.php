@@ -15,6 +15,9 @@ final readonly class SignUpReviewLinksResource
         #[OA\Property(description: 'Accept the sign-up, which opens its account. Offered only while it is to validate or frozen', nullable: false)]
         #[Offers('api_sign_ups_accept')]
         public ?LinkResource $accept = null,
+        #[OA\Property(description: 'Attach the sign-up to an account that already uses Prospecter, which the person joins. Offered only while it is to validate or frozen', nullable: false)]
+        #[Offers('api_sign_ups_attach')]
+        public ?LinkResource $attach = null,
         #[OA\Property(description: 'Refuse the sign-up, kept among the refused ones. Offered only while it is to validate or frozen', nullable: false)]
         #[Offers('api_sign_ups_refuse')]
         public ?LinkResource $refuse = null,

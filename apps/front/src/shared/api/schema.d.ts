@@ -1228,6 +1228,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sign-ups/{id}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach a sign-up whose email is confirmed to an account that already uses Prospecter: the person who signed up joins it with the chosen roles, and signs in */
+        post: operations["post_api_sign_ups_attach"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/awaiting-validation": {
         parameters: {
             query?: never;
@@ -2808,6 +2825,15 @@ export interface components {
             /** @default  */
             password: string;
         };
+        SignUpAttachmentInput: {
+            /** @default  */
+            account: string;
+            /**
+             * @description What the person works with, besides signing in
+             * @default []
+             */
+            roles: ("prospector" | "personalData" | "administrator")[];
+        };
         SignUpListQuery: {
             /**
              * @default toValidate
@@ -4345,6 +4371,7 @@ export interface components {
         SignUpReviewLinksResource: {
             self: components["schemas"]["LinkResource"];
             accept?: components["schemas"]["LinkResource"];
+            attach?: components["schemas"]["LinkResource"];
             refuse?: components["schemas"]["LinkResource"];
             freeze?: components["schemas"]["LinkResource"];
         };
@@ -9746,6 +9773,75 @@ export interface operations {
             };
             /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_sign_ups_attach: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpAttachmentInput"];
+            };
+        };
+        responses: {
+            /** @description The accepted sign-up */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignUpReviewResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Unknown sign-up or account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description The sign-up awaits no decision: its email is unconfirmed, or it is refused or accepted already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No role the person works with, or an invalid account or role */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
