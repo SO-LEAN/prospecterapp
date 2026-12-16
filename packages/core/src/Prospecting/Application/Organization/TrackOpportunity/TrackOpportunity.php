@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Organization\TrackWonOpportunity;
+namespace Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity;
 
-final readonly class TrackWonOpportunity
+final readonly class TrackOpportunity
 {
     /**
      * @param bool $won whether the opportunity is won, rather than erased

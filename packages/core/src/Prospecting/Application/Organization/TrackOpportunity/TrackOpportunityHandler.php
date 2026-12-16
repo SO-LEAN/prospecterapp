@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Prospecter\Core\Prospecting\Application\Organization\TrackWonOpportunity;
+namespace Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity;
 
 use Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
@@ -13,13 +13,13 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 /**
  * Recomputes the follow-up of an organization that an opportunity was won with, or whose won opportunity was erased.
  */
-final readonly class TrackWonOpportunityHandler implements CommandHandler
+final readonly class TrackOpportunityHandler implements CommandHandler
 {
     public function __construct(private FollowUpTracker $tracker)
     {
     }
 
-    public function __invoke(TrackWonOpportunity $command): void
+    public function __invoke(TrackOpportunity $command): void
     {
         $this->tracker->trackOpportunity(
             new AccountId($command->accountId),
