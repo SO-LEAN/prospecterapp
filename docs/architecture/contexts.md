@@ -62,7 +62,7 @@ A context that counts what another one holds reads its **facts** (ADR 0099). A f
 - `ExchangeFactsChanged`: present, the exchange's status and moment, its contact and its campaign (ADR 0145);
 - `OrganizationStatusChanged`, `ContactStatusChanged`: a holder's new prospecting status, a sign that Campaigns reads again (ADR 0138);
 - `ContactFactsChanged`: present, and how the contact can be reached: e-mail, phone, mobile, LinkedIn, booleans only (ADR 0141);
-- `OpportunityFactsChanged`: present, its stages and when it entered each, as two parallel lists, its outcome, its loss reason, its closing and the organization it deals with, which its terminal fact still names (ADR 0263).
+- `OpportunityFactsChanged`: present, its stages and when it entered each, as two parallel lists, its outcome, its loss reason, its closing, its interlocutor and the organization it deals with, which its terminal fact still names (ADR 0263).
 
 A translator receives every domain event of the aggregate and publishes the facts before the commit:
 
