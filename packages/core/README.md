@@ -37,7 +37,7 @@ $relocate(new Relocate(
 ));
 
 $organization = new RefusalTranslatingHandler(new ConsultOrganizationHandler($organizations, $prospectors))(
-    new ConsultOrganization($memberId, $organizationId),
+    new ConsultOrganization($organizationId, $clock->now()),
 );
 ```
 

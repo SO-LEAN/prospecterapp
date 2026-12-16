@@ -1,5 +1,5 @@
 # language: fr
-@SearchProspectedOrganizations @TrackFollowUp
+@SearchProspectedOrganizations @ConsultOrganization @TrackFollowUp
 Fonctionnalité: La température d'une organisation et d'un contact
   En tant que prospecteur
   Je veux voir où la relation est chaude et où elle refroidit
@@ -122,3 +122,10 @@ Fonctionnalité: La température d'une organisation et d'un contact
       | ordre                                | nom 1  | première | nom 2  | deuxième   | nom 3  | troisième  |
       | de la plus chaude à la plus froide   | Globex | orange   | Safran | bleu foncé | Kiabi  | gris       |
       | de la plus froide à la plus chaude   | Kiabi  | gris     | Safran | bleu foncé | Globex | orange     |
+
+  Scénario: La fiche d'une organisation donne sa température
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 10/11/2026 à 9h00
+    Quand je consulte l'organisation "Safran"
+    Alors je vois l'organisation :
+      | raison sociale | Safran |
+      | température    | jaune  |

@@ -402,7 +402,7 @@ final class OrganizationContext implements Context
     #[When('je consulte l\'organisation :name')]
     public function iConsultTheOrganization(string $name): void
     {
-        $this->consulted = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name)));
+        $this->consulted = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name), $this->application->now()));
     }
 
     #[Given('l\'historique des organisations est en retard sur leurs échanges')]
@@ -610,6 +610,7 @@ final class OrganizationContext implements Context
             'logo' => null === $organization->logo ? 'aucun' : basename($organization->logo->url),
             'badge' => Vocabulary::describeBadge($organization->createdByAnAI),
             'statut' => Vocabulary::describeProspectingStatus($organization->prospectingStatus),
+            'température' => Vocabulary::describeTemperature($organization->temperature),
         ]);
     }
 
@@ -667,7 +668,7 @@ final class OrganizationContext implements Context
      */
     private function possibleDuplicatesOf(string $name): array
     {
-        $sheet = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name)));
+        $sheet = $this->application->consultOrganization(new ConsultOrganization($this->scenario->idOf($name), $this->application->now()));
         $sheet = Expect::present($sheet, sprintf('The organization was expected, got: %s', $this->application->refusal()?->getMessage()));
 
         return array_map(static fn (PossibleDuplicate $duplicate): string => $duplicate->fullName, $sheet->possibleDuplicates);

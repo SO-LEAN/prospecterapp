@@ -50,14 +50,16 @@ final readonly class OrganizationSheet
         public array $possibleDuplicates,
         public bool $createdByAnAI = false,
         public string $prospectingStatus = 'neverContacted',
+        public string $temperature = 'none',
     ) {
     }
 
     /**
-     * The same sheet, with where the account stands with the organization: a value of `ProspectingStatus`.
+     * The same sheet, with where the account stands with the organization: a value of `ProspectingStatus`, and how
+     * warm the relation is: a value of `Temperature`.
      */
-    public function withProspectingStatus(string $status): self
+    public function followedUp(string $status, string $temperature): self
     {
-        return clone ($this, ['prospectingStatus' => $status]);
+        return clone ($this, ['prospectingStatus' => $status, 'temperature' => $temperature]);
     }
 }
