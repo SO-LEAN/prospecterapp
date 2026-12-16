@@ -115,6 +115,7 @@ class SignUpReviewApiTest extends ApiTestCase
 
         $this->assertSame([
             'accept' => ['href' => '/api/sign-ups/'.$martin.'/acceptance', 'method' => 'POST'],
+            'attach' => ['href' => '/api/sign-ups/'.$martin.'/attachment', 'method' => 'POST'],
             'refuse' => ['href' => '/api/sign-ups/'.$martin.'/refusal', 'method' => 'POST'],
             'freeze' => ['href' => '/api/sign-ups/'.$martin.'/freeze', 'method' => 'POST'],
         ], array_diff_key(Typed::document($signUp['_links']), ['self' => true]));
@@ -156,7 +157,7 @@ class SignUpReviewApiTest extends ApiTestCase
         $frozen = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/freeze');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSame(['frozen', ['self', 'accept', 'refuse']], [$frozen['status'], array_keys(Typed::document($frozen['_links']))]);
+        $this->assertSame(['frozen', ['self', 'accept', 'attach', 'refuse']], [$frozen['status'], array_keys(Typed::document($frozen['_links']))]);
         $this->assertSame([$martin], array_column(self::recordsAt($this->requestJson('GET', '/api/sign-ups'), 'items'), 'id'));
     }
 
@@ -187,6 +188,37 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSame('Atelier Martin', self::valueAt($account, 'organization', 'legalIdentity', 'corporateName'));
         $this->assertArrayHasKey('reviseMyOrganizationIdentity', Typed::document($account['_links']), 'the person administers the account');
+    }
+
+    public function testTheSuperAdministratorAttachesASignUpToAnAccountWhichThePersonJoinsWithTheChosenRoles(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $attached = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/attachment', ['account' => DemoData::SOLEAN_IT, 'roles' => ['prospector']]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['accepted', ['self']], [$attached['status'], array_keys(Typed::document($attached['_links']))]);
+        $this->signInAsThePersonOf($martin);
+        $account = $this->requestJson('GET', '/api/me');
+        $this->assertResponseIsSuccessful();
+        $links = Typed::document($account['_links']);
+        $this->assertSame(
+            ['SOLEAN IT', true, false, false],
+            [self::valueAt($account, 'organization', 'legalIdentity', 'corporateName'), isset($links['startProspecting']), isset($links['collect']), isset($links['changeMyOrganizationLogo'])],
+            'the person prospects in the account, without the personal data and without administering it',
+        );
+    }
+
+    public function testAnAttachmentNamesAnAccountByItsIdAndRolesByTheirNames(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $problem = $this->requestJson('POST', '/api/sign-ups/'.$martin.'/attachment', ['account' => 'SOLEAN IT', 'roles' => ['prospector', 'ROLE_ADMIN']]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(['account', 'roles[1]'], array_column(self::recordsAt($problem, 'violations'), 'propertyPath'));
     }
 
     public function testASignUpAcceptedIsNoLongerToValidate(): void
