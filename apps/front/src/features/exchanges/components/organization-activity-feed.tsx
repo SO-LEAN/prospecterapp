@@ -21,6 +21,7 @@ import {
   useOrganizationTimelineLinks,
   useProspectPlaces,
 } from '../queries'
+import { toHandleApart } from '../still-to-handle'
 import { ActivityFeedCard, ContinuedPart, FeedSkeleton } from './activity-feed'
 import { CatchUpGmail } from './catch-up-gmail'
 import { ExchangeActions } from './exchange-actions'
@@ -108,8 +109,8 @@ export function NoteTheExchangeWithTheOrganization({
 }
 
 /**
- * The organization's activity, told in one feed: the exchanges to come, the soonest first, then its to-dos, then the
- * past exchanges, the most recent first (ADR 0076). Each exchange is with the organization or one of its contacts,
+ * The organization's activity, told in one feed: the exchanges to come, the soonest first, then those passed that
+ * nobody handled yet, then its to-dos, then the past exchanges, the most recent first (ADR 0076). Each exchange is with the organization or one of its contacts,
  * and says who communicated. An exchange planned on a day off says so. Each part loads its next slice by itself once
  * the member reaches its end (ADR 0249).
  * The badge that counts the exchanges to redact, because their contact was forgotten, narrows the feed to them
@@ -137,7 +138,10 @@ export function OrganizationActivityFeed({
   if (stillReading || !timeline.data || !upcoming.data) {
     return <FeedSkeleton className={className} />
   }
-  const past = timeline.data.pages.flatMap((slice) => slice.items)
+  const { toHandle, handled: past } = toHandleApart(
+    timeline.data.pages.flatMap((slice) => slice.items),
+    (item) => item.exchange,
+  )
   const toCome = onlyToMakeConform ? [] : upcoming.data.pages.flatMap((slice) => slice.items)
 
   return (
@@ -168,6 +172,11 @@ export function OrganizationActivityFeed({
               )}
             />
           </ContinuedPart>
+        </FeedSection>
+      )}
+      {toHandle.length > 0 && (
+        <FeedSection title={t('exchanges.toHandle')}>
+          <Lines label={t('exchanges.toHandle')} items={toHandle} />
         </FeedSection>
       )}
       {!onlyToMakeConform && toDos}

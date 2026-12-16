@@ -1328,7 +1328,7 @@ export const fr = {
     upcoming: 'À venir',
     toHandle: 'À traiter',
     past: 'Passés',
-    feed: { title: 'Fil d’activité', legend: 'À venir, à faire, passés' },
+    feed: { title: 'Fil d’activité', legend: 'À venir, à traiter, à faire, passés' },
     statuses: { planned: 'À venir', done: 'Fait', missed: 'Manqué', cancelled: 'Annulé' },
     cancelledBy: { prospector: 'Annulé par moi', contact: 'Annulé par le contact' },
     plan: 'Planifier',
