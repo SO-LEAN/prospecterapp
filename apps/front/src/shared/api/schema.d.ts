@@ -10012,7 +10012,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemResource"];
                 };
             };
-            /** @description An unknown query parameter */
+            /** @description A cursor longer than 200 characters */
             422: {
                 headers: {
                     [name: string]: unknown;

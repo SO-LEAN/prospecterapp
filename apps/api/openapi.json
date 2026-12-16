@@ -6204,7 +6204,7 @@
                         }
                     },
                     "422": {
-                        "description": "An unknown query parameter",
+                        "description": "A cursor longer than 200 characters",
                         "content": {
                             "application/problem+json": {
                                 "schema": {

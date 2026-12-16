@@ -66,8 +66,9 @@ final readonly class SignUps
     }
 
     /**
-     * The person signs in from now on: as the founder of the account that their accepted sign-up opens, their member id
-     * being their sign-up's id, or to read their sign-up's refusal.
+     * The person signs in from now on, their member id being their sign-up's id: as the founder of the account that
+     * their accepted sign-up opens, as a member of the account that their sign-up is attached to, or to read their
+     * sign-up's refusal.
      */
     public function letSignIn(string $id): void
     {

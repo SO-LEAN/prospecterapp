@@ -42,7 +42,7 @@ final readonly class ListTheAccountsController
     #[OA\Response(response: 200, description: 'A slice of the accounts, the next one at the link next', content: new Model(type: AccountListResource::class))]
     #[OA\Response(response: 401, description: 'Missing or invalid access token')]
     #[OA\Response(response: 403, description: 'Not a super administrator', content: new ProblemContent())]
-    #[OA\Response(response: 422, description: 'An unknown query parameter', content: new ProblemContent())]
+    #[OA\Response(response: 422, description: 'A cursor longer than 200 characters', content: new ProblemContent())]
     public function __invoke(#[MapQueryString(validationFailedStatusCode: Response::HTTP_UNPROCESSABLE_ENTITY)] AccountListQuery $query = new AccountListQuery()): JsonResponse
     {
         $presenter = new AccountListPresenter($this->links);
