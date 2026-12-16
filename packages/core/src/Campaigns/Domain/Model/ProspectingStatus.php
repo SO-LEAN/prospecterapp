@@ -23,6 +23,15 @@ enum ProspectingStatus: string
     ];
 
     /**
+     * #NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION, or #CUSTOMER for a client.
+     */
+    #[\NoDiscard]
+    public function tag(): Tag
+    {
+        return Tag::written(self::TAGS[$this->value]);
+    }
+
+    /**
      * Whether the name is a status tag's, without its `#`.
      */
     #[\NoDiscard]

@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Campaigns\Domain\Model\ContactTags;
 use Prospecter\Core\Campaigns\Domain\Model\InheritedTag;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
+use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\TagSelection;
@@ -23,6 +24,20 @@ final class ContactTagsTest extends TestCase
         $tags = ContactTags::of([], [self::GLOBEX => self::tags('#ESN'), self::ACME => self::tags('#ESN', '#PHP')], Reach::none(), []);
 
         $this->assertSame([['#ESN', [self::ACME, self::GLOBEX]], ['#PHP', [self::ACME]]], self::described($tags->inherited));
+    }
+
+    public function testAContactWithoutAStatusCarriesTheTagOfTheContactsNeverContacted(): void
+    {
+        $tags = ContactTags::of([], [], Reach::none(), []);
+
+        $this->assertTrue($tags->carriesAll(TagSelection::of(['#NEVER_CONTACTED'])));
+    }
+
+    public function testAContactCarriesTheTagOfItsStatusAndNoOther(): void
+    {
+        $tags = ContactTags::of([], [], Reach::none(), [])->withStatus(ProspectingStatus::InConversation);
+
+        $this->assertSame([true, false], [$tags->carriesAll(TagSelection::of(['#IN_CONVERSATION'])), $tags->carriesAll(TagSelection::of(['#NEVER_CONTACTED']))]);
     }
 
     public function testAContactThatNoOrganizationNamesWaitsToBeAttached(): void

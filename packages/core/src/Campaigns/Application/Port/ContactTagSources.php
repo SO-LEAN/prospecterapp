@@ -6,13 +6,14 @@ namespace Prospecter\Core\Campaigns\Application\Port;
 
 use Prospecter\Core\Campaigns\Domain\Model\ContactTags;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
+use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 
 /**
  * What a contact's tags are derived from, as the table keeps it (ADR 0141). It holds the contact's tagging, and the
  * taggings of the organizations whose fact names it. It holds where those organizations' facts say they are (ADR 0142),
- * and how the contact's fact says it is reached.
+ * and how the contact's fact says it is reached. It holds the contact's prospecting status that Prospecting told.
  */
 final readonly class ContactTagSources
 {
@@ -23,6 +24,8 @@ final readonly class ContactTagSources
      * @param array{email: bool, phone: bool, mobile: bool, linkedIn: bool}|null $reach          null without a fact about it
      * @param array<string, array{municipalityCode: ?string, country: ?string}>  $localities     where each organization that
      *                                                                                           names it is, by organization id
+     * @param string|null                                                        $status         a value of `ProspectingStatus`, null
+     *                                                                                           when none is kept: never contacted
      */
     public function __construct(
         public string $contactId,
@@ -30,13 +33,15 @@ final readonly class ContactTagSources
         public array $byOrganization,
         public ?array $reach,
         public array $localities,
+        public ?string $status = null,
     ) {
     }
 
     #[\NoDiscard]
     public function tags(): ContactTags
     {
-        return ContactTags::of(self::tagsNamed($this->own), array_map(self::tagsNamed(...), $this->byOrganization), $this->reached(), $this->located());
+        return ContactTags::of(self::tagsNamed($this->own), array_map(self::tagsNamed(...), $this->byOrganization), $this->reached(), $this->located())
+            ->withStatus(ProspectingStatus::from($this->status ?? ProspectingStatus::NeverContacted->value));
     }
 
     /**
