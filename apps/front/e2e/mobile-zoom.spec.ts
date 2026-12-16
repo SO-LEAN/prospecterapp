@@ -365,6 +365,12 @@ async function beside(element: Locator, other: Locator) {
   return otherBox.y <= middle && middle <= otherBox.y + otherBox.height
 }
 
+async function below(element: Locator, other: Locator) {
+  const [box, otherBox] = [await element.boundingBox(), await other.boundingBox()]
+  if (!box || !otherBox) throw new Error(`${element} or ${other} is not on the screen`)
+  return box.y >= otherBox.y + otherBox.height
+}
+
 function widthCutOff(element: Locator) {
   return element.evaluate((cut) => cut.scrollWidth - cut.clientWidth)
 }
@@ -401,6 +407,10 @@ test('on a phone, each contact fits the width of the screen, its whole name besi
     await widthCutOff(aContact.getByRole('link', THE_LONG_NAME)),
     'the whole name shown',
   ).toBeLessThanOrEqual(0)
+  expect(
+    await below(aContact.getByRole('cell').nth(2), aContact.getByRole('cell').first()),
+    'the last exchange under the contact',
+  ).toBe(true)
 
   await test.step('its preview floats above the tab bar', async () => {
     await aContact.dispatchEvent('click')
