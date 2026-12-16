@@ -12,7 +12,7 @@ final class KeptPublicHolidays implements ConsultPublicHolidaysOutput
     /**
      * @var list<string>
      */
-    public private(set) array $days = [];
+    public private(set) array $days;
 
     /**
      * @param list<string> $days

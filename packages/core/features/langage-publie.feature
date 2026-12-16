@@ -1,5 +1,5 @@
 # language: fr
-@ConsultMembers @ListAccounts @ConsultAppointments @NameCampaigns @WhichRecipientsArePending
+@ConsultMembers @ListAccounts @ConsultPublicHolidays @ConsultAppointments @NameCampaigns @WhichRecipientsArePending
 @WhichHaveAConnectedCalendar @ListContactFacts @NameContacts @PresentMembers @WhichAreContacts
 @WhichContactsHaveTheseEmails @WhichEmailsHaveTheseContacts @WhichContactsAreFoundBy @ConsultHeldExchanges @ConsultPlannedExchanges
 @ListExchangeFacts @ListOrganizationFacts @NameOrganizationsOfContacts @WhichAreProspected
@@ -464,6 +464,10 @@ Fonctionnalité: Le langage publié des contextes
     Alors Accounts répond les comptes :
       | SOLEAN IT |
     Et Accounts ne donne pas de suite
+
+  Scénario: Accounts ne dit aucun jour férié de qui n'est pas membre
+    Quand un autre contexte demande à Accounts les jours fériés de "Personne" en 2026
+    Alors Accounts ne répond aucun jour férié
 
   Scénario: Connectors dit lesquels de plusieurs membres ont un agenda connecté
     Soit le client Google "client-solean" de secret "secret-solean" sert "SOLEAN IT"
