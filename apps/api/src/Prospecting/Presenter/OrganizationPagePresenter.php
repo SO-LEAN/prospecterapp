@@ -48,7 +48,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
 
     public static function offeringTheirCommands(ImageResourceFactory $imageResourceFactory, Links $links, IntentLinks $intentLinks, OrganizationListQuery $query): self
     {
-        return new self($imageResourceFactory, $links, $intentLinks, array_filter(['q' => $query->q, 'order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '', 'status' => $query->status]));
+        return new self($imageResourceFactory, $links, $intentLinks, array_filter(['q' => $query->q, 'order' => 'newest' === $query->order ? '' : $query->order, 'withoutNextStep' => $query->withoutNextStep ? '1' : '', 'status' => $query->status, 'temperature' => $query->temperature]));
     }
 
     public static function asMarkers(ImageResourceFactory $imageResourceFactory, Links $links): self
@@ -105,6 +105,7 @@ final class OrganizationPagePresenter implements SearchProspectedOrganizationsOu
             $followUp->openToDos,
             $followUp->nextToDoDueOn,
             $followUp->prospectingStatus,
+            $followUp->temperature,
         );
     }
 

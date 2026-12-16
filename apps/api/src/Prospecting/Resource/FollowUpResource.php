@@ -30,6 +30,8 @@ final readonly class FollowUpResource
         public ?string $nextToDoDueOn,
         #[OA\Property(enum: OrganizationResource::PROSPECTING_STATUSES, description: OrganizationResource::PROSPECTING_STATUS_DESCRIPTION)]
         public string $prospectingStatus,
+        #[OA\Property(enum: OrganizationResource::TEMPERATURES, description: OrganizationResource::TEMPERATURE_DESCRIPTION)]
+        public string $temperature,
     ) {
     }
 }
