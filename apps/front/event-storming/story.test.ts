@@ -52,12 +52,12 @@ describe('the story of a post-it', () => {
     const prospecting = wallOf(
       JSON.parse(readFileSync('public/docs/event-storming/prospecting/model.json', 'utf8')) as Model,
     )
-    const pushBack = prospecting.notes.find(
-      (note) => note.kind === 'policy' && note.label === 'Push back erasure of contact to attach',
+    const erasure = prospecting.notes.find(
+      (note) => note.kind === 'policy' && note.label === 'Erase exchange of contact left unattached',
     )
 
-    expect(pushBack === undefined ? '' : cardOf(prospecting, pushBack)).toContain(
-      '<dt>Where</dt><dd>Prospecting › Contact, in the lane of Exchange, whose event it hears</dd>',
+    expect(erasure === undefined ? '' : cardOf(prospecting, erasure)).toContain(
+      '<dt>Where</dt><dd>Prospecting › Exchange, in the lane of Contact, whose event it hears</dd>',
     )
   })
 
