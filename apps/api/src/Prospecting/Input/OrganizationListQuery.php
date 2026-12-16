@@ -20,7 +20,7 @@ final readonly class OrganizationListQuery
         #[Assert\Length(max: 200)]
         public ?string $after = null,
         #[Assert\Choice(choices: self::ORDERS)]
-        #[OA\Property(enum: self::ORDERS, description: 'newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without an exchange held after; coldest: those without an exchange held first, then the coldest')]
+        #[OA\Property(enum: self::ORDERS, description: 'newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without a conversation after; coldest: those without a conversation first, then the coldest')]
         public string $order = 'newest',
         #[OA\Property(description: 'Only the organizations with neither an exchange to come nor an open to-do')]
         public bool $withoutNextStep = false,
