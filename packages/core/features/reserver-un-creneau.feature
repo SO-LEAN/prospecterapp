@@ -104,6 +104,13 @@ Fonctionnalité: Réserver un créneau
     Quand on réserve un appel par mon lien public le 24/11/2026 à 10h00
     Alors c'est refusé : "This slot was just taken"
 
+  Scénario: Un créneau d'un jour férié du compte est refusé
+    Soit le compte est à Strasbourg
+    Et ma plage du vendredi de 9h00 à 10h00
+    Et nous sommes le 20/03/2027 à 10h00
+    Quand on réserve un appel par mon lien public le 26/03/2027 à 9h00
+    Alors c'est refusé : "This slot was just taken"
+
   Scénario: Un créneau réservé est pris
     Soit quelqu'un vient de réserver par mon lien public le 24/11/2026 à 9h00
     Quand on ouvre mon lien public
