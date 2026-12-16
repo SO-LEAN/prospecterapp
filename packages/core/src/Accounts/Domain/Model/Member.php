@@ -57,6 +57,18 @@ final class Member implements ReleasesEvents
     }
 
     /**
+     * A super administrator attached the person's sign-up to an account that already uses Prospecter: the person joins
+     * it, with their empty profile and the roles they work with. They register themselves, as a founder does.
+     */
+    public static function registerFromSignUp(AccountId $accountId, Newcomer $newcomer, \DateTimeImmutable $at): self
+    {
+        $member = new self($newcomer->id, $accountId, $newcomer->profile, ...self::signingInWith($newcomer->roles));
+        $member->recordThat(new MemberRegistered($accountId, $newcomer->id, $newcomer->id, $newcomer->profile, $at));
+
+        return $member;
+    }
+
+    /**
      * An administrator registers a colleague in their account. The colleague gets a profile of their own and the
      * roles they work with. Every member has the right to sign in.
      *
