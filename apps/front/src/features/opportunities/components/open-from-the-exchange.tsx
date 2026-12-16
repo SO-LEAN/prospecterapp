@@ -49,7 +49,7 @@ function useProposedBy({ id, organizationIds, interlocutor }: ExchangeDetail): P
     queries: organizationIds.map((organizationId) => organizationQuery(organizationId)),
   })
   const contact =
-    interlocutor.kind === 'person' && interlocutor.presence === 'present' && interlocutor.name
+    interlocutor.presence === 'present' && interlocutor.name
       ? { id: interlocutor.id, name: interlocutor.name }
       : undefined
 
