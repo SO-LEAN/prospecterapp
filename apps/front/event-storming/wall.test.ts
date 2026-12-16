@@ -104,7 +104,7 @@ describe('the wall of a context', () => {
       .every((port, index) => port.y <= (ports[index]?.y ?? 0) + (ports[index]?.h ?? 0) + 2)
 
     expect([ports.map((port) => port.label), overlaps(book, ports[0]), stacked]).toEqual([
-      ['Connected calendars', 'Host agendas'],
+      ['Account holidays', 'Connected calendars', 'Host agendas'],
       true,
       true,
     ])

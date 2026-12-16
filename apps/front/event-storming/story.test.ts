@@ -88,7 +88,7 @@ describe('the story of a post-it', () => {
       where: 'Booking › Public link',
       feature: '« Réserver un créneau »',
       before: 'Anyone with the link',
-      after: 'Connected calendarsHost agendasBooking pageOffered where?',
+      after: 'Account holidaysConnected calendarsHost agendasBooking pageOffered where?',
       copy: 'Copy the link to this post-it',
     })
   })
@@ -195,7 +195,7 @@ describe('the story of a post-it', () => {
     const step = noteOf('command:BookSlot', 'command').step
 
     expect(cardIn(sentenceAbout(wall, step)).textContent).toBe(
-      'Anyone with the link asks to Book slot, which asks Connected calendars, Host agendas. Booking page records Slot booked. Personal data hears it: Identify booker. ?! Offered where?',
+      'Anyone with the link asks to Book slot, which asks Account holidays, Connected calendars, Host agendas. Booking page records Slot booked. Personal data hears it: Identify booker. ?! Offered where?',
     )
   })
 

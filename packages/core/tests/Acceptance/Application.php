@@ -2049,7 +2049,7 @@ final class Application
             new OpenBookingHandler($this->hostedPages, $this->bookingPages, $this->connectedCalendars, $this->events),
             new CloseBookingHandler($this->hostedPages, $this->bookingPages, $this->events),
             new ChangeBookingLinkHandler($this->hostedPages, $this->bookingPages, $this->events),
-            new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->events),
+            new BookSlotHandler($this->bookingPages, $this->appointments, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->busyPeriods, $this->hostHolidays, $this->events),
             new OpenOpportunityHandler($this->opportunities, $this->sellers, $this->dealOrganizations, new ProspectingInterlocutors($this->whichOrganizationsNameTheseContactsService), new ProspectingOpeningExchanges($this->consultHeldExchangesService), $this->events),
             new MoveOpportunityHandler($this->opportunities, $this->sellers, $this->events),
             new LinkExchangeToOpportunityHandler($this->opportunities, $this->sellers, new ProspectingLinkableExchanges($this->consultHeldExchangesService), $this->events),

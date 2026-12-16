@@ -16,6 +16,7 @@ use Prospecter\Core\Booking\Domain\Model\HostAgenda;
 use Prospecter\Core\Booking\Domain\Repository\AppointmentRepository;
 use Prospecter\Core\Booking\Domain\Repository\BookingPageRepository;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
+use Prospecter\Core\Booking\Domain\Service\HostHolidays;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\SharedKernel\Application\Handler\CommandHandler;
 use Prospecter\Core\SharedKernel\Application\Handler\PublishesEvents;
@@ -30,6 +31,7 @@ final readonly class BookSlotHandler implements CommandHandler
         private AppointmentRepository $appointments,
         private LinkAvailability $links,
         private BusyPeriods $busyPeriods,
+        private HostHolidays $holidays,
         private Events $events,
     ) {
     }
@@ -56,7 +58,7 @@ final readonly class BookSlotHandler implements CommandHandler
 
     private function agendaOf(BookingPage $page, \DateTimeImmutable $at): HostAgenda
     {
-        return new HostAgenda($this->busyPeriods->of($page->accountId(), $page->host(), $at), $this->appointments->toComeOf($page->host(), $at));
+        return new HostAgenda($this->busyPeriods->of($page->accountId(), $page->host(), $at), $this->appointments->toComeOf($page->host(), $at), $this->holidays->ahead($page->host(), $at));
     }
 
     /**

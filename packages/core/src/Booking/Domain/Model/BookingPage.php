@@ -176,7 +176,7 @@ final class BookingPage implements ReleasesEvents
         }
         $this->ensureNoAppointmentToComeWith($request->booker, $agenda);
         $timeZone = $this->timeZone;
-        if (null === $timeZone || !$this->offers($request->slot, $agenda->busyPeriods, $timeZone, $at)) {
+        if (null === $timeZone || !$this->offers($request->slot, $agenda, $timeZone, $at)) {
             throw SlotNotFree::refused();
         }
 
@@ -196,12 +196,9 @@ final class BookingPage implements ReleasesEvents
         return null === $this->timeZone ? $moment : $moment->setTimezone($this->timeZone->clock());
     }
 
-    /**
-     * @param list<BusyPeriod> $busyPeriods
-     */
-    private function offers(\DateTimeImmutable $slot, array $busyPeriods, HostTimeZone $timeZone, \DateTimeImmutable $at): bool
+    private function offers(\DateTimeImmutable $slot, HostAgenda $agenda, HostTimeZone $timeZone, \DateTimeImmutable $at): bool
     {
-        $days = Slots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), $this->slotDuration), $busyPeriods, $at);
+        $days = Slots::given(new Availability($this->windows, $timeZone, array_values($this->inactivePeriods), $this->slotDuration, $agenda->publicHolidays), $agenda->busyPeriods, $at);
 
         return array_any($days, static fn (BookableDay $day): bool => array_any($day->slots, static fn (Slot $offered): bool => !$offered->taken && $offered->start == $slot));
     }
