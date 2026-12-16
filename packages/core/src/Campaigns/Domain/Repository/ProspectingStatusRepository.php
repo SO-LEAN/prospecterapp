@@ -9,7 +9,7 @@ use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * The prospecting status of each account's organizations and contacts, as Prospecting last told it. It sets the tag
+ * The prospecting status of each account's organizations and contacts, as Prospecting last reported it. It sets the tag
  * of their status (ADR 0138). A holder without one was never contacted.
  */
 interface ProspectingStatusRepository

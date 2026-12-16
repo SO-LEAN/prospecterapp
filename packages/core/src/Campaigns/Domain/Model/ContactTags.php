@@ -36,7 +36,7 @@ final readonly class ContactTags
     }
 
     /**
-     * The same tags, for a contact whose prospecting status Prospecting told. Without it, the contact was never
+     * The same tags, for a contact whose prospecting status Prospecting reported. Without it, the contact was never
      * contacted.
      */
     #[\NoDiscard]

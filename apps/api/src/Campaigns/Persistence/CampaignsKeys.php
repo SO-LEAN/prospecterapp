@@ -9,7 +9,7 @@ namespace App\Campaigns\Persistence;
  * format (ADR 0088). An account's taggings share its partition, which is read at once to propose its tags. The facts
  * that its contacts' tags are derived from sit beside them (ADR 0141), and each contact's fact is followed by its
  * links. The partition also holds its campaigns, read at once (ADR 0144), and the prospecting status of each holder
- * Prospecting last told, which sets the tag of its status (ADR 0138).
+ * Prospecting last reported, which sets the tag of its status (ADR 0138).
  */
 final class CampaignsKeys
 {
