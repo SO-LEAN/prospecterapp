@@ -841,6 +841,7 @@ export const fr = {
       contact: 'Contact',
       organization: 'Organisation',
       lastExchange: 'Dernier échange',
+      temperature: 'Température',
       tags: 'Tags',
       reach: 'Joindre',
       preview: 'Aperçu',
