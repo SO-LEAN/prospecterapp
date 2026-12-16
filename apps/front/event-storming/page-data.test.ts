@@ -24,6 +24,22 @@ describe("the data of a wall's script", () => {
   it('hands the script the data of the page the repository holds, which make event-storming wrote', () => {
     expect(data).toEqual(writtenData())
   })
+
+  it('lets the search read the title of every feature that names a use case', () => {
+    const wall = wallOf({
+      ...BOOKING,
+      stickies: BOOKING.stickies.map((sticky) =>
+        sticky.slug === 'command:BookSlot'
+          ? { ...sticky, features: ['Réserver un créneau', 'Inviter qui me réserve'] }
+          : sticky,
+      ),
+    })
+    const { notes } = dataOf(wall, { roomy: gridOf(wall, 'roomy'), compact: gridOf(wall, 'compact') })
+
+    expect(notes.find((note) => note.slug === 'command:BookSlot')?.search).toContain(
+      'réserver un créneau inviter qui me réserve',
+    )
+  })
 })
 
 function writtenData(): WallData {

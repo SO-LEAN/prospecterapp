@@ -93,6 +93,18 @@ describe('the story of a post-it', () => {
     })
   })
 
+  it("lists in a post-it's card every feature that names its use case", () => {
+    wall = wallOf(
+      withFeatures(BOOKING, 'command:BookSlot', ['Réserver un créneau', 'Inviter qui me réserve']),
+    )
+    const card = cardIn(cardOf(wall, noteOf('command:BookSlot', 'command')))
+
+    expect([...card.querySelectorAll('[lang="fr"]')].map((feature) => feature.textContent)).toEqual([
+      '« Réserver un créneau »',
+      '« Inviter qui me réserve »',
+    ])
+  })
+
   it("names in an actor's card the ports that identify it, who answers them and the use cases that ask them", () => {
     const card = cardIn(cardOf(wall, noteOf('actor:ROLE_USER', 'actor')))
 
@@ -376,6 +388,14 @@ function toldIn(model: Model, command: string): string {
   const note = other.notes.find((candidate) => candidate.kind === 'command' && candidate.label === command)
   if (note === undefined) throw new Error(`No post-it ${command} on the wall of ${model.context}`)
   return cardIn(sentenceAbout(other, note.step)).textContent ?? ''
+}
+
+/** The model, as if these features named the use case of the post-it of this slug. */
+function withFeatures(model: Model, slug: string, features: string[]): Model {
+  return {
+    ...model,
+    stickies: model.stickies.map((sticky) => (sticky.slug === slug ? { ...sticky, features } : sticky)),
+  }
 }
 
 function cardIn(html: string): HTMLElement {

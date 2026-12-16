@@ -57,8 +57,8 @@ final readonly class ContextStorming
     private const string REMOVE = 'remove';
 
     /**
-     * @param array<string, string> $titles        each use case's feature title, by its short name, or by its context and short name (Booking/OpenBooking)
-     * @param array<array<mixed>>   $subscriptions the subscriptions of the delivery, by their name
+     * @param array<string, list<string>> $titles        the titles of each use case's features, by its short name, or by its context and short name (Booking/OpenBooking)
+     * @param array<array<mixed>>         $subscriptions the subscriptions of the delivery, by their name
      */
     public function __construct(private Facts $facts, private array $titles = [], private array $subscriptions = [])
     {
@@ -294,7 +294,7 @@ final readonly class ContextStorming
 
         $answers = Elsewhere::sorted(array_merge(...array_map($this->servicesTakenBy(...), $adapters)));
 
-        return new Sticky(StickyType::ExternalSystem->value.':'.$port, self::slugOf(StickyType::ExternalSystem, $name, $context), StickyType::ExternalSystem, Wording::ofIntention($name->short()), null, $name->short(), $port, (string) $name->context(), null, '' === $detail ? null : $detail, $read, $answers, identifiesTheActor: ActorPorts::identify($port));
+        return new Sticky(StickyType::ExternalSystem->value.':'.$port, self::slugOf(StickyType::ExternalSystem, $name, $context), StickyType::ExternalSystem, Wording::ofIntention($name->short()), [], $name->short(), $port, (string) $name->context(), null, '' === $detail ? null : $detail, $read, $answers, identifiesTheActor: ActorPorts::identify($port));
     }
 
     /**
@@ -530,7 +530,7 @@ final readonly class ContextStorming
             $calls = array_values(array_filter($this->facts->calls, static fn (Call $call): bool => $call->caller === $entrance->name));
             foreach ([] === $actors ? [] : $this->useCasesSentBy($board, $calls) as $useCase) {
                 foreach ($actors as $role) {
-                    $actor = new Sticky(StickyType::Actor->value.':'.$role, StickyType::Actor->value.':'.$role, StickyType::Actor, Wording::ofActor($role), null, $role, null, $context, null);
+                    $actor = new Sticky(StickyType::Actor->value.':'.$role, StickyType::Actor->value.':'.$role, StickyType::Actor, Wording::ofActor($role), [], $role, null, $context, null);
                     $board->stick($actor);
                     $board->link(new Link($actor->id, $useCase));
                 }
@@ -713,10 +713,12 @@ final readonly class ContextStorming
 
     /**
      * A tag naming the use case's context wins over a tag without one: two contexts may name a use case alike.
+     *
+     * @return list<string>
      */
-    private function titleOf(ClassName $name): ?string
+    private function titlesOf(ClassName $name): array
     {
-        return $this->titles[$name->context().'/'.$name->short()] ?? $this->titles[$name->short()] ?? null;
+        return $this->titles[$name->context().'/'.$name->short()] ?? $this->titles[$name->short()] ?? [];
     }
 
     /**
@@ -728,7 +730,7 @@ final readonly class ContextStorming
         $name = new ClassName($class);
         $label = StickyType::ReadModel === $type ? Wording::ofReadModel($name->short(), $detail) : Wording::ofIntention($name->short());
 
-        return new Sticky($type->value.':'.$class, self::slugOf($type, $name, $context), $type, $label, $this->titleOf($name), $name->short(), $class, (string) $name->context(), $module ?? $name->module(), $detail, readBy: $readBy, rights: $rights);
+        return new Sticky($type->value.':'.$class, self::slugOf($type, $name, $context), $type, $label, $this->titlesOf($name), $name->short(), $class, (string) $name->context(), $module ?? $name->module(), $detail, readBy: $readBy, rights: $rights);
     }
 
     private function stickyOf(StickyType $type, string $class, string $context): Sticky
@@ -738,7 +740,7 @@ final readonly class ContextStorming
 
         $label = StickyType::Policy === $type ? Wording::ofReaction($name->short()) : Wording::ofIntention($name->short());
 
-        return new Sticky($type->value.':'.$class, self::slugOf($type, $name, $context), $type, $label, null, $name->short(), $class, (string) $name->context(), $name->module(), $detail);
+        return new Sticky($type->value.':'.$class, self::slugOf($type, $name, $context), $type, $label, [], $name->short(), $class, (string) $name->context(), $name->module(), $detail);
     }
 
     /**

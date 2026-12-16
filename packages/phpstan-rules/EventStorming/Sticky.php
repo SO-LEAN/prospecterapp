@@ -6,7 +6,7 @@ namespace Prospecter\PHPStan\EventStorming;
 
 /**
  * A post-it of the event storming. Its slug names it in a link to the wall. Its label is in English, from its name,
- * that of its class or role. Its feature is the title of its use case's feature, in French. A post-it of another
+ * that of its class or role. Its features are the titles of its use case's features, in French. A post-it of another
  * context, or of none of the context's modules, shows where a chain comes from or goes to. An external system is
  * answered by the contexts its adapters read, and by the published services they take. A published service is read by
  * what takes it in the other contexts. A command names the rights that its aggregates check (ADR 0193).
@@ -14,6 +14,7 @@ namespace Prospecter\PHPStan\EventStorming;
 final readonly class Sticky implements \JsonSerializable
 {
     /**
+     * @param list<string>    $features
      * @param list<string>    $answeredBy
      * @param list<Elsewhere> $answers
      * @param list<Elsewhere> $readBy
@@ -24,7 +25,7 @@ final readonly class Sticky implements \JsonSerializable
         public string $slug,
         public StickyType $type,
         public string $label,
-        public ?string $feature,
+        public array $features,
         public string $name,
         public ?string $class,
         public string $context,
@@ -74,7 +75,7 @@ final readonly class Sticky implements \JsonSerializable
             'slug' => $this->slug,
             'type' => $this->type->value,
             'label' => $this->label,
-            'feature' => $this->feature,
+            'features' => $this->features,
             'name' => $this->name,
             'class' => $this->class,
             'context' => $this->context,

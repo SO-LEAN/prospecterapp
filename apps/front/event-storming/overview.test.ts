@@ -38,7 +38,7 @@ function sticky(
     slug,
     type,
     label: slug.replace(/^.*:/, ''),
-    feature: null,
+    features: [],
     name: slug,
     class: null,
     context,

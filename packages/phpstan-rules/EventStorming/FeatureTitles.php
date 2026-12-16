@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Prospecter\PHPStan\EventStorming;
 
 /**
- * The title of the feature of each use case. A feature names its use cases by its tags (@OpenBooking), with their
- * context when two contexts name a use case alike (@PersonalData/DismissPossibleDuplicate).
+ * Each use case's feature titles. A feature names its use cases by its tags (@OpenBooking), with their
+ * context when two contexts name a use case alike (@PersonalData/DismissPossibleDuplicate). Several features may name
+ * one use case. One describes its gesture, and another describes a rule of that gesture.
  */
 final readonly class FeatureTitles
 {
@@ -19,14 +20,14 @@ final readonly class FeatureTitles
     }
 
     /**
-     * @return array<string, string> the titles by their tag: the short name of their use case, its context first when the tag names it
+     * @return array<string, list<string>> the titles by their tag, in the order of their files: the short name of their use case, its context first when the tag names it
      */
     public function byUseCase(): array
     {
         $titles = [];
         foreach ($this->features() as ['title' => $title, 'useCases' => $useCases]) {
             foreach ($useCases as $useCase) {
-                $titles[$useCase] = $title;
+                $titles[$useCase][] = $title;
             }
         }
 
