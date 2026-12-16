@@ -42,6 +42,7 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\Co
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\ConsultMySalesCalendarHandler;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\KeptSalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConsultMySignUp\ConsultMySignUp;
@@ -98,6 +99,7 @@ use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\AppointmentResp
 use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\ConsultAppointments;
 use Prospecter\Core\Booking\Contract\Service\ConsultAppointments\KeptAppointments;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
+use Prospecter\Core\Booking\Domain\Service\HostHolidays;
 use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\Campaigns\Application\Campaign\CampaignTargets;
@@ -651,6 +653,7 @@ use Prospecter\Core\SharedKernel\Application\Service\GeoLocalizer;
 use Prospecter\Core\SharedKernel\Domain\Exception\BusinessException;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Double\AccountsCampaigners;
+use Tests\Core\Double\AccountsHolidays;
 use Tests\Core\Double\AccountsHosts;
 use Tests\Core\Double\AccountsMembers;
 use Tests\Core\Double\AccountsProspectors;
@@ -921,6 +924,7 @@ final class Application
     private readonly InMemoryPublicBookingPageRetriever $publicBookingPageRetriever;
     private readonly ProspectingHostAgendas $hostAgendas;
     private readonly BusyPeriods $busyPeriods;
+    private readonly HostHolidays $hostHolidays;
     private readonly ConsultAppointmentsHandler $consultAppointmentsService;
     private readonly AccountsHosts $hosts;
     private readonly HostIdentities $hostIdentities;
@@ -1074,6 +1078,7 @@ final class Application
         $this->publicBookingPageRetriever = new InMemoryPublicBookingPageRetriever($database);
         $this->hostAgendas = new ProspectingHostAgendas($this->consultPlannedExchangesService);
         $this->busyPeriods = new BusyPeriods($this->hostAgendas, $this->appointments);
+        $this->hostHolidays = new HostHolidays(new AccountsHolidays(new ConsultPublicHolidaysHandler($this->myAccountRetriever)));
         $this->consultAppointmentsService = new ConsultAppointmentsHandler($this->appointments);
 
         $this->opportunities = new InMemoryOpportunityRepository($database);
@@ -2226,7 +2231,7 @@ final class Application
     {
         $kept = new KeptPublicBookingPage();
 
-        return $this->ask(new ConsultPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities), $query, $kept) ? $kept->page : null;
+        return $this->ask(new ConsultPublicBookingPageHandler($this->publicBookingPageRetriever, $this->busyPeriods, new LinkAvailability($this->connectedCalendars, $this->hosts), $this->hostIdentities, $this->hostHolidays), $query, $kept) ? $kept->page : null;
     }
 
     public function consultPublicBookingCard(ConsultPublicBookingCard $query): ?PublicBookingCard

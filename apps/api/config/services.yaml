@@ -114,6 +114,7 @@ services:
     Prospecter\Core\Booking\Domain\Service\BusyPeriods: ~
     Prospecter\Core\Booking\Domain\Service\LinkAvailability: ~
     Prospecter\Core\Booking\Domain\Service\HostIdentities: ~
+    Prospecter\Core\Booking\Domain\Service\HostHolidays: ~
 
     # DynamoDB (ADR 0048): MiniStack locally (DYNAMODB_ENDPOINT), AWS in production (DYNAMODB_ENDPOINT empty);
     # one table per bounded context, injected by name in its repositories only (#[Target] Table $prospectingTable)
@@ -162,6 +163,7 @@ services:
 
     # The services the contexts offer each other, answered in process by the handlers of their Contracts (ADR 0089)
     Prospecter\Core\Accounts\Contract\Service\ConsultMembers\ConsultMembersService: '@Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler'
+    Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPublicHolidaysService: '@Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichAreContacts\WhichAreContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichAreContacts\WhichAreContactsHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichContactsHaveTheseEmails\WhichContactsHaveTheseEmailsHandler'
     Prospecter\Core\PersonalData\Contract\Service\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsService: '@Prospecter\Core\PersonalData\Application\Contact\WhichEmailsHaveTheseContacts\WhichEmailsHaveTheseContactsHandler'
@@ -330,6 +332,7 @@ services:
     Prospecter\Core\Booking\Domain\Port\HostPresentations: '@App\Booking\AntiCorruption\PersonalDataHostPresentations'
     Prospecter\Core\Booking\Domain\Port\ConnectedCalendars: '@App\Booking\AntiCorruption\ConnectorsConnectedCalendars'
     Prospecter\Core\Booking\Domain\Port\HostAgendas: '@App\Booking\AntiCorruption\ProspectingHostAgendas'
+    Prospecter\Core\Booking\Domain\Port\AccountHolidays: '@App\Booking\AntiCorruption\AccountsHolidays'
     # the moment the counts of a limiter are forgotten at counted from now, the real one (ADR 0153)
     App\Booking\Persistence\DynamoRateLimiterStorage:
         arguments: { $clock: '@app.commit_clock' }
