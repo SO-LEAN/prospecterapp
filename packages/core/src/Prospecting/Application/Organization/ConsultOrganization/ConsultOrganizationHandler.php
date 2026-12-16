@@ -12,7 +12,7 @@ use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
- * Reads the organization's sheet, then its follow-up for its prospecting status.
+ * Reads the organization's sheet, then its follow-up for its prospecting status and its temperature.
  */
 final readonly class ConsultOrganizationHandler implements QueryHandler
 {
@@ -24,13 +24,13 @@ final readonly class ConsultOrganizationHandler implements QueryHandler
     {
         $organization = new OrganizationId($query->id);
 
-        $output->present($this->withItsStatus($this->organizationSheetRetriever->get($organization), $organization));
+        $output->present($this->followedUp($this->organizationSheetRetriever->get($organization), $organization, $query->asOf));
     }
 
-    private function withItsStatus(OrganizationSheet $sheet, OrganizationId $organization): OrganizationSheet
+    private function followedUp(OrganizationSheet $sheet, OrganizationId $organization, \DateTimeImmutable $asOf): OrganizationSheet
     {
         $followUp = $this->followUps->ofOrganizations(new AccountId($sheet->accountId), [$organization])[0] ?? null;
 
-        return null === $followUp ? $sheet : $sheet->withProspectingStatus($followUp->prospectingStatus()->value);
+        return null === $followUp ? $sheet : $sheet->followedUp($followUp->prospectingStatus()->value, $followUp->temperatureAsOf($asOf)->value);
     }
 }

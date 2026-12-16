@@ -13,6 +13,7 @@ use App\Shared\Links;
 use Prospecter\Core\Prospecting\Application\Organization\ConsultOrganization\ConsultOrganization;
 use Prospecter\Core\Prospecting\Application\OrganizationSheet;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
@@ -29,6 +30,7 @@ final readonly class OrganizationReader
         private Links $links,
         private IntentLinks $intents,
         private OrganizationRevisions $revisions,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -36,7 +38,7 @@ final readonly class OrganizationReader
     {
         $presenter = $this->presenter();
         $this->revisions->watch($id);
-        $this->consultOrganization->__invoke(new ConsultOrganization($id), $presenter);
+        $this->consultOrganization->__invoke(new ConsultOrganization($id, $this->clock->now()), $presenter);
 
         return $presenter->resource;
     }
