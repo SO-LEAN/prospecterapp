@@ -9,7 +9,9 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Accounts\Application\Account\AccountPage;
 use Prospecter\Core\Accounts\Application\Account\ChangeMyOrganizationLogo\ChangeMyOrganizationLogo;
+use Prospecter\Core\Accounts\Application\Account\ListedAccount;
 use Prospecter\Core\Accounts\Application\Account\MyAccount;
 use Prospecter\Core\Accounts\Application\Account\OpenAccount\OpenAccount;
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganization;
@@ -38,7 +40,11 @@ final class AccountContext implements Context
 {
     use SharesTheScenario;
 
+    private const int EVERY_ACCOUNT = 100;
+
     private ?MyAccount $account = null;
+    private ?AccountPage $accounts = null;
+    private int $max = self::EVERY_ACCOUNT;
     private ?PersonCard $myPerson = null;
 
     /** @var array<string, Member> by account name */
@@ -153,6 +159,46 @@ final class AccountContext implements Context
     public function iEraseTheAddressOfMyOrganization(): void
     {
         $this->application->dispatch(new RelocateMyOrganization($this->application->signedIn(), null, null, null, null, $this->application->now()));
+    }
+
+    #[When('le super administrateur liste les comptes')]
+    public function theSuperAdministratorListsTheAccounts(): void
+    {
+        $this->accounts = $this->application->listTheAccounts(null, self::EVERY_ACCOUNT);
+    }
+
+    #[When('le super administrateur liste les comptes, :max à la fois')]
+    public function theSuperAdministratorListsTheAccountsBySlices(int $max): void
+    {
+        $this->max = $max;
+        $this->accounts = $this->application->listTheAccounts(null, $max);
+    }
+
+    #[When('il liste les comptes suivants')]
+    public function heListsTheNextAccounts(): void
+    {
+        $next = Expect::present($this->accounts?->next, 'A next slice was expected');
+        $this->accounts = $this->application->listTheAccounts($next, $this->max);
+    }
+
+    #[Then('il voit les comptes :names, puis d\'autres')]
+    public function heSeesTheAccountsThenOthers(string $names): void
+    {
+        $this->expectTheAccountsNamed($names);
+        Expect::that(null !== $this->accounts?->next, 'Other accounts were expected after these');
+    }
+
+    #[Then('il voit les comptes :names, et aucun autre')]
+    public function heSeesTheAccountsAndNoOther(string $names): void
+    {
+        $this->expectTheAccountsNamed($names);
+        Expect::that(null === $this->accounts?->next, 'No other account was expected');
+    }
+
+    private function expectTheAccountsNamed(string $names): void
+    {
+        $accounts = Expect::present($this->accounts, sprintf('The accounts were expected, got: %s', $this->application->refusal()?->getMessage()));
+        Expect::same(explode(', ', $names), array_map(static fn (ListedAccount $account): ?string => $account->organizationCorporateName, $accounts->accounts));
     }
 
     #[Then('je vois mon compte :')]
