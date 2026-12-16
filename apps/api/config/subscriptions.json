@@ -13,6 +13,13 @@
     "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\OpenTheAcceptedAccountPolicy",
     "inbox": true
   },
+  "accounts-register-the-attached-member": {
+    "context": "accounts",
+    "sources": ["prospecter.accounts.internal"],
+    "events": ["SignUpAttached.v1"],
+    "policy": "Prospecter\\Core\\Accounts\\Application\\Policy\\RegisterTheAttachedMemberPolicy",
+    "inbox": true
+  },
   "accounts-discard-removed-logo": {
     "context": "accounts",
     "sources": ["prospecter.accounts.internal"],
