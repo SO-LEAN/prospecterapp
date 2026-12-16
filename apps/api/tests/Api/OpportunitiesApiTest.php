@@ -160,6 +160,16 @@ class OpportunitiesApiTest extends ApiTestCase
         $this->assertSame(['Audit SI 2028', 70000, 10, 700000], [$revised['name'], $revised['dailyRate'], $revised['days'], $revised['estimatedAmount']]);
     }
 
+    public function testNotesOfFiveThousandCharactersAreKept(): void
+    {
+        $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
+
+        $revised = $this->requestJson('PATCH', '/api/opportunities/'.$id, ['name' => 'Audit SI 2027', 'notes' => str_repeat('a', 5000)]);
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(str_repeat('a', 5000), $revised['notes']);
+    }
+
     public function testNotesOfMoreThanFiveThousandCharactersAreRefused(): void
     {
         $id = $this->anOpportunityWith($this->anOrganization('Safran SA'), 'Audit SI 2027');
