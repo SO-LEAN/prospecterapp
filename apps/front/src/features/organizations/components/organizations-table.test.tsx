@@ -258,11 +258,11 @@ describe('OrganizationsTable', () => {
       expect(cellOf('Safran SA', 'Actions ouvertes')).toHaveTextContent(/^2$/)
     })
 
-    it('leaves out the contacts and the tags on a computer when the list is narrow, as beside the preview', async () => {
+    it('leaves out the temperature, the contacts and the tags on a computer when the list is narrow, as beside the preview', async () => {
       await renderTheTable(aSummary({ contacts: 3 }))
 
       expect(screen.getByRole('table').parentElement).toHaveClass('@container')
-      for (const header of ['Contacts', 'Tags']) {
+      for (const header of ['Température', 'Contacts', 'Tags']) {
         expect(screen.getByRole('columnheader', { name: header })).toHaveClass(FOLDED_WHEN_NARROW)
         expect(cellOf('Safran SA', header)).toHaveClass(FOLDED_WHEN_NARROW)
       }
