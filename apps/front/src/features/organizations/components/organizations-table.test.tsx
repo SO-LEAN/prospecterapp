@@ -35,13 +35,20 @@ const CLOSED: Preview = {
 function TheTable({
   organizations,
   onGesture,
+  toFollowUp,
 }: {
   organizations: OrganizationInList[]
   onGesture: OnGesture
+  toFollowUp?: ReadonlySet<string>
 }) {
   return (
     <TooltipProvider>
-      <OrganizationsTable organizations={organizations} preview={CLOSED} onGesture={onGesture} />
+      <OrganizationsTable
+        organizations={organizations}
+        toFollowUp={toFollowUp}
+        preview={CLOSED}
+        onGesture={onGesture}
+      />
     </TooltipProvider>
   )
 }
@@ -123,6 +130,7 @@ describe('OrganizationsTable', () => {
 
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Organisation',
+      'Statut',
       'Dernier échange',
       'Prochaine étape',
       'Actions ouvertes',
@@ -165,6 +173,29 @@ describe('OrganizationsTable', () => {
   })
 
   describe('its follow-up', () => {
+    it('shows where my account stands with the organization, as the search deduces it', async () => {
+      await renderTheTable(aSummary({ followUp: { ...NO_FOLLOW_UP, prospectingStatus: 'inConversation' } }))
+
+      expect(cellOf('Safran SA', 'Statut')).toHaveTextContent(/^En conversation$/)
+    })
+
+    it('flags « À relancer » beside the status of an organization to follow up, and only there', async () => {
+      const inConversation = { followUp: { ...NO_FOLLOW_UP, prospectingStatus: 'inConversation' as const } }
+      await renderInARouter(
+        <TheTable
+          organizations={[
+            aSummary(inConversation),
+            aSummary({ ...inConversation, id: ACME, name: 'Acme SAS' }),
+          ]}
+          onGesture={vi.fn<OnGesture>()}
+          toFollowUp={new Set([SAFRAN])}
+        />,
+      )
+
+      expect(cellOf('Safran SA', 'Statut')).toHaveTextContent(/^En conversation À relancer$/)
+      expect(cellOf('Acme SAS', 'Statut')).toHaveTextContent(/^En conversation$/)
+    })
+
     it('shows the last exchange’s channel and its day, with how long ago it was', async () => {
       await renderTheTable(
         aSummary({
@@ -246,7 +277,7 @@ describe('OrganizationsTable', () => {
     it('says nothing of a follow-up the search does not give, as a tag search', async () => {
       await renderTheTable(aSummary({}))
 
-      for (const header of ['Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
+      for (const header of ['Statut', 'Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
         expect(cellOf('Safran SA', header)).toBeEmptyDOMElement()
       }
     })
@@ -261,7 +292,7 @@ describe('OrganizationsTable', () => {
     it('on a computer, keeps the empty follow-up cells when the search gives no follow-up, so the next values stay under their columns', async () => {
       await renderTheTable(aSummary({}))
 
-      for (const header of ['Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
+      for (const header of ['Statut', 'Dernier échange', 'Prochaine étape', 'Actions ouvertes']) {
         expect(cellOf('Safran SA', header)).toHaveClass(LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)
         expect(cellOf('Safran SA', header)).not.toHaveClass('empty:hidden')
       }

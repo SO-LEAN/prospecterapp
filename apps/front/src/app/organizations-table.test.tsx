@@ -544,6 +544,34 @@ describe('the organizations’ table', () => {
       expect(router.state.location.href).not.toContain('withoutNextStep')
     })
 
+    it('flags « À relancer » the organizations the core lists to follow up', async () => {
+      const inConversation = { openToDos: 0, prospectingStatus: 'inConversation' } as const
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([
+          { ...acme, followUp: inConversation },
+          { ...safran, followUp: inConversation },
+        ]),
+        '/api/me/organizations-to-follow-up': {
+          quietForDays: 14,
+          items: [
+            {
+              id: SAFRAN,
+              name: 'Safran SA',
+              reason: 'quiet',
+              quietDays: 17,
+              _links: { organization: { href: `/api/organizations/${SAFRAN}`, method: 'GET' } },
+            },
+          ],
+          _links: { self: { href: '/api/me/organizations-to-follow-up', method: 'GET' } },
+        },
+      })
+      await renderTheSpaAt('/organizations')
+
+      const safransRow = await rowOf('Safran SA')
+      await waitFor(() => expect(safransRow).toHaveTextContent(/En conversation À relancer/))
+      expect(await rowOf('Organisation 1')).not.toHaveTextContent(/À relancer/)
+    })
+
     it('lists the most recently prospected first again, without naming that order in the address', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice([acme, safran]),
