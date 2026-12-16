@@ -13,6 +13,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Milestone;
+use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
@@ -21,6 +22,7 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 final class FollowUpTest extends TestCase
 {
     private const string READING = '2026-11-20 10:00';
+    private const string OPPORTUNITY = '0193a000-0000-7000-8000-00000000000c';
 
     public function testTheLastExchangeIsTheLatestDoneOrMissed(): void
     {
@@ -159,6 +161,89 @@ final class FollowUpTest extends TestCase
         ]);
 
         $this->assertSame(Temperature::Cool, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testAnOpenOpportunityMakesItHot(): void
+    {
+        $followUp = $this->followUpOf([$this->exchange(ExchangeStatus::Done, '2026-06-02 09:00', Channel::Call)])->opening(new OpportunityId(self::OPPORTUNITY));
+
+        $this->assertSame(Temperature::Hot, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testAWonOpportunityNoLongerMakesItHot(): void
+    {
+        $opportunity = new OpportunityId(self::OPPORTUNITY);
+        $followUp = $this->followUpOf([$this->exchange(ExchangeStatus::Done, '2026-06-02 09:00', Channel::Call)])->opening($opportunity)->winning($opportunity);
+
+        $this->assertSame(Temperature::Cold, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testALostOpportunityNoLongerMakesItHot(): void
+    {
+        $opportunity = new OpportunityId(self::OPPORTUNITY);
+        $followUp = $this->followUpOf([$this->exchange(ExchangeStatus::Done, '2026-06-02 09:00', Channel::Call)])->opening($opportunity)->losing($opportunity);
+
+        $this->assertSame(Temperature::Cold, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testAnErasedOpportunityNoLongerMakesItHot(): void
+    {
+        $opportunity = new OpportunityId(self::OPPORTUNITY);
+        $followUp = $this->followUpOf([])->opening($opportunity)->erasing($opportunity);
+
+        $this->assertSame(Temperature::None, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testARecomputedFollowUpKeepsTheOpenOpportunities(): void
+    {
+        $kept = $this->followUpOf([])->opening(new OpportunityId(self::OPPORTUNITY));
+
+        $this->assertSame(Temperature::Hot, $this->followUpOf([])->keepingTheOpportunitiesOf($kept)->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testARecomputedFollowUpKeepsTheLostOpportunities(): void
+    {
+        $opportunity = new OpportunityId(self::OPPORTUNITY);
+        $kept = $this->followUpOf([])->losing($opportunity);
+
+        $this->assertSame(Temperature::None, $this->followUpOf([])->keepingTheOpportunitiesOf($kept)->opening($opportunity)->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testItIsHotThroughTheOpenOpportunitiesSalesLists(): void
+    {
+        $followUp = $this->followUpOf([])->openThrough([new OpportunityId(self::OPPORTUNITY)]);
+
+        $this->assertSame(Temperature::Hot, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    public function testAnOpportunityErasedBeforeSalesListsItOpenStaysErased(): void
+    {
+        $opportunity = new OpportunityId(self::OPPORTUNITY);
+        $followUp = $this->followUpOf([])->erasing($opportunity)->openThrough([$opportunity]);
+
+        $this->assertSame(Temperature::None, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    /**
+     * @param \Closure(FollowUp, OpportunityId): FollowUp $closing
+     */
+    #[DataProvider('closings')]
+    public function testAnOpeningDeliveredAfterItsClosingOrItsErasureDoesNotMakeItHot(\Closure $closing): void
+    {
+        $opportunity = new OpportunityId(self::OPPORTUNITY);
+        $followUp = $closing($this->followUpOf([])->opening($opportunity), $opportunity)->opening($opportunity);
+
+        $this->assertSame(Temperature::None, $followUp->temperatureAsOf(new \DateTimeImmutable(self::READING)));
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(FollowUp, OpportunityId): FollowUp}>
+     */
+    public static function closings(): iterable
+    {
+        yield 'lost' => [static fn (FollowUp $followUp, OpportunityId $opportunity): FollowUp => $followUp->losing($opportunity)];
+        yield 'won' => [static fn (FollowUp $followUp, OpportunityId $opportunity): FollowUp => $followUp->winning($opportunity)];
+        yield 'erased' => [static fn (FollowUp $followUp, OpportunityId $opportunity): FollowUp => $followUp->erasing($opportunity)];
     }
 
     private function exchange(ExchangeStatus $status, string $at, Channel $channel): TrackedExchange
