@@ -810,7 +810,7 @@ describe('my pipeline', () => {
     ])
   })
 
-  it('sends the notes back as they are, which the form does not correct', async () => {
+  it('fills the form with the notes, and sends them back as they are', async () => {
     const calls = theApiAnswers(auditInQualification, {
       opportunity: { ...auditItself, notes: "Chez ACME, appel d'offres en mars" },
     })
@@ -834,6 +834,65 @@ describe('my pipeline', () => {
           startsOn: '2027-01-04',
           days: 60,
           notes: "Chez ACME, appel d'offres en mars",
+        },
+      },
+    ])
+  })
+
+  it('writes the notes of the opportunity of a card', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.type(within(sheet).getByLabelText(/^Notes/), "Chez ACME, appel d'offres en mars")
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: 65000,
+          startsOn: '2027-01-04',
+          days: 60,
+          notes: "Chez ACME, appel d'offres en mars",
+        },
+      },
+    ])
+  })
+
+  it('takes off the notes left blank', async () => {
+    const calls = theApiAnswers(auditInQualification, {
+      opportunity: { ...auditItself, notes: "Chez ACME, appel d'offres en mars" },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.clear(within(sheet).getByLabelText(/^Notes/))
+    await userEvent.type(within(sheet).getByLabelText(/^Notes/), '   ')
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      {
+        method: 'PATCH',
+        path: `/api/opportunities/${AUDIT}`,
+        body: {
+          name: 'Audit SI 2027',
+          endClientId: null,
+          interlocutorId: NICOLAS,
+          dailyRate: 65000,
+          startsOn: '2027-01-04',
+          days: 60,
+          notes: null,
         },
       },
     ])
@@ -910,6 +969,39 @@ describe('my pipeline', () => {
     expect(commandsIn(calls)).toEqual([])
   })
 
+  it('refuses notes of more than 5,000 characters', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByLabelText(/^Notes/))
+    await userEvent.paste('a'.repeat(5001))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await within(sheet).findByText('5000 caractères maximum.')).toBeInTheDocument()
+    expect(within(sheet).getByLabelText(/^Notes/)).toHaveAttribute('aria-invalid', 'true')
+    expect(commandsIn(calls)).toEqual([])
+  })
+
+  it('sends notes of 5,000 characters', async () => {
+    const calls = theApiAnswers()
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByLabelText(/^Notes/))
+    await userEvent.paste('a'.repeat(5000))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByText('Opportunité corrigée.')
+
+    expect(commandsIn(calls)).toEqual([
+      expect.objectContaining({ body: expect.objectContaining({ notes: 'a'.repeat(5000) }) }),
+    ])
+  })
+
   it('refuses a duration that is not a whole number of days', async () => {
     const calls = theApiAnswers()
     await renderTheSpaAt('/pipeline')
@@ -952,6 +1044,37 @@ describe('my pipeline', () => {
 
     expect(await within(sheet).findByText('Une opportunité a un nom.')).toBeInTheDocument()
     expect(within(sheet).getByLabelText('Nom')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('shows on the notes why the API refuses them', async () => {
+    theApiAnswers(auditInQualification, {
+      refusal: {
+        status: 422,
+        problem: {
+          type: 'about:blank',
+          title: 'Unprocessable Content',
+          status: 422,
+          violations: [
+            {
+              propertyPath: 'notes',
+              title: 'This value is too long. It should have 5000 characters or less.',
+            },
+          ],
+        },
+      },
+    })
+    await renderTheSpaAt('/pipeline')
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Audit SI 2027/ }))
+    const sheet = await screen.findByRole('dialog', { name: 'Audit SI 2027' })
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Corriger' }))
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(
+      await within(sheet).findByText('This value is too long. It should have 5000 characters or less.'),
+    ).toBeInTheDocument()
+    expect(within(sheet).getByLabelText(/^Notes/)).toHaveAttribute('aria-invalid', 'true')
+    expect(within(sheet).queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('says why the API refuses a correction that names no field', async () => {

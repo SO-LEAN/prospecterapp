@@ -552,6 +552,46 @@ describe('the history of my opportunities', () => {
     expect(within(sheet).queryByText(/^Ouverte depuis/)).not.toBeInTheDocument()
   })
 
+  it('writes the notes of a lost one, and shows them on its sheet', async () => {
+    theApiAnswers()
+    const sent = theRevisionsAnswered({ ...refonte, notes: 'Perdue face à un concurrent moins cher' })
+    await renderTheSpaAt(`/pipeline/history?opportunity=${REFONTE}`)
+
+    const sheet = await screen.findByRole('dialog', { name: 'Refonte e-commerce' })
+    await userEvent.click(await within(sheet).findByRole('button', { name: 'Corriger' }))
+    await userEvent.type(within(sheet).getByLabelText(/^Notes/), 'Perdue face à un concurrent moins cher')
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Enregistrer' }))
+
+    expect(await within(sheet).findByRole('region', { name: 'Notes' })).toHaveTextContent(
+      'Perdue face à un concurrent moins cher',
+    )
+    expect(sent).toEqual([
+      {
+        path: `/api/opportunities/${REFONTE}`,
+        body: expect.objectContaining({ notes: 'Perdue face à un concurrent moins cher' }),
+      },
+    ])
+  })
+
+  /** The API takes each revision of « Refonte e-commerce », then reads it as `revised`. Returns the revisions sent. */
+  function theRevisionsAnswered(revised: Opportunity) {
+    const sent: { path: string; body: unknown }[] = []
+    const answering = theApi.getMockImplementation()
+    let read = refonte
+    theApi.mockImplementation(async (input, init) => {
+      const request = input as Request
+      const path = new URL(request.url).pathname
+      if (request.method === 'PATCH') {
+        sent.push({ path, body: await request.json() })
+        read = revised
+        return Response.json({ id: REFONTE })
+      }
+      if (path === `/api/opportunities/${REFONTE}`) return Response.json(read)
+      return answering ? answering(input, init) : Response.json({})
+    })
+    return sent
+  }
+
   describe('the exchanges its timeline shows', () => {
     const unlinkTheCall = { href: `/api/opportunities/${AUDIT}/exchanges/${CALL}`, method: 'DELETE' }
     const auditShowingTheCall: Opportunity = {

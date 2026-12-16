@@ -1776,6 +1776,7 @@ export const fr = {
         dailyRate: 'TJM (€)',
         startsOn: 'Démarrage',
         days: 'Durée (jours)',
+        notes: 'Notes',
       },
     },
   },
