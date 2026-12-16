@@ -7,13 +7,15 @@ namespace Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity;
 final readonly class TrackOpportunity
 {
     /**
-     * @param bool $won whether the opportunity is won, rather than erased
+     * @param string $state    a value of `OpportunityState`
+     * @param int    $revision the revision of the opportunity's facts, which grows with each change
      */
     public function __construct(
         public string $accountId,
         public string $organizationId,
         public string $opportunityId,
-        public bool $won,
+        public string $state,
+        public int $revision,
         public \DateTimeImmutable $executedAt,
     ) {
     }

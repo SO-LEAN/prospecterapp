@@ -10,7 +10,8 @@ use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 
 /**
- * An opportunity won, or erased, recomputes the follow-up of the organization it deals with. Nothing else does.
+ * Each fact about an opportunity recomputes the follow-up of the organization it deals with: open, won, lost or erased.
+ * A fact that names no organization does not.
  */
 final class TrackOpportunityPolicyTest extends TestCase
 {
@@ -22,7 +23,7 @@ final class TrackOpportunityPolicyTest extends TestCase
     public function testAWonOpportunityCountsForItsOrganization(): void
     {
         $this->assertEquals(
-            new TrackOpportunity(self::ACCOUNT, self::ORGANIZATION, self::OPPORTUNITY, true, new \DateTimeImmutable(self::AT)),
+            self::tracking('won', 3),
             new TrackOpportunityPolicy()(self::facts(present: true, outcome: 'won')),
         );
     }
@@ -30,24 +31,36 @@ final class TrackOpportunityPolicyTest extends TestCase
     public function testAnErasedOpportunityNoLongerCountsForItsOrganization(): void
     {
         $this->assertEquals(
-            new TrackOpportunity(self::ACCOUNT, self::ORGANIZATION, self::OPPORTUNITY, false, new \DateTimeImmutable(self::AT)),
+            self::tracking('erased', 0),
             new TrackOpportunityPolicy()(self::facts(present: false, outcome: null)),
         );
     }
 
-    public function testAnOpenOpportunityAsksForNothing(): void
+    public function testAnOpenOpportunityCountsForItsOrganization(): void
     {
-        $this->assertNull(new TrackOpportunityPolicy()(self::facts(present: true, outcome: null)));
+        $this->assertEquals(self::tracking('open', 3), new TrackOpportunityPolicy()(self::facts(present: true, outcome: null)));
     }
 
-    public function testALostOpportunityAsksForNothing(): void
+    public function testALostOpportunityNoLongerCountsForItsOrganization(): void
     {
-        $this->assertNull(new TrackOpportunityPolicy()(self::facts(present: true, outcome: 'lost')));
+        $this->assertEquals(self::tracking('lost', 3), new TrackOpportunityPolicy()(self::facts(present: true, outcome: 'lost')));
     }
 
     public function testAFactWithoutItsOrganizationAsksForNothing(): void
     {
         $this->assertNull(new TrackOpportunityPolicy()(self::facts(present: false, outcome: null, organization: null)));
+    }
+
+    private static function tracking(string $state, int $revision): TrackOpportunity
+    {
+        return new TrackOpportunity(
+            accountId: self::ACCOUNT,
+            organizationId: self::ORGANIZATION,
+            opportunityId: self::OPPORTUNITY,
+            state: $state,
+            revision: $revision,
+            executedAt: new \DateTimeImmutable(self::AT),
+        );
     }
 
     private static function facts(bool $present, ?string $outcome, ?string $organization = self::ORGANIZATION): OpportunityFactsChanged
