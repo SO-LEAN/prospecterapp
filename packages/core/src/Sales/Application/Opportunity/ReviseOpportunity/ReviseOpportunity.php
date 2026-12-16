@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity;
 
 /**
- * What a corrected opportunity carries, and its notes. The organization it deals with and the exchange it was opened
- * from stay as they are.
+ * What a corrected opportunity carries. The organization it deals with and the exchange it was opened from stay as
+ * they are.
  */
 final readonly class ReviseOpportunity
 {

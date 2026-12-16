@@ -31,7 +31,7 @@ final readonly class OpportunityRevisionInput
         #[OA\Property(description: 'How many days it would last')]
         public ?int $days = null,
         #[Assert\Length(max: self::MAX_NOTES)]
-        #[OA\Property(description: 'What the member writes to keep its context; blank notes are none')]
+        #[OA\Property(description: 'Free text that keeps the opportunity\'s context. Blank notes are none')]
         public ?string $notes = null,
     ) {
     }

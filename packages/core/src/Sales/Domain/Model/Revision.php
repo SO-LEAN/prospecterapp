@@ -6,7 +6,7 @@ namespace Prospecter\Core\Sales\Domain\Model;
 
 /**
  * What a member corrects in an opportunity: everything it carries except the organization it deals with and the
- * exchange it was opened from, and the notes they write on it.
+ * exchange it was opened from.
  */
 final readonly class Revision
 {
