@@ -37,7 +37,10 @@ type Props = { contacts: ContactInList[]; preview: Preview; onGesture: OnContact
 
 const CELL = 'md:px-3 md:py-2 md:align-middle'
 
-/** On a phone, the organizations and the tags go under the contact, in line with its name, when there are any. */
+/**
+ * On a phone, the organizations, the last exchange and the tags go under the contact, in line with its name. The
+ * organizations and the tags go there only when there are any.
+ */
 const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:hidden md:w-auto'
 
 const COLUMNS = ['contact', 'organization', 'lastExchange', 'tags', 'reach'] as const
@@ -143,7 +146,7 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
           ))}
         </ul>
       </td>
-      <td className={CELL}>
+      <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <LastExchangeWith contact={contact} />
       </td>
       <td className={cn(CELL, UNDER_THE_CONTACT)}>
