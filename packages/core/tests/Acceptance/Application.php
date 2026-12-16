@@ -815,7 +815,7 @@ use Tests\Core\Double\ProspectingProspectingStatuses;
 use Tests\Core\Double\ProspectingTaggableOrganizations;
 use Tests\Core\Double\PublishedSchoolCalendar;
 use Tests\Core\Double\SalesFactsFromSales;
-use Tests\Core\Double\SalesWonOpportunities;
+use Tests\Core\Double\SalesReportedOpportunities;
 use Tests\Core\Double\SynchronousEvents;
 use Tests\Core\Double\TimeOrderedUuids;
 
@@ -1153,7 +1153,7 @@ final class Application
         }
 
         $this->handlers[RebuildFigures::class] = new RefusalTranslatingCommandHandler($this->rebuildFigures());
-        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesWonOpportunities($this->listOpportunityFactsService), new InMemoryContactsWithExchangesRetriever($this->database), $this->contactFollowUpTracker()));
+        $this->handlers[RebuildFollowUps::class] = new RefusalTranslatingCommandHandler(new RebuildFollowUpsHandler(new InMemoryProspectedOrganizationsRetriever($this->database), $this->followUpTracker(), $this->unitOfWork, new SalesReportedOpportunities($this->listOpportunityFactsService), new InMemoryContactsWithExchangesRetriever($this->database), $this->contactFollowUpTracker()));
         $this->handlers[RebuildTags::class] = new RefusalTranslatingCommandHandler(new RebuildTagsHandler(
             new AccountsTaggedAccounts($this->listAccountsService),
             new ProspectingOrganizationsAndTheirContacts($this->listOrganizationFactsService),

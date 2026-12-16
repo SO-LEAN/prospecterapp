@@ -6,18 +6,19 @@ namespace Tests\Core\Application\Prospecting;
 
 use PHPUnit\Framework\TestCase;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
+use Prospecter\Core\Prospecting\Domain\Model\OrganizationOpportunities;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFacts;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsOutput;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsService;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
-use Tests\Core\Double\SalesWonOpportunities;
+use Tests\Core\Double\SalesReportedOpportunities;
 
 /**
  * The double has the same code as the API's anticorruption layer: it reads every slice Sales gives, and keeps the
- * opportunities won by the organization each deals with.
+ * opportunities won and those still open, by the organization each deals with.
  */
-final class SalesWonOpportunitiesTest extends TestCase
+final class SalesReportedOpportunitiesTest extends TestCase
 {
     private const string ACCOUNT = '01960000-0000-7000-8000-000000000001';
     private const string ORGANIZATION = '01960000-0000-7000-8000-000000000002';
@@ -29,7 +30,7 @@ final class SalesWonOpportunitiesTest extends TestCase
     private const string ELSEWHERE_WON = '01960000-0000-7000-8000-000000000008';
     private const string WITHOUT_ORGANIZATION = '01960000-0000-7000-8000-000000000009';
 
-    public function testTheOpportunitiesWonAreKeptByOrganizationAcrossTheSlices(): void
+    public function testTheOpportunitiesWonAndOpenAreKeptByOrganizationAcrossTheSlices(): void
     {
         $sales = self::slices(
             [self::fact(self::FIRST_WON, self::ORGANIZATION, 'won'), self::fact(self::OPEN, self::ORGANIZATION, null)],
@@ -38,9 +39,9 @@ final class SalesWonOpportunitiesTest extends TestCase
         );
 
         $this->assertEquals([
-            self::ORGANIZATION => [new OpportunityId(self::FIRST_WON), new OpportunityId(self::SECOND_WON)],
-            self::ANOTHER_ORGANIZATION => [new OpportunityId(self::ELSEWHERE_WON)],
-        ], new SalesWonOpportunities($sales)->byOrganizationOf(new AccountId(self::ACCOUNT)));
+            self::ORGANIZATION => new OrganizationOpportunities(won: [new OpportunityId(self::FIRST_WON), new OpportunityId(self::SECOND_WON)], open: [new OpportunityId(self::OPEN)]),
+            self::ANOTHER_ORGANIZATION => new OrganizationOpportunities(won: [new OpportunityId(self::ELSEWHERE_WON)], open: []),
+        ], new SalesReportedOpportunities($sales)->byOrganizationOf(new AccountId(self::ACCOUNT)));
     }
 
     private static function fact(string $opportunity, ?string $organization, ?string $outcome): OpportunityFactsResponse
