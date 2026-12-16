@@ -322,7 +322,7 @@ describe('the exchange’s panel', () => {
     expect(theContact.queryByText('Quatrième appel')).not.toBeInTheDocument()
   })
 
-  it('leaves out of the contact’s last exchanges a past planned call that nobody handled', async () => {
+  it('leaves a past planned call that nobody handled out of the contact’s last exchanges', async () => {
     const exchange = (index: number, status: string, text: string) => ({
       ...theVideoCall,
       id: `0190a1c0-0000-7000-8000-00000000004${index}`,
@@ -330,12 +330,18 @@ describe('the exchange’s panel', () => {
       text,
       _links: { self: { href: `/api/exchanges/0190a1c0-0000-7000-8000-00000000004${index}`, method: 'GET' } },
     })
-    const past = [exchange(0, 'planned', 'Appel à traiter'), exchange(1, 'done', 'Appel fait')]
+    const past = [
+      exchange(0, 'planned', 'Appel à traiter'),
+      exchange(1, 'done', 'Premier appel'),
+      exchange(2, 'done', 'Deuxième appel'),
+      exchange(3, 'done', 'Troisième appel'),
+    ]
     theApiAnswers({ [`/api/contacts/${ADA}/exchanges`]: { items: past, _links: {} } })
     await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
 
     const theContact = within(await screen.findByRole('region', { name: 'Le contact' }))
-    expect(await theContact.findByText('Appel fait')).toBeInTheDocument()
+    expect(await theContact.findByText('Troisième appel')).toBeInTheDocument()
+    expect(theContact.getByText('Premier appel')).toBeInTheDocument()
     expect(theContact.queryByText('Appel à traiter')).not.toBeInTheDocument()
   })
 
