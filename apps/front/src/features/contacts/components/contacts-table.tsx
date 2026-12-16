@@ -18,6 +18,7 @@ import { LastExchange } from '@/shared/ui/event/exchange-on-its-day'
 import { HeldByMark } from '@/shared/ui/held-by-mark'
 import { OrganizationAvatar } from '@/shared/ui/organization-avatar'
 import { PreviewButton } from '@/shared/ui/preview-button'
+import { TemperatureBadge } from '@/shared/ui/temperature-badge'
 import { type ContactInList, fullNameOf } from '../queries'
 import { ContactReach } from './contact-reach'
 import { ContactTags } from './contact-tags'
@@ -38,19 +39,19 @@ type Props = { contacts: ContactInList[]; preview: Preview; onGesture: OnContact
 const CELL = 'md:px-3 md:py-2 md:align-middle'
 
 /**
- * On a phone, the organizations, the last exchange and the tags go under the contact, in line with its name. The
+ * On a phone, the organizations, the last exchange, the temperature and the tags go under the contact, in line with its name. The
  * organizations and the tags go there only when there are any.
  */
 const UNDER_THE_CONTACT = 'w-full pl-11 max-md:order-last max-md:has-[ul:empty]:hidden md:w-auto'
 
-const COLUMNS = ['contact', 'organization', 'lastExchange', 'tags', 'reach'] as const
+const COLUMNS = ['contact', 'organization', 'lastExchange', 'temperature', 'tags', 'reach'] as const
 
 /** The keys a row's preview button answers to, as the help lists them: the moves, opening the card, closing the preview. */
 export const CONTACTS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
 /**
  * The contacts in a table, one row each: who they are, the organizations they work for, the last exchange with them,
- * their tags, and how to reach them in one click.
+ * how warm the relation is, their tags, and how to reach them in one click.
  */
 export function ContactsTable({ contacts, preview, onGesture }: Props) {
   const { t } = useTranslation()
@@ -148,6 +149,9 @@ function ContactRow({ contact, active, onActivate, onPointerEnter, onChoose, pre
       </td>
       <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <LastExchangeWith contact={contact} />
+      </td>
+      <td className={cn(CELL, UNDER_THE_CONTACT)}>
+        <TemperatureBadge temperature={contact.temperature} />
       </td>
       <td className={cn(CELL, UNDER_THE_CONTACT)}>
         <ContactTags name={name} tags={contact.tags} organizations={contact.organizations} />

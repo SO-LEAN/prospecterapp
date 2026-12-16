@@ -311,6 +311,14 @@ describe('the card of a contact', () => {
     expect(await screen.findByTitle('Créé par une IA')).toHaveTextContent('IA')
   })
 
+  it('says in its header how warm the relation is with the contact', async () => {
+    theApiAnswers(theContact({ temperature: 'hot' }), [])
+
+    await renderTheSpaAt(`/contacts/${ADA}`)
+
+    expect(await screen.findByText('Opportunité ouverte')).toBeInTheDocument()
+  })
+
   it('does not badge a contact collected by hand', async () => {
     theApiAnswers(theContact({ createdByAnAI: false }), [])
 

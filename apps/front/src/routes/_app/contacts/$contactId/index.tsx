@@ -50,6 +50,7 @@ import { FeedAndRail, Rail } from '@/shared/ui/feed-and-rail'
 import { ErrorState } from '@/shared/ui/feedback/error-state'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
+import { TemperatureBadge } from '@/shared/ui/temperature-badge'
 
 export const Route = createFileRoute('/_app/contacts/$contactId/')({
   params: uuidParams('contactId'),
@@ -100,7 +101,8 @@ function ContactPage() {
           </span>
         }
         description={
-          <span className="flex flex-wrap gap-2">
+          <span className="flex flex-wrap items-center gap-2">
+            <TemperatureBadge temperature={contact.temperature} className="text-sm" />
             {contact.jobTitle && <Badge variant="secondary">{contact.jobTitle}</Badge>}
             {contact.masked && <Badge variant="outline">{t('contacts.masked')}</Badge>}
             {contact.createdByAnAI && <CreatedByAnAIBadge />}
