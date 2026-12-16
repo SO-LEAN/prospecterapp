@@ -811,6 +811,7 @@ export const fr = {
     },
     unnamed: 'Contact sans nom',
     masked: 'Données masquées',
+    noExchange: 'Aucun échange',
     menu: 'Autres actions',
     rail: 'Le contact et ses coordonnées',
     organizationsOf: 'Organisations {{name, de}}',
@@ -818,6 +819,7 @@ export const fr = {
     columns: {
       contact: 'Contact',
       organization: 'Organisation',
+      lastExchange: 'Dernier échange',
       tags: 'Tags',
       reach: 'Joindre',
       preview: 'Aperçu',
