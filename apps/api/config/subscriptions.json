@@ -184,7 +184,7 @@
   "prospecting-track-won-opportunity": {
     "context": "prospecting",
     "sources": ["prospecter.sales"],
-    "events": ["OpportunityFactsChanged.v2"],
+    "events": ["OpportunityFactsChanged.v2", "OpportunityFactsChanged.v3"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackOpportunityPolicy",
     "inbox": false
   },
@@ -233,7 +233,7 @@
   "reporting-figures": {
     "context": "reporting",
     "sources": ["prospecter.prospecting", "prospecter.personal-data", "prospecter.sales"],
-    "events": ["OrganizationFactsChanged.v1", "OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3", "ExchangeFactsChanged.v1", "ExchangeFactsChanged.v2", "ExchangeFactsChanged.v3", "ExchangeFactsChanged.v4", "ContactFactsChanged.v1", "ContactFactsChanged.v2", "OpportunityFactsChanged.v1", "OpportunityFactsChanged.v2"],
+    "events": ["OrganizationFactsChanged.v1", "OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3", "ExchangeFactsChanged.v1", "ExchangeFactsChanged.v2", "ExchangeFactsChanged.v3", "ExchangeFactsChanged.v4", "ContactFactsChanged.v1", "ContactFactsChanged.v2", "OpportunityFactsChanged.v1", "OpportunityFactsChanged.v2", "OpportunityFactsChanged.v3"],
     "policy": "Prospecter\\Core\\Reporting\\Application\\Policy\\RecordFactsPolicy",
     "inbox": false
   },

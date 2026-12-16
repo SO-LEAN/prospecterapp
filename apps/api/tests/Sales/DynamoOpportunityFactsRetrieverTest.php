@@ -7,6 +7,7 @@ namespace Tests\App\Sales;
 use Prospecter\Core\Sales\Application\Port\OpportunityFactsRetriever;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\Sales\Domain\Exception\UnknownOpportunity;
+use Prospecter\Core\Sales\Domain\Model\ContactId;
 use Prospecter\Core\Sales\Domain\Model\Deal;
 use Prospecter\Core\Sales\Domain\Model\Engagement;
 use Prospecter\Core\Sales\Domain\Model\LossReason;
@@ -57,6 +58,15 @@ class DynamoOpportunityFactsRetrieverTest extends ApiTestCase
         );
     }
 
+    public function testTheFactsNameTheInterlocutor(): void
+    {
+        $nicolas = new ContactId(self::newIdentity());
+        $opportunity = $this->anOpportunity($nicolas);
+        $this->opportunities()->save($opportunity);
+
+        $this->assertSame($nicolas->value, $this->retriever()->of($this->account, $opportunity->id())->interlocutorId);
+    }
+
     public function testARemovedOpportunityIsUnknown(): void
     {
         $opportunity = $this->anOpportunity();
@@ -92,9 +102,9 @@ class DynamoOpportunityFactsRetrieverTest extends ApiTestCase
         return array_map(static fn (OpportunityFactsResponse $opportunity): string => $opportunity->opportunityId, $facts);
     }
 
-    private function anOpportunity(): Opportunity
+    private function anOpportunity(?ContactId $interlocutor = null): Opportunity
     {
-        $deal = new Deal(OpportunityName::of('Audit SI 2027'), new OrganizationId(self::SAFRAN), null, null, Engagement::of(null, null, null));
+        $deal = new Deal(OpportunityName::of('Audit SI 2027'), new OrganizationId(self::SAFRAN), null, $interlocutor, Engagement::of(null, null, null));
 
         return Opportunity::open(new Gesture($this->account, $this->member, new \DateTimeImmutable(self::OPENED)), new OpportunityId(self::newIdentity()), $deal, new EveryContactIsAnInterlocutor());
     }

@@ -155,6 +155,7 @@ final class OpportunityDocument
             null === $outcome ? null : ($outcome->isWon() ? self::WON : self::LOST),
             $outcome?->lossReason?->value,
             $outcome?->closedAt,
+            Typed::stringOrNull($document['interlocutor']),
         );
     }
 
