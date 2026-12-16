@@ -1775,6 +1775,8 @@ export const fr = {
   },
   superAdministrator: {
     enter: 'Super administrateur',
+    enterAwaiting_one: 'Super administrateur, {{count}} inscription en attente',
+    enterAwaiting_other: 'Super administrateur, {{count}} inscriptions en attente',
     banner: 'Mode super administrateur',
     menu: 'Menu du super administrateur',
     back: 'Revenir à Prospecter',

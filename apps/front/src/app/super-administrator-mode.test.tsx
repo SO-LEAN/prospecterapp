@@ -223,6 +223,77 @@ describe('the super administrator’s mode', () => {
     expect(screen.queryByRole('link', { name: 'Super administrateur' })).not.toBeInTheDocument()
   })
 
+  describe('the bubble on its button', () => {
+    /** The app's staleTime: a mount does not read the count again, only a decision that marks it stale does. */
+    const AS_FRESH_AS_IN_THE_APP = 30_000
+    const counting = (count: number) => ({
+      count,
+      _links: { self: { href: '/api/sign-ups/awaiting-validation', method: 'GET' } },
+    })
+
+    it('counts the sign-ups awaiting validation', async () => {
+      theApiAnswers(aSuperAdministrator, { '/api/sign-ups/awaiting-validation': counting(3) })
+      await renderTheSpaAt('/catalogue')
+
+      const button = await screen.findByRole('link', {
+        name: 'Super administrateur, 3 inscriptions en attente',
+      })
+      expect(within(button).getByText('3')).toBeInTheDocument()
+    })
+
+    it('names its button in one label, since a browser puts a space before the bubble’s own text', async () => {
+      theApiAnswers(aSuperAdministrator, { '/api/sign-ups/awaiting-validation': counting(1) })
+      await renderTheSpaAt('/catalogue')
+
+      const button = await screen.findByRole('link', { name: /^Super administrateur.*attente$/ })
+      expect(button).toHaveAttribute('aria-label', 'Super administrateur, 1 inscription en attente')
+    })
+
+    it('shows no bubble while nothing awaits validation', async () => {
+      const { read } = theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups/awaiting-validation': counting(0),
+      })
+      await renderTheSpaAt('/catalogue')
+
+      await waitFor(() => expect(read).toContain('/api/sign-ups/awaiting-validation'))
+      const button = await screen.findByRole('link', { name: 'Super administrateur' })
+      expect(within(button).queryByText('0')).not.toBeInTheDocument()
+    })
+
+    it('reads no count for another member', async () => {
+      const { read } = theApiAnswers(aMember)
+      await renderTheSpaAt('/catalogue')
+
+      await screen.findByRole('button', { name: 'Nouveau' })
+      expect(read).not.toContain('/api/sign-ups/awaiting-validation')
+    })
+
+    it('counts one fewer once a decision is taken in the mode', async () => {
+      let decided = false
+      theApiAnswers(aSuperAdministrator, {
+        '/api/sign-ups/awaiting-validation': () => Response.json(counting(decided ? 2 : 3)),
+        '/api/sign-ups?list=toValidate': listOf('toValidate', atelierMartin),
+        [`POST /api/sign-ups/${MARTIN}/freeze`]: { ...atelierMartin, status: 'frozen' },
+      })
+      const router = await renderTheSpaAt('/catalogue')
+      router.options.context.queryClient.setDefaultOptions({
+        queries: { staleTime: AS_FRESH_AS_IN_THE_APP, retry: false },
+      })
+      await screen.findByRole('link', { name: 'Super administrateur, 3 inscriptions en attente' })
+      await router.navigate({ to: '/super-admin/sign-ups' })
+      const martin = await screen.findByRole('listitem', { name: 'Atelier Martin' })
+
+      decided = true
+      await userEvent.click(within(martin).getByRole('button', { name: 'Geler' }))
+      await screen.findByText('L’inscription est gelée.')
+      await userEvent.click(screen.getByRole('link', { name: 'Revenir à Prospecter' }))
+
+      expect(
+        await screen.findByRole('link', { name: 'Super administrateur, 2 inscriptions en attente' }),
+      ).toBeInTheDocument()
+    })
+  })
+
   it('keeps its screens from any other member, without reading the sign-ups', async () => {
     const { read } = theApiAnswers(aMember)
     await renderTheSpaAt('/super-admin/sign-ups')
