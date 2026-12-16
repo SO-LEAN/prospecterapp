@@ -464,6 +464,18 @@ final class OrganizationContext implements Context
         $this->found = $this->application->searchProspectedOrganizations(new SearchProspectedOrganizations($this->me(), $this->application->now(), temperatures: array_map(Vocabulary::temperature(...), $labels[1])));
     }
 
+    #[When('je liste mes organisations de la plus chaude à la plus froide')]
+    public function iListMyOrganizationsFromTheWarmest(): void
+    {
+        $this->listInOrder(OrganizationOrder::Warmest);
+    }
+
+    #[When('je liste mes organisations de la plus froide à la plus chaude')]
+    public function iListMyOrganizationsFromTheColdest(): void
+    {
+        $this->listInOrder(OrganizationOrder::Coldest);
+    }
+
     #[When('je liste mes organisations du dernier échange le plus ancien au plus récent')]
     public function iListMyOrganizationsFromTheOldestLastExchange(): void
     {
