@@ -7,7 +7,7 @@
     "PHONE": { "partition": "PHONEPK", "sort": "PHONESK", "projection": "KEYS_ONLY" }
   },
   "tables": {
-    "accounts": { "indexes": ["GSI1"], "publishes": true },
+    "accounts": { "indexes": ["GSI1", "GSI2"], "publishes": true },
     "booking": { "indexes": [], "publishes": true },
     "campaigns": { "indexes": [], "publishes": true },
     "connectors": { "indexes": ["GSI1", "GSI2"], "publishes": true },

@@ -46,4 +46,12 @@ final class AccountsKeys
     {
         return 'SIGN_UPS#'.$list;
     }
+
+    /**
+     * The sign-ups that stand in one status (a `SignUpStatus` value), listed in `GSI2` by their ids.
+     */
+    public static function signUpsWith(string $status): string
+    {
+        return 'SIGN_UPS_WITH#'.$status;
+    }
 }

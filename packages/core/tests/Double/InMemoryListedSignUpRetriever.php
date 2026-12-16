@@ -41,6 +41,11 @@ final readonly class InMemoryListedSignUpRetriever implements ListedSignUpRetrie
         return self::listed($this->database->signUp($id->value) ?? throw UnknownSignUp::identifiedBy($id));
     }
 
+    public function countWith(SignUpStatus $status): int
+    {
+        return count(array_filter($this->database->signUps(), static fn (SignUp $signUp): bool => $status === StateOf::the($signUp)->object('status', SignUpStatus::class)));
+    }
+
     private static function listed(SignUp $signUp): ListedSignUp
     {
         $state = StateOf::the($signUp);

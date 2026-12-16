@@ -9,6 +9,7 @@ use Prospecter\Core\Accounts\Application\SignUp\SignUpPage;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownSignUp;
 use Prospecter\Core\Accounts\Domain\Model\SignUpId;
 use Prospecter\Core\Accounts\Domain\Model\SignUpList;
+use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
 
 /**
  * Reads the sign-ups as a super administrator sees them, without restoring them (ADR 0088). Each one stands in the
@@ -25,4 +26,9 @@ interface ListedSignUpRetriever
      * @throws UnknownSignUp
      */
     public function of(SignUpId $id): ListedSignUp;
+
+    /**
+     * How many sign-ups stand in this status.
+     */
+    public function countWith(SignUpStatus $status): int;
 }

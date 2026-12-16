@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 /**
  * The sign-ups in the Accounts table. Each sign-up is a document under `SIGN_UP#<id>` / `SIGN_UP`. It keeps no email:
  * Cognito keeps the one its person signs in with. `GSI1` lists each sign-up by its id under the list it stands in,
- * `SIGN_UPS#<list>`.
+ * `SIGN_UPS#<list>`, and `GSI2` under its status, `SIGN_UPS_WITH#<status>`.
  */
 final readonly class DynamoSignUpRepository implements SignUpRepository
 {
@@ -75,17 +75,20 @@ final readonly class DynamoSignUpRepository implements SignUpRepository
     {
         $state = Hydrator::stateOf($signUp);
         $id = Typed::object($state['id'], SignUpId::class)->value;
+        $status = Typed::object($state['status'], SignUpStatus::class)->value;
 
         return [
             'PK' => AccountsKeys::signUp($id),
             'SK' => AccountsKeys::SIGN_UP,
             'GSI1PK' => AccountsKeys::signUpsIn($signUp->listedIn()->value),
             'GSI1SK' => $id,
+            'GSI2PK' => AccountsKeys::signUpsWith($status),
+            'GSI2SK' => $id,
             'signUp' => [
                 'id' => $id,
                 'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
                 'legalIdentity' => Documents::legalIdentity(Typed::object($state['legalIdentity'], LegalIdentity::class)),
-                'status' => Typed::object($state['status'], SignUpStatus::class)->value,
+                'status' => $status,
                 'createdAt' => Documents::moment(Typed::object($state['createdAt'], \DateTimeImmutable::class)),
                 'modifiedAt' => Documents::moment(Typed::object($state['modifiedAt'], \DateTimeImmutable::class)),
                 'attempts' => Typed::int($state['attempts']),
