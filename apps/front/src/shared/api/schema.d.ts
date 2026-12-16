@@ -1279,6 +1279,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the accounts of the organizations that use Prospecter, the newest first, to attach a sign-up to one */
+        get: operations["get_api_accounts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sign-ups/{id}/refusal": {
         parameters: {
             query?: never;
@@ -2833,6 +2850,10 @@ export interface components {
              * @default []
              */
             roles: ("prospector" | "personalData" | "administrator")[];
+        };
+        AccountListQuery: {
+            /** @default null */
+            after: string | null;
         };
         SignUpListQuery: {
             /**
@@ -4407,6 +4428,18 @@ export interface components {
         SignUpCountResource: {
             count: number;
             _links: components["schemas"]["SignUpCountLinksResource"];
+        };
+        ListedAccountResource: {
+            id: string;
+            corporateName?: string | null;
+        };
+        AccountListLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            next?: components["schemas"]["LinkResource"];
+        };
+        AccountListResource: {
+            items: components["schemas"]["ListedAccountResource"][];
+            _links: components["schemas"]["AccountListLinksResource"];
         };
         ToDoListLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -9927,6 +9960,53 @@ export interface operations {
             };
             /** @description The sign-up awaits no decision: its email is unconfirmed, or it is frozen, refused or accepted already */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    get_api_accounts_list: {
+        parameters: {
+            query?: {
+                after?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A slice of the accounts, the next one at the link next */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountListResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a super administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description An unknown query parameter */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
