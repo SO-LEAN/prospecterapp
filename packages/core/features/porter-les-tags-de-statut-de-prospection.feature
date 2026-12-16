@@ -58,3 +58,18 @@ Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut
     Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
     Quand j'efface la fiche de "Nicolas Bonnet"
     Alors aucun statut n'est gardé pour "Nicolas Bonnet"
+
+  Scénario: Les tags de statut se reconstruisent
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai gagné "Audit SI 2027"
+    Et les tags calculés de "SOLEAN IT" ont été perdus
+    Quand les tags calculés sont reconstruits
+    Et je cherche mes contacts tagués "#IN_CONVERSATION"
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |
+    Quand je cherche mes organisations taguées "#CUSTOMER"
+    Alors la liste affiche :
+      | nom    |
+      | Safran |

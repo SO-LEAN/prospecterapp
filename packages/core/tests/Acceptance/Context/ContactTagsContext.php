@@ -36,6 +36,7 @@ final class ContactTagsContext implements Context
     public function theComputedTagsOfWereLost(string $account): void
     {
         $this->application->campaignsFacts->loseEveryFactOf($this->scenario->accountIdOf($account));
+        $this->application->database->loseCampaignsStatusesOf($this->scenario->accountIdOf($account)->value);
     }
 
     #[When('je consulte les tags de :name')]
