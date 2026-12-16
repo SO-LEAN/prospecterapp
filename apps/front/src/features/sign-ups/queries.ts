@@ -1,4 +1,4 @@
-import { infiniteQueryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { fetchClient } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
 import { dataOf, nextSliceOf } from '@/shared/api/slices'
@@ -20,4 +20,15 @@ export const signUpSlicesQuery = (list: SignUpList) =>
       ),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (slice) => nextSliceOf(slice._links),
+  })
+
+/**
+ * How many sign-ups await the super administrator's decision: confirmed, and neither frozen nor decided. The API counts
+ * them, never the front. Its key sits under the lists' key, so a decision marks it stale with them.
+ */
+export const signUpsAwaitingValidationQuery = () =>
+  queryOptions({
+    queryKey: [...signUpKeys.all, 'awaiting-validation'],
+    queryFn: async ({ signal }) =>
+      dataOf(await fetchClient.GET('/api/sign-ups/awaiting-validation', { signal })),
   })

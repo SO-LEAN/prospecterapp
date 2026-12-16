@@ -4,7 +4,9 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountQuery } from '@/features/account/queries'
+import { signUpsAwaitingValidationQuery } from '@/features/sign-ups/queries'
 import { cn } from '@/shared/lib/utils'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 
 const ENTRIES = [
@@ -63,21 +65,40 @@ export function SuperAdministratorShell({ children }: { children: ReactNode }) {
   )
 }
 
-/** The way into the mode, beside « Nouveau », shown only while my account leads me to the sign-ups. */
+/**
+ * The way into the mode, beside « Nouveau », shown only while my account leads me to the sign-ups. A bubble counts the
+ * sign-ups awaiting validation.
+ */
 export function SuperAdministratorModeButton() {
   const { t } = useTranslation()
   const { data: account } = useQuery(accountQuery())
+  const awaiting = useQuery({ ...signUpsAwaitingValidationQuery(), enabled: !!account?._links.signUps })
   if (!account?._links.signUps) return null
+  const count = awaiting.data?.count ?? 0
 
   return (
     <Button
       asChild
       size="sm"
-      className="bg-super-administrator text-super-administrator-foreground hover:bg-super-administrator/90"
+      className={cn(
+        'relative bg-super-administrator text-super-administrator-foreground hover:bg-super-administrator/90',
+        count > 0 && 'has-[>svg]:pr-6',
+      )}
     >
-      <Link to="/super-admin/sign-ups">
+      <Link
+        to="/super-admin/sign-ups"
+        aria-label={count > 0 ? t('superAdministrator.enterAwaiting', { count }) : undefined}
+      >
         <ShieldCheck aria-hidden />
         {t('superAdministrator.enter')}
+        {count > 0 && (
+          <Badge
+            aria-hidden
+            className="-top-2 -right-2.5 absolute min-w-5 bg-warning px-1.5 text-foreground tabular-nums ring-2 ring-background"
+          >
+            {count}
+          </Badge>
+        )}
       </Link>
     </Button>
   )
