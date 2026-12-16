@@ -122,3 +122,16 @@ Fonctionnalité: Suivre le dernier échange avec un contact
     Alors je vois le dernier échange de mes contacts :
       | contact        | dernier échange |
       | Nicolas Bonnet |                 |
+
+  @RebuildFollowUps
+  Scénario: Le recalcul du suivi retrouve le dernier échange de chaque contact
+    Soit les réactions aux gestes n'ont pas encore suivi
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Quand le suivi des contacts est recalculé
+    Et je consulte le dernier échange de mes contacts :
+      | Nicolas Bonnet |
+      | Claire Martin  |
+    Alors je vois le dernier échange de mes contacts :
+      | contact        | dernier échange           |
+      | Nicolas Bonnet | Appel du 15/11/2026 09:00 |
+      | Claire Martin  |                           |

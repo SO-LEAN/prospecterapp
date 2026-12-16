@@ -33,6 +33,12 @@ final class LastExchangesOfContactsContext implements Context
         $this->application->followUpSources->lagBehind();
     }
 
+    #[When('le suivi des contacts est recalculé')]
+    public function theFollowUpsAreRebuilt(): void
+    {
+        $this->application->rebuildFollowUps();
+    }
+
     #[When('je consulte le dernier échange de mes contacts :')]
     public function iConsultTheLastExchangeOfMyContacts(TableNode $contacts): void
     {
