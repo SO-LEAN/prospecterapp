@@ -19,6 +19,7 @@ Fonctionnalité: Rattacher une inscription à un compte existant
       | raison sociale de mon organisation | SOLEAN IT                  |
       | mes rôles                          | ROLE_USER, ROLE_PROSPECTOR |
     Et l'inscription de "Solean" a publié « SignUpAttached », sans membre
+    Et le super administrateur ne voit aucune inscription à valider
 
   Scénario: Rattacher une inscription à un compte inconnu est refusé
     Soit l'inscription confirmée de :
