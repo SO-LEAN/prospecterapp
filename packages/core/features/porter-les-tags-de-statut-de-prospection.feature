@@ -48,3 +48,13 @@ Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut
       | Safran |
     Quand je cherche mes organisations taguées "#NEVER_CONTACTED"
     Alors 0 organisation est trouvée
+
+  Scénario: Une organisation qu'on arrête de prospecter emporte son statut et celui de ses contacts effacés
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Quand j'arrête de prospecter "Safran"
+    Alors aucun statut n'est gardé pour "Safran" ni pour "Nicolas Bonnet"
+
+  Scénario: Un contact effacé emporte son statut
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 15/11/2026 à 9h00
+    Quand j'efface la fiche de "Nicolas Bonnet"
+    Alors aucun statut n'est gardé pour "Nicolas Bonnet"

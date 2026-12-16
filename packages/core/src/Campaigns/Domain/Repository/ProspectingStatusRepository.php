@@ -15,4 +15,6 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 interface ProspectingStatusRepository
 {
     public function keep(AccountId $accountId, Holder $holder, ProspectingStatus $status): void;
+
+    public function forget(AccountId $accountId, Holder $holder): void;
 }

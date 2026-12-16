@@ -16,7 +16,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Keeps the prospecting status of an organization or a contact, which sets the tag of its status (ADR 0138). The
- * changes may arrive in any order, so it reads the status again from Prospecting rather than from the change.
+ * changes may arrive in any order, so it reads the status again from Prospecting rather than from the change. A holder
+ * never contacted needs none kept, so its status is forgotten: an organization or a contact whose exchanges went with
+ * it then leaves nothing behind.
  */
 final readonly class RecordProspectingStatusHandler implements CommandHandler
 {
@@ -29,7 +31,13 @@ final readonly class RecordProspectingStatusHandler implements CommandHandler
         $accountId = new AccountId($command->accountId);
         $holder = Holder::of($command->holderKind, $command->holderId);
 
-        $this->statuses->keep($accountId, $holder, $this->statusOf($accountId, $holder));
+        $status = $this->statusOf($accountId, $holder);
+
+        if (ProspectingStatus::NeverContacted === $status) {
+            $this->statuses->forget($accountId, $holder);
+        } else {
+            $this->statuses->keep($accountId, $holder, $status);
+        }
     }
 
     private function statusOf(AccountId $accountId, Holder $holder): ProspectingStatus
