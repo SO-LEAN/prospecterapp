@@ -117,6 +117,7 @@ final class OpportunityDocument
             startsOn: $deal->engagement->startsOn,
             days: $deal->engagement->days,
             estimatedAmount: $deal->engagement->estimatedAmount(),
+            notes: null,
             stages: array_map(static fn (StageEntry $entry): StageInSheet => new StageInSheet($entry->stage->value, $entry->enteredAt), self::stagesOf($document)),
             outcome: null === $outcome ? null : ($outcome->isWon() ? self::WON : self::LOST),
             lossReason: $outcome?->lossReason?->value,

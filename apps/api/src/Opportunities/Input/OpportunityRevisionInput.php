@@ -42,6 +42,7 @@ final readonly class OpportunityRevisionInput
             dailyRate: $this->dailyRate,
             startsOn: OpportunityInput::dayOf($this->startsOn),
             days: $this->days,
+            notes: null,
             executedAt: $at,
         );
     }

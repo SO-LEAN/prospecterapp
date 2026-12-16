@@ -9,7 +9,8 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 
 /**
- * The member corrected what the opportunity carries: its name, end client, interlocutor or engagement.
+ * The member corrected what the opportunity carries: its name, end client, interlocutor, engagement or
+ * notes.
  *
  * @extends OpportunityEvent<MemberId>
  */

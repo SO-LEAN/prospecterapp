@@ -90,6 +90,7 @@ final readonly class InMemoryOpportunitySheetRetriever implements OpportunityShe
             startsOn: $deal->engagement->startsOn,
             days: $deal->engagement->days,
             estimatedAmount: $deal->engagement->estimatedAmount(),
+            notes: $state->stringOrNull('notes'),
             stages: array_map(static fn (StageEntry $entry): StageInSheet => new StageInSheet($entry->stage->value, $entry->enteredAt), $state->listOf('stages', StageEntry::class)),
             outcome: null === $outcome ? null : ($outcome->isWon() ? 'won' : 'lost'),
             lossReason: $outcome?->lossReason?->value,

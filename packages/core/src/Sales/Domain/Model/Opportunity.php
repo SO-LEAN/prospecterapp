@@ -37,6 +37,9 @@ final class Opportunity implements ReleasesEvents
     /** @var list<ExchangeId> the exchanges that made it progress, in the order they were linked */
     private array $exchanges = [];
 
+    /** what the member wrote to keep its context */
+    private ?string $notes = null;
+
     /**
      * @param list<StageEntry> $stages
      */
@@ -107,7 +110,7 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Open or closed, it can be corrected. A new end client must be an organization the account prospects. A new
+     * Open or closed, it can be corrected, and its notes written. A new end client must be an organization the account prospects. A new
      * interlocutor must be a contact of the organization it deals with.
      *
      * @throws UnknownOrganization
@@ -129,6 +132,7 @@ final class Opportunity implements ReleasesEvents
             self::ensureTheInterlocutorIsAContact($this->accountId, $deal, $interlocutors);
         }
         $this->deal = $deal;
+        $this->notes = self::notesOf($revision->notes);
         $this->modifiedAt = $gesture->at;
         $this->recordThat(new OpportunityRevised($this->accountId, $gesture->by, $this->id, $gesture->at));
     }
@@ -236,6 +240,14 @@ final class Opportunity implements ReleasesEvents
         $current = $this->deal->interlocutor;
 
         return null !== $deal->interlocutor && (null === $current || !$deal->interlocutor->equals($current));
+    }
+
+    /**
+     * Blank notes are no notes.
+     */
+    private static function notesOf(?string $typed): ?string
+    {
+        return '' === trim($typed ?? '') ? null : $typed;
     }
 
     private function close(Outcome $outcome, \DateTimeImmutable $at): void

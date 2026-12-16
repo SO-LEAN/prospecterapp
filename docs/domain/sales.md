@@ -18,6 +18,7 @@ Each lane alone: [Facts](../event-storming/sales/facts.svg), [Opportunity](../ev
   - an optional **interlocutor**, a contact of the organization it deals with (`ContactId`, its id only);
   - its **engagement** (`Engagement`): an optional daily rate in euro cents, start date and duration in days;
   - the **exchange it was opened from**, if any (`ExchangeId`).
+- **Notes**: the free text a member writes on an opportunity to keep its context (the client, what was said, why it was won or lost). An opportunity has none at first.
 - **Estimated amount**: the daily rate times the days, in euro cents. It is computed in the core (`Engagement::estimatedAmount()`), never in the front. Without a rate or days, there is none.
 - **Stage** (`OpportunityStage`), in order: `Discovery`, `Qualification`, `Proposal`, `ClientInterviews`, `Negotiation`. A new opportunity starts at `Discovery`.
 - **Stage entry** (`StageEntry`): a stage the opportunity entered, with its moment. The opportunity keeps them all in its state, in order: its timeline.
@@ -34,7 +35,7 @@ Each lane alone: [Facts](../event-storming/sales/facts.svg), [Opportunity](../ev
 - A member moves an opportunity to any stage, forward or back (`MoveOpportunity`). It enters the stage at that moment. Moving it to its current stage changes nothing and publishes nothing. An unknown stage is refused (`UnknownStage`). Won and lost are refused too: a member closes an opportunity rather than moving it there (`ClosingIsNotAMove`).
 - A member wins an opportunity at the stage it reached (`WinOpportunity`), or loses it for a reason (`LoseOpportunity`). A loss without a known reason is refused (`LossWithoutReason`). A blank comment is no comment.
 - A closed opportunity is never reopened: the member opens a new one, so the figures stay right. It can no longer move, and it cannot be won or lost again (`ClosedOpportunity`). It can still be revised, erased, and linked to exchanges (`OpportunityPossibilities`).
-- A member revises an opportunity, open or closed (`ReviseOpportunity`): its name, end client, interlocutor and engagement. The organization it deals with and the exchange it was opened from stay. A new end client must be an organization the account prospects (`UnknownOrganization`). The end client it already has stays, even once it is no longer prospected. A new interlocutor must be a contact of the organization. An interlocutor the opportunity already names stays, even once they leave the organization.
+- A member revises an opportunity, open or closed (`ReviseOpportunity`): its name, end client, interlocutor, engagement and notes. Blank notes are no notes. The notes are taken as typed: a member may write a name or an email in them, as in an organization's observations. They stay when the account stops prospecting its organization: they belong to Sales. The organization it deals with and the exchange it was opened from stay. A new end client must be an organization the account prospects (`UnknownOrganization`). The end client it already has stays, even once it is no longer prospected. A new interlocutor must be a contact of the organization. An interlocutor the opportunity already names stays, even once they leave the organization.
 - A member erases an opportunity after a typing error, open or closed (`EraseOpportunity`).
 - A member links an exchange to an opportunity, open or closed (`LinkExchangeToOpportunity`), and unlinks it (`UnlinkExchangeFromOpportunity`). The exchange must be kept for the organization the opportunity deals with or for its end client (`ExchangeOfAnotherOrganization`). An unknown exchange is not found (`UnknownExchange`). Linking an exchange already linked, or unlinking one not linked, changes nothing and publishes nothing.
 - When Prospecting logs, plans or imports an exchange, Sales links it to the only open opportunity of the organizations that keep it, end clients included. Nobody is its author (`LinkExchangeToItsOnlyOpenOpportunity`). With none or several, the member chooses. Only the exchange's creation links it: a later change does not link it again, so an unlinking stays.
@@ -56,7 +57,7 @@ Its domain events stay in the context: `OpportunityOpened`, `OpportunityMoved` (
 
 ## Features
 
-`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-l-historique-des-opportunites`, `consulter-les-opportunites`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`, `lier-un-echange-a-une-opportunite`, `publier-les-faits-de-sales`. Each intent's feature checks the event it records.
+`ouvrir-une-opportunite`, `faire-changer-une-opportunite-d-etape`, `clore-une-opportunite`, `corriger-ou-effacer-une-opportunite`, `consulter-une-opportunite`, `consulter-mon-pipeline`, `consulter-l-historique-des-opportunites`, `consulter-les-opportunites`, `ecrire-des-notes-sur-une-opportunite`, `les-opportunites-d-une-organisation-qu-on-ne-prospecte-plus`, `lier-un-echange-a-une-opportunite`, `publier-les-faits-de-sales`. Each intent's feature checks the event it records.
 
 ## In the code
 

@@ -36,6 +36,7 @@ final readonly class OpportunitySheet
         public ?\DateTimeImmutable $startsOn,
         public ?int $days,
         public ?int $estimatedAmount,
+        public ?string $notes,
         public array $stages,
         public ?string $outcome,
         public ?string $lossReason,
