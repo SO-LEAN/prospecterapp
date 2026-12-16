@@ -10,6 +10,7 @@ use Prospecter\Core\Accounts\Domain\Event\RemindersChanged;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
+use Prospecter\Core\Accounts\Domain\Rule\WorkingRole;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
 use Prospecter\Core\SharedKernel\Domain\Event\ReleasesEvents;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
@@ -78,8 +79,8 @@ final class Member implements ReleasesEvents
      */
     private static function ensureAWorkingRoleAmong(array $roles): void
     {
-        if ([] === array_diff(array_map(static fn (Role $role): string => $role->value, $roles), [Role::User->value])) {
-            throw MemberWithoutRole::because('A member needs at least one role: prospector, personal data or administrator', 'roles');
+        if (!WorkingRole::isAmong(...$roles)) {
+            throw MemberWithoutRole::noWorkingRole();
         }
     }
 
