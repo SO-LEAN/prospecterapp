@@ -33,7 +33,7 @@ final readonly class SearchContactsTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'search-contacts', description: 'Search the account\'s contacts by the start of their name, with their organizations, their last exchange held, their prospecting status (never contacted, contacted or in conversation, deduced from all the exchanges with them), their temperature (hot while an open opportunity names them, then warm, mild, cool or cold from their last exchange held, none without one) and their tags, the most recent first, by slices. With the right to manage personal data, it also searches by e-mail.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'search-contacts', description: 'Search the account\'s contacts by the start of their name, with their organizations, their last exchange held, their prospecting status (never contacted, contacted or in conversation, deduced from all the exchanges with them), their temperature (hot while an open opportunity names them, then warm, mild, cool or cold from the last conversation with them (a call, a meeting or a video call done, or a message received), none without one) and their tags, the most recent first, by slices. With the right to manage personal data, it also searches by e-mail.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(string $q = '', ?string $after = null): array
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');

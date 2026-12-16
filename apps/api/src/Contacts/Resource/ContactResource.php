@@ -22,7 +22,7 @@ use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 final readonly class ContactResource
 {
     public const array PROSPECTING_STATUSES = ['neverContacted', 'contacted', 'inConversation'];
-    public const string TEMPERATURE_DESCRIPTION = 'How warm the relation is with the contact, on the reader\'s clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last exchange held with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held';
+    public const string TEMPERATURE_DESCRIPTION = 'How warm the relation is with the contact, on the reader\'s clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last conversation with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without a conversation';
     public const string PROSPECTING_STATUS_DESCRIPTION = 'Where my account stands with the contact, deduced from all the exchanges with them, whatever their organization, never entered: never contacted; contacted, by any exchange; in conversation, once an exchange is held that they sent or that was spoken (a call, a meeting, a video call). Only an organization becomes a client';
 
     /**

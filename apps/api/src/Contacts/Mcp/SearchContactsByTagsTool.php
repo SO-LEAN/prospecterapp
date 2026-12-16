@@ -33,7 +33,7 @@ final readonly class SearchContactsByTagsTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'search-contacts-by-tags', description: 'List and count the contacts that carry every chosen tag, with their organizations, their last exchange held, their prospecting status (never contacted, contacted or in conversation, deduced from all the exchanges with them), their temperature (hot while an open opportunity names them, then warm, mild, cool or cold from their last exchange held, none without one) and their tags, the most recent first, by slices. Choose 1 to 5 tags, by their names without their mark, separated by commas. list-suggested-tags gives the proposed tags.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'search-contacts-by-tags', description: 'List and count the contacts that carry every chosen tag, with their organizations, their last exchange held, their prospecting status (never contacted, contacted or in conversation, deduced from all the exchanges with them), their temperature (hot while an open opportunity names them, then warm, mild, cool or cold from the last conversation with them (a call, a meeting or a video call done, or a message received), none without one) and their tags, the most recent first, by slices. Choose 1 to 5 tags, by their names without their mark, separated by commas. list-suggested-tags gives the proposed tags.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(string $tags, ?string $after = null): array
     {
         $this->access->denyUnlessGranted('ROLE_PROSPECTOR');
