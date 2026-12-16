@@ -508,6 +508,17 @@ describe('the organizations’ table', () => {
       expect(router.state.location.search).toMatchObject({ order: 'lastExchangeAscending' })
     })
 
+    it('describes the list without naming an order, since the sort menu shows it', async () => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        '/api/organizations?q=&order=lastExchangeAscending': aSlice([safran, acme]),
+      })
+      await renderTheSpaAt('/organizations?order=lastExchangeAscending')
+      await screen.findByRole('link', { name: 'Safran SA' })
+
+      expect(screen.getByText('Les organisations que vous prospectez.')).toBeInTheDocument()
+    })
+
     it('keeps only the organizations with nothing planned and nothing to do, once filtered so', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice([acme, safran]),
