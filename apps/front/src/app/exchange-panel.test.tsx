@@ -177,9 +177,9 @@ function iScrollTheWindowTo(top: number) {
 
 /**
  * The API serves my account, Ada, ACME and the exchange given, which offers to open an opportunity. It keeps the
- * commands sent, and opens what it is sent.
+ * commands sent, and opens what it is sent. It never answers the addresses left pending.
  */
-function theApiOpensAnOpportunityFrom(detail: ExchangeDetail) {
+function theApiOpensAnOpportunityFrom(detail: ExchangeDetail, pending: string[] = []) {
   const sent: Array<{ path: string; body: unknown }> = []
   const answers: Record<string, unknown> = {
     '/api/me': me,
@@ -194,6 +194,7 @@ function theApiOpensAnOpportunityFrom(detail: ExchangeDetail) {
   theApi.mockImplementation(async (input) => {
     const request = input as Request
     const { pathname } = new URL(request.url)
+    if (pending.includes(pathname)) return new Promise<Response>(() => {})
     if (request.method === 'POST') {
       sent.push({ path: pathname, body: await request.json() })
       return Response.json({ name: 'Migration cloud' }, { status: 201 })
@@ -547,6 +548,14 @@ describe('the exchange’s panel', () => {
         days: null,
       },
     })
+  })
+
+  it('waits for the name of the organization the exchange is kept for before opening an opportunity', async () => {
+    theApiOpensAnOpportunityFrom({ ...itsDetail, organizationIds: [ACME] }, [`/api/organizations/${ACME}`])
+    await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+
+    expect(await within(panel).findByRole('button', { name: 'Ouvrir une opportunité' })).toBeDisabled()
   })
 
   it('proposes no interlocutor once the exchange’s contact left its organization', async () => {
