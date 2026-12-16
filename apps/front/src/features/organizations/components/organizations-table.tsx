@@ -76,7 +76,7 @@ export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, 
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.status')}
             </th>
-            <th scope="col" className="px-4 py-2.5">
+            <th scope="col" className={cn('px-4 py-2.5', FOLDED_WHEN_NARROW)}>
               {t('temperatures.title')}
             </th>
             <th scope="col" className="px-4 py-2.5">
@@ -176,7 +176,7 @@ function OrganizationRow({
       <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <ProspectingStatus followUp={organization.followUp} flag={toFollowUp && <ToFollowUpFlag />} />
       </td>
-      <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
+      <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE, FOLDED_WHEN_NARROW)}>
         {organization.followUp && <TemperatureBadge temperature={organization.followUp.temperature} />}
       </td>
       <td className={cn('pl-10 md:px-4 md:py-1', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
