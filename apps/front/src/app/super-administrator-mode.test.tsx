@@ -30,10 +30,14 @@ const aMember: Account = {
   _links: { self: { href: '/api/me', method: 'GET' } },
 }
 
-/** My account leads a super administrator, and nobody else, to the sign-ups. */
+/** My account leads a super administrator, and nobody else, to the sign-ups and the school holidays. */
 const aSuperAdministrator: Account = {
   ...aMember,
-  _links: { ...aMember._links, signUps: { href: '/api/sign-ups', method: 'GET' } },
+  _links: {
+    ...aMember._links,
+    signUps: { href: '/api/sign-ups', method: 'GET' },
+    synchronizeSchoolHolidays: { href: '/api/school-holidays/synchronize', method: 'POST' },
+  },
 }
 
 const MARTIN = '0190a1c0-0000-7000-8000-00000000b001'
@@ -108,7 +112,9 @@ function theApiAnswers(me: Account, answers: Record<string, unknown> = {}) {
           .json()
           .catch(() => null),
       )
-      return Response.json(answers[`${request.method} ${url.pathname}`] ?? {})
+      const answer = answers[`${request.method} ${url.pathname}`]
+      if (typeof answer === 'function') return answer()
+      return Response.json(answer ?? {})
     }
     read.push(`${url.pathname}${url.search}`)
     const answered: Record<string, unknown | (() => Response)> = {
@@ -148,7 +154,7 @@ describe('the super administrator’s mode', () => {
       within(menu)
         .getAllByRole('link')
         .map((entry) => entry.textContent),
-    ).toEqual(['Inscriptions à valider', 'Inscriptions refusées'])
+    ).toEqual(['Inscriptions à valider', 'Inscriptions refusées', 'Vacances scolaires'])
     expect(screen.queryByRole('button', { name: 'Nouveau' })).not.toBeInTheDocument()
   })
 
@@ -561,6 +567,57 @@ describe('the super administrator’s mode', () => {
       within(martin).getByRole('button', { name: 'Accepter' }).focus()
 
       expect(await screen.findByRole('listitem', { name: 'Dupont & Fils' })).toBeInTheDocument()
+    })
+  })
+
+  describe('the school holidays', () => {
+    it('synchronizes them with the National Education at once', async () => {
+      const { sent } = theApiAnswers(aSuperAdministrator, {
+        'POST /api/school-holidays/synchronize': () => new Response(null, { status: 204 }),
+      })
+      await renderTheSpaAt('/super-admin/school-holidays')
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Synchroniser les vacances scolaires' }),
+      )
+
+      expect(await screen.findByText('Les vacances scolaires sont synchronisées.')).toBeInTheDocument()
+      expect(sent).toEqual([{ method: 'POST', path: '/api/school-holidays/synchronize' }])
+    })
+
+    it('says the last holidays stay when the National Education does not answer', async () => {
+      theApiAnswers(aSuperAdministrator, {
+        'POST /api/school-holidays/synchronize': () =>
+          Response.json(
+            {
+              title: 'Service Unavailable',
+              status: 503,
+              detail: 'The National Education’s school calendar does not answer for now',
+              reason: 'schoolCalendarUnreachable',
+            },
+            { status: 503 },
+          ),
+      })
+      await renderTheSpaAt('/super-admin/school-holidays')
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Synchroniser les vacances scolaires' }),
+      )
+
+      expect(
+        await screen.findByText(
+          'L’Éducation nationale ne répond pas pour le moment : les dernières vacances scolaires restent, réessayez plus tard.',
+        ),
+      ).toBeInTheDocument()
+    })
+
+    it('are not in the menu of a super administrator whose account does not offer them', async () => {
+      const { synchronizeSchoolHolidays: _, ...links } = aSuperAdministrator._links
+      theApiAnswers({ ...aSuperAdministrator, _links: links }, { '/api/sign-ups': listOf('toValidate') })
+      await renderTheSpaAt('/super-admin/sign-ups')
+
+      const menu = await screen.findByRole('navigation', { name: 'Menu du super administrateur' })
+      expect(within(menu).queryByRole('link', { name: 'Vacances scolaires' })).not.toBeInTheDocument()
     })
   })
 })
