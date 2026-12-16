@@ -104,3 +104,14 @@ Fonctionnalité: Consulter mon pipeline
       | Proposition       | 0      | 0 €            |              |
       | Entretiens client | 0      | 0 €            |              |
       | Négociation       | 0      | 0 €            |              |
+
+  Scénario: Une opportunité qui dort le dit
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et nous sommes le 20/12/2026 à 10h00
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et nous sommes le 31/12/2026 à 10h00
+    Quand je consulte mon pipeline
+    Alors l'étape "Découverte" montre :
+      | nom           | dort depuis |
+      | TMA 2027      |             |
+      | Audit SI 2027 | 21          |

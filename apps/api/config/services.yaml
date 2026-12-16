@@ -98,6 +98,7 @@ services:
     Prospecter\Core\Reporting\Application\FactRecorder: ~
     Prospecter\Core\Reporting\Application\RebuildFigures\SourceFacts: ~
     Prospecter\Core\Connectors\Application\Calendar\CalendarPusher: ~
+    Prospecter\Core\Sales\Application\Opportunity\SleepingDays: ~
     Prospecter\Core\Prospecting\Application\Agenda\PublishedHeldExchanges: ~
     Prospecter\Core\Prospecting\Application\Organization\FollowUpTracker: ~
     Prospecter\Core\Prospecting\Application\Contact\ContactFollowUpTracker: ~
@@ -325,6 +326,7 @@ services:
     Prospecter\Core\Sales\Domain\Port\Interlocutors: '@App\Sales\AntiCorruption\ProspectingInterlocutors'
     Prospecter\Core\Sales\Domain\Port\OpeningExchanges: '@App\Sales\AntiCorruption\ProspectingOpeningExchanges'
     Prospecter\Core\Sales\Domain\Port\LinkableExchanges: '@App\Sales\AntiCorruption\ProspectingLinkableExchanges'
+    Prospecter\Core\Sales\Application\Port\ExchangeMomentsRetriever: '@App\Sales\AntiCorruption\ProspectingExchangeMoments'
     Prospecter\Core\Sales\Domain\Port\KnownContacts: '@App\Sales\AntiCorruption\PersonalDataContacts'
     Prospecter\Core\Booking\Domain\Repository\BookingPageRepository: '@App\Booking\Persistence\DynamoBookingPageRepository'
     Prospecter\Core\Booking\Domain\Repository\AppointmentRepository: '@App\Booking\Persistence\DynamoAppointmentRepository'

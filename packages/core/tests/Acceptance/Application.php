@@ -652,6 +652,7 @@ use Prospecter\Core\Sales\Application\Opportunity\MoveOpportunity\MoveOpportunit
 use Prospecter\Core\Sales\Application\Opportunity\OpenOpportunity\OpenOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\OpportunitySheet;
 use Prospecter\Core\Sales\Application\Opportunity\ReviseOpportunity\ReviseOpportunityHandler;
+use Prospecter\Core\Sales\Application\Opportunity\SleepingDays;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkErasedExchange\UnlinkErasedExchangeHandler;
 use Prospecter\Core\Sales\Application\Opportunity\UnlinkExchangeFromOpportunity\UnlinkExchangeFromOpportunityHandler;
 use Prospecter\Core\Sales\Application\Opportunity\WinOpportunity\WinOpportunityHandler;
@@ -963,6 +964,7 @@ final class Application
     private readonly InMemoryOpportunityFactsRetriever $opportunityFactsRetriever;
     private readonly ListOpportunityFactsHandler $listOpportunityFactsService;
     private readonly AccountsSellers $sellers;
+    private readonly SleepingDays $sleepingDays;
     private readonly ProspectingDealOrganizations $dealOrganizations;
     private ?string $lastBookingCode = null;
     /** @var array<class-string, CommandHandler> */
@@ -1120,6 +1122,7 @@ final class Application
         $this->opportunityFactsRetriever = new InMemoryOpportunityFactsRetriever($database);
         $this->listOpportunityFactsService = new ListOpportunityFactsHandler($this->opportunityFactsRetriever);
         $this->sellers = new AccountsSellers($this->consultMembersService);
+        $this->sleepingDays = new SleepingDays(new ProspectingExchangeMoments($this->consultHeldExchangesService));
         $this->dealOrganizations = new ProspectingDealOrganizations($this->whichAreProspectedService);
 
         foreach ($this->translators() as $translator) {
@@ -1297,7 +1300,7 @@ final class Application
     {
         $kept = new KeptPipeline();
 
-        return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers), $query, $kept) ? $kept->pipeline : null;
+        return $this->ask(new ConsultPipelineHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->pipeline : null;
     }
 
     /**
@@ -1307,7 +1310,7 @@ final class Application
     {
         $kept = new KeptSleepingOpportunities();
 
-        return $this->ask(new ConsultSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, new ProspectingExchangeMoments($this->consultHeldExchangesService)), $query, $kept) ? $kept->sleeping : null;
+        return $this->ask(new ConsultSleepingOpportunitiesHandler(new InMemoryOpportunitySheetRetriever($this->database), $this->sellers, $this->sleepingDays), $query, $kept) ? $kept->sleeping : null;
     }
 
     public function consultOrganization(ConsultOrganization $query): ?OrganizationSheet

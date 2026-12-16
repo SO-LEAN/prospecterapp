@@ -13,6 +13,7 @@ final readonly class OpportunityInPipeline
      * @param int|null     $dailyRate       in euro cents
      * @param int|null     $estimatedAmount in euro cents
      * @param int          $daysInStage     the days since it entered its stage, on the reader's clock
+     * @param int|null     $daysAsleep      the days since its last activity, on the reader's clock, once it sleeps
      * @param list<string> $possibleIntents the names of the intents its state allows (`MoveOpportunity`,
      *                                      `WinOpportunity`, `LoseOpportunity`, `ReviseOpportunity`, `EraseOpportunity`,
      *                                      `LinkExchange`, `UnlinkExchange`)
@@ -26,6 +27,7 @@ final readonly class OpportunityInPipeline
         public ?int $estimatedAmount,
         public int $daysInStage,
         public array $possibleIntents,
+        public ?int $daysAsleep,
     ) {
     }
 }

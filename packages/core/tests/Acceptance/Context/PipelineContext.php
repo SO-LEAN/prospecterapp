@@ -105,6 +105,7 @@ final class PipelineContext implements Context
             'interlocuteur' => $opportunity->interlocutorId,
             'TJM' => null === $opportunity->dailyRate ? null : intdiv($opportunity->dailyRate, self::CENTS).' €',
             'jours dans l\'étape' => (string) $opportunity->daysInStage,
+            'dort depuis' => (string) $opportunity->daysAsleep,
         ], $this->stageNamed($stage)->opportunities);
 
         Expect::same($expected, array_map(static fn (array $row): array => array_intersect_key($row, $expected[0] ?? []), $shown));
