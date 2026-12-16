@@ -683,6 +683,7 @@ export const fr = {
       submit: 'Commencer à prospecter',
       started: 'Vous prospectez {{name}}',
       mayNot: 'Vous ne pouvez pas commencer à prospecter une organisation.',
+      createdWithoutTags: '{{name}} est créée, sans ses tags',
     },
     sections: {
       legalIdentity: 'Identité',

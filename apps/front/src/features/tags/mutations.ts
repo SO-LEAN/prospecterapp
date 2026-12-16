@@ -66,7 +66,8 @@ type NewOrganization = Pick<components['schemas']['OrganizationResource'], 'id' 
 
 /**
  * The tags chosen in a form before the organization existed. They are put once it is created, through the link that
- * the created organization carries. None is put without it.
+ * the created organization carries. None is put without it. The route that creates the organization says why they
+ * were not put.
  */
 export function useTagTheNewOrganization() {
   const store = useStoreTheOrganizationTags()
@@ -74,6 +75,7 @@ export function useTagTheNewOrganization() {
     mutationFn: ({ link, tags }: { organization: NewOrganization; link: Link; tags: string[] }) =>
       perform('tagOrganization', { link, body: { tags } }),
     onSuccess: (answer, { organization }) => store(organization.id, answer),
+    meta: { silentErrors: true },
   })
 
   return (organization: NewOrganization, tags: string[]) =>
