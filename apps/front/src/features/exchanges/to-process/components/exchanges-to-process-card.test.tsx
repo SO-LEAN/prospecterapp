@@ -112,6 +112,7 @@ const toProcess = (
   toDos,
   contactsToAttach,
   toFollowUp: 0,
+  sleepingOpportunities: 0,
   _links: { self: { href: TO_PROCESS, method: 'GET' } },
 })
 

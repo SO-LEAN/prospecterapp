@@ -66,6 +66,7 @@ async function openTheApplication(toDos: ToDoToProcess[]) {
     toDos,
     contactsToAttach: [],
     toFollowUp: 0,
+    sleepingOpportunities: 0,
     _links: { self: { href: '/', method: 'GET' } },
   }
   queryClient.setQueryData(exchangesToProcessQuery().queryKey, toProcess)

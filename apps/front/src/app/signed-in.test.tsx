@@ -123,6 +123,7 @@ function theApiAnswers(...myAccount: Answer[]) {
           toDos: [],
           contactsToAttach: [],
           toFollowUp: 0,
+          sleepingOpportunities: 0,
           _links: { self: { href: pathname, method: 'GET' } },
         },
         200,

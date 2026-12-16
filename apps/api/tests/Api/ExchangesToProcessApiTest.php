@@ -23,6 +23,7 @@ use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ToDoRepository;
 use Prospecter\Core\SharedKernel\Domain\Gesture\Gesture;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
+use Symfony\Component\Clock\MockClock;
 use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
@@ -202,6 +203,22 @@ class ExchangesToProcessApiTest extends ApiTestCase
         $this->requestJson('POST', '/api/organizations/'.$leftQuiet.'/exchanges', ['exchange' => ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
 
         $this->assertSame(1, self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'toFollowUp'));
+    }
+
+    /**
+     * An account of its own, which the demonstration's opportunities leave out: its only opportunity, left alone, counts.
+     */
+    public function testWhatIsToProcessCountsTheSleepingOpportunities(): void
+    {
+        $this->keepTheKernel();
+        $this->login($this->aMemberOfAnotherAccount('stranger'));
+        $organization = self::stringAt($this->requestJson('POST', '/api/organizations', ['legalIdentity' => ['corporateName' => 'Kiabi']]), 'id');
+        $this->requestJson('POST', '/api/opportunities', ['name' => 'Audit SI 2027', 'organizationId' => $organization]);
+        $clock = $this->client->getContainer()->get('clock');
+        self::assertInstanceOf(MockClock::class, $clock);
+        $clock->modify('+15 days');
+
+        $this->assertSame(1, self::valueAt($this->requestJson('GET', self::TO_PROCESS), 'sleepingOpportunities'));
     }
 
     public function testTheTimeZoneOfTheReaderIsOneOfTheWorld(): void

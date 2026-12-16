@@ -35,13 +35,16 @@ use Prospecter\Core\Prospecting\Application\Agenda\Interlocutors;
 use Prospecter\Core\Prospecting\Application\ContactToAttachInList;
 use Prospecter\Core\Prospecting\Application\ExchangeInTimeline;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\ConsultSleepingOpportunities;
+use Prospecter\Core\Sales\Application\Opportunity\ConsultSleepingOpportunities\KeptSleepingOpportunities;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Composes the signed-in member's agenda, calendar, day and exchanges to process (ADR 0217). Each one is a query of
  * Prospecting, which gives the exchanges, the to-dos and their links, and the organizations they are with. Accounts and
- * PersonalData name the persons, joined by their ids.
+ * PersonalData name the persons, joined by their ids. Sales counts the opportunities that sleep among what is to
+ * process.
  */
 final readonly class AgendaComposition
 {
@@ -54,6 +57,8 @@ final readonly class AgendaComposition
         private QueryHandler $consultMyDay,
         #[Target]
         private QueryHandler $consultWhatIsToProcess,
+        #[Target]
+        private QueryHandler $consultSleepingOpportunities,
         private TimelineResourceFactory $timelines,
         private ToDoResourceFactory $toDoResourceFactory,
         private PersonsOfAViewComposition $personsOfAView,
@@ -127,8 +132,20 @@ final readonly class AgendaComposition
                 $presenter->contactToAttachLinks[$contact->personId],
             ), $toProcess->contactsToAttach),
             $toProcess->toFollowUp,
+            $this->countSleepingOpportunities($holder, $at),
             $presenter->links,
         );
+    }
+
+    /**
+     * Sales tells which of the account's opportunities sleep (ADR 0217).
+     */
+    private function countSleepingOpportunities(string $holder, \DateTimeImmutable $at): int
+    {
+        $kept = new KeptSleepingOpportunities();
+        $this->consultSleepingOpportunities->__invoke(new ConsultSleepingOpportunities($holder, $at), $kept);
+
+        return count($kept->sleeping->opportunities ?? []);
     }
 
     /**
