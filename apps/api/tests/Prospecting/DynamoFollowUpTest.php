@@ -20,6 +20,7 @@ use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
@@ -76,7 +77,7 @@ class DynamoFollowUpTest extends ApiTestCase
         $organization = new OrganizationId(self::newIdentity());
         $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
         $sent = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-18 09:00 UTC'), Channel::Email, Direction::Outbound);
-        $followUp = FollowUp::of($accountId, $organization, [$call, $sent], [])->opening(new OpportunityId(self::newIdentity()))->losing(new OpportunityId(self::newIdentity()));
+        $followUp = FollowUp::of($accountId, $organization, [$call, $sent], [])->opening(new OpenOpportunity(new OpportunityId(self::newIdentity()), new ContactId(self::newIdentity()), 3))->losing(new OpportunityId(self::newIdentity()));
 
         self::service(FollowUpRepository::class)->save($followUp);
 
@@ -104,7 +105,7 @@ class DynamoFollowUpTest extends ApiTestCase
         $accountId = new AccountId(self::newIdentity());
         $organization = new OrganizationId(self::newIdentity());
         $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
-        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$call], [])->opening(new OpportunityId(self::newIdentity())));
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$call], [])->opening(new OpenOpportunity(new OpportunityId(self::newIdentity()))));
         $item = self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($accountId->value), FollowUpKeys::organization($organization->value)) ?? [];
         $document = Typed::document($item['followUp'] ?? null);
         unset($document['lastConversation'], $document['openOpportunities'], $document['lostOpportunities']);
