@@ -23,6 +23,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
+use Prospecter\Core\Prospecting\Domain\Model\Temperature;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
@@ -83,6 +84,35 @@ class DynamoFollowUpTest extends ApiTestCase
         $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
 
         $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus(), 'neither an exchange nor a won opportunity counts');
+    }
+
+    public function testAFollowUpIsReadWithItsLastConversation(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
+        $sent = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-18 09:00 UTC'), Channel::Email, Direction::Outbound);
+        $followUp = FollowUp::of($accountId, $organization, [$call, $sent], []);
+
+        self::service(FollowUpRepository::class)->save($followUp);
+
+        $this->assertEquals([$followUp], self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization]));
+    }
+
+    public function testAFollowUpKeptBeforeItsLastConversationReadsWithoutTemperature(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $organization = new OrganizationId(self::newIdentity());
+        $call = new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound);
+        self::service(FollowUpRepository::class)->save(FollowUp::of($accountId, $organization, [$call], []));
+        $item = self::tableOf('prospecting')->item(FollowUpKeys::ofAccount($accountId->value), FollowUpKeys::organization($organization->value)) ?? [];
+        $document = Typed::document($item['followUp'] ?? null);
+        unset($document['lastConversation']);
+        self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
+
+        $kept = self::service(FollowUpRepository::class)->ofOrganizations($accountId, [$organization])[0];
+
+        $this->assertSame(Temperature::None, $kept->temperatureAsOf(new \DateTimeImmutable(self::NOW)));
     }
 
     public function testAFollowUpSavedUnchangedIsNotWrittenAgain(): void

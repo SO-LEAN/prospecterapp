@@ -18,8 +18,9 @@ use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * An organization's follow-up as its item keeps it: moments, channels, counts, the prospecting status its exchanges
- * give and the ids of the opportunities won with it. A follow-up kept before its status reads as never contacted until
- * `app:follow-ups:rebuild` recomputes it.
+ * give, its last conversation and the ids of the opportunities won with it. A follow-up kept before its status reads as
+ * never contacted until `app:follow-ups:rebuild` recomputes it. A follow-up kept before its last conversation reads
+ * as having none until then.
  */
 final class FollowUpDocument
 {
@@ -41,6 +42,7 @@ final class FollowUpDocument
             'statusByExchanges' => Typed::object($state['byExchanges'], ProspectingStatus::class)->value,
             'wonOpportunities' => array_map(strval(...), Typed::objects($state['wonOpportunities'], OpportunityId::class)),
             'erasedOpportunities' => array_map(strval(...), Typed::objects($state['erasedOpportunities'], OpportunityId::class)),
+            'lastConversation' => self::milestoneDocument(Typed::objectOrNull($state['lastConversation'], Milestone::class)),
         ];
     }
 
@@ -59,6 +61,7 @@ final class FollowUpDocument
             'byExchanges' => ProspectingStatus::from(Typed::string($document['statusByExchanges'] ?? ProspectingStatus::NeverContacted->value)),
             'wonOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['wonOpportunities'] ?? [])),
             'erasedOpportunities' => array_map(static fn (string $id): OpportunityId => new OpportunityId($id), Typed::strings($document['erasedOpportunities'] ?? [])),
+            'lastConversation' => null === ($document['lastConversation'] ?? null) ? null : self::milestone($document['lastConversation']),
         ]);
     }
 
