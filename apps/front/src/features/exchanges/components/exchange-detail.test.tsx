@@ -620,7 +620,7 @@ describe('ExchangeDetailSheet', () => {
       linked: true,
       _links: { self: { href: `/api/opportunities/${AUDIT}`, method: 'GET' } },
     }
-    const theirNames: OpportunitiesOf = (opportunities) => (
+    const theirNames: OpportunitiesOf = ({ opportunities }) => (
       <p>{opportunities.map(({ name }) => name).join(', ')}</p>
     )
 

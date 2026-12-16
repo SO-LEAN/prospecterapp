@@ -175,6 +175,34 @@ function iScrollTheWindowTo(top: number) {
   document.dispatchEvent(new Event('scroll'))
 }
 
+/**
+ * The API serves my account, Ada, ACME and the exchange given, which offers to open an opportunity. It keeps the
+ * commands sent, and opens what it is sent.
+ */
+function theApiOpensAnOpportunityFrom(detail: ExchangeDetail) {
+  const sent: Array<{ path: string; body: unknown }> = []
+  const answers: Record<string, unknown> = {
+    '/api/me': me,
+    '/api/me/connections': { connections: [], _links: {} },
+    [`/api/contacts/${ADA}`]: ada,
+    [`/api/organizations/${ACME}`]: acme,
+    [`/api/exchanges/${VIDEO_CALL}`]: {
+      ...detail,
+      _links: { ...detail._links, openOpportunity: { href: '/api/opportunities', method: 'POST' } },
+    },
+  }
+  theApi.mockImplementation(async (input) => {
+    const request = input as Request
+    const { pathname } = new URL(request.url)
+    if (request.method === 'POST') {
+      sent.push({ path: pathname, body: await request.json() })
+      return Response.json({ name: 'Migration cloud' }, { status: 201 })
+    }
+    return Response.json(answers[pathname] ?? nothingYet)
+  })
+  return sent
+}
+
 describe('the exchange’s panel', () => {
   it('opens an exchange of a card’s timeline, its address naming it', async () => {
     const router = await renderTheSpaAt(`/contacts/${ADA}`)
@@ -489,6 +517,70 @@ describe('the exchange’s panel', () => {
     const theOpportunities = await within(panel).findByRole('list', { name: 'Lier à une opportunité' })
     expect(within(theOpportunities).getByRole('checkbox', { name: 'Audit SI 2027' })).toBeChecked()
     expect(within(theOpportunities).getByRole('checkbox', { name: 'TMA 2027' })).not.toBeChecked()
+  })
+
+  it('opens an opportunity from the exchange, proposing its organization and its contact', async () => {
+    const sent = theApiOpensAnOpportunityFrom({ ...itsDetail, organizationIds: [ACME] })
+    await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+
+    const open = await within(panel).findByRole('button', { name: 'Ouvrir une opportunité' })
+    await waitFor(() => expect(open).toBeEnabled())
+    await userEvent.click(open)
+    const opening = await screen.findByRole('dialog', { name: 'Ouvrir une opportunité' })
+    expect(await within(opening).findByText('ACME')).toBeInTheDocument()
+    expect(within(opening).getByText('Interlocuteur').nextElementSibling).toHaveTextContent(/^Ada Lovelace$/)
+    await userEvent.type(within(opening).getByLabelText('Nom'), 'Migration cloud')
+    await userEvent.click(within(opening).getByRole('button', { name: 'Ouvrir l’opportunité' }))
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).toEqual({
+      path: '/api/opportunities',
+      body: {
+        name: 'Migration cloud',
+        organizationId: ACME,
+        interlocutorId: ADA,
+        exchangeId: VIDEO_CALL,
+        endClientId: null,
+        dailyRate: null,
+        startsOn: null,
+        days: null,
+      },
+    })
+  })
+
+  it('proposes no interlocutor once the exchange’s contact left its organization', async () => {
+    const sent = theApiOpensAnOpportunityFrom({
+      ...itsDetail,
+      organizationIds: [ACME],
+      interlocutor: { ...itsDetail.interlocutor, presence: 'removed' },
+    })
+    await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+
+    const open = await within(panel).findByRole('button', { name: 'Ouvrir une opportunité' })
+    await waitFor(() => expect(open).toBeEnabled())
+    await userEvent.click(open)
+    const opening = await screen.findByRole('dialog', { name: 'Ouvrir une opportunité' })
+    expect(within(opening).queryByText('Interlocuteur')).not.toBeInTheDocument()
+    await userEvent.type(within(opening).getByLabelText('Nom'), 'Migration cloud')
+    await userEvent.click(within(opening).getByRole('button', { name: 'Ouvrir l’opportunité' }))
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]?.body).toMatchObject({
+      organizationId: ACME,
+      interlocutorId: null,
+      exchangeId: VIDEO_CALL,
+    })
+  })
+
+  it('offers to open no opportunity from an exchange that does not link it', async () => {
+    theApiAnswers({ [`/api/exchanges/${VIDEO_CALL}`]: { ...itsDetail, organizationIds: [ACME] } })
+    await renderTheSpaAt(`/organizations?exchange=${VIDEO_CALL}`)
+
+    const panel = await screen.findByRole('dialog', { name: 'Échange' })
+    await within(panel).findByText('Présenter la démonstration')
+    expect(within(panel).queryByRole('button', { name: 'Ouvrir une opportunité' })).not.toBeInTheDocument()
   })
 
   it('opens an exchange of my calendar, its address naming it beside the view and the day', async () => {
