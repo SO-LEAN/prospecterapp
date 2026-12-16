@@ -1,5 +1,5 @@
 # language: fr
-@PutTags @SearchContactsByTags @SearchOrganizationsByTags @RecordProspectingStatus
+@PutTags @SearchContactsByTags @SearchOrganizationsByTags @RecordProspectingStatus @ConsultSuggestedTags @RebuildTags
 Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut de prospection
   En tant que prospecteur
   Je veux retrouver mes organisations et mes contacts selon où j'en suis avec eux
@@ -73,3 +73,7 @@ Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut
     Alors la liste affiche :
       | nom    |
       | Safran |
+
+  Scénario: Les tags de statut sont proposés avec les autres tags automatiques, pour chercher
+    Alors les tags automatiques proposés de mon compte sont "#EMAIL #PHONE #SMS #LINKEDIN #NEVER_CONTACTED #CONTACTED #IN_CONVERSATION"
+    Et les tags automatiques proposés pour chercher mes organisations sont "#NEVER_CONTACTED #CONTACTED #IN_CONVERSATION #CUSTOMER"

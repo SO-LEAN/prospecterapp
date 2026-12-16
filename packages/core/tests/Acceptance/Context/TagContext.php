@@ -110,6 +110,12 @@ final class TagContext implements Context
         Expect::same($tags, implode(' ', $this->suggested()->automatic));
     }
 
+    #[Then('les tags automatiques proposés pour chercher mes organisations sont :tags')]
+    public function theProposedAutomaticTagsOfTheOrganizationsAre(string $tags): void
+    {
+        Expect::same($tags, implode(' ', $this->suggested()->ofOrganizations));
+    }
+
     #[Then('les tags de :holder sont :tags')]
     public function theTagsAre(string $holder, string $tags): void
     {

@@ -23,6 +23,29 @@ enum ProspectingStatus: string
     ];
 
     /**
+     * Every tag of an organization's status, in the order the statuses advance: #NEVER_CONTACTED, #CONTACTED,
+     * #IN_CONVERSATION, then #CUSTOMER.
+     *
+     * @return list<Tag>
+     */
+    #[\NoDiscard]
+    public static function everyTag(): array
+    {
+        return array_map(static fn (self $status): Tag => $status->tag(), self::cases());
+    }
+
+    /**
+     * Every tag of a contact's status: the same, without #CUSTOMER, since a contact is never a client.
+     *
+     * @return list<Tag>
+     */
+    #[\NoDiscard]
+    public static function everyTagOfAContact(): array
+    {
+        return array_values(array_filter(self::everyTag(), static fn (Tag $tag): bool => !$tag->equals(self::Client->tag())));
+    }
+
+    /**
      * #NEVER_CONTACTED, #CONTACTED, #IN_CONVERSATION, or #CUSTOMER for a client.
      */
     #[\NoDiscard]

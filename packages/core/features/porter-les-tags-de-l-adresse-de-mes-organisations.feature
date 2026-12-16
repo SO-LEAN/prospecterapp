@@ -121,7 +121,7 @@ Fonctionnalité: Les tags géographiques
   Scénario: Les tags géographiques de mes organisations sont ceux de mon compte, à chercher
     Soit "ACME" est située à Strasbourg
     Et l'organisation "Globex" appartient à "SOLEAN IT", située à Toulouse
-    Alors les tags automatiques de mon compte sont "#EMAIL #PHONE #SMS #LINKEDIN #31 #67 #GRAND_EST #OCCITANIE #STRASBOURG #TOULOUSE"
+    Alors les tags automatiques de mon compte sont "#EMAIL #PHONE #SMS #LINKEDIN #NEVER_CONTACTED #CONTACTED #IN_CONVERSATION #31 #67 #GRAND_EST #OCCITANIE #STRASBOURG #TOULOUSE"
 
   Scénario: Les tags géographiques de mes organisations sont proposés à part, pour chercher mes organisations
     Soit "ACME" est située à Strasbourg
