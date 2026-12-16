@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Prospecter\Core\Prospecting\Application\Policy;
 
-use Prospecter\Core\Prospecting\Application\Organization\TrackWonOpportunity\TrackWonOpportunity;
+use Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity\TrackOpportunity;
 use Prospecter\Core\Sales\Contract\Event\OpportunityFactsChanged;
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
@@ -14,11 +14,11 @@ use Prospecter\Core\SharedKernel\Application\Handler\Policy;
  * before the facts named an organization asks for nothing either: `app:follow-ups:rebuild` reads those opportunities
  * again.
  */
-final readonly class TrackWonOpportunityPolicy implements Policy
+final readonly class TrackOpportunityPolicy implements Policy
 {
     private const string WON = 'won';
 
-    public function __invoke(OpportunityFactsChanged $facts): ?TrackWonOpportunity
+    public function __invoke(OpportunityFactsChanged $facts): ?TrackOpportunity
     {
         $won = self::WON === $facts->outcome;
 
@@ -26,7 +26,7 @@ final readonly class TrackWonOpportunityPolicy implements Policy
             return null;
         }
 
-        return new TrackWonOpportunity(
+        return new TrackOpportunity(
             accountId: $facts->accountId,
             organizationId: $facts->organizationId,
             opportunityId: $facts->opportunityId,

@@ -1,5 +1,5 @@
 # language: fr
-@SearchProspectedOrganizations @TrackFollowUp @TrackWonOpportunity
+@SearchProspectedOrganizations @TrackFollowUp @TrackOpportunity
 Fonctionnalité: Le statut de prospection d'une organisation se déduit de ses échanges
   En tant que prospecteur
   Je veux voir où j'en suis avec chaque organisation

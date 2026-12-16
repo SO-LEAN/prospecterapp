@@ -498,7 +498,7 @@ use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\Kept
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizations;
 use Prospecter\Core\Prospecting\Application\Organization\SumUpOrganizations\SumUpOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\TrackFollowUp\TrackFollowUpHandler;
-use Prospecter\Core\Prospecting\Application\Organization\TrackWonOpportunity\TrackWonOpportunityHandler;
+use Prospecter\Core\Prospecting\Application\Organization\TrackOpportunity\TrackOpportunityHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichAreProspected\WhichAreProspectedHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichEmailsHaveTheseOrganizations\WhichEmailsHaveTheseOrganizationsHandler;
 use Prospecter\Core\Prospecting\Application\Organization\WhichOrganizationsHaveTheseEmails\WhichOrganizationsHaveTheseEmailsHandler;
@@ -533,7 +533,7 @@ use Prospecter\Core\Prospecting\Application\Policy\StopKeepingToDoPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\SuspectDuplicateInReturnPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackContactFollowUpPolicy;
 use Prospecter\Core\Prospecting\Application\Policy\TrackFollowUpPolicy;
-use Prospecter\Core\Prospecting\Application\Policy\TrackWonOpportunityPolicy;
+use Prospecter\Core\Prospecting\Application\Policy\TrackOpportunityPolicy;
 use Prospecter\Core\Prospecting\Application\Timeline\CampaignsOfTimeline;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConform;
 use Prospecter\Core\Prospecting\Application\Timeline\ConsultExchangesToMakeConform\ConsultExchangesToMakeConformHandler;
@@ -2035,7 +2035,7 @@ final class Application
             new LocateAgainHandler($this->organizations, $this->events, $this->geoLocalizer),
             new TrackFollowUpHandler($this->followUpTracker()),
             new TrackContactFollowUpHandler($this->contactFollowUpTracker()),
-            new TrackWonOpportunityHandler($this->followUpTracker()),
+            new TrackOpportunityHandler($this->followUpTracker()),
             new WriteObservationsHandler($this->organizations, $this->events),
             new AttachToHoldingHandler($this->organizations, $this->events),
             new DetachFromHoldingHandler($this->organizations, $this->events),
@@ -2539,7 +2539,7 @@ final class Application
             new EraseToDoOfForgottenContactPolicy($this->toDoListRetriever),
             new TrackFollowUpPolicy($this->heldExchangeRetriever, $this->toDoListRetriever),
             new TrackContactFollowUpPolicy($this->heldExchangeRetriever),
-            new TrackWonOpportunityPolicy(),
+            new TrackOpportunityPolicy(),
             new DiscardRemovedLogoPolicy(),
             new DiscardRemovedAccountLogoPolicy(),
             new DiscardRemovedPicturePolicy(),

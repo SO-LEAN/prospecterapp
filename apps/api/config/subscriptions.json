@@ -185,7 +185,7 @@
     "context": "prospecting",
     "sources": ["prospecter.sales"],
     "events": ["OpportunityFactsChanged.v2"],
-    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackWonOpportunityPolicy",
+    "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackOpportunityPolicy",
     "inbox": false
   },
   "prospecting-erase-to-do": {
