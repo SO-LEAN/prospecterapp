@@ -276,6 +276,21 @@ class ContactApiTest extends ApiTestCase
         $this->assertSame(['self', 'search', 'collect', 'recognizeCaller', 'searchByTags'], array_keys(self::recordAt($page, '_links')));
     }
 
+    public function testTheListShowsTheLastExchangeHeldWithEachContact(): void
+    {
+        $organization = $this->anOrganization('Navy');
+        $grace = self::stringAt($this->requestJson('POST', '/api/contacts', ['name' => ['firstName' => 'Grace', 'lastName' => 'Hopper'], 'organizationIds' => [$organization]]), 'id');
+        $this->collect(['name' => ['firstName' => 'Margaret', 'lastName' => 'Hopkins']], $organization);
+        $this->requestJson('POST', '/api/contacts/'.$grace.'/exchanges', ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-10T09:00:00+00:00']);
+
+        $page = $this->requestJson('GET', '/api/contacts?q=hop');
+
+        $this->assertSame([
+            'Margaret' => 'absent',
+            'Grace' => ['at' => '2026-10-10T09:00:00+00:00', 'channel' => 'call'],
+        ], array_column(array_map(static fn (array $contact): array => [self::stringAt($contact, 'name', 'firstName'), $contact['lastExchange'] ?? 'absent'], self::recordsAt($page, 'items')), 1, 0));
+    }
+
     public function testEachContactFoundLinksItselfBySelf(): void
     {
         $contact = $this->collectedId(self::ADA, $this->anOrganization('ACME'));

@@ -3932,6 +3932,8 @@ export interface components {
             tags: components["schemas"]["TagsOfContactResource"];
             /** @description The colleague who holds the contact until they attach them to an organization. Only they deal with the contact until then (ADR 0146). None for an attached contact, or one the reader holds */
             heldBy?: components["schemas"]["HolderResource"] | null;
+            /** @description The latest exchange with the contact marked done or missed. A past exchange that nobody marked does not count */
+            lastExchange?: components["schemas"]["FollowUpExchangeResource"] | null;
             _links: components["schemas"]["ContactInListLinksResource"];
         };
         TemplatedLinkResource: {

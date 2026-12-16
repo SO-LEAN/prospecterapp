@@ -8,7 +8,7 @@ use App\Prospecting\Input\ExchangeInput;
 use OpenApi\Attributes as OA;
 
 /**
- * An exchange as an organization's follow-up gives it: when and through which channel.
+ * An exchange as an organization's or a contact's follow-up gives it: when and through which channel.
  */
 final readonly class FollowUpExchangeResource
 {

@@ -11,12 +11,14 @@ use App\Contacts\Resource\OrganizationOfContactResource;
 use App\Contacts\Resource\TagsOfContactResource;
 use App\PersonalData\Resource\PersonContactDetailsResource;
 use App\PersonalData\Resource\PersonNameResource;
+use App\Prospecting\Resource\FollowUpExchangeResource;
 use App\Shared\ImageResourceFactory;
 use App\Shared\Links;
 use Prospecter\Core\PersonalData\Application\PersonCard;
 
 /**
- * Builds a contact in a list, with the organizations that name them and the link to their card.
+ * Builds a contact in a list, with the organizations that name them, the last exchange held with them and the link
+ * to their card.
  */
 final readonly class ContactInListResourceFactory
 {
@@ -27,7 +29,7 @@ final readonly class ContactInListResourceFactory
     /**
      * @param list<OrganizationOfContactResource> $organizations
      */
-    public function create(PersonCard $contact, array $organizations, TagsOfContactResource $tags, ?HolderResource $heldBy = null): ContactInListResource
+    public function create(PersonCard $contact, array $organizations, TagsOfContactResource $tags, ?HolderResource $heldBy, ?FollowUpExchangeResource $lastExchange): ContactInListResource
     {
         return new ContactInListResource(
             id: $contact->id,
@@ -40,6 +42,7 @@ final readonly class ContactInListResourceFactory
             organizations: $organizations,
             tags: $tags,
             heldBy: $heldBy,
+            lastExchange: $lastExchange,
             links: new ContactInListLinksResource($this->links->to('api_contacts_show', ['id' => $contact->id])),
         );
     }
