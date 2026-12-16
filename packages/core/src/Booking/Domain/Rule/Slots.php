@@ -14,8 +14,8 @@ use Prospecter\Core\Booking\Domain\Model\Window;
 
 /**
  * A booking page's slots (ADR 0253, 0255). Each of the host's windows is cut into slots of the chosen duration from its
- * start, for 14 days from tomorrow on the host's clock. No slot falls on an inactive period's day. A slot that overlaps
- * a time when the host is already busy is taken.
+ * start, for 14 days from tomorrow on the host's clock. No slot falls on an inactive period's day or on a public holiday
+ * of the host's account. A slot that overlaps a time when the host is already busy is taken.
  */
 final readonly class Slots
 {
@@ -39,7 +39,7 @@ final readonly class Slots
      */
     private static function dayOf(Availability $availability, array $busyPeriods, \DateTimeImmutable $day): BookableDay
     {
-        if ($availability->isInactiveOn($day->format('Y-m-d'))) {
+        if ($availability->isOffOn($day->format('Y-m-d'))) {
             return new BookableDay($day->format('Y-m-d'), []);
         }
         $slotsOfEachWindow = array_map(static fn (Window $window): array => self::markedSlotsOf($window, $availability->slotDuration, $busyPeriods, $day), self::windowsOn($availability, $day));

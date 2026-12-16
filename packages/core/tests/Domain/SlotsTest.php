@@ -102,6 +102,15 @@ final class SlotsTest extends TestCase
         $this->assertSame([], $days[0]->slots);
     }
 
+    public function testNoSlotOnAPublicHolidayOfTheHostsAccount(): void
+    {
+        $availability = new Availability(new WeeklyWindows(self::window(Weekday::Friday, '09:00', '09:30')), new HostTimeZone('Europe/Paris'), [], SlotDuration::FifteenMinutes, ['2026-04-03']);
+
+        $days = Slots::given($availability, [], new \DateTimeImmutable('2026-04-01 10:00 Europe/Paris'));
+
+        $this->assertSame(['2026-04-03', []], [$days[1]->day, $days[1]->slots]);
+    }
+
     public function testASlotOverlappingABusyPeriodIsTaken(): void
     {
         $busy = new BusyPeriod(new \DateTimeImmutable('2026-11-24 09:10 Europe/Paris'), 10);
