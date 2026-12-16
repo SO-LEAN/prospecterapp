@@ -233,6 +233,37 @@ describe('ContactActivityFeed', () => {
     expect(within(feed).getByRole('list', { name: 'Passés' })).toHaveTextContent('Appel reçu')
   })
 
+  it('shows a call planned and passed, that nobody handled, apart from the past, before what is to do', async () => {
+    const nobodyHandledIt = anExchange({
+      id: '0190a1c0-0000-7000-8000-000000000041',
+      channel: 'call',
+      occurredAt: '2026-11-17T10:00:00+00:00',
+      status: 'planned',
+      durationInMinutes: 30,
+    })
+    await renderTheSection(
+      { items: [nobodyHandledIt, anExchange({ channel: 'call' })], _links: { self: timelineLink } },
+      { toDos: <section aria-label="À faire" /> },
+    )
+
+    const feed = screen.getByRole('region', { name: 'Fil d’activité' })
+    expect(
+      within(feed)
+        .getAllByRole('region')
+        .map((part) => part.getAttribute('aria-label') ?? part.textContent),
+    ).toEqual([expect.stringMatching(/^À traiter/), 'À faire', expect.stringMatching(/^Passés/)])
+    const toHandle = within(feed).getByRole('list', { name: 'À traiter' })
+    expect(within(toHandle).getByRole('listitem')).toHaveTextContent(/mar\. 17 nov\..*Appel/)
+    const past = within(feed).getByRole('list', { name: 'Passés' })
+    expect(within(past).getByRole('listitem')).toHaveTextContent('Appel reçu')
+  })
+
+  it('shows nothing to handle while every past exchange is handled', async () => {
+    await renderTheSection({ items: [anExchange({ channel: 'call' })], _links: { self: timelineLink } })
+
+    expect(screen.queryByRole('region', { name: 'À traiter' })).not.toBeInTheDocument()
+  })
+
   it('reads as a timeline: no rule between the lines, the empty past said on the rule', async () => {
     const planned = anExchange({ id: '0190a1c0-0000-7000-8000-000000000020', status: 'planned' })
     await renderTheSection(
