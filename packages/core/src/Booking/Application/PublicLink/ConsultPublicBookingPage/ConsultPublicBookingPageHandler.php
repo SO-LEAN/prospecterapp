@@ -20,6 +20,7 @@ use Prospecter\Core\Booking\Domain\Model\WeeklyWindows;
 use Prospecter\Core\Booking\Domain\Model\Window;
 use Prospecter\Core\Booking\Domain\Rule\Slots;
 use Prospecter\Core\Booking\Domain\Service\BusyPeriods;
+use Prospecter\Core\Booking\Domain\Service\HostHolidays;
 use Prospecter\Core\Booking\Domain\Service\HostIdentities;
 use Prospecter\Core\Booking\Domain\Service\LinkAvailability;
 use Prospecter\Core\SharedKernel\Application\Handler\QueryHandler;
@@ -38,6 +39,7 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
         private BusyPeriods $busyPeriods,
         private LinkAvailability $links,
         private HostIdentities $hosts,
+        private HostHolidays $holidays,
     ) {
     }
 
@@ -66,18 +68,22 @@ final readonly class ConsultPublicBookingPageHandler implements QueryHandler
     private function daysOf(BookingSchedule $schedule, \DateTimeImmutable $at): array
     {
         $busyPeriods = $this->busyPeriods->of(new AccountId($schedule->accountId), new MemberId($schedule->host), $at);
-        $days = Slots::given(self::availabilityOf($schedule), $busyPeriods, $at);
+        $days = Slots::given(self::availabilityOf($schedule, $this->holidays->ahead(new MemberId($schedule->host), $at)), $busyPeriods, $at);
 
         return array_map(static fn (BookableDay $day): array => ['day' => $day->day, 'slots' => array_map(static fn (Slot $slot): array => ['start' => $slot->start->format(\DATE_ATOM), 'taken' => $slot->taken], $day->slots)], $days);
     }
 
-    private static function availabilityOf(BookingSchedule $schedule): Availability
+    /**
+     * @param list<string> $publicHolidays
+     */
+    private static function availabilityOf(BookingSchedule $schedule, array $publicHolidays): Availability
     {
         return new Availability(
             new WeeklyWindows(...array_map(static fn (array $window): Window => new Window(Weekday::from($window['weekday']), WallClockTime::at($window['from'], 'from'), WallClockTime::at($window['to'], 'to')), $schedule->windows)),
             new HostTimeZone($schedule->timeZone ?? self::NO_CLOCK_YET),
             array_map(static fn (array $period): InactivePeriod => new InactivePeriod(new InactivePeriodId($period['id']), $period['firstDay'], $period['lastDay']), $schedule->inactivePeriods),
             SlotDuration::from($schedule->slotMinutes),
+            $publicHolidays,
         );
     }
 }

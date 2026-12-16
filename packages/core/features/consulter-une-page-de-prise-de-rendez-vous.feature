@@ -111,6 +111,29 @@ Fonctionnalité: Consulter une page de prise de rendez-vous
     Quand on ouvre mon lien public
     Alors aucun créneau n'est le 30/11/2026
 
+  Scénario: Un jour férié du compte n'a pas de créneau
+    Soit le compte est à Strasbourg
+    Et ma plage du vendredi de 9h00 à 10h00
+    Et ma prise de rendez-vous est active
+    Et nous sommes le 20/03/2027 à 10h00
+    Quand on ouvre mon lien public
+    Alors aucun créneau n'est le 26/03/2027
+
+  Scénario: Un jour férié de l'année suivante n'a pas de créneau
+    Soit ma plage du vendredi de 9h00 à 10h00
+    Et ma prise de rendez-vous est active
+    Et nous sommes le 28/12/2026 à 10h00
+    Quand on ouvre mon lien public
+    Alors aucun créneau n'est le 01/01/2027
+
+  Scénario: Un jour férié d'une autre région garde ses créneaux
+    Soit le compte est à Paris
+    Et ma plage du vendredi de 9h00 à 10h00
+    Et ma prise de rendez-vous est active
+    Et nous sommes le 20/03/2027 à 10h00
+    Quand on ouvre mon lien public
+    Alors le 26/03/2027 montre les créneaux 9h00, 9h15, 9h30 et 9h45
+
   Scénario: Une page active propose les canaux de son prospecteur
     Soit ma prise de rendez-vous est active, en proposant la visio
     Quand on ouvre mon lien public
