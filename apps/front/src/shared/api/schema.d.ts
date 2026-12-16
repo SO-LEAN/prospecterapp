@@ -2987,7 +2987,7 @@ export interface components {
              */
             days: number | null;
             /**
-             * @description What the member writes to keep its context; blank notes are none
+             * @description Free text that keeps the opportunity's context. Blank notes are none
              * @default null
              */
             notes: string | null;

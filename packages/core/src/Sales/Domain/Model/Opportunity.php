@@ -110,8 +110,8 @@ final class Opportunity implements ReleasesEvents
     }
 
     /**
-     * Open or closed, it can be corrected, and its notes written. A new end client must be an organization the account prospects. A new
-     * interlocutor must be a contact of the organization it deals with.
+     * Open or closed, a member can correct it and write its notes. A new end client must be an organization the
+     * account prospects. A new interlocutor must be a contact of the organization it deals with.
      *
      * @throws UnknownOrganization
      * @throws NotAContactOfTheOrganization
