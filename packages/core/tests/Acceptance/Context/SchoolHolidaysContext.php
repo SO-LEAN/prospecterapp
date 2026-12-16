@@ -6,9 +6,15 @@ namespace Tests\Core\Acceptance\Context;
 
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
+use Behat\Step\Then;
+use Behat\Step\When;
+use Prospecter\Core\Accounts\Application\Port\SchoolCalendarUnavailable;
+use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\SchoolHolidaysInCalendar;
+use Prospecter\Core\Accounts\Application\SalesCalendar\SynchronizeSchoolHolidays\SynchronizeSchoolHolidays;
 use Prospecter\Core\Accounts\Domain\Model\SchoolBreak;
 use Prospecter\Core\Accounts\Domain\Model\SchoolHoliday;
 use Prospecter\Core\Accounts\Domain\Model\SchoolZone;
+use Tests\Core\Acceptance\Expect;
 
 /**
  * The school holidays that the National Education publishes, and their synchronization.
@@ -23,10 +29,52 @@ final class SchoolHolidaysContext implements Context
         'winter 2028 b' => ['2028-02-05', '2028-02-21'],
     ];
 
+    private ?SchoolCalendarUnavailable $failure = null;
+
     #[Given('/^les vacances (?<holidays>.+) (?<year>\d{4}) de la zone (?<zone>[ABC]) déjà synchronisées$/')]
     public function theseHolidaysAlreadySynchronized(string $holidays, string $year, string $zone): void
     {
         $this->application->synchronizedSchoolHolidays->replaceWith([...$this->application->synchronizedSchoolHolidays->all(), self::published($holidays, $year, $zone)], $this->application->now());
+    }
+
+    #[Given('/^l\'Éducation nationale publie les vacances (?<holidays>.+) (?<year>\d{4}) de la zone (?<zone>[ABC])$/')]
+    public function theNationalEducationPublishes(string $holidays, string $year, string $zone): void
+    {
+        $this->application->schoolCalendar->publish(self::published($holidays, $year, $zone));
+    }
+
+    #[Given('l\'Éducation nationale ne répond pas')]
+    public function theNationalEducationDoesNotAnswer(): void
+    {
+        $this->application->schoolCalendar->stopAnswering();
+    }
+
+    #[When('le super administrateur synchronise les vacances scolaires')]
+    public function theSuperAdministratorSynchronizesTheSchoolHolidays(): void
+    {
+        try {
+            $this->application->dispatch(new SynchronizeSchoolHolidays($this->application->now()));
+        } catch (SchoolCalendarUnavailable $unavailable) {
+            $this->failure = $unavailable;
+        }
+    }
+
+    #[Then('la synchronisation échoue : l\'Éducation nationale ne répond pas')]
+    public function theSynchronizationFails(): void
+    {
+        Expect::same('The National Education does not answer', $this->failure?->getMessage());
+    }
+
+    #[Then('/^mon calendrier de vente montre (?:toujours )?les vacances (?<holidays>.+) (?<year>\d{4}), zone (?<zone>[ABC])$/')]
+    public function mySalesCalendarShows(string $holidays, string $year, string $zone): void
+    {
+        $holiday = self::published($holidays, $year, $zone);
+        $calendar = Expect::present($this->application->consultMySalesCalendar((int) $year, null), 'My sales calendar was expected');
+
+        Expect::same(
+            [[$holiday->break->value, $holiday->zone->value, $holiday->from, $holiday->until]],
+            array_map(static fn (SchoolHolidaysInCalendar $each): array => [$each->holidays, $each->zone, $each->from, $each->until], $calendar->schoolHolidays),
+        );
     }
 
     private static function published(string $holidays, string $year, string $zone): SchoolHoliday
