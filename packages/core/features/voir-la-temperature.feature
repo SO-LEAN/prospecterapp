@@ -179,3 +179,13 @@ Fonctionnalité: La température d'une organisation et d'un contact
       | contact        | température |
       | Nicolas Bonnet | rouge       |
       | Julie Martin   | gris        |
+
+  Scénario: Recalculé, le suivi garde l'interlocuteur des opportunités ouvertes
+    Soit les réactions aux gestes n'ont pas encore suivi
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran" et le contact "Nicolas Bonnet"
+    Quand le suivi des organisations est recalculé
+    Et je consulte la température de mes contacts :
+      | Nicolas Bonnet |
+    Alors je vois la température de mes contacts :
+      | contact        | température |
+      | Nicolas Bonnet | rouge       |

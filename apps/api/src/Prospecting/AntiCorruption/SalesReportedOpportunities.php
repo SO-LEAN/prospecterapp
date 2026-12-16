@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace App\Prospecting\AntiCorruption;
 
+use Prospecter\Core\Prospecting\Domain\Model\ContactId;
+use Prospecter\Core\Prospecting\Domain\Model\OpenOpportunity;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationOpportunities;
 use Prospecter\Core\Prospecting\Domain\Port\ReportedOpportunities;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\KeptOpportunityFacts;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFacts;
 use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\ListOpportunityFactsService;
+use Prospecter\Core\Sales\Contract\Service\ListOpportunityFacts\OpportunityFactsResponse;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Anticorruption layer (ADR 0045, 0089, 0263). It reads the facts that Sales lists, slice by slice, and keeps the
- * opportunities won, by the organization each deals with.
+ * opportunities won and those still open, with their interlocutor, by the organization each deals with.
  */
 final readonly class SalesReportedOpportunities implements ReportedOpportunities
 {
@@ -42,7 +45,7 @@ final readonly class SalesReportedOpportunities implements ReportedOpportunities
 
                 match ($facts->outcome) {
                     self::WON => $won[$facts->organizationId][] = new OpportunityId($facts->opportunityId),
-                    null => $open[$facts->organizationId][] = new OpportunityId($facts->opportunityId),
+                    null => $open[$facts->organizationId][] = self::openOpportunityOf($facts),
                     default => null,
                 };
             }
@@ -53,9 +56,14 @@ final readonly class SalesReportedOpportunities implements ReportedOpportunities
         return self::byOrganization($won, $open);
     }
 
+    private static function openOpportunityOf(OpportunityFactsResponse $facts): OpenOpportunity
+    {
+        return new OpenOpportunity(new OpportunityId($facts->opportunityId), null === $facts->interlocutorId ? null : new ContactId($facts->interlocutorId), $facts->revision);
+    }
+
     /**
-     * @param array<string, list<OpportunityId>> $won
-     * @param array<string, list<OpportunityId>> $open
+     * @param array<string, list<OpportunityId>>   $won
+     * @param array<string, list<OpenOpportunity>> $open
      *
      * @return array<string, OrganizationOpportunities>
      */
