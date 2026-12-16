@@ -143,6 +143,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/team/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a member into my account. They sign in with the given email, once they have chosen their password with the code Cognito emails them. */
+        post: operations["post_api_me_team_register_member"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/organization/address": {
         parameters: {
             query?: never;
@@ -2310,6 +2327,22 @@ export interface components {
              */
             month: number | null;
         };
+        MemberInvitationInput: {
+            /**
+             * @description The email the member signs in with, unique on the platform
+             * @default
+             * @example camille@example.com
+             */
+            email: string;
+            /**
+             * @description The roles the member works with
+             * @default []
+             * @example [
+             *       "prospector"
+             *     ]
+             */
+            roles: ("prospector" | "personalData" | "administrator")[];
+        };
         AddressInput: {
             /** @default null */
             street: string | null;
@@ -3402,6 +3435,7 @@ export interface components {
         };
         TeamLinksResource: {
             self: components["schemas"]["LinkResource"];
+            registerMember?: components["schemas"]["LinkResource"];
         };
         TeamResource: {
             members: components["schemas"]["TeammateResource"][];
@@ -5414,6 +5448,55 @@ export interface operations {
             };
             /** @description The signed-in user is not a user */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
+    post_api_me_team_register_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberInvitationInput"];
+            };
+        };
+        responses: {
+            /** @description My team, with the member invited */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A missing or invalid email, an email that a member already signs in with (`loginEmailTaken`), a role the API does not name, or no role (`memberWithoutRole`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

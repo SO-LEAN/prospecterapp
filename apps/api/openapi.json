@@ -558,6 +558,60 @@
                 }
             }
         },
+        "/api/me/team/members": {
+            "post": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Invite a member into my account. They sign in with the given email, once they have chosen their password with the code Cognito emails them.",
+                "operationId": "post_api_me_team_register_member",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MemberInvitationInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "My team, with the member invited",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "I am not an administrator of my account (`administratorsOnly`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A missing or invalid email, an email that a member already signs in with (`loginEmailTaken`), a role the API does not name, or no role (`memberWithoutRole`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/organization/address": {
             "patch": {
                 "tags": [
@@ -10676,6 +10730,34 @@
                 },
                 "type": "object"
             },
+            "MemberInvitationInput": {
+                "properties": {
+                    "email": {
+                        "description": "The email the member signs in with, unique on the platform",
+                        "type": "string",
+                        "example": "camille@example.com",
+                        "default": "",
+                        "maxLength": 255
+                    },
+                    "roles": {
+                        "description": "The roles the member works with",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "prospector",
+                                "personalData",
+                                "administrator"
+                            ]
+                        },
+                        "example": [
+                            "prospector"
+                        ],
+                        "default": []
+                    }
+                },
+                "type": "object"
+            },
             "AddressInput": {
                 "properties": {
                     "street": {
@@ -12870,6 +12952,9 @@
                 ],
                 "properties": {
                     "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "registerMember": {
                         "$ref": "#/components/schemas/LinkResource"
                     }
                 },
