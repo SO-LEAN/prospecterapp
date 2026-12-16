@@ -62,6 +62,7 @@ const acme = anOrganization(1)
 const SAFRANS_RECORD: Organization = {
   id: SAFRAN,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },
@@ -519,6 +520,43 @@ describe('the organizations’ table', () => {
       expect(screen.getByText('Les organisations que vous prospectez.')).toBeInTheDocument()
     })
 
+    it.each([
+      ['warmest', 'Les plus chaudes d’abord'],
+      ['coldest', 'Les plus froides d’abord'],
+    ])('lists the organizations by their temperature, %s first', async (order, label) => {
+      theApiAnswers({
+        '/api/organizations?q=': aSlice([acme, safran]),
+        [`/api/organizations?q=&order=${order}`]: aSlice([safran, acme]),
+      })
+      const router = await renderTheSpaAt('/organizations')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      await userEvent.click(screen.getByRole('combobox', { name: 'Trier' }))
+      await userEvent.click(screen.getByRole('option', { name: label }))
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Safran SA', 'Organisation 1']))
+      expect(router.state.location.search).toMatchObject({ order })
+    })
+
+    it('keeps only the organizations of the temperatures chosen, which the address names', async () => {
+      theApiAnswers({
+        '/api/organizations?q=&temperature=cold': aSlice([acme, safran]),
+        [`/api/organizations?${new URLSearchParams({ q: '', temperature: 'cold,none' })}`]: aSlice([safran]),
+      })
+      const router = await renderTheSpaAt('/organizations?temperature=cold')
+      await screen.findByRole('link', { name: 'Organisation 1' })
+
+      await userEvent.click(
+        within(screen.getByRole('group', { name: 'Température' })).getByRole('button', {
+          name: 'Aucun échange',
+        }),
+      )
+
+      await waitFor(() => expect(theNamesInTheTable()).toEqual(['Safran SA']))
+      expect(screen.getByRole('button', { name: 'Froid' })).toHaveAttribute('aria-pressed', 'true')
+      expect(router.state.location.search).toMatchObject({ temperature: 'cold,none' })
+    })
+
     it('keeps only the organizations with nothing planned and nothing to do, once filtered so', async () => {
       theApiAnswers({
         '/api/organizations?q=': aSlice([acme, safran]),
@@ -618,7 +656,11 @@ describe('the organizations’ table', () => {
     })
 
     it('flags « À relancer » the organizations the core lists to follow up', async () => {
-      const inConversation = { openToDos: 0, prospectingStatus: 'inConversation' } as const
+      const inConversation = {
+        openToDos: 0,
+        prospectingStatus: 'inConversation',
+        temperature: 'none',
+      } as const
       theApiAnswers({
         '/api/organizations?q=': aSlice([
           { ...acme, followUp: inConversation },

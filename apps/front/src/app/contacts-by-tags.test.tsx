@@ -36,6 +36,7 @@ const me: Account = {
 
 const inList = (id: string, firstName: string, lastName: string): ContactInList => ({
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id,
   name: { firstName, lastName },
   title: 'x',
@@ -64,6 +65,7 @@ const TAGGED: Record<string, ContactInList[]> = { ESN: [grace, ada], 'ESN,EMAIL'
 
 const theCard: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },

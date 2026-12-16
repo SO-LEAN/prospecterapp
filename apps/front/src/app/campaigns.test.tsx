@@ -108,6 +108,7 @@ const withoutPreparing = { ...list, _links: { self: list._links.self } } as Camp
 
 const aContact = (id: string, firstName: string): TargetedContact => ({
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id,
   name: { firstName, lastName: 'de ACME' },
   title: 'x',

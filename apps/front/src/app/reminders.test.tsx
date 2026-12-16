@@ -41,6 +41,7 @@ const me: Account = {
 
 const ada: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: ADA,
   revision: 1,
   name: { firstName: 'Ada', lastName: 'Lovelace' },
@@ -98,6 +99,7 @@ const theVideoCallWithAcme: DayExchange = {
 const acme: Organization = {
   id: ACME,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'ACME',
   legalIdentity: { corporateName: 'ACME' },

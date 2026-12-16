@@ -49,6 +49,7 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { PageSkeleton } from '@/shared/ui/page-skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
+import { TEMPERATURES, type Temperature, TemperatureBadge } from '@/shared/ui/temperature-badge'
 
 const searchSchema = z
   .object({
@@ -64,6 +65,12 @@ const searchSchema = z
       .optional()
       .catch(undefined)
       .transform((status) => searchOfStatuses(chosenStatusesIn(status))),
+    /** The temperatures chosen, separated by commas, without a name that is no temperature. */
+    temperature: z
+      .string()
+      .optional()
+      .catch(undefined)
+      .transform((temperature) => searchOfTemperatures(chosenTemperaturesIn(temperature))),
   })
   .extend(chosenRowSearch.shape)
 
@@ -77,12 +84,13 @@ const viewNamed = (value: string) => searchSchema.shape.view.parse(value)
  */
 export const Route = createFileRoute('/_app/organizations/')({
   validateSearch: zodValidator(searchSchema),
-  loaderDeps: ({ search: { q, tags, order, withoutNextStep, status } }) => ({
+  loaderDeps: ({ search: { q, tags, order, withoutNextStep, status, temperature } }) => ({
     q,
     tags,
     order,
     withoutNextStep,
     status,
+    temperature,
   }),
   loader: ({ context, deps: { q, tags, ...view } }) =>
     tags
@@ -102,6 +110,7 @@ function Organizations() {
     order: search.order,
     withoutNextStep: search.withoutNextStep,
     status: search.status,
+    temperature: search.temperature,
   })
   const searched = search.q !== '' || chosen.length > 0
   const wantedOnTheMap = search.view === 'map' && searched ? PLACED_AT_MOST : 0
@@ -208,6 +217,18 @@ function Organizations() {
                   onChange={(statuses) =>
                     navigate({
                       search: (previous) => ({ ...previous, status: searchOfStatuses(statuses) }),
+                      replace: true,
+                    })
+                  }
+                />
+                <TemperatureFilter
+                  chosen={chosenTemperaturesIn(search.temperature)}
+                  onChange={(temperatures) =>
+                    navigate({
+                      search: (previous) => ({
+                        ...previous,
+                        temperature: searchOfTemperatures(temperatures),
+                      }),
                       replace: true,
                     })
                   }
@@ -481,6 +502,44 @@ function StatusFilter({
           onClick={() => onChange(toggled(status))}
         >
           {t(`organizations.prospectingStatuses.${status}`)}
+        </Button>
+      ))}
+    </fieldset>
+  )
+}
+
+/** The temperatures the address names, separated by commas. It ignores a name that is no temperature. */
+const chosenTemperaturesIn = (temperature: string | undefined): Temperature[] =>
+  TEMPERATURES.filter((each) => temperature?.split(',').includes(each))
+
+/** The temperatures as the address and the search name them, or nothing when none is chosen. */
+const searchOfTemperatures = (temperatures: Temperature[]) =>
+  temperatures.length === 0 ? undefined : temperatures.join(',')
+
+/** Keeps only the organizations of the temperatures chosen, one or more, or lists them all when none is. */
+function TemperatureFilter({
+  chosen,
+  onChange,
+}: {
+  chosen: Temperature[]
+  onChange: (temperatures: Temperature[]) => void
+}) {
+  const { t } = useTranslation()
+  const toggled = (temperature: Temperature) =>
+    TEMPERATURES.filter((each) => (each === temperature) !== chosen.includes(each))
+
+  return (
+    <fieldset className="flex flex-wrap gap-1">
+      <legend className="sr-only">{t('temperatures.title')}</legend>
+      {TEMPERATURES.map((temperature) => (
+        <Button
+          key={temperature}
+          size="sm"
+          variant={chosen.includes(temperature) ? 'secondary' : 'outline'}
+          aria-pressed={chosen.includes(temperature)}
+          onClick={() => onChange(toggled(temperature))}
+        >
+          <TemperatureBadge temperature={temperature} />
         </Button>
       ))}
     </fieldset>

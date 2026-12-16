@@ -2637,11 +2637,11 @@ export interface components {
             /** @default null */
             after: string | null;
             /**
-             * @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after
+             * @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without an exchange held after; coldest: those without an exchange held first, then the coldest
              * @default newest
              * @enum {string}
              */
-            order: "newest" | "lastExchangeAscending" | "lastExchangeDescending";
+            order: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
             /**
              * @description Only the organizations with neither an exchange to come nor an open to-do
              * @default false
@@ -2653,6 +2653,12 @@ export interface components {
              * @example neverContacted,contacted
              */
             status: string;
+            /**
+             * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+             * @default
+             * @example cold,none
+             */
+            temperature: string;
         };
         WhoToFollowUpQuery: {
             /**
@@ -3694,6 +3700,11 @@ export interface components {
              * @enum {string}
              */
             prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
+            /**
+             * @description How warm the relation is, on the reader's clock, never entered: hot while an opportunity is open; then from the last exchange held (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
         };
         EstablishmentResource: {
             /** @example 55210055400013 */
@@ -3779,6 +3790,11 @@ export interface components {
              * @enum {string}
              */
             prospectingStatus: "neverContacted" | "contacted" | "inConversation" | "client";
+            /**
+             * @description How warm the relation is, on the reader's clock, never entered: hot while an opportunity is open; then from the last exchange held (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
         };
         OrganizationSummaryLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -4083,6 +4099,11 @@ export interface components {
              * @enum {string}
              */
             prospectingStatus: "neverContacted" | "contacted" | "inConversation";
+            /**
+             * @description How warm the relation is with the contact, on the reader's clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last exchange held with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
             toAttach?: components["schemas"]["ToAttachResource"];
         };
         OrganizationOfContactLinksResource: {
@@ -4152,6 +4173,11 @@ export interface components {
              * @enum {string}
              */
             prospectingStatus: "neverContacted" | "contacted" | "inConversation";
+            /**
+             * @description How warm the relation is with the contact, on the reader's clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last exchange held with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held
+             * @enum {string}
+             */
+            temperature: "hot" | "warm" | "mild" | "cool" | "cold" | "none";
             _links: components["schemas"]["ContactInListLinksResource"];
         };
         TemplatedLinkResource: {
@@ -7341,8 +7367,8 @@ export interface operations {
             query?: {
                 q?: string;
                 after?: string | null;
-                /** @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after */
-                order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending";
+                /** @description newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without an exchange held after; coldest: those without an exchange held first, then the coldest */
+                order?: "newest" | "lastExchangeAscending" | "lastExchangeDescending" | "warmest" | "coldest";
                 /** @description Only the organizations with neither an exchange to come nor an open to-do */
                 withoutNextStep?: boolean;
                 /**
@@ -7350,6 +7376,11 @@ export interface operations {
                  * @example neverContacted,contacted
                  */
                 status?: string;
+                /**
+                 * @description Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none
+                 * @example cold,none
+                 */
+                temperature?: string;
             };
             header?: never;
             path?: never;

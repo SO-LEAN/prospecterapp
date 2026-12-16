@@ -30,6 +30,7 @@ const GRACE = '0190a1c0-0000-7000-8000-000000000003'
 const qaContacts: Organization = {
   id: QA_CONTACTS,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'QA contacts',
   legalIdentity: { corporateName: 'QA contacts' },

@@ -12,6 +12,7 @@ const SAFRAN = '0190a1c0-0000-7000-8000-000000000101'
 
 const nicolas: ContactInList = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: NICOLAS,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },
   title: 'mr',

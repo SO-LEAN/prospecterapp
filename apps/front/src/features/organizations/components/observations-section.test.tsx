@@ -21,6 +21,7 @@ const ACME = '0190a1c0-0000-7000-8000-000000000001'
 const anOrganization = (organization: Partial<Organization> = {}): Organization => ({
   id: ACME,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'ACME',
   legalIdentity: { corporateName: 'ACME' },

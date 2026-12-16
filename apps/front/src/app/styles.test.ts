@@ -42,6 +42,11 @@ const INITIALS_ON_THE_TILES = TILES.map((tile) => [`${tile}-foreground`, tile])
 /** The tint of each school holiday zone, as the calendar and the sales climate draw it. */
 const ZONE_TOKENS = ['--zone-a', '--zone-b', '--zone-c']
 
+/** How warm a relation is, from an open opportunity to no exchange held, as a dot beside its label. */
+const TEMPERATURE_TOKENS = ['hot', 'warm', 'mild', 'cool', 'cold', 'none'].map(
+  (each) => `--temperature-${each}`,
+)
+
 /** How far apart two zones' hues sit, in degrees, so that their bands never read as one. */
 const DISTINCT_HUES = 45
 
@@ -292,6 +297,31 @@ describe('the « Le Filon » school holiday zones', () => {
         expect(distanceBetweenHues(hue, other), `${hues}`).toBeGreaterThanOrEqual(DISTINCT_HUES)
       }
     }
+  })
+})
+
+describe('the « Le Filon » temperatures', () => {
+  const THEMES: Record<string, Theme> = { light: LIGHT_THEME, dark: DARK_THEME }
+
+  it.each(TEMPERATURE_TOKENS)('gives Tailwind %s as a color', (token) => {
+    expect(TAILWIND_THEME.get(`--color-${token.slice(2)}`)).toBe(`var(${token})`)
+  })
+
+  it.each(Object.keys(THEMES).flatMap((theme) => TEMPERATURE_TOKENS.map((token) => [theme, token])))(
+    'keeps the %s theme’s dot of %s visible on the card',
+    (theme, token) => {
+      const colors = THEMES[theme] as Theme
+      expect(contrastBetween(channelsOf(colors, token), channelsOf(colors, '--card'))).toBeGreaterThanOrEqual(
+        READABLE_GRAPHIC_CONTRAST,
+      )
+    },
+  )
+
+  it.each(Object.keys(THEMES))('keeps the cold blue darker than the cool blue in the %s theme', (theme) => {
+    const colors = THEMES[theme] as Theme
+    expect(luminanceOf(channelsOf(colors, '--temperature-cold'))).toBeLessThan(
+      luminanceOf(channelsOf(colors, '--temperature-cool')),
+    )
   })
 })
 

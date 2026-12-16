@@ -45,6 +45,7 @@ const me: Account = {
 const safran: Organization = {
   id: SAFRAN,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Safran SA',
   legalIdentity: { corporateName: 'Safran SA' },
@@ -66,6 +67,7 @@ const nicolas = { kind: 'person', id: NICOLAS, name: 'Nicolas Bonnet', presence:
 
 const nicolasCard: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: NICOLAS,
   revision: 1,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },

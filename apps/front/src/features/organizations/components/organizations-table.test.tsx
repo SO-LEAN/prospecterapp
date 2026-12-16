@@ -111,7 +111,7 @@ const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
 const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
 
 /** An organization's follow-up before any exchange: nothing planned and nothing to do. */
-const NO_FOLLOW_UP = { openToDos: 0, prospectingStatus: 'neverContacted' } as const
+const NO_FOLLOW_UP = { openToDos: 0, prospectingStatus: 'neverContacted', temperature: 'none' } as const
 
 describe('OrganizationsTable', () => {
   it('shows the organization’s name, linked to its card, with its locality below it', async () => {
@@ -131,6 +131,7 @@ describe('OrganizationsTable', () => {
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Organisation',
       'Statut',
+      'Température',
       'Dernier échange',
       'Prochaine étape',
       'Actions ouvertes',
@@ -177,6 +178,12 @@ describe('OrganizationsTable', () => {
       await renderTheTable(aSummary({ followUp: { ...NO_FOLLOW_UP, prospectingStatus: 'inConversation' } }))
 
       expect(cellOf('Safran SA', 'Statut')).toHaveTextContent(/^En conversation$/)
+    })
+
+    it('shows how warm the relation is, by a dot and its label', async () => {
+      await renderTheTable(aSummary({ followUp: { ...NO_FOLLOW_UP, temperature: 'cold' } }))
+
+      expect(cellOf('Safran SA', 'Température')).toHaveTextContent(/^Froid$/)
     })
 
     it('flags « À relancer » beside the status of an organization to follow up, and only there', async () => {

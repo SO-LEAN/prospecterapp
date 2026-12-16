@@ -33,6 +33,7 @@ const NO_LOCATION = 'Adresse non géolocalisée.'
 const anOrganization = (organization: Partial<Organization>): Organization => ({
   id: BABBAGE,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Babbage & Co',
   legalIdentity: { corporateName: 'Babbage & Co' },

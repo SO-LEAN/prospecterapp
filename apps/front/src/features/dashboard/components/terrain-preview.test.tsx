@@ -11,6 +11,7 @@ function markersIn(postalCode: string, count: number): DashboardMarker[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `${postalCode}-${index}`,
     prospectingStatus: 'neverContacted',
+    temperature: 'none',
     name: `Organisation ${postalCode} ${index}`,
     postalCode,
     city: null,

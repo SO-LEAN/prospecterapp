@@ -2652,16 +2652,18 @@
                     {
                         "name": "order",
                         "in": "query",
-                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after",
+                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without an exchange held after; coldest: those without an exchange held first, then the coldest",
                         "required": false,
                         "schema": {
-                            "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after",
+                            "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without an exchange held after; coldest: those without an exchange held first, then the coldest",
                             "type": "string",
                             "default": "newest",
                             "enum": [
                                 "newest",
                                 "lastExchangeAscending",
-                                "lastExchangeDescending"
+                                "lastExchangeDescending",
+                                "warmest",
+                                "coldest"
                             ]
                         }
                     },
@@ -2689,6 +2691,20 @@
                             "default": ""
                         },
                         "example": "neverContacted,contacted"
+                    },
+                    {
+                        "name": "temperature",
+                        "in": "query",
+                        "description": "Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                        "required": false,
+                        "schema": {
+                            "description": "Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                            "type": "string",
+                            "pattern": ".*(^((hot|warm|mild|cool|cold|none)(,|$))*$).*",
+                            "example": "cold,none",
+                            "default": ""
+                        },
+                        "example": "cold,none"
                     }
                 ],
                 "responses": {
@@ -11512,13 +11528,15 @@
                         "maxLength": 200
                     },
                     "order": {
-                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after",
+                        "description": "newest: the organizations most recently prospected first; lastExchangeAscending: the oldest last exchange first, those without one before; lastExchangeDescending: the latest last exchange first, those without one after; warmest: the warmest first, those without an exchange held after; coldest: those without an exchange held first, then the coldest",
                         "type": "string",
                         "default": "newest",
                         "enum": [
                             "newest",
                             "lastExchangeAscending",
-                            "lastExchangeDescending"
+                            "lastExchangeDescending",
+                            "warmest",
+                            "coldest"
                         ]
                     },
                     "withoutNextStep": {
@@ -11531,6 +11549,13 @@
                         "type": "string",
                         "pattern": ".*(^((neverContacted|contacted|inConversation|client)(,|$))*$).*",
                         "example": "neverContacted,contacted",
+                        "default": ""
+                    },
+                    "temperature": {
+                        "description": "Only the organizations with one of these temperatures, separated by commas: hot, warm, mild, cool, cold, none",
+                        "type": "string",
+                        "pattern": ".*(^((hot|warm|mild|cool|cold|none)(,|$))*$).*",
+                        "example": "cold,none",
                         "default": ""
                     }
                 },
@@ -13712,7 +13737,8 @@
                     "possibleDuplicates",
                     "createdByAnAI",
                     "revision",
-                    "prospectingStatus"
+                    "prospectingStatus",
+                    "temperature"
                 ],
                 "properties": {
                     "id": {
@@ -13798,6 +13824,18 @@
                             "contacted",
                             "inConversation",
                             "client"
+                        ]
+                    },
+                    "temperature": {
+                        "description": "How warm the relation is, on the reader's clock, never entered: hot while an opportunity is open; then from the last exchange held (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held",
+                        "type": "string",
+                        "enum": [
+                            "hot",
+                            "warm",
+                            "mild",
+                            "cool",
+                            "cold",
+                            "none"
                         ]
                     }
                 },
@@ -13961,7 +13999,8 @@
             "FollowUpResource": {
                 "required": [
                     "openToDos",
-                    "prospectingStatus"
+                    "prospectingStatus",
+                    "temperature"
                 ],
                 "properties": {
                     "lastExchange": {
@@ -14000,6 +14039,18 @@
                             "contacted",
                             "inConversation",
                             "client"
+                        ]
+                    },
+                    "temperature": {
+                        "description": "How warm the relation is, on the reader's clock, never entered: hot while an opportunity is open; then from the last exchange held (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held",
+                        "type": "string",
+                        "enum": [
+                            "hot",
+                            "warm",
+                            "mild",
+                            "cool",
+                            "cold",
+                            "none"
                         ]
                     }
                 },
@@ -14948,7 +14999,8 @@
                     "possibleDuplicates",
                     "createdByAnAI",
                     "revision",
-                    "prospectingStatus"
+                    "prospectingStatus",
+                    "temperature"
                 ],
                 "properties": {
                     "id": {
@@ -15010,6 +15062,18 @@
                             "neverContacted",
                             "contacted",
                             "inConversation"
+                        ]
+                    },
+                    "temperature": {
+                        "description": "How warm the relation is with the contact, on the reader's clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last exchange held with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held",
+                        "type": "string",
+                        "enum": [
+                            "hot",
+                            "warm",
+                            "mild",
+                            "cool",
+                            "cold",
+                            "none"
                         ]
                     },
                     "toAttach": {
@@ -15172,6 +15236,7 @@
                     "organizations",
                     "tags",
                     "prospectingStatus",
+                    "temperature",
                     "_links"
                 ],
                 "properties": {
@@ -15243,6 +15308,18 @@
                             "neverContacted",
                             "contacted",
                             "inConversation"
+                        ]
+                    },
+                    "temperature": {
+                        "description": "How warm the relation is with the contact, on the reader's clock, never entered: hot while an open opportunity names them as its interlocutor; then from the last exchange held with them (a call, a meeting or a video call done, or a message received): warm under 15 days, mild up to 1 month, cool up to 3 months, cold beyond; none without an exchange held",
+                        "type": "string",
+                        "enum": [
+                            "hot",
+                            "warm",
+                            "mild",
+                            "cool",
+                            "cold",
+                            "none"
                         ]
                     },
                     "_links": {

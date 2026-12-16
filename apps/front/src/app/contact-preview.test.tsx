@@ -36,6 +36,7 @@ const me: Account = {
 
 const aContact = (id: string, firstName: string, lastName: string, jobTitle: string): ContactInList => ({
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id,
   name: { firstName, lastName },
   title: 'x',
@@ -85,6 +86,7 @@ const aMeetingWithNicolas: Exchange = {
 /** Nicolas's card, which the exchange's panel sums up. */
 const nicolasCard: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: NICOLAS,
   revision: 1,
   name: { firstName: 'Nicolas', lastName: 'Bonnet' },

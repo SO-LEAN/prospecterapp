@@ -46,6 +46,7 @@ const MOSAIK = '0190a1c0-0000-7000-8000-00000000b001'
 const atelierMosaik: Organization = {
   id: MOSAIK,
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   revision: 1,
   name: 'Atelier Mosaïk',
   legalIdentity: { corporateName: 'Atelier Mosaïk' },
@@ -63,6 +64,7 @@ const PAULINE = '0190a1c0-0000-7000-8000-000000000001'
 
 const paulineWendling: Contact = {
   prospectingStatus: 'neverContacted',
+  temperature: 'none',
   id: PAULINE,
   revision: 1,
   name: { firstName: 'Pauline', lastName: 'Wendling' },
