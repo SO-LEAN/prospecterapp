@@ -1,5 +1,5 @@
 # language: fr
-@PutTags
+@PutTags @SearchContactsByTags
 Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut de prospection
   En tant que prospecteur
   Je veux retrouver mes organisations et mes contacts selon où j'en suis avec eux
@@ -22,3 +22,9 @@ Fonctionnalité: Mes organisations et mes contacts portent le tag de leur statut
       | #CONTACTED       |
       | #IN_CONVERSATION |
       | #CUSTOMER        |
+
+  Scénario: Sans échange, un contact porte le tag des contacts jamais contactés
+    Quand je cherche mes contacts tagués "#NEVER_CONTACTED"
+    Alors la liste des contacts affiche :
+      | prénom  | nom    |
+      | Nicolas | Bonnet |

@@ -6,7 +6,8 @@ namespace Prospecter\Core\Campaigns\Domain\Model;
 
 /**
  * Every tag a contact carries (ADR 0141). Its own tags are put on it by hand. It inherits tags from the organizations
- * that name it. Its automatic tags come from how it is reached. Each list is sorted by tag name.
+ * that name it. Its automatic tags come from how it is reached. Each list is sorted by tag name. It also carries the
+ * tag of its prospecting status, only to be found by it (ADR 0138).
  */
 final readonly class ContactTags
 {
@@ -15,7 +16,7 @@ final readonly class ContactTags
      * @param list<InheritedTag> $inherited
      * @param list<Tag>          $automatic
      */
-    private function __construct(public array $own, public array $inherited, public array $automatic, private bool $named)
+    private function __construct(public array $own, public array $inherited, public array $automatic, private bool $named, private ProspectingStatus $status = ProspectingStatus::NeverContacted)
     {
     }
 
@@ -35,12 +36,22 @@ final readonly class ContactTags
     }
 
     /**
-     * Its own, inherited and automatic tags count alike.
+     * The same tags, for a contact whose prospecting status Prospecting told. Without it, the contact was never
+     * contacted.
+     */
+    #[\NoDiscard]
+    public function withStatus(ProspectingStatus $status): self
+    {
+        return clone ($this, ['status' => $status]);
+    }
+
+    /**
+     * Its own, inherited and automatic tags count alike, and so does its status's tag.
      */
     #[\NoDiscard]
     public function carriesAll(TagSelection $selection): bool
     {
-        return $selection->isAllAmong([...$this->own, ...array_map(static fn (InheritedTag $inherited): Tag => $inherited->tag, $this->inherited), ...$this->automatic]);
+        return $selection->isAllAmong([...$this->own, ...array_map(static fn (InheritedTag $inherited): Tag => $inherited->tag, $this->inherited), ...$this->automatic, $this->status->tag()]);
     }
 
     /**
