@@ -14,10 +14,12 @@ final class InMemorySynchronizedSchoolHolidays implements SynchronizedSchoolHoli
 {
     /** @var list<SchoolHoliday> */
     private array $holidays = [];
+    private ?\DateTimeImmutable $synchronizedAt = null;
 
     public function replaceWith(array $holidays, \DateTimeImmutable $at): void
     {
         $this->holidays = $holidays;
+        $this->synchronizedAt = $at;
     }
 
     /**
@@ -26,5 +28,10 @@ final class InMemorySynchronizedSchoolHolidays implements SynchronizedSchoolHoli
     public function all(): array
     {
         return $this->holidays;
+    }
+
+    public function lastSynchronizedAt(): ?\DateTimeImmutable
+    {
+        return $this->synchronizedAt;
     }
 }

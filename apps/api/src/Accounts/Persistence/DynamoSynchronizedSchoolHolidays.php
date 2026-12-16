@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounts\Persistence;
 
+use App\Shared\Persistence\Documents;
 use App\Shared\Persistence\Table;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Application\Port\SynchronizedSchoolHolidays;
@@ -30,14 +31,30 @@ final readonly class DynamoSynchronizedSchoolHolidays implements SynchronizedSch
             'PK' => self::SCHOOL_HOLIDAYS,
             'SK' => self::SCHOOL_HOLIDAYS,
             'schoolHolidays' => array_map(self::documentOf(...), $holidays),
+            'synchronizedAt' => Documents::moment($at),
         ])]);
     }
 
     public function all(): array
     {
-        $item = $this->accountsTable->item(self::SCHOOL_HOLIDAYS, self::SCHOOL_HOLIDAYS);
+        $item = $this->item();
 
         return null === $item ? [] : array_map(self::restore(...), Typed::documents($item['schoolHolidays']));
+    }
+
+    public function lastSynchronizedAt(): ?\DateTimeImmutable
+    {
+        $item = $this->item();
+
+        return null === $item ? null : Documents::momentOf(Typed::string($item['synchronizedAt']));
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function item(): ?array
+    {
+        return $this->accountsTable->item(self::SCHOOL_HOLIDAYS, self::SCHOOL_HOLIDAYS);
     }
 
     /**

@@ -28,10 +28,22 @@ class DynamoSynchronizedSchoolHolidaysTest extends ApiTestCase
 
     public function testNoHolidaysBeforeTheFirstSynchronization(): void
     {
-        $table = self::tableOf('accounts');
-        $table->transact([$table->deleting('SCHOOL_HOLIDAYS', 'SCHOOL_HOLIDAYS')]);
+        self::forgetTheSynchronization();
 
         $this->assertSame([], $this->synchronizedSchoolHolidays()->all());
+    }
+
+    public function testNoMomentBeforeTheFirstSynchronization(): void
+    {
+        self::forgetTheSynchronization();
+
+        $this->assertNull($this->synchronizedSchoolHolidays()->lastSynchronizedAt());
+    }
+
+    private static function forgetTheSynchronization(): void
+    {
+        $table = self::tableOf('accounts');
+        $table->transact([$table->deleting('SCHOOL_HOLIDAYS', 'SCHOOL_HOLIDAYS')]);
     }
 
     public function testASynchronizationReplacesTheHolidaysOfThePreviousOne(): void
@@ -41,6 +53,13 @@ class DynamoSynchronizedSchoolHolidaysTest extends ApiTestCase
         $this->synchronizedSchoolHolidays()->replaceWith([$winter], new \DateTimeImmutable(self::THE_MOMENT_OF_THE_TESTS));
 
         $this->assertEquals([$winter], $this->synchronizedSchoolHolidays()->all());
+    }
+
+    public function testKeepsTheMomentOfTheLastSynchronization(): void
+    {
+        $this->synchronizedSchoolHolidays()->replaceWith([], new \DateTimeImmutable('2027-01-01T03:00:00+00:00'));
+
+        $this->assertEquals(new \DateTimeImmutable('2027-01-01T03:00:00+00:00'), $this->synchronizedSchoolHolidays()->lastSynchronizedAt());
     }
 
     private function synchronizedSchoolHolidays(): SynchronizedSchoolHolidays

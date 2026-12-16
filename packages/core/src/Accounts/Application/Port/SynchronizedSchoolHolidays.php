@@ -20,4 +20,9 @@ interface SynchronizedSchoolHolidays
      * @return list<SchoolHoliday>
      */
     public function all(): array;
+
+    /**
+     * The moment of the last synchronization, none before the first.
+     */
+    public function lastSynchronizedAt(): ?\DateTimeImmutable;
 }
