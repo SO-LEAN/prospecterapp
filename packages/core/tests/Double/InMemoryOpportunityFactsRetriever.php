@@ -46,10 +46,11 @@ final readonly class InMemoryOpportunityFactsRetriever implements OpportunityFac
         $state = StateOf::the($opportunity);
         $stages = $state->listOf('stages', StageEntry::class);
         $outcome = $state->objectOrNull('outcome', Outcome::class);
+        $deal = $state->object('deal', Deal::class);
 
         return new OpportunityFactsResponse(
             $opportunity->id()->value,
-            $state->object('deal', Deal::class)->organization->value,
+            $deal->organization->value,
             $this->database->revisionOf($opportunity->id()->value),
             true,
             array_map(static fn (StageEntry $entry): string => $entry->stage->value, $stages),
@@ -57,6 +58,7 @@ final readonly class InMemoryOpportunityFactsRetriever implements OpportunityFac
             null === $outcome ? null : ($outcome->isWon() ? 'won' : 'lost'),
             $outcome?->lossReason?->value,
             $outcome?->closedAt,
+            $deal->interlocutor?->value,
         );
     }
 }
