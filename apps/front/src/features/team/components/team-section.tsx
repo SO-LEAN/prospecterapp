@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Button } from '@/shared/ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { ContactAvatar } from '@/shared/ui/contact-avatar'
 import type { Team, Teammate } from '../queries'
+import { InvitationDialog } from './invitation-dialog'
 
 type Props = { team: Team }
 
@@ -15,12 +18,22 @@ const nameOf = (member: Teammate) => [member.name.firstName, member.name.lastNam
  */
 export function TeamSection({ team }: Props) {
   const { t } = useTranslation()
+  const [inviting, setInviting] = useState(false)
+  const { registerMember } = team._links
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>{t('settings.team.title')}</CardTitle>
         <CardDescription>{t('settings.team.description')}</CardDescription>
+        {registerMember && (
+          <CardAction>
+            <Button variant="outline" size="sm" onClick={() => setInviting(true)}>
+              {t('settings.team.invite')}
+            </Button>
+            <InvitationDialog link={registerMember} open={inviting} onClose={() => setInviting(false)} />
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent className="text-sm">
         <ul aria-label={t('settings.team.list')} className="divide-y rounded-lg border">

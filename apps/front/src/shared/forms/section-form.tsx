@@ -37,6 +37,8 @@ type Props<Values extends FieldValues> = {
    * the messages that belong to no field.
    */
   refusalOf?: (error: unknown, setError: UseFormSetError<Values>) => string[]
+  /** What the submit button says, when the form does more than save: « Inviter ». */
+  submitLabel?: string
   children: (form: UseFormReturn<Values>) => ReactNode
 }
 
@@ -54,6 +56,7 @@ export function SectionForm<Values extends FieldValues>({
   save,
   onDone,
   refusalOf = (error, setError) => applyViolations(error, setError, fields),
+  submitLabel,
   children,
 }: Props<Values>) {
   const { t } = useTranslation()
@@ -92,7 +95,7 @@ export function SectionForm<Values extends FieldValues>({
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? t('common.saving') : t('common.save')}
+          {isSubmitting ? t('common.saving') : (submitLabel ?? t('common.save'))}
         </Button>
       </div>
     </form>

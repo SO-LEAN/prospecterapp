@@ -77,6 +77,7 @@ type Commands = Table<{
   reimportContactGmail: ['post', '/api/contacts/{id}/gmail-reimports']
   reimportOrganizationGmail: ['post', '/api/organizations/{id}/gmail-reimports']
   relocate: ['patch', '/api/organizations/{id}/address']
+  registerMember: ['post', '/api/me/team/members']
   relocateMyOrganization: ['patch', '/api/me/organization/address']
   removeAttachment: ['delete', '/api/exchanges/{id}/attachments/{attachmentId}']
   removeFromOrganization: ['delete', '/api/organizations/{id}/contacts/{personId}']

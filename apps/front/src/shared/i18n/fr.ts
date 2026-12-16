@@ -970,6 +970,13 @@ export const fr = {
       description: 'Les membres de votre compte, dans l’ordre de leur arrivée, et leurs rôles.',
       list: 'Membres de l’équipe',
       profileToComplete: 'Profil à compléter',
+      invite: 'Inviter un membre',
+      invitation: {
+        description:
+          'Le membre reçoit un code par e-mail. Il choisit son mot de passe avec ce code, depuis « Mot de passe oublié ? » sur l’écran de connexion.',
+        roles: 'Rôles',
+        send: 'Inviter',
+      },
       roles: {
         prospector: 'Prospecteur',
         personalData: 'Données personnelles',
