@@ -49,6 +49,7 @@ use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\Co
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\KeptSalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultMySalesCalendar\MySalesCalendar;
 use Prospecter\Core\Accounts\Application\SalesCalendar\ConsultPublicHolidays\ConsultPublicHolidaysHandler;
+use Prospecter\Core\Accounts\Application\SalesCalendar\SynchronizeSchoolHolidays\SynchronizeSchoolHolidaysHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AcceptASignUp\AcceptASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\AttachASignUp\AttachASignUpHandler;
 use Prospecter\Core\Accounts\Application\SignUp\ConfirmMySignUp\ConfirmMySignUpHandler;
@@ -806,6 +807,7 @@ use Tests\Core\Double\ProspectingOrganizationsAndTheirContacts;
 use Tests\Core\Double\ProspectingOrganizationsOfContacts;
 use Tests\Core\Double\ProspectingProspectingStatuses;
 use Tests\Core\Double\ProspectingTaggableOrganizations;
+use Tests\Core\Double\PublishedSchoolCalendar;
 use Tests\Core\Double\SalesFactsFromSales;
 use Tests\Core\Double\SalesWonOpportunities;
 use Tests\Core\Double\SynchronousEvents;
@@ -877,6 +879,7 @@ final class Application
     public readonly InMemoryPrivateStorage $privateStorage;
     public readonly KnownPlacesGeoLocation $geoLocation;
     public readonly InMemorySynchronizedSchoolHolidays $synchronizedSchoolHolidays;
+    public readonly PublishedSchoolCalendar $schoolCalendar;
     public readonly KnownEstablishmentsDirectory $directory;
 
     public readonly AccountsProspectors $prospectors;
@@ -998,6 +1001,7 @@ final class Application
         $this->members = new InMemoryMemberRepository($database);
         $this->myAccountRetriever = new InMemoryMyAccountRetriever($database);
         $this->synchronizedSchoolHolidays = new InMemorySynchronizedSchoolHolidays();
+        $this->schoolCalendar = new PublishedSchoolCalendar();
         $this->myRemindersRetriever = new InMemoryMyRemindersRetriever($database);
         $this->mySignUpRetriever = new InMemoryMySignUpRetriever($database);
         $this->listedSignUpRetriever = new InMemoryListedSignUpRetriever($database);
@@ -2042,6 +2046,7 @@ final class Application
             new SignUpMyOrganizationHandler($this->signUps, $this->events),
             new ConfirmMySignUpHandler($this->signUps, $this->events),
             new AcceptASignUpHandler($this->signUps, $this->events),
+            new SynchronizeSchoolHolidaysHandler($this->schoolCalendar, $this->synchronizedSchoolHolidays),
             new AttachASignUpHandler($this->signUps, $this->accounts, $this->events),
             new RefuseASignUpHandler($this->signUps, $this->events),
             new FreezeASignUpHandler($this->signUps, $this->events),
