@@ -51,6 +51,14 @@ class TaggedOrganizationsApiTest extends ApiTestCase
         $this->assertArrayNotHasKey('next', self::recordAt($found, '_links'));
     }
 
+    public function testAnOrganizationIsFoundByTheTagOfItsProspectingStatus(): void
+    {
+        $this->requestJson('POST', '/api/organizations/'.$this->acme.'/exchanges', ['exchange' => ['channel' => 'email', 'direction' => 'outbound', 'occurredAt' => '2026-10-01T09:00:00+00:00']]);
+
+        $this->assertSame([$this->acme], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452,CONTACTED'), 'items'), 'id'));
+        $this->assertSame([$this->globex], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452,NEVER_CONTACTED'), 'items'), 'id'));
+    }
+
     public function testTheTaggedOrganizationsGiveNoFollowUp(): void
     {
         $this->assertArrayNotHasKey('followUp', self::recordAt($this->requestJson('GET', '/api/tagged-organizations?tags=CAMPAIGN_452'), 'items', 0));

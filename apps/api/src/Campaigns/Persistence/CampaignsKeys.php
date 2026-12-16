@@ -8,7 +8,8 @@ namespace App\Campaigns\Persistence;
  * The keys of the items in Campaigns' table. The repository writes them and the retriever reads them, so both share one
  * format (ADR 0088). An account's taggings share its partition, which is read at once to propose its tags. The facts
  * that its contacts' tags are derived from sit beside them (ADR 0141), and each contact's fact is followed by its
- * links. The partition also holds its campaigns, read at once (ADR 0144).
+ * links. The partition also holds its campaigns, read at once (ADR 0144), and the prospecting status of each holder
+ * Prospecting last told, which sets the tag of its status (ADR 0138).
  */
 final class CampaignsKeys
 {
@@ -18,6 +19,7 @@ final class CampaignsKeys
     private const string ORGANIZATION = 'ORGANIZATION';
     private const string ORGANIZATION_FACT = 'FACT#ORGANIZATION';
     private const string CONTACT_FACT = 'FACT#CONTACT';
+    private const string STATUS = 'STATUS';
     /** sorts after `#` and after every character of an id */
     private const string AFTER_EVERY_LINK = '#~';
 
@@ -97,5 +99,24 @@ final class CampaignsKeys
     public static function taggings(): array
     {
         return [self::TAGGING.'#', self::TAGGING.self::AFTER_EVERY_LINK];
+    }
+
+    public static function status(string $kind, string $id): string
+    {
+        return self::STATUS.'#'.$kind.'#'.$id;
+    }
+
+    /** The holder whose status has this key. */
+    public static function holderOfStatus(string $kind, string $key): string
+    {
+        return substr($key, strlen(self::status($kind, '')));
+    }
+
+    /**
+     * @return array{string, string} the first and last sort keys of the statuses of one kind of holder
+     */
+    public static function statuses(string $kind): array
+    {
+        return [self::status($kind, ''), self::STATUS.'#'.$kind.self::AFTER_EVERY_LINK];
     }
 }

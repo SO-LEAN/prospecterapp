@@ -12,8 +12,10 @@ use Prospecter\Core\Campaigns\Domain\Model\Holder;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationFact;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
+use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\Tagging;
+use Prospecter\Core\Campaigns\Domain\Repository\ProspectingStatusRepository;
 use Prospecter\Core\Campaigns\Domain\Repository\TaggingRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -48,6 +50,16 @@ class DynamoTaggedOrganizationsRetrieverTest extends ApiTestCase
             new OrganizationTagSources($acme->value, ['#ESN'], ['municipalityCode' => self::ILLKIRCH, 'country' => 'FR']),
             new OrganizationTagSources($globex->value, [], ['municipalityCode' => null, 'country' => null]),
         ], $this->sorted($this->retriever()->sourcesOfEveryOrganization($this->account), [$acme->value, $globex->value]));
+    }
+
+    public function testAnOrganizationComesWithTheStatusKeptForIt(): void
+    {
+        $acme = new OrganizationId(self::newIdentity());
+        $this->recorder()->record(new OrganizationFact($this->account, $acme, 1, true, [], Locality::unknown()));
+
+        self::service(ProspectingStatusRepository::class)->keep($this->account, Holder::organization($acme), ProspectingStatus::Client);
+
+        $this->assertSame([ProspectingStatus::Client->value], array_column($this->retriever()->sourcesOfEveryOrganization($this->account), 'status'));
     }
 
     public function testAnOrganizationNoLongerProspectedIsLeftOut(): void

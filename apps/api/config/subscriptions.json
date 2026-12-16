@@ -177,7 +177,7 @@
   "prospecting-track-contact-follow-up": {
     "context": "prospecting",
     "sources": ["prospecter.prospecting.internal"],
-    "events": ["ExchangeNoted.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4"],
+    "events": ["ExchangeNoted.v1", "ExchangePlanned.v1", "ExchangeMarkedDone.v1", "ExchangeMarkedMissed.v1", "ExchangeCorrected.v1", "ExchangeErased.v3", "ExchangeErased.v4"],
     "policy": "Prospecter\\Core\\Prospecting\\Application\\Policy\\TrackContactFollowUpPolicy",
     "inbox": false
   },
@@ -362,6 +362,13 @@
     "sources": ["prospecter.prospecting", "prospecter.personal-data"],
     "events": ["OrganizationFactsChanged.v2", "OrganizationFactsChanged.v3", "ContactFactsChanged.v2"],
     "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordFactsPolicy",
+    "inbox": false
+  },
+  "campaigns-record-prospecting-status": {
+    "context": "campaigns",
+    "sources": ["prospecter.prospecting"],
+    "events": ["OrganizationStatusChanged.v1", "ContactStatusChanged.v1"],
+    "policy": "Prospecter\\Core\\Campaigns\\Application\\Policy\\RecordProspectingStatusPolicy",
     "inbox": false
   },
   "personal-data-forget-contact-left-unattached": {

@@ -16,7 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Reads the contact's timeline in `GSI1` (`TIMELINE#<account>#<contact>`), the latest first, slice after slice until
- * it finds an exchange held. It keeps the exchanges since, that one included, or all of them without one. The index
+ * it finds a conversation. It keeps the exchanges since, that one included, or all of them without one. The index
  * is not read consistently, so it may lag behind a recent change. The exchanges' items are then read by their keys.
  */
 final readonly class DynamoContactFollowUpSourceRetriever implements ContactFollowUpSourceRetriever
@@ -37,17 +37,17 @@ final readonly class DynamoContactFollowUpSourceRetriever implements ContactFoll
             $items = $this->prospectingTable->query($timeline, Table::BY_GSI1, $before, self::SLICE);
             $read = [...$read, ...$this->heldIn($accountId, $items)];
             $before = Typed::stringOrNull(array_last($items)['GSI1SK'] ?? null);
-        } while (!array_any($read, self::wasHeld(...)) && self::SLICE === count($items));
+        } while (!array_any($read, self::isAConversation(...)) && self::SLICE === count($items));
 
         usort($read, static fn (HeldExchange $one, HeldExchange $other): int => $other->startsAt <=> $one->startsAt);
-        $latestHeld = array_find_key($read, self::wasHeld(...));
+        $latestConversation = array_find_key($read, self::isAConversation(...));
 
-        return array_slice($read, 0, null === $latestHeld ? null : $latestHeld + 1);
+        return array_slice($read, 0, null === $latestConversation ? null : $latestConversation + 1);
     }
 
-    private static function wasHeld(HeldExchange $exchange): bool
+    private static function isAConversation(HeldExchange $exchange): bool
     {
-        return $exchange->tracked()->status->wasHeld();
+        return $exchange->tracked()->isAConversation();
     }
 
     /**

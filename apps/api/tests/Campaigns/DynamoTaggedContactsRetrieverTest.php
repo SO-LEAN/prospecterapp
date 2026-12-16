@@ -13,9 +13,11 @@ use Prospecter\Core\Campaigns\Domain\Model\Holder;
 use Prospecter\Core\Campaigns\Domain\Model\Locality;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationFact;
 use Prospecter\Core\Campaigns\Domain\Model\OrganizationId;
+use Prospecter\Core\Campaigns\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Campaigns\Domain\Model\Reach;
 use Prospecter\Core\Campaigns\Domain\Model\Tag;
 use Prospecter\Core\Campaigns\Domain\Model\Tagging;
+use Prospecter\Core\Campaigns\Domain\Repository\ProspectingStatusRepository;
 use Prospecter\Core\Campaigns\Domain\Repository\TaggingRepository;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
@@ -54,6 +56,16 @@ class DynamoTaggedContactsRetrieverTest extends ApiTestCase
             new ContactTagSources($ada->value, [], [$acme->value => ['ESN']], ['email' => true, 'phone' => false, 'mobile' => false, 'linkedIn' => false], [$acme->value => $illkirch]),
             new ContactTagSources($grace->value, ['DECIDEUR'], [$acme->value => ['ESN']], ['email' => false, 'phone' => false, 'mobile' => false, 'linkedIn' => false], [$acme->value => $illkirch]),
         ], $this->sorted($this->retriever()->sourcesOfEveryContact($this->account)));
+    }
+
+    public function testAContactComesWithTheStatusKeptForThem(): void
+    {
+        $ada = new ContactId(self::newIdentity());
+        $this->recorder()->record(new ContactFact($this->account, $ada, 1, true, Reach::none()));
+
+        self::service(ProspectingStatusRepository::class)->keep($this->account, Holder::contact($ada), ProspectingStatus::InConversation);
+
+        $this->assertSame([ProspectingStatus::InConversation->value], array_column($this->retriever()->sourcesOfEveryContact($this->account), 'status'));
     }
 
     public function testAContactForgottenIsLeftOut(): void

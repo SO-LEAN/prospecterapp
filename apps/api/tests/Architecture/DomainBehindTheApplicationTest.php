@@ -53,6 +53,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'Campaigns/AntiCorruption/PersonalDataAddresseeNames.php',
         'Campaigns/AntiCorruption/ProspectingAddresseeOrganizations.php',
         'Campaigns/AntiCorruption/ProspectingCampaignExchanges.php',
+        'Campaigns/AntiCorruption/ProspectingProspectingStatuses.php',
         'Booking/AntiCorruption/AccountsHosts.php',
         'Booking/AntiCorruption/PersonalDataHostPresentations.php',
         'Booking/AntiCorruption/ConnectorsConnectedCalendars.php',

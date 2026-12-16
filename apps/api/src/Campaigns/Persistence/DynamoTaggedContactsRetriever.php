@@ -15,8 +15,8 @@ use Symfony\Component\DependencyInjection\Attribute\Target;
 /**
  * Reads what the tags of every contact in an account are derived from, in the items of `DynamoFactRepository` and
  * `DynamoTaggingRepository`, without restoring them (ADR 0088, 0141). It reads the account's partition at once, in
- * three `Query` calls. They read the contacts' facts, each followed by its links, then the taggings, then the
- * organizations' facts, which say where they are (ADR 0142).
+ * four `Query` calls. They read the contacts' facts, each followed by its links, then the taggings, then the
+ * organizations' facts, which say where they are (ADR 0142), then the contacts' statuses (ADR 0138).
  */
 final readonly class DynamoTaggedContactsRetriever implements TaggedContactsRetriever
 {
@@ -33,6 +33,7 @@ final readonly class DynamoTaggedContactsRetriever implements TaggedContactsRetr
         [$facts, $links] = self::factsAndLinksOf($this->campaignsTable->queryBetween($account, null, ...CampaignsKeys::contactFacts()));
         $tags = $this->tagsIn($account);
         $localities = $this->localitiesIn($account);
+        $statuses = StatusItems::of($this->campaignsTable, $account, HolderKind::Contact);
         $sources = [];
 
         foreach ($facts as $contact => $fact) {
@@ -43,6 +44,7 @@ final readonly class DynamoTaggedContactsRetriever implements TaggedContactsRetr
                 array_combine($organizations, array_map(static fn (string $organization): array => $tags[HolderKind::Organization->value][$organization] ?? [], $organizations)),
                 ['email' => (bool) $fact['hasEmail'], 'phone' => (bool) $fact['hasPhone'], 'mobile' => (bool) $fact['hasMobile'], 'linkedIn' => (bool) $fact['hasLinkedIn']],
                 array_intersect_key($localities, array_flip($organizations)),
+                $statuses[$contact] ?? null,
             );
         }
 

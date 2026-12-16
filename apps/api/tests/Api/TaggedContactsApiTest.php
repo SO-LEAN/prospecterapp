@@ -56,6 +56,16 @@ class TaggedContactsApiTest extends ApiTestCase
         $this->assertSame(1, $both['found']);
     }
 
+    public function testAContactIsFoundByTheTagOfTheirProspectingStatus(): void
+    {
+        $this->assertSame([$this->grace, $this->ada], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149,NEVER_CONTACTED'), 'items'), 'id'));
+
+        $this->requestJson('POST', '/api/contacts/'.$this->ada.'/exchanges', ['channel' => 'call', 'direction' => 'outbound', 'occurredAt' => '2026-10-14T08:00:00+00:00']);
+
+        $this->assertSame([$this->ada], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149,IN_CONVERSATION'), 'items'), 'id'));
+        $this->assertSame([$this->grace], array_column(self::recordsAt($this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149,NEVER_CONTACTED'), 'items'), 'id'));
+    }
+
     public function testTheNextSliceStartsAfterTheCursor(): void
     {
         $after = $this->requestJson('GET', '/api/tagged-contacts?tags=CAMPAIGN_149&after='.$this->grace);
@@ -115,7 +125,7 @@ class TaggedContactsApiTest extends ApiTestCase
     public function testTheListOfTheContactsLeadsToTheSearchByTagsAndTheTagsProposedNameTheAutomaticOnes(): void
     {
         $this->assertSame(['href' => '/api/tagged-contacts', 'method' => 'GET'], self::valueAt($this->requestJson('GET', '/api/contacts'), '_links', 'searchByTags'));
-        $this->assertSame(['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#68', '#COLMAR', '#GRAND_EST'], $this->requestJson('GET', '/api/tags')['automatic'], 'those of a reach, then those of where Babbage & Co is, in Colmar');
+        $this->assertSame(['#EMAIL', '#PHONE', '#SMS', '#LINKEDIN', '#NEVER_CONTACTED', '#CONTACTED', '#IN_CONVERSATION', '#68', '#COLMAR', '#GRAND_EST'], $this->requestJson('GET', '/api/tags')['automatic'], 'those of a reach, then those of a contact\'s status, then those of where Babbage & Co is, in Colmar');
     }
 
     /**

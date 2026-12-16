@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\App\Prospecting;
 
+use App\Prospecting\Persistence\FollowUpKeys;
+use App\Shared\Typed;
 use Prospecter\Core\Prospecting\Application\Agenda\ConsultHeldExchanges\HeldExchange;
 use Prospecter\Core\Prospecting\Application\Port\ContactFollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ContactsWithExchangesRetriever;
@@ -17,8 +19,10 @@ use Prospecter\Core\Prospecting\Domain\Model\Exchange;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeFacts;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeStatus;
+use Prospecter\Core\Prospecting\Domain\Model\Milestone;
 use Prospecter\Core\Prospecting\Domain\Model\Noting;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
+use Prospecter\Core\Prospecting\Domain\Model\ProspectingStatus;
 use Prospecter\Core\Prospecting\Domain\Model\TrackedExchange;
 use Prospecter\Core\Prospecting\Domain\Repository\ContactFollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\ExchangeRepository;
@@ -42,6 +46,31 @@ class DynamoContactFollowUpTest extends ApiTestCase
         self::service(ContactFollowUpRepository::class)->save($followUp);
 
         $this->assertEquals([$followUp], self::service(ContactFollowUpRepository::class)->ofContacts($accountId, [$contact, new ContactId(self::newIdentity())]));
+    }
+
+    public function testAFollowUpIsReadWithItsProspectingStatus(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        self::service(ContactFollowUpRepository::class)->save(ContactFollowUp::of($accountId, $contact, [new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound)]));
+
+        $this->assertSame(ProspectingStatus::InConversation, self::service(ContactFollowUpRepository::class)->ofContacts($accountId, [$contact])[0]->prospectingStatus());
+    }
+
+    public function testAFollowUpKeptBeforeItsStatusReadsNeverContactedWithItsLastExchange(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        self::service(ContactFollowUpRepository::class)->save(ContactFollowUp::of($accountId, $contact, [new TrackedExchange(new ExchangeId(self::newIdentity()), ExchangeStatus::Done, new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call, Direction::Outbound)]));
+        $item = self::tableOf('prospecting')->item(FollowUpKeys::ofContactsOf($accountId->value), FollowUpKeys::contact($contact->value)) ?? [];
+        $document = Typed::document($item['followUp'] ?? null);
+        unset($document['status']);
+        self::tableOf('prospecting')->batch([['followUp' => $document] + $item]);
+
+        $kept = self::service(ContactFollowUpRepository::class)->ofContacts($accountId, [$contact])[0];
+
+        $this->assertSame(ProspectingStatus::NeverContacted, $kept->prospectingStatus());
+        $this->assertEquals(new Milestone(new \DateTimeImmutable('2026-11-17 09:00 UTC'), Channel::Call), $kept->lastExchange());
     }
 
     public function testAFollowUpWithoutAnExchangeHeldIsReadWithoutALastExchange(): void
@@ -73,7 +102,7 @@ class DynamoContactFollowUpTest extends ApiTestCase
         $this->assertSame([], self::service(ContactFollowUpRepository::class)->ofContacts(new AccountId(self::newIdentity()), [$contact]));
     }
 
-    public function testTheSourcesAreTheExchangesBackToTheLatestOneHeld(): void
+    public function testTheSourcesAreTheExchangesBackToTheLatestConversation(): void
     {
         $accountId = new AccountId(self::newIdentity());
         $contact = new ContactId(self::newIdentity());
@@ -86,6 +115,18 @@ class DynamoContactFollowUpTest extends ApiTestCase
 
         $this->assertEqualsCanonicalizing([$latestHeld->id()->value, $leftSince->id()->value, $toCome->id()->value], self::idsOf($sources));
         $this->assertNotContains($olderHeld->id()->value, self::idsOf($sources));
+    }
+
+    public function testTheSourcesGoBackToTheLatestConversationPastAnEmailSent(): void
+    {
+        $accountId = new AccountId(self::newIdentity());
+        $contact = new ContactId(self::newIdentity());
+        $conversation = $this->noted($accountId, $contact, '2026-11-10 09:00 UTC');
+        $emailSent = $this->noted($accountId, $contact, '2026-11-17 09:00 UTC', Channel::Email);
+
+        $sources = self::service(ContactFollowUpSourceRetriever::class)->exchangesWith($accountId, $contact);
+
+        $this->assertEqualsCanonicalizing([$conversation->id()->value, $emailSent->id()->value], self::idsOf($sources));
     }
 
     public function testWithoutAnExchangeHeldEveryExchangeIsASourceBeyondASlice(): void
@@ -125,9 +166,9 @@ class DynamoContactFollowUpTest extends ApiTestCase
         return array_map(static fn (HeldExchange $exchange): string => $exchange->id, $exchanges);
     }
 
-    private function noted(AccountId $accountId, ContactId $contact, string $at): Exchange
+    private function noted(AccountId $accountId, ContactId $contact, string $at, Channel $channel = Channel::Call): Exchange
     {
-        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent($contact, [new OrganizationId(self::newIdentity())]), Noting::of(new ExchangeFacts(Channel::Call, Direction::Outbound, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
+        $exchange = Exchange::noted(new Gesture($accountId, new MemberId(self::newIdentity()), new \DateTimeImmutable($at)), new ExchangeId(self::newIdentity()), new ContactCorrespondent($contact, [new OrganizationId(self::newIdentity())]), Noting::of(new ExchangeFacts($channel, Direction::Outbound, new \DateTimeImmutable($at), $at), ExchangeStatus::Done));
         self::service(ExchangeRepository::class)->save($exchange);
 
         return $exchange;
