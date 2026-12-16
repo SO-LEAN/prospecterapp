@@ -64,8 +64,11 @@ type Props = {
   opportunitiesOf?: OpportunitiesOf
 }
 
-/** What the layout shows of the opportunities the exchange may join, which Sales gives with it. */
-export type OpportunitiesOf = (opportunities: ExchangeDetail['opportunities']) => ReactNode
+/**
+ * What the layout shows of the opportunities the exchange may join, which Sales gives with it, and of the opportunity
+ * it may open.
+ */
+export type OpportunitiesOf = (exchange: ExchangeDetail) => ReactNode
 
 /**
  * The whole exchange, in the panel that slides from the right on every screen, over the page it was opened from. That
@@ -343,7 +346,7 @@ function Exchange({
         )}
       </div>
       <ExchangeAttachments exchange={exchange} />
-      {opportunitiesOf?.(exchange.opportunities)}
+      {opportunitiesOf?.(exchange)}
       <div className="flex flex-wrap gap-2">
         <PlannedExchangeActions
           exchange={exchange}
