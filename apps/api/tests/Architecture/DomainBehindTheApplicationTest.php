@@ -72,6 +72,7 @@ class DomainBehindTheApplicationTest extends TestCase
         'Connectors/Google/GmailMessage.php',
         'Connectors/Google/GoogleTokens.php',
         'Prospecting/Directory/RechercheEntreprisesDirectory.php',
+        'Accounts/SchoolCalendar/DataEducationSchoolCalendar.php',
         'Shared/GeoplateformeGeoLocation.php',
         'Prospecting/Storage/PrivateStorageClient.php',
         'Demo/DemoData.php',

@@ -208,6 +208,7 @@ services:
     Prospecter\Core\Accounts\Application\Port\MySignUpRetriever: '@App\Accounts\Persistence\DynamoMySignUpRetriever'
     Prospecter\Core\Accounts\Application\Port\ListedSignUpRetriever: '@App\Accounts\Persistence\DynamoListedSignUpRetriever'
     Prospecter\Core\Accounts\Application\Port\SynchronizedSchoolHolidays: '@App\Accounts\Persistence\DynamoSynchronizedSchoolHolidays'
+    Prospecter\Core\Accounts\Application\Port\SchoolCalendar: '@App\Accounts\SchoolCalendar\DataEducationSchoolCalendar'
     Prospecter\Core\PersonalData\Domain\Repository\PersonRepository: '@App\PersonalData\Persistence\DynamoPersonRepository'
     Prospecter\Core\PersonalData\Application\Port\PersonCardRetriever: '@App\PersonalData\Persistence\DynamoPersonCardRetriever'
     Prospecter\Core\PersonalData\Application\Port\DesignatedContactRetriever: '@App\PersonalData\Persistence\DynamoDesignatedContactRetriever'
