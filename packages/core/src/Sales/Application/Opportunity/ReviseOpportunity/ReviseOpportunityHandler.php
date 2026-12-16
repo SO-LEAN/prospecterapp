@@ -50,6 +50,7 @@ final readonly class ReviseOpportunityHandler implements CommandHandler
             null === $command->endClientId ? null : new OrganizationId($command->endClientId),
             null === $command->interlocutorId ? null : new ContactId($command->interlocutorId),
             Engagement::of($command->dailyRate, $command->startsOn, $command->days),
+            $command->notes,
         );
     }
 }

@@ -536,6 +536,29 @@ final class OpportunityContext implements Context
         $this->revise($name, endClientId: $this->scenario->idOf($endClient));
     }
 
+    #[Given('j\'ai révisé les notes de l\'opportunité :name en :notes')]
+    #[When('je révise les notes de l\'opportunité :name en :notes')]
+    public function iReviseItsNotes(string $name, string $notes): void
+    {
+        $this->revise($name, notes: $notes);
+    }
+
+    #[Then('l\'opportunité :name a pour notes :notes')]
+    public function theOpportunityHasTheNotes(string $name, string $notes): void
+    {
+        $this->iConsultTheOpportunity($name);
+
+        Expect::same($notes, $this->consultedSheet()->notes);
+    }
+
+    #[Then('l\'opportunité :name n\'a pas de notes')]
+    public function theOpportunityHasNoNotes(string $name): void
+    {
+        $this->iConsultTheOpportunity($name);
+
+        Expect::same(null, $this->consultedSheet()->notes);
+    }
+
     #[Then('l\'opportunité :name s\'appelle :newName')]
     public function theOpportunityIsNamed(string $name, string $newName): void
     {
@@ -567,7 +590,7 @@ final class OpportunityContext implements Context
     /**
      * Sends the opportunity as it is, but for what the scenario corrects.
      */
-    private function revise(string $name, ?string $newName = null, ?string $interlocutorId = null, ?string $endClientId = null, ?int $dailyRate = null, ?\DateTimeImmutable $startsOn = null, ?int $days = null): void
+    private function revise(string $name, ?string $newName = null, ?string $interlocutorId = null, ?string $endClientId = null, ?int $dailyRate = null, ?\DateTimeImmutable $startsOn = null, ?int $days = null, ?string $notes = null): void
     {
         $deal = $this->dealOf($name);
         $this->application->dispatch(new ReviseOpportunity(
@@ -579,6 +602,7 @@ final class OpportunityContext implements Context
             dailyRate: $dailyRate ?? $deal->engagement->dailyRate,
             startsOn: $startsOn ?? $deal->engagement->startsOn,
             days: $days ?? $deal->engagement->days,
+            notes: $notes ?? StateOf::the($this->opportunityNamed($name))->stringOrNull('notes'),
             executedAt: $this->application->now(),
         ));
     }

@@ -90,7 +90,7 @@ final class OpportunityIntentsTest extends TestCase
     public function testRevisingAClosedOpportunityRecordsItsEvent(): void
     {
         $opportunity = $this->aWonOpportunity();
-        $opportunity->revise($this->gesture(), new Revision(OpportunityName::of('Audit SI 2028'), null, null, Engagement::of(null, null, null)), $this->organizations(), $this->interlocutors());
+        $opportunity->revise($this->gesture(), new Revision(OpportunityName::of('Audit SI 2028'), null, null, Engagement::of(null, null, null), null), $this->organizations(), $this->interlocutors());
 
         $this->assertRecorded(OpportunityRevised::class, $opportunity);
     }
