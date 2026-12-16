@@ -571,6 +571,22 @@ describe('the wall of a context', () => {
     ]).toEqual(['My booking page', true, true, []])
   })
 
+  it('stands the events a command publishes itself under the last aggregate it changes, past its hotspots', () => {
+    const prospecting = wallOf(modelOf('prospecting'))
+    const command = prospecting.notes.find(
+      (note) => note.kind === 'command' && note.label === 'Track follow up',
+    )
+    const aggregates = command?.step.notes.filter((note) => note.kind === 'aggregate') ?? []
+    const published = command?.step.notes.filter((note) => note.kind === 'event') ?? []
+    const lastAggregate = Math.max(...aggregates.map((aggregate) => aggregate.y))
+
+    expect([
+      aggregates.length > 1,
+      published.length > 0,
+      published.every((event) => event.y >= lastAggregate + SIZE.sticky - 12),
+    ]).toEqual([true, true, true])
+  })
+
   it('tucks what a command asks under the events it publishes', () => {
     const connectors = wallOf(modelOf('connectors'))
     const command = connectors.notes.find((note) => note.kind === 'command' && note.label === 'Import mail')

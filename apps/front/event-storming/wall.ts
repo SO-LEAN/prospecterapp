@@ -649,13 +649,15 @@ class WallUnderConstruction {
 
   /**
    * Each aggregate a command changes, under its edge, and the events it records, each on its own row. A hotspot stands
-   * clear of the events above and under it, so a row it pushes down pushes the next ones.
+   * clear of the events above and under it, so a row it pushes down pushes the next ones. The rows it returns end under
+   * the last aggregate, which stands lower than its hotspot.
    */
   private stickTheChanges(step: Step, command: Sticky, node: Note): { rows: number; right: number } {
     let rows = 0
     let right = 0
     let floor = Number.NEGATIVE_INFINITY
     let afterAHotspot = false
+    let lowest: number | null = null
     for (const change of this.out(command.id, 'aggregate')) {
       const aggregate = this.put(
         step,
@@ -690,8 +692,9 @@ class WallUnderConstruction {
         rows = rowAfter(event.y - CLUSTER.event.y)
         afterAHotspot = false
       }
+      lowest = aggregate.y
     }
-    return { rows, right }
+    return { rows: lowest === null ? rows : Math.max(rows, rowAfter(lowest - CLUSTER.aggregate.y)), right }
   }
 
   /** The events a command publishes itself, against its right edge, under those its aggregates record. */
