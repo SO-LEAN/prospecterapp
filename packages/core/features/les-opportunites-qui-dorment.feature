@@ -41,6 +41,17 @@ Fonctionnalité: Les opportunités qui dorment
     Et je consulte les opportunités qui dorment
     Alors aucune opportunité ne dort
 
+  Scénario: Lier un échange ancien la réveille
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran SA"
+    Et j'ai ouvert l'opportunité "TMA 2027" avec "Safran SA"
+    Et j'ai noté un appel envoyé à "Nicolas Bonnet"
+    Et nous sommes le 01/12/2026 à 10h00
+    Quand je lie l'échange avec "Nicolas Bonnet" à "Audit SI 2027"
+    Et je consulte les opportunités qui dorment
+    Alors les opportunités qui dorment sont :
+      | nom      | jours sans activité |
+      | TMA 2027 | 21                  |
+
   Scénario: Une opportunité close ne dort jamais
     Soit j'ai ouvert l'opportunité "Refonte e-commerce" avec "Safran SA"
     Et j'ai perdu "Refonte e-commerce" pour la raison "Prix"
