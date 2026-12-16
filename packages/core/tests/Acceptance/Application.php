@@ -1914,7 +1914,7 @@ final class Application
 
     private function followUpTracker(): FollowUpTracker
     {
-        return new FollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->toDoListRetriever, $this->followUps, $this->organizations);
+        return new FollowUpTracker($this->followUpSources, new LatestExchanges($this->heldExchangeRetriever), $this->toDoListRetriever, $this->followUps, $this->organizations, $this->events);
     }
 
     /**

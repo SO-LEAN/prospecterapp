@@ -8,6 +8,7 @@ use Prospecter\Core\Prospecting\Application\LatestExchanges;
 use Prospecter\Core\Prospecting\Application\Port\FollowUpSourceRetriever;
 use Prospecter\Core\Prospecting\Application\Port\ToDoListRetriever;
 use Prospecter\Core\Prospecting\Application\ToDoInList;
+use Prospecter\Core\Prospecting\Contract\Event\OrganizationStatusChanged;
 use Prospecter\Core\Prospecting\Domain\Exception\UnknownOrganization;
 use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
@@ -16,12 +17,14 @@ use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
+use Prospecter\Core\SharedKernel\Application\Port\Events;
 use Prospecter\Core\SharedKernel\Domain\Identity\AccountId;
 
 /**
  * Recomputes an organization's follow-up from the exchanges and to-dos it keeps, whatever changed and in whatever
  * order the changes come. An organization the account no longer prospects loses its follow-up. A change to an
- * exchange or a to-do asks for it, and so does a rebuild.
+ * exchange or a to-do asks for it, and so does a rebuild. When its prospecting status changes, the other contexts are
+ * told.
  */
 final readonly class FollowUpTracker
 {
@@ -31,6 +34,7 @@ final readonly class FollowUpTracker
         private ToDoListRetriever $toDos,
         private FollowUpRepository $followUps,
         private OrganizationRepository $organizations,
+        private Events $events,
     ) {
     }
 
@@ -71,7 +75,12 @@ final readonly class FollowUpTracker
         $kept = $this->followUps->ofOrganizations($accountId, [$organization])[0] ?? null;
         $followUp = FollowUp::of($accountId, $organization, $this->latestExchanges->tracked($accountId, $this->sources->exchangesOf($accountId, $organization, $asOf), $trigger), $this->openToDosOf($organization));
 
-        $this->followUps->save($withTheOpportunities($followUp->keepingTheOpportunitiesOf($kept)));
+        $followUp = $withTheOpportunities($followUp->keepingTheOpportunitiesOf($kept));
+        $this->followUps->save($followUp);
+
+        if ($followUp->changesTheStatusOf($kept)) {
+            $this->events->publish(new OrganizationStatusChanged($accountId->value, $organization->value, $followUp->prospectingStatus()->value, $asOf));
+        }
     }
 
     private function isProspected(AccountId $accountId, OrganizationId $organization): bool

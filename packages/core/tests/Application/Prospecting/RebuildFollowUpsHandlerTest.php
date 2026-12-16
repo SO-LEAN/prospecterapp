@@ -71,7 +71,7 @@ final class RebuildFollowUpsHandlerTest extends TestCase
                 yield '01960000-0000-7000-8000-000000000005' => RebuildFollowUpsHandlerTest::ACCOUNT;
             }
         };
-        $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database));
+        $tracker = new FollowUpTracker(new InMemoryFollowUpSourceRetriever($database), new LatestExchanges(new InMemoryHeldExchangeRetriever($database)), new InMemoryToDoListRetriever($database), new InMemoryFollowUpRepository($database), new InMemoryOrganizationRepository($database), new SynchronousEvents());
 
         $contacts = new class implements ContactsWithExchangesRetriever {
             public function all(): iterable
