@@ -26,6 +26,7 @@ import {
   organizationSlicesQuery,
   taggedOrganizationSlicesQuery,
 } from '@/features/organizations/queries'
+import { useIdsToFollowUp } from '@/features/organizations/to-follow-up/queries'
 import { TagsFilter } from '@/features/tags/components/tags-filter'
 import { ensureSharedInfiniteQueryData } from '@/shared/api/ensure-shared-query-data'
 import { chosenTagsIn, searchOfTags } from '@/shared/api/tagged-contacts'
@@ -109,6 +110,7 @@ function Organizations() {
     navigate({ search: (previous) => ({ ...previous, q }), replace: true }),
   )
   const pane = useReadingPane(list.items, { ...useChosenRow(), complete: list.complete })
+  const toFollowUp = useIdsToFollowUp()
   const { previewed } = pane
   const [started, setStarted] = useState<Started | null>(null)
   /** What had the focus when the gesture started: the row's link or button, which gets it back once the dialog closes. */
@@ -251,6 +253,7 @@ function Organizations() {
                 <ContinuousList slices={list} loaded={list.items.length} seeks={pane.seeks}>
                   <OrganizationsTable
                     organizations={list.items}
+                    toFollowUp={toFollowUp}
                     preview={{
                       previewed: previewed?.id ?? null,
                       landsOn: pane.landsOn,

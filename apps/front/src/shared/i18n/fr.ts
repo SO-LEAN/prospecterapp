@@ -597,12 +597,14 @@ export const fr = {
     },
     table: {
       organization: 'Organisation',
+      status: 'Statut',
       lastExchange: 'Dernier échange',
       nextStep: 'Prochaine étape',
       openToDos: 'Actions ouvertes',
       contacts: 'Contacts',
       toDo: 'Action',
       noNextStep: 'Aucune prochaine étape',
+      toFollowUp: 'À relancer',
       tags: 'Tags',
       flags: 'Signalements',
       preview: 'Aperçu',
@@ -617,6 +619,12 @@ export const fr = {
       },
     },
     withoutNextStep: 'Sans prochaine étape',
+    prospectingStatuses: {
+      neverContacted: 'Jamais contactée',
+      contacted: 'Contactée',
+      inConversation: 'En conversation',
+      client: 'Cliente',
+    },
     order: {
       title: 'Trier',
       newest: 'Les plus récentes',

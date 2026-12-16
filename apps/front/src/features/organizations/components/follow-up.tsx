@@ -1,10 +1,30 @@
 import { Square } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { components } from '@/shared/api/schema'
 import { formatCalendarDay, formatCalendarDistanceFromNow } from '@/shared/lib/format'
 import { DayAndDistance, ExchangeOnItsDay } from '@/shared/ui/event/exchange-on-its-day'
 
 type FollowUp = components['schemas']['FollowUpResource']
+
+/**
+ * Where my account stands with the organization, as the search deduces it, and the flag that follows it, if any.
+ * Nothing while the search does not say.
+ */
+export function ProspectingStatus({ followUp, flag }: { followUp?: FollowUp; flag?: ReactNode }) {
+  const { t } = useTranslation()
+
+  if (!followUp) return null
+
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <span className="whitespace-nowrap">
+        {t(`organizations.prospectingStatuses.${followUp.prospectingStatus}`)}
+      </span>{' '}
+      {flag}
+    </span>
+  )
+}
 
 /**
  * What comes next with the organization: the next exchange planned, or else the next to-do's day. Without either, it

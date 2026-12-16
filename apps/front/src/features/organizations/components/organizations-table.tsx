@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { CopyCheck, ListTodo, type LucideIcon, Users } from 'lucide-react'
+import { BellRing, CopyCheck, ListTodo, type LucideIcon, Users } from 'lucide-react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -20,7 +20,7 @@ import { PreviewButton } from '@/shared/ui/preview-button'
 import { UnlocatedBadge } from '@/shared/ui/unlocated-badge'
 import { localityOf } from '../locality'
 import type { OrganizationInList } from '../queries'
-import { NextStep } from './follow-up'
+import { NextStep, ProspectingStatus } from './follow-up'
 import { OrganizationTags } from './organization-tags'
 
 /**
@@ -37,7 +37,13 @@ export type OnGesture = OnRowGesture<OrganizationInList>
 /** The keys a row's preview button answers to, as the help lists them: the moves, opening, closing the preview. */
 export const ORGANIZATIONS_TABLE_SHORTCUTS = PREVIEWED_ROWS_SHORTCUTS
 
-type Props = { organizations: OrganizationInList[]; preview: Preview; onGesture: OnGesture }
+type Props = {
+  organizations: OrganizationInList[]
+  /** The organizations to follow up, by their id, as the core lists them. None by default. */
+  toFollowUp?: ReadonlySet<string>
+  preview: Preview
+  onGesture: OnGesture
+}
 
 /**
  * The columns a computer leaves out while the list is narrower than its columns need, as beside the preview: the
@@ -51,8 +57,10 @@ const FOLDED_WHEN_NARROW = 'md:@max-[60rem]:hidden'
  */
 const LEFT_OUT_WHEN_EMPTY_ON_A_PHONE = 'max-md:empty:hidden'
 
+const NONE: ReadonlySet<string> = new Set()
+
 /** The organizations found, one dense row each: what the search's answer holds, nothing more. */
-export function OrganizationsTable({ organizations, preview, onGesture }: Props) {
+export function OrganizationsTable({ organizations, toFollowUp = NONE, preview, onGesture }: Props) {
   const { t } = useTranslation()
   const rows = usePreviewedRows(organizations, { preview, onGesture })
 
@@ -63,6 +71,9 @@ export function OrganizationsTable({ organizations, preview, onGesture }: Props)
           <tr className="border-b text-left text-label text-muted-foreground uppercase">
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.organization')}
+            </th>
+            <th scope="col" className="px-4 py-2.5">
+              {t('organizations.table.status')}
             </th>
             <th scope="col" className="px-4 py-2.5">
               {t('organizations.table.lastExchange')}
@@ -89,7 +100,12 @@ export function OrganizationsTable({ organizations, preview, onGesture }: Props)
         </thead>
         <tbody className="block md:table-row-group">
           {organizations.map((organization, index) => (
-            <OrganizationRow key={organization.id} organization={organization} {...rows.rowAt(index)} />
+            <OrganizationRow
+              key={organization.id}
+              organization={organization}
+              toFollowUp={toFollowUp.has(organization.id)}
+              {...rows.rowAt(index)}
+            />
           ))}
         </tbody>
       </table>
@@ -99,6 +115,7 @@ export function OrganizationsTable({ organizations, preview, onGesture }: Props)
 
 type RowProps = {
   organization: OrganizationInList
+  toFollowUp: boolean
   /** The row the keys act on. */
   active: boolean
   onActivate: () => void
@@ -110,6 +127,7 @@ type RowProps = {
 
 function OrganizationRow({
   organization,
+  toFollowUp,
   active,
   onActivate,
   onPointerEnter,
@@ -151,6 +169,9 @@ function OrganizationRow({
           </span>
         </span>
       </td>
+      <td className={cn('pl-10 md:px-4 md:py-1.5', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
+        <ProspectingStatus followUp={organization.followUp} flag={toFollowUp && <ToFollowUpFlag />} />
+      </td>
       <td className={cn('pl-10 md:px-4 md:py-1', LEFT_OUT_WHEN_EMPTY_ON_A_PHONE)}>
         <LastExchange exchange={organization.followUp?.lastExchange} />
       </td>
@@ -186,6 +207,18 @@ function OrganizationRow({
         />
       </td>
     </tr>
+  )
+}
+
+/** The organization is one the core lists to follow up: quiet too long, or a call planned with it was missed. */
+function ToFollowUpFlag() {
+  const { t } = useTranslation()
+
+  return (
+    <Badge variant="outline" className="border-warning bg-warning/15">
+      <BellRing className="text-warning" aria-hidden />
+      {t('organizations.table.toFollowUp')}
+    </Badge>
   )
 }
 

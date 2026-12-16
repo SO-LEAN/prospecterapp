@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/client'
 import type { components } from '@/shared/api/schema'
 import { readerTimeZone } from '@/shared/lib/time-zone'
@@ -18,3 +19,10 @@ export const whoToFollowUpQuery = () =>
     { params: { query: { timeZone: readerTimeZone() } } },
     { staleTime: 0 },
   )
+
+/** The ids of the organizations to follow up. While the list is not read, or once it failed, none is. */
+export function useIdsToFollowUp(): ReadonlySet<string> {
+  const { data } = useQuery({ ...whoToFollowUpQuery(), retry: false })
+
+  return new Set(data?.items.map((organization) => organization.id))
+}
