@@ -49,3 +49,35 @@ Fonctionnalité: La température d'une organisation et d'un contact
     Alors la liste affiche :
       | nom    | température |
       | Safran | jaune       |
+
+  Scénario: Une opportunité ouverte rend l'organisation rouge
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 02/06/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | température |
+      | Safran | rouge       |
+
+  Plan du scénario: Close ou effacée, l'opportunité ne réchauffe plus
+    Soit j'ai noté un appel envoyé à "Nicolas Bonnet" le 02/06/2026 à 9h00
+    Et j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et <geste>
+    Quand je liste mes organisations
+    Alors la liste affiche :
+      | nom    | température |
+      | Safran | bleu foncé  |
+
+    Exemples:
+      | geste                                            |
+      | j'ai gagné "Audit SI 2027"                       |
+      | j'ai perdu "Audit SI 2027" pour la raison "Prix" |
+      | j'efface l'opportunité "Audit SI 2027"           |
+
+  Scénario: L'ouverture d'une opportunité perdue, livrée après sa perte, ne réchauffe pas
+    Soit j'ai ouvert l'opportunité "Audit SI 2027" avec "Safran"
+    Et j'ai perdu "Audit SI 2027" pour la raison "Prix"
+    Quand l'ouverture de "Audit SI 2027" est publiée de nouveau
+    Et je liste mes organisations
+    Alors la liste affiche :
+      | nom    | température |
+      | Safran | gris        |

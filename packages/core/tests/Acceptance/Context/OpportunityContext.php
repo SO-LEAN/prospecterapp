@@ -468,6 +468,17 @@ final class OpportunityContext implements Context
         $this->application->publishAgain(Expect::present(array_last($won), sprintf('No win of "%s" was published', $name)));
     }
 
+    /**
+     * The worker delivers in no order: the fact of an opening may come again after the loss's.
+     */
+    #[When('l\'ouverture de :name est publiée de nouveau')]
+    public function itsOpeningIsPublishedAgain(string $name): void
+    {
+        $id = $this->idOf($name);
+        $open = array_filter($this->application->events->published(OpportunityFactsChanged::class), static fn (OpportunityFactsChanged $facts): bool => $facts->opportunityId === $id && $facts->present && null === $facts->outcome);
+        $this->application->publishAgain(Expect::present(array_first($open), sprintf('No opening of "%s" was published', $name)));
+    }
+
     private function lastFactsOf(string $name): OpportunityFactsChanged
     {
         $id = $this->idOf($name);

@@ -14,6 +14,7 @@ use Prospecter\Core\Prospecting\Domain\Model\Due;
 use Prospecter\Core\Prospecting\Domain\Model\ExchangeId;
 use Prospecter\Core\Prospecting\Domain\Model\FollowUp;
 use Prospecter\Core\Prospecting\Domain\Model\OpportunityId;
+use Prospecter\Core\Prospecting\Domain\Model\OpportunityState;
 use Prospecter\Core\Prospecting\Domain\Model\OrganizationId;
 use Prospecter\Core\Prospecting\Domain\Repository\FollowUpRepository;
 use Prospecter\Core\Prospecting\Domain\Repository\OrganizationRepository;
@@ -44,11 +45,16 @@ final readonly class FollowUpTracker
     }
 
     /**
-     * Counts an opportunity won with the organization, or no longer counts it once it is erased.
+     * Counts an opportunity open, won or lost with the organization, or no longer counts it once it is erased.
      */
-    public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpportunityId $opportunity, bool $won, \DateTimeImmutable $asOf): void
+    public function trackOpportunity(AccountId $accountId, OrganizationId $organization, OpportunityId $opportunity, OpportunityState $state, \DateTimeImmutable $asOf): void
     {
-        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => $won ? $followUp->winning($opportunity) : $followUp->erasing($opportunity));
+        $this->recompute($accountId, $organization, $asOf, null, static fn (FollowUp $followUp): FollowUp => match ($state) {
+            OpportunityState::Open => $followUp->opening($opportunity),
+            OpportunityState::Won => $followUp->winning($opportunity),
+            OpportunityState::Lost => $followUp->losing($opportunity),
+            OpportunityState::Erased => $followUp->erasing($opportunity),
+        });
     }
 
     /**
