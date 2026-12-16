@@ -21,7 +21,10 @@ const typedRoutesSplitByRoute = tanstackRouter({
 
 const reactCompiler = babel({ presets: [reactCompilerPreset()] })
 
-/** A form typed key by key takes seconds when `make ci` runs the other checks beside the tests (ADR 0109). */
+/**
+ * A form typed key by key takes seconds when `make ci` runs the other checks beside the tests (ADR 0109). So does a hook
+ * that runs Prospecting's wall, the largest, in a page.
+ */
 const TIMEOUT_OF_A_TEST_SHARING_THE_MACHINE = 20_000
 
 /**
@@ -126,6 +129,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     testTimeout: TIMEOUT_OF_A_TEST_SHARING_THE_MACHINE,
+    hookTimeout: TIMEOUT_OF_A_TEST_SHARING_THE_MACHINE,
     projects: [
       THE_SPA_TESTS,
       { extends: true, test: { name: 'tools', include: TOOLS_TESTED_APART, pool: A_PROCESS_PER_FILE } },
