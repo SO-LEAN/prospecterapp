@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { mutationsToastingTheirRefusals } from '@/app/query-client'
 import { fr } from '@/shared/i18n/fr'
+import { Toaster } from '@/shared/ui/sonner'
 import { myTeamQuery, type Team } from '../queries'
 import { TeamSection } from './team-section'
 
@@ -63,11 +65,13 @@ async function sent() {
   return { path: new URL(request.url).pathname, method: request.method, body: await request.clone().json() }
 }
 
+/** My team on a cache that toasts the refusals its forms do not show, as the application's does. */
 function renderTheTeam(myTeam: Team) {
-  theCache = new QueryClient()
+  theCache = new QueryClient({ mutationCache: mutationsToastingTheirRefusals() })
   render(
     <QueryClientProvider client={theCache}>
       <TeamSection team={myTeam} />
+      <Toaster />
     </QueryClientProvider>,
   )
   return userEvent.setup()
@@ -178,6 +182,7 @@ describe('TeamSection', () => {
       await within(invitation).findByText('Cette adresse e-mail de connexion est déjà utilisée.'),
     ).toBeInTheDocument()
     expect(within(invitation).getByLabelText('E-mail de connexion')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getAllByText('Cette adresse e-mail de connexion est déjà utilisée.')).toHaveLength(1)
   })
 
   it('refuses an invitation without a role before sending it', async () => {
@@ -193,6 +198,7 @@ describe('TeamSection', () => {
         'Un membre a au moins un rôle : prospecteur, données personnelles ou administrateur.',
       ),
     ).toBeInTheDocument()
+    expect(within(invitation).getByRole('group', { name: 'Rôles' })).toHaveAttribute('aria-invalid', 'true')
     expect(theApi).not.toHaveBeenCalled()
   })
 
@@ -205,6 +211,58 @@ describe('TeamSection', () => {
 
     expect(within(invitation).getByLabelText('E-mail de connexion')).toHaveAttribute('aria-invalid', 'true')
     expect(within(invitation).getByText(fr.validation.email)).toBeInTheDocument()
+    expect(theApi).not.toHaveBeenCalled()
+  })
+
+  it('shows on the roles the API’s refusal of a member without a role', async () => {
+    theApi.mockResolvedValue(
+      Response.json(
+        {
+          title: 'Validation Failed',
+          status: 422,
+          detail: 'A member needs at least one role: prospector, personal data or administrator',
+          reason: 'memberWithoutRole',
+          violations: [
+            {
+              propertyPath: 'roles',
+              title: 'A member needs at least one role: prospector, personal data or administrator',
+              reason: 'memberWithoutRole',
+            },
+          ],
+        },
+        { status: 422, headers: { 'Content-Type': 'application/problem+json' } },
+      ),
+    )
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    const invitation = await openTheInvitation(user)
+    await user.type(within(invitation).getByLabelText('E-mail de connexion'), 'camille@exemple.fr')
+    await user.click(within(invitation).getByRole('button', { name: 'Inviter' }))
+
+    const roles = within(invitation).getByRole('group', { name: 'Rôles' })
+    expect(
+      await within(roles).findByText(
+        'Un membre a au moins un rôle : prospecteur, données personnelles ou administrateur.',
+      ),
+    ).toBeInTheDocument()
+    expect(roles).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('tells how the invited member chooses their password', async () => {
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    const invitation = await openTheInvitation(user)
+
+    expect(invitation).toHaveAccessibleDescription(fr.settings.team.invitation.description)
+  })
+
+  it('closes the invitation on Escape, without sending it', async () => {
+    const user = renderTheTeam(myTeamToInviteInto(LOUIS))
+
+    await openTheInvitation(user)
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(theApi).not.toHaveBeenCalled()
   })
 })
