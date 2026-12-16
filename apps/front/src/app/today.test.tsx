@@ -434,6 +434,70 @@ describe('« Aujourd’hui »', () => {
     expect(within(queue).getByRole('listitem', { hidden: true })).toHaveAttribute('aria-hidden', 'true')
   })
 
+  describe('after a gesture its toast can take back, once I open the organizations', () => {
+    const ENDED_ID = ENDED.exchange.id
+    /** The ended meeting, which I may also cancel. */
+    const AN_ENDED_MEETING_I_MAY_CANCEL = {
+      ...AN_ENDED_MEETING_TO_PROCESS,
+      items: AN_ENDED_MEETING_TO_PROCESS.items.map((item) => ({
+        ...item,
+        exchange: {
+          ...item.exchange,
+          _links: {
+            ...item.exchange._links,
+            cancel: { href: `/api/exchanges/${ENDED_ID}/cancellation`, method: 'POST' },
+          },
+        },
+      })),
+    }
+
+    async function openTodayWithTheOrganizationsInReach() {
+      const me = myAnswers['/api/me'] as { _links: object }
+      theApiAnswersMyDay({
+        '/api/me/exchanges-to-process': AN_ENDED_MEETING_I_MAY_CANCEL,
+        '/api/me': { ...me, _links: { ...me._links, organizations: self('/api/organizations').self } },
+        ...MY_ORGANIZATION,
+      })
+      await renderTheSpaAt('/')
+      await screen.findByRole('list', { name: 'À traiter' })
+    }
+
+    async function openTheOrganizations() {
+      const navigation = screen.getByRole('navigation', { name: 'Navigation principale' })
+      await userEvent.click(within(navigation).getByRole('link', { name: 'Organisations' }))
+      await screen.findByRole('tab', { name: 'Carte' })
+    }
+
+    const theToastOf = (told: HTMLElement) => told.closest('[data-sonner-toast]') as HTMLElement
+
+    /** The toast stays, still offering « Annuler »: sonner marks a closing toast removed while it fades out. */
+    function expectTheToastStill(told: HTMLElement) {
+      expect(theToastOf(told)).toHaveAttribute('data-removed', 'false')
+      expect(within(theToastOf(told)).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
+    }
+
+    it('keeps the toast of an exchange marked missed on M, which still offers « Annuler »', async () => {
+      await openTodayWithTheOrganizationsInReach()
+      await userEvent.keyboard('m')
+      const told = await screen.findByText('Échange marqué manqué')
+
+      await openTheOrganizations()
+
+      expectTheToastStill(told)
+    })
+
+    it('keeps the toast of an exchange cancelled on X, which still offers « Annuler »', async () => {
+      await openTodayWithTheOrganizationsInReach()
+      await userEvent.keyboard('x')
+      await userEvent.click(await screen.findByRole('button', { name: 'Annuler l’échange' }))
+      const told = await screen.findByText('Échange annulé')
+
+      await openTheOrganizations()
+
+      expectTheToastStill(told)
+    })
+  })
+
   describe('with something to process, and « Planifier » in my day’s agenda', () => {
     const theLineLeft = () =>
       within(screen.getByRole('list', { name: 'À traiter' })).getByRole('listitem', { hidden: true })
