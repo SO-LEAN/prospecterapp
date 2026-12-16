@@ -93,10 +93,10 @@ export function useContactFeedStillReading(contactId: string): boolean {
 }
 
 /**
- * The contact's activity, told in one feed: the exchanges to come, the soonest first, then those passed that nobody
+ * The contact's activity, told in one feed: the exchanges to come, the soonest first, then the past ones that nobody
  * handled yet, then their to-dos, then the past exchanges, the most recent first. An exchange planned on a day off
- * says so. Each part loads its next slice by itself
- * once the member reaches its end (ADR 0249). Until all of it has loaded, a skeleton holds its place.
+ * says so. Each part loads its next slice by itself once the member reaches its end (ADR 0249). Until all of it has
+ * loaded, a skeleton holds its place.
  */
 export function ContactActivityFeed({
   contactId,

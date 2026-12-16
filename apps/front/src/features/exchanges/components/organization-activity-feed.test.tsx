@@ -161,7 +161,7 @@ describe('OrganizationActivityFeed', () => {
     }
   })
 
-  it('shows a call planned and passed, that nobody handled, apart from the past, after what is to come', () => {
+  it('shows a past planned call that nobody handled apart from the past ones, after what is to come', () => {
     renderTheSection(
       {
         items: [

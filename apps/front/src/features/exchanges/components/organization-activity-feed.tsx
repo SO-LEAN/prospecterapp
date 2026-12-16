@@ -109,10 +109,10 @@ export function NoteTheExchangeWithTheOrganization({
 }
 
 /**
- * The organization's activity, told in one feed: the exchanges to come, the soonest first, then those passed that
- * nobody handled yet, then its to-dos, then the past exchanges, the most recent first (ADR 0076). Each exchange is with the organization or one of its contacts,
- * and says who communicated. An exchange planned on a day off says so. Each part loads its next slice by itself once
- * the member reaches its end (ADR 0249).
+ * The organization's activity, told in one feed: the exchanges to come, the soonest first, then the past ones that
+ * nobody handled yet, then its to-dos, then the past exchanges, the most recent first (ADR 0076). Each exchange is with
+ * the organization or one of its contacts, and says who communicated. An exchange planned on a day off says so. Each
+ * part loads its next slice by itself once the member reaches its end (ADR 0249).
  * The badge that counts the exchanges to redact, because their contact was forgotten, narrows the feed to them
  * (ADR 0079). Until all of it has loaded, a skeleton holds its place, so that nothing below it moves when it arrives.
  */
