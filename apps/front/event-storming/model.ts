@@ -15,8 +15,8 @@ export interface Sticky {
   type: StickyType
   /** In English, from its name. */
   label: string
-  /** The title of its use case's feature, in French. */
-  feature: string | null
+  /** The titles of its use case's features, in French: none for a post-it that is not a use case. */
+  features: string[]
   name: string
   class: string | null
   context: string

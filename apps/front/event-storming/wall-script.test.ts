@@ -81,7 +81,7 @@ describe('the wall in the browser', () => {
     document.querySelector<HTMLElement>('#dense')?.click()
   })
 
-  it('finds a post-it by the French title of its feature', () => {
+  it('finds a post-it by the French title of each of its features', () => {
     const search = document.querySelector<HTMLInputElement>('#q') as HTMLInputElement
     search.value = 'créneau'
     search.dispatchEvent(new Event('input'))
@@ -90,7 +90,7 @@ describe('the wall in the browser', () => {
       [...document.querySelectorAll('#results button')].map(
         (button) => button.firstElementChild?.nextSibling?.firstChild?.textContent,
       ),
-    ).toEqual(['Choose slot duration', 'Book slot'])
+    ).toEqual(['Choose slot duration', 'Set weekly windows', 'Book slot'])
     search.value = ''
     search.dispatchEvent(new Event('input'))
   })

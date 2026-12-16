@@ -37,7 +37,7 @@ final class ReadModelLabelsTest extends TestCase
 
     public function testAViewKeepsALabelItSharesWithACommand(): void
     {
-        $command = new Sticky('command:Book', 'command:Book', StickyType::Command, 'My agenda', null, 'Book', 'Book', 'Till', null);
+        $command = new Sticky('command:Book', 'command:Book', StickyType::Command, 'My agenda', [], 'Book', 'Book', 'Till', null);
         $models = ReadModelLabels::distinct([self::modelOf('Till', $command, self::readModel('Till', 'ConsultMyDay', 'My agenda'))]);
 
         self::assertSame(['My agenda', 'My agenda'], self::labelsOf($models));
@@ -45,7 +45,7 @@ final class ReadModelLabelsTest extends TestCase
 
     public function testAPostItOfAnotherWallLeadsToAViewByItsNewLabel(): void
     {
-        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', null, 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ConsultUpcomingExchanges', 'Timeline')]);
+        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', [], 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ConsultUpcomingExchanges', 'Timeline')]);
         $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultTimeline', 'Timeline'), self::readModel('Till', 'ConsultUpcomingExchanges', 'Timeline')), self::modelOf('Shop', $port)]);
 
         self::assertEquals([new Elsewhere('Till', 'readModel:ConsultUpcomingExchanges', 'Upcoming exchanges')], $models[1]->stickies[0]->answers);
@@ -53,7 +53,7 @@ final class ReadModelLabelsTest extends TestCase
 
     public function testAPostItOfAnotherWallLeadsToAViewWithALabelOfItsOwnByThatLabel(): void
     {
-        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', null, 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ConsultMyDay', 'My agenda')]);
+        $port = new Sticky('externalSystem:Agenda', 'externalSystem:Agenda', StickyType::ExternalSystem, 'Agenda', [], 'Agenda', 'Agenda', 'Shop', null, answers: [new Elsewhere('Till', 'readModel:ConsultMyDay', 'My agenda')]);
         $models = ReadModelLabels::distinct([self::modelOf('Till', self::readModel('Till', 'ConsultMyDay', 'My agenda'), self::readModel('Till', 'ConsultTimeline', 'Timeline'), self::readModel('Till', 'ConsultUpcomingExchanges', 'Timeline')), self::modelOf('Shop', $port)]);
 
         self::assertEquals([new Elsewhere('Till', 'readModel:ConsultMyDay', 'My agenda')], $models[1]->stickies[0]->answers);
@@ -82,7 +82,7 @@ final class ReadModelLabelsTest extends TestCase
     {
         $class = \sprintf('Prospecter\Core\%s\Application\%s\%s', $context, $query, $query);
 
-        return new Sticky(StickyType::ReadModel->value.':'.$class, StickyType::ReadModel->value.':'.$query, StickyType::ReadModel, $label, null, $query, $class, $context, null);
+        return new Sticky(StickyType::ReadModel->value.':'.$class, StickyType::ReadModel->value.':'.$query, StickyType::ReadModel, $label, [], $query, $class, $context, null);
     }
 
     /**

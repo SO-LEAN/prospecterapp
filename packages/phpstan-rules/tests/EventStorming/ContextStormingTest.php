@@ -182,24 +182,24 @@ final class ContextStormingTest extends TestCase
         $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], []));
 
         self::assertSame(
-            ['id' => 'command:'.self::OPEN_BOOKING, 'slug' => 'command:OpenBooking', 'type' => 'command', 'label' => 'Open booking', 'feature' => null, 'name' => 'OpenBooking', 'class' => self::OPEN_BOOKING, 'context' => 'Booking', 'module' => 'BookingPage', 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+            ['id' => 'command:'.self::OPEN_BOOKING, 'slug' => 'command:OpenBooking', 'type' => 'command', 'label' => 'Open booking', 'features' => [], 'name' => 'OpenBooking', 'class' => self::OPEN_BOOKING, 'context' => 'Booking', 'module' => 'BookingPage', 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
             self::stickyOf($model, 'command:'.self::OPEN_BOOKING),
         );
     }
 
-    public function testACommandKeepsTheTitleOfItsUseCasesFeatureApart(): void
+    public function testACommandKeepsTheTitlesOfItsUseCasesFeaturesApart(): void
     {
-        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], []), ['OpenBooking' => 'Activer et couper ma prise de rendez-vous']);
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], []), ['OpenBooking' => ['Activer et couper ma prise de rendez-vous', 'Inviter qui me réserve']]);
         $sticky = self::stickyOf($model, 'command:'.self::OPEN_BOOKING);
 
-        self::assertSame(['Open booking', 'Activer et couper ma prise de rendez-vous'], [$sticky['label'] ?? null, $sticky['feature'] ?? null]);
+        self::assertSame(['Open booking', ['Activer et couper ma prise de rendez-vous', 'Inviter qui me réserve']], [$sticky['label'] ?? null, $sticky['features'] ?? null]);
     }
 
-    public function testATagNamingTheContextOfAUseCaseGivesItsTitleOverATagWithoutContext(): void
+    public function testATagNamingTheContextOfAUseCaseGivesItsTitlesOverATagWithoutContext(): void
     {
-        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], []), ['Booking/OpenBooking' => 'Ouvrir ma prise de rendez-vous', 'OpenBooking' => 'Ouvrir un compte']);
+        $model = self::modelOf(new Facts([self::handlerOf(self::OPEN_BOOKING)], []), ['Booking/OpenBooking' => ['Ouvrir ma prise de rendez-vous'], 'OpenBooking' => ['Ouvrir un compte']]);
 
-        self::assertSame('Ouvrir ma prise de rendez-vous', self::stickyOf($model, 'command:'.self::OPEN_BOOKING)['feature'] ?? null);
+        self::assertSame(['Ouvrir ma prise de rendez-vous'], self::stickyOf($model, 'command:'.self::OPEN_BOOKING)['features'] ?? null);
     }
 
     public function testACommandLeadsToTheEventsTheIntentionOfItsAggregateRecords(): void
@@ -656,10 +656,10 @@ final class ContextStormingTest extends TestCase
 
     public function testAQueryIsAReadModelNamingWhatItPresents(): void
     {
-        $model = self::modelOf(new Facts([new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]], presents: [self::MY_BOOKING_PAGE])], []), ['ConsultMyBookingPage' => 'Consulter ma prise de rendez-vous']);
+        $model = self::modelOf(new Facts([new ClassFacts(self::CONSULT_MY_BOOKING_PAGE.'Handler', interfaces: [self::QUERY_HANDLER], parameters: [[self::CONSULT_MY_BOOKING_PAGE]], presents: [self::MY_BOOKING_PAGE])], []), ['ConsultMyBookingPage' => ['Consulter ma prise de rendez-vous']]);
 
         self::assertSame(
-            ['id' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'slug' => 'readModel:ConsultMyBookingPage', 'type' => 'readModel', 'label' => 'My booking page', 'feature' => 'Consulter ma prise de rendez-vous', 'name' => 'ConsultMyBookingPage', 'class' => self::CONSULT_MY_BOOKING_PAGE, 'context' => 'Booking', 'module' => 'BookingPage', 'detail' => 'MyBookingPage', 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+            ['id' => 'readModel:'.self::CONSULT_MY_BOOKING_PAGE, 'slug' => 'readModel:ConsultMyBookingPage', 'type' => 'readModel', 'label' => 'My booking page', 'features' => ['Consulter ma prise de rendez-vous'], 'name' => 'ConsultMyBookingPage', 'class' => self::CONSULT_MY_BOOKING_PAGE, 'context' => 'Booking', 'module' => 'BookingPage', 'detail' => 'MyBookingPage', 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
             self::stickyOf($model, 'readModel:'.self::CONSULT_MY_BOOKING_PAGE),
         );
     }
@@ -708,7 +708,7 @@ final class ContextStormingTest extends TestCase
 
         self::assertSame(
             [
-                ['id' => 'externalSystem:'.self::CONNECTED_CALENDARS, 'slug' => 'externalSystem:ConnectedCalendars', 'type' => 'externalSystem', 'label' => 'Connected calendars', 'feature' => null, 'name' => 'ConnectedCalendars', 'class' => self::CONNECTED_CALENDARS, 'context' => 'Booking', 'module' => null, 'detail' => 'ConnectorsConnectedCalendars', 'answeredBy' => ['Connectors'], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+                ['id' => 'externalSystem:'.self::CONNECTED_CALENDARS, 'slug' => 'externalSystem:ConnectedCalendars', 'type' => 'externalSystem', 'label' => 'Connected calendars', 'features' => [], 'name' => 'ConnectedCalendars', 'class' => self::CONNECTED_CALENDARS, 'context' => 'Booking', 'module' => null, 'detail' => 'ConnectorsConnectedCalendars', 'answeredBy' => ['Connectors'], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
                 ['from' => 'command:'.self::OPEN_BOOKING, 'to' => 'externalSystem:'.self::CONNECTED_CALENDARS, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'externalSystem:'.self::CONNECTED_CALENDARS), self::linksOf($model)[0] ?? null],
@@ -795,7 +795,7 @@ final class ContextStormingTest extends TestCase
 
         self::assertSame(
             [
-                ['id' => 'actor:ROLE_USER', 'slug' => 'actor:ROLE_USER', 'type' => 'actor', 'label' => 'Member', 'feature' => null, 'name' => 'ROLE_USER', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+                ['id' => 'actor:ROLE_USER', 'slug' => 'actor:ROLE_USER', 'type' => 'actor', 'label' => 'Member', 'features' => [], 'name' => 'ROLE_USER', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
                 ['from' => 'actor:ROLE_USER', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:ROLE_USER'), self::linksOf($model)[0] ?? null],
@@ -811,7 +811,7 @@ final class ContextStormingTest extends TestCase
 
         self::assertSame(
             [
-                ['id' => 'actor:public', 'slug' => 'actor:public', 'type' => 'actor', 'label' => 'Anyone with the link', 'feature' => null, 'name' => 'public', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+                ['id' => 'actor:public', 'slug' => 'actor:public', 'type' => 'actor', 'label' => 'Anyone with the link', 'features' => [], 'name' => 'public', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
                 ['from' => 'actor:public', 'to' => 'command:'.self::BOOK_SLOT, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:public'), self::linksOf($model)[0] ?? null],
@@ -840,7 +840,7 @@ final class ContextStormingTest extends TestCase
 
         self::assertSame(
             [
-                ['id' => 'actor:mcp', 'slug' => 'actor:mcp', 'type' => 'actor', 'label' => 'Member\'s AI', 'feature' => null, 'name' => 'mcp', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+                ['id' => 'actor:mcp', 'slug' => 'actor:mcp', 'type' => 'actor', 'label' => 'Member\'s AI', 'features' => [], 'name' => 'mcp', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
                 ['from' => 'actor:mcp', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:mcp'), self::linksOf($model)[0] ?? null],
@@ -856,7 +856,7 @@ final class ContextStormingTest extends TestCase
 
         self::assertSame(
             [
-                ['id' => 'actor:operator', 'slug' => 'actor:operator', 'type' => 'actor', 'label' => 'Platform operator', 'feature' => null, 'name' => 'operator', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+                ['id' => 'actor:operator', 'slug' => 'actor:operator', 'type' => 'actor', 'label' => 'Platform operator', 'features' => [], 'name' => 'operator', 'class' => null, 'context' => 'Booking', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
                 ['from' => 'actor:operator', 'to' => 'command:'.self::OPEN_BOOKING, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'actor:operator'), self::linksOf($model)[0] ?? null],
@@ -1097,7 +1097,7 @@ final class ContextStormingTest extends TestCase
 
         self::assertSame(
             [
-                ['id' => 'policy:'.self::IDENTIFY_BOOKER, 'slug' => 'PersonalData/policy:IdentifyBookerPolicy', 'type' => 'policy', 'label' => 'Identify booker', 'feature' => null, 'name' => 'IdentifyBookerPolicy', 'class' => self::IDENTIFY_BOOKER, 'context' => 'PersonalData', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
+                ['id' => 'policy:'.self::IDENTIFY_BOOKER, 'slug' => 'PersonalData/policy:IdentifyBookerPolicy', 'type' => 'policy', 'label' => 'Identify booker', 'features' => [], 'name' => 'IdentifyBookerPolicy', 'class' => self::IDENTIFY_BOOKER, 'context' => 'PersonalData', 'module' => null, 'detail' => null, 'answeredBy' => [], 'answers' => [], 'readBy' => [], 'rights' => [], 'identifiesTheActor' => false],
                 ['from' => 'event:'.self::PUBLISHED_SLOT_BOOKED, 'to' => 'policy:'.self::IDENTIFY_BOOKER, 'via' => null, 'certain' => true, 'when' => null, 'arm' => null, 'heard' => []],
             ],
             [self::stickyOf($model, 'policy:'.self::IDENTIFY_BOOKER), self::linksOf($model)[0] ?? null],
@@ -1203,7 +1203,7 @@ final class ContextStormingTest extends TestCase
     }
 
     /**
-     * @param array<string, string>               $titles
+     * @param array<string, list<string>>         $titles
      * @param array<string, array<string, mixed>> $subscriptions
      */
     private static function modelOf(Facts $facts, array $titles = [], array $subscriptions = [], string $context = 'Booking'): Model

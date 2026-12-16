@@ -1,4 +1,5 @@
 import { escaped } from './html.ts'
+import type { Sticky } from './model.ts'
 import { changeOf, type Edge, type Kind, type Note, type Step, sentenceOf, type Wall } from './wall.ts'
 
 /**
@@ -63,7 +64,7 @@ export function chipOf(wall: Wall, note: Note, text = note.label): string {
 }
 
 /**
- * The card of a pinned post-it: what it is, where it stands, its feature, what comes before and after it, who
+ * The card of a pinned post-it: what it is, where it stands, its features, what comes before and after it, who
  * sends it and from which view, the rights its aggregates check, its source, and the link to copy.
  */
 export function cardOf(wall: Wall, note: Note): string {
@@ -74,7 +75,7 @@ export function cardOf(wall: Wall, note: Note): string {
   const chips = (notes: Note[]): string => notes.map((other) => chipOf(wall, other)).join('<br>')
   const rows = [
     row('Where', whereOf(wall, note, twins.length)),
-    row('Feature', sticky?.feature ? `<span lang="fr">« ${escaped(sticky.feature)} »</span>` : ''),
+    row('Feature', featuresOf(sticky)),
     row('Answered by', note.port ? escaped((sticky?.answeredBy ?? []).map(sentenceOf).join(', ')) : ''),
     row('Before', chips(before)),
     row(note.kind === 'actor' ? 'Can' : 'Then', note.port ? '' : chips(after)),
@@ -107,6 +108,13 @@ function conditionOf(edge: Edge): string {
 }
 
 const CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+
+/** The French titles of the features that name a post-it's use case, one under the other. */
+function featuresOf(sticky: Sticky | null): string {
+  return (sticky?.features ?? [])
+    .map((feature) => `<span lang="fr">« ${escaped(feature)} »</span>`)
+    .join('<br>')
+}
 
 function row(term: string, html: string): string {
   return html === '' ? '' : `<dt>${term}</dt><dd>${html}</dd>`

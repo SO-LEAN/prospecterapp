@@ -50,7 +50,7 @@ final readonly class ModelDocument
     {
         return array_values(array_map(
             static fn (Sticky $useCase): string => \sprintf('%s: %s', $model->context, $useCase->name),
-            array_filter($model->stickies, static fn (Sticky $sticky): bool => $sticky->isAUseCase() && null === $sticky->feature),
+            array_filter($model->stickies, static fn (Sticky $sticky): bool => $sticky->isAUseCase() && [] === $sticky->features),
         ));
     }
 

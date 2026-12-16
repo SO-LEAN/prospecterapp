@@ -191,10 +191,17 @@ function rounded(place: Place): Place {
   return { x: tenth(place.x), y: tenth(place.y), w: place.w, h: place.h }
 }
 
-/** What the search reads of a post-it: its label, its kind, its class, its feature's title, what it presents. */
+/** What the search reads of a post-it: its label, its kind, its class, its features' titles, what it presents. */
 function searchOf(note: Note): string {
   const { sticky } = note
-  return [note.label, KIND_NAMES[note.kind], sticky?.name, sticky?.class, sticky?.feature, sticky?.detail]
+  return [
+    note.label,
+    KIND_NAMES[note.kind],
+    sticky?.name,
+    sticky?.class,
+    ...(sticky?.features ?? []),
+    sticky?.detail,
+  ]
     .filter((part): part is string => typeof part === 'string')
     .join(' ')
     .toLowerCase()
