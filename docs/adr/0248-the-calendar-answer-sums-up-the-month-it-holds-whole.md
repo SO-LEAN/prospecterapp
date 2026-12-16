@@ -3,7 +3,7 @@
 - Date: 2026-12-01
 - Type: architecture
 - Status: Accepted
-- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`); amended by `packages/core/src/Accounts/Domain/Rule/PublicHolidays.php`, `LikelyBridges.php`, `Accounts/Domain/Model/HolidayCalendar.php`, `Accounts/Application/SalesCalendar/ConsultMySalesCalendar`, `features/mon-calendrier-de-vente.feature`, `apps/api/src/Me/Controller/ConsultMySalesCalendarController.php` (`GET /api/me/sales-calendar`), `apps/api/src/Me/Mcp/ConsultMySalesCalendarTool.php`
+- Implemented by: `packages/core/src/Prospecting/Domain/Model/CalendarPeriod.php` (`wholeMonth()`), `packages/core/src/Prospecting/Application/Agenda/ConsultCalendar/MonthInCalendar.php`, `features/consulter-mon-calendrier.feature`, `apps/api/src/Contacts/Resource/CalendarMonthResource.php` (`GET /api/me/calendar`), `apps/front/src/features/exchanges/calendar/components/month-summary.tsx`, `apps/front/src/shared/lib/sales-calendar.ts` (`publicHolidaysOnWorkdaysIn`); amended by `packages/core/src/Accounts/Domain/Rule/PublicHolidays.php`, `LikelyBridges.php`, `Accounts/Domain/Model/HolidayCalendar.php`, `Accounts/Application/SalesCalendar/ConsultMySalesCalendar`, `features/mon-calendrier-de-vente.feature`, `apps/api/src/Me/Controller/ConsultMySalesCalendarController.php` (`GET /api/me/sales-calendar`), `apps/api/src/Me/Mcp/ConsultMySalesCalendarTool.php`; amended by `packages/core/src/Accounts/Application/SalesCalendar/SynchronizeSchoolHolidays`, `RenewSchoolHolidays`, `Accounts/Domain/Rule/SchoolHolidaysRenewal.php`, `features/les-vacances-scolaires.feature`, `apps/api/src/Accounts/SchoolCalendar/DataEducationSchoolCalendar.php`, `SchoolHolidaysRenewer.php`, `apps/api/src/Accounts/Controller/SynchronizeSchoolHolidaysController.php` (`POST /api/school-holidays/synchronize`), `apps/front/src/routes/super-admin/school-holidays.tsx`
 
 ## Context
 
@@ -44,6 +44,16 @@ The maintainer chose to amend this record rather than add one. The sales calenda
 - The rule stays out of the shared kernel: only Accounts uses it for now, and the shared kernel holds what several contexts share. Booking will read it through a service of Accounts' Contract, asked through its own anticorruption port, when its booking page leaves the public holidays out.
 - Another option was weighed: the Sales context. The word "sales" would stay in Sales' language, but Sales would ask Accounts for the account's postal code, and Booking would ask Sales. The maintainer chose Accounts.
 - The front still reads its own table, the summary's number included, until its screen reads the API.
+
+## Amendment, 2026-12-16: the school holidays come from the National Education
+
+The maintainer chose to amend this record rather than add one. This is the sales calendar's second step.
+
+- The school holidays are reference data of the platform. They have no aggregate and no event: every account reads the same ones. `SchoolHoliday` names a break, a zone, its first day and the day school starts again. The port `SynchronizedSchoolHolidays` keeps them with the moment of their synchronization, in one item of the Accounts table.
+- The port `SchoolCalendar` reads them from the dataset `fr-en-calendrier-scolaire` of data.education.gouv.fr, every zone's, teachers' dates left out. `SynchronizeSchoolHolidays` replaces them all. When the National Education does not answer, it throws `SchoolCalendarUnavailable` and the last holidays stay.
+- A daily scheduled task sends `RenewSchoolHolidays`. The core decides that they are due six months after their last synchronization (`SchoolHolidaysRenewal`). The task needs no new schedule.
+- Only the super administrator synchronizes them at once, from their mode or with `app:school-holidays:synchronize`, since the holidays belong to the whole platform. The core knows no super administrator: the API refuses anyone else, and answers a 503 `schoolCalendarUnreachable` when the National Education does not answer.
+- `ConsultMySalesCalendar` gives every zone's holidays that overlap the period. Choosing an account's zones is a later ticket. The demonstration loads the holidays published on 1 December 2026, so the local stack and the tests need no network.
 
 ## Revisit when
 

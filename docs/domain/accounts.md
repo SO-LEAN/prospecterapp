@@ -22,7 +22,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - **Super administrator**: a member who validates the sign-ups, above the accounts. Who they are belongs to authentication (`docs/architecture/auth.md`, ADR 0262), and none of a member's roles makes one.
 - **Platforms** (`Platforms`, `Platform`): the web addresses of the platforms a member prospects on (LinkedIn, Malt, Collective.work, Free-Work…), in the member's order. The member alone reads them, and opens each one from the sidebar (ADR 0247).
 - **Reminders** (`Reminders`): whether a member is reminded of the exchanges they planned, and how long before (`ReminderDelay`: on time, 5, 10, 15, 30 or 60 minutes). They belong to the member, whatever the device, and the application shows them while it is open (`docs/architecture/front.md`).
-- **Sales calendar**: what the account's region makes of the days for selling: its public holidays (`PublicHoliday`) and its likely bridges. The region's public holidays are its `HolidayCalendar`: national, or Alsace-Moselle.
+- **Sales calendar**: what the account's region makes of the days for selling: its public holidays (`PublicHoliday`) and its likely bridges. The region's public holidays are its `HolidayCalendar`: national, or Alsace-Moselle. It also shows France's school holidays (`SchoolHoliday`): a break (`SchoolBreak`: All Saints', Christmas, winter, spring, the Ascension bridge, summer) in a zone (`SchoolZone`: A, B or C), from its first day until the day school starts again.
 
 ## Rules
 
@@ -57,7 +57,9 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - A member reads their account's sales calendar over a year or a month (`ConsultMySalesCalendar`, ADR 0248):
   - the account's postal code gives its region: 57, 67 and 68 are Alsace-Moselle, which adds Good Friday and Saint Stephen's Day to France's eleven public holidays. An account without a postal code observes the national ones (`HolidayCalendar`);
   - every public holiday counts, a weekend one included. Easter comes from Meeus's algorithm, with no table to update (`PublicHolidays`);
-  - a likely bridge is the Monday before a public holiday on a Tuesday, or the Friday after one on a Thursday. A public holiday is never a bridge. The next year's New Year's Day on a Tuesday makes a bridge of the year's last day (`LikelyBridges`).
+  - a likely bridge is the Monday before a public holiday on a Tuesday, or the Friday after one on a Thursday. A public holiday is never a bridge. The next year's New Year's Day on a Tuesday makes a bridge of the year's last day (`LikelyBridges`);
+  - the school holidays of every zone that overlap the period. They belong to the platform, not to an account: every account reads the same ones.
+- The school holidays come from the National Education (`SynchronizeSchoolHolidays`, ADR 0248). A synchronization replaces them all with those it publishes. When the National Education does not answer, the synchronization fails and the last holidays stay (`SchoolCalendarUnavailable`). The daily schedule takes them again once the last ones are six months old (`RenewSchoolHolidays`, `SchoolHolidaysRenewal`). The super administrator takes them at once, after the National Education publishes a new school year; the core knows no super administrator, so the API refuses anyone else.
 
 ## What it publishes
 
@@ -73,7 +75,7 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 
 ## Features
 
-`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `mon-calendrier-de-vente`, `voir-mon-equipe`, and the questions in `langage-publie`.
+`ouvrir-un-compte`, `s-inscrire-en-autonomie`, `inscrire-un-membre`, `consulter-mon-compte`, `reviser-l-identite-de-mon-organisation`, `changer-le-logo-de-mon-organisation`, `retirer-le-logo-de-mon-organisation`, `demenager-mon-organisation`, `regler-mes-rappels`, `mes-plateformes`, `mon-calendrier-de-vente`, `les-vacances-scolaires`, `voir-mon-equipe`, and the questions in `langage-publie`.
 
 ## In the code
 
@@ -86,12 +88,12 @@ Each lane alone: [Account](../event-storming/accounts/account.svg), [Member](../
 - `RegisterAMember` registers a member in the acting administrator's account. The member gets at least one role among prospector, personal data and administrator. The use case calls `Member::registerBy()` with the administrator, who stands for the `Gesture`, and a `Newcomer`: the member, their profile and their roles. The aggregate decides who has the right to register (ADR 0193). `MemberRegistered` announces it (ADR 0075). `PublishMemberRegistered` publishes every `MemberRegistered`, the founder's included, with the member who registered them (`registeredBy`, ADR 0239).
 - `ChangeMyReminders` changes the acting member's reminders (`RemindersChanged`). `ConsultMyReminders` reads them through `MyRemindersRetriever`, with the defaults for a member who never changed them.
 - `ChangeMyPlatforms` replaces the acting member's platforms (`PlatformsChanged`). `ConsultMyPlatforms` reads them through `MyPlatformsRetriever`, none for a member who never added one.
-- `ConsultMySalesCalendar` reads the acting member's account's postal code through `MyAccountRetriever`, then asks the rules `PublicHolidays` and `LikelyBridges` over its `SalesPeriod`. `ConsultPublicHolidays`, the published service, reads the same postal code for any member and asks `PublicHolidays` for a year.
+- `ConsultMySalesCalendar` reads the acting member's account's postal code through `MyAccountRetriever`, then asks the rules `PublicHolidays` and `LikelyBridges` over its `SalesPeriod`. It reads the school holidays that overlap the period through `SynchronizedSchoolHolidays`. `SynchronizeSchoolHolidays` and `RenewSchoolHolidays` read the National Education's through the port `SchoolCalendar`, and keep them through `SynchronizedSchoolHolidays` with the moment of their synchronization. `ConsultPublicHolidays`, the published service, reads the same postal code for any member and asks `PublicHolidays` for a year.
 - `src/Accounts/Application` groups its use cases in six modules (ADR 0206):
   - `Account`, the organization using Prospecter: `OpenAccount`, `OpenTheSignedUpAccount`, `ConsultMyAccount` (`MyAccount`), `ReviseMyOrganizationIdentity`, `RelocateMyOrganization`, `ChangeMyOrganizationLogo`, `RemoveMyOrganizationLogo`, `DiscardRemovedAccountLogo`, `ListAccounts` (a published service) and `PublishAccountOpened` (its translator);
   - `Member`, who belongs to an account and with which roles: `RegisterTheFounder`, `RegisterAMember`, `ConsultMyTeam` (`MyTeam`, read through `MyTeamRetriever`), `ConsultMembers` (a published service) and `PublishMemberRegistered` (its translator);
   - `Reminders`, a member's reminders: `ChangeMyReminders` and `ConsultMyReminders` (`MyReminders`);
   - `Platforms`, a member's prospecting platforms: `ChangeMyPlatforms` and `ConsultMyPlatforms` (`MyPlatforms`);
-  - `SalesCalendar`, the public holidays and likely bridges of the account's region: `ConsultMySalesCalendar` (`MySalesCalendar`) and `ConsultPublicHolidays` (a published service);
+  - `SalesCalendar`, the public holidays and likely bridges of the account's region, and the school holidays: `ConsultMySalesCalendar` (`MySalesCalendar`), `ConsultPublicHolidays` (a published service), `SynchronizeSchoolHolidays` and `RenewSchoolHolidays`;
   - `SignUp`, a person's request to open an account: `SignUpMyOrganization`, `ConfirmMySignUp`, `ConsultMySignUp` (`MySignUp`), `SignUpAgain`, `ListTheSignUps`, `ViewASignUp`, `CountTheSignUpsAwaitingValidation`, `AcceptASignUp`, `AttachASignUp`, `RefuseASignUp` and `FreezeASignUp`;
   - at the application's root, the ports (`Port/`) and the policies (`Policy/RegisterTheFounderPolicy`, `Policy/OpenTheAcceptedAccountPolicy`, `Policy/RegisterTheAttachedMemberPolicy`, `Policy/DiscardRemovedAccountLogoPolicy`).
