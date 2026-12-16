@@ -1,8 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { organizationsQuery } from '@/features/organizations/queries'
+import { UNDO_TOAST_DURATION_MS } from '@/shared/ui/undo-toast'
 import { NO_OPPORTUNITY_FIGURES } from '@/test/no-opportunity-figures'
 import { renderTheSpaAt } from '@/test/render-the-spa'
 
@@ -451,50 +452,135 @@ describe('« Aujourd’hui »', () => {
       })),
     }
 
-    async function openTodayWithTheOrganizationsInReach() {
+    const TO_DO_ID = '0190a1c0-0000-7000-8000-0000000070d0'
+    /** A to-do due today, which I may erase. */
+    const A_TO_DO_I_MAY_ERASE = {
+      ...AN_ENDED_MEETING_TO_PROCESS,
+      items: [],
+      toDos: [
+        {
+          toDo: {
+            id: TO_DO_ID,
+            text: 'Envoyer le CV à Nicolas Bonnet',
+            dueOn: '2026-11-13',
+            dueAt: null,
+            doneAt: null,
+            heldBy: { name: { firstName: 'Ada', lastName: 'Lovelace' } },
+            contact: null,
+            _links: {
+              ...self(`/api/to-dos/${TO_DO_ID}`),
+              erase: { href: `/api/to-dos/${TO_DO_ID}`, method: 'DELETE' },
+            },
+          },
+          daysOverdue: 0,
+        },
+      ],
+    }
+
+    const COMMANDS = ['POST', 'PATCH', 'PUT', 'DELETE']
+    const methodOf = (input: RequestInfo | URL, init?: RequestInit) =>
+      input instanceof Request ? input.method : (init?.method ?? 'GET')
+    const pathOf = (input: RequestInfo | URL) =>
+      new URL(input instanceof Request ? input.url : String(input)).pathname
+
+    /** The commands the SPA sent, each by its method and its path. */
+    const sent = () =>
+      theApi.mock.calls
+        .filter(([input, init]) => COMMANDS.includes(methodOf(input, init)))
+        .map(([input, init]) => [methodOf(input, init), pathOf(input)])
+
+    /** Lets time run, so that the toasts close while the member waits. */
+    function letTimeRun() {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      vi.setSystemTime(NOW)
+      return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) })
+    }
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    /** The API serves my day with what I have to process and the organizations in reach, and takes every command. */
+    async function openTodayWithTheOrganizationsInReach(toProcess: object) {
       const me = myAnswers['/api/me'] as { _links: object }
       theApiAnswersMyDay({
-        '/api/me/exchanges-to-process': AN_ENDED_MEETING_I_MAY_CANCEL,
+        '/api/me/exchanges-to-process': toProcess,
         '/api/me': { ...me, _links: { ...me._links, organizations: self('/api/organizations').self } },
         ...MY_ORGANIZATION,
       })
+      const reads = theApi.getMockImplementation()
+      theApi.mockClear()
+      theApi.mockImplementation(async (input, init) =>
+        COMMANDS.includes(methodOf(input, init))
+          ? new Response(null, { status: 204 })
+          : (reads?.(input, init) ?? notFound()),
+      )
       await renderTheSpaAt('/')
       await screen.findByRole('list', { name: 'À traiter' })
     }
 
-    async function openTheOrganizations() {
+    async function openTheOrganizations(user: ReturnType<typeof userEvent.setup>) {
       const navigation = screen.getByRole('navigation', { name: 'Navigation principale' })
-      await userEvent.click(within(navigation).getByRole('link', { name: 'Organisations' }))
+      await user.click(within(navigation).getByRole('link', { name: 'Organisations' }))
       await screen.findByRole('tab', { name: 'Carte' })
     }
 
     const theToastOf = (told: HTMLElement) => told.closest('[data-sonner-toast]') as HTMLElement
 
-    /** The toast stays, still offering « Annuler »: sonner marks a closing toast removed while it fades out. */
-    function expectTheToastStill(told: HTMLElement) {
+    /**
+     * Halfway through its delay, the toast is still there and still offers « Annuler »: sonner marks a closing toast
+     * removed while it fades out. The gesture waits for it.
+     */
+    async function expectTheToastStillHalfway(told: HTMLElement) {
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS / 2))
       expect(theToastOf(told)).toHaveAttribute('data-removed', 'false')
       expect(within(theToastOf(told)).getByRole('button', { name: 'Annuler' })).toBeInTheDocument()
+      expect(sent()).toEqual([])
     }
 
-    it('keeps the toast of an exchange marked missed on M, which still offers « Annuler »', async () => {
-      await openTodayWithTheOrganizationsInReach()
-      await userEvent.keyboard('m')
+    /** Once its delay is over, the toast closes and the gesture goes, once. */
+    async function expectTheGestureOnceTheToastCloses(command: string[]) {
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_TOAST_DURATION_MS / 2))
+      await waitFor(() => expect(sent()).toEqual([command]))
+    }
+
+    it('keeps the toast of an exchange marked missed on M, then marks it missed once the toast closes', async () => {
+      const user = letTimeRun()
+      await openTodayWithTheOrganizationsInReach(AN_ENDED_MEETING_I_MAY_CANCEL)
+      await user.keyboard('m')
       const told = await screen.findByText('Échange marqué manqué')
 
-      await openTheOrganizations()
+      await openTheOrganizations(user)
 
-      expectTheToastStill(told)
+      await expectTheToastStillHalfway(told)
+      await expectTheGestureOnceTheToastCloses(['POST', `/api/exchanges/${ENDED_ID}/missed`])
     })
 
-    it('keeps the toast of an exchange cancelled on X, which still offers « Annuler »', async () => {
-      await openTodayWithTheOrganizationsInReach()
-      await userEvent.keyboard('x')
-      await userEvent.click(await screen.findByRole('button', { name: 'Annuler l’échange' }))
+    it('keeps the toast of an exchange cancelled on X, then cancels it once the toast closes', async () => {
+      const user = letTimeRun()
+      await openTodayWithTheOrganizationsInReach(AN_ENDED_MEETING_I_MAY_CANCEL)
+      await user.keyboard('x')
+      await user.click(await screen.findByRole('button', { name: 'Annuler l’échange' }))
       const told = await screen.findByText('Échange annulé')
 
-      await openTheOrganizations()
+      await openTheOrganizations(user)
 
-      expectTheToastStill(told)
+      await expectTheToastStillHalfway(told)
+      await expectTheGestureOnceTheToastCloses(['POST', `/api/exchanges/${ENDED_ID}/cancellation`])
+    })
+
+    it('keeps the toast of a to-do erased on Delete, then erases it once the toast closes', async () => {
+      const user = letTimeRun()
+      await openTodayWithTheOrganizationsInReach(A_TO_DO_I_MAY_ERASE)
+      await user.keyboard('{Delete}')
+      await screen.findByRole('dialog', { name: /^Supprimer «\sEnvoyer le CV à Nicolas Bonnet\s»\s\?$/ })
+      await user.keyboard('{Enter}')
+      const told = await screen.findByText('Action supprimée')
+
+      await openTheOrganizations(user)
+
+      await expectTheToastStillHalfway(told)
+      await expectTheGestureOnceTheToastCloses(['DELETE', `/api/to-dos/${TO_DO_ID}`])
     })
   })
 
