@@ -169,6 +169,7 @@ describe('a contact’s opportunities on their card', () => {
       ),
     ).toBeInTheDocument()
     expect(within(opening).queryByRole('button', { name: 'Ouvrir l’opportunité' })).not.toBeInTheDocument()
+    expect(within(opening).getAllByRole('button', { name: 'Fermer' })).toHaveLength(2)
   })
 
   it('shows no section while the contact does not link their opportunities', async () => {
