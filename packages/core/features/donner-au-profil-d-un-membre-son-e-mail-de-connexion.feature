@@ -17,6 +17,7 @@ Fonctionnalité: Donner au profil d'un membre l'e-mail avec lequel il se connect
       | prénom |                 |
       | nom    |                 |
       | e-mail | alan@exemple.fr |
+    Et l'événement « PersonContactDetailsChanged » n'est publié qu'une fois
 
   Scénario: Un profil qui a déjà un e-mail le garde
     Soit "Alan" est membre de "SOLEAN IT" avec le profil :
