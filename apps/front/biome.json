@@ -71,6 +71,10 @@
       "includes": ["**/src/**", "!**/src/shared/lib/format.ts", "!**/*.test.ts", "!**/*.test.tsx"]
     },
     {
+      "path": "./lint/routes-by-pattern.grit",
+      "includes": ["**/e2e/**"]
+    },
+    {
       "path": "./lint/french-spacing.grit",
       "includes": ["**/src/shared/i18n/fr.ts"]
     }
