@@ -190,6 +190,17 @@ class SignUpReviewApiTest extends ApiTestCase
         $this->assertArrayHasKey('reviseMyOrganizationIdentity', Typed::document($account['_links']), 'the person administers the account');
     }
 
+    public function testThePersonWhoseSignUpIsAcceptedFindsTheirProfileWithTheEmailTheySignUpWith(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $this->requestJson('POST', '/api/sign-ups/'.$martin.'/acceptance');
+
+        $this->signInAsThePersonOf($martin);
+        $this->assertSame('julie@exemple.fr', self::valueAt($this->requestJson('GET', '/api/me'), 'contactDetails', 'email'));
+    }
+
     public function testTheSuperAdministratorAttachesASignUpToAnAccountWhichThePersonJoinsWithTheChosenRoles(): void
     {
         $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
