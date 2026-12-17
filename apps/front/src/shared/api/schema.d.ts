@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/me/team/members/{member}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the roles a member of my account works with. */
+        patch: operations["patch_api_me_team_change_member_roles"];
+        trace?: never;
+    };
     "/api/me/contact-details": {
         parameters: {
             query?: never;
@@ -2339,6 +2356,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MemberRolesInput: {
+            /**
+             * @description The roles the member works with from now on
+             * @default []
+             * @example [
+             *       "prospector",
+             *       "personalData"
+             *     ]
+             */
+            roles: ("prospector" | "personalData" | "administrator")[];
+        };
         PersonContactDetailsInput: {
             /** @default null */
             email: string | null;
@@ -3344,95 +3372,34 @@ export interface components {
             firstName?: string | null;
             lastName?: string | null;
         };
-        ExternalLinkResource: {
-            /**
-             * @description A known tool (linkedInProfile, linkedInCompany, malt, welcomeToTheJungle), or the address's host without www
-             * @example welcomeToTheJungle
-             */
-            source: string;
-            /**
-             * @description What the link points to on its source, in lower case. It identifies the link.
-             * @example acme
-             */
-            identifier: string;
-            /**
-             * @description The address as it was pasted, with https added when it was typed without a scheme. It opens the link.
-             * @example https://www.welcometothejungle.com/fr/companies/acme
-             */
-            address: string;
-        };
-        PersonContactDetailsResource: {
-            email?: string | null;
-            /**
-             * @description In the international format
-             * @example +33 3 88 11 22 33
-             */
-            phoneNumber?: string | null;
-            language?: string | null;
-            /** one link of stars when masked, whatever their number */
-            links: components["schemas"]["ExternalLinkResource"][];
-        };
         ImageResource: {
             url: string;
             smallUrl: string;
             mediumUrl: string;
         };
-        LegalIdentityResource: {
-            corporateName?: string | null;
-            form?: string | null;
-            type?: string | null;
-            siret?: string | null;
-        };
-        AddressResource: {
-            street?: string | null;
-            postalCode?: string | null;
-            city?: string | null;
-            country?: string | null;
-        };
-        LocationResource: {
-            /** Format: float */
-            latitude: number;
-            /** Format: float */
-            longitude: number;
-        };
-        AccountOrganizationResource: {
-            legalIdentity: components["schemas"]["LegalIdentityResource"];
-            logo?: components["schemas"]["ImageResource"] | null;
-            address?: components["schemas"]["AddressResource"] | null;
-            location?: components["schemas"]["LocationResource"] | null;
-        };
         LinkResource: {
             href: string;
             method: string;
         };
-        AccountLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            changeMyName?: components["schemas"]["LinkResource"];
-            changeMyContactDetails?: components["schemas"]["LinkResource"];
-            changeMyPicture?: components["schemas"]["LinkResource"];
-            reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
-            changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
-            removeMyOrganizationLogo?: components["schemas"]["LinkResource"];
-            relocateMyOrganization?: components["schemas"]["LinkResource"];
-            dashboard?: components["schemas"]["LinkResource"];
-            organizations?: components["schemas"]["LinkResource"];
-            contacts?: components["schemas"]["LinkResource"];
-            calendar?: components["schemas"]["LinkResource"];
-            campaigns?: components["schemas"]["LinkResource"];
-            toDos?: components["schemas"]["LinkResource"];
-            pipeline?: components["schemas"]["LinkResource"];
-            signUps?: components["schemas"]["LinkResource"];
-            synchronizeSchoolHolidays?: components["schemas"]["LinkResource"];
-            startProspecting?: components["schemas"]["LinkResource"];
-            collect?: components["schemas"]["LinkResource"];
-            prepare?: components["schemas"]["LinkResource"];
+        TeammateLinksResource: {
+            changeRoles?: components["schemas"]["LinkResource"];
         };
-        AccountResource: {
+        TeammateResource: {
             name: components["schemas"]["PersonNameResource"];
-            contactDetails: components["schemas"]["PersonContactDetailsResource"];
+            /** @description Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended). */
+            email?: string | null;
             picture?: components["schemas"]["ImageResource"] | null;
-            organization: components["schemas"]["AccountOrganizationResource"];
-            _links: components["schemas"]["AccountLinksResource"];
+            /** @description What they work with, besides signing in */
+            roles: ("prospector" | "personalData" | "administrator")[];
+            _links: components["schemas"]["TeammateLinksResource"];
+        };
+        TeamLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            registerMember?: components["schemas"]["LinkResource"];
+        };
+        TeamResource: {
+            members: components["schemas"]["TeammateResource"][];
+            _links: components["schemas"]["TeamLinksResource"];
         };
         ViolationResource: {
             propertyPath: string;
@@ -3468,6 +3435,87 @@ export interface components {
              * @example unknownOrganization
              */
             reason: string | null;
+        };
+        ExternalLinkResource: {
+            /**
+             * @description A known tool (linkedInProfile, linkedInCompany, malt, welcomeToTheJungle), or the address's host without www
+             * @example welcomeToTheJungle
+             */
+            source: string;
+            /**
+             * @description What the link points to on its source, in lower case. It identifies the link.
+             * @example acme
+             */
+            identifier: string;
+            /**
+             * @description The address as it was pasted, with https added when it was typed without a scheme. It opens the link.
+             * @example https://www.welcometothejungle.com/fr/companies/acme
+             */
+            address: string;
+        };
+        PersonContactDetailsResource: {
+            email?: string | null;
+            /**
+             * @description In the international format
+             * @example +33 3 88 11 22 33
+             */
+            phoneNumber?: string | null;
+            language?: string | null;
+            /** one link of stars when masked, whatever their number */
+            links: components["schemas"]["ExternalLinkResource"][];
+        };
+        LegalIdentityResource: {
+            corporateName?: string | null;
+            form?: string | null;
+            type?: string | null;
+            siret?: string | null;
+        };
+        AddressResource: {
+            street?: string | null;
+            postalCode?: string | null;
+            city?: string | null;
+            country?: string | null;
+        };
+        LocationResource: {
+            /** Format: float */
+            latitude: number;
+            /** Format: float */
+            longitude: number;
+        };
+        AccountOrganizationResource: {
+            legalIdentity: components["schemas"]["LegalIdentityResource"];
+            logo?: components["schemas"]["ImageResource"] | null;
+            address?: components["schemas"]["AddressResource"] | null;
+            location?: components["schemas"]["LocationResource"] | null;
+        };
+        AccountLinksResource: {
+            self: components["schemas"]["LinkResource"];
+            changeMyName?: components["schemas"]["LinkResource"];
+            changeMyContactDetails?: components["schemas"]["LinkResource"];
+            changeMyPicture?: components["schemas"]["LinkResource"];
+            reviseMyOrganizationIdentity?: components["schemas"]["LinkResource"];
+            changeMyOrganizationLogo?: components["schemas"]["LinkResource"];
+            removeMyOrganizationLogo?: components["schemas"]["LinkResource"];
+            relocateMyOrganization?: components["schemas"]["LinkResource"];
+            dashboard?: components["schemas"]["LinkResource"];
+            organizations?: components["schemas"]["LinkResource"];
+            contacts?: components["schemas"]["LinkResource"];
+            calendar?: components["schemas"]["LinkResource"];
+            campaigns?: components["schemas"]["LinkResource"];
+            toDos?: components["schemas"]["LinkResource"];
+            pipeline?: components["schemas"]["LinkResource"];
+            signUps?: components["schemas"]["LinkResource"];
+            synchronizeSchoolHolidays?: components["schemas"]["LinkResource"];
+            startProspecting?: components["schemas"]["LinkResource"];
+            collect?: components["schemas"]["LinkResource"];
+            prepare?: components["schemas"]["LinkResource"];
+        };
+        AccountResource: {
+            name: components["schemas"]["PersonNameResource"];
+            contactDetails: components["schemas"]["PersonContactDetailsResource"];
+            picture?: components["schemas"]["ImageResource"] | null;
+            organization: components["schemas"]["AccountOrganizationResource"];
+            _links: components["schemas"]["AccountLinksResource"];
         };
         PlatformResource: {
             /**
@@ -3549,22 +3597,6 @@ export interface components {
             /** @description Every zone's school holidays that overlap the period, from the last synchronization with the National Education */
             schoolHolidays: components["schemas"]["SchoolHolidaysResource"][];
             _links: components["schemas"]["SalesCalendarLinksResource"];
-        };
-        TeammateResource: {
-            name: components["schemas"]["PersonNameResource"];
-            /** @description Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended). */
-            email?: string | null;
-            picture?: components["schemas"]["ImageResource"] | null;
-            /** @description What they work with, besides signing in */
-            roles: ("prospector" | "personalData" | "administrator")[];
-        };
-        TeamLinksResource: {
-            self: components["schemas"]["LinkResource"];
-            registerMember?: components["schemas"]["LinkResource"];
-        };
-        TeamResource: {
-            members: components["schemas"]["TeammateResource"][];
-            _links: components["schemas"]["TeamLinksResource"];
         };
         OrganizationContactLinksResource: {
             self: components["schemas"]["LinkResource"];
@@ -5143,6 +5175,75 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    patch_api_me_team_change_member_roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberRolesInput"];
+            };
+        };
+        responses: {
+            /** @description My team, with the member's new roles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamResource"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description I am not an administrator of my account (`administratorsOnly`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description No member of my account has this id (`unknownMember`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description Another role change in my account was written meanwhile (`changedMeanwhile`) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+            /** @description A role the API does not name, no role (`memberWithoutRole`), or the account would have no administrator left (`lastAdministrator`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResource"];
+                };
+            };
+        };
+    };
     patch_api_me_change_contact_details: {
         parameters: {
             query?: never;

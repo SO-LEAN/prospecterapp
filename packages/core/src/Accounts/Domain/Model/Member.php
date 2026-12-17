@@ -119,7 +119,7 @@ final class Member implements ReleasesEvents
         $administrator->ensureAdministratorTo('change a member\'s roles');
         self::ensureAWorkingRoleAmong($roles);
         $this->roles = self::signingInWith($roles);
-        $this->recordThat(new MemberRolesChanged($this->accountId, $administrator->id, $this->id, $this->roles, $at));
+        $this->recordThat(new MemberRolesChanged($this->accountId, $administrator->id, $this->id, array_map(static fn (Role $role): string => $role->value, $this->roles), $at));
     }
 
     /**

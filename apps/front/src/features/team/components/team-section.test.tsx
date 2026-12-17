@@ -30,18 +30,21 @@ const CAMILLE: Team['members'][number] = {
   email: 'prospector@solean-it.io',
   picture: null,
   roles: ['prospector', 'personalData', 'administrator'],
+  _links: {},
 }
 const LOUIS: Team['members'][number] = {
   name: { firstName: 'Louis', lastName: 'Petit' },
   email: 'assistant@solean-it.io',
   picture: null,
   roles: ['prospector'],
+  _links: {},
 }
 const NEWCOMER: Team['members'][number] = {
   name: { firstName: null, lastName: null },
   email: 'camille@exemple.fr',
   picture: null,
   roles: ['prospector'],
+  _links: {},
 }
 
 /** My team as an administrator reads it: it offers to invite a member. */
