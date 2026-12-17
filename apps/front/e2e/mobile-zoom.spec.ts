@@ -121,20 +121,17 @@ test('on a phone, a double tap while scrolling a list does not zoom the page', a
 
 /** The organizations listed carry a name too long for a phone, whatever the local data say of them. */
 async function organizationsWithALongName(page: Page) {
-  await page.route(
-    (url) => url.pathname === '/api/organizations',
-    async (route) => {
-      const response = await route.fetch()
-      const slice = await response.json()
-      await route.fulfill({
-        response,
-        json: {
-          ...slice,
-          items: slice.items.map((organization: object) => ({ ...organization, name: A_LONG_NAME })),
-        },
-      })
-    },
-  )
+  await page.route(new URLPattern({ pathname: '/api/organizations' }), async (route) => {
+    const response = await route.fetch()
+    const slice = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...slice,
+        items: slice.items.map((organization: object) => ({ ...organization, name: A_LONG_NAME })),
+      },
+    })
+  })
 }
 
 const A_LONG_EMAIL = 'marie-christine.de-la-rochefoucauld-montbel@compagnie-generale-michelin.example'
@@ -189,51 +186,39 @@ const aSleepingOpportunityWithALongName = {
  * more contact to attach, the exchanges of my day, one organization to follow up and one sleeping opportunity.
  */
 async function myDayWithLongNames(page: Page) {
-  await page.route(
-    (url) => url.pathname === '/api/me/exchanges-to-process',
-    async (route) => {
-      const response = await route.fetch()
-      const toProcess = await response.json()
-      await route.fulfill({
-        response,
-        json: {
-          ...toProcess,
-          items: toProcess.items.map(withLongNames),
-          contactsToAttach: [...toProcess.contactsToAttach, aContactToAttachWithALongName],
-        },
-      })
-    },
-  )
-  await page.route(
-    (url) => url.pathname === '/api/me/day',
-    async (route) => {
-      const response = await route.fetch()
-      const myDay = await response.json()
-      await route.fulfill({
-        response,
-        json: { ...myDay, today: myDay.today.map(withLongNames), next: myDay.next.map(withLongNames) },
-      })
-    },
-  )
-  await page.route(
-    (url) => url.pathname === '/api/me/organizations-to-follow-up',
-    async (route) => {
-      const response = await route.fetch()
-      const whoToFollowUp = await response.json()
-      await route.fulfill({
-        response,
-        json: { ...whoToFollowUp, items: [anOrganizationToFollowUpWithALongName] },
-      })
-    },
-  )
-  await page.route(
-    (url) => url.pathname === '/api/me/sleeping-opportunities',
-    async (route) => {
-      const response = await route.fetch()
-      const sleeping = await response.json()
-      await route.fulfill({ response, json: { ...sleeping, items: [aSleepingOpportunityWithALongName] } })
-    },
-  )
+  await page.route(new URLPattern({ pathname: '/api/me/exchanges-to-process' }), async (route) => {
+    const response = await route.fetch()
+    const toProcess = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...toProcess,
+        items: toProcess.items.map(withLongNames),
+        contactsToAttach: [...toProcess.contactsToAttach, aContactToAttachWithALongName],
+      },
+    })
+  })
+  await page.route(new URLPattern({ pathname: '/api/me/day' }), async (route) => {
+    const response = await route.fetch()
+    const myDay = await response.json()
+    await route.fulfill({
+      response,
+      json: { ...myDay, today: myDay.today.map(withLongNames), next: myDay.next.map(withLongNames) },
+    })
+  })
+  await page.route(new URLPattern({ pathname: '/api/me/organizations-to-follow-up' }), async (route) => {
+    const response = await route.fetch()
+    const whoToFollowUp = await response.json()
+    await route.fulfill({
+      response,
+      json: { ...whoToFollowUp, items: [anOrganizationToFollowUpWithALongName] },
+    })
+  })
+  await page.route(new URLPattern({ pathname: '/api/me/sleeping-opportunities' }), async (route) => {
+    const response = await route.fetch()
+    const sleeping = await response.json()
+    await route.fulfill({ response, json: { ...sleeping, items: [aSleepingOpportunityWithALongName] } })
+  })
 }
 
 /** « À traiter » shows its five most urgent lines: past them, « Voir tout » unfolds the rest, the contact at its end. */
@@ -293,23 +278,20 @@ const aDraftCampaign = (id: string, name: string) => ({
 
 /** The campaigns listed are one with a name too long for a phone and one with a short name, whatever the local data say. */
 async function campaignsWithALongName(page: Page) {
-  await page.route(
-    (url) => url.pathname === '/api/campaigns',
-    async (route) => {
-      const response = await route.fetch()
-      const list = await response.json()
-      await route.fulfill({
-        response,
-        json: {
-          ...list,
-          items: [
-            aDraftCampaign('0190a1c0-0000-7000-8000-0000000e2ec0', A_LONG_NAME),
-            aDraftCampaign('0190a1c0-0000-7000-8000-0000000e2ec1', A_SHORT_NAME),
-          ],
-        },
-      })
-    },
-  )
+  await page.route(new URLPattern({ pathname: '/api/campaigns' }), async (route) => {
+    const response = await route.fetch()
+    const list = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...list,
+        items: [
+          aDraftCampaign('0190a1c0-0000-7000-8000-0000000e2ec0', A_LONG_NAME),
+          aDraftCampaign('0190a1c0-0000-7000-8000-0000000e2ec1', A_SHORT_NAME),
+        ],
+      },
+    })
+  })
 }
 
 /** Where the status of the campaign listed under that name starts, across the screen. */
@@ -349,33 +331,30 @@ type ContactListed = { contactDetails: object; organizations: object[] }
  * long for a phone.
  */
 async function longNamedContacts(page: Page) {
-  await page.route(
-    (url) => url.pathname === '/api/contacts',
-    async (route) => {
-      const response = await route.fetch()
-      const slice = await response.json()
-      const [first, ...others]: ContactListed[] = slice.items
-      await route.fulfill({
-        response,
-        json: {
-          ...slice,
-          items: [
-            { ...first, name: A_LONG_PERSON_NAME, masked: true, organizations: [] },
-            ...others.map((contact) => ({
-              ...contact,
-              name: A_LONG_PERSON_NAME,
-              masked: false,
-              contactDetails: { ...contact.contactDetails, phoneNumber: '+33 6 12 00 00 00' },
-              organizations: contact.organizations.map((organization) => ({
-                ...organization,
-                name: A_LONG_NAME,
-              })),
+  await page.route(new URLPattern({ pathname: '/api/contacts' }), async (route) => {
+    const response = await route.fetch()
+    const slice = await response.json()
+    const [first, ...others]: ContactListed[] = slice.items
+    await route.fulfill({
+      response,
+      json: {
+        ...slice,
+        items: [
+          { ...first, name: A_LONG_PERSON_NAME, masked: true, organizations: [] },
+          ...others.map((contact) => ({
+            ...contact,
+            name: A_LONG_PERSON_NAME,
+            masked: false,
+            contactDetails: { ...contact.contactDetails, phoneNumber: '+33 6 12 00 00 00' },
+            organizations: contact.organizations.map((organization) => ({
+              ...organization,
+              name: A_LONG_NAME,
             })),
-          ],
-        },
-      })
-    },
-  )
+          })),
+        ],
+      },
+    })
+  })
 }
 
 /** Whether the middle of an element's height falls within the height of another, which it then stands beside. */
@@ -492,9 +471,8 @@ const aPublicPageWithTwoDaysApart = {
 test('on a phone, the public booking page keeps an hour on the same row from one day to the next', async ({
   page,
 }) => {
-  await page.route(
-    (url) => url.pathname === `/api/booking-pages/${A_BOOKING_CODE}`,
-    (route) => route.fulfill({ json: aPublicPageWithTwoDaysApart }),
+  await page.route(new URLPattern({ pathname: `/api/booking-pages/${A_BOOKING_CODE}` }), (route) =>
+    route.fulfill({ json: aPublicPageWithTwoDaysApart }),
   )
   await page.goto(`/booking/${A_BOOKING_CODE}`)
   const atHalfPastNine = page.getByRole('button', { name: /9h30/ })
@@ -526,9 +504,8 @@ const aPublicPageWithTwoWindows = {
 test('on a phone, the public booking page leaves half a slot between two hours that do not touch', async ({
   page,
 }) => {
-  await page.route(
-    (url) => url.pathname === `/api/booking-pages/${A_BOOKING_CODE}`,
-    (route) => route.fulfill({ json: aPublicPageWithTwoWindows }),
+  await page.route(new URLPattern({ pathname: `/api/booking-pages/${A_BOOKING_CODE}` }), (route) =>
+    route.fulfill({ json: aPublicPageWithTwoWindows }),
   )
   await page.goto(`/booking/${A_BOOKING_CODE}`)
   const [before, after] = [
