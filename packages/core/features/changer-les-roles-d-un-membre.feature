@@ -15,6 +15,9 @@ Fonctionnalité: Changer les rôles d'un membre
     Quand je donne à "Alan" les rôles "prospecteur, données personnelles"
     Alors "Alan" est membre de "SOLEAN IT" avec les rôles "ROLE_USER, ROLE_PROSPECTOR, ROLE_PERSONAL_DATA"
     Et "Alan" a le droit aux données personnelles
+    Et les événements publiés comprennent :
+      | événement          | compte    | membre | moment             |
+      | MemberRolesChanged | SOLEAN IT | Michel | 15/10/2026 à 09h00 |
 
   Scénario: Un membre garde au moins un rôle de travail
     Soit je suis connecté en tant que "Michel"
