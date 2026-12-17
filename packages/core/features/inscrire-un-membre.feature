@@ -16,14 +16,15 @@ Fonctionnalité: Inscrire un membre
     Alors "Alan" est membre de "SOLEAN IT" avec les rôles "ROLE_USER, ROLE_PROSPECTOR"
     Et "Alan" n'a pas le droit aux données personnelles
 
-  Scénario: Le profil du membre inscrit est recueilli, vide, pour qu'il le complète
+  Scénario: Le profil du membre inscrit est recueilli avec l'e-mail avec lequel il se connecte, pour qu'il le complète
     Soit je suis connecté en tant que "Michel"
     Quand j'inscris "Alan" à mon compte :
-      | rôles | prospecteur |
+      | rôles               | prospecteur     |
+      | e-mail de connexion | alan@exemple.fr |
     Alors le profil de "Alan" est :
-      | prénom |  |
-      | nom    |  |
-      | e-mail |  |
+      | prénom |                 |
+      | nom    |                 |
+      | e-mail | alan@exemple.fr |
 
   Scénario: Un administrateur donne le droit aux données personnelles
     Soit je suis connecté en tant que "Michel"

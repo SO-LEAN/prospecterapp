@@ -42,7 +42,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - their links as a single link of stars, whatever their number.
 
   The exceptions: every member of the account reads a contact's name and title unmasked, and the rest of the contact stays masked (ADR 0129). Every member of the account also reads each colleague's name and e-mail unmasked, so that the team shows who each member is. The rest of a colleague's profile stays masked (`PersonReading::ofTheEmail()`; ADR 0129, amended).
-- A member's profile is collected empty when they are registered, the founder's when they register themselves on opening their account. The member fills it in themselves. At their first sign-in, the SPA asks for their name and their profile's email. It proposes their login email (`CollectTheMemberProfile`; ADR 0075, 0100, 0239).
+- A member's profile is collected when they are registered, the founder's when they register themselves on opening their account. It starts with the email the member signs in with, which PersonalData asks authentication for through its port `LoginEmails` (ADR 0032, amended). It stays without an email while the member has no credentials yet. The member fills in the rest themselves. At their first sign-in, the SPA asks for their name and their profile's email. It proposes their login email (`CollectTheMemberProfile`; ADR 0075, 0100, 0239).
   - A profile already collected stays as it is: collecting it again changes nothing (ADR 0239).
 - A person changes their own data. A member with the right changes the persons their account prospects, but not a colleague's profile. Only a prospected person can be forgotten or have a title. A member with the right logs that title (`PersonPossibilities`; ADR 0031, 0075).
 - A member with the right collects a contact for at least one organization the account prospects. A contact is never alone. When no organization names a contact any more, the contact is erased (`CollectContact`, `ForgetContactLeftWithoutOrganization`; ADR 0041, 0042). The contacts list offers to collect one only to a member with the right (`ContactsIntent::Collect`, `Reader::contactsIntents()`). The member then chooses its organization in the same form.
@@ -124,7 +124,7 @@ Each lane alone: [Contact](../event-storming/personal-data/contact.svg), [Duplic
   - at the application's root, `PersonCard` and its `PossibleDuplicate`, which several modules read, the policies in `Policy/` and the ports in `Port/`.
 - Policies, in `Application/Policy`, turn the other contexts' events and PersonalData's own into commands (ADR 0203):
   - Prospecting's `ContactsLeftWithoutOrganization` sends one `ForgetContactLeftWithoutOrganization` per contact (ADR 0243). Its `UnattachedContactErased` sends `ForgetContactLeftUnattached`.
-  - A member's registration, the founder's included, sends `CollectTheMemberProfile`, which collects the member's own empty profile, as the member who registered them (ADR 0075, 0239).
+  - A member's registration, the founder's included, sends `CollectTheMemberProfile`, which collects the member's own profile with their login email, as the member who registered them (ADR 0075, 0239).
   - A booked slot sends `IdentifyBooker` (ADR 0164).
   - A removed picture sends `DiscardRemovedPicture`, which removes its file from the storage.
   - A suspected duplicate sends `SuspectDuplicateInReturn` to the other contact. A lifted suspicion sends `LiftSuspicionInReturn`. A dismissed suspicion sends `DismissSuspicionInReturn`.

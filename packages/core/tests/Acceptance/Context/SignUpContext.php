@@ -22,6 +22,7 @@ use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
 use Prospecter\Core\Accounts\Domain\Event\SignUpEvent;
 use Prospecter\Core\Accounts\Domain\Model\SignUpList;
 use Prospecter\Core\Accounts\Domain\Model\SignUpStatus;
+use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
 use Tests\Core\Acceptance\Vocabulary;
@@ -72,6 +73,7 @@ final class SignUpContext implements Context
         $id = $this->application->newIdentity();
         $this->application->dispatch(new SignUpMyOrganization($id, $this->application->newIdentity(), $name, $values['forme juridique'], $this->application->now()));
         $this->signUps[$name] = $id;
+        $this->thePersonSignsInWith($id, $values['e-mail de connexion']);
 
         return $id;
     }
@@ -230,6 +232,16 @@ final class SignUpContext implements Context
             'tentatives' => (string) $signUp->attempts,
             'il peut' => implode(', ', Vocabulary::describeIntents($signUp->possibleIntents)),
         ], $page->signUps));
+    }
+
+    /**
+     * Authentication keeps the email the person signed up with, under their sign-up's id, as the API does.
+     */
+    private function thePersonSignsInWith(string $signUp, ?string $loginEmail): void
+    {
+        if (null !== $loginEmail) {
+            $this->application->loginEmails->signsInWith(new MemberId($signUp), new Email($loginEmail));
+        }
     }
 
     #[When('je me connecte en personne qui a inscrit :name')]
