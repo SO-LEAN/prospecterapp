@@ -34,3 +34,18 @@ export function TemperatureBadge({
     </span>
   )
 }
+
+/** A temperature's dot alone, beside a name: a screen reader and a hover still name it. */
+export function TemperatureDot({ temperature, className }: { temperature: Temperature; className?: string }) {
+  const { t } = useTranslation()
+  const label = t(`temperatures.${temperature}`)
+
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={cn('inline-block size-2.5 shrink-0 rounded-full', DOTS[temperature], className)}
+    />
+  )
+}
