@@ -9,7 +9,7 @@ use Prospecter\Core\PersonalData\Application\Profile\CollectTheMemberProfile\Col
 use Prospecter\Core\SharedKernel\Application\Handler\Policy;
 
 /**
- * When an administrator registers a member, the member gets an empty profile to fill in (ADR 0031, 0075).
+ * When a member is registered, the member gets a profile to fill in (ADR 0031, 0075, 0239).
  */
 final readonly class CollectTheMemberProfilePolicy implements Policy
 {
@@ -18,6 +18,7 @@ final readonly class CollectTheMemberProfilePolicy implements Policy
         return new CollectTheMemberProfile(
             accountId: $event->accountId,
             registeredBy: $event->registeredBy,
+            memberId: $event->memberId,
             profileId: $event->profileId,
             executedAt: $event->occurredAt,
         );
