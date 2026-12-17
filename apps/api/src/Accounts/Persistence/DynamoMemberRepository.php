@@ -56,6 +56,22 @@ final readonly class DynamoMemberRepository implements MemberRepository
         ]))]);
     }
 
+    public function isAdministeredByAnotherThan(AccountId $account, MemberId $member): bool
+    {
+        return array_any(
+            $this->accountsTable->query(AccountsKeys::membersOf($account->value), Table::BY_GSI1),
+            static fn (array $item): bool => self::isAnotherAdministrator(Typed::document($item['member']), $member),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     */
+    private static function isAnotherAdministrator(array $document, MemberId $member): bool
+    {
+        return $member->value !== $document['id'] && in_array(Role::Admin->value, Typed::strings($document['roles']), true);
+    }
+
     /**
      * Writes every member's item again, with the key that lists them in their account, for the members saved before
      * it. It returns how many it wrote.

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Prospecter\Core\Accounts\Domain\Model;
 
 use Prospecter\Core\Accounts\Domain\Event\MemberRegistered;
+use Prospecter\Core\Accounts\Domain\Event\MemberRolesChanged;
 use Prospecter\Core\Accounts\Domain\Event\PlatformsChanged;
 use Prospecter\Core\Accounts\Domain\Event\RemindersChanged;
 use Prospecter\Core\Accounts\Domain\Exception\AdministratorsOnly;
 use Prospecter\Core\Accounts\Domain\Exception\MemberWithoutRole;
+use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Rule\AdministrationRight;
 use Prospecter\Core\Accounts\Domain\Rule\WorkingRole;
 use Prospecter\Core\SharedKernel\Domain\Event\RecordsEvents;
@@ -25,7 +27,7 @@ final class Member implements ReleasesEvents
     use RecordsEvents;
 
     /** @var list<Role> */
-    private readonly array $roles;
+    private array $roles;
     private Reminders $reminders;
     private Platforms $platforms;
 
@@ -77,7 +79,7 @@ final class Member implements ReleasesEvents
      */
     public static function registerBy(self $administrator, Newcomer $newcomer, \DateTimeImmutable $at): self
     {
-        $administrator->ensureAdministrator();
+        $administrator->ensureAdministratorTo('register a member');
         self::ensureAWorkingRoleAmong($newcomer->roles);
 
         $member = new self($newcomer->id, $administrator->accountId, $newcomer->profile, ...self::signingInWith($newcomer->roles));
@@ -104,6 +106,20 @@ final class Member implements ReleasesEvents
     private static function signingInWith(array $roles): array
     {
         return array_values(array_filter(Role::cases(), static fn (Role $role): bool => Role::User === $role || in_array($role, $roles, true)));
+    }
+
+    /**
+     * An administrator changes the roles the member works with.
+     *
+     * @param list<Role> $roles
+     */
+    public function changeRolesBy(self $administrator, array $roles, \DateTimeImmutable $at): void
+    {
+        $this->ensureKnownTo($administrator);
+        $administrator->ensureAdministratorTo('change a member\'s roles');
+        self::ensureAWorkingRoleAmong($roles);
+        $this->roles = self::signingInWith($roles);
+        $this->recordThat(new MemberRolesChanged($this->accountId, $administrator->id, $this->id, $this->roles, $at));
     }
 
     /**
@@ -143,10 +159,20 @@ final class Member implements ReleasesEvents
         return AdministrationRight::isGrantedBy(...$this->roles);
     }
 
-    private function ensureAdministrator(): void
+    /**
+     * A member of another account is unknown, as is the whole account (ADR 0088).
+     */
+    private function ensureKnownTo(self $colleague): void
+    {
+        if (!$this->accountId->equals($colleague->accountId)) {
+            throw UnknownMember::identifiedBy($this->id);
+        }
+    }
+
+    private function ensureAdministratorTo(string $intent): void
     {
         if (!$this->administers()) {
-            throw AdministratorsOnly::because('Only the account\'s administrators can register a member');
+            throw AdministratorsOnly::because(sprintf('Only the account\'s administrators can %s', $intent));
         }
     }
 }

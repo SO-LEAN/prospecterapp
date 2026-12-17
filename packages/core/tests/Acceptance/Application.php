@@ -21,6 +21,7 @@ use Prospecter\Core\Accounts\Application\Account\PublishAccountOpened\PublishAcc
 use Prospecter\Core\Accounts\Application\Account\RelocateMyOrganization\RelocateMyOrganizationHandler;
 use Prospecter\Core\Accounts\Application\Account\RemoveMyOrganizationLogo\RemoveMyOrganizationLogoHandler;
 use Prospecter\Core\Accounts\Application\Account\ReviseMyOrganizationIdentity\ReviseMyOrganizationIdentityHandler;
+use Prospecter\Core\Accounts\Application\Member\ChangeAMembersRoles\ChangeAMembersRolesHandler;
 use Prospecter\Core\Accounts\Application\Member\ConsultMembers\ConsultMembersHandler;
 use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeam;
 use Prospecter\Core\Accounts\Application\Member\ConsultMyTeam\ConsultMyTeamHandler;
@@ -80,6 +81,7 @@ use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\ConsultPubli
 use Prospecter\Core\Accounts\Contract\Service\ConsultPublicHolidays\KeptPublicHolidays;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\KeptAccounts;
 use Prospecter\Core\Accounts\Contract\Service\ListAccounts\ListAccounts;
+use Prospecter\Core\Accounts\Domain\Service\AccountAdministrators;
 use Prospecter\Core\Booking\Application\Appointment\ConsultAppointments\ConsultAppointmentsHandler;
 use Prospecter\Core\Booking\Application\Appointment\ForgetAppointmentOfErasedExchange\ForgetAppointmentOfErasedExchangeHandler;
 use Prospecter\Core\Booking\Application\Appointment\PublishSlotBooked\PublishSlotBookedHandler;
@@ -2061,6 +2063,7 @@ final class Application
             new SignUpAgainHandler($this->signUps, $this->events),
             new OpenTheSignedUpAccountHandler($this->accounts, $this->mySignUpRetriever, $this->events),
             new RegisterAMemberHandler($this->members, $this->events),
+            new ChangeAMembersRolesHandler($this->members, new AccountAdministrators($this->members), $this->events),
             new ChangeMyRemindersHandler($this->members, $this->events),
             new ChangeMyPlatformsHandler($this->members, $this->events),
             new CollectContactHandler($this->persons, $this->readers, $this->prospectedOrganizations, $this->events, $this->personEmails, $this->personReferences, $this->contactDuplicateSuspicion),
