@@ -210,6 +210,19 @@ class SignUpReviewApiTest extends ApiTestCase
         );
     }
 
+    public function testThePersonAttachedToAnAccountFindsTheirProfileWithTheEmailTheySignUpWith(): void
+    {
+        $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
+        $this->login($this->aSuperAdministrator('super-administrator'));
+
+        $this->requestJson('POST', '/api/sign-ups/'.$martin.'/attachment', ['account' => DemoData::SOLEAN_IT, 'roles' => ['prospector']]);
+
+        $this->signInAsThePersonOf($martin);
+        $account = $this->requestJson('GET', '/api/me');
+        $this->assertSame(['firstName' => null, 'lastName' => null], $account['name']);
+        $this->assertSame('julie@exemple.fr', self::valueAt($account, 'contactDetails', 'email'));
+    }
+
     public function testAnAttachmentNamesTheAccountByItsId(): void
     {
         $martin = $this->aConfirmedSignUp('julie@exemple.fr', 'Atelier Martin');
