@@ -33,7 +33,7 @@ final readonly class ConsultMySalesCalendarTool
      *
      * @return array<string, mixed>
      */
-    #[McpTool(name: 'get-my-sales-calendar', description: 'Get the public holidays and the likely bridges of the member\'s account\'s region over a year or a month, to avoid planning sales on those days.', annotations: new ToolAnnotations(readOnlyHint: true))]
+    #[McpTool(name: 'get-my-sales-calendar', description: 'Get the public holidays and the likely bridges of the member\'s account\'s region over a year or a month, and every zone\'s school holidays that overlap it, to avoid planning sales on those days.', annotations: new ToolAnnotations(readOnlyHint: true))]
     public function __invoke(int $year, ?int $month = null): array
     {
         $this->access->denyUnlessGranted('ROLE_USER');

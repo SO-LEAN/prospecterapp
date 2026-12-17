@@ -14,8 +14,8 @@ use Tests\App\Base\ApiTestCase;
 use Tests\App\Base\ReadsResources;
 
 /**
- * My account's sales calendar: the public holidays and the likely bridges of its region. The demonstration's account
- * is in Strasbourg, in Alsace-Moselle.
+ * My account's sales calendar: the public holidays and the likely bridges of its region, and every zone's school
+ * holidays. The demonstration's account is in Strasbourg, in Alsace-Moselle.
  */
 #[Group('api')]
 class SalesCalendarApiTest extends ApiTestCase
