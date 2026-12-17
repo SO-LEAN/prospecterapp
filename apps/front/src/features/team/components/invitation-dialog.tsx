@@ -1,14 +1,12 @@
-import { Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import type { Link } from '@/shared/api/commands'
 import { FormField } from '@/shared/forms/form-field'
 import { SectionForm } from '@/shared/forms/section-form'
-import { Checkbox } from '@/shared/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
 import { useRegisterMember } from '../mutations'
-import { type InvitationValues, invitationSchema, TEAM_ROLES } from '../schema'
+import { type InvitationValues, invitationSchema } from '../schema'
+import { RolesFieldset } from './roles-fieldset'
 
 type Props = {
   /** The team's link that invites a member. */
@@ -46,34 +44,7 @@ export function InvitationDialog({ link, open, onClose }: Props) {
               <FormField form={form} name="email" label={t('fields.loginEmail')}>
                 <Input type="email" autoComplete="off" {...form.register('email')} />
               </FormField>
-              <Controller
-                control={form.control}
-                name="roles"
-                render={({ field, fieldState }) => (
-                  <fieldset className="space-y-2" aria-invalid={fieldState.error ? true : undefined}>
-                    <legend className="font-medium text-sm">{t('settings.team.invitation.roles')}</legend>
-                    {TEAM_ROLES.map((role) => (
-                      <div key={role} className="flex items-center gap-2">
-                        <Checkbox
-                          id={`role-${role}`}
-                          checked={field.value.includes(role)}
-                          onCheckedChange={(checked) =>
-                            field.onChange(
-                              TEAM_ROLES.filter((one) =>
-                                one === role ? checked === true : field.value.includes(one),
-                              ),
-                            )
-                          }
-                        />
-                        <Label htmlFor={`role-${role}`}>{t(`settings.team.roles.${role}`)}</Label>
-                      </div>
-                    ))}
-                    {fieldState.error && (
-                      <p className="text-destructive text-xs">{fieldState.error.message}</p>
-                    )}
-                  </fieldset>
-                )}
-              />
+              <RolesFieldset control={form.control} name="roles" />
             </>
           )}
         </SectionForm>
