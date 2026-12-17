@@ -7,7 +7,7 @@ namespace App\Me\Resource;
 use OpenApi\Attributes as OA;
 
 /**
- * A school holiday zone's holidays, as the National Education publishes them: from their first day until the day
+ * One zone's school holidays, as the National Education publishes them: from their first day until the day
  * school starts again, that day excluded.
  */
 final readonly class SchoolHolidaysResource

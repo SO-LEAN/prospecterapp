@@ -1,5 +1,5 @@
 # language: fr
-@SynchronizeSchoolHolidays @RenewSchoolHolidays
+@ConsultMySalesCalendar @SynchronizeSchoolHolidays @RenewSchoolHolidays
 Fonctionnalité: Les vacances scolaires viennent de l'Éducation nationale
   En tant que membre
   Je veux voir les vacances scolaires dans mon calendrier de vente

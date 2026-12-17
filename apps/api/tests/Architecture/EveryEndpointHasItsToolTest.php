@@ -26,8 +26,8 @@ class EveryEndpointHasItsToolTest extends KernelTestCase
      * connector, its consent given to Google in a browser, and its disconnection, which an AI could not take back
      * without that consent; the client of Google of the account and its notifications of Gmail, its credentials; the
      * identity, address and logo of the account's organization (ADR 0183); the form of an upload, the tool
-     * joining a file preparing its own (ADR 0172); the super administrator's review of the sign-ups and synchronization of
-     * the school holidays, which belong to no account an AI acts for (ADR 0262, 0248); and the members of the account,
+     * joining a file preparing its own (ADR 0172); the super administrator's sign-up review and school holiday
+     * synchronization, which belong to no account an AI acts for (ADR 0262, 0248); and the members of the account,
      * whom an administrator invites.
      */
     private const array NEVER = [
