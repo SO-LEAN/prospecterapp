@@ -84,6 +84,7 @@ services:
     # Services of the hexagon, injected in its handlers (ADR 0044)
     Prospecter\Core\SharedKernel\Application\Service\FileStore: ~
     Prospecter\Core\SharedKernel\Application\Service\GeoLocalizer: ~
+    Prospecter\Core\Accounts\Domain\Service\AccountAdministrators: ~
     Prospecter\Core\Prospecting\Domain\Service\EmailUniqueness: ~
     Prospecter\Core\Prospecting\Domain\Service\SiretUniqueness: ~
     Prospecter\Core\Prospecting\Domain\Service\ReferenceUniqueness: ~

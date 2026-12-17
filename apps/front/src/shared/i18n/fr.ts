@@ -1920,6 +1920,7 @@ export const fr = {
     signUpWithoutCorporateName: 'Indiquez la raison sociale de votre organisation.',
     administratorsOnly: 'Seul un administrateur du compte peut le faire.',
     memberWithoutRole: 'Un membre a au moins un rôle : prospecteur, données personnelles ou administrateur.',
+    lastAdministrator: 'Le compte garde au moins un administrateur : donnez d’abord ce rôle à un autre membre.',
     organizationWithoutNameNorEmail: 'Renseignez au moins une raison sociale ou un e-mail.',
     contactToAttachOfAnother:
       'Seul le membre qui a rendez-vous avec ce contact s’en occupe jusqu’à son rattachement.',

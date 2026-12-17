@@ -9,6 +9,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Prospecter\Core\Accounts\Application\Member\ChangeAMembersRoles\ChangeAMembersRoles;
 use Prospecter\Core\Accounts\Application\Member\MyTeam;
 use Prospecter\Core\Accounts\Application\Member\RegisterAMember\RegisterAMember;
 use Prospecter\Core\Accounts\Application\Member\Teammate;
@@ -17,6 +18,7 @@ use Prospecter\Core\Accounts\Domain\Model\Role;
 use Prospecter\Core\PersonalData\Application\Profile\GiveTheProfileItsLoginEmail\GiveTheProfileItsLoginEmail;
 use Prospecter\Core\PersonalData\Domain\Model\PersonId;
 use Prospecter\Core\PersonalData\Domain\Model\PersonName;
+use Prospecter\Core\SharedKernel\Application\Exception\ErrorType;
 use Prospecter\Core\SharedKernel\Domain\Contact\Email;
 use Prospecter\Core\SharedKernel\Domain\Identity\MemberId;
 use Tests\Core\Acceptance\Expect;
@@ -51,6 +53,12 @@ final class MemberContext implements Context
             $this->scenario->rememberMember($name, new MemberId($member));
             $this->scenario->rememberPerson($name, new PersonId($profile));
         }
+    }
+
+    #[When('je donne à :name les rôles :roles')]
+    public function iGiveTheRoles(string $name, string $roles): void
+    {
+        $this->application->dispatch(new ChangeAMembersRoles($this->application->signedIn(), $this->scenario->memberIdOf($name)->value, Vocabulary::roles('' === $roles ? null : $roles), $this->application->now()));
     }
 
     #[Given(':name se connecte avec :loginEmail')]
@@ -107,6 +115,12 @@ final class MemberContext implements Context
 
         Expect::same($account, $this->scenario->nameOf($member->accountId()));
         Expect::same($roles, implode(', ', array_map(static fn (Role $role): string => $role->value, StateOf::the($member)->listOf('roles', Role::class))));
+    }
+
+    #[Then('le refus dit que le membre :name est inconnu')]
+    public function theRefusalSaysTheMemberIsUnknown(string $name): void
+    {
+        Expect::same([ErrorType::NotFound, sprintf('Member %s not found', $this->scenario->memberIdOf($name))], [$this->application->refusal()?->type, $this->application->refusal()?->getMessage()]);
     }
 
     #[Then(':name a le droit aux données personnelles')]
