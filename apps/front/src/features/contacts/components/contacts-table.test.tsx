@@ -61,7 +61,6 @@ describe('the contacts as a table', () => {
       'Contact',
       'Organisation',
       'Dernier échange',
-      'Température',
       'Tags',
       'Joindre',
       'Aperçu',
@@ -71,7 +70,7 @@ describe('the contacts as a table', () => {
   it('shows on each row the avatar, the name, the job title, the organization, the tags and how to reach', async () => {
     await renderTheTable([nicolas])
 
-    const [contact, organization, , , tags, reach] = within(
+    const [contact, organization, , tags, reach] = within(
       screen.getAllByRole('row')[1] as HTMLElement,
     ).getAllByRole('cell')
     expect(within(contact as HTMLElement).getByText('NB')).toBeInTheDocument()
@@ -111,12 +110,15 @@ describe('the contacts as a table', () => {
     expect(within(lastExchange).getByText('il y a 7 jours')).toBeInTheDocument()
   })
 
-  it('shows how warm the relation is with each contact, by a dot and its label', async () => {
+  it('shows how warm the relation is with each contact by a dot beside the name, in no column of its own', async () => {
     await renderTheTable([{ ...nicolas, temperature: 'warm' }])
 
-    expect(within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')[3]).toHaveTextContent(
-      /^Chaud$/,
-    )
+    expect(
+      within(
+        within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')[0] as HTMLElement,
+      ).getByRole('img', { name: 'Chaud' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('columnheader', { name: 'Température' })).not.toBeInTheDocument()
   })
 
   it('says « Aucun échange » for a contact with whom none was done or missed', async () => {
@@ -210,7 +212,7 @@ describe('the contacts as a table', () => {
       },
     ])
 
-    const reach = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')[5] as HTMLElement
+    const reach = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')[4] as HTMLElement
     expect(reach).toHaveTextContent('Données masquées')
     expect(within(reach).queryByRole('link')).not.toBeInTheDocument()
   })
@@ -219,9 +221,9 @@ describe('the contacts as a table', () => {
     await renderTheTable([nicolas])
 
     const cells = within(screen.getAllByRole('row')[1] as HTMLElement).getAllByRole('cell')
-    expect(cells).toHaveLength(7)
+    expect(cells).toHaveLength(6)
     expect(
-      within(cells[6] as HTMLElement).getByRole('button', { name: 'Aperçu de Nicolas Bonnet' }),
+      within(cells[5] as HTMLElement).getByRole('button', { name: 'Aperçu de Nicolas Bonnet' }),
     ).toBeInTheDocument()
   })
 
