@@ -1,3 +1,4 @@
+import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
@@ -54,37 +55,40 @@ function TeammateRow({ member }: { member: Teammate }) {
   const { changeRoles } = member._links
 
   return (
-    <li className="flex items-center gap-3 px-3 py-2">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
       <ContactAvatar id={member.email ?? name} name={name} pictureUrl={member.picture?.smallUrl} size="sm" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="truncate font-medium">{name}</p>
         {member.email && <p className="truncate text-muted-foreground">{member.email}</p>}
       </div>
-      <div className="flex flex-wrap justify-end gap-1">
-        {member.roles.map((role) => (
-          <Badge key={role} variant="secondary" data-testid="role">
-            {t(`settings.team.roles.${role}`)}
-          </Badge>
-        ))}
-      </div>
-      {changeRoles && (
-        <>
+      <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap justify-end gap-1">
+          {member.roles.map((role) => (
+            <Badge key={role} variant="secondary" data-testid="role">
+              {t(`settings.team.roles.${role}`)}
+            </Badge>
+          ))}
+        </div>
+        {changeRoles && (
           <Button
             variant="ghost"
-            size="sm"
+            size="icon-sm"
             aria-label={t('settings.team.changeRolesOf', { name })}
+            title={t('settings.team.changeRolesOf', { name })}
             onClick={() => setChangingRoles(true)}
           >
-            {t('settings.team.changeRoles')}
+            <Pencil aria-hidden />
           </Button>
-          <RolesDialog
-            link={changeRoles}
-            name={name}
-            roles={member.roles}
-            open={changingRoles}
-            onClose={() => setChangingRoles(false)}
-          />
-        </>
+        )}
+      </div>
+      {changeRoles && (
+        <RolesDialog
+          link={changeRoles}
+          name={name}
+          roles={member.roles}
+          open={changingRoles}
+          onClose={() => setChangingRoles(false)}
+        />
       )}
     </li>
   )
