@@ -94,9 +94,17 @@ final readonly class DynamoMemberRepository implements MemberRepository
         return $this->accountsTable->item(AccountsKeys::membersOf($account), AccountsKeys::ROLES);
     }
 
+    /**
+     * The open unit then commits only while no other role change moved the item it read (ADR 0181).
+     */
+    private function lockTheRolesOf(string $account): void
+    {
+        $this->rolesOf($account);
+    }
+
     public function isAdministeredByAnotherThan(AccountId $account, MemberId $member): bool
     {
-        $this->rolesOf($account->value);
+        $this->lockTheRolesOf($account->value);
 
         return array_any(
             $this->accountsTable->query(AccountsKeys::membersOf($account->value), Table::BY_GSI1),
