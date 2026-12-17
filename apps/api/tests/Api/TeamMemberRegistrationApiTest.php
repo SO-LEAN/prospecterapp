@@ -49,14 +49,14 @@ class TeamMemberRegistrationApiTest extends ApiTestCase
         $this->assertSame(['self'], array_keys(Typed::array($team['_links'])));
     }
 
-    public function testAnAdministratorInvitesAMemberWhoJoinsTheirTeamWithTheRolesGiven(): void
+    public function testAnAdministratorInvitesAMemberWhoJoinsTheirTeamWithTheRolesGivenAndTheirLoginEmailInTheirProfile(): void
     {
         $this->login($this->aMemberOfTheFixtures('administrator', Role::User, Role::Admin));
 
         $team = $this->requestJson('POST', '/api/me/team/members', ['email' => 'camille@exemple.fr', 'roles' => ['prospector']]);
 
         $this->assertResponseStatusCodeSame(201);
-        $this->assertSame(['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']], self::valueAt($team, 'members', 5));
+        $this->assertSame(['name' => ['firstName' => null, 'lastName' => null], 'email' => 'camille@exemple.fr', 'picture' => null, 'roles' => ['prospector']], self::valueAt($team, 'members', 5));
         $credentials = self::service(Credentials::class);
         $this->assertSame('camille@exemple.fr', $credentials->loginEmailOf((string) $credentials->memberSigningInWith('camille@exemple.fr')));
     }
