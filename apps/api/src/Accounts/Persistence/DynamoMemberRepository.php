@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Accounts\Persistence;
 
 use App\Shared\Persistence\Hydrator;
+use App\Shared\Persistence\Revision;
 use App\Shared\Persistence\Table;
+use App\Shared\Persistence\Write;
 use App\Shared\Typed;
 use Prospecter\Core\Accounts\Domain\Exception\UnknownMember;
 use Prospecter\Core\Accounts\Domain\Model\Member;
@@ -45,19 +47,57 @@ final readonly class DynamoMemberRepository implements MemberRepository
     public function save(Member $member): void
     {
         $state = Hydrator::stateOf($member);
-
-        $this->accountsTable->transact([$this->accountsTable->putting(self::itemOf([
+        $document = [
             'id' => Typed::object($state['id'], MemberId::class)->value,
             'accountId' => Typed::object($state['accountId'], AccountId::class)->value,
             'personId' => Typed::object($state['personId'], ProfileId::class)->value,
             'roles' => array_map(static fn (Role $role): string => $role->value, Typed::objects($state['roles'], Role::class)),
             'reminders' => RemindersDocument::of(Typed::object($state['reminders'], Reminders::class)),
             'platforms' => PlatformsDocument::of(Typed::object($state['platforms'], Platforms::class)),
-        ]))]);
+        ];
+
+        $this->accountsTable->transact([
+            $this->accountsTable->putting(self::itemOf($document)),
+            ...$this->rolesRevisedBy($document),
+        ]);
+    }
+
+    /**
+     * The safety net of `AccountAdministrators` (ADR 0039): a member whose roles change moves their account's roles
+     * item to its next revision, on condition that it is still at the revision the unit read. Two role changes in one
+     * account that read the same revision cannot both commit.
+     *
+     * @param array<string, mixed> $document
+     *
+     * @return list<Write>
+     */
+    private function rolesRevisedBy(array $document): array
+    {
+        $stored = $this->accountsTable->item(AccountsKeys::member(Typed::string($document['id'])), AccountsKeys::MEMBER);
+
+        if (null !== $stored && Typed::document($stored['member'])['roles'] === $document['roles']) {
+            return [];
+        }
+
+        $roles = $this->rolesOf(Typed::string($document['accountId']));
+
+        return [$this->accountsTable->revising(['PK' => AccountsKeys::membersOf(Typed::string($document['accountId'])), 'SK' => AccountsKeys::ROLES, Revision::ATTRIBUTE => Revision::after($roles)])];
+    }
+
+    /**
+     * Reads the account's roles item, which the open unit then locks on the revision read (ADR 0181).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function rolesOf(string $account): ?array
+    {
+        return $this->accountsTable->item(AccountsKeys::membersOf($account), AccountsKeys::ROLES);
     }
 
     public function isAdministeredByAnotherThan(AccountId $account, MemberId $member): bool
     {
+        $this->rolesOf($account->value);
+
         return array_any(
             $this->accountsTable->query(AccountsKeys::membersOf($account->value), Table::BY_GSI1),
             static fn (array $item): bool => self::isAnotherAdministrator(Typed::document($item['member']), $member),
