@@ -6,6 +6,91 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/me/team/members/{member}/roles": {
+            "patch": {
+                "tags": [
+                    "My account"
+                ],
+                "summary": "Change the roles a member of my account works with.",
+                "operationId": "patch_api_me_team_change_member_roles",
+                "parameters": [
+                    {
+                        "name": "member",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[13-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MemberRolesInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "My team, with the member's new roles",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid access token"
+                    },
+                    "403": {
+                        "description": "I am not an administrator of my account (`administratorsOnly`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No member of my account has this id (`unknownMember`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Another role change in my account was written meanwhile (`changedMeanwhile`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A role the API does not name, no role (`memberWithoutRole`), or the account would have no administrator left (`lastAdministrator`)",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemResource"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/me/contact-details": {
             "patch": {
                 "tags": [
@@ -10888,6 +10973,28 @@
     },
     "components": {
         "schemas": {
+            "MemberRolesInput": {
+                "properties": {
+                    "roles": {
+                        "description": "The roles the member works with from now on",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "prospector",
+                                "personalData",
+                                "administrator"
+                            ]
+                        },
+                        "example": [
+                            "prospector",
+                            "personalData"
+                        ],
+                        "default": []
+                    }
+                },
+                "type": "object"
+            },
             "PersonContactDetailsInput": {
                 "properties": {
                     "email": {
@@ -12685,6 +12792,191 @@
                 },
                 "type": "object"
             },
+            "ImageResource": {
+                "required": [
+                    "url",
+                    "smallUrl",
+                    "mediumUrl"
+                ],
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "smallUrl": {
+                        "type": "string"
+                    },
+                    "mediumUrl": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "LinkResource": {
+                "required": [
+                    "href",
+                    "method"
+                ],
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "TeammateLinksResource": {
+                "properties": {
+                    "changeRoles": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TeammateResource": {
+                "required": [
+                    "name",
+                    "roles",
+                    "_links"
+                ],
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/PersonNameResource"
+                    },
+                    "email": {
+                        "description": "Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended).",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "picture": {
+                        "nullable": true,
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ImageResource"
+                            }
+                        ]
+                    },
+                    "roles": {
+                        "description": "What they work with, besides signing in",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "prospector",
+                                "personalData",
+                                "administrator"
+                            ]
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/TeammateLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TeamLinksResource": {
+                "required": [
+                    "self"
+                ],
+                "properties": {
+                    "self": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    },
+                    "registerMember": {
+                        "$ref": "#/components/schemas/LinkResource"
+                    }
+                },
+                "type": "object"
+            },
+            "TeamResource": {
+                "required": [
+                    "members",
+                    "_links"
+                ],
+                "properties": {
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeammateResource"
+                        }
+                    },
+                    "_links": {
+                        "$ref": "#/components/schemas/TeamLinksResource"
+                    }
+                },
+                "type": "object"
+            },
+            "ViolationResource": {
+                "required": [
+                    "propertyPath",
+                    "title"
+                ],
+                "properties": {
+                    "propertyPath": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "description": "The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.",
+                        "type": "string",
+                        "example": "invalidPhoneNumber",
+                        "nullable": true,
+                        "default": null
+                    },
+                    "context": {
+                        "description": "What the refusal is about, by name",
+                        "type": "object",
+                        "example": {
+                            "phoneNumber": "03554411"
+                        },
+                        "default": [],
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ProblemResource": {
+                "required": [
+                    "title",
+                    "status",
+                    "detail"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "violations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ViolationResource"
+                        },
+                        "default": []
+                    },
+                    "type": {
+                        "type": "string",
+                        "default": "about:blank"
+                    },
+                    "reason": {
+                        "description": "The business refusal's name, for the client to word in its language (ADR 0073)",
+                        "type": "string",
+                        "example": "unknownOrganization",
+                        "nullable": true,
+                        "default": null
+                    }
+                },
+                "type": "object"
+            },
             "ExternalLinkResource": {
                 "required": [
                     "source",
@@ -12735,25 +13027,6 @@
                         "items": {
                             "$ref": "#/components/schemas/ExternalLinkResource"
                         }
-                    }
-                },
-                "type": "object"
-            },
-            "ImageResource": {
-                "required": [
-                    "url",
-                    "smallUrl",
-                    "mediumUrl"
-                ],
-                "properties": {
-                    "url": {
-                        "type": "string"
-                    },
-                    "smallUrl": {
-                        "type": "string"
-                    },
-                    "mediumUrl": {
-                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -12848,21 +13121,6 @@
                                 "$ref": "#/components/schemas/LocationResource"
                             }
                         ]
-                    }
-                },
-                "type": "object"
-            },
-            "LinkResource": {
-                "required": [
-                    "href",
-                    "method"
-                ],
-                "properties": {
-                    "href": {
-                        "type": "string"
-                    },
-                    "method": {
-                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -12962,76 +13220,6 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/AccountLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "ViolationResource": {
-                "required": [
-                    "propertyPath",
-                    "title"
-                ],
-                "properties": {
-                    "propertyPath": {
-                        "type": "string"
-                    },
-                    "title": {
-                        "type": "string"
-                    },
-                    "reason": {
-                        "description": "The business refusal's name, for the client to word in its language (ADR 0073). Absent for violations of the input's shape.",
-                        "type": "string",
-                        "example": "invalidPhoneNumber",
-                        "nullable": true,
-                        "default": null
-                    },
-                    "context": {
-                        "description": "What the refusal is about, by name",
-                        "type": "object",
-                        "example": {
-                            "phoneNumber": "03554411"
-                        },
-                        "default": [],
-                        "additionalProperties": {
-                            "type": "string"
-                        }
-                    }
-                },
-                "type": "object"
-            },
-            "ProblemResource": {
-                "required": [
-                    "title",
-                    "status",
-                    "detail"
-                ],
-                "properties": {
-                    "title": {
-                        "type": "string"
-                    },
-                    "status": {
-                        "type": "integer"
-                    },
-                    "detail": {
-                        "type": "string"
-                    },
-                    "violations": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ViolationResource"
-                        },
-                        "default": []
-                    },
-                    "type": {
-                        "type": "string",
-                        "default": "about:blank"
-                    },
-                    "reason": {
-                        "description": "The business refusal's name, for the client to word in its language (ADR 0073)",
-                        "type": "string",
-                        "example": "unknownOrganization",
-                        "nullable": true,
-                        "default": null
                     }
                 },
                 "type": "object"
@@ -13288,75 +13476,6 @@
                     },
                     "_links": {
                         "$ref": "#/components/schemas/SalesCalendarLinksResource"
-                    }
-                },
-                "type": "object"
-            },
-            "TeammateResource": {
-                "required": [
-                    "name",
-                    "roles"
-                ],
-                "properties": {
-                    "name": {
-                        "$ref": "#/components/schemas/PersonNameResource"
-                    },
-                    "email": {
-                        "description": "Their profile's email. Every member of the account reads it unmasked (ADR 0129, amended).",
-                        "type": "string",
-                        "nullable": true
-                    },
-                    "picture": {
-                        "nullable": true,
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/ImageResource"
-                            }
-                        ]
-                    },
-                    "roles": {
-                        "description": "What they work with, besides signing in",
-                        "type": "array",
-                        "items": {
-                            "type": "string",
-                            "enum": [
-                                "prospector",
-                                "personalData",
-                                "administrator"
-                            ]
-                        }
-                    }
-                },
-                "type": "object"
-            },
-            "TeamLinksResource": {
-                "required": [
-                    "self"
-                ],
-                "properties": {
-                    "self": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    },
-                    "registerMember": {
-                        "$ref": "#/components/schemas/LinkResource"
-                    }
-                },
-                "type": "object"
-            },
-            "TeamResource": {
-                "required": [
-                    "members",
-                    "_links"
-                ],
-                "properties": {
-                    "members": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/TeammateResource"
-                        }
-                    },
-                    "_links": {
-                        "$ref": "#/components/schemas/TeamLinksResource"
                     }
                 },
                 "type": "object"

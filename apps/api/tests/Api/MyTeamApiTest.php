@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\App\Api;
 
+use App\Shared\Typed;
 use PHPUnit\Framework\Attributes\Group;
 use Prospecter\Core\Accounts\Domain\Model\Role;
 use Tests\App\Base\ApiTestCase;
@@ -31,7 +32,7 @@ class MyTeamApiTest extends ApiTestCase
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => 'Claire', 'lastName' => 'Rousseau'], 'email' => 'super-administrator@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['administrator']],
-        ], $team['members']);
+        ], self::withoutLinks($team['members']));
         $this->assertSame(['href' => '/api/me/team', 'method' => 'GET'], self::valueAt($team, '_links', 'self'));
     }
 
@@ -47,7 +48,7 @@ class MyTeamApiTest extends ApiTestCase
             ['name' => ['firstName' => 'Louis', 'lastName' => 'Petit'], 'email' => 'assistant@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => null, 'lastName' => null], 'email' => null, 'picture' => null, 'roles' => ['prospector']],
             ['name' => ['firstName' => 'Claire', 'lastName' => 'Rousseau'], 'email' => 'super-administrator@solean-it.io', 'picture' => null, 'roles' => ['prospector']],
-        ], $team['members']);
+        ], self::withoutLinks($team['members']));
     }
 
     public function testOnlyAMemberWithTheRightToManagePersonalDataSeesTheirColleaguesPictures(): void
@@ -61,6 +62,16 @@ class MyTeamApiTest extends ApiTestCase
         $this->login('assistant-user');
         $colleague = self::valueAt($this->requestJson('GET', '/api/me/team'), 'members', 0);
 
-        $this->assertSame(['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']], $colleague);
+        $this->assertSame([['name' => ['firstName' => 'Camille', 'lastName' => 'Martin'], 'email' => 'prospector@solean-it.io', 'picture' => null, 'roles' => ['prospector', 'personalData']]], self::withoutLinks([$colleague]));
+    }
+
+    /**
+     * The members as they are, without what I may do on them, which `TeamRolesChangeApiTest` reads.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function withoutLinks(mixed $members): array
+    {
+        return array_map(static fn (array $member): array => array_diff_key($member, ['_links' => true]), Typed::documents($members));
     }
 }

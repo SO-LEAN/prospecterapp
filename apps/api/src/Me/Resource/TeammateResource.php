@@ -7,6 +7,9 @@ namespace App\Me\Resource;
 use App\PersonalData\Resource\PersonNameResource;
 use App\Shared\Resource\ImageResource;
 use OpenApi\Attributes as OA;
+use Symfony\Component\Serializer\Attribute\Context;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 /**
  * A member of my account, named by their profile as I may read it.
@@ -23,6 +26,9 @@ final readonly class TeammateResource
         public ?ImageResource $picture,
         #[OA\Property(description: 'What they work with, besides signing in', items: new OA\Items(type: 'string', enum: ['prospector', 'personalData', 'administrator']))]
         public array $roles,
+        #[SerializedName('_links')]
+        #[Context([AbstractObjectNormalizer::SKIP_NULL_VALUES => true, AbstractObjectNormalizer::PRESERVE_EMPTY_OBJECTS => true])]
+        public TeammateLinksResource $links,
     ) {
     }
 }

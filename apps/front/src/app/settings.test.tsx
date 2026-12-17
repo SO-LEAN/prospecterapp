@@ -73,6 +73,7 @@ const myTeam = {
       email: 'grace@babbage.example',
       picture: null,
       roles: ['prospector', 'administrator'],
+      _links: {},
     },
   ],
   _links: { self: link('/api/me/team', 'GET') },

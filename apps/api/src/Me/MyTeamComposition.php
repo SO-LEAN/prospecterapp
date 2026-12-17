@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Me;
 
 use App\Me\Resource\TeamLinksResource;
+use App\Me\Resource\TeammateLinksResource;
 use App\Me\Resource\TeammateResource;
 use App\Me\Resource\TeamResource;
 use App\PersonalData\Resource\PersonNameResource;
@@ -42,7 +43,7 @@ final readonly class MyTeamComposition
         $profiles = $this->profilesOf($me, $team->team->members);
 
         return new TeamResource(
-            array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $profiles[$member->personId] ?? null), $team->team->members),
+            array_map(fn (Teammate $member): TeammateResource => $this->teammateOf($member, $profiles[$member->personId] ?? null, $team->teammateLinks[$member->memberId]), $team->team->members),
             new TeamLinksResource($this->links->to('api_me_team'), $team->links->registerMember),
         );
     }
@@ -60,13 +61,14 @@ final readonly class MyTeamComposition
         return $kept->persons;
     }
 
-    private function teammateOf(Teammate $member, ?PersonCard $profile): TeammateResource
+    private function teammateOf(Teammate $member, ?PersonCard $profile, TeammateLinksResource $links): TeammateResource
     {
         return new TeammateResource(
             new PersonNameResource($profile?->firstName, $profile?->lastName),
             $profile?->email,
             $this->images->create($profile?->picture?->url),
             TeamRoles::namesOf($member->roles),
+            $links,
         );
     }
 }

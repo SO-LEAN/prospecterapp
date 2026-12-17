@@ -29,7 +29,7 @@ final class MemberRolesTest extends TestCase
         $member->changeRolesBy($administrator, [Role::PersonalData, Role::Prospector], at: new \DateTimeImmutable('2026-12-17 10:00'));
 
         $this->assertEquals(
-            [new MemberRolesChanged(new AccountId(self::ACCOUNT), new MemberId(self::ADMINISTRATOR), new MemberId(self::MEMBER), [Role::User, Role::Prospector, Role::PersonalData], new \DateTimeImmutable('2026-12-17 10:00'))],
+            [new MemberRolesChanged(new AccountId(self::ACCOUNT), new MemberId(self::ADMINISTRATOR), new MemberId(self::MEMBER), ['ROLE_USER', 'ROLE_PROSPECTOR', 'ROLE_PERSONAL_DATA'], new \DateTimeImmutable('2026-12-17 10:00'))],
             $member->releaseEvents(),
         );
     }
