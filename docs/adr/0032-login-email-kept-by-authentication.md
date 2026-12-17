@@ -27,3 +27,13 @@ Members signed in with a user name kept by `Member` (Accounts), changed through 
 ## Revisit when
 
 The dedicated authorization server comes (0012), or a member needs to sign in to several accounts with the same email.
+
+## Amendment of 2026-12-17
+
+This accepted record is amended by the maintainer's decision, as an exception to the immutable journal of ADR 0090, rather than superseded by a new record.
+
+- A member's profile starts with their login email. PersonalData asks authentication for it through its port `LoginEmails`, which the API implements over Cognito (`SignIn\CognitoLoginEmails`). Authentication still keeps the login email. PersonalData keeps the copy in the profile, as it keeps any contact email, and the member may change it.
+- `CollectTheMemberProfile` collects the profile with the login email when the member already has credentials, and without an email otherwise. So an invitation and `app:member:register` create the member's Cognito user before the core registers them. The invitation emails its code only once the core registered the member, and a refused registration withdraws the user.
+- `GiveTheProfileItsLoginEmail` gives a profile without an email the login email. A profile that has an email keeps it. `app:profiles:give-login-emails` runs it for every member, once, for the profiles collected before.
+- The consequence "Two emails per member" still holds: the member may give their profile another email. The team (« Réglages › Équipe ») shows the profile's email, so it can tell apart two members who have not completed their profiles.
+- Implemented by: `packages/core/src/PersonalData/Domain/Port/LoginEmails.php`, `Person::receiveTheLoginEmail()`, `PersonalData/Application/Profile/{CollectTheMemberProfile,GiveTheProfileItsLoginEmail}`, `features/inscrire-un-membre.feature`, `features/rattacher-une-inscription.feature`, `features/donner-au-profil-d-un-membre-son-e-mail-de-connexion.feature`, `apps/api/src/SignIn/{CognitoLoginEmails,Credentials}.php`, `RegisterAMemberController`, `SignIn\Command\{RegisterMemberCommand,GiveProfilesTheirLoginEmailsCommand}`.
