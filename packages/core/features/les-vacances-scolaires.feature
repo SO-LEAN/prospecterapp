@@ -21,7 +21,8 @@ Fonctionnalité: Les vacances scolaires viennent de l'Éducation nationale
     Alors mon calendrier de vente montre les vacances d'hiver 2028, zone B
 
   Scénario: Une synchronisation qui échoue garde les dernières vacances
-    Soit les vacances d'hiver 2027 de la zone B déjà synchronisées
+    Soit les vacances d'hiver 2028 de la zone B déjà synchronisées
+    Et les vacances d'hiver 2027 de la zone B déjà synchronisées
     Et l'Éducation nationale ne répond pas
     Quand le super administrateur synchronise les vacances scolaires
     Alors la synchronisation échoue : l'Éducation nationale ne répond pas
