@@ -13,6 +13,8 @@ final class AccountsKeys
     public const string ACCOUNT = 'ACCOUNT';
     public const string MEMBER = 'MEMBER';
     public const string SIGN_UP = 'SIGN_UP';
+    /** the sort key of an account's roles item, under `MEMBERS#<account>`: its revision moves at each change of roles */
+    public const string ROLES = 'ROLES';
     /** every account, listed in `GSI1` by its id */
     public const string ALL_ACCOUNTS = 'ACCOUNTS';
 
