@@ -980,7 +980,6 @@ export const fr = {
       list: 'Membres de l’équipe',
       profileToComplete: 'Profil à compléter',
       invite: 'Inviter un membre',
-      changeRoles: 'Modifier les rôles',
       changeRolesOf: 'Modifier les rôles de {{name}}',
       rolesOf: 'Rôles de {{name}}',
       invitation: {
