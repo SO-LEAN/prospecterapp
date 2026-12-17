@@ -17,9 +17,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Opens an installation's first account, and any account until the members can open theirs. The command opens the
- * account with its founder (the core), then registers what the founder signs in with. The founder fills in their
- * profile once signed in.
+ * Opens an installation's first account, and any account until the members can open theirs. The command registers what
+ * the founder signs in with, then opens the account with its founder (the core). The founder's profile starts with their
+ * login email, and they fill in the rest once signed in.
  */
 #[AsCommand(name: 'app:account:open', description: 'Open an organization\'s account, whose founder signs in with the given email')]
 final readonly class OpenAccountCommand
@@ -61,12 +61,22 @@ final readonly class OpenAccountCommand
     {
         $password = $this->newCredentials->passwordFor($email, $password, $io);
         $founder = $this->identities->next();
-        $this->openWith($founder, $corporateName, $form);
         $this->credentials->register($founder, $email, $password);
+        $this->openWith($founder, $corporateName, $form);
     }
 
+    /**
+     * The founder's credentials exist before the core opens the account, so that PersonalData starts their profile with
+     * their login email. A refused opening withdraws them.
+     */
     private function openWith(string $founder, string $corporateName, ?string $form): void
     {
-        $this->commands->dispatch(new OpenAccount(id: $this->identities->next(), corporateName: $corporateName, form: $form, founderId: $founder, founderProfileId: $this->identities->next(), executedAt: $this->clock->now()));
+        try {
+            $this->commands->dispatch(new OpenAccount(id: $this->identities->next(), corporateName: $corporateName, form: $form, founderId: $founder, founderProfileId: $this->identities->next(), executedAt: $this->clock->now()));
+        } catch (\Throwable $refusal) {
+            $this->credentials->withdraw($founder);
+
+            throw $refusal;
+        }
     }
 }

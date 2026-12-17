@@ -39,7 +39,7 @@ final class OpenAccountCommandTest extends ApiTestCase
         $this->assertSame('Babbage & Co', $legalIdentity['corporateName']);
         $this->assertSame('SA', $legalIdentity['form']);
         $this->assertSame(['firstName' => null, 'lastName' => null], $account['name'], 'the founder fills in their profile');
-        $this->assertNull(Typed::document($account['contactDetails'])['email']);
+        $this->assertSame(self::FOUNDER, Typed::document($account['contactDetails'])['email'], 'their profile starts with their login email');
 
         $this->requestJson('GET', '/api/organizations');
         $this->assertResponseIsSuccessful('the founder prospects');
@@ -59,6 +59,12 @@ final class OpenAccountCommandTest extends ApiTestCase
     public function testAnEmailSomebodySignsInWithOpensNothing(): void
     {
         $this->assertSame(Command::FAILURE, $this->open('Babbage & Co', 'prospector@solean-it.io'));
+    }
+
+    public function testAnOpeningTheCoreRefusesLeavesNobodySigningIn(): void
+    {
+        $this->assertSame(Command::FAILURE, $this->open('', self::FOUNDER));
+        $this->assertNull(self::service(Credentials::class)->memberSigningInWith(self::FOUNDER));
     }
 
     public function testAShortPasswordOpensNothing(): void
