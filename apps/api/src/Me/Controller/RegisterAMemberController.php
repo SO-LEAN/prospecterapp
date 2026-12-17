@@ -25,8 +25,9 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * An administrator invites a member into their account (ADR 0075). The core registers the member, then Cognito keeps
- * the email they sign in with and emails them a code to choose their password, as for a forgotten one.
+ * An administrator invites a member into their account (ADR 0075). Cognito keeps the email they will sign in with,
+ * then the core registers the member, then Cognito emails them a code to choose their password, as for a forgotten
+ * one.
  */
 #[OA\Tag('My account')]
 #[IsGranted('ROLE_USER')]
@@ -51,10 +52,25 @@ final readonly class RegisterAMemberController
     public function __invoke(#[MapRequestPayload] MemberInvitationInput $input, #[CurrentUser] User $user): JsonResponse
     {
         $memberId = $this->identities->next();
-        $this->credentials->ensureFree($input->email, $memberId);
-        $this->commandBus->dispatch(new RegisterAMember(administratorId: $user->memberId(), id: $memberId, profileId: $this->identities->next(), roles: $input->coreRoles(), executedAt: $this->clock->now()));
-        $this->credentials->invite($memberId, $input->email);
+        $this->credentials->prepareTheInvitation($memberId, $input->email);
+        $this->register(new RegisterAMember(administratorId: $user->memberId(), id: $memberId, profileId: $this->identities->next(), roles: $input->coreRoles(), executedAt: $this->clock->now()));
+        $this->credentials->sendTheInvitation($memberId);
 
         return $this->jsonResponses->of($this->myTeamComposition->read($user->memberId()), Response::HTTP_CREATED);
+    }
+
+    /**
+     * The member's credentials exist before the core registers them, so that PersonalData starts their profile with
+     * their login email. A refused registration withdraws them.
+     */
+    private function register(RegisterAMember $member): void
+    {
+        try {
+            $this->commandBus->dispatch($member);
+        } catch (\Throwable $refusal) {
+            $this->credentials->withdrawTheInvitation($member->id);
+
+            throw $refusal;
+        }
     }
 }

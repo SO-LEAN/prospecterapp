@@ -34,14 +34,30 @@ final readonly class Credentials
     }
 
     /**
-     * The invited member signs in with this email, once they have chosen their password with the code Cognito emails
-     * them, as for a forgotten one. Cognito resets only a confirmed user's password, so the user first gets a password
-     * that nobody knows.
+     * The invited member will sign in with this email. Cognito resets only a confirmed user's password, so the user
+     * gets a password that nobody knows until `sendTheInvitation()`. Nothing is emailed yet.
+     *
+     * @throws LoginEmailTaken
      */
-    public function invite(string $memberId, string $loginEmail): void
+    public function prepareTheInvitation(string $memberId, string $loginEmail): void
     {
         $this->register($memberId, $loginEmail, self::passwordNobodyKnows());
+    }
+
+    /**
+     * Cognito emails the invited member a code to choose their password, as for a forgotten one.
+     */
+    public function sendTheInvitation(string $memberId): void
+    {
         $this->cognito->adminResetUserPassword(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
+    }
+
+    /**
+     * Withdraws an invitation that was prepared but not sent: nobody signs in as that member.
+     */
+    public function withdrawTheInvitation(string $memberId): void
+    {
+        $this->cognito->adminDeleteUser(['UserPoolId' => $this->pool->id(), 'Username' => $memberId]);
     }
 
     public function loginEmailOf(string $memberId): string
