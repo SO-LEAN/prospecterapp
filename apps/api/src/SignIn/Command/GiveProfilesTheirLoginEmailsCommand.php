@@ -30,13 +30,36 @@ final readonly class GiveProfilesTheirLoginEmailsCommand
     public function __invoke(SymfonyStyle $io): int
     {
         $members = $this->memberProfiles->all();
+        $failures = 0;
 
         foreach ($members as $member => $profile) {
-            $this->commandBus->dispatch(new GiveTheProfileItsLoginEmail(memberId: $member, profileId: $profile, executedAt: $this->clock->now()));
+            $failures += $this->give($member, $profile, $io) ? 0 : 1;
+        }
+
+        if (0 < $failures) {
+            $io->warning(sprintf('Checked the profiles of %d member(s), of which %d failed.', count($members), $failures));
+
+            return Command::FAILURE;
         }
 
         $io->success(sprintf('Checked the profiles of %d member(s).', count($members)));
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * A member whose profile cannot receive the email is reported, so that the members after them still receive theirs.
+     */
+    private function give(string $member, string $profile, SymfonyStyle $io): bool
+    {
+        try {
+            $this->commandBus->dispatch(new GiveTheProfileItsLoginEmail(memberId: $member, profileId: $profile, executedAt: $this->clock->now()));
+        } catch (\Throwable $failure) {
+            $io->error(sprintf('The profile of member %s did not receive their login email: %s', $member, $failure->getMessage()));
+
+            return false;
+        }
+
+        return true;
     }
 }
