@@ -77,31 +77,28 @@ const A_NAME_TOO_LONG_FOR_THE_TOP_BAR =
   'Compagnie Générale des Établissements Michelin et de leurs Filiales Européennes, Africaines et Américaines'
 
 /** The pattern of an organization's address in the API. */
-const AN_ORGANIZATION = (url: URL) => /^\/api\/organizations\/[^/]+$/.test(url.pathname)
+const AN_ORGANIZATION = new URLPattern({ pathname: '/api/organizations/:id' })
 
 /**
  * Takes every listed organization's last exchange and tags away, whatever the local data hold, so its last-exchange
  * cell and its tag list are empty.
  */
 async function organizationsWithoutAnExchangeOrATag(page: Page) {
-  await page.route(
-    (url) => url.pathname === '/api/organizations',
-    async (route) => {
-      const response = await route.fetch()
-      const slice = await response.json()
-      await route.fulfill({
-        response,
-        json: {
-          ...slice,
-          items: slice.items.map((organization: { followUp?: object }) => ({
-            ...organization,
-            followUp: { ...organization.followUp, lastExchange: null },
-            tags: { own: [], automatic: [] },
-          })),
-        },
-      })
-    },
-  )
+  await page.route(new URLPattern({ pathname: '/api/organizations' }), async (route) => {
+    const response = await route.fetch()
+    const slice = await response.json()
+    await route.fulfill({
+      response,
+      json: {
+        ...slice,
+        items: slice.items.map((organization: { followUp?: object }) => ({
+          ...organization,
+          followUp: { ...organization.followUp, lastExchange: null },
+          tags: { own: [], automatic: [] },
+        })),
+      },
+    })
+  })
 }
 
 /** Gives every organization's card this long name, whatever the local data hold. */
@@ -143,13 +140,16 @@ const A_COMPUTER_BESIDE_THE_PANE = { width: 1600, height: 900 }
 /** The order whose label is the longest: « Dernier échange, le plus récent d’abord ». */
 const THE_LONGEST_ORDERS_NAME = 'lastExchangeDescending'
 const A_PHONE = { width: 390, height: 844 }
+const A_LARGE_SCREEN = { width: 1920, height: 1080 }
 
 const openSignedIn = signInOncePerFile()
 
 test('signed in, the shell keeps my account’s logo and spreads the organizations to the screen’s width', async ({
   page,
 }) => {
-  await openSignedIn(page)
+  await page.setViewportSize(A_LARGE_SCREEN)
+  await organizationsWithANameTooLong(page)
+  await openSignedIn(page, '/organizations')
 
   const sidebarLogo = page.getByRole('complementary').locator('a[href="/"]').first().locator(':scope > *')
   await expect(sidebarLogo).toHaveCSS('height', `${ACCOUNT_LOGO_HEIGHT}px`)
@@ -160,9 +160,6 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
   const theCardsLongName = breadcrumb.getByText(A_NAME_TOO_LONG_FOR_THE_TOP_BAR)
 
   await test.step('on a large screen, the organizations’ table and its reading pane spread to the widest content', async () => {
-    await page.setViewportSize({ width: 1920, height: 1080 })
-    await organizationsWithANameTooLong(page)
-    await page.goto('/organizations')
     const table = page.getByRole('table')
     const readingPane = page.getByRole('complementary', { name: /^Aperçu/ })
     await expect(table).toBeVisible()
@@ -262,7 +259,7 @@ test('signed in, the shell keeps my account’s logo and spreads the organizatio
 
   await test.step('« Nouvelle organisation » keeps its reading width', async () => {
     await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/organizations/new')
+    await page.getByRole('link', { name: 'Nouvelle organisation' }).click()
     const form = page.getByRole('main').locator('form').first()
     await expect(form).toBeVisible()
     await expect.poll(() => widthOf(form), 'the form').toBe(READING_WIDTH)
@@ -313,7 +310,7 @@ test('on a large screen, the calendar’s header and whole-day band keep each da
   page,
 }) => {
   await signInOnTheSignInScreen(page)
-  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.setViewportSize(A_LARGE_SCREEN)
   const columns = page.locator('[data-hours]')
   await page.goto(`/calendar?view=week&date=${CHRISTMAS_WEEK}`)
   await expect(columns).toHaveCount(DAYS_IN_A_WEEK)
@@ -421,28 +418,25 @@ const aToDo = (id: string, text: string, dueOn: string, daysOverdue: number) => 
  * whatever the local data say.
  */
 async function eachKindOfLineToProcess(page: Page) {
-  await page.route(
-    (url) => url.pathname === '/api/me/exchanges-to-process',
-    async (route) => {
-      const response = await route.fetch()
-      await route.fulfill({
-        response,
-        json: {
-          ...(await response.json()),
-          items: [anEndedCall, anEndedMeeting],
-          toDos: [
-            aToDo(A_LATE_TO_DO_ID, 'Rappeler Babbage & Co', '2026-01-02', 3),
-            aToDo(A_TO_DO_OF_TODAY_ID, 'Préparer un chiffrage pour Babbage & Co', '2026-01-05', 0),
-          ],
-          contactsToAttach: [
-            aContactToAttach(A_CONTACT_TO_ATTACH_ID, 'Hopper', IN_19_DAYS),
-            aContactToAttach(ANOTHER_CONTACT_TO_ATTACH_ID, 'Murray', IN_120_DAYS),
-            aContactToAttach(A_CONTACT_ERASED_TOMORROW_ID, 'Brewster', TOMORROW),
-          ],
-        },
-      })
-    },
-  )
+  await page.route(new URLPattern({ pathname: '/api/me/exchanges-to-process' }), async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        items: [anEndedCall, anEndedMeeting],
+        toDos: [
+          aToDo(A_LATE_TO_DO_ID, 'Rappeler Babbage & Co', '2026-01-02', 3),
+          aToDo(A_TO_DO_OF_TODAY_ID, 'Préparer un chiffrage pour Babbage & Co', '2026-01-05', 0),
+        ],
+        contactsToAttach: [
+          aContactToAttach(A_CONTACT_TO_ATTACH_ID, 'Hopper', IN_19_DAYS),
+          aContactToAttach(ANOTHER_CONTACT_TO_ATTACH_ID, 'Murray', IN_120_DAYS),
+          aContactToAttach(A_CONTACT_ERASED_TOMORROW_ID, 'Brewster', TOMORROW),
+        ],
+      },
+    })
+  })
 }
 
 type Box = { left: number; right: number; top: number; bottom: number }
@@ -550,7 +544,7 @@ test('« À traiter » lines up its lines’ parts and gestures in columns, on a
   page,
 }) => {
   await eachKindOfLineToProcess(page)
-  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.setViewportSize(A_LARGE_SCREEN)
   await signInOnTheSignInScreen(page)
   await page.clock.setFixedTime(THE_MOMENT_OF_WHAT_IS_TO_PROCESS)
   await page.reload()

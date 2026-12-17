@@ -9,7 +9,7 @@ type ThemeName = 'Clair' | 'Sombre'
 
 /** The map places only what a search finds: the demonstration's Babbage & Co, in Colmar. */
 const THE_ORGANIZATIONS_MAP = '/organizations?view=map&q=Babbage'
-const AN_ORGANIZATION = /^\/api\/organizations\/[^/]+$/
+const AN_ORGANIZATION = new URLPattern({ pathname: '/api/organizations/:id' })
 const EVERY_LINE = {
   address: { street: '1 place Kléber', postalCode: '67000', city: 'Strasbourg', country: 'FR' },
   email: 'contact@babbage.example',
@@ -22,22 +22,19 @@ test.beforeEach(async ({ page }) => {
 
 /** The organization opened has an address, an email and a phone, whatever the local data say of it. */
 async function theOrganizationsOpenedWithEveryLine(page: Page) {
-  await page.route(
-    (url) => AN_ORGANIZATION.test(url.pathname),
-    async (route) => {
-      const response = await route.fetch()
-      const organization = await response.json()
-      const { address, ...contactDetails } = EVERY_LINE
-      await route.fulfill({
-        response,
-        json: {
-          ...organization,
-          address,
-          contactDetails: { ...organization.contactDetails, ...contactDetails },
-        },
-      })
-    },
-  )
+  await page.route(AN_ORGANIZATION, async (route) => {
+    const response = await route.fetch()
+    const organization = await response.json()
+    const { address, ...contactDetails } = EVERY_LINE
+    await route.fulfill({
+      response,
+      json: {
+        ...organization,
+        address,
+        contactDetails: { ...organization.contactDetails, ...contactDetails },
+      },
+    })
+  })
 }
 
 function popupOf(page: Page) {

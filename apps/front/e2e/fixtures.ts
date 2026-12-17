@@ -50,15 +50,25 @@ function lineThrough(...coordinates: [number, number][]) {
   return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates } }
 }
 
-const isOutsideTheStack = (url: URL) => !HOSTS_OF_THE_STACK.has(url.hostname)
+const escapedHost = (host: string) => host.replaceAll('.', '\\.')
+
+/**
+ * Any address on a host other than the stack's. A pattern, not a function: Playwright matches a pattern on its own,
+ * but asks the journey's process about each request to match a function, and the SPA's dev server answers hundreds
+ * of them per page load.
+ */
+const OUTSIDE_THE_STACK = new RegExp(
+  `^[a-z][a-z0-9+.-]*://(?!(?:${[...HOSTS_OF_THE_STACK].map(escapedHost).join('|')})(?::\\d+)?(?:[/?#]|$))`,
+  'i',
+)
 
 /** Refuses what a page asks outside the stack, by HTTP or WebSocket, and remembers the host asked. */
 async function refuseTheHostsOutsideTheStack(context: BrowserContext, asked: Set<string>) {
-  await context.route(isOutsideTheStack, (route: Route) => {
+  await context.route(OUTSIDE_THE_STACK, (route: Route) => {
     asked.add(new URL(route.request().url()).hostname)
     return route.abort('blockedbyclient')
   })
-  await context.routeWebSocket(isOutsideTheStack, (webSocket: WebSocketRoute) => {
+  await context.routeWebSocket(OUTSIDE_THE_STACK, (webSocket: WebSocketRoute) => {
     asked.add(new URL(webSocket.url()).hostname)
     return webSocket.close()
   })
